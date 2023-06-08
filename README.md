@@ -31,3 +31,6 @@ amonst them are Jimmy Conner, Larry Adams, and Mark Brugnoli-Vinten.
 --- develop ---
 
 * inital release
+
+-----------------------------------------------
+Copyright (c) 2004-2023 - The Cacti Group, Inc.
