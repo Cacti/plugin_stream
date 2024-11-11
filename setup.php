@@ -28,7 +28,7 @@ function plugin_stream_install() {
 	api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
 	api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
 
-	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php', __('Streams', 'stream'), 1);
+	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
 
 	stream_setup_table();
 }
@@ -93,16 +93,16 @@ function stream_config_arrays() {
 		$menu2[$temp] = $temp2;
 		if ($temp == __('Data Collection')) {
 			$menu2[__('Data Streams')]['plugins/stream/stream_providers.php'] = __('Providers', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_receivers.php'] = __('Streams', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_devices.php']   = __('Stream Devices', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Stream Metrics', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_templates.php'] = __('Stream Templates', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_receivers.php'] = __('Receivers', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_devices.php']   = __('Devices', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Metrics', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_templates.php'] = __('Templates', 'stream');
 		}
 	}
 	$menu = $menu2;
 
 	if (function_exists('auth_augment_roles')) {
-		auth_augment_roles(__('System Administration'), array('stream_receivers.php'));
+		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_metrics.php'));
 	}
 
 	$menu_glyphs[__('Data Streams')] = 'fa fa-water';
@@ -198,6 +198,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'disabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'system', 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'devices', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'feeds', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
 	$data['columns'][] = array('name' => 'data_sources', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
@@ -228,7 +229,9 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'topic', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'feeds', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'devices', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'graphs', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
 	$data['columns'][] = array('name' => 'data_sources', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
 	$data['primary'] = 'id';
@@ -266,6 +269,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'client_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => true, 'default' => '');
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
@@ -282,9 +286,10 @@ function stream_setup_table() {
 	api_plugin_db_table_create ('stream', 'stream_metrics', $data);
 
 	$data = array();
-	$data['columns'][] = array('name' => 'cleint_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'client_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => true, 'default' => '');
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
@@ -327,7 +332,7 @@ function stream_setup_table() {
 
 //	$data = array();
 //	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-//	$data['columns'][] = array('name' => 'cleint_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+//	$data['columns'][] = array('name' => 'client_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 //	$data['columns'][] = array('name' => 'method', 'type' => 'varchar(20)', 'NULL' => false, 'default' => 'https');
 //	$data['columns'][] = array('name' => 'data_sources', 'type' => 'int', 'unsigned' => true, 'NULL' => false, 'default' => '0');
 //	$data['primary'] = 'provider_id`,`source_address';

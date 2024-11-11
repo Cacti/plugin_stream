@@ -43,65 +43,21 @@ switch (get_request_var('action')) {
 		form_actions();
 
 		break;
-	case 'item_remove_confirm':
-		stream_item_remove_confirm();
-
-		break;
-	case 'item_remove':
-		stream_item_remove();
-
-		break;
-	case 'item_movedown':
-		get_filter_request_var('stream_id');
-
-		item_movedown();
-
-		header('Location: data_streams.php?action=edit&id=' . get_request_var('id'));
-		break;
-	case 'item_moveup':
-		get_filter_request_var('id');
-
-		item_moveup();
-
-		header('Location: data_streams.php?action=edit&id=' . get_request_var('id'));
-		break;
-	case 'item_remove':
-		get_filter_request_var('id');
-
-		item_remove();
-
-		header('Location: data_streams.php?action=edit&id=' . get_request_var('id'));
-		break;
-	case 'item_edit':
-		top_header();
-
-		item_edit();
-
-		bottom_footer();
-		break;
 	case 'edit':
 		top_header();
 
-		provider_edit();
+		receiver_edit();
 
 		bottom_footer();
 		break;
 	default:
 		top_header();
 
-		providers();
+		receivers();
 
 		bottom_footer();
 		break;
 }
-
-/* --------------------------
-    Global Form Functions
-   -------------------------- */
-
-/* --------------------------
-    The Save Function
-   -------------------------- */
 
 function form_save() {
 	// make sure ids are numeric
@@ -128,41 +84,9 @@ function form_save() {
 			}
 		}
 
-		header('Location: data_streams.php?header=false&action=edit&id=' . (empty($id) ? get_nfilter_request_var('id') : $id));
-	} elseif (isset_request_var('save_component_template')) {
-		/* ================= input validation ================= */
-		get_filter_request_var('id');
-		get_filter_request_var('provider_id');
-		get_filter_request_var('type');
-		/* ==================================================== */
-
-		$save['id']          = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
-		$save['hash']        = get_hash_stream(get_nfilter_request_var('id'), 'stream_templates');
-		$save['provider_id'] = form_input_validate(get_nfilter_request_var('provider_id'), 'provider_id', '^[0-9]+$', false, 3);
-		$save['type']        = form_input_validate(get_nfilter_request_var('type'), 'type', '^[0-9]+$', false, 3);
-		$save['value']       = form_input_validate(get_nfilter_request_var('value'), 'value', '', false, 3);
-
-		if (!is_error_message()) {
-			$template_id = sql_save($save, 'stream_templates');
-
-			if ($template_id) {
-				raise_message(1);
-			} else {
-				raise_message(2);
-			}
-		}
-
-		if (is_error_message()) {
-			header('Location: data_streams.php?header=false&action=template_edit&provider_id=' . get_nfilter_request_var('provider_id') . '&id=' . (empty($template_id) ? get_nfilter_request_var('id') : $template_id));
-		} else {
-			header('Location: data_streams.php?header=false&action=edit&id=' . get_nfilter_request_var('provider_id'));
-		}
+		header('Location: stream_receivers.php?header=false&action=edit&id=' . (empty($id) ? get_nfilter_request_var('id') : $id));
 	}
 }
-
-/* ------------------------
-    The 'actions' function
-   ------------------------ */
 
 function form_actions() {
 	global $stream_actions;
@@ -177,17 +101,18 @@ function form_actions() {
 
 		if ($selected_items != false) {
 			if (get_nfilter_request_var('drp_action') == '1') { /* delete */
-				db_execute('DELETE FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('DELETE FROM stream_receivers WHERE ' . array_to_sql_or($selected_items, 'id'));
 				db_execute('DELETE FROM stream_templates WHERE ' . array_to_sql_or($selected_items, 'provider_id'));
 			}
 		}
 
-		header('Location: data_streams.php?header=false');
+		header('Location: stream_receivers.php?header=false');
 		exit;
 	}
 
 	/* setup some variables */
-	$provider_list = ''; $i = 0;
+	$receiver_list  = '';
+	$receiver_array = array();
 
 	/* loop through each of the graphs selected on the previous page and get more info about them */
 	foreach ($_POST as $var => $val) {
@@ -196,8 +121,13 @@ function form_actions() {
 			input_validate_input_number($matches[1]);
 			/* ==================================================== */
 
-			$provider_list .= '<li>' . html_escape(db_fetch_cell_prepared('SELECT name FROM stream_providers WHERE id = ?', array($matches[1]))) . '</li>';
-			$provider_array[$i] = $matches[1];
+			$name = db_fetch_cell_prepared('SELECT name
+				FROM stream_receivers
+				WHERE id = ?',
+				array($matches[1]));
+
+			$receiver_list   .= '<li>' . html_escape($name) . '</li>';
+			$receiver_array[] = $matches[1];
 
 			$i++;
 		}
@@ -205,31 +135,31 @@ function form_actions() {
 
 	top_header();
 
-	form_start('data_streams.php');
+	form_start('stream_receivers.php');
 
 	html_start_box($stream_actions[get_nfilter_request_var('drp_action')], '60%', '', '3', 'center', '');
 
-	if (isset($provider_array) && cacti_sizeof($provider_array)) {
+	if (isset($receiver_array) && cacti_sizeof($reveiver_array)) {
 		if (get_nfilter_request_var('drp_action') == '1') { /* delete */
 			print "<tr>
 				<td class='textArea'>
-					<p>" . __n('Click \'Continue\' to delete the following Stream Provider.', 'Click \'Continue\' to delete all following Stream Providers.', cacti_sizeof($provider_array)) . "</p>
-					<div class='itemlist'><ul>$provider_list</ul></div>
+					<p>" . __n('Click \'Continue\' to delete the following Stream Provider.', 'Click \'Continue\' to delete all following Stream Providers.', cacti_sizeof($receiver_array)) . "</p>
+					<div class='itemlist'><ul>$receiver_list</ul></div>
 				</td>
 			</tr>\n";
 
-			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Delete Stream Provider', 'Delete Stream Providers', cacti_sizeof($provider_array)) . "'>";
+			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Delete Stream Provider', 'Delete Stream Providers', cacti_sizeof($receiver_array)) . "'>";
 		}
 	} else {
 		raise_message(40);
-		header('Location: data_streams.php?header=false');
+		header('Location: stream_receivers.php?header=false');
 		exit;
 	}
 
 	print "<tr>
 		<td class='saveRow'>
 			<input type='hidden' name='action' value='actions'>
-			<input type='hidden' name='selected_items' value='" . (isset($provider_array) ? serialize($provider_array) : '') . "'>
+			<input type='hidden' name='selected_items' value='" . (isset($receiver_array) ? serialize($receiver_array) : '') . "'>
 			<input type='hidden' name='drp_action' value='" . html_escape(get_nfilter_request_var('drp_action')) . "'>
 			$save_html
 		</td>
@@ -242,131 +172,41 @@ function form_actions() {
 	bottom_footer();
 }
 
-function provider_edit() {
-	global $cdef_item_types, $fields_cdef_edit;
+function receiver_edit() {
+	global $fields_receiver_edit;
 
 	/* ================= input validation ================= */
 	get_filter_request_var('id');
 	/* ==================================================== */
 
 	if (!isempty_request_var('id')) {
-		$cdef = db_fetch_row_prepared('SELECT * FROM cdef WHERE id = ?', array(get_request_var('id')));
-		$header_label = __('Stream Provider [edit: %s]', html_escape($cdef['name']));
+		$receiver = db_fetch_row_prepared('SELECT *
+			FROM stream_receivers
+			WHERE id = ?',
+			array(get_request_var('id')));
+
+		$header_label = __('Stream Receiver [edit: %s]', html_escape($receiver['name']));
 	} else {
-		$header_label = __('Stream Provider [new]');
+		$header_label = __('Stream Receiver [new]');
 	}
 
-	form_start('data_streams.php', 'cdef');
+	form_start('stream_receivers.php', 'receiver');
 
 	html_start_box($header_label, '100%', true, '3', 'center', '');
 
 	draw_edit_form(
 		array(
 			'config' => array('no_form_tag' => true),
-			'fields' => inject_form_variables($fields_cdef_edit, (isset($cdef) ? $cdef : array()))
+			'fields' => inject_form_variables($fields_receiver_edit, (isset($receiver) ? $receiver : array()))
 		)
 	);
 
 	html_end_box(true, true);
 
-	if (!isempty_request_var('id')) {
-		html_start_box('', '100%', '', '3', 'center', '');
-		draw_cdef_preview(get_request_var('id'));
-		html_end_box();
-
-		html_start_box(__('CDEF Items'), '100%', '', '3', 'center', 'data_streams.php?action=item_edit&cdef_id=' . $cdef['id']);
-
-		$display_text = array(
-			array('display' => __('Item'), 'align' => 'left'),
-			array('display' => __('Item Value'), 'align' => 'left')
-		);
-
-		html_header($display_text, 2);
-
-		$cdef_items = db_fetch_assoc_prepared('SELECT *
-			FROM cdef_items
-			WHERE cdef_id = ?
-			ORDER BY sequence',
-			array(get_request_var('id')));
-
-		$i = 1;
-		$total_items = cacti_sizeof($cdef_items);
-		if (cacti_sizeof($cdef_items)) {
-			foreach ($cdef_items as $cdef_item) {
-				form_alternate_row('line' . $cdef_item['id'], true, true);?>
-					<td>
-						<a class='linkEditMain' href='<?php print html_escape('data_streams.php?action=item_edit&id=' . $cdef_item['id'] . '&cdef_id=' . $cdef['id']);?>'><?php print __('Item #%d', $i);?></a>
-					</td>
-					<td>
-						<em><?php $cdef_item_type = $cdef_item['type']; print $cdef_item_types[$cdef_item_type];?></em>: <?php print html_escape(get_cdef_item_name($cdef_item['id']));?>
-					</td>
-					<td class='right'>
-						<?php
-						if (read_config_option('drag_and_drop') == '') {
-							if ($i < $total_items && $total_items > 0) {
-								echo '<a class="pic fa fa-caret-down moveArrow" href="' . html_escape('data_streams.php?action=item_movedown&id=' . $cdef_item['id'] . '&cdef_id=' . $cdef_item['cdef_id']) . '" title="' . __esc('Move Down') . '"></a>';
-							} else {
-								echo '<span class="moveArrowNone"></span>';
-							}
-
-							if ($i > 1 && $i <= $total_items) {
-								echo '<a class="pic fa fa-caret-up moveArrow" href="' . html_escape('data_streams.php?action=item_moveup&id=' . $cdef_item['id'] .	'&cdef_id=' . $cdef_item['cdef_id']) . '" title="' . __esc('Move Up') . '"></a>';
-							} else {
-								echo '<span class="moveArrowNone"></span>';
-							}
-						}
-						?>
-						<a id='<?php print $cdef['id'] . '_' . $cdef_item['id'];?>' class='delete deleteMarker fa fa-times' title='<?php print __esc('Delete');?>' href='#'></a>
-					</td>
-				</tr>
-				<?php
-
-				$i++;
-			}
-		}
-
-		html_end_box();
-	}
-
-	form_save_button('data_streams.php', 'return');
-
-	?>
-	<script type='text/javascript'>
-
-	$(function() {
-		$('#cdef_edit3').find('.cactiTable').attr('id', 'cdef_item');
-		$('.cdialog').remove();
-		$('body').append("<div class='cdialog' id='cdialog'></div>");
-
-		<?php if (read_config_option('drag_and_drop') == 'on') { ?>
-		$('#cdef_item').tableDnD({
-			onDrop: function(table, row) {
-				loadPageNoHeader('data_streams.php?action=ajax_dnd&id=<?php isset_request_var('id') ? print get_request_var('id') : print 0;?>&'+$.tableDnD.serialize());
-			}
-		});
-		<?php } ?>
-
-		$('.delete').click(function(event) {
-			event.preventDefault();
-
-			id = $(this).attr('id').split('_');
-			request = 'data_streams.php?action=item_remove_confirm&id='+id[0]+'&cdef_id='+id[1];
-			$.get(request)
-				.done(function(data) {
-					$('#cdialog').html(data);
-					applySkin();
-					$('#cdialog').dialog({ title: '<?php print __('Delete Stream Template');?>', minHeight: 80, minWidth: 500 });
-				})
-				.fail(function(data) {
-					getPresentHTTPError(data);
-				});
-		});
-	});
-	</script>
-	<?php
+	form_save_button('stream_receivers.php', 'return');
 }
 
-function providers() {
+function receivers() {
 	global $stream_actions, $item_rows;
 
 	/* ================= input validation and session storage ================= */
@@ -395,7 +235,7 @@ function providers() {
 			'default' => 'ASC',
 			'options' => array('options' => 'sanitize_search_string')
 		),
-		'has_graphs' => array(
+		'inuse' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
 			'options' => array('options' => array('regexp' => '(true|false)')),
 			'pageset' => true,
@@ -412,12 +252,12 @@ function providers() {
 		$rows = get_request_var('rows');
 	}
 
-	html_start_box(__('Stream Providers'), '100%', '', '3', 'center', 'data_streams.php?action=edit');
+	html_start_box(__('Stream Providers'), '100%', '', '3', 'center', 'stream_receivers.php?action=edit');
 
 	?>
 	<tr class='even'>
 		<td>
-			<form id='form_stream' action='data_streams.php'>
+			<form id='form_stream' action='stream_receivers.php'>
 			<table class='filterTable'>
 				<tr>
 					<td>
@@ -443,8 +283,8 @@ function providers() {
 					</td>
 					<td>
 						<span>
-							<input type='checkbox' id='has_graphs' <?php print (get_request_var('has_graphs') == 'true' ? 'checked':'');?>>
-							<label for='has_graphs'><?php print __('Has Graphs');?></label>
+							<input type='checkbox' id='inuse' <?php print (get_request_var('inuse') == 'true' ? 'checked':'');?>>
+							<label for='inuse'><?php print __('In Use');?></label>
 						</span>
 					</td>
 					<td>
@@ -459,15 +299,15 @@ function providers() {
 			<script type='text/javascript'>
 
 			function applyFilter() {
-				strURL  = 'data_streams.php?header=false';
+				strURL  = 'stream_receivers.php?header=false';
 				strURL += '&filter='+$('#filter').val();
 				strURL += '&rows='+$('#rows').val();
-				strURL += '&has_graphs='+$('#has_graphs').is(':checked');
+				strURL += '&inuse='+$('#inuse').is(':checked');
 				loadPageNoHeader(strURL);
 			}
 
 			function clearFilter() {
-				strURL = 'data_streams.php?clear=1&header=false';
+				strURL = 'stream_receivers.php?clear=1&header=false';
 				loadPageNoHeader(strURL);
 			}
 
@@ -476,7 +316,7 @@ function providers() {
 					applyFilter();
 				});
 
-				$('#has_graphs').click(function() {
+				$('#inuse').click(function() {
 					applyFilter();
 				});
 
@@ -498,74 +338,27 @@ function providers() {
 	html_end_box();
 
 	/* form the 'where' clause for our main sql query */
+	$sql_where = '';
 	if (get_request_var('filter') != '') {
 		$sql_where = 'WHERE (name LIKE ' . db_qstr('%' . get_request_var('filter') . '%');
-	} else {
-		$sql_where = '';
 	}
 
-	if (get_request_var('has_graphs') == 'true') {
-		$sql_having = 'HAVING graphs > 0';
-	} else {
-		$sql_having = '';
+	if (get_request_var('inuse') == 'true') {
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . '(graphs > 0 OR templates > 0)';
 	}
 
 	$total_rows = db_fetch_cell("SELECT COUNT(id)
-		FROM (
-			SELECT sp.*, sts.local_graph_id
-			FROM stream_providers AS sp
-			LEFT JOIN (
-				SELECT st.provider_id, gti.local_graph_id, gti.graph_template_id
-				FROM stream_templates AS st
-				INNER JOIN (
-					SELECT DISTINCT local_graph_id, graph_template_id
-					FROM graph_templates_item
-				) AS gti
-				ON gti.graph_template_id = st.graph_template_id
-				WHERE gti.graph_template_id > 0
-				GROUP BY gti.graph_template_id, gti.local_graph_id
-			) AS sts
-			ON sp.id=sts.provider_id
-		) AS rs
-		$sql_where
-		GROUP BY rs.id
-		$sql_having");
+		FROM stream_receivers
+		$sql_where");
 
 	$sql_order = get_order_string();
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$providers = db_fetch_assoc("SELECT rs.*,
-		SUM(CASE WHEN local_graph_id = 0 THEN 1 ELSE 0 END) AS templates,
-		SUM(CASE WHEN local_graph_id > 0 THEN 1 ELSE 0 END) AS graphs
-		FROM (
-			SELECT sp.*, sts.local_graph_id
-			FROM stream_providers AS sp
-			LEFT JOIN (
-				SELECT st.provider_id, gti.local_graph_id, gti.graph_template_id
-				FROM stream_templates AS st
-				INNER JOIN (
-					SELECT DISTINCT local_graph_id, graph_template_id
-					FROM graph_templates_item
-				) AS gti
-				ON gti.graph_template_id = st.graph_template_id
-				WHERE gti.graph_template_id > 0
-				GROUP BY gti.graph_template_id, gti.local_graph_id
-			) AS sts
-			ON sp.id = sts.provider_id
-		) AS rs
+	$receivers = db_fetch_assoc("SELECT *
+		FROM stream_receivers
 		$sql_where
-		GROUP BY rs.id
-		$sql_having
 		$sql_order
 		$sql_limit");
-
-	$nav = html_nav_bar('data_streams.php?filter=' . get_request_var('filter'), MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, 5, __('Streams'), 'page', 'main');
-
-	form_start('data_streams.php', 'chk');
-
-	print $nav;
-
-	html_start_box('', '100%', '', '3', 'center', '');
 
 	$display_text = array(
 		'name' => array(
@@ -591,11 +384,21 @@ function providers() {
 		)
 	);
 
+	$colspan = cacti_sizeof($display_text) + 1;
+
+	$nav = html_nav_bar('stream_receivers.php?filter=' . get_request_var('filter'), MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, $colspan, __('Stream Receivers'), 'page', 'main');
+
+	form_start('stream_receivers.php', 'chk');
+
+	print $nav;
+
+	html_start_box('', '100%', '', '3', 'center', '');
+
 	html_header_sort_checkbox($display_text, get_request_var('sort_column'), get_request_var('sort_direction'), false);
 
 	$i = 0;
-	if (cacti_sizeof($providers)) {
-		foreach ($providers as $p) {
+	if (cacti_sizeof($receivers)) {
+		foreach ($receivers as $p) {
 			if ($p['graphs'] == 0 && $p['templates'] == 0) {
 				$disabled = false;
 			} else {
@@ -603,7 +406,7 @@ function providers() {
 			}
 
 			form_alternate_row('line' . $p['id'], false, $disabled);
-			form_selectable_cell(filter_value($p['name'], get_request_var('filter'), 'data_streams.php?action=edit&id=' . $p['id']), $p['id']);
+			form_selectable_cell(filter_value($p['name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $p['id']), $p['id']);
 			form_selectable_cell($disabled ? __('No'):__('Yes'), $p['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($p['graphs'], '-1'), $p['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($p['templates'], '-1'), $p['id'], '', 'right');
@@ -616,7 +419,7 @@ function providers() {
 
 	html_end_box(false);
 
-	if (cacti_sizeof($providers)) {
+	if (cacti_sizeof($receivers)) {
 		print $nav;
 	}
 

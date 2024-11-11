@@ -57,6 +57,7 @@ $debug     = false;
 $force     = false;
 $reload    = true;
 $taskname  = '';
+$client    = false;
 
 $shortopts = 'VvHh';
 $longopts = array(
@@ -138,6 +139,8 @@ if (cacti_sizeof($receiver)) {
 exit(0);
 
 function start_mqtt_telegraf($receiver) {
+	global $client;
+
 	$server    = '192.168.11.198';
 	$port      = 1883;
 	$id        = 'streams';
@@ -149,9 +152,9 @@ function start_mqtt_telegraf($receiver) {
 	try {
 		$client = new MqttClient($server, $port, 'cacti');
 
-		pcntl_signal(SIGINT, function (int $signal, $info) use ($client) {
-			$client->interrupt();
-		});
+//		pcntl_signal(SIGINT, function (int $signal, $info) use ($client) {
+//			$client->interrupt();
+//		});
 
 		$connectionSettings = (new ConnectionSettings)->setUsername($username)->setPassword($password);
 
@@ -213,7 +216,11 @@ function debug($string) {
  * @return (void)
  */
 function sig_handler($signo) {
-	global $taskname, $force, $config, $reload, $stream_sighup_settings;
+	global $taskname, $client, $force, $config, $reload, $stream_sighup_settings;
+
+	if (is_resource($client)) {
+		$client->interrupt();
+	}
 
 	switch ($signo) {
 		case SIGHUP:
