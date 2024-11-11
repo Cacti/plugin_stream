@@ -1,0 +1,266 @@
+#!/usr/bin/env php
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2024 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+declare(strict_types=1);
+
+if (function_exists('pcntl_async_signals')) {
+	pcntl_async_signals(true);
+} else {
+	declare(ticks = 100);
+}
+
+ini_set('output_buffering', 'Off');
+ini_set('max_runtime', '-1');
+ini_set('memory_limit', '-1');
+
+set_time_limit(0);
+ob_implicit_flush();
+
+chdir(__DIR__ . '/../../');
+include('./include/cli_check.php');
+require(__DIR__ . '/vendor/autoload.php');
+include_once($config['base_path'] . '/lib/poller.php');
+include_once($config['base_path'] . '/plugins/stream/setup.php');
+include_once($config['base_path'] . '/plugins/stream/functions.php');
+
+use PhpMqtt\Client\ConnectionSettings;
+use PhpMqtt\Client\Examples\Shared\SimpleLogger;
+use PhpMqtt\Client\Exceptions\MqttClientException;
+use PhpMqtt\Client\MqttClient;
+use Psr\Log\LogLevel;
+
+ini_set('max_execution_time', '-1');
+
+$debug     = false;
+$force     = false;
+$reload    = true;
+$taskname  = '';
+
+$shortopts = 'VvHh';
+$longopts = array(
+	'stream-id::',
+	'debug',
+	'force',
+	'version',
+	'help',
+);
+
+$options = getopt($shortopts, $longopts);
+
+foreach($options as $arg => $value) {
+	switch($arg) {
+		case 'stream-id':
+			if ($value > 0) {
+				$stream_id = $value;
+			} else {
+				print "FATAL: Option 'stream-id' is not numeric" . PHP_EOL;
+				exit(1);
+			}
+
+			break;
+		case 'debug':
+			$debug = true;
+
+			break;
+		case 'force':
+			$force = true;
+
+			break;
+		case 'version':
+			display_version();
+
+			break;
+		case 'help':
+			display_help();
+
+			break;
+	}
+}
+
+if (empty($stream_id)) {
+	print 'FATAL: You must provide a --stream-id' . PHP_EOL;
+	exit(1);
+}
+
+/* install signal handlers for UNIX only */
+if (function_exists('pcntl_signal')) {
+	pcntl_signal(SIGTERM, 'sig_handler');
+	pcntl_signal(SIGINT, 'sig_handler');
+	pcntl_signal(SIGHUP, 'sig_handler');
+}
+
+$receiver  = db_fetch_row_prepared('SELECT *
+	FROM stream_receiver
+	WHERE id = ? AND id > 1',
+	array($stream_id));
+
+if (cacti_sizeof($receiver)) {
+	/**
+	 * Register the master process
+	 */
+	$taskname = 'child_' . $receiver['id'];
+
+	if (!$force && !register_process_start('stream', $taskname, $config['poller_id'], 315360000)) {
+		debug('FATAL: Process already running.  Shutting down');
+		exit(0);
+	}
+
+	cacti_log("WARNING: Stream Receiver child_$stream_id is starting up", false, 'STREAM');
+
+	// Telegraf MQTT Receiver
+	if ($reciever['provider_id'] == 2) {
+		start_mqtt_telegraf($receiver);
+	}
+}
+
+exit(0);
+
+function start_mqtt_telegraf($receiver) {
+	$server    = '192.168.11.198';
+	$port      = 1883;
+	$id        = 'streams';
+	$username  = 'guest';
+	$password  = 'guest';
+	$topic     = 'telegraf';
+	$debug     = true;
+
+	try {
+		$client = new MqttClient($server, $port, 'cacti');
+
+		pcntl_signal(SIGINT, function (int $signal, $info) use ($client) {
+			$client->interrupt();
+		});
+
+		$connectionSettings = (new ConnectionSettings)->setUsername($username)->setPassword($password);
+
+		debug('About to Connect');
+		$client->connect($connectionSettings, true);
+
+		if (is_object($client)) {
+			debug('About to Subscribe');
+
+			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use ($client) {
+				if (api_plugin_is_enabled('stream')) {
+					$json = array();
+
+					/* get the host from the topic */
+					$tdata = explode('/', $topic);
+
+					$host  = $tdata[1];
+					$json = json_decode($message, true);
+
+					printf('Received response on topic [%s]: from host %s' . PHP_EOL, $topic, $host);
+
+					$metrics = process_telegraf($json, $host);
+				}
+
+				if ($reload) {
+					$receiver  = db_fetch_row_prepared('SELECT *
+						FROM stream_receivers
+						WHERE id = ?',
+						array($stream_id));
+
+					$reload = false;
+				}
+			});
+
+			debug('Entering Loop');
+			$client->loop(true);
+
+			debug('About to disconnect');
+			$client->disconnect();
+		}
+	} catch (MqttClientException $e) {
+		printf('Unable to subscribe to the topic due to %s' . PHP_EOL, $e);
+	}
+}
+
+function debug($string) {
+	global $debug;
+
+	if ($debug) {
+		print trim($string) . PHP_EOL;
+	}
+}
+
+/**
+ * sig_handler - provides a generic means to catch exceptions to the Cacti log.
+ *
+ * @param  (int) $signo - the signal that was thrown by the interface.
+ *
+ * @return (void)
+ */
+function sig_handler($signo) {
+	global $taskname, $force, $config, $reload, $stream_sighup_settings;
+
+	switch ($signo) {
+		case SIGHUP:
+			cacti_log('NOTE: Stream Receiver received request to reload is running configuration.', false, 'STREAM');
+
+			$reload = true;
+
+			foreach($stream_sighup_settings as $setting) {
+				$rsetting = read_config_option($setting, true);
+			}
+
+			break;
+		case SIGTERM:
+		case SIGINT:
+			cacti_log("WARNING: Stream Receiver $taskname is shutting down by signal!", false, 'STREAM');
+
+			if (!$force) {
+				unregister_process('stream', $taskname, $config['poller_id'], getmypid());
+			}
+
+			exit(1);
+			break;
+		default:
+			/* ignore all other signals */
+	}
+}
+
+/**
+ * display_version - displays version information
+ */
+function display_version() {
+	$version = get_cacti_cli_version();
+	print "Cacti Stream Receiver Daemon, Version $version, " . COPYRIGHT_YEARS . PHP_EOL;
+}
+
+/**
+ * display_help - displays help information
+ */
+function display_help() {
+	display_version();
+
+	print PHP_EOL . 'usage: stream_receiver.php --stream-id=ID [--debug]' . PHP_EOL . PHP_EOL;
+
+	print 'Cacti Daemon that Receives Stream Data for Monitoring.' . PHP_EOL . PHP_EOL;
+
+	print 'Options:' . PHP_EOL;
+	print '    --stream-id=ID    The stream-id to connect to.' . PHP_EOL;
+	print '    --debug           Provide some debug output during collection.' . PHP_EOL . PHP_EOL;
+}
+

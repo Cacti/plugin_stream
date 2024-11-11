@@ -1,19 +1,23 @@
-# stream
+# Data Streams
 
-The stream plugin is a Cacti plugin that has been designed to implemented
-streaming protocols via a web server.
+The Cacti Data Streams Plugin is a Cacti plugin that has been designed to implemented
+streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 
 ## Features
 
 * Seamless integration to Cacti 1.2.x and above
-
-* tbc
+* The Telegraf Stream Provider is supported for both MQTT and HTTPS JSON stream types
+* Leverages Cacti Graph and Data Templates
+* Discovers Devices and Steams and automatically creates Cacti Devices and Graphs
+* Maintains the state of built-in receivers and third party receivers
+* Will eventually support the ability to incorporate additional receivers as they
+  come on board, for example graphite, telemetry.
 
 ## Installation
 
 To install the stream plugin, simply copy the plugin_stream directory to Cacti's
 plugins directory and rename it to simply 'stream'. Once you have done this,
-goto Cacti's Plugin Management page, and Install and Enable the plugin.
+go to Cacti's Plugin Management page, and Install and Enable the plugin.
 
 ## Possible Bugs and Feature Enhancements
 
@@ -30,7 +34,7 @@ amongst them are Jimmy Conner, Larry Adams, and Mark Brugnoli-Vinten.
 
 --- develop ---
 
-* initial release
+* Initial release
 
 -----------------------------------------------
-Copyright (c) 2004-2023 - The Cacti Group, Inc.
+Copyright (c) 2004-2024 - The Cacti Group, Inc.

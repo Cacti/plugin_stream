@@ -1,0 +1,47 @@
+#!/bin/sh
+#
+# PROVIDE: cacti_stream_receiver
+# REQUIRE: LOGIN
+# KEYWORD: shutdown
+
+# Description:
+#    This script runs Cacti Stream Receiver
+
+# How to use:
+#    Place this file in /usr/local/etc/rc.d/
+#    Add cacti_stream_receiver_enable="YES" to /etc/rc.conf
+#    Add cacti_stream_receiver_args="/usr/local/share/cacti/plugins/stream/service/stream-receiver-freebsd" to /etc/rc.conf
+
+# Freebsd rc library
+. /etc/rc.subr
+
+# General Info
+name="cacti_stream_receiver"            # Safe name of program
+program_name="cacti_stream_receiver"    # Name of exec
+title="Cacti-stream-receiver"           # Title to display in top/htop
+
+stop_precmd="${name}_prestop"
+
+cacti_flow_collector_prestop() {
+	echo killing stream receivers
+	pkill -f "stream_receiver.php --stream-id"
+}
+
+# RC.config vars
+load_rc_config $name      # Loading rc config vars
+: ${cacti_stream_receiver_enable="NO"}  # Default: Do not enable Cacti Stream Receivercollector
+
+rcvar=cacti_stream_receiver_enable     # Enables the rc.conf YES/NO flag
+pidfile="/var/run/${program_name}.pid" # File that allows the system to keep track of cacti_stream_receiver status
+
+# Command Setup
+exec_path="/usr/local/bin/php" # Path to the php exec
+output_file="/var/log/${program_name}.log" # Path to cacti_stream_receiver output file
+
+# Command
+command="/usr/sbin/daemon"
+command_args="-r -t ${title} -o ${output_file} -P ${pidfile} ${exec_path} ${cacti_stream_receiver_args}"
+
+# Loading Config
+load_rc_config ${name}
+run_rc_command "$1"

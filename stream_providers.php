@@ -1,0 +1,546 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2024 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+chdir('../../');
+include('./include/auth.php');
+
+$stream_actions = array(
+	1 => __('Delete', 'streams'),
+	2 => __('Disable', 'streams'),
+	3 => __('Enable', 'streams')
+);
+
+/* set default action */
+set_default_action();
+
+switch (get_request_var('action')) {
+	case 'save':
+		form_save();
+
+		break;
+	case 'actions':
+		form_actions();
+
+		break;
+	case 'edit':
+		top_header();
+
+		provider_edit();
+
+		bottom_footer();
+		break;
+	default:
+		top_header();
+
+		providers();
+
+		bottom_footer();
+		break;
+}
+
+function form_save() {
+	// make sure ids are numeric
+	if (isset_request_var('id') && ! is_numeric(get_filter_request_var('id'))) {
+		set_request_var('id', 0);
+	}
+
+	if (isset_request_var('provider_id') && ! is_numeric(get_filter_request_var('provider_id'))) {
+		set_request_var('provider_id', 0);
+	}
+
+	if (isset_request_var('save_component_stream')) {
+		$save['id']       = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
+		$save['name']     = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
+		$save['disabled'] = isset_request_var('disabled') ? 'on':'';
+
+		if (!is_error_message()) {
+			$id = sql_save($save, 'stream_provders');
+
+			if ($id) {
+				raise_message(1);
+			} else {
+				raise_message(2);
+			}
+		}
+
+		header('Location: stream_providers.php?header=false&action=edit&id=' . (empty($id) ? get_nfilter_request_var('id') : $id));
+	}
+}
+
+function form_actions() {
+	global $stream_actions;
+
+	/* ================= input validation ================= */
+	get_filter_request_var('drp_action', FILTER_VALIDATE_REGEXP, array('options' => array('regexp' => '/^([a-zA-Z0-9_]+)$/')));
+	/* ==================================================== */
+
+	/* if we are to save this form, instead of display it */
+	if (isset_request_var('selected_items')) {
+		$selected_items = sanitize_unserialize_selected_items(get_nfilter_request_var('selected_items'));
+
+		if ($selected_items != false) {
+			if (get_nfilter_request_var('drp_action') == '1') { /* delete */
+				db_execute('DELETE FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('DELETE FROM stream_templates WHERE ' . array_to_sql_or($selected_items, 'provider_id'));
+			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
+				db_execute('UPDATE FROM stream_providers SET disabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
+			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
+				db_execute('UPDATE FROM stream_providers SET disabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
+			}
+		}
+
+		header('Location: stream_providers.php?header=false');
+		exit;
+	}
+
+	/* setup some variables */
+	$provider_list  = '';
+	$provider_array = array();
+
+	/* loop through each of the graphs selected on the previous page and get more info about them */
+	foreach ($_POST as $var => $val) {
+		if (preg_match('/^chk_([0-9]+)$/', $var, $matches)) {
+			/* ================= input validation ================= */
+			input_validate_input_number($matches[1]);
+			/* ==================================================== */
+
+			$name = db_fetch_cell_prepared('SELECT name
+				FROM stream_providers
+				WHERE id = ?',
+				array($matches[1]));
+
+			$provider_list .= '<li>' . html_escape($name) . '</li>';
+			$provider_array[] = $matches[1];
+		}
+	}
+
+	top_header();
+
+	form_start('stream_providers.php');
+
+	html_start_box($stream_actions[get_nfilter_request_var('drp_action')], '60%', '', '3', 'center', '');
+
+	if (isset($provider_array) && cacti_sizeof($provider_array)) {
+		if (get_nfilter_request_var('drp_action') == '1') { /* delete */
+			print "<tr>
+				<td class='textArea'>
+					<p>" . __n('Click \'Continue\' to Delete the following Stream Provider.', 'Click \'Continue\' to Delete all following Stream Providers.', cacti_sizeof($provider_array)) . "</p>
+					<div class='itemlist'><ul>$provider_list</ul></div>
+				</td>
+			</tr>";
+
+			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Delete Stream Provider', 'Delete Stream Providers', cacti_sizeof($provider_array)) . "'>";
+		} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
+			print "<tr>
+				<td class='textArea'>
+					<p>" . __n('Click \'Continue\' to Disable the following Stream Provider.', 'Click \'Continue\' to Disable all following Stream Providers.', cacti_sizeof($provider_array)) . "</p>
+					<div class='itemlist'><ul>$provider_list</ul></div>
+				</td>
+			</tr>";
+
+			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Disable Stream Provider', 'Disable Stream Providers', cacti_sizeof($provider_array)) . "'>";
+		} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
+			print "<tr>
+				<td class='textArea'>
+					<p>" . __n('Click \'Continue\' to Enable the following Stream Provider.', 'Click \'Continue\' to Enable all following Stream Providers.', cacti_sizeof($provider_array)) . "</p>
+					<div class='itemlist'><ul>$provider_list</ul></div>
+				</td>
+			</tr>";
+
+			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Enable Stream Provider', 'Enable Stream Providers', cacti_sizeof($provider_array)) . "'>";
+		}
+	} else {
+		raise_message(40);
+		header('Location: stream_providers.php?header=false');
+		exit;
+	}
+
+	print "<tr>
+		<td class='saveRow'>
+			<input type='hidden' name='action' value='actions'>
+			<input type='hidden' name='selected_items' value='" . (isset($provider_array) ? serialize($provider_array) : '') . "'>
+			<input type='hidden' name='drp_action' value='" . html_escape(get_nfilter_request_var('drp_action')) . "'>
+			$save_html
+		</td>
+	</tr>";
+
+	html_end_box();
+
+	form_end();
+
+	bottom_footer();
+}
+
+function provider_edit() {
+	/* ================= input validation ================= */
+	get_filter_request_var('id');
+	/* ==================================================== */
+
+	$fields_provider_edit = array(
+		'name' => array(
+			'method'        => 'textbox',
+			'friendly_name' => __('Provider Name'),
+			'description'   => __('The Name for this Provider.'),
+			'value'         => '|arg1:name|',
+			'max_length'    => '100',
+			'size'          => '60',
+			'default'       => __('New Stream Provider')
+		),
+		'disabled' => array(
+			'method'        => 'checkbox',
+			'friendly_name' => __('Disabled'),
+			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, check this checkbox.'),
+			'value'         => '|arg1:disabled|',
+			'default'       => ''
+		),
+		'classes' => array(
+			'method'        => 'other',
+			'friendly_name' => __('Number of Classes Observed'),
+			'description'   => __('The number of Observed Classes from this Stream Provider.'),
+			'value'         => '|arg1:classes|',
+		),
+		'feeds' => array(
+			'method'        => 'other',
+			'friendly_name' => __('Number of Feeds Observed'),
+			'description'   => __('The number of feeds currenlty coming into this Stream Provider.'),
+			'value'         => '|arg1:feeds|',
+		),
+		'data_sources' => array(
+			'method'        => 'other',
+			'friendly_name' => __('Number of Data Sources Created'),
+			'description'   => __('The number of Data Sources mapped to this Stream Provider.'),
+			'value'         => '|arg1:data_sources|',
+		),
+		'last_observed' => array(
+			'method'        => 'other',
+			'friendly_name' => __('Last Observed Active'),
+			'description'   => __('The last time that data was received by this Stream provider.'),
+			'value'         => '|arg1:last_observed|',
+		),
+		'id' => array(
+			'method' => 'hidden_zero',
+			'value'  => '|arg1:id|'
+		),
+		'save_component_provider' => array(
+			'method' => 'hidden',
+			'value'  => '1'
+		)
+	);
+
+	if (!isempty_request_var('id')) {
+		$provider = db_fetch_row_prepared('SELECT *
+			FROM stream_providers
+			WHERE id = ?',
+			array(get_request_var('id')));
+
+		$header_label = __('Stream Provider [edit: %s]', html_escape($provider['name']));
+	} else {
+		$header_label = __('Stream Provider [new]');
+	}
+
+	if ($provider['last_observed'] == '0000-00-00 00:00:00' || $provider['last_observed'] == null) {
+		$provider['last_observed'] = __('Never', 'stream');
+	}
+
+	form_start('stream_providers.php', 'providers');
+
+	html_start_box($header_label, '100%', true, '3', 'center', '');
+
+	draw_edit_form(
+		array(
+			'config' => array('no_form_tag' => true),
+			'fields' => inject_form_variables($fields_provider_edit, (isset($provider) ? $provider : array()))
+		)
+	);
+
+	html_end_box(true, true);
+
+	form_save_button('stream_providers.php', 'return');
+}
+
+function providers() {
+	global $stream_actions, $item_rows;
+
+	/* ================= input validation and session storage ================= */
+	$filters = array(
+		'rows' => array(
+			'filter' => FILTER_VALIDATE_INT,
+			'pageset' => true,
+			'default' => '-1'
+		),
+		'page' => array(
+			'filter' => FILTER_VALIDATE_INT,
+			'default' => '1'
+		),
+		'filter' => array(
+			'filter' => FILTER_DEFAULT,
+			'pageset' => true,
+			'default' => ''
+		),
+		'sort_column' => array(
+			'filter' => FILTER_CALLBACK,
+			'default' => 'name',
+			'options' => array('options' => 'sanitize_search_string')
+		),
+		'sort_direction' => array(
+			'filter' => FILTER_CALLBACK,
+			'default' => 'ASC',
+			'options' => array('options' => 'sanitize_search_string')
+		),
+		'inuse' => array(
+			'filter' => FILTER_VALIDATE_REGEXP,
+			'options' => array('options' => array('regexp' => '(true|false)')),
+			'pageset' => true,
+			'default' => read_config_option('default_has') == 'on' ? 'true':'false'
+		)
+	);
+
+	validate_store_request_vars($filters, 'sess_stream');
+	/* ================= input validation ================= */
+
+	if (get_request_var('rows') == '-1') {
+		$rows = read_config_option('num_rows_table');
+	} else {
+		$rows = get_request_var('rows');
+	}
+
+	html_start_box(__('Stream Providers'), '100%', '', '3', 'center', 'stream_providers.php?action=edit');
+
+	?>
+	<tr class='even'>
+		<td>
+			<form id='form_stream' action='stream_providers.php'>
+			<table class='filterTable'>
+				<tr>
+					<td>
+						<?php print __('Search');?>
+					</td>
+					<td>
+						<input type='text' class='ui-state-default ui-corner-all' id='filter' name='filter' size='25' value='<?php print html_escape_request_var('filter');?>'>
+					</td>
+					<td>
+						<?php print __('Providers');?>
+					</td>
+					<td>
+						<select id='rows' name='rows' onChange='applyFilter()'>
+							<option value='-1'<?php print (get_request_var('rows') == '-1' ? ' selected>':'>') . __('Default');?></option>
+							<?php
+							if (cacti_sizeof($item_rows) > 0) {
+								foreach ($item_rows as $key => $value) {
+									print "<option value='" . $key . "'" . (get_request_var('rows') == $key ? ' selected':'') . '>' . html_escape($value) . '</option>';
+								}
+							}
+							?>
+						</select>
+					</td>
+					<td>
+						<span>
+							<input type='checkbox' id='inuse' <?php print (get_request_var('inuse') == 'true' ? 'checked':'');?>>
+							<label for='inuse'><?php print __('In Use');?></label>
+						</span>
+					</td>
+					<td>
+						<span>
+							<input type='button' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go');?>' title='<?php print __esc('Set/Refresh Filters');?>'>
+							<input type='button' class='ui-button ui-corner-all ui-widget' id='clear' value='<?php print __esc('Clear');?>' title='<?php print __esc('Clear Filters');?>'>
+						</span>
+					</td>
+				</tr>
+			</table>
+			</form>
+			<script type='text/javascript'>
+
+			function applyFilter() {
+				strURL  = 'stream_providers.php?header=false';
+				strURL += '&filter='+$('#filter').val();
+				strURL += '&rows='+$('#rows').val();
+				strURL += '&inuse='+$('#inuse').is(':checked');
+				loadPageNoHeader(strURL);
+			}
+
+			function clearFilter() {
+				strURL = 'stream_providers.php?clear=1&header=false';
+				loadPageNoHeader(strURL);
+			}
+
+			$(function() {
+				$('#refresh').click(function() {
+					applyFilter();
+				});
+
+				$('#inuse').click(function() {
+					applyFilter();
+				});
+
+				$('#clear').click(function() {
+					clearFilter();
+				});
+
+				$('#form_stream').submit(function(event) {
+					event.preventDefault();
+					applyFilter();
+				});
+			});
+
+			</script>
+		</td>
+	</tr>
+	<?php
+
+	html_end_box();
+
+	/* form the 'where' clause for our main sql query */
+	$sql_where = '';
+	if (get_request_var('filter') != '') {
+		$sql_where = 'WHERE (name LIKE ' . db_qstr('%' . get_request_var('filter') . '%');
+	}
+
+	if (get_request_var('inuse') == 'true') {
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . 'data_sources > 0';
+	}
+
+	$total_rows = db_fetch_cell("SELECT COUNT(*)
+		FROM stream_providers AS sp
+		$sql_where");
+
+	$sql_order = get_order_string();
+	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
+
+	$providers = db_fetch_assoc("SELECT *
+		FROM stream_providers AS sp
+		$sql_where
+		$sql_order
+		$sql_limit");
+
+	$display_text = array(
+		'name' => array(
+			'display' => __('Provider Name'),
+			'align' => 'left',
+			'sort' => 'ASC',
+			'tip' => __('The name of this Stream Provider.')
+		),
+		'nosort' => array(
+			'display' => __('Deletable'),
+			'align' => 'right',
+			'tip'  => __('Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider.')
+		),
+		'disabled' => array('display' => __('Disabled'),
+			'align' => 'right',
+			'sort'  => 'DESC',
+			'tip'   => __('Is this Stream Provider Disabled?')
+		),
+		'system' => array('display' => __('Built-in'),
+			'align' => 'right',
+			'sort'  => 'DESC',
+			'tip'   => __('Built-in Providers can not be Deleted.')
+		),
+		'classes' => array('display' => __('Inbound Classes'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of feeds that are leverating this Stream Provider.')
+		),
+		'feeds' => array('display' => __('Inbound Feeds'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of feeds that are leverating this Stream Provider.')
+		),
+		'data_sources' => array('display' => __('Active Data Sources'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of Graphs Templates using this Provider.')
+		),
+		'last_observed' => array('display' => __('Last Observed Inbound'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The last time this Stream Provider inserted records into Cacti.')
+		)
+	);
+
+	$colspan = (cacti_sizeof($display_text) + 1);
+
+	$nav = html_nav_bar('stream_providers.php?filter=' . get_request_var('filter'), MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, $colspan, __('Streams'), 'page', 'main');
+
+	form_start('stream_providers.php', 'chk');
+
+	print $nav;
+
+	html_start_box('', '100%', '', '3', 'center', '');
+
+	html_header_sort_checkbox($display_text, get_request_var('sort_column'), get_request_var('sort_direction'), false);
+
+	$i = 0;
+	if (cacti_sizeof($providers)) {
+		foreach ($providers as $p) {
+			$builtin = is_builtin_provider($p['hash']);
+
+			if ($p['data_sources'] == 0 && $p['feeds'] == 0 && !$builtin && $p['system'] == '') {
+				$disabled = false;
+			} else {
+				$disabled = true;
+			}
+
+			if ($p['last_observed'] == '0000-00-00 00:00:00' || $p['last_observed'] == null) {
+				$p['last_observed'] = __('Never', 'stream');
+			}
+
+			form_alternate_row('line' . $p['id'], false, $disabled);
+			form_selectable_cell(filter_value($p['name'], get_request_var('filter'), 'stream_providers.php?action=edit&id=' . $p['id']), $p['id']);
+			form_selectable_cell($disabled ? __('No'):__('Yes'), $p['id'], '', 'right');
+			form_selectable_cell($p['disabled'] == 'on' ? __('Yes'):__('No'), $p['id'], '', 'right');
+			form_selectable_cell($p['system'] == '1' ? __('Yes'):__('No'), $p['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($p['classes'], '-1'), $p['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($p['feeds'], '-1'), $p['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($p['data_sources'], '-1'), $p['id'], '', 'right');
+			form_selectable_cell($p['last_observed'], $p['id'], '', 'right');
+			form_checkbox_cell($p['name'], $p['id'], $disabled);
+			form_end_row();
+		}
+	} else {
+		print "<tr class='tableRow'><td colspan='$colspan'><em>" . __('No Stream Providers Found') . '</em></td></tr>';
+	}
+
+	html_end_box(false);
+
+	if (cacti_sizeof($providers)) {
+		print $nav;
+	}
+
+	/* draw the dropdown containing a list of available actions for this form */
+	draw_actions_dropdown($stream_actions);
+
+	form_end();
+}
+
+function is_builtin_provider($hash) {
+	$system_hashes = array(
+		'10156244133bc569b234836a89cdc263',
+		'8fb06e40fe5883dfebcd1eee5ce1c223'
+	);
+
+	if (array_search($hash, $system_hashes)) {
+		return true;
+	} else {
+		return false;
+	}
+}
