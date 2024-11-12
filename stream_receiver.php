@@ -115,8 +115,10 @@ if (function_exists('pcntl_signal')) {
 
 $receiver  = db_fetch_row_prepared('SELECT *
 	FROM stream_receivers
-	WHERE id = ? AND id > 1',
-	array($stream_id));
+	WHERE id = ?
+	AND id > 1
+	AND poller_id = ?',
+	array($stream_id, $config['poller_id']));
 
 if (cacti_sizeof($receiver)) {
 	/**
@@ -137,6 +139,9 @@ if (cacti_sizeof($receiver)) {
 	}
 
 	unregister_process('stream', $taskname, $config['poller_id'], getmypid());
+} else {
+	print "FATAL: Stream ID $stream_id either does not exist or is associated with another poller" . PHP_EOL;
+	exit(1);
 }
 
 exit(0);
@@ -183,7 +188,7 @@ function start_mqtt_telegraf($receiver) {
 
 					printf('%s, Received response on topic [%s]: from host %s' . PHP_EOL, date('Y-m-d H:i:s'), $topic, $host);
 
-					$metrics = process_telegraf($json, $host, $receiver['provider_id']);
+					$metrics = process_telegraf($json, $host, $receiver['provider_id'], $receiver['id']);
 				} else {
 					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
 				}

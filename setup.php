@@ -200,9 +200,12 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'disabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'system', 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'devices', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'feeds', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'devices', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'devices_unmanaged', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
+	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
 	$data['columns'][] = array('name' => 'data_sources', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
 	$data['primary'] = 'id';
@@ -223,6 +226,7 @@ function stream_setup_table() {
 
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
+	$data['columns'][] = array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'disabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
@@ -231,10 +235,12 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'topic', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'templates', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'devices', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'devices_unmanaged', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'templates', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'graphs', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
 	$data['columns'][] = array('name' => 'data_sources', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
@@ -246,15 +252,15 @@ function stream_setup_table() {
 
 	// Built-in Receiver for Telegraph HTTPS
 	db_execute_prepared('INSERT INTO stream_receivers
-		(provider_id, name, disabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 'Telegraph HTTP/HTTPS', '', '', '', '', '', ''));
+		(poller_id, provider_id, name, disabled, server, port, username, password, topic)
+		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
+		array(1, 1, 'Telegraph HTTP/HTTPS', '', '', '', '', '', ''));
 
 	// Built-in Receiver for Telegraph MQTT on Localhost
 	db_execute_prepared('INSERT INTO stream_receivers
-		(provider_id, name, disabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?)',
-		array(2, 'Telegraph MQTT (Localhost)', '', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
+		(poller_id, provider_id, name, disabled, server, port, username, password, topic)
+		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
+		array(1, 2, 'Telegraph MQTT (Localhost)', '', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
@@ -283,6 +289,7 @@ function stream_setup_table() {
 	$data = array();
 	$data['columns'][] = array('name' => 'sequence', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'client_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');

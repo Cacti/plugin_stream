@@ -39,7 +39,7 @@ if (!api_plugin_is_enabled('stream')) {
 }
 
 if (strpos($agent, 'Telegraf') !== false) {
-	process_telegraf($json, $host, 1);
+	process_telegraf($json, $host, 1, 1);
 } else {
 	print '<html><body><h1>' . __('Cacti Stream Receiver', 'stream') . '</h1>';
 	print '<hr>';

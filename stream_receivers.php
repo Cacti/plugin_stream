@@ -62,7 +62,8 @@ switch (get_request_var('action')) {
 function form_save() {
 	if (isset_request_var('save_component_stream')) {
 		$save['id']          = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
-		$save['provider_id'] = form_input_validate(get_nfilter_request_var('provider_id'), '^[0-9]+$', false, 3);
+		$save['poller_id']   = form_input_validate(get_nfilter_request_var('poller_id'), 'poller_id', '^[0-9]+$', false, 3);
+		$save['provider_id'] = form_input_validate(get_nfilter_request_var('provider_id'), 'provider_id', '^[0-9]+$', false, 3);
 		$save['name']        = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
 		$save['disabled']    = isset_request_var('disabled') ? 'on':'';
 		$save['server']      = form_input_validate(get_nfilter_request_var('server'), 'server', '', true, 3);
@@ -99,7 +100,10 @@ function form_actions() {
 		if ($selected_items != false) {
 			if (get_nfilter_request_var('drp_action') == '1') { /* delete */
 				db_execute('DELETE FROM stream_receivers WHERE ' . array_to_sql_or($selected_items, 'id'));
-				db_execute('DELETE FROM stream_templates WHERE ' . array_to_sql_or($selected_items, 'provider_id'));
+			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
+				db_execute('UPDATE FROM stream_receivers SET disabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
+			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
+				db_execute('UPDATE FROM stream_receivers SET disabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			}
 		}
 
@@ -140,12 +144,30 @@ function form_actions() {
 		if (get_nfilter_request_var('drp_action') == '1') { /* delete */
 			print "<tr>
 				<td class='textArea'>
-					<p>" . __n('Click \'Continue\' to delete the following Stream Provider.', 'Click \'Continue\' to delete all following Stream Providers.', cacti_sizeof($receiver_array)) . "</p>
+					<p>" . __n('Click \'Continue\' to delete the following Stream Receiver.', 'Click \'Continue\' to delete all following Stream Receivers.', cacti_sizeof($receiver_array)) . "</p>
 					<div class='itemlist'><ul>$receiver_list</ul></div>
 				</td>
 			</tr>";
 
-			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Delete Stream Provider', 'Delete Stream Providers', cacti_sizeof($receiver_array)) . "'>";
+			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Delete Stream Receiver', 'Delete Stream Receiver', cacti_sizeof($receiver_array)) . "'>";
+		} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
+			print "<tr>
+				<td class='textArea'>
+					<p>" . __n('Click \'Continue\' to Disable the following Stream Receiver.', 'Click \'Continue\' to Disable all following Stream Receivers.', cacti_sizeof($provider_array)) . "</p>
+					<div class='itemlist'><ul>$provider_list</ul></div>
+				</td>
+			</tr>";
+
+			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Disable Stream Receiver', 'Disable Stream Receiver', cacti_sizeof($provider_array)) . "'>";
+		} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
+			print "<tr>
+				<td class='textArea'>
+					<p>" . __n('Click \'Continue\' to Enable the following Stream Receiver.', 'Click \'Continue\' to Enable all following Stream Receivers.', cacti_sizeof($provider_array)) . "</p>
+					<div class='itemlist'><ul>$provider_list</ul></div>
+				</td>
+			</tr>";
+
+			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Enable Stream Receiver', 'Enable Stream Receivers', cacti_sizeof($provider_array)) . "'>";
 		}
 	} else {
 		raise_message(40);
@@ -185,6 +207,14 @@ function receiver_edit() {
 			'max_length'    => '100',
 			'size'          => '60',
 			'default'       => __('New Stream Provider', 'stream')
+		),
+		'poller_id' => array(
+			'method'        => 'drop_sql',
+			'friendly_name' => __('Poller Name', 'stream'),
+			'description'   => __('The Cacti Poller that will run the Stream Receiver service.', 'stream'),
+			'sql'           => 'SELECT id, name FROM poller ORDER BY name',
+			'value'         => '|arg1:poller_id|',
+			'none_value'    => __('None', 'stream'),
 		),
 		'provider_id' => array(
 			'method'        => 'drop_sql',

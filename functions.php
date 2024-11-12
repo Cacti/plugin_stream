@@ -22,7 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
-function process_telegraf(&$json, $host, $provider_id = 1) {
+function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 	$pjson = array();
 
 	if (isset($json['metrics']) && cacti_sizeof($json['metrics'])) {
@@ -39,6 +39,7 @@ function process_telegraf(&$json, $host, $provider_id = 1) {
 
 	$save['sequence']    = 0;
 	$save['provider_id'] = $provider_id;
+	$save['receiver_id'] = $receiver_id;
 
 	$host_save = array();
 
@@ -138,6 +139,7 @@ function process_telegraf(&$json, $host, $provider_id = 1) {
 
 			$save['sequence']    = 0;
 			$save['provider_id'] = $provider_id;
+			$save['receiver_id'] = $receiver_id;
 		}
 	}
 
