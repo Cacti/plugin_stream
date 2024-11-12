@@ -214,7 +214,6 @@ function receiver_edit() {
 			'description'   => __('The Cacti Poller that will run the Stream Receiver service.', 'stream'),
 			'sql'           => 'SELECT id, name FROM poller ORDER BY name',
 			'value'         => '|arg1:poller_id|',
-			'none_value'    => __('None', 'stream'),
 		),
 		'provider_id' => array(
 			'method'        => 'drop_sql',
@@ -222,7 +221,6 @@ function receiver_edit() {
 			'description'   => __('The Stream Provider sending data to Cacti', 'stream'),
 			'sql'           => 'SELECT id, name FROM stream_providers ORDER BY name',
 			'value'         => '|arg1:provider_id|',
-			'none_value'    => __('None', 'stream'),
 		),
 		'disabled' => array(
 			'method'        => 'checkbox',
@@ -340,7 +338,7 @@ function receiver_edit() {
 	?>
 	<script type='text/javascript'>
 	$(function() {
-		$('#provider_id').change(function() {
+		$('#provider_id, #poller_id').change(function() {
 			updateProvider();
 		});
 
@@ -364,7 +362,15 @@ function receiver_edit() {
 			$('#row_topic').show();
 		}
 
-		$('#provider_id option[value=1]').prop('disabled', true);
+		if ($('poller_id').val() == 1) {
+			$('#provider_id option[value=1]').prop('disabled', true);
+		} else {
+			$('#row_provider_id').show();
+		}
+
+		if ($('#provider_id').selectmenu('instance')) {
+			$('#provider_id').selectmenu('refresh');
+		}
 	}
 	</script>
 	<?php
@@ -555,20 +561,20 @@ function receivers() {
 			'align' => 'right',
 			'tip'  => __('If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted.', 'stream')
 		),
-		'classes' => array('display' => __('Data Classes', 'stream'),
-			'align' => 'right',
-			'sort' => 'DESC',
-			'tip' => __('The number of Data Classes being received by this Receiver.', 'stream')
-		),
-		'metrics' => array('display' => __('Data Metrics', 'stream'),
-			'align' => 'right',
-			'sort' => 'DESC',
-			'tip' => __('The number of Data Metrics being received by this Receiver.', 'stream')
-		),
 		'devices' => array('display' => __('Devices', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
 			'tip' => __('The number of Graphs using this Provider.', 'stream')
+		),
+		'classes' => array('display' => __('Classes', 'stream'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of Classes being received by this Receiver.', 'stream')
+		),
+		'metrics' => array('display' => __('Metrics', 'stream'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of Metrics being received by this Receiver.', 'stream')
 		),
 		'graphs' => array('display' => __('Graphs Using', 'stream'),
 			'align' => 'right',
@@ -617,9 +623,9 @@ function receivers() {
 			form_selectable_cell(filter_value($r['name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $r['id']), $r['id']);
 			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $r['id'], '', 'right');
 			form_selectable_cell(is_system_receiver($r) ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($r['devices'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['classes'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['metrics'], '-1'), $r['id'], '', 'right');
-			form_selectable_cell(number_format_i18n($r['devices'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['graphs'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['data_sources'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['templates'], '-1'), $r['id'], '', 'right');

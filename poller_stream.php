@@ -23,7 +23,7 @@
  +-------------------------------------------------------------------------+
 */
 
-require(__DIR__ . '../../include/cli_check.php');
+require(__DIR__ . '/../../include/cli_check.php');
 include_once(CACTI_PATH_LIBRARY . '/poller.php');
 
 /* let PHP run just as long as it has to */
@@ -82,7 +82,7 @@ if (cacti_sizeof($parms)) {
 	}
 }
 
-maint_debug('Checking for Purge Actions');
+stream_debug('Checking for Purge Actions');
 
 /* silently end if the registered process is still running, or process table missing */
 if (!$force) {
@@ -112,7 +112,8 @@ function update_stream_statistics() {
 		COUNT(DISTINCT host) AS devices,
 		SUM(CASE WHEN host_id = 0 THEN 1 ELSE 0 END) AS devices_unmanaged,
 		COUNT(DISTINCT class) AS classes,
-		COUNT(DISTINCT field) AS metrics
+		COUNT(DISTINCT field) AS metrics,
+		MAX(date_observed) AS last_observed
 		FROM stream_metrics
 		WHERE date_observed > now() - interval 5 minute
 		GROUP BY provider_id");
@@ -121,7 +122,8 @@ function update_stream_statistics() {
 		foreach($provider_stats as $s) {
 			db_execute_prepared('UPDATE stream_providers
 				SET feeds = ?, devices = ?, devices_unmanaged = ?,
-				records = ?, classes = ?, metrics = ?
+				records = ?, classes = ?, metrics = ?,
+				last_observed = ?
 				WHERE id = ?',
 				array(
 					$s['feeds'],
@@ -130,6 +132,7 @@ function update_stream_statistics() {
 					$s['records'],
 					$s['classes'],
 					$s['metrics'],
+					$s['last_observed'],
 					$s['provider_id']
 				)
 			);
@@ -141,7 +144,8 @@ function update_stream_statistics() {
 		COUNT(DISTINCT host) AS devices,
 		SUM(CASE WHEN host_id = 0 THEN 1 ELSE 0 END) AS devices_unmanaged,
 		COUNT(DISTINCT class) AS classes,
-		COUNT(DISTINCT field) AS metrics
+		COUNT(DISTINCT field) AS metrics,
+		MAX(date_observed) AS last_observed
 		FROM stream_metrics
 		WHERE date_observed > now() - interval 5 minute
 		GROUP BY receiver_id");
@@ -149,16 +153,17 @@ function update_stream_statistics() {
 	if (cacti_sizeof($receiver_stats)) {
 		foreach($receiver_stats as $s) {
 			db_execute_prepared('UPDATE stream_receivers
-				SET feeds = ?, devices = ?, devices_unmanaged = ?,
-				records = ?, classes = ?, metrics = ?
+				SET devices = ?, devices_unmanaged = ?,
+				records = ?, classes = ?, metrics = ?,
+				last_observed = ?
 				WHERE id = ?',
 				array(
-					$s['feeds'],
 					$s['devices'],
 					$s['devices_unmanaged'],
 					$s['records'],
 					$s['classes'],
 					$s['metrics'],
+					$s['last_observed'],
 					$s['receiver_id']
 				)
 			);

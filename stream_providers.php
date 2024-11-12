@@ -465,22 +465,32 @@ function providers() {
 			'sort'  => 'DESC',
 			'tip'   => __('Built-in Providers can not be Deleted.', 'stream')
 		),
-		'classes' => array('display' => __('Inbound Classes', 'stream'),
+		'feeds' => array('display' => __('Feeds', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
 			'tip' => __('The number of feeds that are leverating this Stream Provider.', 'stream')
 		),
-		'feeds' => array('display' => __('Inbound Feeds', 'stream'),
+		'devices' => array('display' => __('Devices', 'stream'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of Devices that were inserted in the last minute for this Stream Provider.', 'stream')
+		),
+		'classes' => array('display' => __('Classes', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
 			'tip' => __('The number of feeds that are leverating this Stream Provider.', 'stream')
 		),
-		'data_sources' => array('display' => __('Active Data Sources', 'stream'),
+		'records' => array('display' => __('Records', 'stream'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of records that were inserted in the last minute for this Stream Provider.', 'stream')
+		),
+		'data_sources' => array('display' => __('Data Sources', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
 			'tip' => __('The number of Graphs Templates using this Provider.', 'stream')
 		),
-		'last_observed' => array('display' => __('Last Observed Inbound', 'stream'),
+		'last_observed' => array('display' => __('Last Observed', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
 			'tip' => __('The last time this Stream Provider inserted records into Cacti.', 'stream')
@@ -518,8 +528,10 @@ function providers() {
 			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $p['id'], '', 'right');
 			form_selectable_cell($p['disabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $p['id'], '', 'right');
 			form_selectable_cell($p['system'] == '1' ? __('Yes', 'stream'):__('No', 'stream'), $p['id'], '', 'right');
-			form_selectable_cell(number_format_i18n($p['classes'], '-1'), $p['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($p['feeds'], '-1'), $p['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($p['devices'], '-1'), $p['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($p['classes'], '-1'), $p['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($p['records'], '-1'), $p['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($p['data_sources'], '-1'), $p['id'], '', 'right');
 			form_selectable_cell($p['last_observed'], $p['id'], '', 'right');
 			form_checkbox_cell($p['name'], $p['id'], $disabled);
