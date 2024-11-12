@@ -105,8 +105,6 @@ if (!$force) {
 	unregister_process('stream', 'poller', $config['poller_id']);
 }
 
-exit(0);
-
 function update_stream_statistics() {
 	$provider_stats = db_fetch_assoc("SELECT provider_id,
 		COUNT(DISTINCT receiver_id) AS feeds,
