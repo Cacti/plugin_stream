@@ -1,0 +1,461 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR The Cacti Group
+# This file is distributed under the same license as the Cacti package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Cacti \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2024-11-12 14:36-0500\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: Cacti Developers <developers@cacti.net>>\n"
+"Language-Team: Cacti Developers <developers@cacti.net>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: setup.php:31
+msgid "Data Stream Administration"
+msgstr ""
+
+#: setup.php:94
+msgid "Data Collection"
+msgstr ""
+
+#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
+#: setup.php:108
+msgid "Data Streams"
+msgstr ""
+
+#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+msgid "Providers"
+msgstr ""
+
+#: setup.php:96
+msgid "Receivers"
+msgstr ""
+
+#: setup.php:97 stream_receivers.php:538
+msgid "Devices"
+msgstr ""
+
+#: setup.php:98
+msgid "Metrics"
+msgstr ""
+
+#: setup.php:99
+msgid "Templates"
+msgstr ""
+
+#: setup.php:105
+msgid "System Administration"
+msgstr ""
+
+#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+msgid "Stream Providers"
+msgstr ""
+
+#: setup.php:122 setup.php:143
+msgid "(view)"
+msgstr ""
+
+#: setup.php:129 setup.php:150
+msgid "(save)"
+msgstr ""
+
+#: setup.php:136 stream_receivers.php:567
+msgid "Stream Receivers"
+msgstr ""
+
+#: setup.php:164
+msgid "Stream Settings"
+msgstr ""
+
+#: setup.php:169
+msgid "Stream"
+msgstr ""
+
+#: stream.php:44
+msgid "Cacti Stream Receiver"
+msgstr ""
+
+#: stream.php:46
+#, php-format
+msgid "Unknown Agent %s"
+msgstr ""
+
+#: stream.php:47
+msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
+msgstr ""
+
+#: stream.php:48
+msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
+msgstr ""
+
+#: stream_providers.php:29 stream_receivers.php:29
+msgid "Delete"
+msgstr ""
+
+#: stream_providers.php:30 stream_receivers.php:30
+msgid "Disable"
+msgstr ""
+
+#: stream_providers.php:31 stream_receivers.php:31
+msgid "Enable"
+msgstr ""
+
+#: stream_providers.php:148
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Cancel"
+msgstr ""
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Continue"
+msgstr ""
+
+#: stream_providers.php:153 stream_receivers.php:148
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_providers.php:157
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_providers.php:162
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_providers.php:166
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_providers.php:171
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
+msgid "Provider Name"
+msgstr ""
+
+#: stream_providers.php:204 stream_receivers.php:183
+msgid "The Name for this Provider."
+msgstr ""
+
+#: stream_providers.php:208 stream_receivers.php:187
+msgid "New Stream Provider"
+msgstr ""
+
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+msgid "Disabled"
+msgstr ""
+
+#: stream_providers.php:213 stream_receivers.php:200
+msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
+msgstr ""
+
+#: stream_providers.php:219 stream_receivers.php:246
+msgid "Number of Classes Observed"
+msgstr ""
+
+#: stream_providers.php:220 stream_receivers.php:247
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr ""
+
+#: stream_providers.php:225
+msgid "Number of Feeds Observed"
+msgstr ""
+
+#: stream_providers.php:226
+msgid "The number of feeds currenlty coming into this Stream Provider."
+msgstr ""
+
+#: stream_providers.php:231 stream_receivers.php:264
+msgid "Number of Data Sources Created"
+msgstr ""
+
+#: stream_providers.php:232 stream_receivers.php:265
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr ""
+
+#: stream_providers.php:237 stream_receivers.php:270
+msgid "Last Observed Active"
+msgstr ""
+
+#: stream_providers.php:238 stream_receivers.php:271
+msgid "The last time that data was received by this Stream provider."
+msgstr ""
+
+#: stream_providers.php:257
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr ""
+
+#: stream_providers.php:259
+msgid "Stream Provider [new]"
+msgstr ""
+
+#: stream_providers.php:263 stream_providers.php:513
+msgid "Never"
+msgstr ""
+
+#: stream_providers.php:337 stream_receivers.php:398
+msgid "Search"
+msgstr ""
+
+#: stream_providers.php:347 stream_receivers.php:408
+msgid "Default"
+msgstr ""
+
+#: stream_providers.php:360 stream_receivers.php:421
+msgid "In Use"
+msgstr ""
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Go"
+msgstr ""
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Set/Refresh Filters"
+msgstr ""
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear"
+msgstr ""
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear Filters"
+msgstr ""
+
+#: stream_providers.php:451
+msgid "The name of this Stream Provider."
+msgstr ""
+
+#: stream_providers.php:454 stream_receivers.php:519
+msgid "Deletable"
+msgstr ""
+
+#: stream_providers.php:456
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr ""
+
+#: stream_providers.php:461
+msgid "Is this Stream Provider Disabled?"
+msgstr ""
+
+#: stream_providers.php:463 stream_receivers.php:524
+msgid "Built-in"
+msgstr ""
+
+#: stream_providers.php:466
+msgid "Built-in Providers can not be Deleted."
+msgstr ""
+
+#: stream_providers.php:468
+msgid "Inbound Classes"
+msgstr ""
+
+#: stream_providers.php:471 stream_providers.php:476
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr ""
+
+#: stream_providers.php:473
+msgid "Inbound Feeds"
+msgstr ""
+
+#: stream_providers.php:478
+msgid "Active Data Sources"
+msgstr ""
+
+#: stream_providers.php:481
+msgid "The number of Graphs Templates using this Provider."
+msgstr ""
+
+#: stream_providers.php:483
+msgid "Last Observed Inbound"
+msgstr ""
+
+#: stream_providers.php:486
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr ""
+
+#: stream_providers.php:492
+msgid "Streams"
+msgstr ""
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "No"
+msgstr ""
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "Yes"
+msgstr ""
+
+#: stream_providers.php:529
+msgid "No Stream Providers Found"
+msgstr ""
+
+#: stream_receivers.php:143
+msgid "Click 'Continue' to delete the following Stream Provider."
+msgid_plural "Click 'Continue' to delete all following Stream Providers."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_receivers.php:182 stream_receivers.php:513
+msgid "Receiver Name"
+msgstr ""
+
+#: stream_receivers.php:192
+msgid "The Stream Provider sending data to Cacti"
+msgstr ""
+
+#: stream_receivers.php:195
+msgid "None"
+msgstr ""
+
+#: stream_receivers.php:206
+msgid "Server Name"
+msgstr ""
+
+#: stream_receivers.php:207
+msgid "The server hostname to connect to."
+msgstr ""
+
+#: stream_receivers.php:214
+msgid "Port Number"
+msgstr ""
+
+#: stream_receivers.php:215
+msgid "The server port to connect to."
+msgstr ""
+
+#: stream_receivers.php:222
+msgid "User Name"
+msgstr ""
+
+#: stream_receivers.php:223
+msgid "The user name for the connection if any."
+msgstr ""
+
+#: stream_receivers.php:230
+msgid "User Password"
+msgstr ""
+
+#: stream_receivers.php:231
+msgid "The users password for the connection if any."
+msgstr ""
+
+#: stream_receivers.php:238
+msgid "Connection Topic"
+msgstr ""
+
+#: stream_receivers.php:239
+msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgstr ""
+
+#: stream_receivers.php:252
+msgid "Number of Metrics Observed"
+msgstr ""
+
+#: stream_receivers.php:253
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr ""
+
+#: stream_receivers.php:258
+msgid "Number of Devices Observed"
+msgstr ""
+
+#: stream_receivers.php:259
+msgid "The number of Devices currenlty coming into this Stream Provider."
+msgstr ""
+
+#: stream_receivers.php:290
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr ""
+
+#: stream_receivers.php:292
+msgid "Stream Receiver [new]"
+msgstr ""
+
+#: stream_receivers.php:516
+msgid "The name of this Stream Receiver."
+msgstr ""
+
+#: stream_receivers.php:521
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr ""
+
+#: stream_receivers.php:526
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr ""
+
+#: stream_receivers.php:528
+msgid "Data Classes"
+msgstr ""
+
+#: stream_receivers.php:531
+msgid "The number of Data Classes being received by this Receiver."
+msgstr ""
+
+#: stream_receivers.php:533
+msgid "Data Metrics"
+msgstr ""
+
+#: stream_receivers.php:536
+msgid "The number of Data Metrics being received by this Receiver."
+msgstr ""
+
+#: stream_receivers.php:541 stream_receivers.php:546
+msgid "The number of Graphs using this Provider."
+msgstr ""
+
+#: stream_receivers.php:543
+msgid "Graphs Using"
+msgstr ""
+
+#: stream_receivers.php:548
+msgid "Mapped Metrics"
+msgstr ""
+
+#: stream_receivers.php:551
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr ""
+
+#: stream_receivers.php:553
+msgid "Graph Templates"
+msgstr ""
+
+#: stream_receivers.php:556 stream_receivers.php:561
+msgid "The number of Graphs Templates using this Receiver."
+msgstr ""
+
+#: stream_receivers.php:558
+msgid "Last Observed"
+msgstr ""
+
+#: stream_receivers.php:601
+msgid "No Stream Receivers"
+msgstr ""

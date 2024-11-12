@@ -22,7 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
-function process_telegraf(&$json, $host) {
+function process_telegraf(&$json, $host, $provider_id = 1) {
 	$pjson = array();
 
 	if (isset($json['metrics']) && cacti_sizeof($json['metrics'])) {
@@ -36,19 +36,11 @@ function process_telegraf(&$json, $host) {
 	$metrics = 0;
 
 	$save = array();
-	$save['sequence'] = 0;
+
+	$save['sequence']    = 0;
+	$save['provider_id'] = $provider_id;
 
 	$host_save = array();
-
-	if (PHP_SAPI == 'cli') {
-		$save['client_address']   = gethostbyname($host);
-		$save['provider_id']      = 2;
-		$host_save['provider_id'] = 1;
-	} else {
-		$save['client_address']   = get_client_addr();
-		$save['provider_id']      = 1;
-		$host_save['provider_id'] = 1;
-	}
 
 	foreach($pjson as $json) {
 		foreach($json as $key => $detail) {
@@ -69,7 +61,7 @@ function process_telegraf(&$json, $host) {
 								$ip   = gethostbyname($host);
 
 								$host_save['host'] = $host;
-								$host_save['last_observed'] = date('Y-d-m H:i:s');
+								$host_save['last_observed'] = date('Y-m-d H:i:s');
 
 								$host_id = db_fetch_cell_prepared('SELECT id
 									FROM host
@@ -78,8 +70,10 @@ function process_telegraf(&$json, $host) {
 
 								if ($host_id > 0) {
 									$host_save['host_id'] = $host_id;
+									$save['host_id'] = $host_id;
 								} else {
 									$host_save['host_id'] = 0;
+									$save['host_id'] = 0;
 									cacti_log('Unknown Cacti Host');
 								}
 
@@ -141,15 +135,105 @@ function process_telegraf(&$json, $host) {
 			}
 
 			$save = array();
-			$save['sequence'] = 0;
+
+			$save['sequence']    = 0;
+			$save['provider_id'] = $provider_id;
 		}
 	}
 
-	db_execute_prepared('REPLACE INTO stream_hosts
-		(provider_id, host, host_id)
-		VALUES (?, ?, ?)',
-		array($host_save['provider_id'], $host_save['host'], $host_save['host_id']));
+	track_device_status($host);
 
 	return $metrics;
+}
+
+function track_device_status($host) {
+	/**
+	 * This devices structure will keep track of statistics
+	 * for active devices.  These devices will time out over time
+	 * and update the stream_receivers and stream_providers
+	 * tables.
+	 */
+	static $device_last_update = array();
+
+	$refresh = true;
+
+	if (!isset($device_last_update[$host])) {
+		$device_last_update[$host] = time();
+	} elseif (time() - $device_last_update[$host] < 60) {
+		$refresh = false;
+	}
+
+	if ($refresh) {
+		$metrics = db_fetch_row_prepared("SELECT provider_id, host, host_id,
+			COUNT(*) AS records,
+			COUNT(DISTINCT class) AS classes,
+			COUNT(DISTINCT field) AS metrics,
+			MAX(date_observed) AS last_observed
+			FROM stream_metrics
+			WHERE host = ?
+			AND UNIX_TIMESTAMP(date_observed) > (UNIX_TIMESTAMP() - 60)
+			GROUP BY host",
+			array($host));
+
+		if (cacti_sizeof($metrics)) {
+			db_execute_prepared('INSERT INTO stream_hosts
+				(provider_id, host, host_id, records, classes, metrics, last_observed)
+				VALUES (?, ?, ?, ?, ?, ?, ?)
+				ON DUPLICATE KEY UPDATE
+					records = VALUES(records),
+					classes = VALUES(classes),
+					metrics = VALUES(metrics),
+					last_observed = VALUES(last_observed)',
+				array(
+					$metrics['provider_id'],
+					$metrics['host'],
+					$metrics['host_id'],
+					$metrics['records'],
+					$metrics['classes'],
+					$metrics['metrics'],
+					$metrics['last_observed']
+				)
+			);
+
+			$device_last_update[$host] = time();
+		}
+	}
+
+	return true;
+}
+
+function is_receiver_enabled($id) {
+	static $last_checked = array();
+	static $last_status  = array();
+
+	$check = true;
+
+	if (!isset($last_checked[$id])) {
+		$last_checked[$id] = time();
+	} elseif (time() - $last_checked[$id] < 60) {
+		$check = false;
+	}
+
+	if ($check) {
+		$enabled = db_fetch_cell_prepared('SELECT COUNT(*)
+			FROM stream_providers AS sp
+			INNER JOIN stream_receivers AS sr
+			ON sr.provider_id = sp.id
+			WHERE sr.id = ?
+			AND sp.disabled = ""
+			AND sr.disabled = ""',
+			array($id));
+
+		$last_status[$id] = $enabled;
+		$last_checked[$id] = time();
+	} else {
+		$enabled = $last_status[$id];
+	}
+
+	if ($enabled && api_plugin_is_enabled('stream')) {
+		return true;
+	} else {
+		return false;
+	}
 }
 

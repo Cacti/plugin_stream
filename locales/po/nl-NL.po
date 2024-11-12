@@ -1,0 +1,666 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2024-11-12 14:36-0500\n"
+"PO-Revision-Date: 2024-11-12 14:49-0500\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.4.4\n"
+
+#: setup.php:31
+msgid "Data Stream Administration"
+msgstr "Beheer van gegevensstromen"
+
+#: setup.php:94
+msgid "Data Collection"
+msgstr "Data verzameling"
+
+#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
+#: setup.php:108
+msgid "Data Streams"
+msgstr "Gegevensstromen"
+
+#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+msgid "Providers"
+msgstr "Aanbieders"
+
+#: setup.php:96
+msgid "Receivers"
+msgstr "Ontvangers"
+
+#: setup.php:97 stream_receivers.php:538
+msgid "Devices"
+msgstr "Apparaten"
+
+#: setup.php:98
+msgid "Metrics"
+msgstr "Prestatie Informatie"
+
+#: setup.php:99
+msgid "Templates"
+msgstr "Templates"
+
+#: setup.php:105
+msgid "System Administration"
+msgstr "Systeembeheer"
+
+#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+msgid "Stream Providers"
+msgstr "Aanbieders streamen"
+
+#: setup.php:122 setup.php:143
+msgid "(view)"
+msgstr "(bekijk)"
+
+#: setup.php:129 setup.php:150
+#, fuzzy
+msgid "(save)"
+msgstr "Opslaan"
+
+#: setup.php:136 stream_receivers.php:567
+msgid "Stream Receivers"
+msgstr "Stream ontvangers"
+
+#: setup.php:164
+#, fuzzy
+msgid "Stream Settings"
+msgstr "Instellingen auditlogboek"
+
+#: setup.php:169
+msgid "Stream"
+msgstr "Timeline"
+
+#: stream.php:44
+msgid "Cacti Stream Receiver"
+msgstr "Cacti Stream-ontvanger"
+
+#: stream.php:46
+#, php-format
+msgid "Unknown Agent %s"
+msgstr "Onbekende agent %s"
+
+#: stream.php:47
+msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
+msgstr "Dit eindpunt is ontworpen voor Stream Data Sources.  Configureer uw streamprovider om naar deze locatie te verwijzen en gebruik de JSON-uitvoerindeling."
+
+#: stream.php:48
+msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
+msgstr "Wanneer u dit doet, kan de Cacti Stream-plug-in het gegevenstype detecteren en vervolgens gegevensbronnen en grafieken maken die gebruikmaken van de Stream Data Input-methode."
+
+#: stream_providers.php:29 stream_receivers.php:29
+#, fuzzy
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: stream_providers.php:30 stream_receivers.php:30
+msgid "Disable"
+msgstr "Uitschakelen"
+
+#: stream_providers.php:31 stream_receivers.php:31
+msgid "Enable"
+msgstr "Inschakelen"
+
+#: stream_providers.php:148
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider te verwijderen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders te verwijderen."
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Cancel"
+msgstr "Annuleer"
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Continue"
+msgstr "Volgende"
+
+#: stream_providers.php:153 stream_receivers.php:148
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Streamprovider verwijderen"
+msgstr[1] "Streamproviders verwijderen"
+
+#: stream_providers.php:157
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider uit te schakelen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders uit te schakelen."
+
+#: stream_providers.php:162
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "Streamprovider uitschakelen"
+msgstr[1] "Streamproviders uitschakelen"
+
+#: stream_providers.php:166
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider in te schakelen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders in te schakelen."
+
+#: stream_providers.php:171
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "Streamprovider inschakelen"
+msgstr[1] "Streamproviders inschakelen"
+
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
+msgid "Provider Name"
+msgstr "Aanbieders naam"
+
+#: stream_providers.php:204 stream_receivers.php:183
+msgid "The Name for this Provider."
+msgstr "De naam voor deze aanbieder."
+
+#: stream_providers.php:208 stream_receivers.php:187
+msgid "New Stream Provider"
+msgstr "Nieuwe Stream Provider"
+
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+#: stream_providers.php:213 stream_receivers.php:200
+msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
+msgstr "Als u tijdelijk alle streams-feeds van deze provider wilt uitschakelen, vinkt u dit selectievakje aan."
+
+#: stream_providers.php:219 stream_receivers.php:246
+msgid "Number of Classes Observed"
+msgstr "Aantal waargenomen klassen"
+
+#: stream_providers.php:220 stream_receivers.php:247
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Het aantal waargenomen klassen van deze streamprovider."
+
+#: stream_providers.php:225
+msgid "Number of Feeds Observed"
+msgstr "Aantal waargenomen feeds"
+
+#: stream_providers.php:226
+msgid "The number of feeds currenlty coming into this Stream Provider."
+msgstr "Het aantal feeds dat momenteel in deze Stream Provider binnenkomt."
+
+#: stream_providers.php:231 stream_receivers.php:264
+msgid "Number of Data Sources Created"
+msgstr "Aantal aangemaakte gegevensbronnen"
+
+#: stream_providers.php:232 stream_receivers.php:265
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Het aantal gegevensbronnen dat aan deze streamprovider is toegewezen."
+
+#: stream_providers.php:237 stream_receivers.php:270
+msgid "Last Observed Active"
+msgstr "Laatst waargenomen actief"
+
+#: stream_providers.php:238 stream_receivers.php:271
+msgid "The last time that data was received by this Stream provider."
+msgstr "De laatste keer dat die gegevens door deze Stream provider zijn ontvangen."
+
+#: stream_providers.php:257
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "Stream Provider [bewerken: %s]"
+
+#: stream_providers.php:259
+msgid "Stream Provider [new]"
+msgstr "Stream Provider [nieuw]"
+
+#: stream_providers.php:263 stream_providers.php:513
+msgid "Never"
+msgstr "Nooit"
+
+#: stream_providers.php:337 stream_receivers.php:398
+msgid "Search"
+msgstr "Zoeken"
+
+#: stream_providers.php:347 stream_receivers.php:408
+msgid "Default"
+msgstr "Standaard"
+
+#: stream_providers.php:360 stream_receivers.php:421
+msgid "In Use"
+msgstr "In gebruik"
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Go"
+msgstr "Ga"
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Set/Refresh Filters"
+msgstr "Stel in/vernieuw filters"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear"
+msgstr "Herstel"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear Filters"
+msgstr "Stel filters opnieuw in"
+
+#: stream_providers.php:451
+msgid "The name of this Stream Provider."
+msgstr "De naam van deze Stream Provider."
+
+#: stream_providers.php:454 stream_receivers.php:519
+msgid "Deletable"
+msgstr "Verwijderbaar"
+
+#: stream_providers.php:456
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Providers die in gebruik zijn, kunnen niet worden verwijderd.  Aanbieders die in gebruik zijn, kunnen niet worden verwijderd.  Verwijder Stream Graphs voordat u de provider verwijdert."
+
+#: stream_providers.php:461
+msgid "Is this Stream Provider Disabled?"
+msgstr "Is deze streamprovider uitgeschakeld?"
+
+#: stream_providers.php:463 stream_receivers.php:524
+msgid "Built-in"
+msgstr "Ingebouwd"
+
+#: stream_providers.php:466
+msgid "Built-in Providers can not be Deleted."
+msgstr "Ingebouwde providers kunnen niet worden verwijderd."
+
+#: stream_providers.php:468
+msgid "Inbound Classes"
+msgstr "Inkomende lessen"
+
+#: stream_providers.php:471 stream_providers.php:476
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "Het aantal feeds dat gebruikmaakt van deze Stream Provider."
+
+#: stream_providers.php:473
+msgid "Inbound Feeds"
+msgstr "Inkomende feeds"
+
+#: stream_providers.php:478
+msgid "Active Data Sources"
+msgstr "Actieve gegevensbronnen"
+
+#: stream_providers.php:481
+msgid "The number of Graphs Templates using this Provider."
+msgstr "Het aantal grafieksjablonen dat gebruik maakt van deze provider."
+
+#: stream_providers.php:483
+msgid "Last Observed Inbound"
+msgstr "Laatst waargenomen inkomend"
+
+#: stream_providers.php:486
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "De laatste keer dat deze Stream Provider records in Cactussen heeft ingevoegd."
+
+#: stream_providers.php:492
+msgid "Streams"
+msgstr "Streams"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "No"
+msgstr "Nee"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "Yes"
+msgstr "Ja"
+
+#: stream_providers.php:529
+#, fuzzy
+msgid "No Stream Providers Found"
+msgstr "Geen auditlogboekgebeurtenissen gevonden"
+
+#: stream_receivers.php:143
+msgid "Click 'Continue' to delete the following Stream Provider."
+msgid_plural "Click 'Continue' to delete all following Stream Providers."
+msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider te verwijderen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders te verwijderen."
+
+#: stream_receivers.php:182 stream_receivers.php:513
+msgid "Receiver Name"
+msgstr "Ontvanger Naam"
+
+#: stream_receivers.php:192
+msgid "The Stream Provider sending data to Cacti"
+msgstr "De Stream Provider verzendt gegevens naar Cacti"
+
+#: stream_receivers.php:195
+msgid "None"
+msgstr "Geen"
+
+#: stream_receivers.php:206
+msgid "Server Name"
+msgstr "Server Naam"
+
+#: stream_receivers.php:207
+msgid "The server hostname to connect to."
+msgstr "De hostnaam van de server waarmee verbinding moet worden gemaakt."
+
+#: stream_receivers.php:214
+msgid "Port Number"
+msgstr "Poortnummer"
+
+#: stream_receivers.php:215
+msgid "The server port to connect to."
+msgstr "De serverpoort om verbinding mee te maken."
+
+#: stream_receivers.php:222
+msgid "User Name"
+msgstr "Gebruikersnaam"
+
+#: stream_receivers.php:223
+msgid "The user name for the connection if any."
+msgstr "De gebruikersnaam voor de verbinding, indien aanwezig."
+
+#: stream_receivers.php:230
+msgid "User Password"
+msgstr "Gebruikerswachtwoord"
+
+#: stream_receivers.php:231
+msgid "The users password for the connection if any."
+msgstr "Het wachtwoord van de gebruiker voor de verbinding, indien van toepassing."
+
+#: stream_receivers.php:238
+msgid "Connection Topic"
+msgstr "Onderwerp van de verbinding"
+
+#: stream_receivers.php:239
+msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgstr "Voor bronnen van het AMQP-type, zoals MQTT, Reddis, Kafka, enz., de naam van het onderwerp."
+
+#: stream_receivers.php:252
+msgid "Number of Metrics Observed"
+msgstr "Aantal waargenomen metrische gegevens"
+
+#: stream_receivers.php:253
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Het aantal waargenomen metrische gegevens van deze streamprovider."
+
+#: stream_receivers.php:258
+msgid "Number of Devices Observed"
+msgstr "Aantal waargenomen apparaten"
+
+#: stream_receivers.php:259
+msgid "The number of Devices currenlty coming into this Stream Provider."
+msgstr "Het aantal apparaten dat momenteel in deze Stream Provider komt."
+
+#: stream_receivers.php:290
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "Stream-ontvanger [bewerken: %s]"
+
+#: stream_receivers.php:292
+msgid "Stream Receiver [new]"
+msgstr "Stream-ontvanger [nieuw]"
+
+#: stream_receivers.php:516
+msgid "The name of this Stream Receiver."
+msgstr "De naam van deze Stream Receiver."
+
+#: stream_receivers.php:521
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Aanbieders die in gebruik zijn, kunnen niet worden verwijderd.  In gebruik wordt gedefinieerd als waarnaar wordt verwezen door een grafiek of een grafieksjabloon."
+
+#: stream_receivers.php:526
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Als een ontvanger is ingebouwd, kan deze niet worden verwijderd.  Het kan worden bewerkt, maar niet verwijderd."
+
+#: stream_receivers.php:528
+msgid "Data Classes"
+msgstr "Data Klassen"
+
+#: stream_receivers.php:531
+msgid "The number of Data Classes being received by this Receiver."
+msgstr "Het aantal gegevensklassen dat door deze ontvanger wordt ontvangen."
+
+#: stream_receivers.php:533
+msgid "Data Metrics"
+msgstr "Metrische gegevens"
+
+#: stream_receivers.php:536
+msgid "The number of Data Metrics being received by this Receiver."
+msgstr "Het aantal metrische gegevens dat door deze ontvanger wordt ontvangen."
+
+#: stream_receivers.php:541 stream_receivers.php:546
+msgid "The number of Graphs using this Provider."
+msgstr "Het aantal grafieken dat deze provider gebruikt."
+
+#: stream_receivers.php:543
+msgid "Graphs Using"
+msgstr "Grafiek gebruikt"
+
+#: stream_receivers.php:548
+msgid "Mapped Metrics"
+msgstr "In kaart gebrachte metrische gegevens"
+
+#: stream_receivers.php:551
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Het aantal klassestatistieken dat is toegewezen aan een cactussengegevensbron."
+
+#: stream_receivers.php:553
+msgid "Graph Templates"
+msgstr "Grafiektemplates"
+
+#: stream_receivers.php:556 stream_receivers.php:561
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "Het aantal grafieksjablonen dat deze ontvanger gebruikt."
+
+#: stream_receivers.php:558
+msgid "Last Observed"
+msgstr "Laatst waargenomen"
+
+#: stream_receivers.php:601
+msgid "No Stream Receivers"
+msgstr "Geen stream-ontvangers"
+
+#, fuzzy
+#~ msgid "Audit Event Log"
+#~ msgstr "Auditgebeurtenislogboek"
+
+#, fuzzy
+#~ msgid "Misc"
+#~ msgstr "Diversen"
+
+#, fuzzy
+#~ msgid "How long do you wish Audit Log entries to be retained?"
+#~ msgstr "Hoe lang wilt u dat de gegevens uit het auditlogboek worden bewaard?"
+
+#, fuzzy
+#~ msgid "Audit Log Retention"
+#~ msgstr "Audit Logboek Behoud"
+
+#, fuzzy
+#~ msgid "Check this box, if you want the Audit Log to track GUI activities."
+#~ msgstr "Vink dit vakje aan als u wilt dat het auditlogboek de GUI-activiteiten volgt."
+
+#, fuzzy
+#~ msgid "Enable Audit Log"
+#~ msgstr "Auditlogboek inschakelen"
+
+#, fuzzy
+#~ msgid "%d Years"
+#~ msgstr "%d Jaren"
+
+#, fuzzy
+#~ msgid "%d Year"
+#~ msgstr "%d Jaar"
+
+#, fuzzy
+#~ msgid "%d Months"
+#~ msgstr "%d Maanden"
+
+#, fuzzy
+#~ msgid "%d Month"
+#~ msgstr "%d Maand"
+
+#, fuzzy
+#~ msgid "%d Weeks"
+#~ msgstr "%d Weken"
+
+#, fuzzy
+#~ msgid "Indefinitely"
+#~ msgstr "Onbeperkt"
+
+#, fuzzy
+#~ msgid "Allows Administrators to view change activity on the Cacti server.  Administrators can also export the audit log for analysis purposes."
+#~ msgstr "Stelt beheerders in staat om wijzigingsactiviteiten op de Cactus-server te bekijken.  Beheerders kunnen het auditlogboek ook exporteren voor analysedoeleinden."
+
+#, fuzzy
+#~ msgid "View Audit Log"
+#~ msgstr "Bekijk auditlogboek"
+
+#, fuzzy
+#~ msgid "Technical Support"
+#~ msgstr "Technische ondersteuning"
+
+#, fuzzy
+#~ msgid "View Cacti Audit Log"
+#~ msgstr "Bekijk het auditlogboek van de cactussen"
+
+#, fuzzy
+#~ msgid "Audit Event Details"
+#~ msgstr "Details van het auditevenement"
+
+#, fuzzy
+#~ msgid "N/A"
+#~ msgstr "N/B"
+
+#, fuzzy
+#~ msgid "The time the Event took place."
+#~ msgstr "De tijd dat het evenement plaatsvond."
+
+#, fuzzy
+#~ msgid "Event Time"
+#~ msgstr "Evenement Tijd"
+
+#, fuzzy
+#~ msgid "The IP Address of the requester."
+#~ msgstr "Het IP-adres van de aanvrager."
+
+#, fuzzy
+#~ msgid "IP Address"
+#~ msgstr "IP-adres"
+
+#, fuzzy
+#~ msgid "The browser type of the requester."
+#~ msgstr "Het type browser van de aanvrager."
+
+#, fuzzy
+#~ msgid "User Agent"
+#~ msgstr "Gebruiker agent"
+
+#, fuzzy
+#~ msgid "The Cacti Action requested.  Hover over action to see $_POST data."
+#~ msgstr "De gevraagde Cactusactie.  Beweeg de muis over de actie om $_POST data te zien."
+
+#, fuzzy
+#~ msgid "Action"
+#~ msgstr "Actie"
+
+#, fuzzy
+#~ msgid "The user who generated the event."
+#~ msgstr "De gebruiker die het evenement heeft gegenereerd."
+
+#, fuzzy
+#~ msgid "The page where the event was generated."
+#~ msgstr "De pagina waar het evenement is gegenereerd."
+
+#, fuzzy
+#~ msgid "Page Name"
+#~ msgstr "Paginanaam"
+
+#, fuzzy
+#~ msgid "Audit Events"
+#~ msgstr "Audit Evenementen"
+
+#, fuzzy
+#~ msgid "Purge Log Events"
+#~ msgstr "Logboekgebeurtenissen zuiveren"
+
+#, fuzzy
+#~ msgid "Purge"
+#~ msgstr "Legen"
+
+#, fuzzy
+#~ msgid "Export Log Events"
+#~ msgstr "Logboekgebeurtenissen exporteren"
+
+#, fuzzy
+#~ msgid "Export"
+#~ msgstr "Exporteer"
+
+#, fuzzy
+#~ msgid "Events"
+#~ msgstr "Gebeurtenissen"
+
+#, fuzzy
+#~ msgid "cli"
+#~ msgstr "cliënteel"
+
+#, fuzzy
+#~ msgid "User"
+#~ msgstr "Gebruiker"
+
+#, fuzzy
+#~ msgid "All"
+#~ msgstr "Alle"
+
+#, fuzzy
+#~ msgid "Page"
+#~ msgstr "Pagina"
+
+#, fuzzy
+#~ msgid "Audit Log"
+#~ msgstr "Auditlogboek"
+
+#, fuzzy
+#~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
+#~ msgid "page, user_id, username, action, ip_address, user_agent, event_time, post"
+#~ msgstr "pagina, user_id, gebruikersnaam, actie, ip_address, user_agent, event_time, post"
+
+#, fuzzy
+#~ msgid "Audit Log Purged by %s"
+#~ msgstr "Auditlogboek Gezuiverd door %s"
+
+#, fuzzy
+#~ msgid "Value"
+#~ msgstr "Waarde"
+
+#, fuzzy
+#~ msgid "Attrib"
+#~ msgstr "Attribuut"
+
+#, fuzzy
+#~ msgid "Script:"
+#~ msgstr "Script:"
+
+#, fuzzy
+#~ msgid "Action:"
+#~ msgstr "(Actie)"
+
+#, fuzzy
+#~ msgid "Date:"
+#~ msgstr "Datum"
+
+#, fuzzy
+#~ msgid "IP Address:"
+#~ msgstr "IP-adres"
+
+#, fuzzy
+#~ msgid "User:"
+#~ msgstr "Gebruiker:"
+
+#, fuzzy
+#~ msgid "Page:"
+#~ msgstr "Pagina"

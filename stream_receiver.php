@@ -36,6 +36,7 @@ ini_set('max_runtime', '-1');
 ini_set('memory_limit', '-1');
 
 set_time_limit(0);
+ini_set('max_execution_time', '-1');
 ob_implicit_flush();
 
 chdir(__DIR__ . '/../../');
@@ -50,8 +51,6 @@ use PhpMqtt\Client\Examples\Shared\SimpleLogger;
 use PhpMqtt\Client\Exceptions\MqttClientException;
 use PhpMqtt\Client\MqttClient;
 use Psr\Log\LogLevel;
-
-ini_set('max_execution_time', '-1');
 
 $debug     = false;
 $force     = false;
@@ -69,6 +68,8 @@ $longopts = array(
 );
 
 $options = getopt($shortopts, $longopts);
+
+global $reload, $debug;
 
 foreach($options as $arg => $value) {
 	switch($arg) {
@@ -113,7 +114,7 @@ if (function_exists('pcntl_signal')) {
 }
 
 $receiver  = db_fetch_row_prepared('SELECT *
-	FROM stream_receiver
+	FROM stream_receivers
 	WHERE id = ? AND id > 1',
 	array($stream_id));
 
@@ -131,41 +132,47 @@ if (cacti_sizeof($receiver)) {
 	cacti_log("WARNING: Stream Receiver child_$stream_id is starting up", false, 'STREAM');
 
 	// Telegraf MQTT Receiver
-	if ($reciever['provider_id'] == 2) {
+	if ($receiver['provider_id'] == 2) {
 		start_mqtt_telegraf($receiver);
 	}
+
+	unregister_process('stream', $taskname, $config['poller_id'], getmypid());
 }
 
 exit(0);
 
 function start_mqtt_telegraf($receiver) {
-	global $client;
+	global $client, $reload;
 
-	$server    = '192.168.11.198';
-	$port      = 1883;
-	$id        = 'streams';
-	$username  = 'guest';
-	$password  = 'guest';
-	$topic     = 'telegraf';
+	$server    = $receiver['server'];
+	$port      = $receiver['port'];
+	$username  = $receiver['username'];
+	$password  = $receiver['password'];
+	$topic     = $receiver['topic'];
 	$debug     = true;
+
+	if ($server == 'localhost') {
+		$server = gethostbyname(gethostname());
+	}
+
+	debug("The Topic is /$topic");
+	debug("The User is: $username, The Password is: $password");
+	debug("The Server is: $server:$port");
 
 	try {
 		$client = new MqttClient($server, $port, 'cacti');
 
-//		pcntl_signal(SIGINT, function (int $signal, $info) use ($client) {
-//			$client->interrupt();
-//		});
-
 		$connectionSettings = (new ConnectionSettings)->setUsername($username)->setPassword($password);
 
 		debug('About to Connect');
+
 		$client->connect($connectionSettings, true);
 
 		if (is_object($client)) {
 			debug('About to Subscribe');
 
-			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use ($client) {
-				if (api_plugin_is_enabled('stream')) {
+			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use ($client, $receiver, $reload) {
+				if (is_receiver_enabled($receiver['id'])) {
 					$json = array();
 
 					/* get the host from the topic */
@@ -174,16 +181,18 @@ function start_mqtt_telegraf($receiver) {
 					$host  = $tdata[1];
 					$json = json_decode($message, true);
 
-					printf('Received response on topic [%s]: from host %s' . PHP_EOL, $topic, $host);
+					printf('%s, Received response on topic [%s]: from host %s' . PHP_EOL, date('Y-m-d H:i:s'), $topic, $host);
 
-					$metrics = process_telegraf($json, $host);
+					$metrics = process_telegraf($json, $host, $receiver['provider_id']);
+				} else {
+					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
 				}
 
 				if ($reload) {
 					$receiver  = db_fetch_row_prepared('SELECT *
 						FROM stream_receivers
 						WHERE id = ?',
-						array($stream_id));
+						array($receiver['id']));
 
 					$reload = false;
 				}
@@ -218,10 +227,6 @@ function debug($string) {
 function sig_handler($signo) {
 	global $taskname, $client, $force, $config, $reload, $stream_sighup_settings;
 
-	if (is_resource($client)) {
-		$client->interrupt();
-	}
-
 	switch ($signo) {
 		case SIGHUP:
 			cacti_log('NOTE: Stream Receiver received request to reload is running configuration.', false, 'STREAM');
@@ -236,6 +241,11 @@ function sig_handler($signo) {
 		case SIGTERM:
 		case SIGINT:
 			cacti_log("WARNING: Stream Receiver $taskname is shutting down by signal!", false, 'STREAM');
+
+			if (is_object($client)) {
+				cacti_log('Interrupting Client');
+				$client->interrupt();
+			}
 
 			if (!$force) {
 				unregister_process('stream', $taskname, $config['poller_id'], getmypid());

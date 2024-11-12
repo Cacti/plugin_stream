@@ -1,0 +1,669 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2024-11-12 14:36-0500\n"
+"PO-Revision-Date: 2024-11-12 14:43-0500\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: el_GR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.4.4\n"
+
+#: setup.php:31
+msgid "Data Stream Administration"
+msgstr "Διαχείριση ροής δεδομένων"
+
+#: setup.php:94
+msgid "Data Collection"
+msgstr "Συλλογή δεδομένων"
+
+#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
+#: setup.php:108
+msgid "Data Streams"
+msgstr "Ροές δεδομένων"
+
+#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+msgid "Providers"
+msgstr "Επαγγελματίες"
+
+#: setup.php:96
+msgid "Receivers"
+msgstr "Παραλήπτες"
+
+#: setup.php:97 stream_receivers.php:538
+msgid "Devices"
+msgstr "Τύπος Συσκευής"
+
+#: setup.php:98
+msgid "Metrics"
+msgstr "Αναλυτικά"
+
+#: setup.php:99
+msgid "Templates"
+msgstr "Πρότυπα"
+
+#: setup.php:105
+msgid "System Administration"
+msgstr "Διαχείριση συστήματος"
+
+#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+msgid "Stream Providers"
+msgstr "Πάροχοι ροής"
+
+#: setup.php:122 setup.php:143
+#, fuzzy
+msgid "(view)"
+msgstr "Προβολή"
+
+#: setup.php:129 setup.php:150
+#, fuzzy
+msgid "(save)"
+msgstr "Αποθήκευση"
+
+#: setup.php:136 stream_receivers.php:567
+msgid "Stream Receivers"
+msgstr "Δέκτες ροής"
+
+#: setup.php:164
+#, fuzzy
+msgid "Stream Settings"
+msgstr "Ρυθμίσεις καταγραφής ελέγχου"
+
+#: setup.php:169
+msgid "Stream"
+msgstr "Κανάλι"
+
+#: stream.php:44
+msgid "Cacti Stream Receiver"
+msgstr "Δέκτης ροής κάκτων"
+
+#: stream.php:46
+#, php-format
+msgid "Unknown Agent %s"
+msgstr "Άγνωστος πράκτορας %s"
+
+#: stream.php:47
+msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
+msgstr "Αυτό το τελικό σημείο έχει σχεδιαστεί για προελεύσεις δεδομένων ροής.  Ρυθμίστε τις παραμέτρους του παρόχου ροής ώστε να οδηγεί σε αυτήν την τοποθεσία και χρησιμοποιήστε τη μορφή εξόδου JSON."
+
+#: stream.php:48
+msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
+msgstr "Όταν το κάνετε αυτό, η προσθήκη Cacti Stream μπορεί να ανιχνεύσει τον τύπο δεδομένων και, στη συνέχεια, να δημιουργήσει πηγές δεδομένων και γραφήματα που χρησιμοποιούν τη μέθοδο εισαγωγής δεδομένων ροής."
+
+#: stream_providers.php:29 stream_receivers.php:29
+msgid "Delete"
+msgstr "Διαγραφή"
+
+#: stream_providers.php:30 stream_receivers.php:30
+msgid "Disable"
+msgstr "Απενεργοποίηση"
+
+#: stream_providers.php:31 stream_receivers.php:31
+msgid "Enable"
+msgstr "Ενεργοποίηση"
+
+#: stream_providers.php:148
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε τον ακόλουθο πάροχο ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε όλους τους ακόλουθους παρόχους ροής."
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Continue"
+msgstr "Συνέχεια"
+
+#: stream_providers.php:153 stream_receivers.php:148
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Διαγραφή παρόχου ροής"
+msgstr[1] "Διαγραφή παρόχων ροής"
+
+#: stream_providers.php:157
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε τον ακόλουθο πάροχο ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε όλους τους ακόλουθους παρόχους ροής."
+
+#: stream_providers.php:162
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "Απενεργοποίηση παρόχου ροής"
+msgstr[1] "Απενεργοποίηση υπηρεσιών παροχής ροής"
+
+#: stream_providers.php:166
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε τον ακόλουθο πάροχο ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε όλους τους ακόλουθους παρόχους ροής."
+
+#: stream_providers.php:171
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "Ενεργοποίηση παρόχου ροής"
+msgstr[1] "Ενεργοποίηση παρόχων ροής"
+
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
+msgid "Provider Name"
+msgstr "Όνομα Πάροχου"
+
+#: stream_providers.php:204 stream_receivers.php:183
+msgid "The Name for this Provider."
+msgstr "Το όνομα αυτού του παρόχου."
+
+#: stream_providers.php:208 stream_receivers.php:187
+msgid "New Stream Provider"
+msgstr "Νέος πάροχος ροής"
+
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+msgid "Disabled"
+msgstr "Απενεργοποιημένο"
+
+#: stream_providers.php:213 stream_receivers.php:200
+msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
+msgstr "Αν θέλετε προσωρινά να απενεργοποιήσετε όλες τις ροές τροφοδοσίας από αυτόν τον πάροχο, επιλέξτε αυτό το πλαίσιο ελέγχου."
+
+#: stream_providers.php:219 stream_receivers.php:246
+msgid "Number of Classes Observed"
+msgstr "Αριθμός κατηγοριών που παρατηρήθηκαν"
+
+#: stream_providers.php:220 stream_receivers.php:247
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Ο αριθμός των παρατηρούμενων κλάσεων από αυτόν τον πάροχο ροής."
+
+#: stream_providers.php:225
+msgid "Number of Feeds Observed"
+msgstr "Αριθμός τροφοδοσιών που παρατηρήθηκαν"
+
+#: stream_providers.php:226
+msgid "The number of feeds currenlty coming into this Stream Provider."
+msgstr "Ο αριθμός των ροών που εισέρχονται επί του παρόντος σε αυτόν τον πάροχο ροής."
+
+#: stream_providers.php:231 stream_receivers.php:264
+msgid "Number of Data Sources Created"
+msgstr "Αριθμός προελεύσεων δεδομένων που δημιουργήθηκαν"
+
+#: stream_providers.php:232 stream_receivers.php:265
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Ο αριθμός των προελεύσεων δεδομένων που έχουν αντιστοιχιστεί σε αυτήν την υπηρεσία παροχής ροής."
+
+#: stream_providers.php:237 stream_receivers.php:270
+msgid "Last Observed Active"
+msgstr "Τελευταία παρατηρήθηκε ενεργό"
+
+#: stream_providers.php:238 stream_receivers.php:271
+msgid "The last time that data was received by this Stream provider."
+msgstr "Την τελευταία φορά που ελήφθησαν αυτά τα δεδομένα από αυτόν τον πάροχο ροής."
+
+#: stream_providers.php:257
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "Πάροχος ροής [επεξεργασία: %s]"
+
+#: stream_providers.php:259
+msgid "Stream Provider [new]"
+msgstr "Πάροχος ροής [νέο]"
+
+#: stream_providers.php:263 stream_providers.php:513
+msgid "Never"
+msgstr "Ποτέ"
+
+#: stream_providers.php:337 stream_receivers.php:398
+msgid "Search"
+msgstr "Αναζήτηση"
+
+#: stream_providers.php:347 stream_receivers.php:408
+msgid "Default"
+msgstr "Προεπιλογή"
+
+#: stream_providers.php:360 stream_receivers.php:421
+msgid "In Use"
+msgstr "Σε χρήση"
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Go"
+msgstr "Πήγαινε"
+
+#: stream_providers.php:365 stream_receivers.php:426
+#, fuzzy
+msgid "Set/Refresh Filters"
+msgstr "Ρύθμιση / Ανανέωση φίλτρων"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear"
+msgstr "Καθαρισμός"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear Filters"
+msgstr "Καθαρισμός Φίλτρων"
+
+#: stream_providers.php:451
+msgid "The name of this Stream Provider."
+msgstr "Το όνομα αυτής της υπηρεσίας παροχής ροής."
+
+#: stream_providers.php:454 stream_receivers.php:519
+msgid "Deletable"
+msgstr "Δυνατότητα διαγραφής"
+
+#: stream_providers.php:456
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Οι υπηρεσίες παροχής που χρησιμοποιούνται δεν μπορούν να διαγραφούν.  Οι πάροχοι που χρησιμοποιούνται δεν μπορούν να αφαιρεθούν.  Διαγράψτε τα γραφήματα ροής πριν καταργήσετε τον πάροχο."
+
+#: stream_providers.php:461
+msgid "Is this Stream Provider Disabled?"
+msgstr "Είναι απενεργοποιημένος αυτός ο πάροχος ροής;"
+
+#: stream_providers.php:463 stream_receivers.php:524
+msgid "Built-in"
+msgstr "Ενσωματωμένο"
+
+#: stream_providers.php:466
+msgid "Built-in Providers can not be Deleted."
+msgstr "Οι ενσωματωμένοι πάροχοι δεν μπορούν να διαγραφούν."
+
+#: stream_providers.php:468
+msgid "Inbound Classes"
+msgstr "Εισερχόμενες τάξεις"
+
+#: stream_providers.php:471 stream_providers.php:476
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "Ο αριθμός των ροών που αξιοποιούν αυτόν τον πάροχο ροής."
+
+#: stream_providers.php:473
+msgid "Inbound Feeds"
+msgstr "Εισερχόμενες ροές"
+
+#: stream_providers.php:478
+msgid "Active Data Sources"
+msgstr "Ενεργές προελεύσεις δεδομένων"
+
+#: stream_providers.php:481
+msgid "The number of Graphs Templates using this Provider."
+msgstr "Ο αριθμός των προτύπων γραφημάτων που χρησιμοποιούν αυτόν τον πάροχο."
+
+#: stream_providers.php:483
+msgid "Last Observed Inbound"
+msgstr "Τελευταία παρατηρηθείσα εισερχόμενη"
+
+#: stream_providers.php:486
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Την τελευταία φορά που αυτή η υπηρεσία παροχής ροής εισήγαγε εγγραφές στο Cacti."
+
+#: stream_providers.php:492
+msgid "Streams"
+msgstr "Ροές"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "No"
+msgstr "Όχι"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "Yes"
+msgstr "Ναι"
+
+#: stream_providers.php:529
+#, fuzzy
+msgid "No Stream Providers Found"
+msgstr "Δεν βρέθηκαν συμβάντα αρχείων καταγραφής ελέγχου"
+
+#: stream_receivers.php:143
+msgid "Click 'Continue' to delete the following Stream Provider."
+msgid_plural "Click 'Continue' to delete all following Stream Providers."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε τον ακόλουθο πάροχο ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε όλους τους ακόλουθους παρόχους ροής."
+
+#: stream_receivers.php:182 stream_receivers.php:513
+#, fuzzy
+msgid "Receiver Name"
+msgstr "Όνομα Χρήστη"
+
+#: stream_receivers.php:192
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Ο πάροχος ροής στέλνει δεδομένα στην Cacti"
+
+#: stream_receivers.php:195
+msgid "None"
+msgstr "Κανένα"
+
+#: stream_receivers.php:206
+#, fuzzy
+msgid "Server Name"
+msgstr "Όνομα Χρήστη"
+
+#: stream_receivers.php:207
+msgid "The server hostname to connect to."
+msgstr "Το όνομα κεντρικού υπολογιστή διακομιστή στον οποίο θα συνδεθείτε."
+
+#: stream_receivers.php:214
+msgid "Port Number"
+msgstr "Αριθμός θύρας"
+
+#: stream_receivers.php:215
+msgid "The server port to connect to."
+msgstr "Η θύρα διακομιστή στην οποία θα συνδεθείτε."
+
+#: stream_receivers.php:222
+msgid "User Name"
+msgstr "Όνομα Χρήστη"
+
+#: stream_receivers.php:223
+msgid "The user name for the connection if any."
+msgstr "Το όνομα χρήστη για τη σύνδεση, εάν υπάρχει."
+
+#: stream_receivers.php:230
+msgid "User Password"
+msgstr "Κωδικός Χρήστη"
+
+#: stream_receivers.php:231
+msgid "The users password for the connection if any."
+msgstr "Ο κωδικός πρόσβασης χρήστη για τη σύνδεση, εάν υπάρχει."
+
+#: stream_receivers.php:238
+msgid "Connection Topic"
+msgstr "Θέμα σύνδεσης"
+
+#: stream_receivers.php:239
+msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgstr "Για πηγές τύπου AMQP όπως MQTT, Reddis, Kafka κ.λπ., το όνομα θέματος."
+
+#: stream_receivers.php:252
+msgid "Number of Metrics Observed"
+msgstr "Αριθμός μετρήσεων που παρατηρήθηκαν"
+
+#: stream_receivers.php:253
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Ο αριθμός των παρατηρούμενων μετρήσεων από αυτόν τον πάροχο ροής."
+
+#: stream_receivers.php:258
+msgid "Number of Devices Observed"
+msgstr "Αριθμός συσκευών που παρατηρήθηκαν"
+
+#: stream_receivers.php:259
+msgid "The number of Devices currenlty coming into this Stream Provider."
+msgstr "Ο αριθμός των συσκευών που εισέρχονται αυτήν τη στιγμή σε αυτόν τον πάροχο ροής."
+
+#: stream_receivers.php:290
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "Stream Receiver [επεξεργασία: %s]"
+
+#: stream_receivers.php:292
+msgid "Stream Receiver [new]"
+msgstr "Δέκτης ροής [νέο]"
+
+#: stream_receivers.php:516
+msgid "The name of this Stream Receiver."
+msgstr "Το όνομα αυτού του δέκτη ροής."
+
+#: stream_receivers.php:521
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Οι πάροχοι που χρησιμοποιούνται δεν μπορούν να διαγραφούν.  Σε χρήση ορίζεται ότι αναφέρεται από ένα γράφημα ή ένα πρότυπο γραφήματος."
+
+#: stream_receivers.php:526
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Εάν ένας δέκτης είναι ενσωματωμένος, δεν μπορεί να διαγραφεί.  Μπορεί να επεξεργαστεί, αλλά όχι να διαγραφεί."
+
+#: stream_receivers.php:528
+msgid "Data Classes"
+msgstr "δεδομένων"
+
+#: stream_receivers.php:531
+msgid "The number of Data Classes being received by this Receiver."
+msgstr "Ο αριθμός των κατηγοριών δεδομένων που λαμβάνονται από αυτόν τον δέκτη."
+
+#: stream_receivers.php:533
+msgid "Data Metrics"
+msgstr "Μετρήσεις δεδομένων"
+
+#: stream_receivers.php:536
+msgid "The number of Data Metrics being received by this Receiver."
+msgstr "Ο αριθμός των μετρήσεων δεδομένων που λαμβάνονται από αυτόν τον δέκτη."
+
+#: stream_receivers.php:541 stream_receivers.php:546
+msgid "The number of Graphs using this Provider."
+msgstr "Ο αριθμός των γραφημάτων που χρησιμοποιούν αυτόν τον πάροχο."
+
+#: stream_receivers.php:543
+msgid "Graphs Using"
+msgstr "Γραφήματα που χρησιμοποιούν"
+
+#: stream_receivers.php:548
+msgid "Mapped Metrics"
+msgstr "Αντιστοιχισμένες μετρήσεις"
+
+#: stream_receivers.php:551
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Ο αριθμός των μετρήσεων κλάσης που έχουν αντιστοιχιστεί σε μια πηγή δεδομένων κάκτων."
+
+#: stream_receivers.php:553
+msgid "Graph Templates"
+msgstr "Πρότυπα γραφημάτων"
+
+#: stream_receivers.php:556 stream_receivers.php:561
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "Ο αριθμός των προτύπων γραφημάτων που χρησιμοποιούν αυτόν τον δέκτη."
+
+#: stream_receivers.php:558
+msgid "Last Observed"
+msgstr "Τελευταία παρατήρηση"
+
+#: stream_receivers.php:601
+msgid "No Stream Receivers"
+msgstr "Χωρίς δέκτες ροής"
+
+#, fuzzy
+#~ msgid "Audit Event Log"
+#~ msgstr "Αρχείο καταγραφής συμβάντων ελέγχου"
+
+#, fuzzy
+#~ msgid "Misc"
+#~ msgstr "Διάφορα"
+
+#, fuzzy
+#~ msgid "How long do you wish Audit Log entries to be retained?"
+#~ msgstr "Πόσο καιρό επιθυμείτε να διατηρηθούν οι καταχωρίσεις του Αρχείου Ελέγχου;"
+
+#, fuzzy
+#~ msgid "Audit Log Retention"
+#~ msgstr "Διατήρηση της καταγραφής του ελέγχου"
+
+#, fuzzy
+#~ msgid "Check this box, if you want the Audit Log to track GUI activities."
+#~ msgstr "Επιλέξτε αυτό το πλαίσιο, εάν θέλετε το αρχείο ελέγχου να παρακολουθεί τις δραστηριότητες GUI."
+
+#, fuzzy
+#~ msgid "Enable Audit Log"
+#~ msgstr "Ενεργοποιήστε το αρχείο ελέγχου"
+
+#, fuzzy
+#~ msgid "%d Years"
+#~ msgstr "% d έτη"
+
+#, fuzzy
+#~ msgid "%d Year"
+#~ msgstr "% d Έτος"
+
+#, fuzzy
+#~ msgid "%d Months"
+#~ msgstr "% d Μήνες"
+
+#, fuzzy
+#~ msgid "%d Month"
+#~ msgstr "% d Μήνας"
+
+#, fuzzy
+#~ msgid "%d Weeks"
+#~ msgstr "% d εβδομάδες"
+
+#, fuzzy
+#~ msgid "Indefinitely"
+#~ msgstr "Απεριόριστα"
+
+#, fuzzy
+#~ msgid "Allows Administrators to view change activity on the Cacti server.  Administrators can also export the audit log for analysis purposes."
+#~ msgstr "Επιτρέπει στους διαχειριστές να προβάλλουν δραστηριότητα αλλαγών στο διακομιστή Cacti. Οι διαχειριστές μπορούν επίσης να εξάγουν το αρχείο ελέγχου για σκοπούς ανάλυσης."
+
+#, fuzzy
+#~ msgid "View Audit Log"
+#~ msgstr "Προβολή αρχείου ελέγχου λογαριασμών"
+
+#, fuzzy
+#~ msgid "Technical Support"
+#~ msgstr "Τεχνική υποστήριξη"
+
+#, fuzzy
+#~ msgid "View Cacti Audit Log"
+#~ msgstr "Προβολή αρχείου καταγραφής ελέγχου Cacti"
+
+#, fuzzy
+#~ msgid "Audit Event Details"
+#~ msgstr "Στοιχεία συμβάντων ελέγχου"
+
+#, fuzzy
+#~ msgid "N/A"
+#~ msgstr "Μη Διαθέσιμο"
+
+#, fuzzy
+#~ msgid "The time the Event took place."
+#~ msgstr "Την ώρα που έλαβε χώρα η εκδήλωση."
+
+#, fuzzy
+#~ msgid "Event Time"
+#~ msgstr "Ώρα Εκδήλωσης"
+
+#, fuzzy
+#~ msgid "The IP Address of the requester."
+#~ msgstr "Η διεύθυνση IP του αιτούντος."
+
+#, fuzzy
+#~ msgid "IP Address"
+#~ msgstr "IP Address"
+
+#, fuzzy
+#~ msgid "The browser type of the requester."
+#~ msgstr "Ο τύπος προγράμματος περιήγησης του αιτούντα."
+
+#, fuzzy
+#~ msgid "User Agent"
+#~ msgstr "Πρόγραμμα Χρήστη"
+
+#, fuzzy
+#~ msgid "The Cacti Action requested.  Hover over action to see $_POST data."
+#~ msgstr "Η ενέργεια του Κάκτι ζήτησε. Τοποθετήστε το δείκτη του ποντικιού πάνω από τη δράση για να δείτε δεδομένα $ _POST."
+
+#, fuzzy
+#~ msgid "Action"
+#~ msgstr "Ενέργεια"
+
+#, fuzzy
+#~ msgid "The user who generated the event."
+#~ msgstr "Ο χρήστης που δημιούργησε το συμβάν."
+
+#, fuzzy
+#~ msgid "The page where the event was generated."
+#~ msgstr "Η σελίδα όπου δημιουργήθηκε το συμβάν."
+
+#, fuzzy
+#~ msgid "Page Name"
+#~ msgstr "Όνομα σελίδας"
+
+#, fuzzy
+#~ msgid "Audit Events"
+#~ msgstr "Ελεγκτικά γεγονότα"
+
+#, fuzzy
+#~ msgid "Purge Log Events"
+#~ msgstr "Εκκαθάριση συμβάντων καταγραφής"
+
+#, fuzzy
+#~ msgid "Purge"
+#~ msgstr "Διαγραφή"
+
+#, fuzzy
+#~ msgid "Export Log Events"
+#~ msgstr "Εξαγωγή συμβάντων καταγραφής"
+
+#, fuzzy
+#~ msgid "Export"
+#~ msgstr "Εξαγωγή"
+
+#, fuzzy
+#~ msgid "Events"
+#~ msgstr "Εκδηλώσεις"
+
+#, fuzzy
+#~ msgid "cli"
+#~ msgstr "cli"
+
+#, fuzzy
+#~ msgid "User"
+#~ msgstr "Χρήστης"
+
+#, fuzzy
+#~ msgid "All"
+#~ msgstr "Όλα"
+
+#, fuzzy
+#~ msgid "Page"
+#~ msgstr "Σελίδα"
+
+#, fuzzy
+#~ msgid "Audit Log"
+#~ msgstr "Αρχείο ελέγχου"
+
+#, fuzzy
+#~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
+#~ msgid "page, user_id, username, action, ip_address, user_agent, event_time, post"
+#~ msgstr "σελίδα, user_id, username, action, ip_address, user_agent, event_time, post"
+
+#, fuzzy
+#~ msgid "Audit Log Purged by %s"
+#~ msgstr "Έγγραφο ελέγχου αποκόπηκε από %s"
+
+#, fuzzy
+#~ msgid "Value"
+#~ msgstr "Αξία"
+
+#, fuzzy
+#~ msgid "Attrib"
+#~ msgstr "Attrib"
+
+#, fuzzy
+#~ msgid "Script:"
+#~ msgstr "Γραφή:"
+
+#, fuzzy
+#~ msgid "Action:"
+#~ msgstr "Ενέργεια"
+
+#, fuzzy
+#~ msgid "Date:"
+#~ msgstr "Ημερομηνία"
+
+#, fuzzy
+#~ msgid "IP Address:"
+#~ msgstr "IP Address"
+
+#, fuzzy
+#~ msgid "User:"
+#~ msgstr "Χρήστης"
+
+#, fuzzy
+#~ msgid "Page:"
+#~ msgstr "Σελίδα"

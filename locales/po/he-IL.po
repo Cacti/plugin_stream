@@ -1,0 +1,680 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2024-11-12 14:36-0500\n"
+"PO-Revision-Date: 2024-11-12 14:44-0500\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: he_IL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : n==2 ? 1 : n>10 && n%10==0 ? 2 : 3);\n"
+"X-Generator: Poedit 3.4.4\n"
+
+#: setup.php:31
+msgid "Data Stream Administration"
+msgstr "ניהול זרם נתונים"
+
+#: setup.php:94
+msgid "Data Collection"
+msgstr "איסוף נתונים"
+
+#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
+#: setup.php:108
+msgid "Data Streams"
+msgstr "זרמי נתונים"
+
+#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+msgid "Providers"
+msgstr "מורה"
+
+#: setup.php:96
+msgid "Receivers"
+msgstr "מקבלים"
+
+#: setup.php:97 stream_receivers.php:538
+msgid "Devices"
+msgstr "ניתן להתנתק מכל ההתקנים האחרים, כגון טלפון נייד או מחשב ציבורי, על ידי לחיצה על כפתור התנתקות מכל ההתקנים האחרים."
+
+#: setup.php:98
+msgid "Metrics"
+msgstr "מדדי"
+
+#: setup.php:99
+msgid "Templates"
+msgstr "תבניות"
+
+#: setup.php:105
+msgid "System Administration"
+msgstr "ניהול המערכת"
+
+#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+msgid "Stream Providers"
+msgstr "ספקי סטרימינג"
+
+#: setup.php:122 setup.php:143
+msgid "(view)"
+msgstr "(הצגה)"
+
+#: setup.php:129 setup.php:150
+#, fuzzy
+msgid "(save)"
+msgstr "שמור"
+
+#: setup.php:136 stream_receivers.php:567
+msgid "Stream Receivers"
+msgstr "מקלטי זרם"
+
+#: setup.php:164
+#, fuzzy
+msgid "Stream Settings"
+msgstr "הגדרות יומן ביקורת"
+
+#: setup.php:169
+msgid "Stream"
+msgstr "זרם"
+
+#: stream.php:44
+msgid "Cacti Stream Receiver"
+msgstr "מקלט זרם קקטוסים"
+
+#: stream.php:46
+#, php-format
+msgid "Unknown Agent %s"
+msgstr "סוכן לא ידוע %s"
+
+#: stream.php:47
+msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
+msgstr "נקודת קצה זו מיועדת למקורות נתונים של זרם.  הגדר את ספק הזרם שלך להצביע על מיקום זה ולהשתמש בפורמט הפלט JSON."
+
+#: stream.php:48
+msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
+msgstr "בעת ביצוע פעולה זו, תוסף Cacti Stream יכול לזהות את סוג הנתונים ולאחר מכן ליצור מקורות נתונים וגרפים המשתמשים בשיטת קלט נתוני הזרם."
+
+#: stream_providers.php:29 stream_receivers.php:29
+msgid "Delete"
+msgstr "מחק"
+
+#: stream_providers.php:30 stream_receivers.php:30
+msgid "Disable"
+msgstr "כיבוי"
+
+#: stream_providers.php:31 stream_receivers.php:31
+msgid "Enable"
+msgstr "אפשר"
+
+#: stream_providers.php:148
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "לחצו על 'המשך' כדי למחוק את ספק ההזרמה הבא."
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Cancel"
+msgstr "ביטול"
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Continue"
+msgstr "המשך"
+
+#: stream_providers.php:153 stream_receivers.php:148
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "מחיקת ספק הזרמים"
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: stream_providers.php:157
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "לחץ על 'המשך' כדי להשבית את ספק ההזרמה הבא."
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: stream_providers.php:162
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "השבתת ספק הזרמים"
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: stream_providers.php:166
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "לחצו על 'המשך' כדי להפעיל את ספק ההזרמה הבא."
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: stream_providers.php:171
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "הפוך ספק זרמים לזמין"
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
+msgid "Provider Name"
+msgstr "שם ספק"
+
+#: stream_providers.php:204 stream_receivers.php:183
+msgid "The Name for this Provider."
+msgstr "השם של ספק זה."
+
+#: stream_providers.php:208 stream_receivers.php:187
+msgid "New Stream Provider"
+msgstr "ספק הזרמה חדש"
+
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+msgid "Disabled"
+msgstr "לא זמין"
+
+#: stream_providers.php:213 stream_receivers.php:200
+msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
+msgstr "אם ברצונך להשבית באופן זמני את כל הזנת הזרמים מספק זה, סמן תיבת סימון זו."
+
+#: stream_providers.php:219 stream_receivers.php:246
+msgid "Number of Classes Observed"
+msgstr "מספר השיעורים שנצפו"
+
+#: stream_providers.php:220 stream_receivers.php:247
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "מספר הכיתות הנצפות מספק זרם זה."
+
+#: stream_providers.php:225
+msgid "Number of Feeds Observed"
+msgstr "מספר הזנות שנצפו"
+
+#: stream_providers.php:226
+msgid "The number of feeds currenlty coming into this Stream Provider."
+msgstr "מספר ההזנות שמגיעות לספק הזרמים הזה."
+
+#: stream_providers.php:231 stream_receivers.php:264
+msgid "Number of Data Sources Created"
+msgstr "מספר מקורות הנתונים שנוצרו"
+
+#: stream_providers.php:232 stream_receivers.php:265
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "מספר מקורות הנתונים הממופים לספק זרם זה."
+
+#: stream_providers.php:237 stream_receivers.php:270
+msgid "Last Observed Active"
+msgstr "נצפה לאחרונה פעיל"
+
+#: stream_providers.php:238 stream_receivers.php:271
+msgid "The last time that data was received by this Stream provider."
+msgstr "הפעם האחרונה שנתונים אלה התקבלו אצל ספק זרם זה."
+
+#: stream_providers.php:257
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "ספק סטרימינג [עריכה: %s]"
+
+#: stream_providers.php:259
+msgid "Stream Provider [new]"
+msgstr "ספק סטרימינג [חדש]"
+
+#: stream_providers.php:263 stream_providers.php:513
+msgid "Never"
+msgstr "לעולם לא"
+
+#: stream_providers.php:337 stream_receivers.php:398
+msgid "Search"
+msgstr "חיפוש"
+
+#: stream_providers.php:347 stream_receivers.php:408
+msgid "Default"
+msgstr "ברירת מחדל"
+
+#: stream_providers.php:360 stream_receivers.php:421
+msgid "In Use"
+msgstr "בשימוש"
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Go"
+msgstr "עבור"
+
+#: stream_providers.php:365 stream_receivers.php:426
+#, fuzzy
+msgid "Set/Refresh Filters"
+msgstr "הגדר / רענן מסננים"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear"
+msgstr "נקה"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear Filters"
+msgstr "מחיקת מסננים"
+
+#: stream_providers.php:451
+msgid "The name of this Stream Provider."
+msgstr "השם של ספק הזרמה זה."
+
+#: stream_providers.php:454 stream_receivers.php:519
+msgid "Deletable"
+msgstr "ניתן למחיקה"
+
+#: stream_providers.php:456
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "לא ניתן למחוק ספקים הנמצאים בשימוש.  לא ניתן להסיר ספקים הנמצאים בשימוש.  מחק תרשימי זרם לפני הסרת הספק."
+
+#: stream_providers.php:461
+msgid "Is this Stream Provider Disabled?"
+msgstr "האם ספק הזרמה זה מושבת?"
+
+#: stream_providers.php:463 stream_receivers.php:524
+msgid "Built-in"
+msgstr "הצג תוכן של הקובץ בתצוגה מקדימה מוכללת"
+
+#: stream_providers.php:466
+msgid "Built-in Providers can not be Deleted."
+msgstr "לא ניתן למחוק ספקים מובנים."
+
+#: stream_providers.php:468
+msgid "Inbound Classes"
+msgstr "כיתות נכנסות"
+
+#: stream_providers.php:471 stream_providers.php:476
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "מספר ההזנות שמעבירות ספק הזרמה זה."
+
+#: stream_providers.php:473
+msgid "Inbound Feeds"
+msgstr "הזנות נכנסות"
+
+#: stream_providers.php:478
+msgid "Active Data Sources"
+msgstr "מקורות נתונים פעילים"
+
+#: stream_providers.php:481
+msgid "The number of Graphs Templates using this Provider."
+msgstr "מספר תבניות הגרפים המשתמשות בספק זה."
+
+#: stream_providers.php:483
+msgid "Last Observed Inbound"
+msgstr "נצפה לאחרונה נכנס"
+
+#: stream_providers.php:486
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "בפעם האחרונה שספק זרם זה הכניס רשומות ל- Cacti."
+
+#: stream_providers.php:492
+msgid "Streams"
+msgstr "זרמים"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "No"
+msgstr "לא"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "Yes"
+msgstr "כן"
+
+#: stream_providers.php:529
+#, fuzzy
+msgid "No Stream Providers Found"
+msgstr "לא נמצאו יומן ביקורת אירועים"
+
+#: stream_receivers.php:143
+msgid "Click 'Continue' to delete the following Stream Provider."
+msgid_plural "Click 'Continue' to delete all following Stream Providers."
+msgstr[0] "לחצו על 'המשך' כדי למחוק את ספק ההזרמה הבא."
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: stream_receivers.php:182 stream_receivers.php:513
+msgid "Receiver Name"
+msgstr "שם המקבל"
+
+#: stream_receivers.php:192
+msgid "The Stream Provider sending data to Cacti"
+msgstr "ספק ההזרמה שולח נתונים לקקטוסים"
+
+#: stream_receivers.php:195
+msgid "None"
+msgstr "ללא"
+
+#: stream_receivers.php:206
+msgid "Server Name"
+msgstr "שם שרת"
+
+#: stream_receivers.php:207
+msgid "The server hostname to connect to."
+msgstr "שם המארח של השרת שאליו יש להתחבר."
+
+#: stream_receivers.php:214
+msgid "Port Number"
+msgstr "מספר יציאה"
+
+#: stream_receivers.php:215
+msgid "The server port to connect to."
+msgstr "יציאת השרת שאליה יש להתחבר."
+
+#: stream_receivers.php:222
+msgid "User Name"
+msgstr "שם משתמש"
+
+#: stream_receivers.php:223
+msgid "The user name for the connection if any."
+msgstr "שם המשתמש עבור החיבור, אם קיים."
+
+#: stream_receivers.php:230
+msgid "User Password"
+msgstr "סיסמת משתמש"
+
+#: stream_receivers.php:231
+msgid "The users password for the connection if any."
+msgstr "סיסמת המשתמשים עבור החיבור, אם קיימת."
+
+#: stream_receivers.php:238
+msgid "Connection Topic"
+msgstr "נושא חיבור"
+
+#: stream_receivers.php:239
+msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgstr "עבור מקורות מסוג AMQP כגון MQTT, Reddis, Kafka וכו ', שם הנושא."
+
+#: stream_receivers.php:252
+msgid "Number of Metrics Observed"
+msgstr "מספר המדדים שנצפו"
+
+#: stream_receivers.php:253
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "מספר המדדים שנצפו מספק הזרמה זה."
+
+#: stream_receivers.php:258
+msgid "Number of Devices Observed"
+msgstr "מספר המכשירים שנצפו"
+
+#: stream_receivers.php:259
+msgid "The number of Devices currenlty coming into this Stream Provider."
+msgstr "מספר ההתקנים הנכנסים לספק הזרמה זה."
+
+#: stream_receivers.php:290
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "מקלט זרם [עריכה: %s]"
+
+#: stream_receivers.php:292
+msgid "Stream Receiver [new]"
+msgstr "מקלט זרם [חדש]"
+
+#: stream_receivers.php:516
+msgid "The name of this Stream Receiver."
+msgstr "שמו של מקלט זרם זה."
+
+#: stream_receivers.php:521
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "לא ניתן למחוק ספקים הנמצאים בשימוש.  בשימוש מוגדר כהפניה על-ידי תבנית תרשים או תרשים."
+
+#: stream_receivers.php:526
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "אם מקלט מובנה, לא ניתן למחוק אותו.  ניתן לערוך אותו, אך לא למחוק אותו."
+
+#: stream_receivers.php:528
+msgid "Data Classes"
+msgstr "מחלקות נתונים"
+
+#: stream_receivers.php:531
+msgid "The number of Data Classes being received by this Receiver."
+msgstr "מספר מחלקות הנתונים המתקבלות על ידי מקבל זה."
+
+#: stream_receivers.php:533
+msgid "Data Metrics"
+msgstr "מדדי נתונים"
+
+#: stream_receivers.php:536
+msgid "The number of Data Metrics being received by this Receiver."
+msgstr "מספר מדדי הנתונים המתקבלים על ידי מקבל זה."
+
+#: stream_receivers.php:541 stream_receivers.php:546
+msgid "The number of Graphs using this Provider."
+msgstr "מספר הגרפים המשתמשים בספק זה."
+
+#: stream_receivers.php:543
+msgid "Graphs Using"
+msgstr "גרפים באמצעות"
+
+#: stream_receivers.php:548
+msgid "Mapped Metrics"
+msgstr "מדדים ממופים"
+
+#: stream_receivers.php:551
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "מספר מדדי המחלקה ממופים למקור נתונים של קקטוסים."
+
+#: stream_receivers.php:553
+msgid "Graph Templates"
+msgstr "תבניות גרף"
+
+#: stream_receivers.php:556 stream_receivers.php:561
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "מספר תבניות הגרפים המשתמשות במקלט זה."
+
+#: stream_receivers.php:558
+msgid "Last Observed"
+msgstr "נצפה לאחרונה"
+
+#: stream_receivers.php:601
+msgid "No Stream Receivers"
+msgstr "ללא מקלטי זרם"
+
+#, fuzzy
+#~ msgid "Audit Event Log"
+#~ msgstr "יומן אירועים"
+
+#, fuzzy
+#~ msgid "Misc"
+#~ msgstr "שונות"
+
+#, fuzzy
+#~ msgid "How long do you wish Audit Log entries to be retained?"
+#~ msgstr "כמה זמן אתה רוצה לשמור רשומות יומן ביקורת?"
+
+#, fuzzy
+#~ msgid "Audit Log Retention"
+#~ msgstr "רישום יומן ביקורת"
+
+#, fuzzy
+#~ msgid "Check this box, if you want the Audit Log to track GUI activities."
+#~ msgstr "סמן תיבה זו, אם ברצונך ש'יומן הביקורת 'יעקוב אחר פעילויות GUI."
+
+#, fuzzy
+#~ msgid "Enable Audit Log"
+#~ msgstr "הפעל יומן ביקורת"
+
+#, fuzzy
+#~ msgid "%d Years"
+#~ msgstr "% d שנים"
+
+#, fuzzy
+#~ msgid "%d Year"
+#~ msgstr "% d שנה"
+
+#, fuzzy
+#~ msgid "%d Months"
+#~ msgstr "% חודשים"
+
+#, fuzzy
+#~ msgid "%d Month"
+#~ msgstr "% d חודש"
+
+#, fuzzy
+#~ msgid "%d Weeks"
+#~ msgstr "% d שבועות"
+
+#, fuzzy
+#~ msgid "Indefinitely"
+#~ msgstr "ללא הגבלת זמן"
+
+#, fuzzy
+#~ msgid "Allows Administrators to view change activity on the Cacti server.  Administrators can also export the audit log for analysis purposes."
+#~ msgstr "מאפשר למנהלי מערכת להציג פעילות שינוי בשרת Cacti. מנהלי מערכת יכולים גם לייצא את יומן הביקורת למטרות ניתוח."
+
+#, fuzzy
+#~ msgid "View Audit Log"
+#~ msgstr "הצג יומן ביקורת"
+
+#, fuzzy
+#~ msgid "Technical Support"
+#~ msgstr "תמיכה טכנית"
+
+#, fuzzy
+#~ msgid "View Cacti Audit Log"
+#~ msgstr "הצג יומן ביקורת Cacti"
+
+#, fuzzy
+#~ msgid "Audit Event Details"
+#~ msgstr "פרטי אירוע ביקורת"
+
+#, fuzzy
+#~ msgid "N/A"
+#~ msgstr "לא זמין"
+
+#, fuzzy
+#~ msgid "The time the Event took place."
+#~ msgstr "הזמן שבו התקיים האירוע."
+
+#, fuzzy
+#~ msgid "Event Time"
+#~ msgstr "זמן אירוע"
+
+#, fuzzy
+#~ msgid "The IP Address of the requester."
+#~ msgstr "כתובת ה- IP של המבקש."
+
+#, fuzzy
+#~ msgid "IP Address"
+#~ msgstr "כתובת IP"
+
+#, fuzzy
+#~ msgid "The browser type of the requester."
+#~ msgstr "סוג הדפדפן של המבקש."
+
+#, fuzzy
+#~ msgid "User Agent"
+#~ msgstr "דפדפן משתמש"
+
+#, fuzzy
+#~ msgid "The Cacti Action requested.  Hover over action to see $_POST data."
+#~ msgstr "פעולה Cacti המבוקש. העבר את העכבר מעל לפעולה כדי לראות $ _POST נתונים."
+
+#, fuzzy
+#~ msgid "Action"
+#~ msgstr "פעולה"
+
+#, fuzzy
+#~ msgid "The user who generated the event."
+#~ msgstr "המשתמש שיצר את האירוע."
+
+#, fuzzy
+#~ msgid "The page where the event was generated."
+#~ msgstr "הדף שבו נוצר האירוע."
+
+#, fuzzy
+#~ msgid "Page Name"
+#~ msgstr "שם הדף "
+
+#, fuzzy
+#~ msgid "Audit Events"
+#~ msgstr "אירועים ביקורת"
+
+#, fuzzy
+#~ msgid "Purge Log Events"
+#~ msgstr "יומן אירועים"
+
+#, fuzzy
+#~ msgid "Purge"
+#~ msgstr "טיהור"
+
+#, fuzzy
+#~ msgid "Export Log Events"
+#~ msgstr "ייצוא אירועי יומן"
+
+#, fuzzy
+#~ msgid "Export"
+#~ msgstr "ייצא"
+
+#, fuzzy
+#~ msgid "Events"
+#~ msgstr "אירועים"
+
+#, fuzzy
+#~ msgid "cli"
+#~ msgstr "קלי"
+
+#, fuzzy
+#~ msgid "User"
+#~ msgstr "משתמש"
+
+#, fuzzy
+#~ msgid "All"
+#~ msgstr "הכל"
+
+#, fuzzy
+#~ msgid "Page"
+#~ msgstr "עמוד"
+
+#, fuzzy
+#~ msgid "Audit Log"
+#~ msgstr "יומן ביקורת"
+
+#, fuzzy
+#~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
+#~ msgid "page, user_id, username, action, ip_address, user_agent, event_time, post"
+#~ msgstr "דף, user_id, שם משתמש, פעולה, ip_address, user_agent, event_time, פוסט"
+
+#, fuzzy
+#~ msgid "Audit Log Purged by %s"
+#~ msgstr "יומן ביקורת מבוצע על ידי %s"
+
+#, fuzzy
+#~ msgid "Value"
+#~ msgstr "ערך"
+
+#, fuzzy
+#~ msgid "Attrib"
+#~ msgstr "Attrib"
+
+#, fuzzy
+#~ msgid "Script:"
+#~ msgstr "תסריט:"
+
+#, fuzzy
+#~ msgid "Action:"
+#~ msgstr "פעולה"
+
+#, fuzzy
+#~ msgid "Date:"
+#~ msgstr "תאריך"
+
+#, fuzzy
+#~ msgid "IP Address:"
+#~ msgstr "כתובת IP"
+
+#, fuzzy
+#~ msgid "User:"
+#~ msgstr "משתמש"
+
+#, fuzzy
+#~ msgid "Page:"
+#~ msgstr "עמוד"

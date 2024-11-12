@@ -1,0 +1,661 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2024-11-12 14:36-0500\n"
+"PO-Revision-Date: 2024-11-12 14:53-0500\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Poedit 3.4.4\n"
+
+#: setup.php:31
+msgid "Data Stream Administration"
+msgstr "Quản trị luồng dữ liệu"
+
+#: setup.php:94
+msgid "Data Collection"
+msgstr "Thu thập dữ liệu"
+
+#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
+#: setup.php:108
+msgid "Data Streams"
+msgstr "Luồng dữ liệu"
+
+#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+msgid "Providers"
+msgstr "Nhà cung cấp "
+
+#: setup.php:96
+msgid "Receivers"
+msgstr "Người nhận"
+
+#: setup.php:97 stream_receivers.php:538
+msgid "Devices"
+msgstr "Thiết bị"
+
+#: setup.php:98
+msgid "Metrics"
+msgstr "Số liệu"
+
+#: setup.php:99
+msgid "Templates"
+msgstr "Giao diện"
+
+#: setup.php:105
+msgid "System Administration"
+msgstr "Quản lí hệ thống"
+
+#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+msgid "Stream Providers"
+msgstr "Nhà cung cấp luồng"
+
+#: setup.php:122 setup.php:143
+msgid "(view)"
+msgstr "(xem)"
+
+#: setup.php:129 setup.php:150
+#, fuzzy
+msgid "(save)"
+msgstr "Lưu"
+
+#: setup.php:136 stream_receivers.php:567
+msgid "Stream Receivers"
+msgstr "Máy thu luồng"
+
+#: setup.php:164
+#, fuzzy
+msgid "Stream Settings"
+msgstr "Cài đặt nhật ký kiểm toán"
+
+#: setup.php:169
+msgid "Stream"
+msgstr "Dòng"
+
+#: stream.php:44
+msgid "Cacti Stream Receiver"
+msgstr "Bộ thu luồng xương rồng"
+
+#: stream.php:46
+#, php-format
+msgid "Unknown Agent %s"
+msgstr "Đặc vụ không xác định %s"
+
+#: stream.php:47
+msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
+msgstr "Điểm cuối này được thiết kế cho Nguồn dữ liệu luồng.  Định cấu hình nhà cung cấp luồng của bạn để trỏ đến vị trí này và sử dụng định dạng đầu ra JSON."
+
+#: stream.php:48
+msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
+msgstr "Khi làm như vậy, plugin Cacti Stream có thể phát hiện kiểu dữ liệu và sau đó tạo Nguồn dữ liệu và Đồ thị sử dụng phương thức Nhập dữ liệu luồng."
+
+#: stream_providers.php:29 stream_receivers.php:29
+msgid "Delete"
+msgstr "Xóa"
+
+#: stream_providers.php:30 stream_receivers.php:30
+msgid "Disable"
+msgstr "Vô hiệu hóa"
+
+#: stream_providers.php:31 stream_receivers.php:31
+msgid "Enable"
+msgstr "Bật"
+
+#: stream_providers.php:148
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để xóa Nhà cung cấp luồng sau."
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Cancel"
+msgstr "Hủy"
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Continue"
+msgstr "Tiếp tục"
+
+#: stream_providers.php:153 stream_receivers.php:148
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Xóa nhà cung cấp luồng"
+
+#: stream_providers.php:157
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để tắt Nhà cung cấp luồng sau."
+
+#: stream_providers.php:162
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "Vô hiệu hóa Stream Provider"
+
+#: stream_providers.php:166
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để bật Nhà cung cấp luồng sau."
+
+#: stream_providers.php:171
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "Bật Trình cung cấp luồng"
+
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
+#, fuzzy
+msgid "Provider Name"
+msgstr "Tên người dùng"
+
+#: stream_providers.php:204 stream_receivers.php:183
+msgid "The Name for this Provider."
+msgstr "Tên của Nhà cung cấp này."
+
+#: stream_providers.php:208 stream_receivers.php:187
+msgid "New Stream Provider"
+msgstr "Nhà cung cấp luồng mới"
+
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+msgid "Disabled"
+msgstr "Vô hiệu hóa"
+
+#: stream_providers.php:213 stream_receivers.php:200
+msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
+msgstr "Nếu bạn tạm thời muốn Vô hiệu hóa tất cả nguồn cấp dữ liệu luồng từ nhà cung cấp này, hãy chọn hộp kiểm này."
+
+#: stream_providers.php:219 stream_receivers.php:246
+msgid "Number of Classes Observed"
+msgstr "Số lớp học quan sát được"
+
+#: stream_providers.php:220 stream_receivers.php:247
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Số lượng Lớp quan sát từ Nhà cung cấp luồng này."
+
+#: stream_providers.php:225
+msgid "Number of Feeds Observed"
+msgstr "Số lượng thức ăn quan sát được"
+
+#: stream_providers.php:226
+msgid "The number of feeds currenlty coming into this Stream Provider."
+msgstr "Số lượng nguồn cấp dữ liệu currenlty đến với Nhà cung cấp luồng này."
+
+#: stream_providers.php:231 stream_receivers.php:264
+msgid "Number of Data Sources Created"
+msgstr "Số lượng nguồn dữ liệu được tạo"
+
+#: stream_providers.php:232 stream_receivers.php:265
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Số lượng Nguồn dữ liệu được ánh xạ tới Nhà cung cấp luồng này."
+
+#: stream_providers.php:237 stream_receivers.php:270
+msgid "Last Observed Active"
+msgstr "Hoạt động quan sát lần cuối"
+
+#: stream_providers.php:238 stream_receivers.php:271
+msgid "The last time that data was received by this Stream provider."
+msgstr "Lần cuối cùng nhà cung cấp Stream này nhận được dữ liệu đó."
+
+#: stream_providers.php:257
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "Nhà cung cấp luồng [sửa: %s]"
+
+#: stream_providers.php:259
+msgid "Stream Provider [new]"
+msgstr "Nhà cung cấp dịch vụ phát trực tiếp [mới]"
+
+#: stream_providers.php:263 stream_providers.php:513
+msgid "Never"
+msgstr "Không bao giờ"
+
+#: stream_providers.php:337 stream_receivers.php:398
+msgid "Search"
+msgstr "Tìm kiếm"
+
+#: stream_providers.php:347 stream_receivers.php:408
+msgid "Default"
+msgstr "Mặc định"
+
+#: stream_providers.php:360 stream_receivers.php:421
+msgid "In Use"
+msgstr "Sử dụng"
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Go"
+msgstr "Đi"
+
+#: stream_providers.php:365 stream_receivers.php:426
+#, fuzzy
+msgid "Set/Refresh Filters"
+msgstr "Đặt / Làm mới Bộ lọc"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear"
+msgstr "Xóa"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear Filters"
+msgstr "Xóa bộ lọc"
+
+#: stream_providers.php:451
+msgid "The name of this Stream Provider."
+msgstr "Tên của Nhà cung cấp luồng này."
+
+#: stream_providers.php:454 stream_receivers.php:519
+msgid "Deletable"
+msgstr "Có thể xóa"
+
+#: stream_providers.php:456
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Các nhà cung cấp đang được sử dụng không thể bị xóa.  Các nhà cung cấp đang sử dụng không thể được gỡ bỏ.  Xóa Biểu đồ sự kiện trực tiếp trước khi xóa Nhà cung cấp."
+
+#: stream_providers.php:461
+msgid "Is this Stream Provider Disabled?"
+msgstr "Nhà cung cấp luồng này có bị vô hiệu hóa không?"
+
+#: stream_providers.php:463 stream_receivers.php:524
+msgid "Built-in"
+msgstr "Tích Hợp"
+
+#: stream_providers.php:466
+msgid "Built-in Providers can not be Deleted."
+msgstr "Nhà cung cấp tích hợp không thể bị xóa."
+
+#: stream_providers.php:468
+msgid "Inbound Classes"
+msgstr "Lớp học trong nước"
+
+#: stream_providers.php:471 stream_providers.php:476
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "Số lượng nguồn cấp dữ liệu đang tận dụng Nhà cung cấp luồng này."
+
+#: stream_providers.php:473
+msgid "Inbound Feeds"
+msgstr "Nguồn cấp dữ liệu đến"
+
+#: stream_providers.php:478
+msgid "Active Data Sources"
+msgstr "Nguồn dữ liệu hoạt động"
+
+#: stream_providers.php:481
+msgid "The number of Graphs Templates using this Provider."
+msgstr "Số lượng Mẫu đồ thị sử dụng Nhà cung cấp này."
+
+#: stream_providers.php:483
+msgid "Last Observed Inbound"
+msgstr "Quan sát lần cuối trong nước"
+
+#: stream_providers.php:486
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Lần cuối cùng Nhà cung cấp luồng này chèn bản ghi vào Cacti."
+
+#: stream_providers.php:492
+msgid "Streams"
+msgstr "Suối"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "No"
+msgstr "Không"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "Yes"
+msgstr "Có"
+
+#: stream_providers.php:529
+#, fuzzy
+msgid "No Stream Providers Found"
+msgstr "Không tìm thấy sự kiện Nhật ký kiểm toán"
+
+#: stream_receivers.php:143
+msgid "Click 'Continue' to delete the following Stream Provider."
+msgid_plural "Click 'Continue' to delete all following Stream Providers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để xóa Nhà cung cấp luồng sau."
+
+#: stream_receivers.php:182 stream_receivers.php:513
+#, fuzzy
+msgid "Receiver Name"
+msgstr "Tên người dùng"
+
+#: stream_receivers.php:192
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Nhà cung cấp luồng gửi dữ liệu đến Cacti"
+
+#: stream_receivers.php:195
+msgid "None"
+msgstr "Không"
+
+#: stream_receivers.php:206
+msgid "Server Name"
+msgstr "Tên máy chủ"
+
+#: stream_receivers.php:207
+msgid "The server hostname to connect to."
+msgstr "Tên máy chủ để kết nối."
+
+#: stream_receivers.php:214
+msgid "Port Number"
+msgstr "Mã cổng"
+
+#: stream_receivers.php:215
+msgid "The server port to connect to."
+msgstr "Cổng máy chủ để kết nối."
+
+#: stream_receivers.php:222
+msgid "User Name"
+msgstr "Tên người dùng"
+
+#: stream_receivers.php:223
+msgid "The user name for the connection if any."
+msgstr "Tên người dùng cho kết nối nếu có."
+
+#: stream_receivers.php:230
+msgid "User Password"
+msgstr "Mật khẩu người dùng"
+
+#: stream_receivers.php:231
+msgid "The users password for the connection if any."
+msgstr "Mật khẩu người dùng cho kết nối nếu có."
+
+#: stream_receivers.php:238
+msgid "Connection Topic"
+msgstr "Chủ đề kết nối"
+
+#: stream_receivers.php:239
+msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgstr "Đối với các nguồn Loại AMQP như MQTT, Reddis, Kafka, v.v., Tên chủ đề."
+
+#: stream_receivers.php:252
+msgid "Number of Metrics Observed"
+msgstr "Số lượng chỉ số quan sát được"
+
+#: stream_receivers.php:253
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Số lượng Chỉ số quan sát được từ Nhà cung cấp luồng này."
+
+#: stream_receivers.php:258
+msgid "Number of Devices Observed"
+msgstr "Số lượng thiết bị quan sát được"
+
+#: stream_receivers.php:259
+msgid "The number of Devices currenlty coming into this Stream Provider."
+msgstr "Số lượng Thiết bị đến với Nhà cung cấp luồng này."
+
+#: stream_receivers.php:290
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "Bộ thu luồng [sửa: %s]"
+
+#: stream_receivers.php:292
+msgid "Stream Receiver [new]"
+msgstr "Bộ thu luồng [mới]"
+
+#: stream_receivers.php:516
+msgid "The name of this Stream Receiver."
+msgstr "Tên của Bộ thu luồng này."
+
+#: stream_receivers.php:521
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Không thể xóa các nhà cung cấp đang được sử dụng.  Đang sử dụng được định nghĩa là được tham chiếu bởi Biểu đồ hoặc Mẫu đồ thị."
+
+#: stream_receivers.php:526
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Nếu Bộ thu được tích hợp sẵn, bạn không thể xóa Bộ thu đó.  Nó có thể được chỉnh sửa, nhưng không bị xóa."
+
+#: stream_receivers.php:528
+msgid "Data Classes"
+msgstr "Lớp dữ liệu"
+
+#: stream_receivers.php:531
+msgid "The number of Data Classes being received by this Receiver."
+msgstr "Số lượng Lớp dữ liệu được nhận bởi Người nhận này."
+
+#: stream_receivers.php:533
+msgid "Data Metrics"
+msgstr "Chỉ số dữ liệu"
+
+#: stream_receivers.php:536
+msgid "The number of Data Metrics being received by this Receiver."
+msgstr "Số lượng Chỉ số Dữ liệu được nhận bởi Người nhận này."
+
+#: stream_receivers.php:541 stream_receivers.php:546
+msgid "The number of Graphs using this Provider."
+msgstr "Số lượng Đồ thị sử dụng Nhà cung cấp này."
+
+#: stream_receivers.php:543
+msgid "Graphs Using"
+msgstr "Đồ thị sử dụng"
+
+#: stream_receivers.php:548
+msgid "Mapped Metrics"
+msgstr "Số liệu được ánh xạ"
+
+#: stream_receivers.php:551
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Số lượng chỉ số lớp được ánh xạ tới nguồn dữ liệu xương rồng."
+
+#: stream_receivers.php:553
+msgid "Graph Templates"
+msgstr "Mẫu đồ thị"
+
+#: stream_receivers.php:556 stream_receivers.php:561
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "Số lượng Mẫu đồ thị sử dụng Bộ thu này."
+
+#: stream_receivers.php:558
+msgid "Last Observed"
+msgstr "Quan sát lần cuối"
+
+#: stream_receivers.php:601
+msgid "No Stream Receivers"
+msgstr "Không có bộ thu luồng"
+
+#, fuzzy
+#~ msgid "Audit Event Log"
+#~ msgstr "Nhật ký sự kiện kiểm toán"
+
+#, fuzzy
+#~ msgid "Misc"
+#~ msgstr "Linh tinh"
+
+#, fuzzy
+#~ msgid "How long do you wish Audit Log entries to be retained?"
+#~ msgstr "Bạn muốn các mục Nhật ký kiểm toán được giữ lại trong bao lâu?"
+
+#, fuzzy
+#~ msgid "Audit Log Retention"
+#~ msgstr "Lưu giữ nhật ký kiểm toán"
+
+#, fuzzy
+#~ msgid "Check this box, if you want the Audit Log to track GUI activities."
+#~ msgstr "Chọn hộp này, nếu bạn muốn Nhật ký kiểm toán theo dõi các hoạt động GUI."
+
+#, fuzzy
+#~ msgid "Enable Audit Log"
+#~ msgstr "Bật nhật ký kiểm toán"
+
+#, fuzzy
+#~ msgid "%d Years"
+#~ msgstr "% d Năm"
+
+#, fuzzy
+#~ msgid "%d Year"
+#~ msgstr "% d Năm"
+
+#, fuzzy
+#~ msgid "%d Months"
+#~ msgstr "% d tháng"
+
+#, fuzzy
+#~ msgid "%d Month"
+#~ msgstr "% d tháng"
+
+#, fuzzy
+#~ msgid "%d Weeks"
+#~ msgstr "% d tuần"
+
+#, fuzzy
+#~ msgid "Indefinitely"
+#~ msgstr "Vô thời hạn"
+
+#, fuzzy
+#~ msgid "Allows Administrators to view change activity on the Cacti server.  Administrators can also export the audit log for analysis purposes."
+#~ msgstr "Cho phép Quản trị viên xem hoạt động thay đổi trên máy chủ Cacti. Quản trị viên cũng có thể xuất nhật ký kiểm toán cho mục đích phân tích."
+
+#, fuzzy
+#~ msgid "View Audit Log"
+#~ msgstr "Xem nhật ký kiểm toán"
+
+#, fuzzy
+#~ msgid "Technical Support"
+#~ msgstr "Hỗ trợ Kỹ thuật"
+
+#, fuzzy
+#~ msgid "View Cacti Audit Log"
+#~ msgstr "Xem nhật ký kiểm toán Cacti"
+
+#, fuzzy
+#~ msgid "Audit Event Details"
+#~ msgstr "Chi tiết sự kiện kiểm toán"
+
+#, fuzzy
+#~ msgid "N/A"
+#~ msgstr "N/A"
+
+#, fuzzy
+#~ msgid "The time the Event took place."
+#~ msgstr "Thời gian sự kiện diễn ra."
+
+#, fuzzy
+#~ msgid "Event Time"
+#~ msgstr "Thời gian sự kiện"
+
+#, fuzzy
+#~ msgid "The IP Address of the requester."
+#~ msgstr "Địa chỉ IP của người yêu cầu."
+
+#, fuzzy
+#~ msgid "IP Address"
+#~ msgstr "Địa chỉ IP"
+
+#, fuzzy
+#~ msgid "The browser type of the requester."
+#~ msgstr "Các loại trình duyệt của người yêu cầu."
+
+#, fuzzy
+#~ msgid "User Agent"
+#~ msgstr "Tài khoản quản lí"
+
+#, fuzzy
+#~ msgid "The Cacti Action requested.  Hover over action to see $_POST data."
+#~ msgstr "Hành động Cacti được yêu cầu. Di chuột qua hành động để xem dữ liệu $ _POST."
+
+#, fuzzy
+#~ msgid "Action"
+#~ msgstr "Hành động"
+
+#, fuzzy
+#~ msgid "The user who generated the event."
+#~ msgstr "Người dùng đã tạo sự kiện."
+
+#, fuzzy
+#~ msgid "The page where the event was generated."
+#~ msgstr "Trang nơi tạo ra sự kiện."
+
+#, fuzzy
+#~ msgid "Page Name"
+#~ msgstr "Tên trang"
+
+#, fuzzy
+#~ msgid "Audit Events"
+#~ msgstr "Sự kiện kiểm toán"
+
+#, fuzzy
+#~ msgid "Purge Log Events"
+#~ msgstr "Thanh lọc sự kiện"
+
+#, fuzzy
+#~ msgid "Purge"
+#~ msgstr "Gỡ"
+
+#, fuzzy
+#~ msgid "Export Log Events"
+#~ msgstr "Xuất nhật ký sự kiện"
+
+#, fuzzy
+#~ msgid "Export"
+#~ msgstr "Xuất ra"
+
+#, fuzzy
+#~ msgid "Events"
+#~ msgstr "Sự kiện"
+
+#, fuzzy
+#~ msgid "cli"
+#~ msgstr "cli"
+
+#, fuzzy
+#~ msgid "User"
+#~ msgstr "Người dùng"
+
+#, fuzzy
+#~ msgid "All"
+#~ msgstr "Tất cả"
+
+#, fuzzy
+#~ msgid "Page"
+#~ msgstr "Trang"
+
+#, fuzzy
+#~ msgid "Audit Log"
+#~ msgstr "Nhật ký"
+
+#, fuzzy
+#~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
+#~ msgid "page, user_id, username, action, ip_address, user_agent, event_time, post"
+#~ msgstr "trang, user_id, tên người dùng, hành động, ip_address, user_agent, event_time, bài đăng"
+
+#, fuzzy
+#~ msgid "Audit Log Purged by %s"
+#~ msgstr "Nhật ký kiểm toán bị thanh trừng bởi %s"
+
+#, fuzzy
+#~ msgid "Value"
+#~ msgstr "Giá trị"
+
+#, fuzzy
+#~ msgid "Attrib"
+#~ msgstr "Attrib"
+
+#, fuzzy
+#~ msgid "Script:"
+#~ msgstr "Kịch bản"
+
+#, fuzzy
+#~ msgid "Action:"
+#~ msgstr "Hành động"
+
+#, fuzzy
+#~ msgid "Date:"
+#~ msgstr "Ngày"
+
+#, fuzzy
+#~ msgid "IP Address:"
+#~ msgstr "Địa chỉ IP"
+
+#, fuzzy
+#~ msgid "User:"
+#~ msgstr "Thành viên: "
+
+#, fuzzy
+#~ msgid "Page:"
+#~ msgstr "Trang"

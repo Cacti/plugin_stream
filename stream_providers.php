@@ -200,42 +200,42 @@ function provider_edit() {
 	$fields_provider_edit = array(
 		'name' => array(
 			'method'        => 'textbox',
-			'friendly_name' => __('Provider Name'),
-			'description'   => __('The Name for this Provider.'),
+			'friendly_name' => __('Provider Name', 'stream'),
+			'description'   => __('The Name for this Provider.', 'stream'),
 			'value'         => '|arg1:name|',
 			'max_length'    => '100',
 			'size'          => '60',
-			'default'       => __('New Stream Provider')
+			'default'       => __('New Stream Provider', 'stream')
 		),
 		'disabled' => array(
 			'method'        => 'checkbox',
-			'friendly_name' => __('Disabled'),
-			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, check this checkbox.'),
+			'friendly_name' => __('Disabled', 'stream'),
+			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, check this checkbox.', 'stream'),
 			'value'         => '|arg1:disabled|',
 			'default'       => ''
 		),
 		'classes' => array(
 			'method'        => 'other',
-			'friendly_name' => __('Number of Classes Observed'),
-			'description'   => __('The number of Observed Classes from this Stream Provider.'),
+			'friendly_name' => __('Number of Classes Observed', 'stream'),
+			'description'   => __('The number of Observed Classes from this Stream Provider.', 'stream'),
 			'value'         => '|arg1:classes|',
 		),
 		'feeds' => array(
 			'method'        => 'other',
-			'friendly_name' => __('Number of Feeds Observed'),
-			'description'   => __('The number of feeds currenlty coming into this Stream Provider.'),
+			'friendly_name' => __('Number of Feeds Observed', 'stream'),
+			'description'   => __('The number of feeds currenlty coming into this Stream Provider.', 'stream'),
 			'value'         => '|arg1:feeds|',
 		),
 		'data_sources' => array(
 			'method'        => 'other',
-			'friendly_name' => __('Number of Data Sources Created'),
-			'description'   => __('The number of Data Sources mapped to this Stream Provider.'),
+			'friendly_name' => __('Number of Data Sources Created', 'stream'),
+			'description'   => __('The number of Data Sources mapped to this Stream Provider.', 'stream'),
 			'value'         => '|arg1:data_sources|',
 		),
 		'last_observed' => array(
 			'method'        => 'other',
-			'friendly_name' => __('Last Observed Active'),
-			'description'   => __('The last time that data was received by this Stream provider.'),
+			'friendly_name' => __('Last Observed Active', 'stream'),
+			'description'   => __('The last time that data was received by this Stream provider.', 'stream'),
 			'value'         => '|arg1:last_observed|',
 		),
 		'id' => array(
@@ -254,9 +254,9 @@ function provider_edit() {
 			WHERE id = ?',
 			array(get_request_var('id')));
 
-		$header_label = __('Stream Provider [edit: %s]', html_escape($provider['name']));
+		$header_label = __('Stream Provider [edit: %s]', html_escape($provider['name']), 'stream');
 	} else {
-		$header_label = __('Stream Provider [new]');
+		$header_label = __('Stream Provider [new]', 'stream');
 	}
 
 	if ($provider['last_observed'] == '0000-00-00 00:00:00' || $provider['last_observed'] == null) {
@@ -325,7 +325,7 @@ function providers() {
 		$rows = get_request_var('rows');
 	}
 
-	html_start_box(__('Stream Providers'), '100%', '', '3', 'center', 'stream_providers.php?action=edit');
+	html_start_box(__('Stream Providers', 'stream'), '100%', '', '3', 'center', 'stream_providers.php?action=edit');
 
 	?>
 	<tr class='even'>
@@ -334,17 +334,17 @@ function providers() {
 			<table class='filterTable'>
 				<tr>
 					<td>
-						<?php print __('Search');?>
+						<?php print __('Search', 'stream');?>
 					</td>
 					<td>
 						<input type='text' class='ui-state-default ui-corner-all' id='filter' name='filter' size='25' value='<?php print html_escape_request_var('filter');?>'>
 					</td>
 					<td>
-						<?php print __('Providers');?>
+						<?php print __('Providers', 'stream');?>
 					</td>
 					<td>
 						<select id='rows' name='rows' onChange='applyFilter()'>
-							<option value='-1'<?php print (get_request_var('rows') == '-1' ? ' selected>':'>') . __('Default');?></option>
+							<option value='-1'<?php print (get_request_var('rows') == '-1' ? ' selected>':'>') . __('Default', 'stream');?></option>
 							<?php
 							if (cacti_sizeof($item_rows)) {
 								foreach ($item_rows as $key => $value) {
@@ -357,7 +357,7 @@ function providers() {
 					<td>
 						<span>
 							<input type='checkbox' id='inuse' <?php print (get_request_var('inuse') == 'true' ? 'checked':'');?>>
-							<label for='inuse'><?php print __('In Use');?></label>
+							<label for='inuse'><?php print __('In Use', 'stream');?></label>
 						</span>
 					</td>
 					<td>
@@ -376,12 +376,22 @@ function providers() {
 				strURL += '&filter='+$('#filter').val();
 				strURL += '&rows='+$('#rows').val();
 				strURL += '&inuse='+$('#inuse').is(':checked');
-				loadPageNoHeader(strURL);
+
+				loadIt(strURL);
 			}
 
 			function clearFilter() {
 				strURL = 'stream_providers.php?clear=1&header=false';
-				loadPageNoHeader(strURL);
+
+				loadIt(strURL);
+			}
+
+			function loadIt(url) {
+				if (typeof loadUrl == 'function') {
+					loadUrl({ url: url });
+				} else {
+					loadPageNoHeader(url);
+				}
 			}
 
 			$(function() {
@@ -435,51 +445,51 @@ function providers() {
 
 	$display_text = array(
 		'name' => array(
-			'display' => __('Provider Name'),
+			'display' => __('Provider Name', 'stream'),
 			'align' => 'left',
 			'sort' => 'ASC',
-			'tip' => __('The name of this Stream Provider.')
+			'tip' => __('The name of this Stream Provider.', 'stream')
 		),
 		'nosort' => array(
-			'display' => __('Deletable'),
+			'display' => __('Deletable', 'stream'),
 			'align' => 'right',
-			'tip'  => __('Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider.')
+			'tip'  => __('Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider.', 'stream')
 		),
-		'disabled' => array('display' => __('Disabled'),
+		'disabled' => array('display' => __('Disabled', 'stream'),
 			'align' => 'right',
 			'sort'  => 'DESC',
-			'tip'   => __('Is this Stream Provider Disabled?')
+			'tip'   => __('Is this Stream Provider Disabled?', 'stream')
 		),
-		'system' => array('display' => __('Built-in'),
+		'system' => array('display' => __('Built-in', 'stream'),
 			'align' => 'right',
 			'sort'  => 'DESC',
-			'tip'   => __('Built-in Providers can not be Deleted.')
+			'tip'   => __('Built-in Providers can not be Deleted.', 'stream')
 		),
-		'classes' => array('display' => __('Inbound Classes'),
+		'classes' => array('display' => __('Inbound Classes', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
-			'tip' => __('The number of feeds that are leverating this Stream Provider.')
+			'tip' => __('The number of feeds that are leverating this Stream Provider.', 'stream')
 		),
-		'feeds' => array('display' => __('Inbound Feeds'),
+		'feeds' => array('display' => __('Inbound Feeds', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
-			'tip' => __('The number of feeds that are leverating this Stream Provider.')
+			'tip' => __('The number of feeds that are leverating this Stream Provider.', 'stream')
 		),
-		'data_sources' => array('display' => __('Active Data Sources'),
+		'data_sources' => array('display' => __('Active Data Sources', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
-			'tip' => __('The number of Graphs Templates using this Provider.')
+			'tip' => __('The number of Graphs Templates using this Provider.', 'stream')
 		),
-		'last_observed' => array('display' => __('Last Observed Inbound'),
+		'last_observed' => array('display' => __('Last Observed Inbound', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
-			'tip' => __('The last time this Stream Provider inserted records into Cacti.')
+			'tip' => __('The last time this Stream Provider inserted records into Cacti.', 'stream')
 		)
 	);
 
 	$colspan = (cacti_sizeof($display_text) + 1);
 
-	$nav = html_nav_bar('stream_providers.php?filter=' . get_request_var('filter'), MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, $colspan, __('Streams'), 'page', 'main');
+	$nav = html_nav_bar('stream_providers.php?filter=' . get_request_var('filter'), MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, $colspan, __('Streams', 'stream'), 'page', 'main');
 
 	form_start('stream_providers.php', 'chk');
 
@@ -505,9 +515,9 @@ function providers() {
 
 			form_alternate_row('line' . $p['id'], false, $disabled);
 			form_selectable_cell(filter_value($p['name'], get_request_var('filter'), 'stream_providers.php?action=edit&id=' . $p['id']), $p['id']);
-			form_selectable_cell($disabled ? __('No'):__('Yes'), $p['id'], '', 'right');
-			form_selectable_cell($p['disabled'] == 'on' ? __('Yes'):__('No'), $p['id'], '', 'right');
-			form_selectable_cell($p['system'] == '1' ? __('Yes'):__('No'), $p['id'], '', 'right');
+			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $p['id'], '', 'right');
+			form_selectable_cell($p['disabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $p['id'], '', 'right');
+			form_selectable_cell($p['system'] == '1' ? __('Yes', 'stream'):__('No', 'stream'), $p['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($p['classes'], '-1'), $p['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($p['feeds'], '-1'), $p['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($p['data_sources'], '-1'), $p['id'], '', 'right');
@@ -516,7 +526,7 @@ function providers() {
 			form_end_row();
 		}
 	} else {
-		print "<tr class='tableRow'><td colspan='$colspan'><em>" . __('No Stream Providers Found') . '</em></td></tr>';
+		print "<tr class='tableRow'><td colspan='$colspan'><em>" . __('No Stream Providers Found', 'stream') . '</em></td></tr>';
 	}
 
 	html_end_box(false);

@@ -1,0 +1,671 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2024-11-12 14:36-0500\n"
+"PO-Revision-Date: 2024-11-12 14:45-0500\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: hi_IN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n==0 || n==1);\n"
+"X-Generator: Poedit 3.4.4\n"
+
+#: setup.php:31
+msgid "Data Stream Administration"
+msgstr "डेटा स्ट्रीम व्यवस्थापन"
+
+#: setup.php:94
+msgid "Data Collection"
+msgstr "डेटा संग्रहण"
+
+#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
+#: setup.php:108
+msgid "Data Streams"
+msgstr "डेटा स्ट्रीम"
+
+#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+msgid "Providers"
+msgstr "प्रदाताओं"
+
+#: setup.php:96
+msgid "Receivers"
+msgstr "रिसीवर"
+
+#: setup.php:97 stream_receivers.php:538
+msgid "Devices"
+msgstr "डिवाइस"
+
+#: setup.php:98
+msgid "Metrics"
+msgstr "मैट्रिक्स"
+
+#: setup.php:99
+msgid "Templates"
+msgstr "टेम्पलेट्स"
+
+#: setup.php:105
+msgid "System Administration"
+msgstr "तंत्र प्रशासन"
+
+#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+msgid "Stream Providers"
+msgstr "स्ट्रीम प्रदाता"
+
+#: setup.php:122 setup.php:143
+#, fuzzy
+msgid "(view)"
+msgstr "देखें"
+
+#: setup.php:129 setup.php:150
+#, fuzzy
+msgid "(save)"
+msgstr "सेव करें"
+
+#: setup.php:136 stream_receivers.php:567
+msgid "Stream Receivers"
+msgstr "स्ट्रीम रिसीवर"
+
+#: setup.php:164
+#, fuzzy
+msgid "Stream Settings"
+msgstr "ऑडिट लॉग सेटिंग्स"
+
+#: setup.php:169
+msgid "Stream"
+msgstr "नदी"
+
+#: stream.php:44
+msgid "Cacti Stream Receiver"
+msgstr "कैक्टि स्ट्रीम रिसीवर"
+
+#: stream.php:46
+#, php-format
+msgid "Unknown Agent %s"
+msgstr "अज्ञात एजेंट %s"
+
+#: stream.php:47
+msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
+msgstr "यह समापन बिंदु स्ट्रीम डेटा स्रोतों के लिए डिज़ाइन किया गया है.  अपने स्ट्रीम प्रदाता को इस स्थान को इंगित करने के लिए कॉन्फ़िगर करें और JSON आउटपुट स्वरूप का उपयोग करें."
+
+#: stream.php:48
+msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
+msgstr "ऐसा करते समय, कैक्टि स्ट्रीम प्लगइन डेटा प्रकार का पता लगा सकता है और फिर डेटा स्रोत और ग्राफ़ बना सकता है जो स्ट्रीम डेटा इनपुट विधि का उपयोग करते हैं।"
+
+#: stream_providers.php:29 stream_receivers.php:29
+msgid "Delete"
+msgstr "हटाएं"
+
+#: stream_providers.php:30 stream_receivers.php:30
+msgid "Disable"
+msgstr "अक्षम करें"
+
+#: stream_providers.php:31 stream_receivers.php:31
+msgid "Enable"
+msgstr "सक्षम करें"
+
+#: stream_providers.php:148
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "निम्न स्ट्रीम प्रदाता को हटाने के लिए 'जारी रखें' पर क्लिक करें।"
+msgstr[1] "निम्नलिखित सभी स्ट्रीम प्रदाताओं को हटाने के लिए 'जारी रखें' पर क्लिक करें।"
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Cancel"
+msgstr "कैंसिल करें"
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Continue"
+msgstr "जारी रखें"
+
+#: stream_providers.php:153 stream_receivers.php:148
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "स्ट्रीम प्रदाता हटाएं"
+msgstr[1] "स्ट्रीम प्रदाता हटाएं"
+
+#: stream_providers.php:157
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "निम्न स्ट्रीम प्रदाता को अक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
+msgstr[1] "निम्नलिखित सभी स्ट्रीम प्रदाताओं को अक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
+
+#: stream_providers.php:162
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "स्ट्रीम प्रदाता अक्षम करें"
+msgstr[1] "स्ट्रीम प्रदाता अक्षम करें"
+
+#: stream_providers.php:166
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "निम्न स्ट्रीम प्रदाता को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
+msgstr[1] "सभी निम्नलिखित स्ट्रीम प्रदाताओं को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
+
+#: stream_providers.php:171
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "स्ट्रीम प्रदाता सक्षम करें"
+msgstr[1] "स्ट्रीम प्रदाता सक्षम करें"
+
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
+#, fuzzy
+msgid "Provider Name"
+msgstr "उपयोगकर्ता नाम"
+
+#: stream_providers.php:204 stream_receivers.php:183
+msgid "The Name for this Provider."
+msgstr "इस प्रदाता का नाम."
+
+#: stream_providers.php:208 stream_receivers.php:187
+msgid "New Stream Provider"
+msgstr "नया स्ट्रीम प्रदाता"
+
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+msgid "Disabled"
+msgstr "अक्षम"
+
+#: stream_providers.php:213 stream_receivers.php:200
+msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
+msgstr "यदि आप अस्थायी रूप से इस प्रदाता से सभी स्ट्रीम फ़ीड अक्षम करना चाहते हैं, तो इस चेकबॉक्स को चेक करें।"
+
+#: stream_providers.php:219 stream_receivers.php:246
+msgid "Number of Classes Observed"
+msgstr "देखी गई कक्षाओं की संख्या"
+
+#: stream_providers.php:220 stream_receivers.php:247
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता से अवलोकन किए गए वर्गों की संख्या।"
+
+#: stream_providers.php:225
+msgid "Number of Feeds Observed"
+msgstr "देखे गए फ़ीड की संख्या"
+
+#: stream_providers.php:226
+msgid "The number of feeds currenlty coming into this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता में आने वाले फ़ीड की संख्या।"
+
+#: stream_providers.php:231 stream_receivers.php:264
+msgid "Number of Data Sources Created"
+msgstr "बनाए गए डेटा स्रोतों की संख्या"
+
+#: stream_providers.php:232 stream_receivers.php:265
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता को मैप किए गए डेटा स्रोतों की संख्या."
+
+#: stream_providers.php:237 stream_receivers.php:270
+msgid "Last Observed Active"
+msgstr "अंतिम बार सक्रिय देखा गया"
+
+#: stream_providers.php:238 stream_receivers.php:271
+msgid "The last time that data was received by this Stream provider."
+msgstr "पिछली बार वह डेटा इस स्ट्रीम प्रदाता द्वारा प्राप्त किया गया था।"
+
+#: stream_providers.php:257
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "स्ट्रीम प्रदाता[संपादित करें: %s]"
+
+#: stream_providers.php:259
+msgid "Stream Provider [new]"
+msgstr "स्ट्रीम प्रदाता [नया]"
+
+#: stream_providers.php:263 stream_providers.php:513
+msgid "Never"
+msgstr "कभी नहीं"
+
+#: stream_providers.php:337 stream_receivers.php:398
+msgid "Search"
+msgstr "खोजें"
+
+#: stream_providers.php:347 stream_receivers.php:408
+msgid "Default"
+msgstr "डिफ़ॉल्ट"
+
+#: stream_providers.php:360 stream_receivers.php:421
+msgid "In Use"
+msgstr "प्रयोगमा"
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Go"
+msgstr "जाएं"
+
+#: stream_providers.php:365 stream_receivers.php:426
+#, fuzzy
+msgid "Set/Refresh Filters"
+msgstr "सेट / फ़िल्टर ताज़ा करें"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear"
+msgstr "明确"
+
+#: stream_providers.php:366 stream_receivers.php:427
+#, fuzzy
+msgid "Clear Filters"
+msgstr "साफ फिल्टर"
+
+#: stream_providers.php:451
+msgid "The name of this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता का नाम."
+
+#: stream_providers.php:454 stream_receivers.php:519
+msgid "Deletable"
+msgstr "हटाने योग्य"
+
+#: stream_providers.php:456
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "उपयोग में आने वाले प्रदाताओं को हटाया नहीं जा सकता.  उपयोग में प्रदाताओं को हटाया नहीं जा सकता है।  प्रदाता को हटाने से पहले स्ट्रीम ग्राफ़ हटाएं।"
+
+#: stream_providers.php:461
+msgid "Is this Stream Provider Disabled?"
+msgstr "क्या यह स्ट्रीम प्रदाता अक्षम है?"
+
+#: stream_providers.php:463 stream_receivers.php:524
+msgid "Built-in"
+msgstr "अंतर्निर्मित"
+
+#: stream_providers.php:466
+msgid "Built-in Providers can not be Deleted."
+msgstr "अंतर्निहित प्रदाता हटाए नहीं जा सकते."
+
+#: stream_providers.php:468
+msgid "Inbound Classes"
+msgstr "इनबाउंड क्लासेस"
+
+#: stream_providers.php:471 stream_providers.php:476
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "फ़ीड की संख्या जो इस स्ट्रीम प्रदाता का लाभ उठा रही है।"
+
+#: stream_providers.php:473
+msgid "Inbound Feeds"
+msgstr "इनबाउंड फ़ीड"
+
+#: stream_providers.php:478
+msgid "Active Data Sources"
+msgstr "सक्रिय डेटा स्रोत"
+
+#: stream_providers.php:481
+msgid "The number of Graphs Templates using this Provider."
+msgstr "इस प्रदाता का उपयोग करने वाले ग्राफ़ टेम्पलेट्स की संख्या."
+
+#: stream_providers.php:483
+msgid "Last Observed Inbound"
+msgstr "अंतिम बार देखा गया इनबाउंड"
+
+#: stream_providers.php:486
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "पिछली बार इस स्ट्रीम प्रदाता ने कैक्टि में रिकॉर्ड डाला था।"
+
+#: stream_providers.php:492
+msgid "Streams"
+msgstr "धाराओं"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "No"
+msgstr "नहीं"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "Yes"
+msgstr "हाँ"
+
+#: stream_providers.php:529
+#, fuzzy
+msgid "No Stream Providers Found"
+msgstr "कोई ऑडिट लॉग इवेंट नहीं मिला"
+
+#: stream_receivers.php:143
+msgid "Click 'Continue' to delete the following Stream Provider."
+msgid_plural "Click 'Continue' to delete all following Stream Providers."
+msgstr[0] "निम्नलिखित स्ट्रीम प्रदाता को हटाने के लिए 'जारी रखें' पर क्लिक करें।"
+msgstr[1] "निम्नलिखित सभी स्ट्रीम प्रदाताओं को हटाने के लिए 'जारी रखें' पर क्लिक करें।"
+
+#: stream_receivers.php:182 stream_receivers.php:513
+#, fuzzy
+msgid "Receiver Name"
+msgstr "उपयोगकर्ता नाम"
+
+#: stream_receivers.php:192
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Cacti को डेटा भेजने वाला स्ट्रीम प्रदाता"
+
+#: stream_receivers.php:195
+msgid "None"
+msgstr "कोई नहीं"
+
+#: stream_receivers.php:206
+#, fuzzy
+msgid "Server Name"
+msgstr "उपयोगकर्ता नाम"
+
+#: stream_receivers.php:207
+msgid "The server hostname to connect to."
+msgstr "कनेक्ट करने के लिए सर्वर होस्टनाम."
+
+#: stream_receivers.php:214
+msgid "Port Number"
+msgstr "पोर्ट संख्या"
+
+#: stream_receivers.php:215
+msgid "The server port to connect to."
+msgstr "कनेक्ट करने के लिए सर्वर पोर्ट।"
+
+#: stream_receivers.php:222
+msgid "User Name"
+msgstr "उपयोगकर्ता नाम"
+
+#: stream_receivers.php:223
+msgid "The user name for the connection if any."
+msgstr "कनेक्शन के लिए उपयोगकर्ता नाम, यदि कोई हो।"
+
+#: stream_receivers.php:230
+msgid "User Password"
+msgstr "उपयोगकर्ता पासवर्ड"
+
+#: stream_receivers.php:231
+msgid "The users password for the connection if any."
+msgstr "कनेक्शन के लिए उपयोगकर्ता पासवर्ड, यदि कोई हो।"
+
+#: stream_receivers.php:238
+msgid "Connection Topic"
+msgstr "कनेक्शन विषय"
+
+#: stream_receivers.php:239
+msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgstr "AMQP प्रकार के स्रोतों जैसे MQTT, Reddis, Kafka, आदि के लिए, विषय का नाम।"
+
+#: stream_receivers.php:252
+msgid "Number of Metrics Observed"
+msgstr "देखे गए मेट्रिक्स की संख्या"
+
+#: stream_receivers.php:253
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता से देखे गए मीट्रिक की संख्या."
+
+#: stream_receivers.php:258
+msgid "Number of Devices Observed"
+msgstr "देखे गए उपकरणों की संख्या"
+
+#: stream_receivers.php:259
+msgid "The number of Devices currenlty coming into this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता में आने वाले उपकरणों की संख्या।"
+
+#: stream_receivers.php:290
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "स्ट्रीम रिसीवर[संपादित करें: %s]"
+
+#: stream_receivers.php:292
+msgid "Stream Receiver [new]"
+msgstr "स्ट्रीम रिसीवर [नया]"
+
+#: stream_receivers.php:516
+msgid "The name of this Stream Receiver."
+msgstr "इस स्ट्रीम रिसीवर का नाम।"
+
+#: stream_receivers.php:521
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "उपयोग में आने वाले प्रदाताओं को हटाया नहीं जा सकता.  उपयोग में एक ग्राफ या एक ग्राफ टेम्पलेट द्वारा संदर्भित होने के रूप में परिभाषित किया गया है।"
+
+#: stream_receivers.php:526
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "यदि कोई रिसीवर बिल्ट-इन है, तो इसे हटाया नहीं जा सकता।  इसे संपादित किया जा सकता है, लेकिन हटाया नहीं जा सकता है।"
+
+#: stream_receivers.php:528
+msgid "Data Classes"
+msgstr "डेटा कक्षाएं"
+
+#: stream_receivers.php:531
+msgid "The number of Data Classes being received by this Receiver."
+msgstr "इस रिसीवर द्वारा प्राप्त की जा रही डेटा कक्षाओं की संख्या।"
+
+#: stream_receivers.php:533
+msgid "Data Metrics"
+msgstr "डेटा मेट्रिक्स"
+
+#: stream_receivers.php:536
+msgid "The number of Data Metrics being received by this Receiver."
+msgstr "इस प्राप्तकर्ता द्वारा प्राप्त किए जा रहे डेटा मैट्रिक्स की संख्या."
+
+#: stream_receivers.php:541 stream_receivers.php:546
+msgid "The number of Graphs using this Provider."
+msgstr "इस प्रदाता का उपयोग करने वाले ग्राफ़ की संख्या."
+
+#: stream_receivers.php:543
+msgid "Graphs Using"
+msgstr "रेखांकन का उपयोग कर"
+
+#: stream_receivers.php:548
+msgid "Mapped Metrics"
+msgstr "मैप किए गए मीट्रिक"
+
+#: stream_receivers.php:551
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Cacti डेटा स्रोत पर मैप किए गए क्लास मेट्रिक्स की संख्या."
+
+#: stream_receivers.php:553
+msgid "Graph Templates"
+msgstr "ग्राफ़ टेम्पलेट्स"
+
+#: stream_receivers.php:556 stream_receivers.php:561
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "इस रिसीवर का उपयोग करने वाले ग्राफ़ टेम्पलेट्स की संख्या।"
+
+#: stream_receivers.php:558
+msgid "Last Observed"
+msgstr "अंतिम बार देखा गया"
+
+#: stream_receivers.php:601
+msgid "No Stream Receivers"
+msgstr "कोई स्ट्रीम रिसीवर नहीं"
+
+#, fuzzy
+#~ msgid "Audit Event Log"
+#~ msgstr "ऑडिट इवेंट लॉग"
+
+#, fuzzy
+#~ msgid "Misc"
+#~ msgstr "विविध"
+
+#, fuzzy
+#~ msgid "How long do you wish Audit Log entries to be retained?"
+#~ msgstr "आप कब तक ऑडिट लॉग प्रविष्टियों को बनाए रखना चाहते हैं?"
+
+#, fuzzy
+#~ msgid "Audit Log Retention"
+#~ msgstr "ऑडिट लॉग रिटेंशन"
+
+#, fuzzy
+#~ msgid "Check this box, if you want the Audit Log to track GUI activities."
+#~ msgstr "इस बॉक्स को चेक करें, यदि आप GUI गतिविधियों को ट्रैक करने के लिए ऑडिट लॉग चाहते हैं।"
+
+#, fuzzy
+#~ msgid "Enable Audit Log"
+#~ msgstr "ऑडिट लॉग सक्षम करें"
+
+#, fuzzy
+#~ msgid "%d Years"
+#~ msgstr "% d वष"
+
+#, fuzzy
+#~ msgid "%d Year"
+#~ msgstr "% d वष"
+
+#, fuzzy
+#~ msgid "%d Months"
+#~ msgstr "% d माह"
+
+#, fuzzy
+#~ msgid "%d Month"
+#~ msgstr "% d महीना"
+
+#, fuzzy
+#~ msgid "%d Weeks"
+#~ msgstr "% द वीक"
+
+#, fuzzy
+#~ msgid "Indefinitely"
+#~ msgstr "अनिश्चित काल के लिए"
+
+#, fuzzy
+#~ msgid "Allows Administrators to view change activity on the Cacti server.  Administrators can also export the audit log for analysis purposes."
+#~ msgstr "व्यवस्थापक को कैक्टि सर्वर पर परिवर्तन गतिविधि देखने की अनुमति देता है। व्यवस्थापक विश्लेषण उद्देश्यों के लिए ऑडिट लॉग का निर्यात भी कर सकते हैं।"
+
+#, fuzzy
+#~ msgid "View Audit Log"
+#~ msgstr "ऑडिट लॉग देखें"
+
+#, fuzzy
+#~ msgid "Technical Support"
+#~ msgstr "तकनीकी सहायता"
+
+#, fuzzy
+#~ msgid "View Cacti Audit Log"
+#~ msgstr "कैक्टि ऑडिट लॉग देखें"
+
+#, fuzzy
+#~ msgid "Audit Event Details"
+#~ msgstr "ऑडिट इवेंट विवरण"
+
+#, fuzzy
+#~ msgid "N/A"
+#~ msgstr "एन / ए"
+
+#, fuzzy
+#~ msgid "The time the Event took place."
+#~ msgstr "जिस समय इवेंट हुआ।"
+
+#, fuzzy
+#~ msgid "Event Time"
+#~ msgstr "घटना के समय"
+
+#, fuzzy
+#~ msgid "The IP Address of the requester."
+#~ msgstr "अनुरोधकर्ता का आईपी पता।"
+
+#, fuzzy
+#~ msgid "IP Address"
+#~ msgstr "आईपी पता"
+
+#, fuzzy
+#~ msgid "The browser type of the requester."
+#~ msgstr "आवश्यक प्रकार का ब्राउज़र प्रकार।"
+
+#, fuzzy
+#~ msgid "User Agent"
+#~ msgstr "उपभोक्ता अभिकर्ता"
+
+#, fuzzy
+#~ msgid "The Cacti Action requested.  Hover over action to see $_POST data."
+#~ msgstr "कैक्टि एक्शन का अनुरोध किया। $ _POST डेटा देखने के लिए कार्रवाई पर होवर करें।"
+
+#, fuzzy
+#~ msgid "Action"
+#~ msgstr "कार्य"
+
+#, fuzzy
+#~ msgid "The user who generated the event."
+#~ msgstr "उपयोगकर्ता जो ईवेंट उत्पन्न करता है।"
+
+#, fuzzy
+#~ msgid "The page where the event was generated."
+#~ msgstr "वह पृष्ठ जहाँ ईवेंट उत्पन्न किया गया था।"
+
+#, fuzzy
+#~ msgid "Page Name"
+#~ msgstr "पन्ने का नाम"
+
+#, fuzzy
+#~ msgid "Audit Events"
+#~ msgstr "ऑडिट इवेंट"
+
+#, fuzzy
+#~ msgid "Purge Log Events"
+#~ msgstr "पर्ज लॉग इवेंट्स"
+
+#, fuzzy
+#~ msgid "Purge"
+#~ msgstr "शुद्ध करना"
+
+#, fuzzy
+#~ msgid "Export Log Events"
+#~ msgstr "लॉग इवेंट्स निर्यात करें"
+
+#, fuzzy
+#~ msgid "Export"
+#~ msgstr "निर्यात"
+
+#, fuzzy
+#~ msgid "Events"
+#~ msgstr "आयोजन"
+
+#, fuzzy
+#~ msgid "cli"
+#~ msgstr "CLI"
+
+#, fuzzy
+#~ msgid "User"
+#~ msgstr "उपयोगकर्ता "
+
+#, fuzzy
+#~ msgid "All"
+#~ msgstr "所有"
+
+#, fuzzy
+#~ msgid "Page"
+#~ msgstr "页面"
+
+#, fuzzy
+#~ msgid "Audit Log"
+#~ msgstr "हिसाब सूचि"
+
+#, fuzzy
+#~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
+#~ msgid "page, user_id, username, action, ip_address, user_agent, event_time, post"
+#~ msgstr "पृष्ठ, user_id, उपयोगकर्ता नाम, क्रिया, ip_address, user_agent, event_time, पोस्ट"
+
+#, fuzzy
+#~ msgid "Audit Log Purged by %s"
+#~ msgstr "ऑडिट लॉग पर्सेंटेज %s द्वारा"
+
+#, fuzzy
+#~ msgid "Value"
+#~ msgstr "मूल्य"
+
+#, fuzzy
+#~ msgid "Attrib"
+#~ msgstr "attrib"
+
+#, fuzzy
+#~ msgid "Script:"
+#~ msgstr "स्क्रिप्ट:"
+
+#, fuzzy
+#~ msgid "Action:"
+#~ msgstr "क्रिया:"
+
+#, fuzzy
+#~ msgid "Date:"
+#~ msgstr "दिनांक"
+
+#, fuzzy
+#~ msgid "IP Address:"
+#~ msgstr "आईपी पता:"
+
+#, fuzzy
+#~ msgid "User:"
+#~ msgstr "उपयोगकर्ता "
+
+#, fuzzy
+#~ msgid "Page:"
+#~ msgstr "页面"

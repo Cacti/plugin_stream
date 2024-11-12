@@ -60,22 +60,19 @@ switch (get_request_var('action')) {
 }
 
 function form_save() {
-	// make sure ids are numeric
-	if (isset_request_var('id') && ! is_numeric(get_filter_request_var('id'))) {
-		set_request_var('id', 0);
-	}
-
-	if (isset_request_var('provider_id') && ! is_numeric(get_filter_request_var('provider_id'))) {
-		set_request_var('provider_id', 0);
-	}
-
 	if (isset_request_var('save_component_stream')) {
-		$save['id']     = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
-		$save['hash']   = get_hash_stream(get_nfilter_request_var('id'));
-		$save['name']   = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
+		$save['id']          = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
+		$save['provider_id'] = form_input_validate(get_nfilter_request_var('provider_id'), '^[0-9]+$', false, 3);
+		$save['name']        = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
+		$save['disabled']    = isset_request_var('disabled') ? 'on':'';
+		$save['server']      = form_input_validate(get_nfilter_request_var('server'), 'server', '', true, 3);
+		$save['port']        = form_input_validate(get_nfilter_request_var('port'), 'port', '^[0-9]+$', true, 3);
+		$save['username']    = form_input_validate(get_nfilter_request_var('username'), 'username', '', true, 3);
+		$save['password']    = form_input_validate(get_nfilter_request_var('password'), 'password', '', true, 3);
+		$save['topic']       = form_input_validate(get_nfilter_request_var('topic'), 'topic', '', true, 3);
 
 		if (!is_error_message()) {
-			$id = sql_save($save, 'stream_provders');
+			$id = sql_save($save, 'stream_receivers');
 
 			if ($id) {
 				raise_message(1);
@@ -146,7 +143,7 @@ function form_actions() {
 					<p>" . __n('Click \'Continue\' to delete the following Stream Provider.', 'Click \'Continue\' to delete all following Stream Providers.', cacti_sizeof($receiver_array)) . "</p>
 					<div class='itemlist'><ul>$receiver_list</ul></div>
 				</td>
-			</tr>\n";
+			</tr>";
 
 			$save_html = "<input type='button' class='ui-button ui-corner-all ui-widget' value='" . __esc('Cancel') . "' onClick='cactiReturnTo()'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . __n('Delete Stream Provider', 'Delete Stream Providers', cacti_sizeof($receiver_array)) . "'>";
 		}
@@ -179,15 +176,120 @@ function receiver_edit() {
 	get_filter_request_var('id');
 	/* ==================================================== */
 
+	$fields_receiver_edit = array(
+		'name' => array(
+			'method'        => 'textbox',
+			'friendly_name' => __('Receiver Name', 'stream'),
+			'description'   => __('The Name for this Provider.', 'stream'),
+			'value'         => '|arg1:name|',
+			'max_length'    => '100',
+			'size'          => '60',
+			'default'       => __('New Stream Provider', 'stream')
+		),
+		'provider_id' => array(
+			'method'        => 'drop_sql',
+			'friendly_name' => __('Provider Name', 'stream'),
+			'description'   => __('The Stream Provider sending data to Cacti', 'stream'),
+			'sql'           => 'SELECT id, name FROM stream_providers ORDER BY name',
+			'value'         => '|arg1:provider_id|',
+			'none_value'    => __('None', 'stream'),
+		),
+		'disabled' => array(
+			'method'        => 'checkbox',
+			'friendly_name' => __('Disabled', 'stream'),
+			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, check this checkbox.', 'stream'),
+			'value'         => '|arg1:disabled|',
+			'default'       => ''
+		),
+		'server' => array(
+			'method'        => 'textbox',
+			'friendly_name' => __('Server Name', 'stream'),
+			'description'   => __('The server hostname to connect to.', 'stream'),
+			'value'         => '|arg1:server|',
+			'max_length'    => '100',
+			'size'          => '60',
+		),
+		'port' => array(
+			'method'        => 'textbox',
+			'friendly_name' => __('Port Number', 'stream'),
+			'description'   => __('The server port to connect to.', 'stream'),
+			'value'         => '|arg1:port|',
+			'max_length'    => '5',
+			'size'          => '5',
+		),
+		'username' => array(
+			'method'        => 'textbox',
+			'friendly_name' => __('User Name', 'stream'),
+			'description'   => __('The user name for the connection if any.', 'stream'),
+			'value'         => '|arg1:username|',
+			'max_length'    => '30',
+			'size'          => '20',
+		),
+		'password' => array(
+			'method'        => 'textbox_password',
+			'friendly_name' => __('User Password', 'stream'),
+			'description'   => __('The users password for the connection if any.', 'stream'),
+			'value'         => '|arg1:password|',
+			'max_length'    => '30',
+			'size'          => '20',
+		),
+		'topic' => array(
+			'method'        => 'textbox',
+			'friendly_name' => __('Connection Topic', 'stream'),
+			'description'   => __('For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name.', 'stream'),
+			'value'         => '|arg1:topic|',
+			'max_length'    => '30',
+			'size'          => '20',
+		),
+		'classes' => array(
+			'method'        => 'other',
+			'friendly_name' => __('Number of Classes Observed', 'stream'),
+			'description'   => __('The number of Observed Classes from this Stream Provider.', 'stream'),
+			'value'         => '|arg1:classes|',
+		),
+		'metrics' => array(
+			'method'        => 'other',
+			'friendly_name' => __('Number of Metrics Observed', 'stream'),
+			'description'   => __('The number of Observed Metrics from this Stream Provider.', 'stream'),
+			'value'         => '|arg1:metrics|',
+		),
+		'devices' => array(
+			'method'        => 'other',
+			'friendly_name' => __('Number of Devices Observed', 'stream'),
+			'description'   => __('The number of Devices currenlty coming into this Stream Provider.', 'stream'),
+			'value'         => '|arg1:devices|',
+		),
+		'data_sources' => array(
+			'method'        => 'other',
+			'friendly_name' => __('Number of Data Sources Created', 'stream'),
+			'description'   => __('The number of Data Sources mapped to this Stream Provider.', 'stream'),
+			'value'         => '|arg1:data_sources|',
+		),
+		'last_observed' => array(
+			'method'        => 'other',
+			'friendly_name' => __('Last Observed Active', 'stream'),
+			'description'   => __('The last time that data was received by this Stream provider.', 'stream'),
+			'value'         => '|arg1:last_observed|',
+		),
+		'id' => array(
+			'method' => 'hidden_zero',
+			'value'  => '|arg1:id|'
+		),
+		'save_component_stream' => array(
+			'method' => 'hidden',
+			'value'  => '1'
+		)
+	);
+
 	if (!isempty_request_var('id')) {
 		$receiver = db_fetch_row_prepared('SELECT *
 			FROM stream_receivers
 			WHERE id = ?',
 			array(get_request_var('id')));
 
-		$header_label = __('Stream Receiver [edit: %s]', html_escape($receiver['name']));
+		$header_label = __('Stream Receiver [edit: %s]', html_escape($receiver['name']), 'stream');
 	} else {
-		$header_label = __('Stream Receiver [new]');
+		$header_label = __('Stream Receiver [new]', 'stream');
 	}
 
 	form_start('stream_receivers.php', 'receiver');
@@ -204,6 +306,38 @@ function receiver_edit() {
 	html_end_box(true, true);
 
 	form_save_button('stream_receivers.php', 'return');
+
+	?>
+	<script type='text/javascript'>
+	$(function() {
+		$('#provider_id').change(function() {
+			updateProvider();
+		});
+
+		updateProvider();
+	});
+
+	function updateProvider() {
+		if ($('#provider_id').val() == 1) {
+			$('#row_provider_id').hide();
+			$('#row_server').hide();
+			$('#row_port').hide();
+			$('#row_username').hide();
+			$('#row_password').hide();
+			$('#row_topic').hide();
+		} else {
+			$('#row_provider_id').show();
+			$('#row_server').show();
+			$('#row_port').show();
+			$('#row_username').show();
+			$('#row_password').show();
+			$('#row_topic').show();
+		}
+
+		$('#provider_id option[value=1]').prop('disabled', true);
+	}
+	</script>
+	<?php
 }
 
 function receivers() {
@@ -252,7 +386,7 @@ function receivers() {
 		$rows = get_request_var('rows');
 	}
 
-	html_start_box(__('Stream Providers'), '100%', '', '3', 'center', 'stream_receivers.php?action=edit');
+	html_start_box(__('Stream Providers', 'stream'), '100%', '', '3', 'center', 'stream_receivers.php?action=edit');
 
 	?>
 	<tr class='even'>
@@ -261,21 +395,21 @@ function receivers() {
 			<table class='filterTable'>
 				<tr>
 					<td>
-						<?php print __('Search');?>
+						<?php print __('Search', 'stream');?>
 					</td>
 					<td>
 						<input type='text' class='ui-state-default ui-corner-all' id='filter' name='filter' size='25' value='<?php print html_escape_request_var('filter');?>'>
 					</td>
 					<td>
-						<?php print __('Providers');?>
+						<?php print __('Providers', 'stream');?>
 					</td>
 					<td>
 						<select id='rows' name='rows' onChange='applyFilter()'>
-							<option value='-1'<?php print (get_request_var('rows') == '-1' ? ' selected>':'>') . __('Default');?></option>
+							<option value='-1'<?php print (get_request_var('rows') == '-1' ? ' selected>':'>') . __('Default', 'stream');?></option>
 							<?php
 							if (cacti_sizeof($item_rows) > 0) {
 								foreach ($item_rows as $key => $value) {
-									print "<option value='" . $key . "'"; if (get_request_var('rows') == $key) { print ' selected'; } print '>' . html_escape($value) . "</option>\n";
+									print "<option value='" . $key . "'"; if (get_request_var('rows') == $key) { print ' selected'; } print '>' . html_escape($value) . '</option>';
 								}
 							}
 							?>
@@ -284,7 +418,7 @@ function receivers() {
 					<td>
 						<span>
 							<input type='checkbox' id='inuse' <?php print (get_request_var('inuse') == 'true' ? 'checked':'');?>>
-							<label for='inuse'><?php print __('In Use');?></label>
+							<label for='inuse'><?php print __('In Use', 'stream');?></label>
 						</span>
 					</td>
 					<td>
@@ -303,12 +437,22 @@ function receivers() {
 				strURL += '&filter='+$('#filter').val();
 				strURL += '&rows='+$('#rows').val();
 				strURL += '&inuse='+$('#inuse').is(':checked');
-				loadPageNoHeader(strURL);
+
+				loadIt(strURL);
 			}
 
 			function clearFilter() {
 				strURL = 'stream_receivers.php?clear=1&header=false';
-				loadPageNoHeader(strURL);
+
+				loadIt(strURL);
+			}
+
+			function loadIt(url) {
+				if (typeof loadUrl == 'function') {
+					loadUrl({ url: url });
+				} else {
+					loadPageNoHeader(url);
+				}
 			}
 
 			$(function() {
@@ -340,53 +484,87 @@ function receivers() {
 	/* form the 'where' clause for our main sql query */
 	$sql_where = '';
 	if (get_request_var('filter') != '') {
-		$sql_where = 'WHERE (name LIKE ' . db_qstr('%' . get_request_var('filter') . '%');
+		$sql_where = 'WHERE (sr.name LIKE ' . db_qstr('%' . get_request_var('filter') . '%');
 	}
 
 	if (get_request_var('inuse') == 'true') {
-		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . '(graphs > 0 OR templates > 0)';
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . '(sr.devices OR sr.graphs > 0 OR sr.templates > 0)';
 	}
 
-	$total_rows = db_fetch_cell("SELECT COUNT(id)
-		FROM stream_receivers
+	$total_rows = db_fetch_cell("SELECT COUNT(sr.id)
+		FROM stream_receivers AS sr
+		INNER JOIN stream_providers AS sp
+		ON sr.provider_id = sp.id
 		$sql_where");
 
 	$sql_order = get_order_string();
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$receivers = db_fetch_assoc("SELECT *
-		FROM stream_receivers
+	$receivers = db_fetch_assoc("SELECT sr.*, sp.system
+		FROM stream_receivers AS sr
+		INNER JOIN stream_providers AS sp
+		ON sr.provider_id = sp.id
 		$sql_where
 		$sql_order
 		$sql_limit");
 
 	$display_text = array(
 		'name' => array(
-			'display' => __('Provider Name'),
+			'display' => __('Receiver Name', 'stream'),
 			'align' => 'left',
 			'sort' => 'ASC',
-			'tip' => __('The name of this Stream Provider.')
+			'tip' => __('The name of this Stream Receiver.', 'stream')
 		),
 		'nosort' => array(
-			'display' => __('Deletable'),
+			'display' => __('Deletable', 'stream'),
 			'align' => 'right',
-			'tip'  => __('Providers that are in use cannot be Deleted.  In use is defined as being referenced by a Graph or a Graph Template.')
+			'tip'  => __('Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template.', 'stream')
 		),
-		'graphs'    => array('display' => __('Graphs Using'),
+		'system' => array(
+			'display' => __('Built-in', 'stream'),
+			'align' => 'right',
+			'tip'  => __('If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted.', 'stream')
+		),
+		'classes' => array('display' => __('Data Classes', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
-			'tip' => __('The number of Graphs using this Provider.')
+			'tip' => __('The number of Data Classes being received by this Receiver.', 'stream')
 		),
-		'templates' => array('display' => __('Templates Using'),
+		'metrics' => array('display' => __('Data Metrics', 'stream'),
 			'align' => 'right',
 			'sort' => 'DESC',
-			'tip' => __('The number of Graphs Templates using this Provider.')
+			'tip' => __('The number of Data Metrics being received by this Receiver.', 'stream')
+		),
+		'devices' => array('display' => __('Devices', 'stream'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of Graphs using this Provider.', 'stream')
+		),
+		'graphs' => array('display' => __('Graphs Using', 'stream'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of Graphs using this Provider.', 'stream')
+		),
+		'data_sources' => array('display' => __('Mapped Metrics', 'stream'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of Class Metrics Mapped to a Cacti Data Source.', 'stream')
+		),
+		'templates' => array('display' => __('Graph Templates', 'stream'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of Graphs Templates using this Receiver.', 'stream')
+		),
+		'last_observed' => array('display' => __('Last Observed', 'stream'),
+			'align' => 'right',
+			'sort' => 'DESC',
+			'tip' => __('The number of Graphs Templates using this Receiver.', 'stream')
 		)
 	);
 
 	$colspan = cacti_sizeof($display_text) + 1;
 
-	$nav = html_nav_bar('stream_receivers.php?filter=' . get_request_var('filter'), MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, $colspan, __('Stream Receivers'), 'page', 'main');
+	$nav = html_nav_bar('stream_receivers.php?filter=' . get_request_var('filter'), MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, $colspan, __('Stream Receivers', 'stream'), 'page', 'main');
 
 	form_start('stream_receivers.php', 'chk');
 
@@ -398,23 +576,29 @@ function receivers() {
 
 	$i = 0;
 	if (cacti_sizeof($receivers)) {
-		foreach ($receivers as $p) {
-			if ($p['graphs'] == 0 && $p['templates'] == 0) {
+		foreach ($receivers as $r) {
+			if (!is_deletable_receiver($r)) {
 				$disabled = false;
 			} else {
 				$disabled = true;
 			}
 
-			form_alternate_row('line' . $p['id'], false, $disabled);
-			form_selectable_cell(filter_value($p['name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $p['id']), $p['id']);
-			form_selectable_cell($disabled ? __('No'):__('Yes'), $p['id'], '', 'right');
-			form_selectable_cell(number_format_i18n($p['graphs'], '-1'), $p['id'], '', 'right');
-			form_selectable_cell(number_format_i18n($p['templates'], '-1'), $p['id'], '', 'right');
-			form_checkbox_cell($p['name'], $p['id'], $disabled);
+			form_alternate_row('line' . $r['id'], false, $disabled);
+			form_selectable_cell(filter_value($r['name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $r['id']), $r['id']);
+			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $r['id'], '', 'right');
+			form_selectable_cell(is_system_receiver($r) ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($r['classes'], '-1'), $r['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($r['metrics'], '-1'), $r['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($r['devices'], '-1'), $r['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($r['graphs'], '-1'), $r['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($r['data_sources'], '-1'), $r['id'], '', 'right');
+			form_selectable_cell(number_format_i18n($r['templates'], '-1'), $r['id'], '', 'right');
+			form_selectable_cell($r['last_observed'], $r['id'], '', 'right');
+			form_checkbox_cell($r['name'], $r['id'], $disabled);
 			form_end_row();
 		}
 	} else {
-		print "<tr class='tableRow'><td colspan='" . (cacti_sizeof($display_text)+1) . "'><em>" . __('No Stream Providers') . "</em></td></tr>\n";
+		print "<tr class='tableRow'><td colspan='" . (cacti_sizeof($display_text)+1) . "'><em>" . __('No Stream Receivers', 'stream') . "</em></td></tr>";
 	}
 
 	html_end_box(false);
@@ -427,5 +611,23 @@ function receivers() {
 	draw_actions_dropdown($stream_actions);
 
 	form_end();
+}
+
+function is_deletable_receiver($r) {
+	if (is_system_receiver($r)) {
+		return false;
+	} elseif ($r['graphs'] == 0 && $r['templates'] == 0 && $r['devices'] == 0) {
+		return true;
+	} else {
+		return false;
+	}
+}
+
+function is_system_receiver($r) {
+	if ($r['graphs'] == 0 && $r['templates'] == 0 && $r['system'] == 0 && $r['id'] > 2) {
+		return false;
+	}
+
+	return true;
 }
 

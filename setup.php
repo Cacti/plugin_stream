@@ -105,7 +105,7 @@ function stream_config_arrays() {
 		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_metrics.php'));
 	}
 
-	$menu_glyphs[__('Data Streams')] = 'fa fa-water';
+	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';
 
 	plugin_stream_check_upgrade();
 }
@@ -166,12 +166,13 @@ function stream_config_settings() {
 		)
 	);
 
-	$tabs['misc'] = __('Misc', 'stream');
+	$tabs['misc'] = __('Stream', 'stream');
 
-	if (isset($settings['misc']))
-		$settings['misc'] = array_merge($settings['misc'], $temp);
-	else
-		$settings['misc']=$temp;
+	if (isset($settings['stream'])) {
+		$settings['stream'] = array_merge($settings['stream'], $temp);
+	} else {
+		$settings['stream'] = $temp;
+	}
 }
 
 function stream_poller_bottom() {
@@ -186,6 +187,7 @@ function stream_poller_bottom() {
 	}
 
 	$extra_args = ' -q ' . $config['base_path'] . '/plugins/stream/poller_steams.php';
+
 	exec_background($command_string, $extra_args);
 }
 
@@ -230,6 +232,8 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'topic', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'templates', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'devices', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'graphs', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
 	$data['columns'][] = array('name' => 'data_sources', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
@@ -239,6 +243,18 @@ function stream_setup_table() {
 	$data['comment'] = 'Contains the installed Stream Provider plugins';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_receivers', $data);
+
+	// Built-in Receiver for Telegraph HTTPS
+	db_execute_prepared('INSERT INTO stream_receivers
+		(provider_id, name, disabled, server, port, username, password, topic)
+		VALUES(?, ?, ?, ?, ?, ?, ?, ?)',
+		array(1, 'Telegraph HTTP/HTTPS', '', '', '', '', '', ''));
+
+	// Built-in Receiver for Telegraph MQTT on Localhost
+	db_execute_prepared('INSERT INTO stream_receivers
+		(provider_id, name, disabled, server, port, username, password, topic)
+		VALUES(?, ?, ?, ?, ?, ?, ?, ?)',
+		array(2, 'Telegraph MQTT (Localhost)', '', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
@@ -280,6 +296,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'date_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['primary'] = 'sequence';
 	$data['keys'][] = array('name' => 'local_data_id', 'columns' => 'local_data_id');
+	$data['keys'][] = array('name' => 'host_date_observed', 'columns' => array('host', 'date_observed'));
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Transient Table that Holds Stream Metrics for Processing by the Stream Poller';
 	$data['row_format'] = 'Dynamic';
@@ -304,8 +321,11 @@ function stream_setup_table() {
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
 	$data['primary'] = 'provider_id`,`host_id`,`host';
 	$data['keys'][] = array('name' => 'provider_id', 'columns' => 'provider_id');

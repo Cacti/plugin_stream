@@ -1,0 +1,659 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2024-11-12 14:36-0500\n"
+"PO-Revision-Date: 2024-11-12 14:54-0500\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Poedit 3.4.4\n"
+
+#: setup.php:31
+msgid "Data Stream Administration"
+msgstr "數據流管理"
+
+#: setup.php:94
+msgid "Data Collection"
+msgstr "數據採集"
+
+#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
+#: setup.php:108
+msgid "Data Streams"
+msgstr "數據流"
+
+#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+msgid "Providers"
+msgstr "服務商"
+
+#: setup.php:96
+msgid "Receivers"
+msgstr "寄送群組"
+
+#: setup.php:97 stream_receivers.php:538
+msgid "Devices"
+msgstr "設備"
+
+#: setup.php:98
+msgid "Metrics"
+msgstr "評估"
+
+#: setup.php:99
+msgid "Templates"
+msgstr "模板"
+
+#: setup.php:105
+msgid "System Administration"
+msgstr "系統管理"
+
+#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+msgid "Stream Providers"
+msgstr "流供應商"
+
+#: setup.php:122 setup.php:143
+msgid "(view)"
+msgstr "(視圖)"
+
+#: setup.php:129 setup.php:150
+#, fuzzy
+msgid "(save)"
+msgstr "儲存"
+
+#: setup.php:136 stream_receivers.php:567
+msgid "Stream Receivers"
+msgstr "流接收器"
+
+#: setup.php:164
+#, fuzzy
+msgid "Stream Settings"
+msgstr "審核日誌設置"
+
+#: setup.php:169
+msgid "Stream"
+msgstr "流"
+
+#: stream.php:44
+msgid "Cacti Stream Receiver"
+msgstr "Cacti 流接收器"
+
+#: stream.php:46
+#, php-format
+msgid "Unknown Agent %s"
+msgstr "未知代理 %s"
+
+#: stream.php:47
+msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
+msgstr "此終端節點專為流數據源而設計。 將您的流提供程式配置為指向此位置並使用 JSON 輸出格式。"
+
+#: stream.php:48
+msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
+msgstr "執行此操作時，Cacti Stream 外掛程式可以檢測數據類型，然後創建使用 Stream Data Input 方法的數據源和圖表。"
+
+#: stream_providers.php:29 stream_receivers.php:29
+msgid "Delete"
+msgstr "刪除"
+
+#: stream_providers.php:30 stream_receivers.php:30
+msgid "Disable"
+msgstr "停用"
+
+#: stream_providers.php:31 stream_receivers.php:31
+msgid "Enable"
+msgstr "啟用"
+
+#: stream_providers.php:148
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "按兩下“Continue”（繼續）以刪除以下 Stream Provider。"
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Cancel"
+msgstr "取消"
+
+#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_receivers.php:148
+msgid "Continue"
+msgstr "繼續"
+
+#: stream_providers.php:153 stream_receivers.php:148
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "刪除流提供者"
+
+#: stream_providers.php:157
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "按兩下“Continue（繼續）”以禁用以下 Stream Provider。"
+
+#: stream_providers.php:162
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "禁用 Stream Provider"
+
+#: stream_providers.php:166
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "按兩下“Continue”（繼續）以啟用以下 Stream Provider。"
+
+#: stream_providers.php:171
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "啟用 Stream Provider"
+
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
+msgid "Provider Name"
+msgstr "物流廠商名稱"
+
+#: stream_providers.php:204 stream_receivers.php:183
+msgid "The Name for this Provider."
+msgstr "此提供程式的名稱。"
+
+#: stream_providers.php:208 stream_receivers.php:187
+msgid "New Stream Provider"
+msgstr "新的 Stream Provider"
+
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+msgid "Disabled"
+msgstr "停用"
+
+#: stream_providers.php:213 stream_receivers.php:200
+msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
+msgstr "如果您暫時想要 Disable all Streams feeding from this provider（來自此提供者的所有 Streams饋送），請選中此複選框。"
+
+#: stream_providers.php:219 stream_receivers.php:246
+msgid "Number of Classes Observed"
+msgstr "觀察到的類數"
+
+#: stream_providers.php:220 stream_receivers.php:247
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "來自此 Stream Provider 的 Observed Class 的數量。"
+
+#: stream_providers.php:225
+msgid "Number of Feeds Observed"
+msgstr "觀察到的源數"
+
+#: stream_providers.php:226
+msgid "The number of feeds currenlty coming into this Stream Provider."
+msgstr "當前進入此 Stream Provider 的源數。"
+
+#: stream_providers.php:231 stream_receivers.php:264
+msgid "Number of Data Sources Created"
+msgstr "創建的數據源數量"
+
+#: stream_providers.php:232 stream_receivers.php:265
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "映射到此 Stream Provider 的數據源數。"
+
+#: stream_providers.php:237 stream_receivers.php:270
+msgid "Last Observed Active"
+msgstr "上次觀察到的活動"
+
+#: stream_providers.php:238 stream_receivers.php:271
+msgid "The last time that data was received by this Stream provider."
+msgstr "此 Stream 提供程式上次接收該資料的時間。"
+
+#: stream_providers.php:257
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "Stream Provider [編輯： %s]"
+
+#: stream_providers.php:259
+msgid "Stream Provider [new]"
+msgstr "流提供程式 [新]"
+
+#: stream_providers.php:263 stream_providers.php:513
+msgid "Never"
+msgstr "從不"
+
+#: stream_providers.php:337 stream_receivers.php:398
+msgid "Search"
+msgstr "搜尋"
+
+#: stream_providers.php:347 stream_receivers.php:408
+msgid "Default"
+msgstr "預設"
+
+#: stream_providers.php:360 stream_receivers.php:421
+msgid "In Use"
+msgstr "正在使用"
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Go"
+msgstr "送出"
+
+#: stream_providers.php:365 stream_receivers.php:426
+msgid "Set/Refresh Filters"
+msgstr "設置/刷新過濾器"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear"
+msgstr "清除"
+
+#: stream_providers.php:366 stream_receivers.php:427
+msgid "Clear Filters"
+msgstr "清除過濾器"
+
+#: stream_providers.php:451
+msgid "The name of this Stream Provider."
+msgstr "此 Stream Provider 的名稱。"
+
+#: stream_providers.php:454 stream_receivers.php:519
+msgid "Deletable"
+msgstr "可刪除"
+
+#: stream_providers.php:456
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "無法刪除正在使用的提供者。 無法刪除正在使用的提供者。 在刪除 Provider 之前刪除 Stream Graphs。"
+
+#: stream_providers.php:461
+msgid "Is this Stream Provider Disabled?"
+msgstr "此 Stream Provider 是否已禁用？"
+
+#: stream_providers.php:463 stream_receivers.php:524
+msgid "Built-in"
+msgstr "內建"
+
+#: stream_providers.php:466
+msgid "Built-in Providers can not be Deleted."
+msgstr "無法刪除 Built-in Providers。"
+
+#: stream_providers.php:468
+msgid "Inbound Classes"
+msgstr "入站課程"
+
+#: stream_providers.php:471 stream_providers.php:476
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "利用此 Stream Provider 的源數。"
+
+#: stream_providers.php:473
+msgid "Inbound Feeds"
+msgstr "入站上傳數據"
+
+#: stream_providers.php:478
+msgid "Active Data Sources"
+msgstr "活動數據源"
+
+#: stream_providers.php:481
+msgid "The number of Graphs Templates using this Provider."
+msgstr "使用此提供程式的圖表範本的數量。"
+
+#: stream_providers.php:483
+msgid "Last Observed Inbound"
+msgstr "上次觀察到的入站"
+
+#: stream_providers.php:486
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "此 Stream Provider 上次將記錄插入 Cacti 的時間。"
+
+#: stream_providers.php:492
+msgid "Streams"
+msgstr "流"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "No"
+msgstr "否"
+
+#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
+#: stream_receivers.php:588 stream_receivers.php:589
+msgid "Yes"
+msgstr "是"
+
+#: stream_providers.php:529
+#, fuzzy
+msgid "No Stream Providers Found"
+msgstr "未找到審核日誌事件"
+
+#: stream_receivers.php:143
+msgid "Click 'Continue' to delete the following Stream Provider."
+msgid_plural "Click 'Continue' to delete all following Stream Providers."
+msgstr[0] "按兩下“Continue”（繼續）以刪除以下 Stream Provider。"
+
+#: stream_receivers.php:182 stream_receivers.php:513
+#, fuzzy
+msgid "Receiver Name"
+msgstr "使用者名稱"
+
+#: stream_receivers.php:192
+msgid "The Stream Provider sending data to Cacti"
+msgstr "向 Cacti 發送數據的 Stream Provider"
+
+#: stream_receivers.php:195
+msgid "None"
+msgstr "無"
+
+#: stream_receivers.php:206
+msgid "Server Name"
+msgstr "伺服器名稱"
+
+#: stream_receivers.php:207
+msgid "The server hostname to connect to."
+msgstr "要連接的伺服器主機名。"
+
+#: stream_receivers.php:214
+msgid "Port Number"
+msgstr "連接埠"
+
+#: stream_receivers.php:215
+msgid "The server port to connect to."
+msgstr "要連接的伺服器埠。"
+
+#: stream_receivers.php:222
+msgid "User Name"
+msgstr "使用者名稱"
+
+#: stream_receivers.php:223
+msgid "The user name for the connection if any."
+msgstr "連接的使用者名（如果有）。"
+
+#: stream_receivers.php:230
+msgid "User Password"
+msgstr "使用者密碼"
+
+#: stream_receivers.php:231
+msgid "The users password for the connection if any."
+msgstr "連接的用戶密碼（如果有）。"
+
+#: stream_receivers.php:238
+msgid "Connection Topic"
+msgstr "連接主題"
+
+#: stream_receivers.php:239
+msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgstr "對於 MQTT、Reddis、Kafka 等 AMQP 類型源，主題名稱。"
+
+#: stream_receivers.php:252
+msgid "Number of Metrics Observed"
+msgstr "觀察到的指標數量"
+
+#: stream_receivers.php:253
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "來自此 Stream Provider 的 Observed Metrics 的數量。"
+
+#: stream_receivers.php:258
+msgid "Number of Devices Observed"
+msgstr "觀察到的設備數"
+
+#: stream_receivers.php:259
+msgid "The number of Devices currenlty coming into this Stream Provider."
+msgstr "當前進入此 Stream Provider 的設備數。"
+
+#: stream_receivers.php:290
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "流接收器 [編輯：%s]"
+
+#: stream_receivers.php:292
+msgid "Stream Receiver [new]"
+msgstr "流接收器 [new]"
+
+#: stream_receivers.php:516
+msgid "The name of this Stream Receiver."
+msgstr "此 Stream Receiver 的名稱。"
+
+#: stream_receivers.php:521
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "無法刪除正在使用的提供者。 In use 定義為被 Graph 或 Graph 範本引用。"
+
+#: stream_receivers.php:526
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "如果接收器是 Built-in的，則無法刪除它。 可以對其進行編輯，但不能將其刪除。"
+
+#: stream_receivers.php:528
+msgid "Data Classes"
+msgstr "數據類"
+
+#: stream_receivers.php:531
+msgid "The number of Data Classes being received by this Receiver."
+msgstr "此接收器接收的數據類的數量。"
+
+#: stream_receivers.php:533
+msgid "Data Metrics"
+msgstr "數據指標"
+
+#: stream_receivers.php:536
+msgid "The number of Data Metrics being received by this Receiver."
+msgstr "此接收器接收的數據度量數。"
+
+#: stream_receivers.php:541 stream_receivers.php:546
+msgid "The number of Graphs using this Provider."
+msgstr "使用此 Provider 的 Graph 數量。"
+
+#: stream_receivers.php:543
+msgid "Graphs Using"
+msgstr "圖表使用"
+
+#: stream_receivers.php:548
+msgid "Mapped Metrics"
+msgstr "映射的量度"
+
+#: stream_receivers.php:551
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "映射到 Cacti 數據源的類度量的數量。"
+
+#: stream_receivers.php:553
+msgid "Graph Templates"
+msgstr "圖表模板"
+
+#: stream_receivers.php:556 stream_receivers.php:561
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "使用此接收器的圖表範本的數量。"
+
+#: stream_receivers.php:558
+msgid "Last Observed"
+msgstr "上次觀察時間"
+
+#: stream_receivers.php:601
+msgid "No Stream Receivers"
+msgstr "無流接收器"
+
+#, fuzzy
+#~ msgid "Audit Event Log"
+#~ msgstr "審核事件日誌"
+
+#, fuzzy
+#~ msgid "Misc"
+#~ msgstr "雜項"
+
+#, fuzzy
+#~ msgid "How long do you wish Audit Log entries to be retained?"
+#~ msgstr "您希望保留審核日誌條目多長時間？"
+
+#, fuzzy
+#~ msgid "Audit Log Retention"
+#~ msgstr "審核日誌保留"
+
+#, fuzzy
+#~ msgid "Check this box, if you want the Audit Log to track GUI activities."
+#~ msgstr "如果希望審核日誌跟踪GUI活動，請選中此框。"
+
+#, fuzzy
+#~ msgid "Enable Audit Log"
+#~ msgstr "啟用審核日誌"
+
+#, fuzzy
+#~ msgid "%d Years"
+#~ msgstr "％d年"
+
+#, fuzzy
+#~ msgid "%d Year"
+#~ msgstr "％d年"
+
+#, fuzzy
+#~ msgid "%d Months"
+#~ msgstr "％d個月"
+
+#, fuzzy
+#~ msgid "%d Month"
+#~ msgstr "％d月"
+
+#, fuzzy
+#~ msgid "%d Weeks"
+#~ msgstr "％d週"
+
+#, fuzzy
+#~ msgid "Indefinitely"
+#~ msgstr "無限期"
+
+#, fuzzy
+#~ msgid "Allows Administrators to view change activity on the Cacti server.  Administrators can also export the audit log for analysis purposes."
+#~ msgstr "允許管理員查看Cacti服務器上的更改活動。管理員還可以導出審核日誌以進行分析。"
+
+#, fuzzy
+#~ msgid "View Audit Log"
+#~ msgstr "查看審核日誌"
+
+#, fuzzy
+#~ msgid "Technical Support"
+#~ msgstr "การสนับสนุนทางเทคนิค"
+
+#, fuzzy
+#~ msgid "View Cacti Audit Log"
+#~ msgstr "查看Cacti審核日誌"
+
+#, fuzzy
+#~ msgid "Audit Event Details"
+#~ msgstr "審核事件詳情"
+
+#, fuzzy
+#~ msgid "N/A"
+#~ msgstr "不适用"
+
+#, fuzzy
+#~ msgid "The time the Event took place."
+#~ msgstr "事件發生的時間。"
+
+#, fuzzy
+#~ msgid "Event Time"
+#~ msgstr "活動時間"
+
+#, fuzzy
+#~ msgid "The IP Address of the requester."
+#~ msgstr "請求者的IP地址。"
+
+#, fuzzy
+#~ msgid "IP Address"
+#~ msgstr "IP 位址"
+
+#, fuzzy
+#~ msgid "The browser type of the requester."
+#~ msgstr "請求者的瀏覽器類型。"
+
+#, fuzzy
+#~ msgid "User Agent"
+#~ msgstr "使用者代理程式"
+
+#, fuzzy
+#~ msgid "The Cacti Action requested.  Hover over action to see $_POST data."
+#~ msgstr "仙人掌行動要求。將鼠標懸停在操作上以查看$ _POST數據。"
+
+#, fuzzy
+#~ msgid "Action"
+#~ msgstr "動作"
+
+#, fuzzy
+#~ msgid "The user who generated the event."
+#~ msgstr "生成事件的用戶。"
+
+#, fuzzy
+#~ msgid "The page where the event was generated."
+#~ msgstr "生成事件的頁面。"
+
+#, fuzzy
+#~ msgid "Page Name"
+#~ msgstr "頁面名稱"
+
+#, fuzzy
+#~ msgid "Audit Events"
+#~ msgstr "審計事件"
+
+#, fuzzy
+#~ msgid "Purge Log Events"
+#~ msgstr "清除日誌事件"
+
+#, fuzzy
+#~ msgid "Purge"
+#~ msgstr "清除"
+
+#, fuzzy
+#~ msgid "Export Log Events"
+#~ msgstr "導出日誌事件"
+
+#, fuzzy
+#~ msgid "Export"
+#~ msgstr "匯出"
+
+#, fuzzy
+#~ msgid "Events"
+#~ msgstr "活動"
+
+#, fuzzy
+#~ msgid "cli"
+#~ msgstr "CLI"
+
+#, fuzzy
+#~ msgid "User"
+#~ msgstr "使用者"
+
+#, fuzzy
+#~ msgid "All"
+#~ msgstr "全部"
+
+#, fuzzy
+#~ msgid "Page"
+#~ msgstr "頁面"
+
+#, fuzzy
+#~ msgid "Audit Log"
+#~ msgstr "審核日誌"
+
+#, fuzzy
+#~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
+#~ msgid "page, user_id, username, action, ip_address, user_agent, event_time, post"
+#~ msgstr "page，user_id，username，action，ip_address，user_agent，event_time，post"
+
+#, fuzzy
+#~ msgid "Audit Log Purged by %s"
+#~ msgstr "審核日誌由％s清除"
+
+#, fuzzy
+#~ msgid "Value"
+#~ msgstr "值"
+
+#, fuzzy
+#~ msgid "Attrib"
+#~ msgstr "ATTRIB"
+
+#, fuzzy
+#~ msgid "Script:"
+#~ msgstr "腳本"
+
+#, fuzzy
+#~ msgid "Action:"
+#~ msgstr "動作"
+
+#, fuzzy
+#~ msgid "Date:"
+#~ msgstr "日期"
+
+#, fuzzy
+#~ msgid "IP Address:"
+#~ msgstr "IP 位址"
+
+#, fuzzy
+#~ msgid "User:"
+#~ msgstr "使用者："
+
+#, fuzzy
+#~ msgid "Page:"
+#~ msgstr "頁面"
