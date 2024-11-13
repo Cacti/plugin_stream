@@ -191,6 +191,23 @@ function stream_poller_bottom() {
 	exec_background($command_string, $extra_args);
 }
 
+/**
+ * This function will perform replacement actions on Graph Items per the Cacti
+ * standard.  This will include things like:
+ *
+ * - |stream_index| - Which covers class_index
+ * - |stream_class| - Which covers class
+ * - |stream_field| - Which covers field (metric)
+ * - Maybe |stream_provider|
+ * - Maybe |stream_receiver|
+ * - etc.
+ *
+ * @param  string  The existing string to be modified
+ * @param  array   The graph object that is being used for graphing
+ * @param  int     The local data id from the Graph object if there
+ *                 is one.  There are cases when it will be 0 like
+ *                 for a COMMENT tag.
+ */
 function stream_substitute_query_data($txt_graph_items, $graph, $local_data_id) {
 	return $txt_graph_items;
 }
