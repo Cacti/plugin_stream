@@ -86,7 +86,7 @@ function plugin_stream_version() {
 }
 
 function stream_config_arrays() {
-	global $menu, $menu_glyphs, $messages;
+	global $menu, $menu_glyphs, $messages, $stream_sighup_settings;
 
 	$menu2 = array ();
 	foreach ($menu as $temp => $temp2 ) {
@@ -106,6 +106,9 @@ function stream_config_arrays() {
 	}
 
 	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';
+
+	/* we will update this for SIGHUP handling in the future. */
+	$stream_sighup_settings = array();
 
 	plugin_stream_check_upgrade();
 }

@@ -238,8 +238,10 @@ function sig_handler($signo) {
 
 			$reload = true;
 
-			foreach($stream_sighup_settings as $setting) {
-				$rsetting = read_config_option($setting, true);
+			if (cacti_sizeof($stream_sighup_settings)) {
+				foreach($stream_sighup_settings as $setting) {
+					$rsetting = read_config_option($setting, true);
+				}
 			}
 
 			break;
