@@ -191,6 +191,10 @@ function stream_poller_bottom() {
 	exec_background($command_string, $extra_args);
 }
 
+function stream_substitute_query_data($txt_graph_items, $graph, $local_data_id) {
+	return $txt_graph_items;
+}
+
 function stream_setup_table() {
 	global $config;
 
