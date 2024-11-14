@@ -1,0 +1,64 @@
+<interface>
+	<name>Telegra CPU Stats</name>
+	<index_order>cpuId</index_order>
+	<index_order_type>alpha_numeric</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+
+	<fields>
+		<cpuId>
+			<name>Processor Number</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</cpuId>
+		<usage_idle>
+			<name>Idle Time</name>
+			<direction>output</direction>
+			<query_name>usage_idle</query_name>
+		</usage_idle>
+		<usage_user>
+			<name>User Time</name>
+			<direction>output</direction>
+			<query_name>usage_user</query_name>
+		</usage_user>
+		<usage_nice>
+			<name>Nice Time</name>
+			<direction>output</direction>
+			<query_name>usage_nice</query_name>
+		</usage_nice>
+		<usage_guest>
+			<name>Guest Time</name>
+			<direction>output</direction>
+			<query_name>usage_guest</query_name>
+		</usage_guest>
+		<usage_guest_nice>
+			<name>Guest Nice Time</name>
+			<direction>output</direction>
+			<query_name>usage_guest_nice</query_name>
+		</usage_guest_nice>
+		<usage_system>
+			<name>System Time</name>
+			<direction>output</direction>
+			<query_name>usage_system</query_name>
+		</usage_system>
+		<usage_iowait>
+			<name>IO Wait Time</name>
+			<direction>output</direction>
+			<query_name>usage_iowait</query_name>
+		</usage_iowait>
+		<usage_irq>
+			<name>IRQ Time</name>
+			<direction>output</direction>
+			<query_name>usage_irq</query_name>
+		</usage_irq>
+		<usage_softirq>
+			<name>Soft IRQ Time</name>
+			<direction>output</direction>
+			<query_name>usage_softirq</query_name>
+		</usage_softirq>
+		<usage_steal>
+			<name>Steal Time</name>
+			<direction>output</direction>
+			<query_name>usage_steal</query_name>
+		</usage_steal>
+	</fields>
+</interface>

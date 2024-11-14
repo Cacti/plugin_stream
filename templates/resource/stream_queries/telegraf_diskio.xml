@@ -1,0 +1,74 @@
+<interface>
+	<name>Telegra Disk I/O Stats</name>
+	<index_order>diskId</index_order>
+	<index_order_type>alpha_numeric</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+
+	<fields>
+		<diskId>
+			<name>Disk Device</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</diskId>
+		<wwid>
+			<name>Unique ID</name>
+			<direction>input</direction>
+			<query_name>wwid</query_name>
+		</wwid>
+		<writes>
+			<name>Writes</name>
+			<direction>output</direction>
+			<query_name>writes</query_name>
+		</writes>
+		<write_time>
+			<name>Write Time</name>
+			<direction>output</direction>
+			<query_name>write_time</query_name>
+		</write_time>
+		<write_bytes>
+			<name>Write Bytes</name>
+			<direction>output</direction>
+			<query_name>write_bytes</query_name>
+		</write_bytes>
+		<weighted_io_time>
+			<name>Weighted I/O Time</name>
+			<direction>output</direction>
+			<query_name>weighted_io_time</query_name>
+		</weighted_io_time>
+		<reads>
+			<name>Reads</name>
+			<direction>output</direction>
+			<query_name>reads</query_name>
+		</reads>
+		<read_time>
+			<name>Read Time</name>
+			<direction>output</direction>
+			<query_name>read_time</query_name>
+		</read_time>
+		<read_bytes>
+			<name>Read Bytes</name>
+			<direction>output</direction>
+			<query_name>read_bytes</query_name>
+		</read_bytes>
+		<merged_writes>
+			<name>Merged Writes</name>
+			<direction>output</direction>
+			<query_name>merged_writes</query_name>
+		</merged_writes>
+		<merged_reads>
+			<name>Merged Reads</name>
+			<direction>output</direction>
+			<query_name>merged_reads</query_name>
+		</merged_reads>
+		<iops_in_progress>
+			<name>IOPs In Progress</name>
+			<direction>output</direction>
+			<query_name>iops_in_progress</query_name>
+		</iops_in_progress>
+		<io_time>
+			<name>IO Time</name>
+			<direction>output</direction>
+			<query_name>io_time</query_name>
+		</io_time>
+	</fields>
+</interface>
