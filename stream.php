@@ -38,31 +38,71 @@ $enabled = api_plugin_is_enabled('stream');
 
 if (strpos($agent, 'Telegraf') !== false && $enabled) {
 	process_telegraf($json, $host, 1, 1);
-} elseif (strpos($agent, 'collectd') !== false && $enabled) {
-	if (strpos($raw_post, 'PUTVAL') !== false) {
-		cacti_log(sprintf('Detected collectd feed from host %s, but Format is set to Collectd.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host), false, 'STREAM');
-	} else {
-		cacti_log('Collectd Not Supported Yet');
+	exit(0);
+}
+
+if (strpos($agent, 'collectd') !== false && $enabled) {
+	if (debounce_run_notification('stream_collectd_' . $host, 14410)) {
+		$log_message[] = 'WARNING: The collectd stream protocol detected but not supported.';
+		$email_message = __('WARNING: The collectd stream protocol detected but not supported.', 'stream');
+
+		if (strpos($raw_post, 'PUTVAL') !== false) {
+			$log_message[] = sprintf('WARNING: Detected collectd feed from host %s, but Format is set to Collectd.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host);
+			$email_message .= __('  Detected collectd feed from host %s, but Format is set to Collectd.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host);
+		}
+
+		foreach($log_message as $message) {
+			cacti_log($message, false, 'STREAM');
+		}
+
+		admin_email(__('Unsupported Stream Feed'), $email_message);
 	}
 
+	exit(0);
 	//cacti_log('Received Agent:' . $agent);
 	//cacti_log("Post: $raw_post");
 	//cacti_log(json_encode($json, JSON_PRETTY_PRINT));
-} else {
-	print '<html><body><h1>' . __('Cacti Stream Receiver', 'stream') . '</h1>';
-	print '<hr>';
-
-	if (!$enabled) {
-		print '<h1>' . __esc('Stream Plugin is Not Enabled') . '</h1>';
-		print '<p>' . __('Enable the Stream Plugin from Cacti\'s Plugin Management Interface to continue!') . '</p>';
-	} else {
-		print '<h1>' . __esc('Unknown Agent %s', $agent) . '</h1>';
-		print '<p>' . __('This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format.', 'stream') . '</p>';
-		print '<p>' . __('When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method.', 'stream') . '</p>';
-	}
-
-	print '<hr>';
-	print '<h3>' . COPYRIGHT_YEARS . '</h3>';
-	print '</body></html>';
 }
+
+// Present the user a simple panel.
+//
+$title = __('Cacti Stream Receiver', 'stream');
+$theme = get_selected_theme();
+
+print "<html lang='" . CACTI_LOCALE . "'>";
+print "<head>";
+html_common_header($title, $theme);
+print "</head>";
+print '<body>';
+print '<h1>' . __('Cacti Stream Receiver', 'stream') . '</h1>';
+print '<hr>';
+
+if (!$enabled) {
+	print '<h1>' . __esc('Stream Plugin is Not Enabled', 'stream') . '</h1>';
+	print '<p>' . __('Enable the Stream Plugin from Cacti\'s Plugin Management Interface to continue!', 'stream') . '</p>';
+} else {
+	print '<h1>' . __esc('Unknown Agent %s', $agent, 'stream') . '</h1>';
+	print '<p>' . __('This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format.', 'stream') . '</p>';
+	print '<p>' . __('When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input Methods.', 'stream') . '</p>';
+}
+
+print '<p>' . __('The following Stream Protocols are Supported:', 'stream') . '</p>';
+print '<ul>';
+print '<li>' . __('Telegraf MQTT', 'stream') . '</li>';
+print '<li>' . __('Telegraf HTTP', 'stream') . '</li>';
+print '</ul>';
+
+print '<p>' . __('The following Stream Protocols are under Development:', 'stream') . '</p>';
+print '<ul>';
+print '<li>' . __('Collectd MQTT', 'stream') . '</li>';
+print '<li>' . __('Collectd HTTP', 'stream') . '</li>';
+print '<li>' . __('Statsd MQTT', 'stream') . '</li>';
+print '<li>' . __('Statsd HTTP', 'stream') . '</li>';
+print '</ul>';
+
+
+
+print '<hr>';
+print '<h3>' . COPYRIGHT_YEARS . '</h3>';
+print '</body></html>';
 
