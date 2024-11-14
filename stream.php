@@ -82,17 +82,17 @@ if (!$enabled) {
 	print '<p>' . __('Enable the Stream Plugin from Cacti\'s Plugin Management Interface to continue!', 'stream') . '</p>';
 } else {
 	print '<h1>' . __esc('Unknown Agent %s', $agent, 'stream') . '</h1>';
-	print '<p>' . __('This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format.', 'stream') . '</p>';
-	print '<p>' . __('When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input Methods.', 'stream') . '</p>';
+	print '<p>' . __('This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format.', 'stream') . '</p>';
+	print '<p>' . __('When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams.', 'stream') . '</p>';
 }
 
-print '<p>' . __('The following Stream Protocols are Supported:', 'stream') . '</p>';
+print '<p>' . __('The following Stream Protocols are currently Supported:', 'stream') . '</p>';
 print '<ul>';
 print '<li>' . __('Telegraf MQTT', 'stream') . '</li>';
 print '<li>' . __('Telegraf HTTP', 'stream') . '</li>';
 print '</ul>';
 
-print '<p>' . __('The following Stream Protocols are under Development:', 'stream') . '</p>';
+print '<p>' . __('The following Stream Protocols are currently under Development:', 'stream') . '</p>';
 print '<ul>';
 print '<li>' . __('Collectd MQTT', 'stream') . '</li>';
 print '<li>' . __('Collectd HTTP', 'stream') . '</li>';

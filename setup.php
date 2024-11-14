@@ -388,7 +388,7 @@ function stream_setup_table() {
 	api_plugin_db_table_create ('stream', 'stream_metrics_last', $data);
 
 	$data = array();
-	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host_tags', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
@@ -397,7 +397,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'class_names', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
-	$data['primary'] = 'provider_id`,`host_id`,`host';
+	$data['primary'] = 'provider_id`,`host';
 	$data['keys'][] = array('name' => 'provider_id', 'columns' => 'provider_id');
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Holds Cacti host to Stream Provider relationship';

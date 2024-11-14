@@ -154,7 +154,6 @@ function start_mqtt_telegraf($receiver) {
 	$username  = $receiver['username'];
 	$password  = $receiver['password'];
 	$topic     = $receiver['topic'];
-	$debug     = true;
 
 	if ($server == 'localhost') {
 		$server = gethostbyname(gethostname());

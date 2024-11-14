@@ -79,7 +79,6 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 								} else {
 									$host_save['host_id'] = 0;
 									$save['host_id'] = 0;
-									cacti_log('Unknown Cacti Host');
 								}
 
 								$save['host'] = $value;
@@ -139,7 +138,6 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 			foreach($fields as $name => $value) {
 				$save['field'] = $name;
 				$save['value'] = $value;
-//				sql_save($save, 'stream_metrics');
 
 				$csaves[] = $save;
 				$metrics++;
@@ -332,7 +330,7 @@ function stream_track_device_status($host) {
 	}
 
 	if ($refresh) {
-		$metrics = db_fetch_row_prepared("SELECT provider_id, host, host_id,
+		$metrics = db_fetch_row_prepared("SELECT provider_id, receiver_id, host, host_id,
 			COUNT(*) AS records,
 			COUNT(DISTINCT class) AS classes,
 			COUNT(DISTINCT field) AS metrics,
@@ -368,9 +366,10 @@ function stream_track_device_status($host) {
 			}
 
 			db_execute_prepared('INSERT INTO stream_hosts
-				(provider_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed)
+				(receiver_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed)
 				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 				ON DUPLICATE KEY UPDATE
+					host_id = VALUES(host_id),
 					host_tags = VALUES(host_tags),
 					records = VALUES(records),
 					classes = VALUES(classes),
@@ -378,7 +377,7 @@ function stream_track_device_status($host) {
 					class_names = VALUES(class_names),
 					last_observed = VALUES(last_observed)',
 				array(
-					$metrics['provider_id'],
+					$metrics['receiver_id'],
 					$metrics['host'],
 					$metrics['host_id'],
 					$tag_data,
