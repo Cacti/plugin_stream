@@ -170,6 +170,11 @@ function update_stream_statistics() {
 		}
 	}
 
+	/* detected classes */
+	db_execute('INSERT INTO stream_classes_detected
+		SELECT provider_id, class, GROUP_CONCAT(DISTINCT field), NOW() AS last_observed
+		FROM stream_metrics GROUP BY provider_id, class
+		ON DUPLICATE KEY UPDATE fields = VALUES(fields), last_observed = VALUES(last_observed)');
 }
 
 function stream_debug($message) {

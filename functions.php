@@ -35,7 +35,11 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 
 	$metrics = 0;
 
-	$save = array();
+	/* for updating records in the cache table */
+	$save   = array();
+
+	/* for template checkings */
+	$csaves = array();
 
 	$save['sequence']    = 0;
 	$save['provider_id'] = $provider_id;
@@ -132,6 +136,8 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 				$save['field'] = $name;
 				$save['value'] = $value;
 				sql_save($save, 'stream_metrics');
+
+				$csaves[] = $save;
 				$metrics++;
 			}
 
@@ -143,12 +149,130 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 		}
 	}
 
-	track_device_status($host);
+	stream_track_device_status($host);
+
+	stream_detect_templates_and_store($csaves);
 
 	return $metrics;
 }
 
-function track_device_status($host) {
+function stream_detect_templates_and_store(&$saves) {
+	static $mapped_templates         = array();
+	static $processed_host_templates = array();
+	static $data_input_id = false;
+
+	$saves_unmapped = array();
+	$saves_mapped   = array();
+
+	return true;
+
+	if ($data_input_id === false) {
+		$data_input_id = db_fetch_cell_prepared('SELECT id
+			FROM data_input
+			WHERE hash = ?',
+			array('7ed649bfa9cd627d7482b7700e88db53'));
+	}
+
+	$processed_templates = array();
+
+	if (cacti_sizeof($saves)) {
+		foreach($saves as $s) {
+			/* check for a new host and add it if not */
+			if ($s['host_id'] == 0) {
+				if (stream_is_approved_host($s['host'])) {
+					/* create the device as it's approved */
+					//$s['host_id'] = api_device_save();
+
+					/* set last updated time as applicable */
+				} else {
+					/* enter the host into an unapproved host table */
+					return;
+				}
+			} else {
+				/* set the last updated time as applicable */
+			}
+
+			$key = "{$s['class']}||{$s['class_index']}||{$s['field']}";
+
+			if ($s['host_id'] > 0) {
+				if (!isset($mapped_templates[$key])) {
+					// Check for a valid template mapping
+					// And make it.
+					$data_template_id = db_fetch_cell('SELECT dtd.id
+						FROM data_template_data AS dtd
+						INNER JOIN data_template_rrd AS dtr
+						ON dtd.id = dtr.data_template_data_id
+						INNER JOIN stream_provider_templates AS spt
+						ON dtd.id = spt.data_template_id
+						WHERE data_source_name = ?
+						AND dtd.local_data_id = 0
+						AND dtr.data_input_id = ?
+						AND spt.provider_id = ?',
+						array(
+							$s['field'],
+							$data_input_id,
+							$s['provider_id']
+						)
+					);
+
+					if (!empty($data_template_id)) {
+						/* find the mapped graph templates */
+						$templates = db_fetch_assoc('SELECT DISTINCT gti.graph_template_id, dtr.data_template_id
+							FROM graph_templates_item AS gti
+							INNER JOIN data_template_rrd AS dtr
+							ON dtr.id = gti.task_item_id
+							WHERE dtr.data_template_id = ?',
+							array($data_template_id));
+
+						/* store the graph template in the cache */
+						if (cacti_sizeof($templates)) {
+							foreach($templates as $t) {
+								$mapped_templates[$key] = $t;
+							}
+						}
+					}
+				}
+
+				/* now check for the presence of templates and process */
+				if (isset($mapped_templates[$key])) {
+					/**
+					 * The cache_array, which is retured from the create complete graph from template
+					 * has the following indexes:
+					 *
+					 * 'local_graph_id' - The graph that was created
+					 * 'local_data_id'  - An array of local_data_id's by data template for the Graph
+					 */
+					if (isset($processes_host_template[$s['host_id']][$key])) {
+						/* set the graph and data attributes now */
+						$cache_array = $processed_host_templates[$s['host_id']][$key];
+					} else {
+						/* create complete graph from template */
+						$suggested_values = array();
+						foreach($mapped_templates as $gt) {
+							// $suggested_values['cg'][graph_template_id]['graph_template'][field_name] = $value  // graph template
+							// $suggested_values['cg'][graph_template_id]['graph_template_item'][graph_template_item_id][field_name] = $value  // graph template item
+							// $suggested_values['cg'][data_template_id]['data_template'][field_name] = $value  // data template
+							// $suggested_values['cg'][data_template_id]['data_template_item'][data_template_item_id][field_name] = $value  // data template item
+
+							//$cache_array = create_complete_graph_from_template($gt, $s['host_id'], 0, $suggested_values);
+							//$processed_host_templates[$s['host_id'][$key] = $cache_array;
+						}
+					}
+				} else {
+					/* put entries from receiver into unmapped table */
+				}
+			}
+		}
+	}
+
+	return true;
+}
+
+function stream_is_approved_host($hostname) {
+	return true;
+}
+
+function stream_track_device_status($host) {
 	/**
 	 * This devices structure will keep track of statistics
 	 * for active devices.  These devices will time out over time
