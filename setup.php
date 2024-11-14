@@ -109,7 +109,11 @@ function stream_config_arrays() {
 
 	/* we will update this for SIGHUP handling in the future. */
 	$stream_sighup_settings = array(
-		'stream_host_automation'
+		'stream_host_automation',
+		'stream_tag_mapping_enabled',
+		'stream_tag_site',
+		'stream_tag_location',
+		'stream_tag_external_id',
 	);
 
 	plugin_stream_check_upgrade();
@@ -172,9 +176,43 @@ function stream_config_settings() {
 		'stream_host_automation' => array(
 			'method' => 'checkbox',
 			'friendly_name' => __('Enable Device Automation', 'stream'),
-			'descrtion' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.', 'stream'),
+			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.', 'stream'),
 			'default' => ''
-		)
+		),
+		'stream_device_automation' => array(
+			'method' => 'spacer',
+			'friendly_name' => __('Stream Device Automation Tag Mapping', 'stream'),
+		),
+		'stream_tag_mapping_enabled' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Enable Device Tag Detection', 'stream'),
+			'description' => __('If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below.', 'stream'),
+			'default' => ''
+		),
+		'stream_tag_site' => array(
+			'method' => 'textbox',
+			'friendly_name' => __('Site Tag Name', 'stream'),
+			'description' => __('If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process.', 'stream'),
+			'default' => 'site',
+			'size' => '20',
+			'max_length' => '20'
+		),
+		'stream_tag_location' => array(
+			'method' => 'textbox',
+			'friendly_name' => __('Location Tag Name', 'stream'),
+			'description' => __('If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process.', 'stream'),
+			'default' => 'location',
+			'size' => '20',
+			'max_length' => '20'
+		),
+		'stream_tag_external_id' => array(
+			'method' => 'textbox',
+			'friendly_name' => __('External ID Tag Name', 'stream'),
+			'description' => __('If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process.', 'stream'),
+			'default' => 'external_id',
+			'size' => '20',
+			'max_length' => '20'
+		),
 	);
 
 	$tabs['stream'] = __('Stream', 'stream');
@@ -347,12 +385,13 @@ function stream_setup_table() {
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Holds metrics coming in from a stream or topic without a Data Template association';
 	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_metrics_unmanaged', $data);
+	api_plugin_db_table_create ('stream', 'stream_metrics_last', $data);
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'host_tags', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');

@@ -114,7 +114,7 @@ function update_stream_statistics() {
 		COUNT(DISTINCT class) AS classes,
 		COUNT(DISTINCT field) AS metrics,
 		MAX(date_observed) AS last_observed
-		FROM stream_metrics
+		FROM stream_metrics_last
 		WHERE date_observed > now() - interval 5 minute
 		GROUP BY provider_id");
 
@@ -146,7 +146,7 @@ function update_stream_statistics() {
 		COUNT(DISTINCT class) AS classes,
 		COUNT(DISTINCT field) AS metrics,
 		MAX(date_observed) AS last_observed
-		FROM stream_metrics
+		FROM stream_metrics_last
 		WHERE date_observed > now() - interval 5 minute
 		GROUP BY receiver_id");
 
@@ -173,7 +173,7 @@ function update_stream_statistics() {
 	/* detected classes */
 	db_execute('INSERT INTO stream_classes_detected
 		SELECT provider_id, class, GROUP_CONCAT(DISTINCT field), NOW() AS last_observed
-		FROM stream_metrics GROUP BY provider_id, class
+		FROM stream_metrics_last GROUP BY provider_id, class
 		ON DUPLICATE KEY UPDATE fields = VALUES(fields), last_observed = VALUES(last_observed)');
 }
 

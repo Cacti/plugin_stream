@@ -45,7 +45,7 @@ switch (get_request_var('action')) {
 }
 
 function stream_metrics_purge() {
-	db_execute('DELETE FROM stream_metrics_unmanaged WHERE last_observed < NOW() - INTERVAL 1 HOUR');
+	db_execute('DELETE FROM stream_metrics_last WHERE last_observed < NOW() - INTERVAL 1 HOUR');
 
 	$rows = db_affected_rows();
 
@@ -128,7 +128,7 @@ function stream_metrics() {
 						<select id='host' name='host'>
 							<option value='-1'<?php print (get_request_var('host') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
 							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT host FROM stream_metrics_unmanaged ORDER BY host');
+							$hosts = db_fetch_assoc('SELECT DISTINCT host FROM stream_metrics_last ORDER BY host');
 
 							if (cacti_sizeof($hosts)) {
 								foreach ($hosts as $h) {
@@ -148,7 +148,7 @@ function stream_metrics() {
 							$receivers = array_rekey(
 								db_fetch_assoc('SELECT DISTINCT sr.id, sr.name
 									FROM stream_receivers AS sr
-									INNER JOIN stream_metrics_unmanaged AS smu
+									INNER JOIN stream_metrics_last AS smu
 									ON sr.id = smu.receiver_id
 									ORDER BY sr.name'),
 								'id', 'name'
@@ -169,7 +169,7 @@ function stream_metrics() {
 						<select id='class' name='class'>
 							<option value='-1'<?php print (get_request_var('class') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
 							<?php
-							$classes = db_fetch_assoc('SELECT DISTINCT class FROM stream_metrics_unmanaged ORDER BY class');
+							$classes = db_fetch_assoc('SELECT DISTINCT class FROM stream_metrics_last ORDER BY class');
 
 							if (cacti_sizeof($classes)) {
 								foreach ($classes as $c) {
@@ -293,7 +293,7 @@ function stream_metrics() {
 	}
 
 	$total_rows = db_fetch_cell_prepared("SELECT COUNT(*)
-		FROM stream_metrics_unmanaged AS smu
+		FROM stream_metrics_last AS smu
 		LEFT JOIN stream_providers AS sp
 		ON sp.id = smu.provider_id
 		LEFT JOIN stream_receivers AS sr
@@ -310,7 +310,7 @@ function stream_metrics() {
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
 	$metrics = db_fetch_assoc_prepared("SELECT smu.*, sp.name AS provider_name, sr.name AS receiver_name
-		FROM stream_metrics_unmanaged smu
+		FROM stream_metrics_last smu
 		LEFT JOIN stream_providers AS sp
 		ON sp.id = smu.provider_id
 		LEFT JOIN stream_receivers AS sr

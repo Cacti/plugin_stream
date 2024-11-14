@@ -27,25 +27,40 @@ include_once('./functions.php');
 
 $raw_post = file_get_contents('php://input');
 $json     = json_decode($raw_post, true);
-$host     = '';
+$host     = get_client_addr();
 $agent    = $_SERVER['HTTP_USER_AGENT'];
 
 #cacti_log(json_encode($raw_post), false, 'STREAM');
 #error_log($raw_post);
 #cacti_log(json_encode($_SERVER));
 
-if (!api_plugin_is_enabled('stream')) {
-	exit(0);
-}
+$enabled = api_plugin_is_enabled('stream');
 
-if (strpos($agent, 'Telegraf') !== false) {
+if (strpos($agent, 'Telegraf') !== false && $enabled) {
 	process_telegraf($json, $host, 1, 1);
+} elseif (strpos($agent, 'collectd') !== false && $enabled) {
+	if (strpos($raw_post, 'PUTVAL') !== false) {
+		cacti_log(sprintf('Detected collectd feed from host %s, but Format is set to Collectd.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host), false, 'STREAM');
+	} else {
+		cacti_log('Collectd Not Supported Yet');
+	}
+
+	//cacti_log('Received Agent:' . $agent);
+	//cacti_log("Post: $raw_post");
+	//cacti_log(json_encode($json, JSON_PRETTY_PRINT));
 } else {
 	print '<html><body><h1>' . __('Cacti Stream Receiver', 'stream') . '</h1>';
 	print '<hr>';
-	print '<h1>' . __esc('Unknown Agent %s', $agent) . '</h1>';
-	print '<p>' . __('This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format.', 'stream') . '</p>';
-	print '<p>' . __('When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method.', 'stream') . '</p>';
+
+	if (!$enabled) {
+		print '<h1>' . __esc('Stream Plugin is Not Enabled') . '</h1>';
+		print '<p>' . __('Enable the Stream Plugin from Cacti\'s Plugin Management Interface to continue!') . '</p>';
+	} else {
+		print '<h1>' . __esc('Unknown Agent %s', $agent) . '</h1>';
+		print '<p>' . __('This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format.', 'stream') . '</p>';
+		print '<p>' . __('When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method.', 'stream') . '</p>';
+	}
+
 	print '<hr>';
 	print '<h3>' . COPYRIGHT_YEARS . '</h3>';
 	print '</body></html>';

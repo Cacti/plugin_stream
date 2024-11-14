@@ -619,6 +619,10 @@ function receivers() {
 				$disabled = true;
 			}
 
+			if ($r['last_observed'] == '0000-00-00 00:00:00' || $r['last_observed'] == null) {
+				$r['last_observed'] = __('Never', 'stream');
+			}
+
 			form_alternate_row('line' . $r['id'], false, $disabled);
 			form_selectable_cell(filter_value($r['name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $r['id']), $r['id']);
 			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $r['id'], '', 'right');

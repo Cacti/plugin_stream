@@ -293,7 +293,7 @@ function stream_detect_templates_and_store(&$saves) {
 			$save['tags']          = $s['tags'];
 			$save['last_observed'] = $s['date_observed'];
 
-			sql_save($save, 'stream_metrics_unmanaged');
+			sql_save($save, 'stream_metrics_last');
 		}
 	}
 
@@ -321,24 +321,57 @@ function stream_track_device_status($host) {
 		$refresh = false;
 	}
 
+	$tag_names['site']        = read_config_option('stream_tag_site');
+	$tag_names['location']    = read_config_option('stream_tag_location');
+	$tag_names['external_id'] = read_config_option('stream_tag_external_id');
+
+	foreach($tag_names as $type => $value) {
+		if (empty($value)) {
+			unset($tag_names[$type]);
+		}
+	}
+
 	if ($refresh) {
 		$metrics = db_fetch_row_prepared("SELECT provider_id, host, host_id,
 			COUNT(*) AS records,
 			COUNT(DISTINCT class) AS classes,
 			COUNT(DISTINCT field) AS metrics,
 			GROUP_CONCAT(DISTINCT class) AS class_names,
-			MAX(date_observed) AS last_observed
-			FROM stream_metrics
+			GROUP_CONCAT(DISTINCT tags) AS tags,
+			MAX(last_observed) AS last_observed
+			FROM stream_metrics_last
 			WHERE host = ?
-			AND UNIX_TIMESTAMP(date_observed) > (UNIX_TIMESTAMP() - 60)
 			GROUP BY host",
 			array($host));
 
 		if (cacti_sizeof($metrics)) {
+			$tags = array();
+
+			if (cacti_sizeof($tag_names)) {
+				foreach($tag_names as $type => $tag) {
+					if ($tag != '') {
+						if (strpos($metrics['tags'], "\"$tag\":") !== false) {
+							$tags[] = $tag;
+						}
+					}
+				}
+			}
+
+			if (cacti_sizeof($tags)) {
+				$tag_data = json_encode($tags);
+			} else {
+				$tag_data = '';
+			}
+
+			if ($metrics['class_names'] != '') {
+				$metrics['class_names'] = json_encode(explode(',', $metrics['class_names']));
+			}
+
 			db_execute_prepared('INSERT INTO stream_hosts
-				(provider_id, host, host_id, records, classes, metrics, class_names, last_observed)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+				(provider_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 				ON DUPLICATE KEY UPDATE
+					host_tags = VALUES(host_tags),
 					records = VALUES(records),
 					classes = VALUES(classes),
 					metrics = VALUES(metrics),
@@ -348,6 +381,7 @@ function stream_track_device_status($host) {
 					$metrics['provider_id'],
 					$metrics['host'],
 					$metrics['host_id'],
+					$tag_data,
 					$metrics['records'],
 					$metrics['classes'],
 					$metrics['metrics'],
