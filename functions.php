@@ -118,7 +118,7 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 						}
 					}
 
-					if (sizeof($detail)) {
+					if (cacti_sizeof($detail)) {
 						$save['tags'] = json_encode($detail);
 					}
 
@@ -132,10 +132,14 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 		}
 
 		if (isset($save['date_observed']) && is_array($fields)) {
+			if (!isset($save['tags'])) {
+				$save['tags'] = json_encode(array());
+			}
+
 			foreach($fields as $name => $value) {
 				$save['field'] = $name;
 				$save['value'] = $value;
-				sql_save($save, 'stream_metrics');
+//				sql_save($save, 'stream_metrics');
 
 				$csaves[] = $save;
 				$metrics++;
@@ -164,7 +168,7 @@ function stream_detect_templates_and_store(&$saves) {
 	$saves_unmapped = array();
 	$saves_mapped   = array();
 
-	return true;
+	//return true;
 
 	if ($data_input_id === false) {
 		$data_input_id = db_fetch_cell_prepared('SELECT id
@@ -179,17 +183,22 @@ function stream_detect_templates_and_store(&$saves) {
 		foreach($saves as $s) {
 			/* check for a new host and add it if not */
 			if ($s['host_id'] == 0) {
-				if (stream_is_approved_host($s['host'])) {
+				if (stream_is_approved_host($s['host']) && read_config_option('stream_host_automation') == 'on') {
 					/* create the device as it's approved */
 					//$s['host_id'] = api_device_save();
 
 					/* set last updated time as applicable */
 				} else {
 					/* enter the host into an unapproved host table */
-					return;
+					$saves_unmapped[] = $s;
+
+					continue;
 				}
 			} else {
 				/* set the last updated time as applicable */
+				$saves_unmapped[] = $s;
+
+				continue;
 			}
 
 			$key = "{$s['class']}||{$s['class_index']}||{$s['field']}";
@@ -262,6 +271,29 @@ function stream_detect_templates_and_store(&$saves) {
 					/* put entries from receiver into unmapped table */
 				}
 			}
+		}
+	}
+
+	if (cacti_sizeof($saves_unmapped)) {
+		foreach($saves_unmapped as $s) {
+			if (!isset($s['class_index']) || $s['class_index'] == null) {
+				$s['class_index'] = '';
+			}
+
+			$save = array();
+
+			$save['provider_id']   = $s['provider_id'];
+			$save['receiver_id']   = $s['receiver_id'];
+			$save['host']          = $s['host'];
+			$save['host_id']       = $s['host_id'];
+			$save['field']         = $s['field'];
+			$save['class']         = $s['class'];
+			$save['class_index']   = $s['class_index'];
+			$save['value']         = $s['value'];
+			$save['tags']          = $s['tags'];
+			$save['last_observed'] = $s['date_observed'];
+
+			sql_save($save, 'stream_metrics_unmanaged');
 		}
 	}
 

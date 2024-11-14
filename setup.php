@@ -108,7 +108,9 @@ function stream_config_arrays() {
 	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';
 
 	/* we will update this for SIGHUP handling in the future. */
-	$stream_sighup_settings = array();
+	$stream_sighup_settings = array(
+		'stream_host_automation'
+	);
 
 	plugin_stream_check_upgrade();
 }
@@ -164,9 +166,15 @@ function stream_config_settings() {
 
 	$temp = array(
 		'stream_header' => array(
-			'friendly_name' => __('Stream Settings', 'stream'),
 			'method' => 'spacer',
+			'friendly_name' => __('Stream Settings', 'stream'),
 		),
+		'stream_host_automation' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Enable Device Automation', 'stream'),
+			'descrtion' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.', 'stream'),
+			'default' => ''
+		)
 	);
 
 	$tabs['stream'] = __('Stream', 'stream');
@@ -325,17 +333,17 @@ function stream_setup_table() {
 	api_plugin_db_table_create ('stream', 'stream_metrics', $data);
 
 	$data = array();
-	$data['columns'][] = array('name' => 'client_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
+	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
-	$data['primary'] = 'provider_id`,`host`,`field`,`class';
+	$data['primary'] = 'provider_id`,`receiver_id`,`host`,`class`,`class_index`,`field';
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Holds metrics coming in from a stream or topic without a Data Template association';
 	$data['row_format'] = 'Dynamic';
@@ -348,7 +356,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'fields', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class_names', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
 	$data['primary'] = 'provider_id`,`host_id`,`host';
 	$data['keys'][] = array('name' => 'provider_id', 'columns' => 'provider_id');
@@ -530,7 +538,8 @@ function stream_setup_table() {
 			);
 		} else {
 			db_execute_prepared("UPDATE data_input_fields
-				SET data_input_id = ?, data_name = ?, input_output = ?, update_rra = ?, type_code = ?
+				SET data_input_id = ?, name = ?, data_name = ?,
+				input_output = ?, update_rra = ?, type_code = ?
 				WHERE hash = ?",
 				array(
 					$data_input_id,

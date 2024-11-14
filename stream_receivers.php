@@ -437,7 +437,7 @@ function receivers() {
 						<input type='text' class='ui-state-default ui-corner-all' id='filter' name='filter' size='25' value='<?php print html_escape_request_var('filter');?>'>
 					</td>
 					<td>
-						<?php print __('Providers', 'stream');?>
+						<?php print __('Receivers', 'stream');?>
 					</td>
 					<td>
 						<select id='rows' name='rows' onChange='applyFilter()'>
