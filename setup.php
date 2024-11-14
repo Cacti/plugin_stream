@@ -95,8 +95,8 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_providers.php'] = __('Providers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_receivers.php'] = __('Receivers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_devices.php']   = __('Devices', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Metrics', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_templates.php'] = __('Templates', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Metrics', 'stream');
 		}
 	}
 	$menu = $menu2;
@@ -166,10 +166,10 @@ function stream_config_settings() {
 		'stream_header' => array(
 			'friendly_name' => __('Stream Settings', 'stream'),
 			'method' => 'spacer',
-		)
+		),
 	);
 
-	$tabs['misc'] = __('Stream', 'stream');
+	$tabs['stream'] = __('Stream', 'stream');
 
 	if (isset($settings['stream'])) {
 		$settings['stream'] = array_merge($settings['stream'], $temp);
@@ -348,6 +348,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'fields', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
 	$data['primary'] = 'provider_id`,`host_id`,`host';
 	$data['keys'][] = array('name' => 'provider_id', 'columns' => 'provider_id');

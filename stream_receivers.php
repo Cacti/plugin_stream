@@ -413,7 +413,7 @@ function receivers() {
 		)
 	);
 
-	validate_store_request_vars($filters, 'sess_stream');
+	validate_store_request_vars($filters, 'sess_streamr');
 	/* ================= input validation ================= */
 
 	if (get_request_var('rows') == '-1') {

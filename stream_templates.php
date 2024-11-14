@@ -316,7 +316,7 @@ function provider_templates() {
 		)
 	);
 
-	validate_store_request_vars($filters, 'sess_stream');
+	validate_store_request_vars($filters, 'sess_streamt');
 	/* ================= input validation ================= */
 
 	if (get_request_var('rows') == '-1') {
@@ -472,7 +472,7 @@ function provider_templates() {
 	$sql_order = get_order_string();
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$templates = db_fetch_assoc_prepared("SELECT tt.provider_id, p.name AS provider_name,
+	$templates = db_fetch_assoc_prepared("SELECT tt.provider_id AS id, p.name AS provider_name,
 		tt.data_template_id, tt.graph_template_id,
 		dt.name AS data_template, gt.name AS graph_template, tt.class, tt.fields
 		FROM $temp_table AS tt
@@ -492,7 +492,7 @@ function provider_templates() {
 	db_execute("DROP TEMPORARY TABLE $temp_table");
 
 	$display_text = array(
-		'sp.name' => array(
+		'p.name' => array(
 			'display' => __('Provider Name', 'stream'),
 			'align' => 'left',
 			'sort' => 'ASC',
@@ -539,7 +539,7 @@ function provider_templates() {
 
 	if (cacti_sizeof($templates)) {
 		foreach ($templates as $t) {
-			$detected_class = detect_supported_class($t['provider_id'], $t['fields']);
+			$detected_class = detect_supported_class($t['id'], $t['fields']);
 			$unmapped = false;
 
 			if ($detected_class == '') {

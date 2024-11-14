@@ -294,6 +294,7 @@ function stream_track_device_status($host) {
 			COUNT(*) AS records,
 			COUNT(DISTINCT class) AS classes,
 			COUNT(DISTINCT field) AS metrics,
+			GROUP_CONCAT(DISTINCT class) AS class_names,
 			MAX(date_observed) AS last_observed
 			FROM stream_metrics
 			WHERE host = ?
@@ -303,12 +304,13 @@ function stream_track_device_status($host) {
 
 		if (cacti_sizeof($metrics)) {
 			db_execute_prepared('INSERT INTO stream_hosts
-				(provider_id, host, host_id, records, classes, metrics, last_observed)
-				VALUES (?, ?, ?, ?, ?, ?, ?)
+				(provider_id, host, host_id, records, classes, metrics, class_names, last_observed)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?)
 				ON DUPLICATE KEY UPDATE
 					records = VALUES(records),
 					classes = VALUES(classes),
 					metrics = VALUES(metrics),
+					class_names = VALUES(class_names),
 					last_observed = VALUES(last_observed)',
 				array(
 					$metrics['provider_id'],
@@ -317,6 +319,7 @@ function stream_track_device_status($host) {
 					$metrics['records'],
 					$metrics['classes'],
 					$metrics['metrics'],
+					$metrics['class_names'],
 					$metrics['last_observed']
 				)
 			);
