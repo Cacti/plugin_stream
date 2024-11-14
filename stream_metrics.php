@@ -399,7 +399,13 @@ function stream_metrics() {
 			form_selectable_cell($m['class_index'], $id);
 			form_selectable_cell($m['field'], $id);
 			form_selectable_cell($m['tags'], $id, '', 'white-space:pre-wrap');
-			form_selectable_cell(number_format_i18n($m['value']), $id, '', 'right');
+
+			if (is_numeric($m['value'])) {
+				form_selectable_cell(number_format_i18n($m['value']), $id, '', 'right');
+			} else {
+				form_selectable_cell($m['value'], $id, '', 'right');
+			}
+
 			form_selectable_cell($m['last_observed'], $id, '', 'right');
 
 			form_end_row();
