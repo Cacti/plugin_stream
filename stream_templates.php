@@ -472,7 +472,8 @@ function provider_templates() {
 	$sql_order = get_order_string();
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$templates = db_fetch_assoc_prepared("SELECT tt.provider_id, tt.data_template_id, tt.graph_template_id,
+	$templates = db_fetch_assoc_prepared("SELECT tt.provider_id, p.name AS provider_name,
+		tt.data_template_id, tt.graph_template_id,
 		dt.name AS data_template, gt.name AS graph_template, tt.class, tt.fields
 		FROM $temp_table AS tt
 		INNER JOIN data_template AS dt
@@ -491,6 +492,22 @@ function provider_templates() {
 	db_execute("DROP TEMPORARY TABLE $temp_table");
 
 	$display_text = array(
+		'sp.name' => array(
+			'display' => __('Provider Name', 'stream'),
+			'align' => 'left',
+			'sort' => 'ASC',
+			'tip' => __('The name of this Stream Provider.', 'stream')
+		),
+		'st.class' => array(
+			'display' => __('Template Association', 'stream'),
+			'align' => 'left',
+			'tip'  => __('If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated.', 'stream')
+		),
+		'nosort' => array(
+			'display' => __('Detected Class', 'stream'),
+			'align' => 'left',
+			'tip'  => __('Based upon inbound Data Streams, what class fits this Graph Template.', 'stream')
+		),
 		'graph_template' => array('display' => __('Graph Template', 'stream'),
 			'align' => 'left',
 			'sort'  => 'DESC',
@@ -505,22 +522,6 @@ function provider_templates() {
 			'align' => 'left',
 			'sort'  => 'DESC',
 			'tip'   => __('The Data Sources/Fields that are includes from this Stream Class', 'stream')
-		),
-		'sp.name' => array(
-			'display' => __('Provider Name', 'stream'),
-			'align' => 'left',
-			'sort' => 'ASC',
-			'tip' => __('The name of this Stream Provider.', 'stream')
-		),
-		'st.class' => array(
-			'display' => __('Stream Class', 'stream'),
-			'align' => 'left',
-			'tip'  => __('The Stream Class that the Provider is providing that is used by the Data Template.', 'stream')
-		),
-		'nosort' => array(
-			'display' => __('Detected Class', 'stream'),
-			'align' => 'left',
-			'tip'  => __('Based upon inbound Data Streams, what class fits this Graph Template.', 'stream')
 		),
 	);
 
@@ -545,27 +546,25 @@ function provider_templates() {
 				$detected_class = 'no data';
 			}
 
-			if (empty($t['name'])) {
-				$t['name'] = __('Unmapped', 'stream');
+			if (empty($t['provider_name'])) {
+				$t['provider_name'] = __('Unmapped', 'stream');
 				$unmapped = true;
 			}
 
-			if (empty($t['class'])) {
-				$t['class'] = __('Unmapped', 'stream');
+			if (empty($t['class']) || $t['class'] == 'unmapped') {
+				$t['class'] = __('Not Associated', 'stream');
+				$unmapped = true;
 			}
 
 			$disabled = false;
 
 			form_alternate_row('line' . $t['id'], false, $disabled);
-			form_selectable_cell(filter_value($t['graph_template'], get_request_var('filter'), 'graph_templates.php?action=edit&id=' . $t['graph_template_id']), $t['id']);
-			form_selectable_cell(filter_value($t['data_template'], get_request_var('filter'), 'data_templates.php?action=edit&id=' . $t['data_template_id']), $t['id']);
-			form_selectable_cell(filter_value($t['fields'], get_request_var('filter')), $t['id']);
 
 			if ($unmapped) {
-				form_selectable_cell(filter_value($t['name'], get_request_var('filter')), $t['id'], '', 'deviceRecovering');
+				form_selectable_cell(filter_value($t['provider_name'], get_request_var('filter')), $t['id']);
 				form_selectable_cell(filter_value(ucfirst($t['class']), get_request_var('filter')), $t['id'], '', 'deviceRecovering');
 			} else {
-				form_selectable_cell(filter_value($t['name'], get_request_var('filter')), $t['id']);
+				form_selectable_cell(filter_value($t['provider_name'], get_request_var('filter')), $t['id']);
 				form_selectable_cell(filter_value(ucfirst($t['class']), get_request_var('filter')), $t['id']);
 			}
 
@@ -575,6 +574,10 @@ function provider_templates() {
 			} else {
 				form_selectable_cell('<span class="deviceUp">'   . ucwords($detected_class) . '</span>', $t['id']);
 			}
+
+			form_selectable_cell(filter_value($t['graph_template'], get_request_var('filter'), 'graph_templates.php?action=edit&id=' . $t['graph_template_id']), $t['id']);
+			form_selectable_cell(filter_value($t['data_template'], get_request_var('filter'), 'data_templates.php?action=edit&id=' . $t['data_template_id']), $t['id']);
+			form_selectable_cell(filter_value($t['fields'], get_request_var('filter')), $t['id']);
 
 			form_checkbox_cell($t['graph_template'], $t['id'], $disabled);
 
@@ -639,10 +642,16 @@ function detect_supported_class($provider_id, $fields) {
 		$sql_params[] = '%' . $f . '%';
 	}
 
-	return db_fetch_cell_prepared("SELECT class
+	$class = db_fetch_cell_prepared("SELECT class
 		FROM stream_classes_detected
 		$sql_where
 		LIMIT 1",
 		$sql_params);
+
+	if (!empty($class)) {
+		$class = __('%s (Compatible)', ucwords($class));
+	}
+
+	return $class;
 }
 
