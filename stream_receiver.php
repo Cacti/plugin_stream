@@ -124,14 +124,14 @@ if (cacti_sizeof($receiver)) {
 	/**
 	 * Register the master process
 	 */
-	$taskname = 'child_' . $receiver['id'];
+	$taskname = 'child:' . $receiver['id'];
 
 	if (!$force && !register_process_start('stream', $taskname, $config['poller_id'], 315360000)) {
 		debug('FATAL: Process already running.  Shutting down');
 		exit(0);
 	}
 
-	cacti_log("WARNING: Stream Receiver child_$stream_id is starting up", false, 'STREAM');
+	cacti_log("WARNING: Stream Receiver child:$stream_id is starting up", false, 'STREAM');
 
 	// Telegraf MQTT Receiver
 	if ($receiver['provider_id'] == 2) {
@@ -147,13 +147,14 @@ if (cacti_sizeof($receiver)) {
 exit(0);
 
 function start_mqtt_telegraf($receiver) {
-	global $client, $reload;
+	global $config, $client, $reload, $taskname;
 
 	$server    = $receiver['server'];
 	$port      = $receiver['port'];
 	$username  = $receiver['username'];
 	$password  = $receiver['password'];
 	$topic     = $receiver['topic'];
+	$poller_id = $config['poller_id'];
 
 	if ($server == 'localhost') {
 		$server = gethostbyname(gethostname());
@@ -175,7 +176,9 @@ function start_mqtt_telegraf($receiver) {
 		if (is_object($client)) {
 			debug('About to Subscribe');
 
-			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use ($client, $receiver, $reload) {
+			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use ($client, $receiver, $reload, $poller_id, $taskname) {
+				static $last_update = false;
+
 				if (is_receiver_enabled($receiver['id'])) {
 					$json = array();
 
@@ -199,6 +202,13 @@ function start_mqtt_telegraf($receiver) {
 						array($receiver['id']));
 
 					$reload = false;
+				}
+
+				$end = time();
+
+				if ($last_update == false || $end - $last_update > 60) {
+					heartbeat_process('stream', $taskname, $poller_id, getmypid());
+					$last_update = $end;
 				}
 			});
 
