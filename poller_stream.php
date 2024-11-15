@@ -105,6 +105,10 @@ if (!$force) {
 	unregister_process('stream', 'poller', $config['poller_id']);
 }
 
+function stream_maintenance() {
+	db_execute('OPTIMIZE TABLE stream_metrics_last');
+}
+
 function update_stream_statistics() {
 	$provider_stats = db_fetch_assoc("SELECT provider_id,
 		COUNT(DISTINCT receiver_id) AS feeds,
