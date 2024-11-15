@@ -94,7 +94,21 @@ if (!$force) {
 }
 
 if ($config['poller_id'] == 1) {
+	$last_start = read_config_option('stream_poller_laststart');
+
+	if (empty($last_start)) {
+		$last_start = time();
+		$start      = time();
+	}
+
+	set_config_option('stream_poller_laststart', $start);
+
 	update_stream_statistics();
+
+	/* perform maintenance at midnight */
+	if (date('z', $last_start) != date('z', $start)) {
+		stream_maintenance();
+	}
 }
 
 $end = microtime(true);
