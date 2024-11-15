@@ -95,11 +95,11 @@ if (!$force) {
 
 if ($config['poller_id'] == 1) {
 	$last_start = read_config_option('stream_poller_laststart');
-
 	if (empty($last_start)) {
 		$last_start = time();
-		$start      = time();
 	}
+
+	$start = time();
 
 	set_config_option('stream_poller_laststart', $start);
 
