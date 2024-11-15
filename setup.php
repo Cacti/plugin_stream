@@ -235,7 +235,7 @@ function stream_poller_bottom() {
 		$command_string = 'php';
 	}
 
-	$extra_args = ' -q ' . $config['base_path'] . '/plugins/stream/poller_steam.php';
+	$extra_args = ' -q ' . $config['base_path'] . '/plugins/stream/poller_stream.php';
 
 	exec_background($command_string, $extra_args);
 }
