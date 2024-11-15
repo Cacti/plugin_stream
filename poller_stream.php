@@ -113,9 +113,9 @@ function update_stream_statistics() {
 		SUM(CASE WHEN host_id = 0 THEN 1 ELSE 0 END) AS devices_unmanaged,
 		COUNT(DISTINCT class) AS classes,
 		COUNT(DISTINCT field) AS metrics,
-		MAX(date_observed) AS last_observed
+		MAX(last_observed) AS last_observed
 		FROM stream_metrics_last
-		WHERE date_observed > now() - interval 5 minute
+		WHERE last_observed > now() - interval 5 minute
 		GROUP BY provider_id");
 
 	if (cacti_sizeof($provider_stats)) {
@@ -145,9 +145,9 @@ function update_stream_statistics() {
 		SUM(CASE WHEN host_id = 0 THEN 1 ELSE 0 END) AS devices_unmanaged,
 		COUNT(DISTINCT class) AS classes,
 		COUNT(DISTINCT field) AS metrics,
-		MAX(date_observed) AS last_observed
+		MAX(last_observed) AS last_observed
 		FROM stream_metrics_last
-		WHERE date_observed > now() - interval 5 minute
+		WHERE last_observed > now() - interval 5 minute
 		GROUP BY receiver_id");
 
 	if (cacti_sizeof($receiver_stats)) {
