@@ -349,7 +349,7 @@ function stream_metrics() {
 			'display' => __('Index', 'stream'),
 			'align'   => 'left',
 			'sort'    => 'ASC',
-			'tip'     => __('The Class Indes of this Metric.', 'stream')
+			'tip'     => __('The Class Index of this Metric.', 'stream')
 		),
 		'field' => array(
 			'display' => __('Field Name', 'stream'),

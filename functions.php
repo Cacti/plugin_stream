@@ -243,7 +243,7 @@ function stream_detect_templates_and_store(&$saves) {
 				/* now check for the presence of templates and process */
 				if (isset($mapped_templates[$key])) {
 					/**
-					 * The cache_array, which is retured from the create complete graph from template
+					 * The cache_array, which is returned from the create complete graph from template
 					 * has the following indexes:
 					 *
 					 * 'local_graph_id' - The graph that was created

@@ -223,7 +223,7 @@ function provider_edit() {
 		'feeds' => array(
 			'method'        => 'other',
 			'friendly_name' => __('Number of Feeds Observed', 'stream'),
-			'description'   => __('The number of feeds currenlty coming into this Stream Provider.', 'stream'),
+			'description'   => __('The number of feeds currently coming into this Stream Provider.', 'stream'),
 			'value'         => '|arg1:feeds|',
 		),
 		'data_sources' => array(

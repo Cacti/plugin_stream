@@ -340,7 +340,7 @@ function stream_metrics() {
 			'display' => __('Records', 'stream'),
 			'align'   => 'right',
 			'sort'    => 'DESC',
-			'tip'     => __('The numer of records stored per interval.', 'stream')
+			'tip'     => __('The number of records stored per interval.', 'stream')
 		),
 		'classes' => array(
 			'display' => __('Classes', 'stream'),

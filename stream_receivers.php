@@ -284,7 +284,7 @@ function receiver_edit() {
 		'devices' => array(
 			'method'        => 'other',
 			'friendly_name' => __('Number of Devices Observed', 'stream'),
-			'description'   => __('The number of Devices currenlty coming into this Stream Provider.', 'stream'),
+			'description'   => __('The number of Devices currently coming into this Stream Provider.', 'stream'),
 			'value'         => '|arg1:devices|',
 		),
 		'data_sources' => array(
