@@ -45,11 +45,9 @@ include_once($cacti_base . '/plugins/stream/functions.php');
 
 global $global, $cacti_base;
 
-print 'NOTE: Starting Flow Collection' . PHP_EOL;
+print 'NOTE: Starting Stream Collection' . PHP_EOL;
 
-stream_connect();
-
-$streams = stream_db_fetch_assoc('SELECT * FROM stream_receivers');
+$streams = db_fetch_assoc('SELECT * FROM stream_receivers');
 
 if (!empty($streams)) {
 	foreach ($streams as $stream) {

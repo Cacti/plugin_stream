@@ -24,7 +24,7 @@
 */
 
 /*
-# description: Start Flow-Capture
+# description: Start Stream-receiver
 # chkconfig: 2345 95 00
 */
 
@@ -89,7 +89,7 @@ if (isset($options['systemd'])) {
 			reload();
 			break;
 		default:
-			print 'Usage: /etc/init.d/flow-capture {start|stop|restart}' . PHP_EOL;
+			print 'Usage: /etc/init.d/stream-receiver {start|stop|restart}' . PHP_EOL;
 			break;
 		}
 	}
@@ -138,7 +138,7 @@ function start($systemd = true) {
 		posix_setegid(posix_getpwnam($webuser)['gid']);
 	}
 
-	print 'NOTE: Starting Flow Collection' . PHP_EOL;
+	print 'NOTE: Starting Stream Collection' . PHP_EOL;
 
 	$streams = db_fetch_assoc('SELECT * FROM stream_receivers');
 
@@ -194,11 +194,11 @@ function check_processes() {
 		}
 
 		if ($start) {
-			cacti_log(sprintf("Detecting a new or crashed Stream Receiver with name '%s' with the id:%s.  Relaunching!", $stream['name'], $stream['id']), false, 'FLOWVIEW');
+			cacti_log(sprintf("Detecting a new or crashed Stream Receiver with name '%s' with the id:%s.  Relaunching!", $stream['name'], $stream['id']), false, 'STREAM');
 
 			$php_binary = read_config_option('path_php_binary');
 
-			print "NOTE: Launching crashed or new cacti-flow-capture as '" . $cacti_base . '/plugins/stream/stream_receiver.php --stream-id=' . $stream['id'] . "'" . PHP_EOL;
+			print "NOTE: Launching crashed or new stream-receiver as '" . $cacti_base . '/plugins/stream/stream_receiver.php --stream-id=' . $stream['id'] . "'" . PHP_EOL;
 
 			exec_background($php_binary, ' -q ' . $cacti_base . '/plugins/stream/stream_receiver.php --stream-id=' . $stream['id']);
 		}
@@ -208,7 +208,7 @@ function check_processes() {
 function stop() {
 	global $config, $cacti_base;
 
-	print 'NOTE: Stopping Flow Collection' . PHP_EOL;
+	print 'NOTE: Stopping Stream Receiver' . PHP_EOL;
 
 	$streams    = db_fetch_assoc('SELECT * FROM stream_receivers');
 	$php_binary = read_config_option('path_php_binary');
@@ -264,7 +264,7 @@ function sig_handler($signo) {
 		case SIGINT:
 			cacti_log("WARNING: Stream Receiver main collector was terminated by user", false, 'STREAM');
 
-			flowview_kill_running_processes();
+			stream_kill_running_processes();
 			unregister_process('stream', 'master', $config['poller_id'], getmypid());
 
 			exit(1);

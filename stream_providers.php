@@ -69,13 +69,13 @@ function form_save() {
 		set_request_var('provider_id', 0);
 	}
 
-	if (isset_request_var('save_component_stream')) {
+	if (isset_request_var('save_component_provider')) {
 		$save['id']       = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
 		$save['name']     = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
 		$save['disabled'] = isset_request_var('disabled') ? 'on':'';
 
 		if (!is_error_message()) {
-			$id = sql_save($save, 'stream_provders');
+			$id = sql_save($save, 'stream_providers');
 
 			if ($id) {
 				raise_message(1);
@@ -104,9 +104,9 @@ function form_actions() {
 				db_execute('DELETE FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id'));
 				db_execute('DELETE FROM stream_templates WHERE ' . array_to_sql_or($selected_items, 'provider_id'));
 			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
-				db_execute('UPDATE FROM stream_providers SET disabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_providers SET disabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
-				db_execute('UPDATE FROM stream_providers SET disabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_providers SET disabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			}
 		}
 
