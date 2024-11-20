@@ -59,9 +59,11 @@ To verify that the service is actually running as expected.
 
 * First, copy the cacti-stream-receiver file into /usr/local/etc/rc.d
 
+* Set permission chmod 775 /usr/local/etc/rc.d/cacti-stream-receiver
+
 * Then, edit /etc/rc.conf and add these lines:
-    cacti_flow_collector_enable="YES"
-    cacti_flow_collector_args="/usr/local/share/cacti/plugins/stream/service/stream-receiver-freebsd"
+    cacti_stream_receiver_enable="YES"
+    cacti_stream_receiver_args="/usr/local/share/cacti/plugins/stream/service/stream-receiver-freebsd"
 
 * Lastly, run:
   ```

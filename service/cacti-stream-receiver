@@ -22,7 +22,7 @@ title="Cacti-stream-receiver"           # Title to display in top/htop
 
 stop_precmd="${name}_prestop"
 
-cacti_flow_collector_prestop() {
+cacti_stream_receiver_prestop() {
 	echo killing stream receivers
 	pkill -f "stream_receiver.php --stream-id"
 }
