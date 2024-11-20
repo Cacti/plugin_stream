@@ -6,29 +6,25 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 ## Features
 
 * Seamless integration to Cacti 1.3.x and above
-* The Telegraf Stream Provider is supported for both MQTT and HTTPS JSON stream types
-* Leverages Cacti Graph and Data Templates
-* Discovers Devices and Steams and automatically creates Cacti Devices and Graphs
-* Maintains the state of built-in receivers and third party receivers
-* Will eventually support the ability to incorporate additional receivers as they
-  come on board, for example graphite, telemetry.
+* Telegraf based Stream Providers are supported for both MQTT and HTTPS JSON Stream types
+* Leverages Cacti Graph and Data Templating engines
+* Discovers Devices from Stream data and automatically creates Cacti Devices and Graphs
+* Maintains the state of built-in receivers eventually third party Stream Receivers.
+* Will eventually support the ability to incorporate additional Stream Receivers as they come on board, for example graphite, telemetry.
 
 ## Installation
 
-To install the stream plugin, simply copy the plugin_stream directory to Cacti's
-plugins directory and rename it to simply 'stream'. Once you have done this,
-go to Cacti's Plugin Management page, and Install and Enable the plugin.
+To install the stream plugin, simply copy the plugin_stream directory to Cacti's plugins directory and rename it to simply 'stream'. Once you have done this,go to Cacti's Plugin Management page, and Install and Enable the plugin.
 
 ## Possible Bugs and Feature Enhancements
 
-Bug and feature enhancements for the stream plugin are handled in GitHub. If you
-find a first search the Cacti forums for a solution before creating an issue in
-GitHub.
+We will be adding collectd and statsd Stream Receivers before initial release.
+
+Bug and feature enhancements for the stream plugin are handled in GitHub. If you find a first search the Cacti forums for a solution before creating an issue in GitHub.
 
 ## Authors
 
-The stream plugin has been initially developed by Cacti group members. Chief
-amongst them are Jimmy Conner, Larry Adams, and Mark Brugnoli-Vinten.
+The stream plugin has been initially developed by Cacti group members. Chief amongst them are Jimmy Conner, Larry Adams, and Mark Brugnoli-Vinten.
 
 ## ChangeLog
 
