@@ -5,7 +5,7 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 
 ## Features
 
-* Seamless integration to Cacti 1.2.x and above
+* Seamless integration to Cacti 1.3.x and above
 * The Telegraf Stream Provider is supported for both MQTT and HTTPS JSON stream types
 * Leverages Cacti Graph and Data Templates
 * Discovers Devices and Steams and automatically creates Cacti Devices and Graphs
