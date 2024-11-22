@@ -69,13 +69,13 @@ function form_save() {
 		set_request_var('provider_id', 0);
 	}
 
-	if (isset_request_var('save_component_stream')) {
+	if (isset_request_var('save_component_template')) {
 		$save['id']       = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
 		$save['name']     = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
 		$save['disabled'] = isset_request_var('disabled') ? 'on':'';
 
 		if (!is_error_message()) {
-			$id = sql_save($save, 'stream_provders');
+			$id = sql_save($save, 'stream_providers_templates');
 
 			if ($id) {
 				raise_message(1);
@@ -104,9 +104,9 @@ function form_actions() {
 				db_execute('DELETE FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id'));
 				db_execute('DELETE FROM stream_templates WHERE ' . array_to_sql_or($selected_items, 'provider_id'));
 			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
-				db_execute('UPDATE FROM stream_providers SET disabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_providers SET disabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
-				db_execute('UPDATE FROM stream_providers SET disabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_providers SET disabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			}
 		}
 
@@ -242,25 +242,21 @@ function template_edit() {
 			'method' => 'hidden_zero',
 			'value'  => '|arg1:id|'
 		),
-		'save_component_provider' => array(
+		'save_component_template' => array(
 			'method' => 'hidden',
 			'value'  => '1'
 		)
 	);
 
 	if (!isempty_request_var('id')) {
-		$provider = db_fetch_row_prepared('SELECT *
-			FROM stream_providers
+		$template = db_fetch_row_prepared('SELECT *
+			FROM stream_providers_templates
 			WHERE id = ?',
 			array(get_request_var('id')));
 
-		$header_label = __('Stream Provider [edit: %s]', html_escape($provider['name']), 'stream');
+		$header_label = __('Stream Template [edit: %s]', html_escape($provider['name']), 'stream');
 	} else {
-		$header_label = __('Stream Provider [new]', 'stream');
-	}
-
-	if ($provider['last_observed'] == '0000-00-00 00:00:00' || $provider['last_observed'] == null) {
-		$provider['last_observed'] = __('Never', 'stream');
+		$header_label = __('Stream Template [new]', 'stream');
 	}
 
 	form_start('stream_templates.php', 'providers');
@@ -270,7 +266,7 @@ function template_edit() {
 	draw_edit_form(
 		array(
 			'config' => array('no_form_tag' => true),
-			'fields' => inject_form_variables($fields_template_edit, (isset($provider) ? $provider : array()))
+			'fields' => inject_form_variables($fields_template_edit, (isset($template) ? $template : array()))
 		)
 	);
 
