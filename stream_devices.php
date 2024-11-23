@@ -414,7 +414,7 @@ function stream_metrics() {
 
 	html_end_box(false);
 
-	if (cacti_sizeof($metrics)) {
+	if (cacti_sizeof($hosts)) {
 		print $nav;
 	}
 }

@@ -140,7 +140,7 @@ function start($systemd = true) {
 
 	print 'NOTE: Starting Stream Collection' . PHP_EOL;
 
-	$streams = db_fetch_assoc('SELECT * FROM stream_receivers');
+	$streams = db_fetch_assoc('SELECT * FROM stream_receivers WHERE disabled != "on"');
 
 	if (!empty($streams)) {
 		foreach ($streams as $stream) {

@@ -114,7 +114,7 @@ function form_actions() {
 	/* setup some variables */
 	$receiver_list  = '';
 	$receiver_array = array();
-	$i++;
+	$i = 0;
 
 	/* loop through each of the graphs selected on the previous page and get more info about them */
 	foreach ($_POST as $var => $val) {
@@ -557,6 +557,11 @@ function receivers() {
 			'align' => 'right',
 			'tip'  => __('Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template.', 'stream')
 		),
+		'disabled' => array('display' => __('Disabled', 'stream'),
+			'align' => 'right',
+			'sort'  => 'DESC',
+			'tip'   => __('Is this Stream Receiver Disabled?', 'stream')
+		),
 		'system' => array(
 			'display' => __('Built-in', 'stream'),
 			'align' => 'right',
@@ -626,6 +631,7 @@ function receivers() {
 			form_alternate_row('line' . $r['id'], false, $disabled);
 			form_selectable_cell(filter_value($r['name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $r['id']), $r['id']);
 			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $r['id'], '', 'right');
+			form_selectable_cell($r['disabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			form_selectable_cell(is_system_receiver($r) ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['devices'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['classes'], '-1'), $r['id'], '', 'right');
