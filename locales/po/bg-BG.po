@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2024-11-12 14:36-0500\n"
-"PO-Revision-Date: 2024-11-12 14:42-0500\n"
+"POT-Creation-Date: 2024-11-24 10:34-0500\n"
+"PO-Revision-Date: 2024-11-24 10:37-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: bg_BG\n"
@@ -31,75 +31,373 @@ msgstr "Събиране на данни"
 msgid "Data Streams"
 msgstr "Потоци от данни"
 
-#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+#: setup.php:95 stream_providers.php:343 stream_templates.php:339
 msgid "Providers"
 msgstr "Доставчици"
 
-#: setup.php:96
+#: setup.php:96 stream_receivers.php:441
 msgid "Receivers"
 msgstr "Приемащи"
 
-#: setup.php:97 stream_receivers.php:538
+#: setup.php:97 stream_devices.php:183 stream_providers.php:473
+#: stream_receivers.php:570
 msgid "Devices"
 msgstr "Устройства"
 
 #: setup.php:98
-msgid "Metrics"
-msgstr "Метрики"
-
-#: setup.php:99
 msgid "Templates"
 msgstr "Шаблони"
+
+#: setup.php:99 stream_devices.php:352 stream_metrics.php:183
+#: stream_receivers.php:580
+msgid "Metrics"
+msgstr "Метрики"
 
 #: setup.php:105
 msgid "System Administration"
 msgstr "Системна администрация"
 
-#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+#: setup.php:124 stream_providers.php:328 stream_receivers.php:426
 msgid "Stream Providers"
 msgstr "Доставчици на стрийминг"
 
-#: setup.php:122 setup.php:143
+#: setup.php:131 setup.php:152
 #, fuzzy
 msgid "(view)"
 msgstr "Преглед"
 
-#: setup.php:129 setup.php:150
+#: setup.php:138 setup.php:159
 #, fuzzy
 msgid "(save)"
 msgstr "Запази"
 
-#: setup.php:136 stream_receivers.php:567
+#: setup.php:145 stream_receivers.php:609
 msgid "Stream Receivers"
 msgstr "Приемници на поток"
 
-#: setup.php:164
-#, fuzzy
+#: setup.php:174
 msgid "Stream Settings"
-msgstr "Настройки на журнал за одит"
+msgstr "Настройки за поток"
 
-#: setup.php:169
+#: setup.php:178
+msgid "Enable Device Automation"
+msgstr "Активиране на автоматизация на устройства"
+
+#: setup.php:179
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
+msgstr "Ако искате Stream Devices да бъдат добавени към Cacti, поставете отметка в това квадратче."
+
+#: setup.php:184
+msgid "Stream Device Automation Tag Mapping"
+msgstr "Поточно съпоставяне на етикети за автоматизация на устройства"
+
+#: setup.php:188
+msgid "Enable Device Tag Detection"
+msgstr "Активиране на откриването на етикети на устройството"
+
+#: setup.php:189
+msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
+msgstr "Ако искате услугата Stream да зададе ключови метаданни на Cacti Device, поставете отметка в това квадратче и задайте имената на маркерите по-долу."
+
+#: setup.php:194
+msgid "Site Tag Name"
+msgstr "Име на маркера на сайта"
+
+#: setup.php:195
+msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
+msgstr "Ако искате автоматично да зададете Cacti Site, това име на маркера ще се използва за автоматизиране на процеса на създаване и картографиране на сайта."
+
+#: setup.php:202
+msgid "Location Tag Name"
+msgstr "Име на етикета за местоположение"
+
+#: setup.php:203
+msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
+msgstr "Ако искате автоматично да зададете местоположението на кактусите, това име на етикета ще се използва за автоматизиране на процеса на създаване и картографиране на местоположението."
+
+#: setup.php:210
+msgid "External ID Tag Name"
+msgstr "Име на външен идентификационен етикет"
+
+#: setup.php:211
+msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
+msgstr "Ако искате автоматично да зададете външния идентификатор на Cacti, това име на етикет ще се използва за автоматизиране на процеса на създаване и картографиране на външен идентификатор."
+
+#: setup.php:218
 msgid "Stream"
-msgstr "Ручей"
+msgstr "Стрийм"
 
-#: stream.php:44
+#: stream.php:47
+msgid "WARNING: The collectd stream protocol detected but not supported."
+msgstr "ПРЕДУПРЕЖДЕНИЕ: Протоколът за събран поток е открит, но не се поддържа."
+
+#: stream.php:51
+#, php-format
+msgid "  Detected collectd feed from host %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+msgstr "  Открита е събрана емисия от хост %s, но Форматиране е зададено на Събрано.  Променете \"Форматиране \"JSON\" във вашия файл collectd.conf и рестартирайте!"
+
+#: stream.php:58
+msgid "Unsupported Stream Feed"
+msgstr "Неподдържан поток емисия"
+
+#: stream.php:69 stream.php:77
 msgid "Cacti Stream Receiver"
 msgstr "Приемник за кактусов поток"
 
-#: stream.php:46
+#: stream.php:81
+msgid "Stream Plugin is Not Enabled"
+msgstr "Плъгинът за поток не е активиран"
+
+#: stream.php:82
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Активирайте приставката за поток от интерфейса за управление на плъгини на Cacti, за да продължите!"
+
+#: stream.php:84
 #, php-format
 msgid "Unknown Agent %s"
 msgstr "Неизвестен агент %s"
 
-#: stream.php:47
-msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
-msgstr "Тази крайна точка е предназначена за източници на данни за поток.  Конфигурирайте вашия доставчик на поток да сочи към това местоположение и да използва изходния формат JSON."
+#: stream.php:85
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Тази крайна точка е предназначена за източници на данни за потоци, базирани на HTTP[S].  Конфигурирайте вашия доставчик на поток от списъка HTTP[S] по-долу, за да сочи към това местоположение и да използвате изходния формат JSON."
 
-#: stream.php:48
-msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
-msgstr "Когато прави това, плъгинът Cacti Stream може да открие типа данни и след това да създаде източници на данни и графики, които използват метода за въвеждане на данни за поток."
+#: stream.php:86
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "Когато правите това, плъгинът Cacti Stream ще открие типа данни на потока и след това ще създаде кактусни устройства, графики и източници на данни от тези потоци."
 
-#: stream_providers.php:29 stream_receivers.php:29
+#: stream.php:89
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "В момента се поддържат следните протоколи за поток:"
+
+#: stream.php:91
+msgid "Telegraf MQTT"
+msgstr "Телеграф MQTT"
+
+#: stream.php:92
+msgid "Telegraf HTTP"
+msgstr "Телеграф HTTP"
+
+#: stream.php:95
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "В момента се разработват следните протоколи за потоци:"
+
+#: stream.php:97
+msgid "Collectd MQTT"
+msgstr "Събрани MQTT"
+
+#: stream.php:98
+msgid "Collectd HTTP"
+msgstr "Събран HTTP"
+
+#: stream.php:99
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
+
+#: stream.php:100
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
+
+#: stream_devices.php:52 stream_metrics.php:52
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "Изчистени %s остарели записи на неуправлявани метрики за поток.  Остарял означава, че те не са предавали данни повече от един ден."
+
+#: stream_devices.php:110
+msgid "Stream Devices"
+msgstr "Стрийминг устройства"
+
+#: stream_devices.php:119 stream_metrics.php:119 stream_providers.php:337
+#: stream_receivers.php:435 stream_templates.php:333
+msgid "Search"
+msgstr "Търсене"
+
+#: stream_devices.php:125 stream_metrics.php:125
+msgid "Device"
+msgstr "Устройство"
+
+#: stream_devices.php:129 stream_devices.php:146 stream_devices.php:170
+#: stream_metrics.php:129 stream_metrics.php:146 stream_metrics.php:170
+#: stream_templates.php:343
+msgid "All"
+msgstr "Всички"
+
+#: stream_devices.php:142 stream_metrics.php:142
+msgid "Receiver"
+msgstr "Получателят"
+
+#: stream_devices.php:166 stream_metrics.php:166 stream_metrics.php:343
+msgid "Class"
+msgstr "Клас"
+
+#: stream_devices.php:187 stream_metrics.php:187 stream_providers.php:347
+#: stream_receivers.php:445
+msgid "Default"
+msgstr "По подразбиране"
+
+#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:365
+#: stream_receivers.php:463 stream_templates.php:361
+msgid "Go"
+msgstr "Търси"
+
+#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:365
+#: stream_receivers.php:463 stream_templates.php:361
+msgid "Set/Refresh Filters"
+msgstr "Задаване/опресняване на филтри"
+
+#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:366
+#: stream_receivers.php:464 stream_templates.php:362
+msgid "Clear"
+msgstr "Изчисти"
+
+#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:366
+#: stream_receivers.php:464 stream_templates.php:362
+msgid "Clear Filters"
+msgstr "Изчистване на филтрите"
+
+#: stream_devices.php:201 stream_metrics.php:201
+msgid "Purge"
+msgstr "Изтриване"
+
+#: stream_devices.php:201 stream_metrics.php:201
+msgid "Purge Filters"
+msgstr "Филтри за прочистване"
+
+#: stream_devices.php:316 stream_metrics.php:325 stream_receivers.php:205
+#: stream_receivers.php:550
+msgid "Receiver Name"
+msgstr "Име на получателя"
+
+#: stream_devices.php:319 stream_metrics.php:328 stream_receivers.php:553
+msgid "The name of this Stream Receiver."
+msgstr "Името на този приемник на поток."
+
+#: stream_devices.php:322
+msgid "Device (hostname)"
+msgstr "Устройство (име на хост)"
+
+#: stream_devices.php:325 stream_metrics.php:334
+msgid "The hostname of this Device."
+msgstr "Името на хоста на това устройство."
+
+#: stream_devices.php:328 stream_metrics.php:337
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php:331 stream_metrics.php:340
+msgid "The Cacti Device ID of this Device."
+msgstr "ИД на кактусното устройство на това устройство."
+
+#: stream_devices.php:334
+msgid "Device Tags"
+msgstr "Етикети на устройството"
+
+#: stream_devices.php:337
+msgid "The user defined Device Tags detected."
+msgstr "Открити са дефинираните от потребителя етикети на устройството."
+
+#: stream_devices.php:340 stream_providers.php:483
+msgid "Records"
+msgstr "Записи"
+
+#: stream_devices.php:343
+msgid "The number of records stored per interval."
+msgstr "Броят на записите, съхранени на интервал."
+
+#: stream_devices.php:346 stream_providers.php:478 stream_receivers.php:575
+msgid "Classes"
+msgstr "Класове"
+
+#: stream_devices.php:349
+msgid "The number of current classes stored per interval."
+msgstr "Броят на текущите класове, съхранени на интервал."
+
+#: stream_devices.php:355
+msgid "The number of current metrics stored per interval."
+msgstr "Броят на текущите показатели, съхранени на интервал."
+
+#: stream_devices.php:358
+msgid "Class Names"
+msgstr "Имена на класове"
+
+#: stream_devices.php:361
+msgid "The Class Names being fed to the Receiver."
+msgstr "Имената на класовете се подават на получателя."
+
+#: stream_devices.php:364 stream_metrics.php:373 stream_providers.php:493
+#: stream_receivers.php:600
+msgid "Last Observed"
+msgstr "Последно наблюдавано"
+
+#: stream_devices.php:367 stream_metrics.php:376 stream_providers.php:496
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Последният път, когато този доставчик на поток вмъкна записи в кактуси."
+
+#: stream_devices.php:373 stream_metrics.php:382 stream_providers.php:502
+#: stream_templates.php:526
+msgid "Streams"
+msgstr "Потоци"
+
+#: stream_devices.php:391
+msgid "Device is not already in Cacti"
+msgstr "Устройството все още не е в кактуси"
+
+#: stream_devices.php:394
+msgid "Device is already in Cacti"
+msgstr "Устройството вече е в кактуси"
+
+#: stream_devices.php:412
+msgid "No Stream Devices Found"
+msgstr "Не са намерени устройства за поток"
+
+#: stream_metrics.php:110
+msgid "Stream Metrics"
+msgstr "Показатели за поток"
+
+#: stream_metrics.php:331
+msgid "Device hostname"
+msgstr "Име на хост на устройството"
+
+#: stream_metrics.php:346
+msgid "The Data Class for the Metric."
+msgstr "Класът данни за показателя."
+
+#: stream_metrics.php:349
+msgid "Index"
+msgstr "Показалец"
+
+#: stream_metrics.php:352
+msgid "The Class Index of this Metric."
+msgstr "Индексът на класа на този показател."
+
+#: stream_metrics.php:355
+msgid "Field Name"
+msgstr "Име на поле"
+
+#: stream_metrics.php:358
+msgid "The Field Name for this Metric."
+msgstr "Името на полето за този показател."
+
+#: stream_metrics.php:361
+msgid "Tags"
+msgstr "Етикети"
+
+#: stream_metrics.php:364
+msgid "The Tags being provided by this Metric."
+msgstr "Таговете, предоставени от този показател."
+
+#: stream_metrics.php:367
+msgid "Value"
+msgstr "Стойност"
+
+#: stream_metrics.php:370
+msgid "The Value that was stored for the Metric."
+msgstr "Стойността, която е съхранена за показателя."
+
+#: stream_metrics.php:416
+msgid "No Stream Metrics Found"
+msgstr "Няма намерени показатели за потока"
+
+#: stream_providers.php:29 stream_receivers.php:29 stream_templates.php:29
 msgid "Delete"
 msgstr "Изтрий"
 
@@ -111,102 +409,105 @@ msgstr "Изключи"
 msgid "Enable"
 msgstr "Включи"
 
-#: stream_providers.php:148
+#: stream_providers.php:148 stream_templates.php:148
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Щракнете върху \"Продължи\", за да изтриете следния доставчик на поток."
 msgstr[1] "Щракнете върху \"Продължи\", за да изтриете всички следващи доставчици на стрийминг."
 
 #: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
-#: stream_receivers.php:148
+#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
+#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
 msgid "Cancel"
 msgstr "Отказ"
 
 #: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
-#: stream_receivers.php:148
+#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
+#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
 msgid "Continue"
 msgstr "Продължи"
 
-#: stream_providers.php:153 stream_receivers.php:148
+#: stream_providers.php:153 stream_templates.php:153
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Изтриване на доставчика на поток"
 msgstr[1] "Изтриване на доставчици на потоци"
 
-#: stream_providers.php:157
+#: stream_providers.php:157 stream_templates.php:157
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Щракнете върху \"Продължи\", за да деактивирате следния доставчик на поток."
 msgstr[1] "Щракнете върху \"Продължи\", за да деактивирате всички следващи доставчици на потоци."
 
-#: stream_providers.php:162
+#: stream_providers.php:162 stream_templates.php:162
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Деактивирайте доставчика на поток"
 msgstr[1] "Деактивирайте доставчиците на потоци"
 
-#: stream_providers.php:166
+#: stream_providers.php:166 stream_templates.php:166
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Щракнете върху \"Продължи\", за да активирате следния доставчик на поток."
 msgstr[1] "Щракнете върху \"Продължи\", за да активирате всички следващи доставчици на потоци."
 
-#: stream_providers.php:171
+#: stream_providers.php:171 stream_templates.php:171
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Активиране на доставчик на поток"
 msgstr[1] "Активиране на доставчици на потоци"
 
-#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
-#, fuzzy
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:221
+#: stream_templates.php:203 stream_templates.php:492
 msgid "Provider Name"
-msgstr "Потребителско име"
+msgstr "Име на доставчика"
 
-#: stream_providers.php:204 stream_receivers.php:183
+#: stream_providers.php:204 stream_receivers.php:206 stream_templates.php:204
 msgid "The Name for this Provider."
 msgstr "Името на този доставчик."
 
-#: stream_providers.php:208 stream_receivers.php:187
+#: stream_providers.php:208 stream_receivers.php:210 stream_templates.php:208
 msgid "New Stream Provider"
 msgstr "Нов доставчик на поток"
 
-#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:228
+#: stream_receivers.php:560 stream_templates.php:212
 msgid "Disabled"
 msgstr "Изключен"
 
-#: stream_providers.php:213 stream_receivers.php:200
+#: stream_providers.php:213 stream_receivers.php:229 stream_templates.php:213
 msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
 msgstr "Ако искате временно да забраните подаването на всички потоци от този доставчик, поставете отметка в това квадратче."
 
-#: stream_providers.php:219 stream_receivers.php:246
+#: stream_providers.php:219 stream_receivers.php:275 stream_templates.php:219
 msgid "Number of Classes Observed"
 msgstr "Брой наблюдавани класове"
 
-#: stream_providers.php:220 stream_receivers.php:247
+#: stream_providers.php:220 stream_receivers.php:276 stream_templates.php:220
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Броят на наблюдаваните класове от този доставчик на поток."
 
-#: stream_providers.php:225
+#: stream_providers.php:225 stream_templates.php:225
 msgid "Number of Feeds Observed"
 msgstr "Брой наблюдавани емисии"
 
-#: stream_providers.php:226
-msgid "The number of feeds currenlty coming into this Stream Provider."
-msgstr "Броят на текущите емисии, които постъпват в този доставчик на поток."
+#: stream_providers.php:226 stream_templates.php:226
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Броят на емисиите, които в момента постъпват в този доставчик на поток."
 
-#: stream_providers.php:231 stream_receivers.php:264
+#: stream_providers.php:231 stream_receivers.php:293 stream_templates.php:231
 msgid "Number of Data Sources Created"
 msgstr "Брой създадени източници на данни"
 
-#: stream_providers.php:232 stream_receivers.php:265
+#: stream_providers.php:232 stream_receivers.php:294 stream_templates.php:232
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Броят на източниците на данни, съпоставени с този доставчик на поток."
 
-#: stream_providers.php:237 stream_receivers.php:270
+#: stream_providers.php:237 stream_receivers.php:299 stream_templates.php:237
 msgid "Last Observed Active"
 msgstr "Последно наблюдаван активен"
 
-#: stream_providers.php:238 stream_receivers.php:271
+#: stream_providers.php:238 stream_receivers.php:300 stream_templates.php:238
 msgid "The last time that data was received by this Stream provider."
 msgstr "Последният път, когато тези данни бяха получени от този доставчик на поток."
 
@@ -219,44 +520,19 @@ msgstr "Доставчик на стрийминг [редактиране: %s]"
 msgid "Stream Provider [new]"
 msgstr "Доставчик на поток [ново]"
 
-#: stream_providers.php:263 stream_providers.php:513
+#: stream_providers.php:263 stream_providers.php:523 stream_receivers.php:628
 msgid "Never"
 msgstr "Никога"
 
-#: stream_providers.php:337 stream_receivers.php:398
-msgid "Search"
-msgstr "Търсене"
-
-#: stream_providers.php:347 stream_receivers.php:408
-msgid "Default"
-msgstr "По подразбиране"
-
-#: stream_providers.php:360 stream_receivers.php:421
+#: stream_providers.php:360 stream_receivers.php:458 stream_templates.php:356
 msgid "In Use"
 msgstr "В употреба"
 
-#: stream_providers.php:365 stream_receivers.php:426
-msgid "Go"
-msgstr "Търси"
-
-#: stream_providers.php:365 stream_receivers.php:426
-#, fuzzy
-msgid "Set/Refresh Filters"
-msgstr "Задаване / опресняване на филтрите"
-
-#: stream_providers.php:366 stream_receivers.php:427
-msgid "Clear"
-msgstr "Изчисти"
-
-#: stream_providers.php:366 stream_receivers.php:427
-msgid "Clear Filters"
-msgstr "Изчистване на филтрите"
-
-#: stream_providers.php:451
+#: stream_providers.php:451 stream_templates.php:495
 msgid "The name of this Stream Provider."
 msgstr "Името на този доставчик на поток."
 
-#: stream_providers.php:454 stream_receivers.php:519
+#: stream_providers.php:454 stream_receivers.php:556
 msgid "Deletable"
 msgstr "Може да се изтрива"
 
@@ -268,7 +544,7 @@ msgstr "Доставчиците, които се използват, не мо�
 msgid "Is this Stream Provider Disabled?"
 msgstr "Този доставчик на поток деактивиран ли е?"
 
-#: stream_providers.php:463 stream_receivers.php:524
+#: stream_providers.php:463 stream_receivers.php:566
 msgid "Built-in"
 msgstr "Вграден"
 
@@ -277,195 +553,296 @@ msgid "Built-in Providers can not be Deleted."
 msgstr "Вградените доставчици не могат да бъдат изтрити."
 
 #: stream_providers.php:468
-msgid "Inbound Classes"
-msgstr "Входящи класове"
+msgid "Feeds"
+msgstr "Feeds"
 
-#: stream_providers.php:471 stream_providers.php:476
+#: stream_providers.php:471 stream_providers.php:481
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "Броят на емисиите, които използват този доставчик на поток."
 
-#: stream_providers.php:473
-msgid "Inbound Feeds"
-msgstr "Входящи емисии"
+#: stream_providers.php:476
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "Броят на устройствата, които са били вмъкнати в последната минута за този доставчик на поток."
 
-#: stream_providers.php:478
-msgid "Active Data Sources"
-msgstr "Активни източници на данни"
+#: stream_providers.php:486
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "Броят на записите, които са били вмъкнати в последната минута за този доставчик на поток."
 
-#: stream_providers.php:481
+#: stream_providers.php:488
+msgid "Data Sources"
+msgstr "Източници на данни"
+
+#: stream_providers.php:491
 msgid "The number of Graphs Templates using this Provider."
 msgstr "Броят на шаблоните за графики, използващи този доставчик."
 
-#: stream_providers.php:483
-msgid "Last Observed Inbound"
-msgstr "Последно наблюдаван входящ"
-
-#: stream_providers.php:486
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Последният път, когато този доставчик на поток вмъкна записи в кактуси."
-
-#: stream_providers.php:492
-msgid "Streams"
-msgstr "Потоци"
-
-#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
-#: stream_receivers.php:588 stream_receivers.php:589
+#: stream_providers.php:528 stream_providers.php:529 stream_providers.php:530
+#: stream_receivers.php:633 stream_receivers.php:634 stream_receivers.php:635
 msgid "No"
 msgstr "Не"
 
-#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
-#: stream_receivers.php:588 stream_receivers.php:589
+#: stream_providers.php:528 stream_providers.php:529 stream_providers.php:530
+#: stream_receivers.php:633 stream_receivers.php:634 stream_receivers.php:635
 msgid "Yes"
 msgstr "Да"
 
-#: stream_providers.php:529
-#, fuzzy
+#: stream_providers.php:541
 msgid "No Stream Providers Found"
-msgstr "Не са намерени събития в дневника за одити"
+msgstr "Няма намерени доставчици на поток"
 
-#: stream_receivers.php:143
-msgid "Click 'Continue' to delete the following Stream Provider."
-msgid_plural "Click 'Continue' to delete all following Stream Providers."
-msgstr[0] "Щракнете върху \"Продължи\", за да изтриете следния доставчик на поток."
-msgstr[1] "Щракнете върху \"Продължи\", за да изтриете всички следващи доставчици на стрийминг."
+#: stream_receivers.php:148
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "Щракнете върху \"Продължи\", за да изтриете следния приемник на поток."
+msgstr[1] "Щракнете върху \"Продължи\", за да изтриете всички следващи приемници на поток."
 
-#: stream_receivers.php:182 stream_receivers.php:513
-#, fuzzy
-msgid "Receiver Name"
-msgstr "Потребителско име"
+#: stream_receivers.php:153
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "Изтриване на приемника на поток"
+msgstr[1] "Изтриване на приемника на поток"
 
-#: stream_receivers.php:192
+#: stream_receivers.php:157
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "Щракнете върху \"Продължи\", за да деактивирате следния приемник на поток."
+msgstr[1] "Щракнете върху \"Продължи\", за да деактивирате всички следващи приемници на поток."
+
+#: stream_receivers.php:162
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "Деактивирайте приемника на поток"
+msgstr[1] "Деактивирайте приемника на поток"
+
+#: stream_receivers.php:166
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "Щракнете върху \"Продължи\", за да активирате следния приемник на поток."
+msgstr[1] "Щракнете върху \"Продължи\", за да активирате всички следващи приемници на поток."
+
+#: stream_receivers.php:171
+msgid "Enable Stream Receiver"
+msgid_plural "Enable Stream Receivers"
+msgstr[0] "Активиране на приемник на поток"
+msgstr[1] "Активиране на приемници на поток"
+
+#: stream_receivers.php:214
+msgid "Poller Name"
+msgstr "Име на полера"
+
+#: stream_receivers.php:215
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Cacti Poller, който ще управлява услугата Stream Receiver."
+
+#: stream_receivers.php:222
 msgid "The Stream Provider sending data to Cacti"
 msgstr "Доставчикът на поток изпраща данни до Cacti"
 
-#: stream_receivers.php:195
-msgid "None"
-msgstr "Няма"
-
-#: stream_receivers.php:206
+#: stream_receivers.php:235
 msgid "Server Name"
 msgstr "Име на сървъра"
 
-#: stream_receivers.php:207
+#: stream_receivers.php:236
 msgid "The server hostname to connect to."
 msgstr "Името на хоста на сървъра, с което да се свържете."
 
-#: stream_receivers.php:214
+#: stream_receivers.php:243
 msgid "Port Number"
 msgstr "Номер на порт"
 
-#: stream_receivers.php:215
+#: stream_receivers.php:244
 msgid "The server port to connect to."
 msgstr "Портът на сървъра, към който да се свържете."
 
-#: stream_receivers.php:222
+#: stream_receivers.php:251
 msgid "User Name"
 msgstr "Потребителско име"
 
-#: stream_receivers.php:223
+#: stream_receivers.php:252
 msgid "The user name for the connection if any."
 msgstr "Потребителското име за връзката, ако има такава."
 
-#: stream_receivers.php:230
+#: stream_receivers.php:259
 msgid "User Password"
 msgstr "Потребителска парола"
 
-#: stream_receivers.php:231
+#: stream_receivers.php:260
 msgid "The users password for the connection if any."
 msgstr "Паролата на потребителя за връзката, ако има такава."
 
-#: stream_receivers.php:238
+#: stream_receivers.php:267
 msgid "Connection Topic"
 msgstr "Тема за свързване"
 
-#: stream_receivers.php:239
+#: stream_receivers.php:268
 msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 msgstr "За източници от типа AMQP като MQTT, Reddis, Kafka и т.н., името на темата."
 
-#: stream_receivers.php:252
+#: stream_receivers.php:281
 msgid "Number of Metrics Observed"
 msgstr "Брой наблюдавани показатели"
 
-#: stream_receivers.php:253
+#: stream_receivers.php:282
 msgid "The number of Observed Metrics from this Stream Provider."
 msgstr "Броят на наблюдаваните показатели от този доставчик на потоци."
 
-#: stream_receivers.php:258
+#: stream_receivers.php:287
 msgid "Number of Devices Observed"
 msgstr "Брой наблюдавани устройства"
 
-#: stream_receivers.php:259
-msgid "The number of Devices currenlty coming into this Stream Provider."
-msgstr "Броят на устройствата, които постъпват в този доставчик на поток."
+#: stream_receivers.php:288
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Броят на устройствата, които в момента влизат в този доставчик на поток."
 
-#: stream_receivers.php:290
+#: stream_receivers.php:319
 #, php-format
 msgid "Stream Receiver [edit: %s]"
 msgstr "Приемник на поток [редактиране: %s]"
 
-#: stream_receivers.php:292
+#: stream_receivers.php:321
 msgid "Stream Receiver [new]"
 msgstr "Приемник на поток [нов]"
 
-#: stream_receivers.php:516
-msgid "The name of this Stream Receiver."
-msgstr "Името на този приемник на поток."
-
-#: stream_receivers.php:521
+#: stream_receivers.php:558
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
 msgstr "Доставчиците, които се използват, не могат да бъдат изтрити.  В употреба се определя като препратка към графика или шаблон на графика."
 
-#: stream_receivers.php:526
+#: stream_receivers.php:563
+msgid "Is this Stream Receiver Disabled?"
+msgstr "Този приемник на поток деактивиран ли е?"
+
+#: stream_receivers.php:568
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
 msgstr "Ако приемникът е вграден, той не може да бъде изтрит.  Може да се редактира, но не и да се изтрива."
 
-#: stream_receivers.php:528
-msgid "Data Classes"
-msgstr "Класове данни"
-
-#: stream_receivers.php:531
-msgid "The number of Data Classes being received by this Receiver."
-msgstr "Броят на класовете данни, получени от този получател."
-
-#: stream_receivers.php:533
-msgid "Data Metrics"
-msgstr "Показатели за данни"
-
-#: stream_receivers.php:536
-msgid "The number of Data Metrics being received by this Receiver."
-msgstr "Броят на показателите за данни, получени от този получател."
-
-#: stream_receivers.php:541 stream_receivers.php:546
+#: stream_receivers.php:573 stream_receivers.php:588
 msgid "The number of Graphs using this Provider."
 msgstr "Броят на графиките, използващи този доставчик."
 
-#: stream_receivers.php:543
+#: stream_receivers.php:578
+msgid "The number of Classes being received by this Receiver."
+msgstr "Броят на класовете, получени от този получател."
+
+#: stream_receivers.php:583
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Броят на показателите, получени от този получател."
+
+#: stream_receivers.php:585
 msgid "Graphs Using"
 msgstr "Графики, използващи"
 
-#: stream_receivers.php:548
+#: stream_receivers.php:590
 msgid "Mapped Metrics"
 msgstr "Картографирани показатели"
 
-#: stream_receivers.php:551
+#: stream_receivers.php:593
 msgid "The number of Class Metrics Mapped to a Cacti Data Source."
 msgstr "Броят на показателите за класа, съпоставени с източник на данни за кактуси."
 
-#: stream_receivers.php:553
+#: stream_receivers.php:595
 msgid "Graph Templates"
 msgstr "Шаблони за графики"
 
-#: stream_receivers.php:556 stream_receivers.php:561
+#: stream_receivers.php:598 stream_receivers.php:603
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "Броят на шаблоните за графики, използващи този приемник."
 
-#: stream_receivers.php:558
-msgid "Last Observed"
-msgstr "Последно наблюдавано"
-
-#: stream_receivers.php:601
+#: stream_receivers.php:647
 msgid "No Stream Receivers"
 msgstr "Без приемници на поток"
+
+#: stream_templates.php:30
+msgid "Associate"
+msgstr "Сложете отметка, за да свържете този атрибут с продукта"
+
+#: stream_templates.php:31
+msgid "Disassociate"
+msgstr "Разграничи"
+
+#: stream_templates.php:257
+#, php-format
+msgid "Stream Template [edit: %s]"
+msgstr "Шаблон за поток [редактиране: %s]"
+
+#: stream_templates.php:259
+msgid "Stream Template [new]"
+msgstr "Шаблон за поток [нов]"
+
+#: stream_templates.php:324
+msgid "Stream Provider Templates"
+msgstr "Шаблони за доставчици на поток"
+
+#: stream_templates.php:498
+msgid "Template Association"
+msgstr "Асоцииране на шаблони"
+
+#: stream_templates.php:500
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "Ако тази графика и шаблон за данни са свързани с този доставчик на поток, този шаблон ще се появи като свързан."
+
+#: stream_templates.php:503
+msgid "Detected Class"
+msgstr "Открит клас"
+
+#: stream_templates.php:505
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "Въз основа на входящите потоци от данни, кой клас отговаря на този шаблон на графика."
+
+#: stream_templates.php:507
+#, fuzzy
+msgid "Graph Template"
+msgstr "Шаблони за елементи на графиката"
+
+#: stream_templates.php:510
+msgid "The name of the Graph Template that is mapped to this Stream Provider."
+msgstr "Името на шаблона на графиката, който е съпоставен с този доставчик на поток."
+
+#: stream_templates.php:512
+msgid "Data Template"
+msgstr "Шаблон за данни"
+
+#: stream_templates.php:515
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "Името на шаблона за данни, който е съпоставен с този доставчик на поток."
+
+#: stream_templates.php:517
+msgid "Data Source Names"
+msgstr "Имена на източници на данни"
+
+#: stream_templates.php:520
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "Източниците/полетата на данни, които са включени от този клас поток"
+
+#: stream_templates.php:546
+msgid "Unmapped"
+msgstr "Ненанесени"
+
+#: stream_templates.php:551
+msgid "Not Associated"
+msgstr "Не е свързано"
+
+#: stream_templates.php:568
+#, fuzzy
+msgid "No Data"
+msgstr "Автоматизирани данни"
+
+#: stream_templates.php:583
+msgid "No Stream Provider Templates Found"
+msgstr "Не са намерени шаблони за доставчици на потоци"
+
+#: stream_templates.php:648
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (съвместим)"
+
+#~ msgid "Inbound Feeds"
+#~ msgstr "Входящи емисии"
+
+#~ msgid "Last Observed Inbound"
+#~ msgstr "Последно наблюдаван входящ"
+
+#~ msgid "None"
+#~ msgstr "Няма"
 
 #, fuzzy
 #~ msgid "Audit Event Log"
@@ -580,20 +957,12 @@ msgstr "Без приемници на поток"
 #~ msgstr "Страницата, на която е генерирано събитието."
 
 #, fuzzy
-#~ msgid "Page Name"
-#~ msgstr "Име на страницата"
-
-#, fuzzy
 #~ msgid "Audit Events"
 #~ msgstr "Събития за одит"
 
 #, fuzzy
 #~ msgid "Purge Log Events"
 #~ msgstr "Прочистване на събития с журнали"
-
-#, fuzzy
-#~ msgid "Purge"
-#~ msgstr "чистка"
 
 #, fuzzy
 #~ msgid "Export Log Events"
@@ -616,16 +985,11 @@ msgstr "Без приемници на поток"
 #~ msgstr "Потребител"
 
 #, fuzzy
-#~ msgid "All"
-#~ msgstr "Всички"
-
-#, fuzzy
 #~ msgid "Page"
 #~ msgstr "Страница"
 
-#, fuzzy
-#~ msgid "Audit Log"
-#~ msgstr "Дневник на одита"
+#~ msgid "Inbound Classes"
+#~ msgstr "Входящи класове"
 
 #, fuzzy
 #~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
@@ -635,10 +999,6 @@ msgstr "Без приемници на поток"
 #, fuzzy
 #~ msgid "Audit Log Purged by %s"
 #~ msgstr "Протокол за проверка, извършен от %s"
-
-#, fuzzy
-#~ msgid "Value"
-#~ msgstr "Стойност"
 
 #, fuzzy
 #~ msgid "Attrib"
@@ -667,3 +1027,7 @@ msgstr "Без приемници на поток"
 #, fuzzy
 #~ msgid "Page:"
 #~ msgstr "Страница"
+
+#, fuzzy
+#~ msgid "Audit Log"
+#~ msgstr "Дневник на одита"

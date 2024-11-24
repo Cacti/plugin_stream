@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2024-11-12 14:36-0500\n"
-"PO-Revision-Date: 2024-11-12 14:44-0500\n"
+"POT-Creation-Date: 2024-11-24 10:34-0500\n"
+"PO-Revision-Date: 2024-11-24 10:39-0500\n"
 "Last-Translator: The Cacti Group <weblate@cacti.net>\n"
 "Language-Team: French <http://translate.cacti.net/projects/cacti/audit/fr-FR/>\n"
 "Language: fr_FR\n"
@@ -31,73 +31,374 @@ msgstr "Collecte des données"
 msgid "Data Streams"
 msgstr "Flux de données"
 
-#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+#: setup.php:95 stream_providers.php:343 stream_templates.php:339
 msgid "Providers"
 msgstr "Fournisseurs"
 
-#: setup.php:96
+#: setup.php:96 stream_receivers.php:441
 msgid "Receivers"
 msgstr "Nom des receveurs"
 
-#: setup.php:97 stream_receivers.php:538
+#: setup.php:97 stream_devices.php:183 stream_providers.php:473
+#: stream_receivers.php:570
 msgid "Devices"
 msgstr "Équipements"
 
 #: setup.php:98
-msgid "Metrics"
-msgstr "Métriques"
-
-#: setup.php:99
 msgid "Templates"
 msgstr "Modèles"
+
+#: setup.php:99 stream_devices.php:352 stream_metrics.php:183
+#: stream_receivers.php:580
+msgid "Metrics"
+msgstr "Métriques"
 
 #: setup.php:105
 msgid "System Administration"
 msgstr "Gestion du système"
 
-#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+#: setup.php:124 stream_providers.php:328 stream_receivers.php:426
 msgid "Stream Providers"
 msgstr "Fournisseurs de flux"
 
-#: setup.php:122 setup.php:143
+#: setup.php:131 setup.php:152
 msgid "(view)"
 msgstr "(Examiner)"
 
-#: setup.php:129 setup.php:150
+#: setup.php:138 setup.php:159
 #, fuzzy
 msgid "(save)"
 msgstr "Sauvegarder"
 
-#: setup.php:136 stream_receivers.php:567
+#: setup.php:145 stream_receivers.php:609
 msgid "Stream Receivers"
 msgstr "Récepteurs de flux"
 
-#: setup.php:164
+#: setup.php:174
 msgid "Stream Settings"
 msgstr "Paramètres de flux"
 
-#: setup.php:169
+#: setup.php:178
+msgid "Enable Device Automation"
+msgstr "Activer l’automatisation de l’appareil"
+
+#: setup.php:179
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
+msgstr "Si vous souhaitez que les appareils de diffusion en continu soient ajoutés à Cacti, cochez cette case."
+
+#: setup.php:184
+msgid "Stream Device Automation Tag Mapping"
+msgstr "Mappage des balises d’automatisation des appareils de diffusion en continu"
+
+#: setup.php:188
+msgid "Enable Device Tag Detection"
+msgstr "Activer la détection des balises de périphérique"
+
+#: setup.php:189
+msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
+msgstr "Si vous souhaitez que le service Stream définisse les métadonnées clés de l’appareil Cacti, cochez cette case et définissez les noms des balises ci-dessous."
+
+#: setup.php:194
+msgid "Site Tag Name"
+msgstr "Nom du sitetag"
+
+#: setup.php:195
+msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
+msgstr "Si vous souhaitez définir automatiquement le site Cacti, ce nom de balise sera utilisé pour automatiser le processus de création et de cartographie du site."
+
+#: setup.php:202
+msgid "Location Tag Name"
+msgstr "Nom de la balise d’emplacement"
+
+#: setup.php:203
+msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
+msgstr "Si vous souhaitez définir automatiquement l’emplacement des cactus, ce nom de balise sera utilisé pour automatiser le processus de création et de cartographie de l’emplacement."
+
+#: setup.php:210
+msgid "External ID Tag Name"
+msgstr "Nom de la balise d’identification externe"
+
+#: setup.php:211
+msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
+msgstr "Si vous souhaitez définir automatiquement l’ID externe Cacti, ce nom de balise sera utilisé pour automatiser le processus de création et de mappage de l’ID externe."
+
+#: setup.php:218
 msgid "Stream"
 msgstr "Flux"
 
-#: stream.php:44
+#: stream.php:47
+msgid "WARNING: The collectd stream protocol detected but not supported."
+msgstr "AVERTISSEMENT : Le protocole de flux collectd a été détecté mais n’est pas pris en charge."
+
+#: stream.php:51
+#, php-format
+msgid "  Detected collectd feed from host %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+msgstr "  Flux collectd détecté à partir de l’hôte %s, mais Format est défini sur Collectd.  Changez le format « JSON\" » dans votre fichier collectd.conf et redémarrez !"
+
+#: stream.php:58
+msgid "Unsupported Stream Feed"
+msgstr "Flux de flux non pris en charge"
+
+#: stream.php:69 stream.php:77
 msgid "Cacti Stream Receiver"
 msgstr "Récepteur Cacti Stream"
 
-#: stream.php:46
+#: stream.php:81
+msgid "Stream Plugin is Not Enabled"
+msgstr "Le plug-in de flux n’est pas activé"
+
+#: stream.php:82
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Activez le plugin Stream depuis l’interface de gestion des plugins de Cacti pour continuer !"
+
+#: stream.php:84
 #, php-format
 msgid "Unknown Agent %s"
 msgstr "Agent inconnu %s"
 
-#: stream.php:47
-msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
-msgstr "Ce point de terminaison est conçu pour les sources de données de flux.  Configurez votre fournisseur de flux pour qu’il pointe vers cet emplacement et utilise le format de sortie JSON."
+#: stream.php:85
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Ce point de terminaison est conçu pour les sources de données de flux basées sur HTTP[S].  Configurez votre fournisseur de flux à partir de la liste HTTP[S] ci-dessous pour qu’il pointe vers cet emplacement et utilise le format de sortie JSON."
 
-#: stream.php:48
-msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
-msgstr "Ce faisant, le plugin Cacti Stream peut détecter le type de données, puis créer des sources de données et des graphiques qui utilisent la méthode de saisie de données Stream."
+#: stream.php:86
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "Ce faisant, le plugin Cacti Stream détectera le type de données de flux, puis créera des appareils Cacti, des graphiques et des sources de données à partir de ces flux."
 
-#: stream_providers.php:29 stream_receivers.php:29
+#: stream.php:89
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "Les protocoles de flux suivants sont actuellement pris en charge :"
+
+#: stream.php:91
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php:92
+msgid "Telegraf HTTP"
+msgstr "Télégraf HTTP"
+
+#: stream.php:95
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Les protocoles de flux suivants sont actuellement en cours de développement :"
+
+#: stream.php:97
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php:98
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php:99
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
+
+#: stream.php:100
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
+
+#: stream_devices.php:52 stream_metrics.php:52
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "Purgé %s les enregistrements de métriques de flux non gérés obsolètes.  Aged out signifie qu’ils n’ont pas diffusé de données en plus d’une journée."
+
+#: stream_devices.php:110
+msgid "Stream Devices"
+msgstr "Appareils de diffusion en continu"
+
+#: stream_devices.php:119 stream_metrics.php:119 stream_providers.php:337
+#: stream_receivers.php:435 stream_templates.php:333
+msgid "Search"
+msgstr "Rechercher"
+
+#: stream_devices.php:125 stream_metrics.php:125
+msgid "Device"
+msgstr "Équipement"
+
+#: stream_devices.php:129 stream_devices.php:146 stream_devices.php:170
+#: stream_metrics.php:129 stream_metrics.php:146 stream_metrics.php:170
+#: stream_templates.php:343
+msgid "All"
+msgstr "Tout"
+
+#: stream_devices.php:142 stream_metrics.php:142
+msgid "Receiver"
+msgstr "Destinataire"
+
+#: stream_devices.php:166 stream_metrics.php:166 stream_metrics.php:343
+msgid "Class"
+msgstr "Classe"
+
+#: stream_devices.php:187 stream_metrics.php:187 stream_providers.php:347
+#: stream_receivers.php:445
+msgid "Default"
+msgstr "Défaut"
+
+#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:365
+#: stream_receivers.php:463 stream_templates.php:361
+#, fuzzy
+msgid "Go"
+msgstr "Aller"
+
+#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:365
+#: stream_receivers.php:463 stream_templates.php:361
+msgid "Set/Refresh Filters"
+msgstr "Définir/Rafraîchir les filtres"
+
+#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:366
+#: stream_receivers.php:464 stream_templates.php:362
+msgid "Clear"
+msgstr "Effacer"
+
+#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:366
+#: stream_receivers.php:464 stream_templates.php:362
+msgid "Clear Filters"
+msgstr "Supprimer les filtres"
+
+#: stream_devices.php:201 stream_metrics.php:201
+#, fuzzy
+msgid "Purge"
+msgstr "Supprimer"
+
+#: stream_devices.php:201 stream_metrics.php:201
+msgid "Purge Filters"
+msgstr "Filtres de purge"
+
+#: stream_devices.php:316 stream_metrics.php:325 stream_receivers.php:205
+#: stream_receivers.php:550
+msgid "Receiver Name"
+msgstr "Nom du Destinataire"
+
+#: stream_devices.php:319 stream_metrics.php:328 stream_receivers.php:553
+msgid "The name of this Stream Receiver."
+msgstr "Nom de ce récepteur de flux."
+
+#: stream_devices.php:322
+msgid "Device (hostname)"
+msgstr "Appareil (nom d’hôte)"
+
+#: stream_devices.php:325 stream_metrics.php:334
+msgid "The hostname of this Device."
+msgstr "Nom d’hôte de ce périphérique."
+
+#: stream_devices.php:328 stream_metrics.php:337
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php:331 stream_metrics.php:340
+msgid "The Cacti Device ID of this Device."
+msgstr "L’ID de l’appareil Cactu de cet appareil."
+
+#: stream_devices.php:334
+msgid "Device Tags"
+msgstr "Balises d'appareil"
+
+#: stream_devices.php:337
+msgid "The user defined Device Tags detected."
+msgstr "Balises de périphérique définies par l’utilisateur détectées."
+
+#: stream_devices.php:340 stream_providers.php:483
+msgid "Records"
+msgstr "Enregistrements"
+
+#: stream_devices.php:343
+msgid "The number of records stored per interval."
+msgstr "Nombre d’enregistrements stockés par intervalle."
+
+#: stream_devices.php:346 stream_providers.php:478 stream_receivers.php:575
+msgid "Classes"
+msgstr "Classes"
+
+#: stream_devices.php:349
+msgid "The number of current classes stored per interval."
+msgstr "Nombre de classes actuelles stockées par intervalle."
+
+#: stream_devices.php:355
+msgid "The number of current metrics stored per interval."
+msgstr "Nombre de métriques actuelles stockées par intervalle."
+
+#: stream_devices.php:358
+msgid "Class Names"
+msgstr "Noms de classe"
+
+#: stream_devices.php:361
+msgid "The Class Names being fed to the Receiver."
+msgstr "Les noms de classe sont transmis au récepteur."
+
+#: stream_devices.php:364 stream_metrics.php:373 stream_providers.php:493
+#: stream_receivers.php:600
+msgid "Last Observed"
+msgstr "Dernière observation"
+
+#: stream_devices.php:367 stream_metrics.php:376 stream_providers.php:496
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "La dernière fois que ce fournisseur de flux a inséré des enregistrements dans Cacti."
+
+#: stream_devices.php:373 stream_metrics.php:382 stream_providers.php:502
+#: stream_templates.php:526
+msgid "Streams"
+msgstr "Streams"
+
+#: stream_devices.php:391
+msgid "Device is not already in Cacti"
+msgstr "L’appareil n’est pas déjà dans Cactus"
+
+#: stream_devices.php:394
+msgid "Device is already in Cacti"
+msgstr "L’appareil est déjà dans Cactus"
+
+#: stream_devices.php:412
+msgid "No Stream Devices Found"
+msgstr "Aucun appareil Stream trouvé"
+
+#: stream_metrics.php:110
+msgid "Stream Metrics"
+msgstr "Métriques de flux"
+
+#: stream_metrics.php:331
+msgid "Device hostname"
+msgstr "Nom d’hôte de l’appareil"
+
+#: stream_metrics.php:346
+msgid "The Data Class for the Metric."
+msgstr "Classe de données de la métrique."
+
+#: stream_metrics.php:349
+msgid "Index"
+msgstr "Index"
+
+#: stream_metrics.php:352
+msgid "The Class Index of this Metric."
+msgstr "L’indice de classe de cette métrique."
+
+#: stream_metrics.php:355
+msgid "Field Name"
+msgstr "Nom du champ"
+
+#: stream_metrics.php:358
+msgid "The Field Name for this Metric."
+msgstr "Nom du champ de cette mesure."
+
+#: stream_metrics.php:361
+msgid "Tags"
+msgstr "Étiquettes"
+
+#: stream_metrics.php:364
+msgid "The Tags being provided by this Metric."
+msgstr "Les balises fournies par cette métrique."
+
+#: stream_metrics.php:367
+msgid "Value"
+msgstr "Valeur"
+
+#: stream_metrics.php:370
+msgid "The Value that was stored for the Metric."
+msgstr "Valeur stockée pour la métrique."
+
+#: stream_metrics.php:416
+msgid "No Stream Metrics Found"
+msgstr "Aucune métrique de flux trouvée"
+
+#: stream_providers.php:29 stream_receivers.php:29 stream_templates.php:29
 msgid "Delete"
 msgstr "Supprimer"
 
@@ -109,102 +410,106 @@ msgstr "Désactiver"
 msgid "Enable"
 msgstr "Activer"
 
-#: stream_providers.php:148
+#: stream_providers.php:148 stream_templates.php:148
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Cliquez sur « Continuer » pour supprimer le fournisseur de flux suivant."
 msgstr[1] "Cliquez sur « Continuer » pour supprimer tous les fournisseurs de flux suivants."
 
 #: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
-#: stream_receivers.php:148
+#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
+#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
 #, fuzzy
 msgid "Cancel"
 msgstr "Abandonner"
 
 #: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
-#: stream_receivers.php:148
+#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
+#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
 msgid "Continue"
 msgstr "Continuer"
 
-#: stream_providers.php:153 stream_receivers.php:148
+#: stream_providers.php:153 stream_templates.php:153
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Supprimer le fournisseur de flux"
 msgstr[1] "Supprimer les fournisseurs de flux"
 
-#: stream_providers.php:157
+#: stream_providers.php:157 stream_templates.php:157
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Cliquez sur « Continuer » pour désactiver le fournisseur de flux suivant."
 msgstr[1] "Cliquez sur « Continuer » pour désactiver tous les fournisseurs de flux suivants."
 
-#: stream_providers.php:162
+#: stream_providers.php:162 stream_templates.php:162
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Désactiver le fournisseur de flux"
 msgstr[1] "Désactiver les fournisseurs de flux"
 
-#: stream_providers.php:166
+#: stream_providers.php:166 stream_templates.php:166
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Cliquez sur « Continuer » pour activer le fournisseur de flux suivant."
 msgstr[1] "Cliquez sur « Continuer » pour activer tous les fournisseurs de flux suivants."
 
-#: stream_providers.php:171
+#: stream_providers.php:171 stream_templates.php:171
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Activer le fournisseur de flux"
 msgstr[1] "Activer les fournisseurs de flux"
 
-#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:221
+#: stream_templates.php:203 stream_templates.php:492
 msgid "Provider Name"
 msgstr "Nom du prestataire"
 
-#: stream_providers.php:204 stream_receivers.php:183
+#: stream_providers.php:204 stream_receivers.php:206 stream_templates.php:204
 msgid "The Name for this Provider."
 msgstr "Nom de ce fournisseur."
 
-#: stream_providers.php:208 stream_receivers.php:187
+#: stream_providers.php:208 stream_receivers.php:210 stream_templates.php:208
 msgid "New Stream Provider"
 msgstr "Nouveau fournisseur de flux"
 
-#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:228
+#: stream_receivers.php:560 stream_templates.php:212
 msgid "Disabled"
 msgstr "Désactivé"
 
-#: stream_providers.php:213 stream_receivers.php:200
+#: stream_providers.php:213 stream_receivers.php:229 stream_templates.php:213
 msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
 msgstr "Si vous souhaitez désactiver temporairement tous les flux alimentés par ce fournisseur, cochez cette case."
 
-#: stream_providers.php:219 stream_receivers.php:246
+#: stream_providers.php:219 stream_receivers.php:275 stream_templates.php:219
 msgid "Number of Classes Observed"
 msgstr "Nombre de classes observées"
 
-#: stream_providers.php:220 stream_receivers.php:247
+#: stream_providers.php:220 stream_receivers.php:276 stream_templates.php:220
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Nombre de classes observées par ce fournisseur de flux."
 
-#: stream_providers.php:225
+#: stream_providers.php:225 stream_templates.php:225
 msgid "Number of Feeds Observed"
 msgstr "Nombre d’aliments observés"
 
-#: stream_providers.php:226
-msgid "The number of feeds currenlty coming into this Stream Provider."
-msgstr "Le nombre de flux entrant actuellement dans ce fournisseur de flux."
+#: stream_providers.php:226 stream_templates.php:226
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Le nombre de flux qui arrivent actuellement dans ce fournisseur de flux."
 
-#: stream_providers.php:231 stream_receivers.php:264
+#: stream_providers.php:231 stream_receivers.php:293 stream_templates.php:231
 msgid "Number of Data Sources Created"
 msgstr "Nombre de sources de données créées"
 
-#: stream_providers.php:232 stream_receivers.php:265
+#: stream_providers.php:232 stream_receivers.php:294 stream_templates.php:232
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Nombre de sources de données mappées à ce fournisseur de flux."
 
-#: stream_providers.php:237 stream_receivers.php:270
+#: stream_providers.php:237 stream_receivers.php:299 stream_templates.php:237
 msgid "Last Observed Active"
 msgstr "Dernière activité observée"
 
-#: stream_providers.php:238 stream_receivers.php:271
+#: stream_providers.php:238 stream_receivers.php:300 stream_templates.php:238
 msgid "The last time that data was received by this Stream provider."
 msgstr "La dernière fois que ces données ont été reçues par ce fournisseur de flux."
 
@@ -217,44 +522,19 @@ msgstr "Fournisseur de flux [modifier : %s]"
 msgid "Stream Provider [new]"
 msgstr "Fournisseur de flux [nouveau]"
 
-#: stream_providers.php:263 stream_providers.php:513
+#: stream_providers.php:263 stream_providers.php:523 stream_receivers.php:628
 msgid "Never"
 msgstr "Jamais"
 
-#: stream_providers.php:337 stream_receivers.php:398
-msgid "Search"
-msgstr "Rechercher"
-
-#: stream_providers.php:347 stream_receivers.php:408
-msgid "Default"
-msgstr "Défaut"
-
-#: stream_providers.php:360 stream_receivers.php:421
+#: stream_providers.php:360 stream_receivers.php:458 stream_templates.php:356
 msgid "In Use"
 msgstr "Indisponible"
 
-#: stream_providers.php:365 stream_receivers.php:426
-#, fuzzy
-msgid "Go"
-msgstr "Aller"
-
-#: stream_providers.php:365 stream_receivers.php:426
-msgid "Set/Refresh Filters"
-msgstr "Définir/Rafraîchir les filtres"
-
-#: stream_providers.php:366 stream_receivers.php:427
-msgid "Clear"
-msgstr "Effacer"
-
-#: stream_providers.php:366 stream_receivers.php:427
-msgid "Clear Filters"
-msgstr "Supprimer les filtres"
-
-#: stream_providers.php:451
+#: stream_providers.php:451 stream_templates.php:495
 msgid "The name of this Stream Provider."
 msgstr "Le nom de ce fournisseur de flux."
 
-#: stream_providers.php:454 stream_receivers.php:519
+#: stream_providers.php:454 stream_receivers.php:556
 msgid "Deletable"
 msgstr "Effaçable"
 
@@ -266,7 +546,7 @@ msgstr "Les fournisseurs en cours d’utilisation ne peuvent pas être supprimé
 msgid "Is this Stream Provider Disabled?"
 msgstr "Ce fournisseur de flux est-il désactivé ?"
 
-#: stream_providers.php:463 stream_receivers.php:524
+#: stream_providers.php:463 stream_receivers.php:566
 msgid "Built-in"
 msgstr "Interne"
 
@@ -275,195 +555,297 @@ msgid "Built-in Providers can not be Deleted."
 msgstr "Les fournisseurs intégrés ne peuvent pas être supprimés."
 
 #: stream_providers.php:468
-msgid "Inbound Classes"
-msgstr "Cours entrants"
+msgid "Feeds"
+msgstr "Flux"
 
-#: stream_providers.php:471 stream_providers.php:476
+#: stream_providers.php:471 stream_providers.php:481
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "Le nombre de flux qui exploitent ce fournisseur de flux."
 
-#: stream_providers.php:473
-msgid "Inbound Feeds"
-msgstr "Flux entrants"
+#: stream_providers.php:476
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "Le nombre d’appareils qui ont été insérés à la dernière minute pour ce fournisseur de flux."
 
-#: stream_providers.php:478
-msgid "Active Data Sources"
-msgstr "Sources de données actives"
+#: stream_providers.php:486
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "Le nombre d’enregistrements qui ont été insérés à la dernière minute pour ce fournisseur de flux."
 
-#: stream_providers.php:481
+#: stream_providers.php:488
+#, fuzzy
+msgid "Data Sources"
+msgstr "Sources de données"
+
+#: stream_providers.php:491
 msgid "The number of Graphs Templates using this Provider."
 msgstr "Le nombre de modèles de graphiques utilisant ce fournisseur."
 
-#: stream_providers.php:483
-msgid "Last Observed Inbound"
-msgstr "Dernier retour observé"
-
-#: stream_providers.php:486
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "La dernière fois que ce fournisseur de flux a inséré des enregistrements dans Cacti."
-
-#: stream_providers.php:492
-msgid "Streams"
-msgstr "Streams"
-
-#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
-#: stream_receivers.php:588 stream_receivers.php:589
+#: stream_providers.php:528 stream_providers.php:529 stream_providers.php:530
+#: stream_receivers.php:633 stream_receivers.php:634 stream_receivers.php:635
 msgid "No"
 msgstr "Non"
 
-#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
-#: stream_receivers.php:588 stream_receivers.php:589
+#: stream_providers.php:528 stream_providers.php:529 stream_providers.php:530
+#: stream_receivers.php:633 stream_receivers.php:634 stream_receivers.php:635
 msgid "Yes"
 msgstr "Oui"
 
-#: stream_providers.php:529
-#, fuzzy
+#: stream_providers.php:541
 msgid "No Stream Providers Found"
-msgstr "Aucun événement du journal d'audit trouvé"
+msgstr "Aucun fournisseur de flux trouvé"
 
-#: stream_receivers.php:143
-msgid "Click 'Continue' to delete the following Stream Provider."
-msgid_plural "Click 'Continue' to delete all following Stream Providers."
-msgstr[0] "Cliquez sur « Continuer » pour supprimer le fournisseur de flux suivant."
-msgstr[1] "Cliquez sur « Continuer » pour supprimer tous les fournisseurs de flux suivants."
+#: stream_receivers.php:148
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "Cliquez sur « Continuer » pour supprimer le récepteur de flux suivant."
+msgstr[1] "Cliquez sur « Continuer » pour supprimer tous les récepteurs de flux suivants."
 
-#: stream_receivers.php:182 stream_receivers.php:513
-msgid "Receiver Name"
-msgstr "Nom du Destinataire"
+#: stream_receivers.php:153
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "Supprimer le récepteur de flux"
+msgstr[1] "Supprimer le récepteur de flux"
 
-#: stream_receivers.php:192
+#: stream_receivers.php:157
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "Cliquez sur 'Continuer' pour désactiver le récepteur de flux suivant."
+msgstr[1] "Cliquez sur « Continuer » pour désactiver tous les récepteurs de flux suivants."
+
+#: stream_receivers.php:162
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "Désactiver le récepteur de flux"
+msgstr[1] "Désactiver le récepteur de flux"
+
+#: stream_receivers.php:166
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "Cliquez sur « Continuer » pour activer le récepteur de flux suivant."
+msgstr[1] "Cliquez sur « Continuer » pour activer tous les récepteurs de flux suivants."
+
+#: stream_receivers.php:171
+msgid "Enable Stream Receiver"
+msgid_plural "Enable Stream Receivers"
+msgstr[0] "Activer Stream Receiver"
+msgstr[1] "Activer les récepteurs de flux"
+
+#: stream_receivers.php:214
+msgid "Poller Name"
+msgstr "Nom de l’enquêteur"
+
+#: stream_receivers.php:215
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Le Cacti Poller qui exécutera le service Stream Receiver."
+
+#: stream_receivers.php:222
 msgid "The Stream Provider sending data to Cacti"
 msgstr "Le fournisseur de flux envoyant des données à Cacti"
 
-#: stream_receivers.php:195
-msgid "None"
-msgstr "Aucun"
-
-#: stream_receivers.php:206
+#: stream_receivers.php:235
 msgid "Server Name"
 msgstr "Nom du serveur"
 
-#: stream_receivers.php:207
+#: stream_receivers.php:236
 msgid "The server hostname to connect to."
 msgstr "Nom d’hôte du serveur auquel se connecter."
 
-#: stream_receivers.php:214
+#: stream_receivers.php:243
 msgid "Port Number"
 msgstr "Numéro de port"
 
-#: stream_receivers.php:215
+#: stream_receivers.php:244
 msgid "The server port to connect to."
 msgstr "Port du serveur auquel se connecter."
 
-#: stream_receivers.php:222
+#: stream_receivers.php:251
 msgid "User Name"
 msgstr "Nom d'utilisateur"
 
-#: stream_receivers.php:223
+#: stream_receivers.php:252
 msgid "The user name for the connection if any."
 msgstr "Nom d’utilisateur de la connexion, le cas échéant."
 
-#: stream_receivers.php:230
+#: stream_receivers.php:259
 msgid "User Password"
 msgstr "Mot de passe utilisateur"
 
-#: stream_receivers.php:231
+#: stream_receivers.php:260
 msgid "The users password for the connection if any."
 msgstr "Le mot de passe de l’utilisateur pour la connexion, le cas échéant."
 
-#: stream_receivers.php:238
+#: stream_receivers.php:267
 msgid "Connection Topic"
 msgstr "Sujet de connexion"
 
-#: stream_receivers.php:239
+#: stream_receivers.php:268
 msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 msgstr "Pour les sources de type AMQP telles que MQTT, Reddis, Kafka, etc., le nom de la rubrique."
 
-#: stream_receivers.php:252
+#: stream_receivers.php:281
 msgid "Number of Metrics Observed"
 msgstr "Nombre de métriques observées"
 
-#: stream_receivers.php:253
+#: stream_receivers.php:282
 msgid "The number of Observed Metrics from this Stream Provider."
 msgstr "Nombre de métriques observées par ce fournisseur de flux."
 
-#: stream_receivers.php:258
+#: stream_receivers.php:287
 msgid "Number of Devices Observed"
 msgstr "Nombre d’appareils observés"
 
-#: stream_receivers.php:259
-msgid "The number of Devices currenlty coming into this Stream Provider."
+#: stream_receivers.php:288
+msgid "The number of Devices currently coming into this Stream Provider."
 msgstr "Le nombre d’appareils qui entrent actuellement dans ce fournisseur de flux."
 
-#: stream_receivers.php:290
+#: stream_receivers.php:319
 #, php-format
 msgid "Stream Receiver [edit: %s]"
 msgstr "Récepteur de flux [modifier : %s]"
 
-#: stream_receivers.php:292
+#: stream_receivers.php:321
 msgid "Stream Receiver [new]"
 msgstr "Récepteur de flux [nouveau]"
 
-#: stream_receivers.php:516
-msgid "The name of this Stream Receiver."
-msgstr "Nom de ce récepteur de flux."
-
-#: stream_receivers.php:521
+#: stream_receivers.php:558
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
 msgstr "Les fournisseurs en cours d’utilisation ne peuvent pas être supprimés.  En cours d’utilisation est défini comme étant référencé par un graphique ou un modèle de graphique."
 
-#: stream_receivers.php:526
+#: stream_receivers.php:563
+msgid "Is this Stream Receiver Disabled?"
+msgstr "Ce récepteur de flux est-il désactivé ?"
+
+#: stream_receivers.php:568
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
 msgstr "Si un récepteur est intégré, il ne peut pas être supprimé.  Il peut être modifié, mais pas supprimé."
 
-#: stream_receivers.php:528
-msgid "Data Classes"
-msgstr "Classes de données"
-
-#: stream_receivers.php:531
-msgid "The number of Data Classes being received by this Receiver."
-msgstr "Le nombre de classes de données reçues par ce récepteur."
-
-#: stream_receivers.php:533
-msgid "Data Metrics"
-msgstr "Métriques de données"
-
-#: stream_receivers.php:536
-msgid "The number of Data Metrics being received by this Receiver."
-msgstr "Le nombre de mesures de données reçues par ce récepteur."
-
-#: stream_receivers.php:541 stream_receivers.php:546
+#: stream_receivers.php:573 stream_receivers.php:588
 msgid "The number of Graphs using this Provider."
 msgstr "Le nombre de graphiques utilisant ce fournisseur."
 
-#: stream_receivers.php:543
+#: stream_receivers.php:578
+msgid "The number of Classes being received by this Receiver."
+msgstr "Le nombre de classes reçues par ce récepteur."
+
+#: stream_receivers.php:583
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Le nombre de mesures reçues par ce récepteur."
+
+#: stream_receivers.php:585
 #, fuzzy
 msgid "Graphs Using"
 msgstr "Graphiques utilisés"
 
-#: stream_receivers.php:548
+#: stream_receivers.php:590
 msgid "Mapped Metrics"
 msgstr "Métriques mappées"
 
-#: stream_receivers.php:551
+#: stream_receivers.php:593
 msgid "The number of Class Metrics Mapped to a Cacti Data Source."
 msgstr "Nombre de métriques de classe mappées à une source de données Cacti."
 
-#: stream_receivers.php:553
+#: stream_receivers.php:595
 msgid "Graph Templates"
 msgstr "Modèles de graphique"
 
-#: stream_receivers.php:556 stream_receivers.php:561
+#: stream_receivers.php:598 stream_receivers.php:603
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "Le nombre de modèles de graphiques utilisant ce récepteur."
 
-#: stream_receivers.php:558
-msgid "Last Observed"
-msgstr "Dernière observation"
-
-#: stream_receivers.php:601
+#: stream_receivers.php:647
 msgid "No Stream Receivers"
 msgstr "Pas de récepteurs de flux"
+
+#: stream_templates.php:30
+msgid "Associate"
+msgstr "Associé"
+
+#: stream_templates.php:31
+msgid "Disassociate"
+msgstr "Désassocier"
+
+#: stream_templates.php:257
+#, php-format
+msgid "Stream Template [edit: %s]"
+msgstr "Modèle de flux [modifier : %s]"
+
+#: stream_templates.php:259
+msgid "Stream Template [new]"
+msgstr "Modèle de flux [nouveau]"
+
+#: stream_templates.php:324
+msgid "Stream Provider Templates"
+msgstr "Modèles de fournisseurs de flux"
+
+#: stream_templates.php:498
+#, fuzzy
+msgid "Template Association"
+msgstr "Supprimer l'association de modèled de graphique"
+
+#: stream_templates.php:500
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "Si ce graphique et ce modèle de données sont associés à ce fournisseur de flux, ce modèle apparaîtra comme associé."
+
+#: stream_templates.php:503
+msgid "Detected Class"
+msgstr "Classe détectée"
+
+#: stream_templates.php:505
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "En fonction des flux de données entrants, la classe qui correspond à ce modèle de graphique ?"
+
+#: stream_templates.php:507
+msgid "Graph Template"
+msgstr "Modèle de graphique"
+
+#: stream_templates.php:510
+msgid "The name of the Graph Template that is mapped to this Stream Provider."
+msgstr "Nom du modèle de graphique mappé à ce fournisseur de flux."
+
+#: stream_templates.php:512
+msgid "Data Template"
+msgstr "Modèle de données"
+
+#: stream_templates.php:515
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "Nom du modèle de données mappé à ce fournisseur de flux."
+
+#: stream_templates.php:517
+msgid "Data Source Names"
+msgstr "Noms des sources de données"
+
+#: stream_templates.php:520
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "Les sources de données/champs inclus à partir de cette classe de flux"
+
+#: stream_templates.php:546
+msgid "Unmapped"
+msgstr "Non cartographié"
+
+#: stream_templates.php:551
+msgid "Not Associated"
+msgstr "Non lié"
+
+#: stream_templates.php:568
+msgid "No Data"
+msgstr "Aucune donnée"
+
+#: stream_templates.php:583
+msgid "No Stream Provider Templates Found"
+msgstr "Aucun modèle de fournisseur de flux trouvé"
+
+#: stream_templates.php:648
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (compatible)"
+
+#~ msgid "Inbound Feeds"
+#~ msgstr "Flux entrants"
+
+#~ msgid "Last Observed Inbound"
+#~ msgstr "Dernier retour observé"
+
+#~ msgid "None"
+#~ msgstr "Aucun"
 
 #, fuzzy
 #~ msgid "Audit Event Log"
@@ -578,20 +960,12 @@ msgstr "Pas de récepteurs de flux"
 #~ msgstr "La page où l'événement a été généré."
 
 #, fuzzy
-#~ msgid "Page Name"
-#~ msgstr "Nom de la page"
-
-#, fuzzy
 #~ msgid "Audit Events"
 #~ msgstr "Événements de vérification"
 
 #, fuzzy
 #~ msgid "Purge Log Events"
 #~ msgstr "Événements du journal de purge"
-
-#, fuzzy
-#~ msgid "Purge"
-#~ msgstr "Effacer"
 
 #, fuzzy
 #~ msgid "Export Log Events"
@@ -614,16 +988,11 @@ msgstr "Pas de récepteurs de flux"
 #~ msgstr "Utilisateur"
 
 #, fuzzy
-#~ msgid "All"
-#~ msgstr "Tout"
-
-#, fuzzy
 #~ msgid "Page"
 #~ msgstr "Page"
 
-#, fuzzy
-#~ msgid "Audit Log"
-#~ msgstr "Journal d'audit"
+#~ msgid "Inbound Classes"
+#~ msgstr "Cours entrants"
 
 #, fuzzy
 #~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
@@ -633,10 +1002,6 @@ msgstr "Pas de récepteurs de flux"
 #, fuzzy
 #~ msgid "Audit Log Purged by %s"
 #~ msgstr "Journal d'audit purgé en %s"
-
-#, fuzzy
-#~ msgid "Value"
-#~ msgstr "Valeur"
 
 #, fuzzy
 #~ msgid "Attrib"
@@ -664,3 +1029,7 @@ msgstr "Pas de récepteurs de flux"
 #, fuzzy
 #~ msgid "Page:"
 #~ msgstr "Page"
+
+#, fuzzy
+#~ msgid "Audit Log"
+#~ msgstr "Journal d'audit"

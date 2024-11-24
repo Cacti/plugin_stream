@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2024-11-12 14:36-0500\n"
-"PO-Revision-Date: 2024-11-12 14:52-0500\n"
+"POT-Creation-Date: 2024-11-24 10:34-0500\n"
+"PO-Revision-Date: 2024-11-24 10:47-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: tr_TR\n"
@@ -31,73 +31,372 @@ msgstr "Veri Koleksiyonu"
 msgid "Data Streams"
 msgstr "Veri Akışları"
 
-#: setup.php:95 stream_providers.php:343 stream_receivers.php:404
+#: setup.php:95 stream_providers.php:343 stream_templates.php:339
 msgid "Providers"
 msgstr "Uzmanlar"
 
-#: setup.php:96
+#: setup.php:96 stream_receivers.php:441
 msgid "Receivers"
 msgstr "Tanklar"
 
-#: setup.php:97 stream_receivers.php:538
+#: setup.php:97 stream_devices.php:183 stream_providers.php:473
+#: stream_receivers.php:570
 msgid "Devices"
 msgstr "Cihazlar"
 
 #: setup.php:98
-msgid "Metrics"
-msgstr "Ölçümler"
-
-#: setup.php:99
 msgid "Templates"
 msgstr "Şablonlar"
+
+#: setup.php:99 stream_devices.php:352 stream_metrics.php:183
+#: stream_receivers.php:580
+msgid "Metrics"
+msgstr "Ölçümler"
 
 #: setup.php:105
 msgid "System Administration"
 msgstr "Sistem Yönetimi"
 
-#: setup.php:115 stream_providers.php:328 stream_receivers.php:389
+#: setup.php:124 stream_providers.php:328 stream_receivers.php:426
 msgid "Stream Providers"
 msgstr "Akış Sağlayıcıları"
 
-#: setup.php:122 setup.php:143
+#: setup.php:131 setup.php:152
 msgid "(view)"
 msgstr "(görünüm)"
 
-#: setup.php:129 setup.php:150
+#: setup.php:138 setup.php:159
 #, fuzzy
 msgid "(save)"
 msgstr "Kaydet"
 
-#: setup.php:136 stream_receivers.php:567
+#: setup.php:145 stream_receivers.php:609
 msgid "Stream Receivers"
 msgstr "Akış Alıcıları"
 
-#: setup.php:164
+#: setup.php:174
 msgid "Stream Settings"
 msgstr "Yayın Ayarları"
 
-#: setup.php:169
+#: setup.php:178
+msgid "Enable Device Automation"
+msgstr "Cihaz Otomasyonunu Etkinleştir"
+
+#: setup.php:179
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
+msgstr "Akış Cihazlarının Cacti'ye eklenmesini istiyorsanız, bu onay kutusunu işaretleyin."
+
+#: setup.php:184
+msgid "Stream Device Automation Tag Mapping"
+msgstr "Akış Cihazı Otomasyonu Etiket Eşlemesi"
+
+#: setup.php:188
+msgid "Enable Device Tag Detection"
+msgstr "Cihaz Etiketi Algılamayı Etkinleştir"
+
+#: setup.php:189
+msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
+msgstr "Akış hizmetinin temel Kaktüs Cihazı meta verilerini ayarlamasını istiyorsanız, bu kutuyu işaretleyin ve aşağıdaki etiket adlarını ayarlayın."
+
+#: setup.php:194
+msgid "Site Tag Name"
+msgstr "Site Etiketi Adı"
+
+#: setup.php:195
+msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
+msgstr "Kaktüs Sitesini otomatik olarak ayarlamak isterseniz, bu etiket adı Site oluşturma ve haritalama sürecini otomatikleştirmek için kullanılacaktır."
+
+#: setup.php:202
+msgid "Location Tag Name"
+msgstr "Konum Etiketi Adı"
+
+#: setup.php:203
+msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
+msgstr "Kaktüs Konumunu otomatik olarak ayarlamak isterseniz, bu etiket adı Konum oluşturma ve eşleme sürecini otomatikleştirmek için kullanılacaktır."
+
+#: setup.php:210
+msgid "External ID Tag Name"
+msgstr "Harici Kimlik Etiketi Adı"
+
+#: setup.php:211
+msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
+msgstr "Cacti Harici Kimliğini otomatik olarak ayarlamak isterseniz, bu etiket adı Harici Kimlik oluşturma ve eşleme sürecini otomatikleştirmek için kullanılacaktır."
+
+#: setup.php:218
 msgid "Stream"
 msgstr "Akış"
 
-#: stream.php:44
+#: stream.php:47
+msgid "WARNING: The collectd stream protocol detected but not supported."
+msgstr "UYARI: Toplanan akış protokolü algılandı ancak desteklenmiyor."
+
+#: stream.php:51
+#, php-format
+msgid "  Detected collectd feed from host %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+msgstr "  Ana bilgisayardan toplanan akış algılandı %s, ancak Biçim Toplanan olarak ayarlandı.  collectd.conf dosyanızdaki 'Format \"JSON\"'u değiştirin ve yeniden başlatın!"
+
+#: stream.php:58
+msgid "Unsupported Stream Feed"
+msgstr "Desteklenmeyen Yayın Akışı"
+
+#: stream.php:69 stream.php:77
 msgid "Cacti Stream Receiver"
 msgstr "Kaktüs Akışı Alıcısı"
 
-#: stream.php:46
+#: stream.php:81
+msgid "Stream Plugin is Not Enabled"
+msgstr "Akış Eklentisi Etkin Değil"
+
+#: stream.php:82
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Devam etmek için Cacti'nin Eklenti Yönetim Arayüzünden Akış Eklentisini etkinleştirin!"
+
+#: stream.php:84
 #, php-format
 msgid "Unknown Agent %s"
 msgstr "Bilinmeyen Ajan %s"
 
-#: stream.php:47
-msgid "This endpoint is designed for Stream Data Sources.  Configure your stream provider to point to this location and use the JSON output format."
-msgstr "Bu uç nokta, Akış Veri Kaynakları için tasarlanmıştır.  Akış sağlayıcınızı bu konuma işaret edecek şekilde yapılandırın ve JSON çıkış biçimini kullanın."
+#: stream.php:85
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Bu uç nokta, HTTP[S] Tabanlı Akış Veri Kaynakları için tasarlanmıştır.  Aşağıdaki HTTP[S] listesinden Akış Sağlayıcınızı bu konuma işaret edecek ve JSON çıkış biçimini kullanacak şekilde yapılandırın."
 
-#: stream.php:48
-msgid "When doing so, the Cacti Stream plugin can detect the data type and then create Data Sources and Graphs that utilize the Stream Data Input method."
-msgstr "Bunu yaparken, Cacti Stream eklentisi veri türünü algılayabilir ve ardından Akış Veri Girişi yöntemini kullanan Veri Kaynakları ve Grafikler oluşturabilir."
+#: stream.php:86
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "Bunu yaparken, Cacti Stream eklentisi Akış Veri Türünü algılar ve ardından bu Akışlardan Kaktüs Cihazları, Grafikler ve Veri Kaynakları oluşturur."
 
-#: stream_providers.php:29 stream_receivers.php:29
+#: stream.php:89
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "Aşağıdaki Akış Protokolleri şu anda desteklenmektedir:"
+
+#: stream.php:91
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php:92
+msgid "Telegraf HTTP"
+msgstr "Telgraf HTTP"
+
+#: stream.php:95
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Aşağıdaki Akış Protokolleri şu anda Geliştirme aşamasındadır:"
+
+#: stream.php:97
+msgid "Collectd MQTT"
+msgstr "Toplanan MQTT"
+
+#: stream.php:98
+msgid "Collectd HTTP"
+msgstr "Toplanan HTTP"
+
+#: stream.php:99
+msgid "Statsd MQTT"
+msgstr "İstatistik MQTT"
+
+#: stream.php:100
+msgid "Statsd HTTP"
+msgstr "İstatistik HTTP"
+
+#: stream_devices.php:52 stream_metrics.php:52
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "Yönetilmeyen Akış Ölçümü kayıtları temizlendi %s eskidi.  Eskimiş, bir günden daha uzun süredir veri akışı yapmadıkları anlamına gelir."
+
+#: stream_devices.php:110
+msgid "Stream Devices"
+msgstr "Akış Cihazları"
+
+#: stream_devices.php:119 stream_metrics.php:119 stream_providers.php:337
+#: stream_receivers.php:435 stream_templates.php:333
+msgid "Search"
+msgstr "Arama"
+
+#: stream_devices.php:125 stream_metrics.php:125
+msgid "Device"
+msgstr "Cihaz"
+
+#: stream_devices.php:129 stream_devices.php:146 stream_devices.php:170
+#: stream_metrics.php:129 stream_metrics.php:146 stream_metrics.php:170
+#: stream_templates.php:343
+msgid "All"
+msgstr "Tümü"
+
+#: stream_devices.php:142 stream_metrics.php:142
+msgid "Receiver"
+msgstr "Alıcı"
+
+#: stream_devices.php:166 stream_metrics.php:166 stream_metrics.php:343
+msgid "Class"
+msgstr "Sınıf"
+
+#: stream_devices.php:187 stream_metrics.php:187 stream_providers.php:347
+#: stream_receivers.php:445
+msgid "Default"
+msgstr "Varsayılan"
+
+#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:365
+#: stream_receivers.php:463 stream_templates.php:361
+msgid "Go"
+msgstr "Git"
+
+#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:365
+#: stream_receivers.php:463 stream_templates.php:361
+msgid "Set/Refresh Filters"
+msgstr "Filtreleri Ayarla/Yenile"
+
+#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:366
+#: stream_receivers.php:464 stream_templates.php:362
+msgid "Clear"
+msgstr "Temizle"
+
+#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:366
+#: stream_receivers.php:464 stream_templates.php:362
+msgid "Clear Filters"
+msgstr "Filtreleri Temizle"
+
+#: stream_devices.php:201 stream_metrics.php:201
+msgid "Purge"
+msgstr "Temizle"
+
+#: stream_devices.php:201 stream_metrics.php:201
+msgid "Purge Filters"
+msgstr "Temizleme Filtreleri"
+
+#: stream_devices.php:316 stream_metrics.php:325 stream_receivers.php:205
+#: stream_receivers.php:550
+msgid "Receiver Name"
+msgstr "Alıcı Adı"
+
+#: stream_devices.php:319 stream_metrics.php:328 stream_receivers.php:553
+msgid "The name of this Stream Receiver."
+msgstr "Bu Akış Alıcısının adı."
+
+#: stream_devices.php:322
+msgid "Device (hostname)"
+msgstr "Cihaz (ana bilgisayar adı)"
+
+#: stream_devices.php:325 stream_metrics.php:334
+msgid "The hostname of this Device."
+msgstr "Bu Aygıtın ana bilgisayar adı."
+
+#: stream_devices.php:328 stream_metrics.php:337
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php:331 stream_metrics.php:340
+msgid "The Cacti Device ID of this Device."
+msgstr "Bu Cihazın Kaktüs Cihaz Kimliği."
+
+#: stream_devices.php:334
+msgid "Device Tags"
+msgstr "Cihaz Etiketleri"
+
+#: stream_devices.php:337
+msgid "The user defined Device Tags detected."
+msgstr "Kullanıcı tanımlı Cihaz Etiketleri algılandı."
+
+#: stream_devices.php:340 stream_providers.php:483
+msgid "Records"
+msgstr "Kayıtlar"
+
+#: stream_devices.php:343
+msgid "The number of records stored per interval."
+msgstr "Aralık başına depolanan kayıt sayısı."
+
+#: stream_devices.php:346 stream_providers.php:478 stream_receivers.php:575
+msgid "Classes"
+msgstr "Sınıflar"
+
+#: stream_devices.php:349
+msgid "The number of current classes stored per interval."
+msgstr "Aralık başına depolanan geçerli sınıfların sayısı."
+
+#: stream_devices.php:355
+msgid "The number of current metrics stored per interval."
+msgstr "Aralık başına depolanan geçerli ölçümlerin sayısı."
+
+#: stream_devices.php:358
+msgid "Class Names"
+msgstr "Sınıf İsimleri"
+
+#: stream_devices.php:361
+msgid "The Class Names being fed to the Receiver."
+msgstr "Sınıf İsimlerinin Alıcıya iletilmesi."
+
+#: stream_devices.php:364 stream_metrics.php:373 stream_providers.php:493
+#: stream_receivers.php:600
+msgid "Last Observed"
+msgstr "Son Gözlemlenen"
+
+#: stream_devices.php:367 stream_metrics.php:376 stream_providers.php:496
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Bu Akış Sağlayıcısının Cactus'a en son ne zaman kayıt eklediği."
+
+#: stream_devices.php:373 stream_metrics.php:382 stream_providers.php:502
+#: stream_templates.php:526
+msgid "Streams"
+msgstr "Akışlar"
+
+#: stream_devices.php:391
+msgid "Device is not already in Cacti"
+msgstr "Cihaz zaten Kaktüsler'de değil"
+
+#: stream_devices.php:394
+msgid "Device is already in Cacti"
+msgstr "Cihaz zaten Kaktüslerde"
+
+#: stream_devices.php:412
+msgid "No Stream Devices Found"
+msgstr "Akış cihazı bulunamadı"
+
+#: stream_metrics.php:110
+msgid "Stream Metrics"
+msgstr "Akış Metrikleri"
+
+#: stream_metrics.php:331
+msgid "Device hostname"
+msgstr "Cihaz ana bilgisayar adı"
+
+#: stream_metrics.php:346
+msgid "The Data Class for the Metric."
+msgstr "Ölçümün veri sınıfı."
+
+#: stream_metrics.php:349
+msgid "Index"
+msgstr "Dizin"
+
+#: stream_metrics.php:352
+msgid "The Class Index of this Metric."
+msgstr "Bu Metriğin Sınıf İndeksi."
+
+#: stream_metrics.php:355
+msgid "Field Name"
+msgstr "Alan Adı"
+
+#: stream_metrics.php:358
+msgid "The Field Name for this Metric."
+msgstr "Bu Metriğin Alan Adı."
+
+#: stream_metrics.php:361
+msgid "Tags"
+msgstr "Etiketler"
+
+#: stream_metrics.php:364
+msgid "The Tags being provided by this Metric."
+msgstr "Bu Metrik tarafından sağlanan Etiketler."
+
+#: stream_metrics.php:367
+msgid "Value"
+msgstr "Değer"
+
+#: stream_metrics.php:370
+msgid "The Value that was stored for the Metric."
+msgstr "Ölçüm için depolanan Değer."
+
+#: stream_metrics.php:416
+msgid "No Stream Metrics Found"
+msgstr "Akış metriği bulunamadı"
+
+#: stream_providers.php:29 stream_receivers.php:29 stream_templates.php:29
 msgid "Delete"
 msgstr "Sil"
 
@@ -109,101 +408,105 @@ msgstr "Devre Dışı"
 msgid "Enable"
 msgstr "Etkinleştir"
 
-#: stream_providers.php:148
+#: stream_providers.php:148 stream_templates.php:148
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Aşağıdaki Akış Sağlayıcısını Silmek için 'Devam'ı tıklayın."
 msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını Silmek için 'Devam'ı tıklayın."
 
 #: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
-#: stream_receivers.php:148
+#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
+#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
 msgid "Cancel"
 msgstr "İptal"
 
 #: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
-#: stream_receivers.php:148
+#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
+#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
 msgid "Continue"
 msgstr "Devam et"
 
-#: stream_providers.php:153 stream_receivers.php:148
+#: stream_providers.php:153 stream_templates.php:153
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Akış Sağlayıcısını Sil"
 msgstr[1] "Akış Sağlayıcılarını Sil"
 
-#: stream_providers.php:157
+#: stream_providers.php:157 stream_templates.php:157
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Aşağıdaki Akış Sağlayıcısını Devre Dışı Bırakmak için 'Devam'ı tıklayın."
 msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını Devre Dışı Bırakmak için 'Devam'ı tıklayın."
 
-#: stream_providers.php:162
+#: stream_providers.php:162 stream_templates.php:162
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Akış sağlayıcısını devre dışı bırak"
 msgstr[1] "Akış Sağlayıcılarını Devre Dışı Bırak"
 
-#: stream_providers.php:166
+#: stream_providers.php:166 stream_templates.php:166
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Aşağıdaki Akış Sağlayıcısını Etkinleştirmek için 'Devam'ı tıklayın."
 msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını etkinleştirmek için 'Devam'ı tıklayın."
 
-#: stream_providers.php:171
+#: stream_providers.php:171 stream_templates.php:171
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Akış Sağlayıcısını Etkinleştir"
 msgstr[1] "Akış Sağlayıcılarını Etkinleştir"
 
-#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:191
+#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:221
+#: stream_templates.php:203 stream_templates.php:492
 msgid "Provider Name"
 msgstr "Hizmet Veren İsim"
 
-#: stream_providers.php:204 stream_receivers.php:183
+#: stream_providers.php:204 stream_receivers.php:206 stream_templates.php:204
 msgid "The Name for this Provider."
 msgstr "Bu Sağlayıcının Adı."
 
-#: stream_providers.php:208 stream_receivers.php:187
+#: stream_providers.php:208 stream_receivers.php:210 stream_templates.php:208
 msgid "New Stream Provider"
 msgstr "Yeni Akış Sağlayıcısı"
 
-#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:199
+#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:228
+#: stream_receivers.php:560 stream_templates.php:212
 msgid "Disabled"
 msgstr "Devre dışı"
 
-#: stream_providers.php:213 stream_receivers.php:200
+#: stream_providers.php:213 stream_receivers.php:229 stream_templates.php:213
 msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
 msgstr "Bu sağlayıcıdan gelen tüm Akış beslemesini geçici olarak devre dışı bırakmak istiyorsanız, bu onay kutusunu işaretleyin."
 
-#: stream_providers.php:219 stream_receivers.php:246
+#: stream_providers.php:219 stream_receivers.php:275 stream_templates.php:219
 msgid "Number of Classes Observed"
 msgstr "Gözlemlenen Sınıf Sayısı"
 
-#: stream_providers.php:220 stream_receivers.php:247
+#: stream_providers.php:220 stream_receivers.php:276 stream_templates.php:220
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Bu Akış Sağlayıcısından Gözlemlenen Sınıfların sayısı."
 
-#: stream_providers.php:225
+#: stream_providers.php:225 stream_templates.php:225
 msgid "Number of Feeds Observed"
 msgstr "Gözlemlenen besleme sayısı"
 
-#: stream_providers.php:226
-msgid "The number of feeds currenlty coming into this Stream Provider."
-msgstr "Bu Akış Sağlayıcısına gelen mevcut besleme sayısı."
+#: stream_providers.php:226 stream_templates.php:226
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Şu anda bu Akış Sağlayıcısına gelen akışların sayısı."
 
-#: stream_providers.php:231 stream_receivers.php:264
+#: stream_providers.php:231 stream_receivers.php:293 stream_templates.php:231
 msgid "Number of Data Sources Created"
 msgstr "Oluşturulan Veri Kaynaklarının Sayısı"
 
-#: stream_providers.php:232 stream_receivers.php:265
+#: stream_providers.php:232 stream_receivers.php:294 stream_templates.php:232
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Bu Akış Sağlayıcısı ile eşlenen Veri Kaynaklarının sayısı."
 
-#: stream_providers.php:237 stream_receivers.php:270
+#: stream_providers.php:237 stream_receivers.php:299 stream_templates.php:237
 msgid "Last Observed Active"
 msgstr "Son Gözlemlenen Aktif"
 
-#: stream_providers.php:238 stream_receivers.php:271
+#: stream_providers.php:238 stream_receivers.php:300 stream_templates.php:238
 msgid "The last time that data was received by this Stream provider."
 msgstr "Verilerin bu Stream sağlayıcısı tarafından en son ne zaman alındığı."
 
@@ -216,44 +519,19 @@ msgstr "Akış Sağlayıcı [değiştir | kaynağı değiştir: %s]"
 msgid "Stream Provider [new]"
 msgstr "Akış Sağlayıcı [new]"
 
-#: stream_providers.php:263 stream_providers.php:513
+#: stream_providers.php:263 stream_providers.php:523 stream_receivers.php:628
 msgid "Never"
 msgstr "Asla"
 
-#: stream_providers.php:337 stream_receivers.php:398
-msgid "Search"
-msgstr "Arama"
-
-#: stream_providers.php:347 stream_receivers.php:408
-msgid "Default"
-msgstr "Varsayılan"
-
-#: stream_providers.php:360 stream_receivers.php:421
+#: stream_providers.php:360 stream_receivers.php:458 stream_templates.php:356
 msgid "In Use"
 msgstr "Kullanımda"
 
-#: stream_providers.php:365 stream_receivers.php:426
-msgid "Go"
-msgstr "Git"
-
-#: stream_providers.php:365 stream_receivers.php:426
-#, fuzzy
-msgid "Set/Refresh Filters"
-msgstr "Filtreleri Ayarla / Yenile"
-
-#: stream_providers.php:366 stream_receivers.php:427
-msgid "Clear"
-msgstr "Temizle"
-
-#: stream_providers.php:366 stream_receivers.php:427
-msgid "Clear Filters"
-msgstr "Filtreleri Temizle"
-
-#: stream_providers.php:451
+#: stream_providers.php:451 stream_templates.php:495
 msgid "The name of this Stream Provider."
 msgstr "Bu Akış Sağlayıcısının adı."
 
-#: stream_providers.php:454 stream_receivers.php:519
+#: stream_providers.php:454 stream_receivers.php:556
 msgid "Deletable"
 msgstr "Silinebilir"
 
@@ -265,7 +543,7 @@ msgstr "Kullanımda olan sağlayıcılar Silinemez.  Kullanımda olan sağlayıc
 msgid "Is this Stream Provider Disabled?"
 msgstr "Bu Akış Sağlayıcı Devre Dışı mı?"
 
-#: stream_providers.php:463 stream_receivers.php:524
+#: stream_providers.php:463 stream_receivers.php:566
 msgid "Built-in"
 msgstr "Yerleşik"
 
@@ -274,195 +552,295 @@ msgid "Built-in Providers can not be Deleted."
 msgstr "Yerleşik Sağlayıcılar Silinemez."
 
 #: stream_providers.php:468
-msgid "Inbound Classes"
-msgstr "Gelen Sınıflar"
+msgid "Feeds"
+msgstr "Akışlar/Feeds"
 
-#: stream_providers.php:471 stream_providers.php:476
+#: stream_providers.php:471 stream_providers.php:481
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "Bu Akış Sağlayıcısı'ndan yararlanan akışların sayısı."
 
-#: stream_providers.php:473
-msgid "Inbound Feeds"
-msgstr "Gelen Beslemeler"
+#: stream_providers.php:476
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "Bu Akış Sağlayıcısı için son dakika içinde eklenen Cihazların sayısı."
 
-#: stream_providers.php:478
-msgid "Active Data Sources"
-msgstr "Etkin Veri Kaynakları"
+#: stream_providers.php:486
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "Bu Akış Sağlayıcısı için son dakika içinde eklenen kayıtların sayısı."
 
-#: stream_providers.php:481
+#: stream_providers.php:488
+msgid "Data Sources"
+msgstr "Veri Kaynakları"
+
+#: stream_providers.php:491
 msgid "The number of Graphs Templates using this Provider."
 msgstr "Bu Sağlayıcıyı kullanan Grafik Şablonlarının sayısı."
 
-#: stream_providers.php:483
-msgid "Last Observed Inbound"
-msgstr "Son Gözlemlenen Gelen"
-
-#: stream_providers.php:486
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Bu Akış Sağlayıcısının Cactus'a en son ne zaman kayıt eklediği."
-
-#: stream_providers.php:492
-msgid "Streams"
-msgstr "Akışlar"
-
-#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
-#: stream_receivers.php:588 stream_receivers.php:589
+#: stream_providers.php:528 stream_providers.php:529 stream_providers.php:530
+#: stream_receivers.php:633 stream_receivers.php:634 stream_receivers.php:635
 msgid "No"
 msgstr "Hayır"
 
-#: stream_providers.php:518 stream_providers.php:519 stream_providers.php:520
-#: stream_receivers.php:588 stream_receivers.php:589
+#: stream_providers.php:528 stream_providers.php:529 stream_providers.php:530
+#: stream_receivers.php:633 stream_receivers.php:634 stream_receivers.php:635
 msgid "Yes"
 msgstr "Evet"
 
-#: stream_providers.php:529
-#, fuzzy
+#: stream_providers.php:541
 msgid "No Stream Providers Found"
-msgstr "Denetim Günlüğü Etkinliği Bulunamadı"
+msgstr "Akış Sağlayıcı Bulunamadı"
 
-#: stream_receivers.php:143
-msgid "Click 'Continue' to delete the following Stream Provider."
-msgid_plural "Click 'Continue' to delete all following Stream Providers."
-msgstr[0] "Aşağıdaki Akış Sağlayıcısını silmek için 'Devam'ı tıklayın."
-msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını silmek için 'Devam'ı tıklayın."
+#: stream_receivers.php:148
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "Aşağıdaki Akış Alıcısını silmek için 'Devam'ı tıklayın."
+msgstr[1] "Aşağıdaki tüm Akış Alıcılarını silmek için 'Devam'ı tıklayın."
 
-#: stream_receivers.php:182 stream_receivers.php:513
-#, fuzzy
-msgid "Receiver Name"
-msgstr "Kullanıcı Adı"
+#: stream_receivers.php:153
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "Akış Alıcısını Sil"
+msgstr[1] "Akış Alıcısını Sil"
 
-#: stream_receivers.php:192
+#: stream_receivers.php:157
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "Aşağıdaki Akış Alıcısını Devre Dışı Bırakmak için 'Devam'ı tıklayın."
+msgstr[1] "Aşağıdaki tüm Akış Alıcılarını Devre Dışı Bırakmak için 'Devam'ı tıklayın."
+
+#: stream_receivers.php:162
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "Akış Alıcısını Devre Dışı Bırak"
+msgstr[1] "Akış Alıcısını Devre Dışı Bırak"
+
+#: stream_receivers.php:166
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "Aşağıdaki Akış Alıcısını Etkinleştirmek için 'Devam'ı tıklayın."
+msgstr[1] "Aşağıdaki tüm Akış Alıcılarını Etkinleştirmek için 'Devam'ı tıklayın."
+
+#: stream_receivers.php:171
+msgid "Enable Stream Receiver"
+msgid_plural "Enable Stream Receivers"
+msgstr[0] "Akış Alıcısını Etkinleştir"
+msgstr[1] "Akış Alıcılarını Etkinleştir"
+
+#: stream_receivers.php:214
+msgid "Poller Name"
+msgstr "Poller Adı"
+
+#: stream_receivers.php:215
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Akış Alıcısı hizmetini çalıştıracak olan Cactus Poller."
+
+#: stream_receivers.php:222
 msgid "The Stream Provider sending data to Cacti"
 msgstr "Cacti'ye veri gönderen Akış Sağlayıcısı"
 
-#: stream_receivers.php:195
-msgid "None"
-msgstr "Yok"
-
-#: stream_receivers.php:206
+#: stream_receivers.php:235
 msgid "Server Name"
 msgstr "Sunucu Adı"
 
-#: stream_receivers.php:207
+#: stream_receivers.php:236
 msgid "The server hostname to connect to."
 msgstr "Bağlanılacak sunucu ana bilgisayar adı."
 
-#: stream_receivers.php:214
+#: stream_receivers.php:243
 msgid "Port Number"
 msgstr "Port Numarası"
 
-#: stream_receivers.php:215
+#: stream_receivers.php:244
 msgid "The server port to connect to."
 msgstr "Bağlanılacak sunucu bağlantı noktası."
 
-#: stream_receivers.php:222
+#: stream_receivers.php:251
 msgid "User Name"
 msgstr "Kullanıcı Adı"
 
-#: stream_receivers.php:223
+#: stream_receivers.php:252
 msgid "The user name for the connection if any."
 msgstr "Varsa, bağlantının kullanıcı adı."
 
-#: stream_receivers.php:230
+#: stream_receivers.php:259
 msgid "User Password"
 msgstr "Kullanıcı Parolası"
 
-#: stream_receivers.php:231
+#: stream_receivers.php:260
 msgid "The users password for the connection if any."
 msgstr "Varsa, bağlantı için kullanıcı parolası."
 
-#: stream_receivers.php:238
+#: stream_receivers.php:267
 msgid "Connection Topic"
 msgstr "Bağlantı Konusu"
 
-#: stream_receivers.php:239
+#: stream_receivers.php:268
 msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 msgstr "AMQP için MQTT, Reddis, Kafka vb. gibi kaynakları yazın, Konu adı."
 
-#: stream_receivers.php:252
+#: stream_receivers.php:281
 msgid "Number of Metrics Observed"
 msgstr "Gözlemlenen Metrik Sayısı"
 
-#: stream_receivers.php:253
+#: stream_receivers.php:282
 msgid "The number of Observed Metrics from this Stream Provider."
 msgstr "Bu Akış Sağlayıcısından Gözlemlenen Ölçümlerin sayısı."
 
-#: stream_receivers.php:258
+#: stream_receivers.php:287
 msgid "Number of Devices Observed"
 msgstr "Gözlemlenen Cihaz Sayısı"
 
-#: stream_receivers.php:259
-msgid "The number of Devices currenlty coming into this Stream Provider."
-msgstr "Bu Akış Sağlayıcısına gelen mevcut Cihaz sayısı."
+#: stream_receivers.php:288
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Şu anda bu Akış Sağlayıcısına gelen Cihazların sayısı."
 
-#: stream_receivers.php:290
+#: stream_receivers.php:319
 #, php-format
 msgid "Stream Receiver [edit: %s]"
 msgstr "Akış Alıcısı [değiştir | kaynağı değiştir: %s]"
 
-#: stream_receivers.php:292
+#: stream_receivers.php:321
 msgid "Stream Receiver [new]"
 msgstr "Akış Alıcısı [yeni]"
 
-#: stream_receivers.php:516
-msgid "The name of this Stream Receiver."
-msgstr "Bu Akış Alıcısının adı."
-
-#: stream_receivers.php:521
+#: stream_receivers.php:558
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
 msgstr "Kullanımda olan sağlayıcılar silinemez.  Kullanımda, bir Grafik veya Grafik Şablonu tarafından başvurulması olarak tanımlanır."
 
-#: stream_receivers.php:526
+#: stream_receivers.php:563
+msgid "Is this Stream Receiver Disabled?"
+msgstr "Bu Akış Alıcısı Devre Dışı mı?"
+
+#: stream_receivers.php:568
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
 msgstr "Bir Alıcı Dahili ise, silinemez.  Düzenlenebilir, ancak silinemez."
 
-#: stream_receivers.php:528
-msgid "Data Classes"
-msgstr "Veri Sınıfları"
-
-#: stream_receivers.php:531
-msgid "The number of Data Classes being received by this Receiver."
-msgstr "Bu Alıcı tarafından alınan Veri Sınıflarının sayısı."
-
-#: stream_receivers.php:533
-msgid "Data Metrics"
-msgstr "Veri Metrikleri"
-
-#: stream_receivers.php:536
-msgid "The number of Data Metrics being received by this Receiver."
-msgstr "Bu Alıcı tarafından alınan Veri Metriklerinin sayısı."
-
-#: stream_receivers.php:541 stream_receivers.php:546
+#: stream_receivers.php:573 stream_receivers.php:588
 msgid "The number of Graphs using this Provider."
 msgstr "Bu Sağlayıcıyı kullanan Grafiklerin sayısı."
 
-#: stream_receivers.php:543
+#: stream_receivers.php:578
+msgid "The number of Classes being received by this Receiver."
+msgstr "Bu Alıcı tarafından alınan Sınıfların sayısı."
+
+#: stream_receivers.php:583
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Bu Alıcı tarafından alınan Metriklerin sayısı."
+
+#: stream_receivers.php:585
 msgid "Graphs Using"
 msgstr "Kullanan Grafikler"
 
-#: stream_receivers.php:548
+#: stream_receivers.php:590
 msgid "Mapped Metrics"
 msgstr "Eşlenmiş Metrikler"
 
-#: stream_receivers.php:551
+#: stream_receivers.php:593
 msgid "The number of Class Metrics Mapped to a Cacti Data Source."
 msgstr "Bir Cacti Veri Kaynağına Eşlenen Sınıf Ölçümlerinin Sayısı."
 
-#: stream_receivers.php:553
+#: stream_receivers.php:595
 msgid "Graph Templates"
 msgstr "Grafik Şablonları"
 
-#: stream_receivers.php:556 stream_receivers.php:561
+#: stream_receivers.php:598 stream_receivers.php:603
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "Bu Alıcıyı kullanan Grafik Şablonlarının sayısı."
 
-#: stream_receivers.php:558
-msgid "Last Observed"
-msgstr "Son Gözlemlenen"
-
-#: stream_receivers.php:601
+#: stream_receivers.php:647
 msgid "No Stream Receivers"
 msgstr "Akış Alıcısı Yok"
+
+#: stream_templates.php:30
+msgid "Associate"
+msgstr "Ön Lisans"
+
+#: stream_templates.php:31
+msgid "Disassociate"
+msgstr "İlişkiyi Kes"
+
+#: stream_templates.php:257
+#, php-format
+msgid "Stream Template [edit: %s]"
+msgstr "Akış Şablonu [değiştir | kaynağı değiştir: %s]"
+
+#: stream_templates.php:259
+msgid "Stream Template [new]"
+msgstr "Akış Şablonu [yeni]"
+
+#: stream_templates.php:324
+msgid "Stream Provider Templates"
+msgstr "Akış Sağlayıcı Şablonları"
+
+#: stream_templates.php:498
+msgid "Template Association"
+msgstr "Şablon İlişkilendirme"
+
+#: stream_templates.php:500
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "Bu Grafik ve Veri Şablonu bu Akış Sağlayıcısı ile İlişkiliyse, bu Şablon İlişkili olarak görünür."
+
+#: stream_templates.php:503
+msgid "Detected Class"
+msgstr "Algılanan Sınıf"
+
+#: stream_templates.php:505
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "Gelen Veri Akışlarına bağlı olarak, bu Grafik Şablonuna hangi sınıf uyuyor?"
+
+#: stream_templates.php:507
+msgid "Graph Template"
+msgstr "Grafik Şablonu"
+
+#: stream_templates.php:510
+msgid "The name of the Graph Template that is mapped to this Stream Provider."
+msgstr "Bu Akış Sağlayıcısı ile eşlenen Grafik Şablonu'nun adı."
+
+#: stream_templates.php:512
+msgid "Data Template"
+msgstr "Veri Şablonu"
+
+#: stream_templates.php:515
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "Bu Akış Sağlayıcısı ile eşlenen Veri Şablonunun adı."
+
+#: stream_templates.php:517
+msgid "Data Source Names"
+msgstr "Veri Kaynağı Adları"
+
+#: stream_templates.php:520
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "Bu Akış Sınıfından dahil edilen Veri Kaynakları/Alanları"
+
+#: stream_templates.php:546
+msgid "Unmapped"
+msgstr "Eşlenmemiş"
+
+#: stream_templates.php:551
+#, fuzzy
+msgid "Not Associated"
+msgstr "Associated"
+
+#: stream_templates.php:568
+msgid "No Data"
+msgstr "Veri yok"
+
+#: stream_templates.php:583
+msgid "No Stream Provider Templates Found"
+msgstr "Akış sağlayıcı şablonu bulunamadı"
+
+#: stream_templates.php:648
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (Uyumlu)"
+
+#~ msgid "Inbound Feeds"
+#~ msgstr "Gelen Beslemeler"
+
+#~ msgid "Last Observed Inbound"
+#~ msgstr "Son Gözlemlenen Gelen"
+
+#~ msgid "None"
+#~ msgstr "Yok"
 
 #, fuzzy
 #~ msgid "Audit Event Log"
@@ -577,20 +955,12 @@ msgstr "Akış Alıcısı Yok"
 #~ msgstr "Etkinliğin oluşturulduğu sayfa."
 
 #, fuzzy
-#~ msgid "Page Name"
-#~ msgstr "Sayfa İsmi"
-
-#, fuzzy
 #~ msgid "Audit Events"
 #~ msgstr "Denetim Olayları"
 
 #, fuzzy
 #~ msgid "Purge Log Events"
 #~ msgstr "Günlük Olaylarını Temizle"
-
-#, fuzzy
-#~ msgid "Purge"
-#~ msgstr "Temizle"
 
 #, fuzzy
 #~ msgid "Export Log Events"
@@ -613,16 +983,11 @@ msgstr "Akış Alıcısı Yok"
 #~ msgstr "Kullanıcı"
 
 #, fuzzy
-#~ msgid "All"
-#~ msgstr "Tümü"
-
-#, fuzzy
 #~ msgid "Page"
 #~ msgstr "Sayfa"
 
-#, fuzzy
-#~ msgid "Audit Log"
-#~ msgstr "Denetim Günlüğü"
+#~ msgid "Inbound Classes"
+#~ msgstr "Gelen Sınıflar"
 
 #, fuzzy
 #~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
@@ -632,10 +997,6 @@ msgstr "Akış Alıcısı Yok"
 #, fuzzy
 #~ msgid "Audit Log Purged by %s"
 #~ msgstr "Denetim Günlüğü %s Temizlendi"
-
-#, fuzzy
-#~ msgid "Value"
-#~ msgstr "Değer"
 
 #, fuzzy
 #~ msgid "Attrib"
@@ -664,3 +1025,7 @@ msgstr "Akış Alıcısı Yok"
 #, fuzzy
 #~ msgid "Page:"
 #~ msgstr "Sayfa"
+
+#, fuzzy
+#~ msgid "Audit Log"
+#~ msgstr "Denetim Günlüğü"
