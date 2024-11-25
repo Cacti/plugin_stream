@@ -116,7 +116,7 @@ if (function_exists('pcntl_signal')) {
 $receiver  = db_fetch_row_prepared('SELECT *
 	FROM stream_receivers
 	WHERE id = ?
-	AND disabled != 'on'
+	AND disabled != "on"
 	AND id > 1
 	AND poller_id = ?',
 	array($stream_id, $config['poller_id']));

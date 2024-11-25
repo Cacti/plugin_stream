@@ -44,6 +44,7 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 	$save['sequence']    = 0;
 	$save['provider_id'] = $provider_id;
 	$save['receiver_id'] = $receiver_id;
+	$save['host']        = $host;
 
 	$host_save = array();
 
@@ -70,7 +71,8 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 
 								$host_id = db_fetch_cell_prepared('SELECT id
 									FROM host
-									WHERE hostname IN (?, ?)',
+									WHERE hostname IN (?, ?)
+									AND deleted = ""',
 									array($host, $ip));
 
 								if ($host_id > 0) {
@@ -159,9 +161,29 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 }
 
 function stream_detect_templates_and_store(&$saves) {
+	global $config;
+
+	include_once(CACTI_PATH_LIBRARY . '/api_device.php');
+	include_once(CACTI_PATH_LIBRARY . '/api_automation.php');
+	include_once(CACTI_PATH_LIBRARY . '/api_data_source.php');
+	include_once(CACTI_PATH_LIBRARY . '/api_device.php');
+	include_once(CACTI_PATH_LIBRARY . '/api_graph.php');
+	include_once(CACTI_PATH_LIBRARY . '/api_tree.php');
+	include_once(CACTI_PATH_LIBRARY . '/data_query.php');
+	include_once(CACTI_PATH_LIBRARY . '/html_tree.php');
+	include_once(CACTI_PATH_LIBRARY . '/ping.php');
+	include_once(CACTI_PATH_LIBRARY . '/poller.php');
+	include_once(CACTI_PATH_LIBRARY . '/reports.php');
+	include_once(CACTI_PATH_LIBRARY . '/snmp.php');
+	include_once(CACTI_PATH_LIBRARY . '/template.php');
+	include_once(CACTI_PATH_LIBRARY . '/utility.php');
+
 	static $mapped_templates         = array();
 	static $processed_host_templates = array();
+	static $added_devices            = array();
+
 	static $data_input_id = false;
+	static $data_query_id = false;
 
 	$saves_unmapped = array();
 	$saves_mapped   = array();
@@ -175,24 +197,66 @@ function stream_detect_templates_and_store(&$saves) {
 			array('7ed649bfa9cd627d7482b7700e88db53'));
 	}
 
+	if ($data_query_id === false) {
+		$data_query_id = db_fetch_cell_prepared('SELECT id
+			FROM data_input
+			WHERE hash = ?',
+			array('8489967af7ec4addacc6a67ca4e36c16'));
+	}
+
 	$processed_templates = array();
 
 	if (cacti_sizeof($saves)) {
 		foreach($saves as $s) {
-			/* check for a new host and add it if not */
-			if ($s['host_id'] == 0) {
-				if (stream_is_approved_host($s['host']) && read_config_option('stream_host_automation') == 'on') {
-					/* create the device as it's approved */
-					//$s['host_id'] = api_device_save();
+			if (!isset($s['class_index'])) {
+				$s['class_index'] = '';
+			}
 
-					/* set last updated time as applicable */
+			/* check for a new host and add it if not */
+			if ($s['host_id'] == 0 && !isset($added_devices[$s['host']])) {
+				if (stream_is_approved_host($s['host']) && read_config_option('stream_host_automation') == 'on') {
+					$site_id     = stream_detect_site_id($s);
+					$location    = stream_detect_location($s);
+					$external_id = stream_detect_external_id($s);
+					$hostname    = gethostbyname($s['host']);
+
+					/* create the device as it's approved */
+					$s['host_id'] = api_device_save(
+						0, 0,                              // Host ID, Host Template ID
+						$s['host'], $hostname,             // Host Description, Hostname
+						'', 0, '', '', 0, 0,               // SNMP Base Info
+						'', AVAIL_STREAM,                  // Disabled, Availability
+						0, 0, 0, 0,                        // Ping Data
+						'',                                // Notes
+						'MD5', '', 'AES', '', '', 5, 1,    // SNMPv3, Threads
+						$config['poller_id'],              // Data Collector
+						$site_id,                          // Site Name
+						$external_id,                      // External ID
+						$location,                         // Location
+						0                                  // Bulk Walk Size
+					);
+
+					if ($s['host_id'] > 0) {
+						api_plugin_hook_function('host_save', array('host_id' => $s['host_id']));
+					}
+
+					$added_devices[$s['host']] = $s['host_id'];
+
+					db_execute_prepared('UPDATE host
+						SET status = 3
+						WHERE id = ?',
+						array($s['host_id']));
 				} else {
 					/* enter the host into an unapproved host table */
 					$saves_unmapped[] = $s;
 
 					continue;
 				}
-			} else {
+			} elseif (isset($added_devices[$s['host']])) {
+				if (isset($added_devices[$s['host']])) {
+					$s['host_id'] = $added_devices[$s['host']];
+				}
+
 				/* set the last updated time as applicable */
 				$saves_unmapped[] = $s;
 
@@ -203,28 +267,34 @@ function stream_detect_templates_and_store(&$saves) {
 
 			if ($s['host_id'] > 0) {
 				if (!isset($mapped_templates[$key])) {
+					if ($s['class_index'] == '') {
+						$input_id = $data_input_id;
+					} else {
+						$input_id = $data_query_id;
+					}
+
 					// Check for a valid template mapping
 					// And make it.
-					$data_template_id = db_fetch_cell('SELECT dtd.id
+					$data_template_id = db_fetch_cell_prepared('SELECT dtd.id
 						FROM data_template_data AS dtd
 						INNER JOIN data_template_rrd AS dtr
-						ON dtd.id = dtr.data_template_data_id
-						INNER JOIN stream_provider_templates AS spt
+						ON dtd.local_data_id = dtr.local_data_id
+						INNER JOIN stream_providers_templates AS spt
 						ON dtd.id = spt.data_template_id
 						WHERE data_source_name = ?
 						AND dtd.local_data_id = 0
-						AND dtr.data_input_id = ?
+						AND dtd.data_input_id = ?
 						AND spt.provider_id = ?',
 						array(
 							$s['field'],
-							$data_input_id,
+							$input_id,
 							$s['provider_id']
 						)
 					);
 
 					if (!empty($data_template_id)) {
 						/* find the mapped graph templates */
-						$templates = db_fetch_assoc('SELECT DISTINCT gti.graph_template_id, dtr.data_template_id
+						$templates = db_fetch_assoc_prepared('SELECT DISTINCT gti.graph_template_id, dtr.local_data_id
 							FROM graph_templates_item AS gti
 							INNER JOIN data_template_rrd AS dtr
 							ON dtr.id = gti.task_item_id
@@ -255,11 +325,15 @@ function stream_detect_templates_and_store(&$saves) {
 					} else {
 						/* create complete graph from template */
 						$suggested_values = array();
+
 						foreach($mapped_templates as $gt) {
-							// $suggested_values['cg'][graph_template_id]['graph_template'][field_name] = $value  // graph template
-							// $suggested_values['cg'][graph_template_id]['graph_template_item'][graph_template_item_id][field_name] = $value  // graph template item
-							// $suggested_values['cg'][data_template_id]['data_template'][field_name] = $value  // data template
-							// $suggested_values['cg'][data_template_id]['data_template_item'][data_template_item_id][field_name] = $value  // data template item
+							if ($s['class_index'] != '') {
+								// $suggested_values['cg'][graph_template_id]['graph_template'][field_name] = $value  // graph template
+								// $suggested_values['cg'][graph_template_id]['graph_template_item'][graph_template_item_id][field_name] = $value  // graph template item
+								// $suggested_values['cg'][data_template_id]['data_template'][field_name] = $value  // data template
+								// $suggested_values['cg'][data_template_id]['data_template_item'][data_template_item_id][field_name] = $value  // data template item
+							} else {
+							}
 
 							//$cache_array = create_complete_graph_from_template($gt, $s['host_id'], 0, $suggested_values);
 							//$processed_host_templates[$s['host_id'][$key] = $cache_array;
@@ -302,6 +376,67 @@ function stream_is_approved_host($hostname) {
 	return true;
 }
 
+function stream_detect_site_id($s) {
+	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
+		$site_index = read_config_option('stream_tag_site');
+
+		if (isset($s['tags']) && $site_index != '') {
+			$tags = json_decode($s['tags'], true);
+
+			if (isset($tags[$site_index])) {
+				$id = db_fetch_cell_prepared('SELECT id
+					FROM sites
+					WHERE name = ?',
+					array($tags[$site_index]));
+
+				if ($id == 0) {
+					$save = array();
+					$save['id']   = 0;
+					$save['name'] = $tags[$site_index];
+
+					$id = sql_save($save, 'sites');
+				}
+
+				return $id;
+			}
+		}
+	}
+
+	return 0;
+}
+
+function stream_detect_location($s) {
+	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
+		$location_index = read_config_option('stream_tag_location');
+
+		if (isset($s['tags']) && $location_index != '') {
+			$tags = json_decode($s['tags'], true);
+
+			if (isset($tags[$location_index])) {
+				return $tags[$location_index];
+			}
+		}
+	}
+
+	return '';
+}
+
+function stream_detect_external_id($s) {
+	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
+		$external_id_index = read_config_option('stream_tag_external_id');
+
+		if (isset($s['tags']) && $external_id_index != '') {
+			$tags = json_decode($s['tags'], true);
+
+			if (isset($tags[$external_id_index])) {
+				return $tags[$external_id_index];
+			}
+		}
+	}
+
+	return '';
+}
+
 function stream_track_device_status($host) {
 	/**
 	 * This devices structure will keep track of statistics
@@ -319,9 +454,11 @@ function stream_track_device_status($host) {
 		$refresh = false;
 	}
 
-	$tag_names['site']        = read_config_option('stream_tag_site');
-	$tag_names['location']    = read_config_option('stream_tag_location');
-	$tag_names['external_id'] = read_config_option('stream_tag_external_id');
+	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
+		$tag_names['site']        = read_config_option('stream_tag_site');
+		$tag_names['location']    = read_config_option('stream_tag_location');
+		$tag_names['external_id'] = read_config_option('stream_tag_external_id');
+	}
 
 	foreach($tag_names as $type => $value) {
 		if (empty($value)) {
