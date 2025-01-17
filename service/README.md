@@ -3,7 +3,7 @@
 This folder contains files for control plugin Cacti Stream receiver services:
 
 - stream-receiver is for Linux OS with init.d
-- stream-receiver.sevice is for Linux OS with systemd
+- stream-receiver.service is for Linux OS with systemd
 - stream-receiver.freebsd and cacti-stream-receiverare for FreeBSD system
 
 # Features

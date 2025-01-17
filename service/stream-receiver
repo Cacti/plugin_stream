@@ -145,7 +145,7 @@ function start($systemd = true) {
 	if (!empty($streams)) {
 		foreach ($streams as $stream) {
 			$php_binary = read_config_option('path_php_binary');
-			print "NOTE: Launching stream-reciever as '" . $cacti_base . '/plugins/stream/stream_receiver.php --stream-id=' . $stream['id'] . "'" . PHP_EOL;
+			print "NOTE: Launching stream-receiver as '" . $cacti_base . '/plugins/stream/stream_receiver.php --stream-id=' . $stream['id'] . "'" . PHP_EOL;
 
 			exec_background($php_binary, ' -q ' . $cacti_base . '/plugins/stream/stream_receiver.php --stream-id=' . $stream['id']);
 		}
@@ -257,7 +257,7 @@ function sig_handler($signo) {
 
 	switch ($signo) {
 		case SIGHUP:
-			cacti_log('NOTE: Stream Reciever received request to reload!', false, 'STREAM');
+			cacti_log('NOTE: Stream Receiver received request to reload!', false, 'STREAM');
 
 			break;
 		case SIGTERM:
