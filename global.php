@@ -207,9 +207,11 @@ if (isset($input_whitelist)) {
 $no_http_header_files = array();
 
 /* include base modules */
+include_once(__DIR__ . '/vendor/autoload.php');
 include_once($config['library_path'] . '/database.php');
 include_once($config['library_path'] . '/functions.php');
 include_once($config['include_path'] . '/global_constants.php');
+include_once($config['include_path'] . '/vendor/autoload.php');
 
 $filename = get_current_page();
 
