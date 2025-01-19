@@ -199,7 +199,7 @@ function check_processes() {
 			FROM processes 
 			WHERE tasktype = "stream" 
 			AND taskname = ?',
-			array('child_' . $stream['id']));
+			array('child:' . $stream['id']));
 
 		if ($registered > 0) {
 			/* if true, the process is running */
@@ -311,7 +311,7 @@ function stream_kill_running_processes() {
 	$processes = db_fetch_assoc_prepared('SELECT *
 		FROM processes
 		WHERE tasktype = "stream"
-		AND taskname LIKE "child_%"
+		AND taskname LIKE "child:%"
 		AND taskid = ?
 		AND pid != ?',
 		array($config['poller_id'], getmypid()));
