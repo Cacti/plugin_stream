@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2024-11-24 10:34-0500\n"
-"PO-Revision-Date: 2024-11-24 10:36-0500\n"
+"POT-Creation-Date: 2025-01-18 20:53-0500\n"
+"PO-Revision-Date: 2024-11-12 14:41-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: ar_SA\n"
@@ -17,6 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
 "X-Generator: Poedit 3.4.4\n"
+
+#: functions.php:28
+#, php-format
+msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+msgstr ""
 
 #: setup.php:31
 msgid "Data Stream Administration"
@@ -31,16 +36,16 @@ msgstr "جمع البيانات"
 msgid "Data Streams"
 msgstr "تدفقات البيانات"
 
-#: setup.php:95 stream_providers.php:343 stream_templates.php:339
+#: setup.php:95 stream_providers.php:371 stream_templates.php:339
 msgid "Providers"
 msgstr "مزودين"
 
-#: setup.php:96 stream_receivers.php:441
+#: setup.php:96 stream_receivers.php:455
 msgid "Receivers"
 msgstr "مستلمون"
 
-#: setup.php:97 stream_devices.php:183 stream_providers.php:473
-#: stream_receivers.php:570
+#: setup.php:97 stream_devices.php:183 stream_providers.php:506
+#: stream_receivers.php:584
 msgid "Devices"
 msgstr "الأجهزة"
 
@@ -49,7 +54,7 @@ msgid "Templates"
 msgstr "القوالب"
 
 #: setup.php:99 stream_devices.php:352 stream_metrics.php:183
-#: stream_receivers.php:580
+#: stream_receivers.php:594
 msgid "Metrics"
 msgstr "المقاييس"
 
@@ -57,7 +62,7 @@ msgstr "المقاييس"
 msgid "System Administration"
 msgstr "إدارة النظام"
 
-#: setup.php:124 stream_providers.php:328 stream_receivers.php:426
+#: setup.php:124 stream_providers.php:356 stream_receivers.php:440
 msgid "Stream Providers"
 msgstr "موفرو البث"
 
@@ -70,331 +75,373 @@ msgstr "(معاينة)"
 msgid "(save)"
 msgstr "حفظ"
 
-#: setup.php:145 stream_receivers.php:609
+#: setup.php:145 stream_receivers.php:623
 msgid "Stream Receivers"
 msgstr "أجهزة استقبال الدفق"
 
 #: setup.php:174
+#, fuzzy
 msgid "Stream Settings"
-msgstr "إعدادات البث"
+msgstr "إعدادات سجل التدقيق"
 
 #: setup.php:178
 msgid "Enable Device Automation"
-msgstr "تمكين أتمتة الجهاز"
+msgstr ""
 
 #: setup.php:179
 msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
-msgstr "إذا كنت ترغب في إضافة أجهزة البث إلى Cacti ، فحدد خانة الاختيار هذه."
+msgstr ""
 
 #: setup.php:184
 msgid "Stream Device Automation Tag Mapping"
-msgstr "تعيين علامة أتمتة جهاز الدفق"
+msgstr ""
 
 #: setup.php:188
 msgid "Enable Device Tag Detection"
-msgstr "تمكين اكتشاف علامة الجهاز"
+msgstr ""
 
 #: setup.php:189
 msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
-msgstr "إذا كنت ترغب في أن تقوم خدمة Stream بتعيين البيانات الوصفية لجهاز Cacti الرئيسي ، فحدد هذا المربع وقم بتعيين أسماء العلامات أدناه."
+msgstr ""
 
 #: setup.php:194
+#, fuzzy
 msgid "Site Tag Name"
-msgstr "اسم علامة الموقع"
+msgstr "اسم الصفحة"
 
 #: setup.php:195
 msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
-msgstr "إذا كنت ترغب في تعيين موقع Cacti تلقائيا، استخدام اسم العلامة هذا لأتمتة عملية إنشاء الموقع وتعيينه."
+msgstr ""
 
 #: setup.php:202
 msgid "Location Tag Name"
-msgstr "اسم علامة الموقع"
+msgstr ""
 
 #: setup.php:203
 msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
-msgstr "إذا كنت ترغب في تعيين موقع الصبار تلقائيا، استخدام اسم العلامة هذا لأتمتة عملية إنشاء الموقع وتعيينه."
+msgstr ""
 
 #: setup.php:210
 msgid "External ID Tag Name"
-msgstr "اسم علامة المعرف الخارجي"
+msgstr ""
 
 #: setup.php:211
 msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
-msgstr "إذا كنت ترغب في تعيين معرف Cacti الخارجي تلقائيا، استخدام اسم العلامة هذا لأتمتة عملية إنشاء المعرف الخارجي وتعيينه."
+msgstr ""
 
 #: setup.php:218
 msgid "Stream"
 msgstr "تدفق"
 
-#: stream.php:47
-msgid "WARNING: The collectd stream protocol detected but not supported."
-msgstr "تحذير: تم اكتشاف بروتوكول الدفق الذي تم تجميعه ولكنه غير مدعوم."
-
-#: stream.php:51
-#, php-format
-msgid "  Detected collectd feed from host %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
-msgstr "  تم اكتشاف الموجز الذي تم جمعه من %s المضيف، ولكن تم تعيين التنسيق إلى مجمع.  قم بتغيير \"تنسيق \"JSON\" في ملف collectd.conf الخاص بك وأعد تشغيله!"
-
-#: stream.php:58
+#: stream.php:75
 msgid "Unsupported Stream Feed"
-msgstr "موجز البث غير المدعوم"
+msgstr ""
 
-#: stream.php:69 stream.php:77
+#: stream.php:84 stream.php:92
 msgid "Cacti Stream Receiver"
 msgstr "استقبال تيار الصبار"
 
-#: stream.php:81
+#: stream.php:96
 msgid "Stream Plugin is Not Enabled"
-msgstr "لم يتم تمكين المكون الإضافي للبث"
-
-#: stream.php:82
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "قم بتمكين المكون الإضافي للبث من واجهة إدارة المكونات الإضافية في Cacti للمتابعة!"
-
-#: stream.php:84
-#, php-format
-msgid "Unknown Agent %s"
-msgstr "وكيل غير معروف %s"
-
-#: stream.php:85
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "تم تصميم نقطة النهاية هذه لمصادر بيانات الدفق المستندة إلى HTTP[S].  قم بتكوين موفر الدفق الخاص بك من قائمة HTTP [S] أدناه للإشارة إلى هذا الموقع واستخدام تنسيق إخراج JSON."
-
-#: stream.php:86
-msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "عند القيام بذلك ، سيكتشف المكون الإضافي Cacti Stream نوع بيانات الدفق ثم ينشئ أجهزة Cacti والرسوم البيانية ومصادر البيانات من هذه التدفقات."
-
-#: stream.php:89
-msgid "The following Stream Protocols are currently Supported:"
-msgstr "بروتوكولات الدفق التالية مدعومة حاليا:"
-
-#: stream.php:91
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
-
-#: stream.php:92
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php:95
-msgid "The following Stream Protocols are currently under Development:"
-msgstr "بروتوكولات التدفق التالية قيد التطوير حاليا:"
+msgstr ""
 
 #: stream.php:97
-msgid "Collectd MQTT"
-msgstr "تم جمع MQTT"
-
-#: stream.php:98
-msgid "Collectd HTTP"
-msgstr "HTTP المجمعة"
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr ""
 
 #: stream.php:99
-msgid "Statsd MQTT"
-msgstr "إحصائيات MQTT"
+#, php-format
+msgid "Agent not Supported: '%s'"
+msgstr ""
 
 #: stream.php:100
+#, fuzzy
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "تم تصميم نقطة النهاية هذه لمصادر بيانات الدفق.  اضبط موفر البث للإشارة إلى هذا الموقع واستخدام تنسيق إخراج JSON."
+
+#: stream.php:101
+#, fuzzy
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "عند القيام بذلك ، يمكن للمكون الإضافي Cacti Stream اكتشاف نوع البيانات ثم إنشاء مصادر البيانات والرسوم البيانية التي تستخدم طريقة إدخال بيانات الدفق."
+
+#: stream.php:104
+msgid "The following Stream Protocols are currently Supported:"
+msgstr ""
+
+#: stream.php:106
+msgid "Telegraf MQTT"
+msgstr ""
+
+#: stream.php:107
+msgid "Telegraf HTTP"
+msgstr ""
+
+#: stream.php:110
+msgid "The following Stream Protocols are currently under Development:"
+msgstr ""
+
+#: stream.php:112
+msgid "Collectd MQTT"
+msgstr ""
+
+#: stream.php:113
+msgid "Collectd HTTP"
+msgstr ""
+
+#: stream.php:114
+msgid "Statsd MQTT"
+msgstr ""
+
+#: stream.php:115
 msgid "Statsd HTTP"
-msgstr "إحصائيات HTTP"
+msgstr ""
 
 #: stream_devices.php:52 stream_metrics.php:52
 #, php-format
 msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "تم تطهير %s من سجلات مقياس الدفق غير المدارة.  يعني Aging out أنهم لم يقوموا ببث البيانات لمدة تزيد عن يوم واحد."
+msgstr ""
 
 #: stream_devices.php:110
+#, fuzzy
 msgid "Stream Devices"
-msgstr "أجهزة البث"
+msgstr "موفرو البث"
 
-#: stream_devices.php:119 stream_metrics.php:119 stream_providers.php:337
-#: stream_receivers.php:435 stream_templates.php:333
+#: stream_devices.php:119 stream_metrics.php:119 stream_providers.php:365
+#: stream_receivers.php:449 stream_templates.php:333
 msgid "Search"
 msgstr "بحث"
 
 #: stream_devices.php:125 stream_metrics.php:125
+#, fuzzy
 msgid "Device"
-msgstr "جهاز"
+msgstr "الأجهزة"
 
 #: stream_devices.php:129 stream_devices.php:146 stream_devices.php:170
 #: stream_metrics.php:129 stream_metrics.php:146 stream_metrics.php:170
 #: stream_templates.php:343
+#, fuzzy
 msgid "All"
 msgstr "الكل"
 
 #: stream_devices.php:142 stream_metrics.php:142
+#, fuzzy
 msgid "Receiver"
-msgstr "المتلقي"
+msgstr "مستلمون"
 
-#: stream_devices.php:166 stream_metrics.php:166 stream_metrics.php:343
+#: stream_devices.php:166 stream_metrics.php:166 stream_metrics.php:356
 msgid "Class"
-msgstr "الفصل"
+msgstr ""
 
-#: stream_devices.php:187 stream_metrics.php:187 stream_providers.php:347
-#: stream_receivers.php:445
+#: stream_devices.php:187 stream_metrics.php:187 stream_providers.php:375
+#: stream_receivers.php:459
 msgid "Default"
 msgstr "الافتراضي"
 
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:365
-#: stream_receivers.php:463 stream_templates.php:361
+#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
+#: stream_receivers.php:477 stream_templates.php:361
 msgid "Go"
 msgstr "أذهب"
 
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:365
-#: stream_receivers.php:463 stream_templates.php:361
+#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
+#: stream_receivers.php:477 stream_templates.php:361
 msgid "Set/Refresh Filters"
 msgstr "مجموعة / تحديث الفلاتر"
 
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:366
-#: stream_receivers.php:464 stream_templates.php:362
+#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
+#: stream_receivers.php:478 stream_templates.php:362
 msgid "Clear"
 msgstr "واضح"
 
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:366
-#: stream_receivers.php:464 stream_templates.php:362
+#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
+#: stream_receivers.php:478 stream_templates.php:362
 msgid "Clear Filters"
 msgstr "مسح الفلتر"
 
 #: stream_devices.php:201 stream_metrics.php:201
+#, fuzzy
 msgid "Purge"
-msgstr "شربة، مسهل. يسهل"
+msgstr "تطهير"
 
 #: stream_devices.php:201 stream_metrics.php:201
+#, fuzzy
 msgid "Purge Filters"
-msgstr "مرشحات التطهير"
+msgstr "مسح الفلتر"
 
-#: stream_devices.php:316 stream_metrics.php:325 stream_receivers.php:205
-#: stream_receivers.php:550
+#: stream_devices.php:316 stream_metrics.php:326 stream_receivers.php:205
+#: stream_receivers.php:564
+#, fuzzy
 msgid "Receiver Name"
-msgstr "اسم جهاز الاستقبال"
+msgstr "اسم المستخدم"
 
-#: stream_devices.php:319 stream_metrics.php:328 stream_receivers.php:553
+#: stream_devices.php:319 stream_metrics.php:329 stream_receivers.php:567
 msgid "The name of this Stream Receiver."
 msgstr "اسم جهاز استقبال الدفق هذا."
 
 #: stream_devices.php:322
 msgid "Device (hostname)"
-msgstr "الجهاز (اسم المضيف)"
+msgstr ""
 
-#: stream_devices.php:325 stream_metrics.php:334
+#: stream_devices.php:325 stream_metrics.php:335
+#, fuzzy
 msgid "The hostname of this Device."
-msgstr "اسم مضيف هذا الجهاز."
+msgstr "اسم موفر البث هذا."
 
-#: stream_devices.php:328 stream_metrics.php:337
+#: stream_devices.php:328 stream_providers.php:481
 msgid "ID"
-msgstr "المعرف"
+msgstr ""
 
-#: stream_devices.php:331 stream_metrics.php:340
+#: stream_devices.php:331 stream_metrics.php:341
 msgid "The Cacti Device ID of this Device."
-msgstr "معرف جهاز الصبار لهذا الجهاز."
+msgstr ""
 
 #: stream_devices.php:334
+#, fuzzy
 msgid "Device Tags"
-msgstr "علامات الجهاز"
+msgstr "الأجهزة"
 
 #: stream_devices.php:337
 msgid "The user defined Device Tags detected."
-msgstr "تم اكتشاف علامات الجهاز التي حددها المستخدم."
+msgstr ""
 
-#: stream_devices.php:340 stream_providers.php:483
+#: stream_devices.php:340 stream_providers.php:516
 msgid "Records"
-msgstr "المواد"
+msgstr ""
 
 #: stream_devices.php:343
+#, fuzzy
 msgid "The number of records stored per interval."
-msgstr "عدد السجلات المخزنة لكل فاصل زمني."
+msgstr "عدد الرسوم البيانية التي تستخدم هذا الموفر."
 
-#: stream_devices.php:346 stream_providers.php:478 stream_receivers.php:575
+#: stream_devices.php:346 stream_providers.php:511 stream_receivers.php:589
+#, fuzzy
 msgid "Classes"
-msgstr "حصص"
+msgstr "فئات البيانات"
 
 #: stream_devices.php:349
+#, fuzzy
 msgid "The number of current classes stored per interval."
-msgstr "عدد الفئات الحالية المخزنة في كل فاصل زمني."
+msgstr "عدد الفئات المرصودة من موفر الدفق هذا."
 
 #: stream_devices.php:355
+#, fuzzy
 msgid "The number of current metrics stored per interval."
-msgstr "عدد المقاييس الحالية المخزنة لكل فاصل زمني."
+msgstr "عدد الخلاصات القادمة إلى مزود البث هذا."
 
 #: stream_devices.php:358
+#, fuzzy
 msgid "Class Names"
-msgstr "أسماء الفصول"
+msgstr "فئات البيانات"
 
 #: stream_devices.php:361
+#, fuzzy
 msgid "The Class Names being fed to the Receiver."
-msgstr "أسماء الفئات التي يتم إدخالها إلى المستلم."
+msgstr "عدد فئات البيانات التي يتلقاها هذا المستلم."
 
-#: stream_devices.php:364 stream_metrics.php:373 stream_providers.php:493
-#: stream_receivers.php:600
+#: stream_devices.php:364 stream_metrics.php:386 stream_providers.php:526
+#: stream_receivers.php:614
 msgid "Last Observed"
 msgstr "آخر مرة لوحظت"
 
-#: stream_devices.php:367 stream_metrics.php:376 stream_providers.php:496
+#: stream_devices.php:367 stream_metrics.php:389 stream_providers.php:529
 msgid "The last time this Stream Provider inserted records into Cacti."
 msgstr "آخر مرة قام فيها موفر البث هذا بإدراج السجلات في Cacti."
 
-#: stream_devices.php:373 stream_metrics.php:382 stream_providers.php:502
+#: stream_devices.php:373 stream_metrics.php:395 stream_providers.php:535
 #: stream_templates.php:526
 msgid "Streams"
 msgstr "تيارات"
 
 #: stream_devices.php:391
 msgid "Device is not already in Cacti"
-msgstr "الجهاز ليس موجودا بالفعل في Cacti"
+msgstr ""
 
 #: stream_devices.php:394
 msgid "Device is already in Cacti"
-msgstr "الجهاز موجود بالفعل في Cacti"
+msgstr ""
 
 #: stream_devices.php:412
+#, fuzzy
 msgid "No Stream Devices Found"
-msgstr "لم يتم العثور على أجهزة دفق"
+msgstr "لم يتم العثور على أحداث سجل التدقيق"
 
 #: stream_metrics.php:110
+#, fuzzy
 msgid "Stream Metrics"
-msgstr "مقاييس البث"
+msgstr "مقاييس البيانات"
 
-#: stream_metrics.php:331
-msgid "Device hostname"
-msgstr "اسم مضيف الجهاز"
+#: stream_metrics.php:332
+#, fuzzy
+msgid "Device Hostname"
+msgstr "الأجهزة"
 
-#: stream_metrics.php:346
+#: stream_metrics.php:338
+#, fuzzy
+msgid "Device ID"
+msgstr "الأجهزة"
+
+#: stream_metrics.php:344
+msgid "Interval"
+msgstr ""
+
+#: stream_metrics.php:347
+#, fuzzy
+msgid "The stream interval provided by the stream provider."
+msgstr "آخر مرة تم فيها استلام هذه البيانات من قبل موفر Stream هذا."
+
+#: stream_metrics.php:350
+#, fuzzy
+msgid "Data Source Type"
+msgstr "مصادر البيانات النشطة"
+
+#: stream_metrics.php:353
+#, fuzzy
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "آخر مرة تم فيها استلام هذه البيانات من قبل موفر Stream هذا."
+
+#: stream_metrics.php:359
 msgid "The Data Class for the Metric."
-msgstr "فئة البيانات للمقياس."
+msgstr ""
 
-#: stream_metrics.php:349
+#: stream_metrics.php:362
 msgid "Index"
-msgstr "منسب، معامل، دليل، مؤشر. سبابة"
+msgstr ""
 
-#: stream_metrics.php:352
+#: stream_metrics.php:365
 msgid "The Class Index of this Metric."
-msgstr "فهرس الفئة لهذا المقياس."
+msgstr ""
 
-#: stream_metrics.php:355
+#: stream_metrics.php:368
+#, fuzzy
 msgid "Field Name"
-msgstr "اسم الحقل"
+msgstr "اسم المستخدم"
 
-#: stream_metrics.php:358
+#: stream_metrics.php:371
+#, fuzzy
 msgid "The Field Name for this Metric."
-msgstr "اسم الحقل لهذا المقياس."
+msgstr "اسم هذا المزود."
 
-#: stream_metrics.php:361
+#: stream_metrics.php:374
 msgid "Tags"
-msgstr "الكلمات الدلالية"
+msgstr ""
 
-#: stream_metrics.php:364
+#: stream_metrics.php:377
 msgid "The Tags being provided by this Metric."
-msgstr "العلامات التي يوفرها هذا المقياس."
+msgstr ""
 
-#: stream_metrics.php:367
+#: stream_metrics.php:380
+#, fuzzy
 msgid "Value"
 msgstr "القيمة"
 
-#: stream_metrics.php:370
+#: stream_metrics.php:383
+#, fuzzy
 msgid "The Value that was stored for the Metric."
-msgstr "القيمة التي تم تخزينها للمقياس."
+msgstr "كلمة مرور المستخدمين للاتصال إن وجدت."
 
-#: stream_metrics.php:416
+#: stream_metrics.php:431
+#, fuzzy
 msgid "No Stream Metrics Found"
-msgstr "لم يتم العثور على مقاييس البث"
+msgstr "لم يتم العثور على أحداث سجل التدقيق"
 
 #: stream_providers.php:29 stream_receivers.php:29 stream_templates.php:29
 msgid "Delete"
@@ -408,7 +455,7 @@ msgstr "تعطيل"
 msgid "Enable"
 msgstr "تفعيل"
 
-#: stream_providers.php:148 stream_templates.php:148
+#: stream_providers.php:152 stream_templates.php:148
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "انقر فوق \"متابعة\" لحذف موفر البث التالي."
@@ -418,19 +465,19 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
 #: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
 #: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
 msgid "Cancel"
 msgstr "إلغاء"
 
-#: stream_providers.php:153 stream_providers.php:162 stream_providers.php:171
+#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
 #: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
 #: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
 msgid "Continue"
 msgstr "إستمرار"
 
-#: stream_providers.php:153 stream_templates.php:153
+#: stream_providers.php:157 stream_templates.php:153
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "حذف موفر البث"
@@ -440,7 +487,7 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#: stream_providers.php:157 stream_templates.php:157
+#: stream_providers.php:161 stream_templates.php:157
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "انقر فوق \"متابعة\" لتعطيل موفر البث التالي."
@@ -450,7 +497,7 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#: stream_providers.php:162 stream_templates.php:162
+#: stream_providers.php:166 stream_templates.php:162
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "تعطيل موفر البث"
@@ -460,7 +507,7 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#: stream_providers.php:166 stream_templates.php:166
+#: stream_providers.php:170 stream_templates.php:166
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "انقر فوق \"متابعة\" لتمكين موفر البث التالي."
@@ -470,7 +517,7 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#: stream_providers.php:171 stream_templates.php:171
+#: stream_providers.php:175 stream_templates.php:171
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "تمكين موفر البث"
@@ -480,143 +527,193 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#: stream_providers.php:203 stream_providers.php:448 stream_receivers.php:221
+#: stream_providers.php:207 stream_providers.php:476 stream_receivers.php:221
 #: stream_templates.php:203 stream_templates.php:492
+#, fuzzy
 msgid "Provider Name"
-msgstr "اسم المزود"
+msgstr "اسم المستخدم"
 
-#: stream_providers.php:204 stream_receivers.php:206 stream_templates.php:204
+#: stream_providers.php:208 stream_receivers.php:206 stream_templates.php:204
 msgid "The Name for this Provider."
 msgstr "اسم هذا المزود."
 
-#: stream_providers.php:208 stream_receivers.php:210 stream_templates.php:208
+#: stream_providers.php:212 stream_receivers.php:210 stream_templates.php:208
 msgid "New Stream Provider"
 msgstr "مزود البث الجديد"
 
-#: stream_providers.php:212 stream_providers.php:458 stream_receivers.php:228
-#: stream_receivers.php:560 stream_templates.php:212
-msgid "Disabled"
-msgstr "معطل"
+#: stream_providers.php:216
+#, fuzzy
+msgid "Provider"
+msgstr "مزودين"
 
-#: stream_providers.php:213 stream_receivers.php:229 stream_templates.php:213
-msgid "If you temporarily want to Disable all Streams feeding from this provider, check this checkbox."
+#: stream_providers.php:217
+msgid "The Provider plugin to use to process incoming data."
+msgstr ""
+
+#: stream_providers.php:219
+#, fuzzy
+msgid "Collectd"
+msgstr "جمع البيانات"
+
+#: stream_providers.php:219
+msgid "Telegraf"
+msgstr ""
+
+#: stream_providers.php:224
+msgid "Method"
+msgstr ""
+
+#: stream_providers.php:225
+#, fuzzy
+msgid "The method used to receive data by this receiver."
+msgstr "عدد فئات البيانات التي يتلقاها هذا المستلم."
+
+#: stream_providers.php:227
+msgid "HTTP/HTTPS"
+msgstr ""
+
+#: stream_providers.php:227
+msgid "MQTT"
+msgstr ""
+
+#: stream_providers.php:232 stream_providers.php:491 stream_receivers.php:228
+#: stream_receivers.php:574 stream_templates.php:212
+#, fuzzy
+msgid "Enabled"
+msgstr "تفعيل"
+
+#: stream_providers.php:233 stream_receivers.php:229 stream_templates.php:213
+#, fuzzy
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "إذا كنت تريد إيقاف تغذية جميع التدفقات مؤقتا من هذا الموفر، فحدد خانة الاختيار هذه."
 
-#: stream_providers.php:219 stream_receivers.php:275 stream_templates.php:219
+#: stream_providers.php:239 stream_receivers.php:275 stream_templates.php:219
 msgid "Number of Classes Observed"
 msgstr "عدد الفصول التي تمت ملاحظتها"
 
-#: stream_providers.php:220 stream_receivers.php:276 stream_templates.php:220
+#: stream_providers.php:240 stream_receivers.php:276 stream_templates.php:220
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "عدد الفئات المرصودة من موفر الدفق هذا."
 
-#: stream_providers.php:225 stream_templates.php:225
+#: stream_providers.php:245 stream_templates.php:225
 msgid "Number of Feeds Observed"
 msgstr "عدد الخلاصات التي تمت ملاحظتها"
 
-#: stream_providers.php:226 stream_templates.php:226
+#: stream_providers.php:246 stream_templates.php:226
+#, fuzzy
 msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "عدد الخلاصات الواردة حاليا إلى موفر البث هذا."
+msgstr "عدد الخلاصات القادمة إلى مزود البث هذا."
 
-#: stream_providers.php:231 stream_receivers.php:293 stream_templates.php:231
+#: stream_providers.php:251 stream_receivers.php:293 stream_templates.php:231
 msgid "Number of Data Sources Created"
 msgstr "عدد مصادر البيانات التي تم إنشاؤها"
 
-#: stream_providers.php:232 stream_receivers.php:294 stream_templates.php:232
+#: stream_providers.php:252 stream_receivers.php:294 stream_templates.php:232
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "عدد مصادر البيانات التي تم تعيينها إلى موفر البث هذا."
 
-#: stream_providers.php:237 stream_receivers.php:299 stream_templates.php:237
+#: stream_providers.php:257 stream_receivers.php:299 stream_templates.php:237
 msgid "Last Observed Active"
 msgstr "آخر نشاط لوحظ"
 
-#: stream_providers.php:238 stream_receivers.php:300 stream_templates.php:238
+#: stream_providers.php:258 stream_receivers.php:300 stream_templates.php:238
 msgid "The last time that data was received by this Stream provider."
 msgstr "آخر مرة تم فيها استلام هذه البيانات من قبل موفر Stream هذا."
 
-#: stream_providers.php:257
+#: stream_providers.php:281
 #, php-format
 msgid "Stream Provider [edit: %s]"
 msgstr "مزود البث [عدل: %s]"
 
-#: stream_providers.php:259
+#: stream_providers.php:283
 msgid "Stream Provider [new]"
 msgstr "مزود البث [جديد]"
 
-#: stream_providers.php:263 stream_providers.php:523 stream_receivers.php:628
+#: stream_providers.php:287 stream_providers.php:556 stream_receivers.php:642
 msgid "Never"
 msgstr "أبدا"
 
-#: stream_providers.php:360 stream_receivers.php:458 stream_templates.php:356
+#: stream_providers.php:388 stream_receivers.php:472 stream_templates.php:356
 msgid "In Use"
 msgstr "مستعمل"
 
-#: stream_providers.php:451 stream_templates.php:495
+#: stream_providers.php:479 stream_templates.php:495
 msgid "The name of this Stream Provider."
 msgstr "اسم موفر البث هذا."
 
-#: stream_providers.php:454 stream_receivers.php:556
+#: stream_providers.php:484
+#, fuzzy
+msgid "The Provider id"
+msgstr "مزودين"
+
+#: stream_providers.php:487 stream_receivers.php:570
 msgid "Deletable"
 msgstr "به deletable"
 
-#: stream_providers.php:456
+#: stream_providers.php:489
 msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
 msgstr "لا يمكن حذف الموفرين قيد الاستخدام.  لا يمكن إزالة مقدمي الخدمات.  احذف الرسوم البيانية للتدفق قبل إزالة الموفر."
 
-#: stream_providers.php:461
-msgid "Is this Stream Provider Disabled?"
+#: stream_providers.php:494
+#, fuzzy
+msgid "Is this Stream Provider Enabled?"
 msgstr "هل موفر البث هذا معطل؟"
 
-#: stream_providers.php:463 stream_receivers.php:566
+#: stream_providers.php:496 stream_receivers.php:580
 msgid "Built-in"
 msgstr "مدمج"
 
-#: stream_providers.php:466
+#: stream_providers.php:499
 msgid "Built-in Providers can not be Deleted."
 msgstr "لا يمكن حذف الموفرين المدمجين."
 
-#: stream_providers.php:468
+#: stream_providers.php:501
 msgid "Feeds"
-msgstr "يغذي"
+msgstr ""
 
-#: stream_providers.php:471 stream_providers.php:481
+#: stream_providers.php:504 stream_providers.php:514
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "عدد الخلاصات التي تستفيد من موفر البث هذا."
 
-#: stream_providers.php:476
+#: stream_providers.php:509
+#, fuzzy
 msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "عدد الأجهزة التي تم إدخالها في اللحظة الأخيرة لموفر البث هذا."
+msgstr "عدد الأجهزة القادمة إلى مزود البث هذا."
 
-#: stream_providers.php:486
+#: stream_providers.php:519
+#, fuzzy
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
-msgstr "عدد السجلات التي تم إدراجها في الدقيقة الأخيرة لموفر الدفق هذا."
+msgstr "عدد الخلاصات التي تستفيد من موفر البث هذا."
 
-#: stream_providers.php:488
+#: stream_providers.php:521
+#, fuzzy
 msgid "Data Sources"
-msgstr "مصادر البيانات"
+msgstr "مصادر البيانات النشطة"
 
-#: stream_providers.php:491
+#: stream_providers.php:524
 msgid "The number of Graphs Templates using this Provider."
 msgstr "عدد قوالب الرسوم البيانية باستخدام هذا الموفر."
 
-#: stream_providers.php:528 stream_providers.php:529 stream_providers.php:530
-#: stream_receivers.php:633 stream_receivers.php:634 stream_receivers.php:635
+#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
+#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
 msgid "No"
 msgstr "لا"
 
-#: stream_providers.php:528 stream_providers.php:529 stream_providers.php:530
-#: stream_receivers.php:633 stream_receivers.php:634 stream_receivers.php:635
+#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
+#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
 msgid "Yes"
 msgstr "نعم"
 
-#: stream_providers.php:541
+#: stream_providers.php:575
+#, fuzzy
 msgid "No Stream Providers Found"
-msgstr "لم يتم العثور على مزودي البث"
+msgstr "لم يتم العثور على أحداث سجل التدقيق"
 
 #: stream_receivers.php:148
+#, fuzzy
 msgid "Click 'Continue' to delete the following Stream Receiver."
 msgid_plural "Click 'Continue' to delete all following Stream Receivers."
-msgstr[0] "انقر فوق \"متابعة\" لحذف جهاز استقبال البث التالي."
+msgstr[0] "انقر فوق \"متابعة\" لحذف موفر البث التالي."
 msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
@@ -624,19 +721,21 @@ msgstr[4] ""
 msgstr[5] ""
 
 #: stream_receivers.php:153
+#, fuzzy
 msgid "Delete Stream Receiver"
 msgid_plural "Delete Stream Receiver"
-msgstr[0] "حذف جهاز استقبال الدفق"
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "استقبال تيار الصبار"
+msgstr[1] "استقبال تيار الصبار"
+msgstr[2] "استقبال تيار الصبار"
+msgstr[3] "استقبال تيار الصبار"
+msgstr[4] "استقبال تيار الصبار"
+msgstr[5] "استقبال تيار الصبار"
 
 #: stream_receivers.php:157
+#, fuzzy
 msgid "Click 'Continue' to Disable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "انقر فوق \"متابعة\" لتعطيل جهاز استقبال البث التالي."
+msgstr[0] "انقر فوق \"متابعة\" لتعطيل موفر البث التالي."
 msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
@@ -644,9 +743,10 @@ msgstr[4] ""
 msgstr[5] ""
 
 #: stream_receivers.php:162
+#, fuzzy
 msgid "Disable Stream Receiver"
 msgid_plural "Disable Stream Receiver"
-msgstr[0] "تعطيل جهاز استقبال الدفق"
+msgstr[0] "تعطيل موفر البث"
 msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
@@ -654,9 +754,10 @@ msgstr[4] ""
 msgstr[5] ""
 
 #: stream_receivers.php:166
+#, fuzzy
 msgid "Click 'Continue' to Enable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "انقر فوق \"متابعة\" لتمكين جهاز استقبال البث التالي."
+msgstr[0] "انقر فوق \"متابعة\" لتمكين موفر البث التالي."
 msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
@@ -664,30 +765,34 @@ msgstr[4] ""
 msgstr[5] ""
 
 #: stream_receivers.php:171
+#, fuzzy
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
-msgstr[0] "تمكين مستقبل الدفق"
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
+msgstr[0] "استقبال تيار الصبار"
+msgstr[1] "استقبال تيار الصبار"
+msgstr[2] "استقبال تيار الصبار"
+msgstr[3] "استقبال تيار الصبار"
+msgstr[4] "استقبال تيار الصبار"
+msgstr[5] "استقبال تيار الصبار"
 
 #: stream_receivers.php:214
+#, fuzzy
 msgid "Poller Name"
-msgstr "اسم مثقوب الاستطلاع"
+msgstr "اسم المستخدم"
 
 #: stream_receivers.php:215
+#, fuzzy
 msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Cacti Poller الذي سيقوم بتشغيل خدمة Stream Receiver."
+msgstr "اسم جهاز استقبال الدفق هذا."
 
 #: stream_receivers.php:222
 msgid "The Stream Provider sending data to Cacti"
 msgstr "يقوم موفر البث بإرسال البيانات إلى Cacti"
 
 #: stream_receivers.php:235
+#, fuzzy
 msgid "Server Name"
-msgstr "اسم الخادم"
+msgstr "اسم المستخدم"
 
 #: stream_receivers.php:236
 msgid "The server hostname to connect to."
@@ -738,8 +843,9 @@ msgid "Number of Devices Observed"
 msgstr "عدد الأجهزة التي تمت ملاحظتها"
 
 #: stream_receivers.php:288
+#, fuzzy
 msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "عدد الأجهزة الواردة حاليا في موفر البث هذا."
+msgstr "عدد الأجهزة القادمة إلى مزود البث هذا."
 
 #: stream_receivers.php:319
 #, php-format
@@ -750,293 +856,180 @@ msgstr "تيار استقبال [عدل: %s]"
 msgid "Stream Receiver [new]"
 msgstr "استقبال تيار [جديد]"
 
-#: stream_receivers.php:558
+#: stream_receivers.php:572
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
 msgstr "لا يمكن حذف الموفرين قيد الاستخدام.  يتم تعريف قيد الاستخدام على أنه يتم الرجوع إليه بواسطة رسم بياني أو قالب رسم بياني."
 
-#: stream_receivers.php:563
-msgid "Is this Stream Receiver Disabled?"
-msgstr "هل جهاز استقبال الدفق هذا معطل؟"
+#: stream_receivers.php:577
+#, fuzzy
+msgid "Is this Stream Receiver Enabled?"
+msgstr "هل موفر البث هذا معطل؟"
 
-#: stream_receivers.php:568
+#: stream_receivers.php:582
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
 msgstr "إذا كان جهاز الاستقبال مدمجا ، فلا يمكن حذفه.  يمكن تحريره ، ولكن لا يمكن حذفه."
 
-#: stream_receivers.php:573 stream_receivers.php:588
+#: stream_receivers.php:587 stream_receivers.php:602
 msgid "The number of Graphs using this Provider."
 msgstr "عدد الرسوم البيانية التي تستخدم هذا الموفر."
 
-#: stream_receivers.php:578
+#: stream_receivers.php:592
+#, fuzzy
 msgid "The number of Classes being received by this Receiver."
-msgstr "عدد الفئات التي يتلقاها هذا المستلم."
+msgstr "عدد فئات البيانات التي يتلقاها هذا المستلم."
 
-#: stream_receivers.php:583
+#: stream_receivers.php:597
+#, fuzzy
 msgid "The number of Metrics being received by this Receiver."
-msgstr "عدد المقاييس التي يتلقاها هذا المستلم."
+msgstr "عدد مقاييس البيانات التي يتلقاها هذا المستلم."
 
-#: stream_receivers.php:585
+#: stream_receivers.php:599
 msgid "Graphs Using"
 msgstr "الرسوم البيانية عن طريق"
 
-#: stream_receivers.php:590
+#: stream_receivers.php:604
 msgid "Mapped Metrics"
 msgstr "المقاييس المعينة"
 
-#: stream_receivers.php:593
+#: stream_receivers.php:607
 msgid "The number of Class Metrics Mapped to a Cacti Data Source."
 msgstr "عدد مقاييس الفئة التي تم تعيينها إلى مصدر بيانات Cacti."
 
-#: stream_receivers.php:595
+#: stream_receivers.php:609
 msgid "Graph Templates"
 msgstr "قوالب الرسم البياني"
 
-#: stream_receivers.php:598 stream_receivers.php:603
+#: stream_receivers.php:612 stream_receivers.php:617
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "عدد قوالب الرسوم البيانية باستخدام جهاز الاستقبال هذا."
 
-#: stream_receivers.php:647
+#: stream_receivers.php:661
 msgid "No Stream Receivers"
 msgstr "لا توجد أجهزة استقبال تيار"
 
 #: stream_templates.php:30
 msgid "Associate"
-msgstr "شريك"
+msgstr ""
 
 #: stream_templates.php:31
 msgid "Disassociate"
-msgstr "الناي"
+msgstr ""
 
 #: stream_templates.php:257
-#, php-format
+#, fuzzy, php-format
 msgid "Stream Template [edit: %s]"
-msgstr "قالب الدفق [عدل: %s]"
+msgstr "تيار استقبال [عدل: %s]"
 
 #: stream_templates.php:259
+#, fuzzy
 msgid "Stream Template [new]"
-msgstr "قالب الدفق [جديد]"
+msgstr "استقبال تيار [جديد]"
 
 #: stream_templates.php:324
+#, fuzzy
 msgid "Stream Provider Templates"
-msgstr "قوالب موفر البث"
+msgstr "موفرو البث"
 
 #: stream_templates.php:498
 #, fuzzy
 msgid "Template Association"
-msgstr "حذف رابطة قالب الرسم البياني"
+msgstr "القوالب"
 
 #: stream_templates.php:500
 msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "إذا كان هذا الرسم البياني وقالب البيانات مقترنين بموفر الدفق هذا، فسيظهر هذا القالب على أنه مقترن."
+msgstr ""
 
 #: stream_templates.php:503
+#, fuzzy
 msgid "Detected Class"
-msgstr "الفئة المكتشفة"
+msgstr "فئات البيانات"
 
 #: stream_templates.php:505
 msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "استنادا إلى تدفقات البيانات الواردة، ما هي الفئة التي تناسب قالب الرسم البياني هذا."
+msgstr ""
 
 #: stream_templates.php:507
+#, fuzzy
 msgid "Graph Template"
-msgstr "قالب الرسم البياني"
+msgstr "قوالب الرسم البياني"
 
 #: stream_templates.php:510
+#, fuzzy
 msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "اسم قالب الرسم البياني الذي تم تعيينه إلى موفر الدفق هذا."
+msgstr "عدد مصادر البيانات التي تم تعيينها إلى موفر البث هذا."
 
 #: stream_templates.php:512
+#, fuzzy
 msgid "Data Template"
-msgstr "قالب البيانات"
+msgstr "القوالب"
 
 #: stream_templates.php:515
+#, fuzzy
 msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "اسم قالب البيانات الذي تم تعيينه إلى موفر الدفق هذا."
+msgstr "عدد مصادر البيانات التي تم تعيينها إلى موفر البث هذا."
 
 #: stream_templates.php:517
+#, fuzzy
 msgid "Data Source Names"
-msgstr "أسماء مصادر البيانات"
+msgstr "تدفقات البيانات"
 
 #: stream_templates.php:520
 msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "مصادر/حقول البيانات المضمنة من فئة الدفق هذه"
+msgstr ""
 
 #: stream_templates.php:546
 msgid "Unmapped"
-msgstr "غير معين"
+msgstr ""
 
 #: stream_templates.php:551
-#, fuzzy
 msgid "Not Associated"
-msgstr "مربوط بسـلعة، إعلان مربوط بسلعة"
+msgstr ""
 
 #: stream_templates.php:568
 msgid "No Data"
-msgstr "لا توجد بيانات"
+msgstr ""
 
 #: stream_templates.php:583
+#, fuzzy
 msgid "No Stream Provider Templates Found"
-msgstr "لم يتم العثور على قوالب موفر البث"
+msgstr "لم يتم العثور على أحداث سجل التدقيق"
 
 #: stream_templates.php:648
 #, php-format
 msgid "%s (Compatible)"
-msgstr "%s (متوافق)"
-
-#~ msgid "Inbound Feeds"
-#~ msgstr "الخلاصات الواردة"
-
-#~ msgid "Last Observed Inbound"
-#~ msgstr "آخر وارد لوحظ"
-
-#~ msgid "None"
-#~ msgstr "لا شيء"
+msgstr ""
 
 #, fuzzy
-#~ msgid "Audit Event Log"
-#~ msgstr "تدوين سجل الأحداث"
+#~ msgid "Page:"
+#~ msgstr "صفحة"
 
 #, fuzzy
-#~ msgid "Misc"
-#~ msgstr "متفرقات"
+#~ msgid "User:"
+#~ msgstr "المستخدم.:"
 
 #, fuzzy
-#~ msgid "How long do you wish Audit Log entries to be retained?"
-#~ msgstr "ما المدة التي ترغب في الاحتفاظ بها في إدخالات تدوين السجل؟"
+#~ msgid "IP Address:"
+#~ msgstr "عنوان IP:"
 
 #, fuzzy
-#~ msgid "Audit Log Retention"
-#~ msgstr "مراجعة سجل الاحتفاظ"
+#~ msgid "Date:"
+#~ msgstr "التاريخ"
 
 #, fuzzy
-#~ msgid "Check this box, if you want the Audit Log to track GUI activities."
-#~ msgstr "حدد هذا المربع ، إذا كنت تريد أن يقوم سجل التدوين بتتبع أنشطة واجهة المستخدم الرسومية."
-
-#, fuzzy
-#~ msgid "Enable Audit Log"
-#~ msgstr "تمكين سجل التدقيق"
-
-#, fuzzy
-#~ msgid "%d Years"
-#~ msgstr "٪ د سنوات"
-
-#, fuzzy
-#~ msgid "%d Year"
-#~ msgstr "٪ د السنة"
-
-#, fuzzy
-#~ msgid "%d Months"
-#~ msgstr "٪ د أشهر"
-
-#, fuzzy
-#~ msgid "%d Month"
-#~ msgstr "٪ د الشهر"
-
-#, fuzzy
-#~ msgid "%d Weeks"
-#~ msgstr "٪ د أسابيع"
-
-#, fuzzy
-#~ msgid "Indefinitely"
-#~ msgstr "إلى أجل غير مسمى"
-
-#, fuzzy
-#~ msgid "Allows Administrators to view change activity on the Cacti server.  Administrators can also export the audit log for analysis purposes."
-#~ msgstr "يسمح للمسؤولين بعرض نشاط التغيير على خادم Cacti. يمكن للمسؤولين أيضًا تصدير سجل التدقيق لأغراض التحليل."
-
-#, fuzzy
-#~ msgid "View Audit Log"
-#~ msgstr "عرض سجل التدقيق"
-
-#, fuzzy
-#~ msgid "Technical Support"
-#~ msgstr "دعم فني"
-
-#, fuzzy
-#~ msgid "View Cacti Audit Log"
-#~ msgstr "عرض سجل تدقيق الصبار"
-
-#, fuzzy
-#~ msgid "Audit Event Details"
-#~ msgstr "مراجعة تفاصيل الحدث"
-
-#, fuzzy
-#~ msgid "N/A"
-#~ msgstr "N/A"
-
-#, fuzzy
-#~ msgid "The time the Event took place."
-#~ msgstr "الوقت حدث الحدث."
-
-#, fuzzy
-#~ msgid "Event Time"
-#~ msgstr "وقت الحدث"
-
-#, fuzzy
-#~ msgid "The IP Address of the requester."
-#~ msgstr "عنوان IP لمقدم الطلب."
-
-#, fuzzy
-#~ msgid "IP Address"
-#~ msgstr "عنوان IP"
-
-#, fuzzy
-#~ msgid "The browser type of the requester."
-#~ msgstr "نوع متصفح الطالب."
-
-#, fuzzy
-#~ msgid "User Agent"
-#~ msgstr "وكيل المستخدم"
-
-#, fuzzy
-#~ msgid "The Cacti Action requested.  Hover over action to see $_POST data."
-#~ msgstr "طلب الصبار العمل. قم بالمرور فوق الإجراء لرؤية بيانات $ _POST."
-
-#, fuzzy
-#~ msgid "Action"
+#~ msgid "Action:"
 #~ msgstr "الإجراء"
 
 #, fuzzy
-#~ msgid "The user who generated the event."
-#~ msgstr "المستخدم الذي أنشأ الحدث."
+#~ msgid "Script:"
+#~ msgstr "النصي:"
 
 #, fuzzy
-#~ msgid "The page where the event was generated."
-#~ msgstr "الصفحة التي تم فيها إنشاء الحدث."
+#~ msgid "Attrib"
+#~ msgstr "ATTRIB"
 
 #, fuzzy
-#~ msgid "Audit Events"
-#~ msgstr "أحداث التدقيق"
-
-#, fuzzy
-#~ msgid "Purge Log Events"
-#~ msgstr "تطهير سجل الأحداث"
-
-#, fuzzy
-#~ msgid "Export Log Events"
-#~ msgstr "أحداث سجل التصدير"
-
-#, fuzzy
-#~ msgid "Export"
-#~ msgstr "تصدير"
-
-#, fuzzy
-#~ msgid "Events"
-#~ msgstr "الفعاليات"
-
-#, fuzzy
-#~ msgid "cli"
-#~ msgstr "المبادرة القطرية"
-
-#, fuzzy
-#~ msgid "User"
-#~ msgstr "المستخدم"
-
-#, fuzzy
-#~ msgid "Page"
-#~ msgstr "صفحة"
-
-#~ msgid "Inbound Classes"
-#~ msgstr "الفصول الداخلية"
+#~ msgid "Audit Log Purged by %s"
+#~ msgstr "سجل التدقيق تم تطهيره بواسطة٪ s"
 
 #, fuzzy
 #~ msgctxt "Column Header used for CSV log export. Ensure that you do NOT(!) remove one of the commas. The output needs to be CSV compliant."
@@ -1044,37 +1037,167 @@ msgstr "%s (متوافق)"
 #~ msgstr "الصفحة ، user_id ، اسم المستخدم ، الإجراء ، ip_address ، user_agent ، event_time ، منشور"
 
 #, fuzzy
-#~ msgid "Audit Log Purged by %s"
-#~ msgstr "سجل التدقيق تم تطهيره بواسطة٪ s"
+#~ msgid "Audit Log"
+#~ msgstr "سجل التدقيق"
 
 #, fuzzy
-#~ msgid "Attrib"
-#~ msgstr "ATTRIB"
-
-#, fuzzy
-#~ msgid "Script:"
-#~ msgstr "النصي:"
-
-#, fuzzy
-#~ msgid "Action:"
-#~ msgstr "الإجراء"
-
-#, fuzzy
-#~ msgid "Date:"
-#~ msgstr "التاريخ"
-
-#, fuzzy
-#~ msgid "IP Address:"
-#~ msgstr "عنوان IP:"
-
-#, fuzzy
-#~ msgid "User:"
-#~ msgstr "المستخدم.:"
-
-#, fuzzy
-#~ msgid "Page:"
+#~ msgid "Page"
 #~ msgstr "صفحة"
 
 #, fuzzy
-#~ msgid "Audit Log"
-#~ msgstr "سجل التدقيق"
+#~ msgid "User"
+#~ msgstr "المستخدم"
+
+#, fuzzy
+#~ msgid "cli"
+#~ msgstr "المبادرة القطرية"
+
+#, fuzzy
+#~ msgid "Events"
+#~ msgstr "الفعاليات"
+
+#, fuzzy
+#~ msgid "Export"
+#~ msgstr "تصدير"
+
+#, fuzzy
+#~ msgid "Export Log Events"
+#~ msgstr "أحداث سجل التصدير"
+
+#, fuzzy
+#~ msgid "Purge Log Events"
+#~ msgstr "تطهير سجل الأحداث"
+
+#, fuzzy
+#~ msgid "Audit Events"
+#~ msgstr "أحداث التدقيق"
+
+#, fuzzy
+#~ msgid "The page where the event was generated."
+#~ msgstr "الصفحة التي تم فيها إنشاء الحدث."
+
+#, fuzzy
+#~ msgid "The user who generated the event."
+#~ msgstr "المستخدم الذي أنشأ الحدث."
+
+#, fuzzy
+#~ msgid "Action"
+#~ msgstr "الإجراء"
+
+#, fuzzy
+#~ msgid "The Cacti Action requested.  Hover over action to see $_POST data."
+#~ msgstr "طلب الصبار العمل. قم بالمرور فوق الإجراء لرؤية بيانات $ _POST."
+
+#, fuzzy
+#~ msgid "User Agent"
+#~ msgstr "وكيل المستخدم"
+
+#, fuzzy
+#~ msgid "The browser type of the requester."
+#~ msgstr "نوع متصفح الطالب."
+
+#, fuzzy
+#~ msgid "IP Address"
+#~ msgstr "عنوان IP"
+
+#, fuzzy
+#~ msgid "The IP Address of the requester."
+#~ msgstr "عنوان IP لمقدم الطلب."
+
+#, fuzzy
+#~ msgid "Event Time"
+#~ msgstr "وقت الحدث"
+
+#, fuzzy
+#~ msgid "The time the Event took place."
+#~ msgstr "الوقت حدث الحدث."
+
+#, fuzzy
+#~ msgid "N/A"
+#~ msgstr "N/A"
+
+#, fuzzy
+#~ msgid "Audit Event Details"
+#~ msgstr "مراجعة تفاصيل الحدث"
+
+#, fuzzy
+#~ msgid "View Cacti Audit Log"
+#~ msgstr "عرض سجل تدقيق الصبار"
+
+#, fuzzy
+#~ msgid "Technical Support"
+#~ msgstr "دعم فني"
+
+#, fuzzy
+#~ msgid "View Audit Log"
+#~ msgstr "عرض سجل التدقيق"
+
+#, fuzzy
+#~ msgid "Allows Administrators to view change activity on the Cacti server.  Administrators can also export the audit log for analysis purposes."
+#~ msgstr "يسمح للمسؤولين بعرض نشاط التغيير على خادم Cacti. يمكن للمسؤولين أيضًا تصدير سجل التدقيق لأغراض التحليل."
+
+#, fuzzy
+#~ msgid "Indefinitely"
+#~ msgstr "إلى أجل غير مسمى"
+
+#, fuzzy
+#~ msgid "%d Weeks"
+#~ msgstr "٪ د أسابيع"
+
+#, fuzzy
+#~ msgid "%d Month"
+#~ msgstr "٪ د الشهر"
+
+#, fuzzy
+#~ msgid "%d Months"
+#~ msgstr "٪ د أشهر"
+
+#, fuzzy
+#~ msgid "%d Year"
+#~ msgstr "٪ د السنة"
+
+#, fuzzy
+#~ msgid "%d Years"
+#~ msgstr "٪ د سنوات"
+
+#, fuzzy
+#~ msgid "Enable Audit Log"
+#~ msgstr "تمكين سجل التدقيق"
+
+#, fuzzy
+#~ msgid "Check this box, if you want the Audit Log to track GUI activities."
+#~ msgstr "حدد هذا المربع ، إذا كنت تريد أن يقوم سجل التدوين بتتبع أنشطة واجهة المستخدم الرسومية."
+
+#, fuzzy
+#~ msgid "Audit Log Retention"
+#~ msgstr "مراجعة سجل الاحتفاظ"
+
+#, fuzzy
+#~ msgid "How long do you wish Audit Log entries to be retained?"
+#~ msgstr "ما المدة التي ترغب في الاحتفاظ بها في إدخالات تدوين السجل؟"
+
+#, fuzzy
+#~ msgid "Misc"
+#~ msgstr "متفرقات"
+
+#, fuzzy
+#~ msgid "Audit Event Log"
+#~ msgstr "تدوين سجل الأحداث"
+
+#~ msgid "None"
+#~ msgstr "لا شيء"
+
+#~ msgid "Last Observed Inbound"
+#~ msgstr "آخر وارد لوحظ"
+
+#~ msgid "Inbound Feeds"
+#~ msgstr "الخلاصات الواردة"
+
+#~ msgid "Inbound Classes"
+#~ msgstr "الفصول الداخلية"
+
+#~ msgid "Disabled"
+#~ msgstr "معطل"
+
+#~ msgid "Unknown Agent %s"
+#~ msgstr "وكيل غير معروف %s"

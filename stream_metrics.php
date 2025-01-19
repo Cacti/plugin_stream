@@ -271,7 +271,8 @@ function stream_metrics() {
 	$sql_where  = '';
 	$sql_params = array();
 	if (get_request_var('filter') != '') {
-		$sql_where    = 'WHERE (host LIKE ? OR class LIKE ? OR field LIKE ?)';
+		$sql_where    = 'WHERE (host LIKE ? OR class LIKE ? OR field LIKE ? OR tags LIKE ?)';
+		$sql_params[] = '%' . get_request_var('filter') . '%';
 		$sql_params[] = '%' . get_request_var('filter') . '%';
 		$sql_params[] = '%' . get_request_var('filter') . '%';
 		$sql_params[] = '%' . get_request_var('filter') . '%';
@@ -328,16 +329,28 @@ function stream_metrics() {
 			'tip'     => __('The name of this Stream Receiver.', 'stream')
 		),
 		'host' => array(
-			'display' => __('Device hostname', 'stream'),
+			'display' => __('Device Hostname', 'stream'),
 			'align'   => 'left',
 			'sort'    => 'ASC',
 			'tip'     => __('The hostname of this Device.', 'stream')
 		),
 		'host_id' => array(
-			'display' => __('ID', 'stream'),
+			'display' => __('Device ID', 'stream'),
 			'align'   => 'left',
 			'sort'    => 'DESC',
 			'tip'     => __('The Cacti Device ID of this Device.', 'stream')
+		),
+		'interval_time' => array(
+			'display' => __('Interval', 'stream'),
+			'align'   => 'left',
+			'sort'    => 'ASC',
+			'tip'     => __('The stream interval provided by the stream provider.', 'stream')
+		),
+		'dstype' => array(
+			'display' => __('Data Source Type', 'stream'),
+			'align'   => 'left',
+			'sort'    => 'ASC',
+			'tip'     => __('The storage type for the Data Source provided by the stream provider.', 'stream')
 		),
 		'class' => array(
 			'display' => __('Class', 'stream'),
@@ -395,6 +408,8 @@ function stream_metrics() {
 			form_selectable_cell(filter_value($m['receiver_name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $m['receiver_id']), $id);
 			form_selectable_cell(filter_value($m['host'], get_request_var('filter')), $id);
 			form_selectable_cell($m['host_id'], $id);
+			form_selectable_cell($m['interval_time'], $id);
+			form_selectable_cell(ucfirst($m['dstype']), $id);
 			form_selectable_cell($m['class'], $id);
 			form_selectable_cell($m['class_index'], $id);
 			form_selectable_cell($m['field'], $id);

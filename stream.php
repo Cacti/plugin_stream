@@ -26,42 +26,57 @@ include('./global.php');
 include_once('./functions.php');
 
 $raw_post = file_get_contents('php://input');
-$json     = json_decode($raw_post, true);
+$enabled  = api_plugin_is_enabled('stream');
 $host     = get_client_addr();
 $agent    = $_SERVER['HTTP_USER_AGENT'];
 
-#cacti_log(json_encode($raw_post), false, 'STREAM');
-#error_log($raw_post);
-#cacti_log(json_encode($_SERVER));
+static $telegraph_receiver_id = null;
+static $collectd_receiver_id  = null;
 
-$enabled = api_plugin_is_enabled('stream');
+//cacti_log("We got some data:" . $raw_post);
+//cacti_log("The agent is $agent from host $host");
 
-if (strpos($agent, 'Telegraf') !== false && $enabled) {
-	process_telegraf($json, $host, 1, 1);
-	exit(0);
-}
-
-if (strpos($agent, 'collectd') !== false && $enabled) {
-	if (debounce_run_notification('stream_collectd_' . $host, 14410)) {
-		$log_message[] = 'WARNING: The collectd stream protocol detected but not supported.';
-		$email_message = __('WARNING: The collectd stream protocol detected but not supported.', 'stream');
-
-		if (strpos($raw_post, 'PUTVAL') !== false) {
-			$log_message[] = sprintf('WARNING: Detected collectd feed from host %s, but Format is set to Collectd.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host);
-			$email_message .= __('  Detected collectd feed from host %s, but Format is set to Collectd.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host);
+if (is_json($raw_post)) {
+	if (strpos($agent, 'Telegraf') !== false && $enabled) {
+		if ($telegraph_receiver_id == null) {
+			$telegraph_receiver_id = db_fetch_cell_prepared('SELECT sr.*
+				FROM stream_receivers AS sr
+				INNER JOIN stream_providers AS sp
+				ON sp.id = sr.provider_id
+				WHERE method = "http"
+				AND poller_id = ?',
+				array($config['poller_id']));
 		}
 
-		foreach($log_message as $message) {
-			cacti_log($message, false, 'STREAM');
+		process_telegraf($raw_post, $host, $telegraph_receiver_id, 1);
+		exit(0);
+	} elseif (strpos($agent, 'collectd') !== false && $enabled) {
+		if ($collectd_receiver_id == null) {
+			$collectd_receiver_id = db_fetch_cell_prepared('SELECT sr.*
+				FROM stream_receivers AS sr
+				INNER JOIN stream_providers AS sp
+				ON sp.id = sr.provider_id
+				WHERE method = "http"
+				AND poller_id = ?',
+				array($config['poller_id']));
 		}
 
-		admin_email(__('Unsupported Stream Feed'), $email_message);
+		process_collectd($raw_post, $host, $collectd_receiver_id, 3);
+		exit(0);
+	} else {
+		if (debounce_run_notification('stream_unknown_' . $host, 14410)) {
+			$log_message[] = "WARNING: The stream protocol detected but not supported.  Stream protocol is $agent and the host is $host";
+			$email_message = __("WARNING: The stream protocol detected but not supported.  Stream protocol is $agent and the host is $host", 'stream');
+
+			foreach($log_message as $message) {
+				cacti_log($message, false, 'STREAM');
+			}
+
+			admin_email(__('Unsupported Stream Feed'), $email_message);
+		}
+
+		exit(0);
 	}
-
-	exit(0);
-	//cacti_log('Received Agent:' . $agent);
-	//cacti_log("Post: $raw_post");
-	//cacti_log(json_encode($json, JSON_PRETTY_PRINT));
 }
 
 // Present the user a simple panel.
@@ -81,7 +96,7 @@ if (!$enabled) {
 	print '<h1>' . __esc('Stream Plugin is Not Enabled', 'stream') . '</h1>';
 	print '<p>' . __('Enable the Stream Plugin from Cacti\'s Plugin Management Interface to continue!', 'stream') . '</p>';
 } else {
-	print '<h1>' . __esc('Unknown Agent %s', $agent, 'stream') . '</h1>';
+	print '<h1>' . __esc('Agent not Supported: \'%s\'', $agent, 'stream') . '</h1>';
 	print '<p>' . __('This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format.', 'stream') . '</p>';
 	print '<p>' . __('When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams.', 'stream') . '</p>';
 }
@@ -99,8 +114,6 @@ print '<li>' . __('Collectd HTTP', 'stream') . '</li>';
 print '<li>' . __('Statsd MQTT', 'stream') . '</li>';
 print '<li>' . __('Statsd HTTP', 'stream') . '</li>';
 print '</ul>';
-
-
 
 print '<hr>';
 print '<h3>' . COPYRIGHT_YEARS . '</h3>';

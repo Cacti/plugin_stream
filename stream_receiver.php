@@ -113,11 +113,13 @@ if (function_exists('pcntl_signal')) {
 	pcntl_signal(SIGHUP, 'sig_handler');
 }
 
-$receiver  = db_fetch_row_prepared('SELECT *
-	FROM stream_receivers
-	WHERE id = ?
-	AND disabled != "on"
-	AND id > 1
+$receiver  = db_fetch_row_prepared('SELECT sr.*, sp.provider
+	FROM stream_receivers AS sr
+	INNER JOIN stream_providers AS sp
+	ON sp.id = sr.provider_id
+	WHERE sr.id = ?
+	AND sr.enabled = "on"
+	AND sp.enabled = "on"
 	AND poller_id = ?',
 	array($stream_id, $config['poller_id']));
 
@@ -135,8 +137,8 @@ if (cacti_sizeof($receiver)) {
 	cacti_log("WARNING: Stream Receiver child:$stream_id is starting up", false, 'STREAM');
 
 	// Telegraf MQTT Receiver
-	if ($receiver['provider_id'] == 2) {
-		start_mqtt_telegraf($receiver);
+	if ($receiver['provider'] == 'telegraf' || $receiver['provider'] == 'collectd') {
+		start_mqtt_receiver($receiver);
 	}
 
 	unregister_process('stream', $taskname, $config['poller_id'], getmypid());
@@ -147,7 +149,7 @@ if (cacti_sizeof($receiver)) {
 
 exit(0);
 
-function start_mqtt_telegraf($receiver) {
+function start_mqtt_receiver($receiver) {
 	global $config, $client, $reload, $taskname;
 
 	$server    = $receiver['server'];
@@ -181,17 +183,18 @@ function start_mqtt_telegraf($receiver) {
 				static $last_update = false;
 
 				if (is_receiver_enabled($receiver['id'])) {
-					$json = array();
-
 					/* get the host from the topic */
 					$tdata = explode('/', $topic);
 
 					$host  = $tdata[1];
-					$json = json_decode($message, true);
 
 					printf('%s, Received response on topic [%s]: from host %s' . PHP_EOL, date('Y-m-d H:i:s'), $topic, $host);
 
-					$metrics = process_telegraf($json, $host, $receiver['provider_id'], $receiver['id']);
+					if ($receiver['provider'] == 'telegraf') {
+						$metrics = process_telegraf($message, $host, $receiver['id'], $receiver['provider_id']);
+					} elseif ($receiver['provider'] == 'collectd') {
+						$metrics = process_collectd($message, $host, $receiver['id'], $receiver['provider_id']);
+					}
 				} else {
 					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
 				}

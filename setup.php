@@ -268,7 +268,9 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'hash', 'type' => 'varchar(32)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'disabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'method', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'system', 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'feeds', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'devices', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -285,21 +287,31 @@ function stream_setup_table() {
 	api_plugin_db_table_create ('stream', 'stream_providers', $data);
 
 	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, system)
-		VALUES (1, ?, ?, 1)',
-		array('10156244133bc569b234836a89cdc263', 'Telegraf HTTP/HTTPS'));
+		(id, hash, name, provider, method, system)
+		VALUES (1, ?, ?, ?, ?, 1)',
+		array('10156244133bc569b234836a89cdc263', 'Telegraf HTTP/HTTPS', 'telegraf', 'http'));
 
 	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, system)
-		VALUES (2, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Telegraf MQTT'));
+		(id, hash, name, provider, method, system)
+		VALUES (2, ?, ?, ?, ?, 1)',
+		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Telegraf MQTT', 'telegraph', 'mqtt'));
+
+	db_execute_prepared('REPLACE INTO stream_providers
+		(id, hash, name, provider, method, system)
+		VALUES (3, ?, ?, ?, ?, 1)',
+		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Collectd HTTP/HTTPS', 'collectd', 'http'));
+
+	db_execute_prepared('REPLACE INTO stream_providers
+		(id, hash, name, provider, method, system)
+		VALUES (4, ?, ?, ?, ?, 1)',
+		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Collectd MQTT', 'collectd', 'http'));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'disabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'server', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'port', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
@@ -322,15 +334,27 @@ function stream_setup_table() {
 
 	// Built-in Receiver for Telegraph HTTPS
 	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, disabled, server, port, username, password, topic)
+		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
 		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 1, 'Telegraph HTTP/HTTPS', '', '', '', '', '', ''));
+		array(1, 1, 'Telegraph HTTP/HTTPS', 'on', '', '', '', '', ''));
 
 	// Built-in Receiver for Telegraph MQTT on Localhost
 	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, disabled, server, port, username, password, topic)
+		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
 		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 2, 'Telegraph MQTT (Localhost)', '', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
+		array(1, 2, 'Telegraph MQTT (Localhost)', 'on', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
+
+	// Built-in Receiver for Colectd HTTP/HTTPS on Localhost
+	db_execute_prepared('INSERT INTO stream_receivers
+		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
+		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
+		array(1, 3, 'Collectd HTTP/HTTPS (Localhost)', 'on', '', '', '', '', ''));
+
+	// Built-in Receiver for Collectd MQTT on Localhost
+	db_execute_prepared('INSERT INTO stream_receivers
+		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
+		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
+		array(1, 4, 'Collectd MQTT (Localhost)', 'on', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
@@ -354,6 +378,8 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'client_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
@@ -375,10 +401,12 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['primary'] = 'provider_id`,`receiver_id`,`host`,`class`,`class_index`,`field';

@@ -70,9 +70,13 @@ function form_save() {
 	}
 
 	if (isset_request_var('save_component_provider')) {
+
 		$save['id']       = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
+		$save['hash']     = get_nfilter_request_var('hash');
 		$save['name']     = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
-		$save['disabled'] = isset_request_var('disabled') ? 'on':'';
+		$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '', false, 3);
+		$save['method']   = form_input_validate(get_nfilter_request_var('method'), 'method', '', false, 3);
+		$save['enabled']  = isset_request_var('enabled') ? 'on':'';
 
 		if (!is_error_message()) {
 			$id = sql_save($save, 'stream_providers');
@@ -104,9 +108,9 @@ function form_actions() {
 				db_execute('DELETE FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id'));
 				db_execute('DELETE FROM stream_templates WHERE ' . array_to_sql_or($selected_items, 'provider_id'));
 			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
-				db_execute('UPDATE stream_providers SET disabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_providers SET enabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
-				db_execute('UPDATE stream_providers SET disabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_providers SET enabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			}
 		}
 
@@ -207,11 +211,27 @@ function provider_edit() {
 			'size'          => '60',
 			'default'       => __('New Stream Provider', 'stream')
 		),
-		'disabled' => array(
+		'provider' => array(
+			'method'        => 'drop_array',
+			'friendly_name' => __('Provider', 'stream'),
+			'description'   => __('The Provider plugin to use to process incoming data.', 'stream'),
+			'value'         => '|arg1:provider|',
+			'array'         => array('telegraf' => __('Telegraf', 'stream'), 'collectd' => __('Collectd', 'stream')),
+			'default'       => 'telegraf'
+		),
+		'method' => array(
+			'method'        => 'drop_array',
+			'friendly_name' => __('Method', 'stream'),
+			'description'   => __('The method used to receive data by this receiver.', 'stream'),
+			'value'         => '|arg1:method|',
+			'array'         => array('http' => __('HTTP/HTTPS', 'stream'), 'mqtt' => __('MQTT', 'stream')),
+			'default'       => 'http'
+		),
+		'enabled' => array(
 			'method'        => 'checkbox',
-			'friendly_name' => __('Disabled', 'stream'),
-			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, check this checkbox.', 'stream'),
-			'value'         => '|arg1:disabled|',
+			'friendly_name' => __('Enabled', 'stream'),
+			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox.', 'stream'),
+			'value'         => '|arg1:enabled|',
 			'default'       => ''
 		),
 		'classes' => array(
@@ -242,6 +262,10 @@ function provider_edit() {
 			'method' => 'hidden_zero',
 			'value'  => '|arg1:id|'
 		),
+		'hash' => array(
+			'method' => 'hidden',
+			'value'  => '|arg1:hash|'
+		),
 		'save_component_provider' => array(
 			'method' => 'hidden',
 			'value'  => '1'
@@ -261,6 +285,10 @@ function provider_edit() {
 
 	if ($provider['last_observed'] == '0000-00-00 00:00:00' || $provider['last_observed'] == null) {
 		$provider['last_observed'] = __('Never', 'stream');
+	}
+
+	if (!isset($provider['hash']) || empty($provider['hash'])) {
+		$provider['hash'] = generate_hash();
 	}
 
 	form_start('stream_providers.php', 'providers');
@@ -450,15 +478,20 @@ function providers() {
 			'sort' => 'ASC',
 			'tip' => __('The name of this Stream Provider.', 'stream')
 		),
+		'id' => array('display' => __('ID', 'stream'),
+			'align' => 'right',
+			'sort'  => 'ASC',
+			'tip'   => __('The Provider id', 'stream')
+		),
 		'nosort' => array(
 			'display' => __('Deletable', 'stream'),
 			'align' => 'right',
 			'tip'  => __('Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider.', 'stream')
 		),
-		'disabled' => array('display' => __('Disabled', 'stream'),
+		'enabled' => array('display' => __('Enabled', 'stream'),
 			'align' => 'right',
 			'sort'  => 'DESC',
-			'tip'   => __('Is this Stream Provider Disabled?', 'stream')
+			'tip'   => __('Is this Stream Provider Enabled?', 'stream')
 		),
 		'system' => array('display' => __('Built-in', 'stream'),
 			'align' => 'right',
@@ -525,8 +558,9 @@ function providers() {
 
 			form_alternate_row('line' . $p['id'], false, $disabled);
 			form_selectable_cell(filter_value($p['name'], get_request_var('filter'), 'stream_providers.php?action=edit&id=' . $p['id']), $p['id']);
+			form_selectable_cell($p['id'], $p['id'], '', 'right');
 			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $p['id'], '', 'right');
-			form_selectable_cell($p['disabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $p['id'], '', 'right');
+			form_selectable_cell($p['enabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $p['id'], '', 'right');
 			form_selectable_cell($p['system'] == '1' ? __('Yes', 'stream'):__('No', 'stream'), $p['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($p['feeds'], '-1'), $p['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($p['devices'], '-1'), $p['id'], '', 'right');

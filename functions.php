@@ -22,15 +22,83 @@
  +-------------------------------------------------------------------------+
 */
 
-function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
+function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 1) {
+	if (strpos($raw_post, 'PUTVAL') !== false) {
+		$log_message[] = sprintf('WARNING: Detected collectd stream feed from host %s with agent %s.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host, $agent);
+		$email_message .= __('Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host, $agent);
+
+		return false;
+	}
+
+	$json    = json_decode($raw_post, true, 10, JSON_INVALID_UTF8_IGNORE | JSON_INVALID_UTF8_SUBSTITUTE);
+	$csaves  = array();
+	$metrics = 0;
+	$ip      = gethostbyname($host);
+
+	$host_id = db_fetch_cell_prepared('SELECT id
+		FROM host
+		WHERE hostname IN (?, ?)
+		AND deleted = ""',
+		array($host, $ip));
+
+	foreach($json as $r) {
+		/* for updating records in the cache table */
+		$save   = array();
+
+		$save['sequence']       = 0;
+		$save['provider_id']    = $provider_id;
+		$save['receiver_id']    = $receiver_id;
+		$save['client_address'] = $host;
+		$save['tags']           = '';
+		$save['host']           = $r['host'];
+		$save['host_id']        = $host_id > 0 ? $host_id:0;
+		$save['date_observed']  = $r['time'];
+		$save['interval']       = $r['interval'];
+		$save['class']          = $r['plugin'];
+		$save['class_index']    = $r['plugin_instance'];
+
+		foreach($r['dsnames'] as $index => $name) {
+			if ($r['type'] == $r['plugin']) {
+				$save['field']  = "{$r['type_instance']}" . ($name != 'value' ? "_{$name}":'');
+			} elseif ($r['type_instance'] != '') {
+				$save['field']  = "{$r['type']}_{$r['type_instance']}" . ($name != 'value' ? "_{$name}":'');
+			} else {
+				$save['field']  = "{$r['type']}" . ($name != 'value' ? "_{$name}":'');
+			}
+
+			$save['dstype'] = $r['dstypes'][$index];
+			$save['value']  = $r['values'][$index];
+
+			$csaves[] = $save;
+
+			$metrics++;
+		}
+	}
+
+	stream_track_device_status($host);
+
+	stream_detect_templates_and_store($csaves);
+
+	return $metrics;
+}
+
+function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1) {
+	$raw_json = json_decode($raw_post, true, 10, JSON_INVALID_UTF8_IGNORE | JSON_INVALID_UTF8_SUBSTITUTE);
+
+	//cacti_log("NOTE: Telegraf Input received from $host", false, 'STREAM');
+
 	$pjson = array();
 
-	if (isset($json['metrics']) && cacti_sizeof($json['metrics'])) {
-		foreach($json['metrics'] as $jarray) {
+	if (isset($raw_json['metrics']) && cacti_sizeof($raw_json['metrics'])) {
+		//cacti_log("Found JSON with 'metrics' Index for $host", false, 'STREAM');
+
+		foreach($raw_json['metrics'] as $jarray) {
 			$pjson[] = $jarray;
 		}
 	} else {
-		$pjson[] = $json;
+		//cacti_log("Found JSON with NO 'metrics' Index for $host", false, 'STREAM');
+
+		$pjson[] = $raw_json;
 	}
 
 	$metrics = 0;
@@ -48,8 +116,10 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 
 	$host_save = array();
 
-	foreach($pjson as $json) {
+	foreach($pjson as $index => $json) {
 		foreach($json as $key => $detail) {
+			// cacti_log("Host $host, Processing $key with " . json_encode($detail), false, 'STREAM');
+
 			switch($key) {
 				case 'fields':
 					$fields = $detail;
@@ -111,6 +181,11 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 								unset($detail['hostname']);
 
 								break;
+							case 'interface':
+								$save['class_index'] = $detail['interface'];
+								unset($detail['interface']);
+
+								break;
 							case 'ifDescr':
 								$save['class_index'] = $detail['ifDescr'];
 								unset($detail['ifDescr']);
@@ -158,6 +233,12 @@ function process_telegraf(&$json, $host, $receiver_id = 1, $provider_id = 1) {
 	stream_detect_templates_and_store($csaves);
 
 	return $metrics;
+}
+
+function is_json($string) {
+	json_decode($string);
+
+	return json_last_error() === JSON_ERROR_NONE;
 }
 
 function stream_detect_templates_and_store(&$saves) {
@@ -215,6 +296,7 @@ function stream_detect_templates_and_store(&$saves) {
 			/* check for a new host and add it if not */
 			if ($s['host_id'] == 0 && !isset($added_devices[$s['host']])) {
 				if (stream_is_approved_host($s['host']) && read_config_option('stream_host_automation') == 'on') {
+					// cacti_log("Approved Host {$s['host']}", false, 'STREAM');
 					$site_id     = stream_detect_site_id($s);
 					$location    = stream_detect_location($s);
 					$external_id = stream_detect_external_id($s);
@@ -346,8 +428,8 @@ function stream_detect_templates_and_store(&$saves) {
 		}
 	}
 
-	if (cacti_sizeof($saves_unmapped)) {
-		foreach($saves_unmapped as $s) {
+	if (cacti_sizeof($saves)) {
+		foreach($saves as $s) {
 			if (!isset($s['class_index']) || $s['class_index'] == null) {
 				$s['class_index'] = '';
 			}
@@ -358,6 +440,8 @@ function stream_detect_templates_and_store(&$saves) {
 			$save['receiver_id']   = $s['receiver_id'];
 			$save['host']          = $s['host'];
 			$save['host_id']       = $s['host_id'];
+			$save['interval_time'] = (isset($s['interval']) ? $s['interval']:'-1');
+			$save['dstype']        = (isset($s['dstype'])   ? $s['dstype']:'guage');
 			$save['field']         = $s['field'];
 			$save['class']         = $s['class'];
 			$save['class_index']   = $s['class_index'];
@@ -551,8 +635,8 @@ function is_receiver_enabled($id) {
 			INNER JOIN stream_receivers AS sr
 			ON sr.provider_id = sp.id
 			WHERE sr.id = ?
-			AND sp.disabled = ""
-			AND sr.disabled = ""',
+			AND sp.enabled = "on"
+			AND sr.enabled = "on"',
 			array($id));
 
 		$last_status[$id] = $enabled;

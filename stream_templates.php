@@ -72,7 +72,7 @@ function form_save() {
 	if (isset_request_var('save_component_template')) {
 		$save['id']       = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
 		$save['name']     = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
-		$save['disabled'] = isset_request_var('disabled') ? 'on':'';
+		$save['enabled']  = isset_request_var('enabled') ? 'on':'';
 
 		if (!is_error_message()) {
 			$id = sql_save($save, 'stream_providers_templates');
@@ -104,9 +104,9 @@ function form_actions() {
 				db_execute('DELETE FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id'));
 				db_execute('DELETE FROM stream_templates WHERE ' . array_to_sql_or($selected_items, 'provider_id'));
 			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
-				db_execute('UPDATE stream_providers SET disabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_providers SET enabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
-				db_execute('UPDATE stream_providers SET disabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_providers SET enabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			}
 		}
 
@@ -207,11 +207,11 @@ function template_edit() {
 			'size'          => '60',
 			'default'       => __('New Stream Provider', 'stream')
 		),
-		'disabled' => array(
+		'enabled' => array(
 			'method'        => 'checkbox',
-			'friendly_name' => __('Disabled', 'stream'),
-			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, check this checkbox.', 'stream'),
-			'value'         => '|arg1:disabled|',
+			'friendly_name' => __('Enabled', 'stream'),
+			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox.', 'stream'),
+			'value'         => '|arg1:enabled|',
 			'default'       => ''
 		),
 		'classes' => array(

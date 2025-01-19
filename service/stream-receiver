@@ -140,7 +140,15 @@ function start($systemd = true) {
 
 	print 'NOTE: Starting Stream Collection' . PHP_EOL;
 
-	$streams = db_fetch_assoc('SELECT * FROM stream_receivers WHERE disabled != "on"');
+	$streams = db_fetch_assoc_prepared('SELECT sr.* 
+		FROM stream_receivers AS sr
+		INNER JOIN stream_providers AS sp
+		ON sp.id = sr.provider_id
+		WHERE sr.enabled = "on" 
+		AND sp.enabled = "on" 
+		AND sp.method = "mqtt"
+		AND sr.poller_id = ?',
+		array($config['poller_id']));
 
 	if (!empty($streams)) {
 		foreach ($streams as $stream) {
@@ -172,7 +180,16 @@ function check_processes() {
 
 	print 'NOTE: Checking for new or gone stream receivers' . PHP_EOL;
 
-	$streams    = db_fetch_assoc('SELECT * FROM stream_receivers');
+	$streams = db_fetch_assoc_prepared('SELECT sr.* 
+		FROM stream_receivers AS sr
+		INNER JOIN stream_providers AS sp
+		ON sp.id = sr.provider_id
+		WHERE sr.enabled = "on" 
+		AND sp.enabled = "on" 
+		AND sp.method = "mqtt"
+		AND sr.poller_id = ?',
+		array($config['poller_id']));
+
 	$php_binary = read_config_option('path_php_binary');
 
 	foreach($streams as $stream) {
@@ -210,11 +227,19 @@ function stop() {
 
 	print 'NOTE: Stopping Stream Receiver' . PHP_EOL;
 
-	$streams    = db_fetch_assoc('SELECT * FROM stream_receivers');
-	$php_binary = read_config_option('path_php_binary');
+	$streams = db_fetch_assoc_prepared('SELECT * 
+		FROM processes 
+		WHERE tasktype = ? 
+		AND taskname LIKE ? 
+		AND taskid = ?',
+		array('stream', 'child:%', $config['poller_id']));
 
 	if (cacti_sizeof($streams)) {
-		shell_exec('ps ax | grep \'stream_receivers.php\' | grep -v \'grep\' | awk \'{ print $1 }\' | xargs kill');
+		foreach($streams as $s) {
+			print "Killing PID {$s['pid']}" . PHP_EOL;
+
+			posix_kill($s['pid'], SIGINT);
+		}
 	}
 
 	unregister_process('stream', 'master', $config['poller_id']);

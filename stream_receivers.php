@@ -65,7 +65,7 @@ function form_save() {
 		$save['poller_id']   = form_input_validate(get_nfilter_request_var('poller_id'), 'poller_id', '^[0-9]+$', false, 3);
 		$save['provider_id'] = form_input_validate(get_nfilter_request_var('provider_id'), 'provider_id', '^[0-9]+$', false, 3);
 		$save['name']        = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
-		$save['disabled']    = isset_request_var('disabled') ? 'on':'';
+		$save['enabled']     = isset_request_var('enabled') ? 'on':'';
 		$save['server']      = form_input_validate(get_nfilter_request_var('server'), 'server', '', true, 3);
 		$save['port']        = form_input_validate(get_nfilter_request_var('port'), 'port', '^[0-9]+$', true, 3);
 		$save['username']    = form_input_validate(get_nfilter_request_var('username'), 'username', '', true, 3);
@@ -101,9 +101,9 @@ function form_actions() {
 			if (get_nfilter_request_var('drp_action') == '1') { /* delete */
 				db_execute('DELETE FROM stream_receivers WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
-				db_execute('UPDATE stream_receivers SET disabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_receivers SET enabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
-				db_execute('UPDATE stream_receivers SET disabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				db_execute('UPDATE stream_receivers SET enabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			}
 		}
 
@@ -223,11 +223,11 @@ function receiver_edit() {
 			'sql'           => 'SELECT id, name FROM stream_providers ORDER BY name',
 			'value'         => '|arg1:provider_id|',
 		),
-		'disabled' => array(
+		'enabled' => array(
 			'method'        => 'checkbox',
-			'friendly_name' => __('Disabled', 'stream'),
-			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, check this checkbox.', 'stream'),
-			'value'         => '|arg1:disabled|',
+			'friendly_name' => __('Enabled', 'stream'),
+			'description'   => __('If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox.', 'stream'),
+			'value'         => '|arg1:enabled|',
 			'default'       => ''
 		),
 		'server' => array(
@@ -336,8 +336,21 @@ function receiver_edit() {
 
 	form_save_button('stream_receivers.php', 'return');
 
+	$mqtt_providers = array_rekey(
+		db_fetch_assoc('SELECT sp.id
+			FROM stream_receivers AS sr
+			INNER JOIN stream_providers AS sp
+			ON sr.provider_id = sp.id
+			WHERE sp.method = "mqtt"'),
+		'id', 'id'
+	);
+
+	$mqtt = json_encode($mqtt_providers);
+
 	?>
 	<script type='text/javascript'>
+	var mqtt = <?php print $mqtt;?>;
+
 	$(function() {
 		$('#provider_id, #poller_id').change(function() {
 			updateProvider();
@@ -347,20 +360,21 @@ function receiver_edit() {
 	});
 
 	function updateProvider() {
-		if ($('#provider_id').val() == 1) {
-			$('#row_provider_id').hide();
-			$('#row_server').hide();
-			$('#row_port').hide();
-			$('#row_username').hide();
-			$('#row_password').hide();
-			$('#row_topic').hide();
-		} else {
-			$('#row_provider_id').show();
+		var value  = $('#provider_id').val();
+		var exists = mqtt[value];
+
+		if (exists) {
 			$('#row_server').show();
 			$('#row_port').show();
 			$('#row_username').show();
 			$('#row_password').show();
 			$('#row_topic').show();
+		} else {
+			$('#row_server').hide();
+			$('#row_port').hide();
+			$('#row_username').hide();
+			$('#row_password').hide();
+			$('#row_topic').hide();
 		}
 
 		if ($('poller_id').val() == 1) {
@@ -557,10 +571,10 @@ function receivers() {
 			'align' => 'right',
 			'tip'  => __('Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template.', 'stream')
 		),
-		'disabled' => array('display' => __('Disabled', 'stream'),
+		'enabled' => array('display' => __('Enabled', 'stream'),
 			'align' => 'right',
 			'sort'  => 'DESC',
-			'tip'   => __('Is this Stream Receiver Disabled?', 'stream')
+			'tip'   => __('Is this Stream Receiver Enabled?', 'stream')
 		),
 		'system' => array(
 			'display' => __('Built-in', 'stream'),
@@ -631,7 +645,7 @@ function receivers() {
 			form_alternate_row('line' . $r['id'], false, $disabled);
 			form_selectable_cell(filter_value($r['name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $r['id']), $r['id']);
 			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $r['id'], '', 'right');
-			form_selectable_cell($r['disabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
+			form_selectable_cell($r['enabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			form_selectable_cell(is_system_receiver($r) ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['devices'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['classes'], '-1'), $r['id'], '', 'right');
