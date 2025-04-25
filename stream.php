@@ -49,6 +49,7 @@ if (is_json($raw_post)) {
 		}
 
 		process_telegraf($raw_post, $host, $telegraph_receiver_id, 1);
+
 		exit(0);
 	} elseif (strpos($agent, 'collectd') !== false && $enabled) {
 		if ($collectd_receiver_id == null) {
@@ -62,6 +63,7 @@ if (is_json($raw_post)) {
 		}
 
 		process_collectd($raw_post, $host, $collectd_receiver_id, 3);
+
 		exit(0);
 	} else {
 		if (debounce_run_notification('stream_unknown_' . $host, 14410)) {

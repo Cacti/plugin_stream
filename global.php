@@ -46,9 +46,28 @@ $cacti_version = trim($cacti_version);
 /* define cacti version */
 define('CACTI_VERSION', $cacti_version);
 #define('CACTI_VERSION_BETA', 1);
-
 /* define if cacti is in CLI mode */
-define('CACTI_CLI', (php_sapi_name() == 'cli'));
+
+if (!defined('CACTI_CLI')) {
+	define('CACTI_CLI', (php_sapi_name() == 'cli'));
+}
+
+if (!defined('CACTI_WEB')) {
+	define('CACTI_WEB', (php_sapi_name() != 'cli'));
+}
+
+if (!defined('CACTI_SERVER_OS')) {
+	define('CACTI_SERVER_OS', strstr(PHP_OS, 'WIN') ? 'win32' : 'unix');
+}
+
+/* built-in snmp support */
+if ((isset($php_snmp_support) && $php_snmp_support == false) || !function_exists('snmpget')) {
+    $config['php_snmp_support'] = false;
+} else {
+    $config['php_snmp_support'] = class_exists('SNMP');
+}
+
+define('CACTI_PHP_SNMP', $config['php_snmp_support']);
 
 if (CACTI_CLI) {
 	die('This script is only meant to run at from the Web!');
@@ -93,6 +112,15 @@ if (file_exists('../../include/config.php')) {
 if (isset($config['cacti_version'])) {
 	die('Invalid include/config.php file detected.' . PHP_EOL);
 	exit;
+}
+
+/* Set the poller_id */
+if (isset($poller_id) && $poller_id > 0) {
+	$config['poller_id'] = $poller_id;
+	define('POLLER_ID', $poller_id);
+} else {
+	$config['poller_id'] = 1;
+	define('POLLER_ID', 1);
 }
 
 /* Define global paths */
