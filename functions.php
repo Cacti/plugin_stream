@@ -52,7 +52,7 @@ function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 1) {
 		$save['tags']           = '';
 		$save['host']           = $r['host'];
 		$save['host_id']        = $host_id > 0 ? $host_id:0;
-		$save['date_observed']  = $r['time'];
+		$save['date_observed']  = date('Y-m-d H:i:s', intval($r['time']));
 		$save['interval']       = $r['interval'];
 		$save['class']          = $r['plugin'];
 		$save['class_index']    = $r['plugin_instance'];
@@ -428,30 +428,35 @@ function stream_detect_templates_and_store(&$saves) {
 		}
 	}
 
+	$sql_prefix = 'INSERT INTO stream_metrics_last (provider_id, receiver_id, host, host_id, interval_time, dstype, field, class, class_index, value, tags, last_observed) VALUES ';
+	$sql_suffix = ' ON DUPLICATE KEY UPDATE last_observed=VALUES(last_observed), value=VALUES(value)';
+	$sql_params = [];
+
 	if (cacti_sizeof($saves)) {
 		foreach($saves as $s) {
 			if (!isset($s['class_index']) || $s['class_index'] == null) {
 				$s['class_index'] = '';
 			}
 
-			$save = array();
+			$sql[] = '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
-			$save['provider_id']   = $s['provider_id'];
-			$save['receiver_id']   = $s['receiver_id'];
-			$save['host']          = $s['host'];
-			$save['host_id']       = $s['host_id'];
-			$save['interval_time'] = (isset($s['interval']) ? $s['interval']:'-1');
-			$save['dstype']        = (isset($s['dstype'])   ? $s['dstype']:'guage');
-			$save['field']         = $s['field'];
-			$save['class']         = $s['class'];
-			$save['class_index']   = $s['class_index'];
-			$save['value']         = $s['value'];
-			$save['tags']          = $s['tags'];
-			$save['last_observed'] = $s['date_observed'];
 
-			sql_save($save, 'stream_metrics_last');
+			$sql_params[] = $s['provider_id'];
+			$sql_params[] = $s['receiver_id'];
+			$sql_params[] = $s['host'];
+			$sql_params[] = $s['host_id'];
+			$sql_params[] = (isset($s['interval']) ? $s['interval']:'-1');
+			$sql_params[] = (isset($s['dstype'])   ? $s['dstype']:'guage');
+			$sql_params[] = $s['field'];
+			$sql_params[] = $s['class'];
+			$sql_params[] = $s['class_index'];
+			$sql_params[] = $s['value'];
+			$sql_params[] = $s['tags'];
+			$sql_params[] = $s['date_observed'];
 		}
 	}
+
+	db_execute_prepared($sql_prefix . implode(', ', $sql) . $sql_suffix, $sql_params);
 
 	return true;
 }
