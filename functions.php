@@ -431,6 +431,7 @@ function stream_detect_templates_and_store(&$saves) {
 	$sql_prefix = 'INSERT INTO stream_metrics_last (provider_id, receiver_id, host, host_id, interval_time, dstype, field, class, class_index, value, tags, last_observed) VALUES ';
 	$sql_suffix = ' ON DUPLICATE KEY UPDATE last_observed=VALUES(last_observed), value=VALUES(value)';
 	$sql_params = [];
+	$sql        = [];
 
 	if (cacti_sizeof($saves)) {
 		foreach($saves as $s) {
