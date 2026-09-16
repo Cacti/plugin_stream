@@ -82,6 +82,14 @@ db_fetch_cell("SELECT version FROM plugin_config WHERE directory = '$directory'"
 ### Input Validation
 Use `get_filter_request_var()` / `get_nfilter_request_var()` for request input; never read `$_GET`/`$_POST` directly. Ingested stream payloads (MQTT/HTTP JSON) must be validated/type-checked before being used to auto-create devices or graphs.
 
+`get_filter_request_var()` (and its `gfrv()` shorthand, where available) called with only the
+`$name` argument (no regex/filter as the 2nd/3rd argument) already validates the value as numeric
+and returns it as a **string** -- it does not return an int, and it halts execution if the request
+value is not numeric. Because of this, do NOT cast its output to `(int)` when the result is only
+used for string output (e.g. `print`/`echo`, string concatenation, embedding in HTML/JS); the cast
+is redundant. Only cast when the value is genuinely used in an integer/numeric context (e.g.
+arithmetic, strict `===` comparisons).
+
 ## Database Operations
 
 ### Upgrade Handling
