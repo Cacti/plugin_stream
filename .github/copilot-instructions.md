@@ -140,6 +140,12 @@ db_execute_prepared('INSERT INTO host (description) VALUES (?)', array($payload[
 
 Document all changes in `CHANGELOG.md`; use descriptive commit messages referencing issue/PR numbers when applicable.
 
+## CI & Dependency Baselines
+
+- This plugin is an explicit exception to the fleet-wide "no plugin-local composer.json" convention — see the Composer Dependencies note above; keep managing dependencies via this plugin's own `composer.json`/`composer.lock`/`vendor/`, not Cacti's.
+- Do not add a plugin-local `.phpstan.neon`/`phpstan.neon` or `.php-cs-fixer.php`/`.php-cs-fixer.dist.php` — lint/static-analysis steps run against Cacti's own config from the Cacti core checkout, targeting this plugin's directory. Use the Cacti version, not a plugin-local config.
+- Prefer Cacti's `cacti_count()`/`cacti_sizeof()` wrappers over the raw `count()`/`sizeof()` builtins in new or edited code.
+
 ## References
 
 - [Cacti main repo](https://github.com/Cacti/cacti) (develop branch)
