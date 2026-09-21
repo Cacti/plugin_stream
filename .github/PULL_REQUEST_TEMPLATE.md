@@ -4,7 +4,8 @@
 <!--- Describe your changes in detail -->
 
 ## Related Issue
-<!--- This project only accepts pull requests related to open issues -->
+<!--- If this change is related to an open issue, please link it here -->
+<!--- Not every change requires a tracked issue (e.g. maintenance, CI, or fleet-harmonization work) - "N/A" is fine when there isn't one -->
 <!--- If suggesting a new feature or change, please discuss it in an issue first -->
 <!--- If fixing a bug, there should be an issue describing it with steps to reproduce -->
 <!--- Please link to the issue here: -->
