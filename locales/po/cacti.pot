@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2025-01-18 20:53-0500\n"
+"POT-Creation-Date: 2026-09-21 12:55-0400\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -130,64 +130,64 @@ msgstr ""
 msgid "Stream"
 msgstr ""
 
-#: stream.php:75
+#: stream.php:77
 msgid "Unsupported Stream Feed"
 msgstr ""
 
-#: stream.php:84 stream.php:92
+#: stream.php:86 stream.php:94
 msgid "Cacti Stream Receiver"
 msgstr ""
 
-#: stream.php:96
+#: stream.php:98
 msgid "Stream Plugin is Not Enabled"
 msgstr ""
 
-#: stream.php:97
+#: stream.php:99
 msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
 msgstr ""
 
-#: stream.php:99
+#: stream.php:101
 #, php-format
 msgid "Agent not Supported: '%s'"
 msgstr ""
 
-#: stream.php:100
+#: stream.php:102
 msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
 msgstr ""
 
-#: stream.php:101
+#: stream.php:103
 msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
 msgstr ""
 
-#: stream.php:104
+#: stream.php:106
 msgid "The following Stream Protocols are currently Supported:"
 msgstr ""
 
-#: stream.php:106
+#: stream.php:108
 msgid "Telegraf MQTT"
 msgstr ""
 
-#: stream.php:107
+#: stream.php:109
 msgid "Telegraf HTTP"
 msgstr ""
 
-#: stream.php:110
+#: stream.php:112
 msgid "The following Stream Protocols are currently under Development:"
 msgstr ""
 
-#: stream.php:112
+#: stream.php:114
 msgid "Collectd MQTT"
 msgstr ""
 
-#: stream.php:113
+#: stream.php:115
 msgid "Collectd HTTP"
 msgstr ""
 
-#: stream.php:114
+#: stream.php:116
 msgid "Statsd MQTT"
 msgstr ""
 
-#: stream.php:115
+#: stream.php:117
 msgid "Statsd HTTP"
 msgstr ""
 
