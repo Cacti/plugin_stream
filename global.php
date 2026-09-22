@@ -34,7 +34,7 @@
 $cacti_version_file = '../../include/cacti_version';
 
 if (! file_exists($cacti_version_file)) {
-	die ('ERROR: failed to find cacti version file');
+	die('ERROR: failed to find cacti version file');
 }
 
 $cacti_version = file_get_contents($cacti_version_file, false);
