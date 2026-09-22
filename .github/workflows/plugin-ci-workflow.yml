@@ -32,7 +32,7 @@ on:
       - develop
 
 env:
-  CACTI: 1.2.x
+  CACTI: develop
 
 jobs:
   integration-test:
@@ -129,7 +129,7 @@ jobs:
       run: |
         cd ${{ github.workspace }}/cacti
         if [ -f composer.json ]; then
-          composer validate --strict || true
+          composer validate --strict
         fi
 
     - name: Install Composer Dependencies

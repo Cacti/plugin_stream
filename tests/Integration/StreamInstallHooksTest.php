@@ -2,6 +2,15 @@
 /*
  +-------------------------------------------------------------------------+
  | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
 */
 
@@ -29,9 +38,17 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 		$hooks[$registered['hook']] = $registered;
 	}
 
-	foreach (array('config_arrays', 'draw_navigation_text', 'config_settings', 'poller_bottom') as $expected) {
+	$expectedHooks = array(
+		'config_arrays'        => 'stream_config_arrays',
+		'draw_navigation_text' => 'stream_draw_navigation_text',
+		'config_settings'      => 'stream_config_settings',
+		'poller_bottom'        => 'stream_poller_bottom',
+	);
+
+	foreach ($expectedHooks as $expected => $expectedFunction) {
 		expect($hooks)->toHaveKey($expected);
 		expect($hooks[$expected]['plugin'])->toBe('stream');
+		expect($hooks[$expected]['function'])->toBe($expectedFunction);
 		expect($hooks[$expected]['file'])->toBe('setup.php');
 	}
 
@@ -44,6 +61,13 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 		return $call['fn'] === 'api_plugin_db_table_create';
 	}))));
 
-	expect($createdTables)->toContain('stream_providers');
-	expect($createdTables)->toContain('stream_metrics');
+	expect($createdTables)->toEqualCanonicalizing(array(
+		'stream_providers',
+		'stream_receivers',
+		'stream_providers_templates',
+		'stream_metrics',
+		'stream_metrics_last',
+		'stream_hosts',
+		'stream_classes_detected',
+	));
 });

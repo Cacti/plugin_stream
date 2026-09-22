@@ -2,6 +2,15 @@
 /*
  +-------------------------------------------------------------------------+
  | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
 */
 
@@ -26,9 +35,15 @@ it('creates every stream table via the plugin table-creation API', function () {
 		return $call['fn'] === 'api_plugin_db_table_create';
 	})));
 
-	expect($createdTables)->toContain('stream_providers');
-	expect($createdTables)->toContain('stream_receivers');
-	expect($createdTables)->toContain('stream_metrics');
+	expect($createdTables)->toEqualCanonicalizing(array(
+		'stream_providers',
+		'stream_receivers',
+		'stream_providers_templates',
+		'stream_metrics',
+		'stream_metrics_last',
+		'stream_hosts',
+		'stream_classes_detected',
+	));
 
 	foreach ($GLOBALS['__test_db_calls'] as $call) {
 		if ($call['fn'] === 'api_plugin_db_table_create') {

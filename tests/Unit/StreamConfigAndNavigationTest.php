@@ -2,6 +2,15 @@
 /*
  +-------------------------------------------------------------------------+
  | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
 */
 
@@ -49,7 +58,13 @@ it('augments roles with every stream admin page', function () {
 	stream_config_arrays();
 
 	expect($GLOBALS['__test_auth_augment_roles_calls'])->toHaveCount(1);
-	expect($GLOBALS['__test_auth_augment_roles_calls'][0]['files'])->toContain('stream_receivers.php');
+	expect($GLOBALS['__test_auth_augment_roles_calls'][0]['files'])->toEqualCanonicalizing(array(
+		'stream_receivers.php',
+		'stream_providers.php',
+		'stream_templates.php',
+		'stream_devices.php',
+		'stream_metrics.php',
+	));
 });
 
 it('adds the stream breadcrumb entries without disturbing existing ones', function () {
