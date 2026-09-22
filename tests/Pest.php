@@ -13,7 +13,6 @@
  | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
 */
-*/
 
 /*
  * Pest reads tests/bootstrap-unit.php through phpunit.xml's bootstrap
