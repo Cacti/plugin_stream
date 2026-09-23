@@ -119,10 +119,26 @@ if (!$force) {
 	unregister_process('stream', 'poller', $config['poller_id']);
 }
 
+/**
+ * Runs periodic housekeeping on the Stream metrics cache (currently just
+ * an OPTIMIZE TABLE on stream_metrics_last). Called from this script's
+ * main flow once daily, on the primary poller, right after midnight.
+ *
+ * @return void
+ */
 function stream_maintenance() {
 	db_execute('OPTIMIZE TABLE stream_metrics_last');
 }
 
+/**
+ * Recomputes and stores rolling 5-minute feed/device/class/metric
+ * statistics per provider and per receiver (into stream_providers and
+ * stream_receivers), and refreshes the stream_classes_detected summary
+ * table used to populate class/field selection UIs. Called from this
+ * script's main flow on every run of the primary poller.
+ *
+ * @return void
+ */
 function update_stream_statistics() {
 	$provider_stats = db_fetch_assoc("SELECT provider_id,
 		COUNT(DISTINCT receiver_id) AS feeds,
@@ -196,6 +212,18 @@ function update_stream_statistics() {
 		ON DUPLICATE KEY UPDATE fields = VALUES(fields), last_observed = VALUES(last_observed)');
 }
 
+/**
+ * Writes $message to standard output, prefixed 'DEBUG:', when this
+ * script was invoked with the '--debug' option. Called throughout this
+ * script to trace progress.
+ *
+ * @param string $message The message to print when debugging is enabled.
+ *
+ * @return void
+ *
+ * @global bool $debug Whether debug output is enabled, set from this
+ *                      script's own CLI argument parsing.
+ */
 function stream_debug($message) {
 	global $debug;
 
@@ -206,6 +234,12 @@ function stream_debug($message) {
 
 /**
  * display_version - displays version information
+ *
+ * Called from this script's own CLI argument parsing when
+ * '--version'/'-V'/'-v' is passed, and from display_help() before
+ * printing usage text.
+ *
+ * @return void
  */
 function display_version() {
 	$version = get_cacti_cli_version();
@@ -214,6 +248,12 @@ function display_version() {
 
 /**
  * display_help - displays the usage of the function
+ *
+ * Called from this script's own CLI argument parsing when
+ * '--help'/'-H'/'-h' is passed, or when an unrecognized argument was
+ * given.
+ *
+ * @return void
  */
 function display_help() {
 	display_version();

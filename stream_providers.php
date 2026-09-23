@@ -59,6 +59,13 @@ switch (get_request_var('action')) {
 		break;
 }
 
+/**
+ * Validates and saves a single Stream Provider (name, provider type,
+ * receive method, enabled flag) from the submitted edit form. Invoked
+ * from this file's dispatcher when the request's 'action' is 'save'.
+ *
+ * @return void Redirects back to the edit form for this provider.
+ */
 function form_save() {
 	// make sure ids are numeric
 	if (isset_request_var('id') && ! is_numeric(get_filter_request_var('id'))) {
@@ -92,6 +99,22 @@ function form_save() {
 	}
 }
 
+/**
+ * Handles the bulk-actions form for the Stream Providers list (delete/
+ * disable/enable). On first display, renders the confirmation dialog
+ * listing the selected providers; once confirmed, applies the chosen
+ * action to each selected row (deleting a provider also removes its
+ * associated stream_templates rows). Invoked from this file's dispatcher
+ * when the request's 'action' is 'actions'.
+ *
+ * @return void Either redirects back to this page after applying the
+ *              action, or prints the confirmation dialog and returns
+ *              nothing.
+ *
+ * @global array $stream_actions Map of bulk-action ids to their display
+ *                               labels, used for the confirmation dialog
+ *                               title.
+ */
 function form_actions() {
 	global $stream_actions;
 
@@ -196,6 +219,15 @@ function form_actions() {
 	bottom_footer();
 }
 
+/**
+ * Renders the add/edit form for a single Stream Provider, pre-populating
+ * its fields (including read-only observed-activity stats) when editing
+ * an existing provider, and assigning it a fresh unique hash when one
+ * doesn't already exist. Invoked from this file's dispatcher when the
+ * request's 'action' is 'edit'.
+ *
+ * @return void Outputs the edit form HTML directly.
+ */
 function provider_edit() {
 	/* ================= input validation ================= */
 	get_filter_request_var('id');
@@ -307,6 +339,21 @@ function provider_edit() {
 	form_save_button('stream_providers.php', 'return');
 }
 
+/**
+ * Renders the main Stream Providers list page: draws the search filter
+ * toolbar, queries stream_providers with the current filter/sort/
+ * pagination settings, and prints the paginated results table. Invoked
+ * from this file's dispatcher for the default (no 'action') request.
+ *
+ * @return void Outputs the list page HTML directly.
+ *
+ * @global array $stream_actions Map of bulk-action ids to their display
+ *                               labels, used to populate the actions
+ *                               dropdown.
+ * @global array $item_rows      Rows-per-page options offered by Cacti
+ *                               core, used to populate the 'rows' select
+ *                               list.
+ */
 function providers() {
 	global $stream_actions, $item_rows;
 
@@ -587,6 +634,19 @@ function providers() {
 	form_end();
 }
 
+/**
+ * Determines whether a provider's hash matches one of this plugin's
+ * built-in providers (Telegraf, Collectd), as opposed to a user-defined
+ * one. Currently unused/dead code: not called from anywhere else in this
+ * file (and its `array_search()` truthiness check would also
+ * misclassify a match found at array index 0, though no current caller
+ * exercises this).
+ *
+ * @param string $hash The provider's stored hash to check.
+ *
+ * @return bool True when $hash matches one of the built-in provider
+ *              hashes.
+ */
 function is_builtin_provider($hash) {
 	$system_hashes = array(
 		'10156244133bc569b234836a89cdc263',

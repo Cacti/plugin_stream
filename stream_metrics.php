@@ -44,6 +44,14 @@ switch (get_request_var('action')) {
 		break;
 }
 
+/**
+ * Deletes stream_metrics_last rows that haven't been observed within the
+ * last hour, and reports how many were removed. Invoked from this
+ * file's dispatcher when the request's 'action' is 'purge', triggered by
+ * the Metrics list's Purge button.
+ *
+ * @return void
+ */
 function stream_metrics_purge() {
 	db_execute('DELETE FROM stream_metrics_last WHERE last_observed < NOW() - INTERVAL 1 HOUR');
 
@@ -52,6 +60,18 @@ function stream_metrics_purge() {
 	raise_message('purge', __('Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day.', $rows, 'stream'), MESSAGE_LEVEL_INFO);
 }
 
+/**
+ * Renders the Stream Metrics list page: the search/filter toolbar
+ * (device, receiver, class, rows) and the paginated, sortable table of
+ * individual latest-value metric rows from stream_metrics_last, joined
+ * with their provider/receiver names. Invoked from this file's
+ * dispatcher for the default (no 'action') request.
+ *
+ * @return void Outputs the list page HTML and JavaScript directly.
+ *
+ * @global array $item_rows Rows-per-page options offered by Cacti core,
+ *                           used to populate the 'rows' select list.
+ */
 function stream_metrics() {
 	global $item_rows;
 
