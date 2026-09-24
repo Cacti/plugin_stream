@@ -380,11 +380,11 @@ function stream_poller_bottom() {
  * called by Cacti core's graph-item text substitution logic while
  * rendering a graph that uses Stream-sourced data sources.
  *
- * @param  string  The existing string to be modified
- * @param  array   The graph object that is being used for graphing
- * @param  int     The local data id from the Graph object if there
- *                 is one.  There are cases when it will be 0 like
- *                 for a COMMENT tag.
+ * @param string $txt_graph_items The existing string to be modified
+ * @param array  $graph            The graph object that is being used for graphing
+ * @param int    $local_data_id    The local data id from the Graph object if there
+ *                                is one.  There are cases when it will be 0 like
+ *                                for a COMMENT tag.
  *
  * @return string The unmodified $txt_graph_items string.
  */

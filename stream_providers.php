@@ -637,10 +637,8 @@ function providers() {
 /**
  * Determines whether a provider's hash matches one of this plugin's
  * built-in providers (Telegraf, Collectd), as opposed to a user-defined
- * one. Currently unused/dead code: not called from anywhere else in this
- * file (and its `array_search()` truthiness check would also
- * misclassify a match found at array index 0, though no current caller
- * exercises this).
+ * one. Called from providers() to decide whether to guard a provider
+ * against deletion.
  *
  * @param string $hash The provider's stored hash to check.
  *
@@ -653,7 +651,7 @@ function is_builtin_provider($hash) {
 		'8fb06e40fe5883dfebcd1eee5ce1c223'
 	);
 
-	if (array_search($hash, $system_hashes)) {
+	if (array_search($hash, $system_hashes) !== false) {
 		return true;
 	} else {
 		return false;

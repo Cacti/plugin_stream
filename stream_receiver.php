@@ -282,9 +282,9 @@ function debug($string) {
  * exiting. Registered as the handler for SIGTERM/SIGINT/SIGHUP via
  * pcntl_signal() near the top of this script.
  *
- * @param  (int) $signo - the signal that was thrown by the interface.
+ * @param int $signo The signal that was thrown by the interface.
  *
- * @return (void)
+ * @return void
  *
  * @global string $taskname               This receiver's process-
  *                                        registration task name, used to
@@ -345,6 +345,8 @@ function sig_handler($signo) {
  *
  * Called from this script's own CLI argument parsing when '--version'
  * is passed, and from display_help() before printing usage text.
+ *
+ * @return void
  */
 function display_version() {
 	$version = get_cacti_cli_version();
@@ -356,6 +358,8 @@ function display_version() {
  *
  * Called from this script's own CLI argument parsing when '--help' is
  * passed.
+ *
+ * @return void
  */
 function display_help() {
 	display_version();
