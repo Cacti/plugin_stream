@@ -633,8 +633,8 @@ function stream_setup_table() {
 
 	if (!$exists) {
 		db_execute_prepared("INSERT INTO data_input
-			(hash, name, input_string, type_id, data_sources, templates)
-			VALUES (?, ?, ?, ?, 0, 0)",
+				(hash, name, input_string, type_id)
+				VALUES (?, ?, ?, ?)",
 			array('7ed649bfa9cd627d7482b7700e88db53', 'Stream Data', '', 7));
 	} else {
 		db_execute_prepared('UPDATE data_input
@@ -651,8 +651,8 @@ function stream_setup_table() {
 
 	if (!$exists) {
 		db_execute_prepared("INSERT INTO data_input
-			(hash, name, input_string, type_id, data_sources, templates)
-			VALUES (?, ?, ?, ?, 0, 0)",
+				(hash, name, input_string, type_id)
+				VALUES (?, ?, ?, ?)",
 			array('8489967af7ec4addacc6a67ca4e36c16', 'Stream Data (Indexed)', '', 8));
 	} else {
 		db_execute_prepared('UPDATE data_input
