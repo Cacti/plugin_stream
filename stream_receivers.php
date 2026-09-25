@@ -59,6 +59,14 @@ switch (get_request_var('action')) {
 		break;
 }
 
+/**
+ * Validates and saves a single Stream Receiver (name, poller, provider,
+ * enabled flag, and MQTT connection details) from the submitted edit
+ * form. Invoked from this file's dispatcher when the request's 'action'
+ * is 'save'.
+ *
+ * @return void Redirects back to the edit form for this receiver.
+ */
 function form_save() {
 	if (isset_request_var('save_component_stream')) {
 		$save['id']          = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
@@ -86,6 +94,21 @@ function form_save() {
 	}
 }
 
+/**
+ * Handles the bulk-actions form for the Stream Receivers list (delete/
+ * disable/enable). On first display, renders the confirmation dialog
+ * listing the selected receivers; once confirmed, applies the chosen
+ * action to each selected row. Invoked from this file's dispatcher when
+ * the request's 'action' is 'actions'.
+ *
+ * @return void Either redirects back to this page after applying the
+ *              action, or prints the confirmation dialog and returns
+ *              nothing.
+ *
+ * @global array $stream_actions Map of bulk-action ids to their display
+ *                               labels, used for the confirmation dialog
+ *                               title.
+ */
 function form_actions() {
 	global $stream_actions;
 
@@ -192,6 +215,20 @@ function form_actions() {
 	bottom_footer();
 }
 
+/**
+ * Renders the add/edit form for a single Stream Receiver, pre-populating
+ * its fields (including read-only observed-activity stats) when editing
+ * an existing receiver, and wiring up the client-side JavaScript that
+ * shows/hides the MQTT connection fields based on whether the selected
+ * provider uses the 'mqtt' method. Invoked from this file's dispatcher
+ * when the request's 'action' is 'edit'.
+ *
+ * @return void Outputs the edit form HTML and JavaScript directly.
+ *
+ * @global array $fields_receiver_edit The edit form's field definitions,
+ *                                     populated here with the receiver's
+ *                                     current values.
+ */
 function receiver_edit() {
 	global $fields_receiver_edit;
 
@@ -391,6 +428,23 @@ function receiver_edit() {
 	<?php
 }
 
+/**
+ * Renders the main Stream Receivers list page: draws the search filter
+ * toolbar, queries stream_receivers (joined with usage counts) with the
+ * current filter/sort/pagination settings, and prints the paginated
+ * results table, disabling the row checkbox for receivers that aren't
+ * safely deletable. Invoked from this file's dispatcher for the default
+ * (no 'action') request.
+ *
+ * @return void Outputs the list page HTML directly.
+ *
+ * @global array $stream_actions Map of bulk-action ids to their display
+ *                               labels, used to populate the actions
+ *                               dropdown.
+ * @global array $item_rows      Rows-per-page options offered by Cacti
+ *                               core, used to populate the 'rows' select
+ *                               list.
+ */
 function receivers() {
 	global $stream_actions, $item_rows;
 
@@ -673,6 +727,17 @@ function receivers() {
 	form_end();
 }
 
+/**
+ * Determines whether a Stream Receiver is safe to delete: not a built-in
+ * system receiver, and has no associated graphs, templates, or devices.
+ * Called from receivers() to decide whether to disable a row's bulk-
+ * action checkbox.
+ *
+ * @param array $r The stream_receivers row (with graphs/templates/
+ *                 devices/system usage counts) to check.
+ *
+ * @return bool True when the receiver is safe to delete.
+ */
 function is_deletable_receiver($r) {
 	if (is_system_receiver($r)) {
 		return false;
@@ -683,6 +748,19 @@ function is_deletable_receiver($r) {
 	}
 }
 
+/**
+ * Determines whether a Stream Receiver should be treated as a protected,
+ * built-in system receiver (one of the first two receivers, or any
+ * receiver that already has graphs/templates/is flagged 'system').
+ * Called from is_deletable_receiver() to guard against deleting a core
+ * receiver.
+ *
+ * @param array $r The stream_receivers row (with graphs/templates/system
+ *                 flag and id) to check.
+ *
+ * @return bool True when the receiver should be treated as a protected
+ *              system receiver.
+ */
 function is_system_receiver($r) {
 	if ($r['graphs'] == 0 && $r['templates'] == 0 && $r['system'] == 0 && $r['id'] > 2) {
 		return false;

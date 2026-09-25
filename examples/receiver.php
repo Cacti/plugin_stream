@@ -86,6 +86,15 @@ try {
 	printf("Unable to subscribe to the topic due to %s\n", $e);
 }
 
+/**
+ * Prints a trimmed debug message to standard output. Example
+ * illustrating how a standalone Stream MQTT receiver script might log
+ * progress; called throughout this example script.
+ *
+ * @param string $string The message to print.
+ *
+ * @return void
+ */
 function debug($string) {
 	print trim($string) . PHP_EOL;
 }

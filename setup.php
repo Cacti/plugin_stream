@@ -22,6 +22,17 @@
  +-------------------------------------------------------------------------+
 */
 
+/**
+ * Installs the Stream plugin: registers its Cacti hooks (config_arrays,
+ * draw_navigation_text, config_settings, poller_bottom), registers its
+ * realm covering stream_providers.php/stream_receivers.php/
+ * stream_devices.php/stream_metrics.php/stream_templates.php, and
+ * creates its database tables. Invoked by Cacti's plugin architecture
+ * when an administrator installs this plugin from Console > Plugin
+ * Management.
+ *
+ * @return void
+ */
 function plugin_stream_install() {
 	api_plugin_register_hook('stream', 'config_arrays',         'stream_config_arrays',        'setup.php');
 	api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigation_text', 'setup.php');
@@ -33,22 +44,54 @@ function plugin_stream_install() {
 	stream_setup_table();
 }
 
+/**
+ * Uninstalls the Stream plugin; currently a no-op placeholder (this
+ * plugin's tables/settings are left in place rather than being dropped
+ * on uninstall). Invoked by Cacti's plugin architecture when an
+ * administrator uninstalls this plugin from Console > Plugin Management.
+ *
+ * @return void
+ */
 function plugin_stream_uninstall() {
 	// Do any extra Uninstall stuff here
 }
 
+/**
+ * Verifies the plugin's configuration by triggering its upgrade check.
+ * Invoked by Cacti's plugin architecture on relevant page loads.
+ *
+ * @return bool Always returns true.
+ */
 function plugin_stream_check_config() {
 	// Here we will check to ensure everything is configured
 	plugin_stream_check_upgrade();
 	return true;
 }
 
+/**
+ * Performs any schema/data migrations needed when upgrading to a newer
+ * version of this plugin, by delegating to
+ * plugin_stream_check_upgrade(). Invoked by Cacti's plugin architecture
+ * when an installed plugin's version increases.
+ *
+ * @return bool Always returns false.
+ */
 function plugin_stream_upgrade() {
 	// Here we will upgrade to the newest version
 	plugin_stream_check_upgrade();
 	return false;
 }
 
+/**
+ * Detects whether the installed plugin_config version differs from this
+ * plugin's INFO file version and, if so, updates the stored plugin_config
+ * record and re-runs the database schema setup (to add any new columns/
+ * tables). Only runs on plugins.php/stream.php/index.php. Called from
+ * plugin_stream_check_config()/plugin_stream_upgrade() and from
+ * stream_config_arrays() on every relevant page load.
+ *
+ * @return void
+ */
 function plugin_stream_check_upgrade() {
 	$files = array('plugins.php', 'stream.php', 'index.php');
 	if (!in_array(basename(get_current_page()), $files)) {
@@ -79,12 +122,54 @@ function plugin_stream_check_upgrade() {
 	}
 }
 
+/**
+ * Reads this plugin's INFO file and returns its [info] section. Used by
+ * Cacti's plugin architecture via the api_plugin_version hook, and
+ * internally by plugin_stream_check_upgrade() to detect/report the
+ * plugin's version.
+ *
+ * @return array The parsed [info] section of the plugin's INFO file (keys
+ *               such as name, version, author, homepage, longname).
+ *
+ * @global array $config Cacti global configuration array; used to locate
+ *                        the plugin's base path.
+ */
 function plugin_stream_version() {
 	global $config;
 	$info = parse_ini_file($config['base_path'] . '/plugins/stream/INFO', true);
 	return $info['info'];
 }
 
+/**
+ * Hook implementation for Cacti's 'config_arrays' filter. Inserts a new
+ * "Data Streams" menu section (Providers/Receivers/Devices/Templates/
+ * Metrics pages) immediately after the "Data Collection" section, augments
+ * the System Administration role with this plugin's pages where
+ * supported, assigns a menu glyph, populates the list of settings this
+ * plugin watches for SIGHUP-driven reload in its receiver daemons, and
+ * triggers this plugin's upgrade check. Called by Cacti core via
+ * api_plugin_hook('config_arrays', ...) while building the navigation
+ * menu.
+ *
+ * @return void
+ *
+ * @global array $menu                    Cacti's main navigation menu
+ *                                         array, rebuilt here to insert
+ *                                         this plugin's "Data Streams"
+ *                                         section after "Data Collection".
+ * @global array $menu_glyphs             Cacti's menu-section icon map,
+ *                                         extended here with the "Data
+ *                                         Streams" glyph.
+ * @global array $messages                Reserved/declared for parity
+ *                                         with other config_arrays hook
+ *                                         implementations; not used
+ *                                         directly here.
+ * @global array $stream_sighup_settings  Populated here with the setting
+ *                                         names that receiver daemons
+ *                                         re-read on SIGHUP (see
+ *                                         stream_receiver.php's
+ *                                         sig_handler()).
+ */
 function stream_config_arrays() {
 	global $menu, $menu_glyphs, $messages, $stream_sighup_settings;
 
@@ -119,6 +204,19 @@ function stream_config_arrays() {
 	plugin_stream_check_upgrade();
 }
 
+/**
+ * Hook implementation for Cacti's 'draw_navigation_text' filter. Adds
+ * breadcrumb entries for stream_providers.php's and
+ * stream_receivers.php's default/view/save actions. Called by Cacti core
+ * via api_plugin_hook('draw_navigation_text', ...) while rendering the
+ * page breadcrumb trail.
+ *
+ * @param array $nav The existing breadcrumb map contributed by Cacti
+ *                    core and other plugins.
+ *
+ * @return array The $nav array with this plugin's breadcrumb entries
+ *               added.
+ */
 function stream_draw_navigation_text($nav) {
 	$nav['stream_providers.php:'] = array(
 		'title' => __('Stream Providers', 'stream'),
@@ -165,6 +263,21 @@ function stream_draw_navigation_text($nav) {
 	return $nav;
 }
 
+/**
+ * Hook implementation for Cacti's 'config_settings' filter. Registers the
+ * "Stream" Settings tab's fields (device automation enable, and the tag-
+ * based device metadata mapping options: site/location/external-id tag
+ * names). Called by Cacti core via api_plugin_hook('config_settings',
+ * ...) while building the Settings page.
+ *
+ * @return void
+ *
+ * @global array $settings Cacti's registered Settings page fields,
+ *                         extended here with this plugin's settings
+ *                         under the 'stream' tab.
+ * @global array $tabs     Cacti's registered Settings page tabs, extended
+ *                         here with the 'stream' tab label.
+ */
 function stream_config_settings() {
 	global $settings, $tabs;
 
@@ -224,6 +337,17 @@ function stream_config_settings() {
 	}
 }
 
+/**
+ * Hook implementation for Cacti's 'poller_bottom' filter. Launches
+ * poller_stream.php as a background process to perform this plugin's
+ * per-cycle statistics/maintenance work. Called by Cacti's poller via
+ * api_plugin_hook('poller_bottom', ...) at the end of each polling cycle.
+ *
+ * @return void
+ *
+ * @global array $config Cacti global configuration array; used to locate
+ *                        the PHP binary and this plugin's poller script.
+ */
 function stream_poller_bottom() {
 	global $config;
 
@@ -251,16 +375,35 @@ function stream_poller_bottom() {
  * - Maybe |stream_receiver|
  * - etc.
  *
- * @param  string  The existing string to be modified
- * @param  array   The graph object that is being used for graphing
- * @param  int     The local data id from the Graph object if there
- *                 is one.  There are cases when it will be 0 like
- *                 for a COMMENT tag.
+ * Currently a no-op placeholder that returns its input unchanged (none of
+ * the |stream_*| substitution tokens are implemented yet). Intended to be
+ * called by Cacti core's graph-item text substitution logic while
+ * rendering a graph that uses Stream-sourced data sources.
+ *
+ * @param string $txt_graph_items The existing string to be modified
+ * @param array  $graph            The graph object that is being used for graphing
+ * @param int    $local_data_id    The local data id from the Graph object if there
+ *                                is one.  There are cases when it will be 0 like
+ *                                for a COMMENT tag.
+ *
+ * @return string The unmodified $txt_graph_items string.
  */
 function stream_substitute_query_data($txt_graph_items, $graph, $local_data_id) {
 	return $txt_graph_items;
 }
 
+/**
+ * Creates/upgrades this plugin's database tables (stream_providers,
+ * stream_receivers, stream_metrics_last, stream_hosts,
+ * stream_providers_templates, stream_classes_detected, etc.). Called
+ * from plugin_stream_install() during installation and
+ * plugin_stream_check_upgrade() during upgrades.
+ *
+ * @return void
+ *
+ * @global array $config Cacti global configuration array; used throughout
+ *                        table creation.
+ */
 function stream_setup_table() {
 	global $config;
 

@@ -22,6 +22,28 @@
  +-------------------------------------------------------------------------+
 */
 
+/**
+ * Parses a JSON-formatted collectd metrics payload posted to a Stream
+ * receiver, converting each metric into a normalized cache row (field
+ * name derived from plugin/type/instance, value, dstype, timestamp,
+ * etc.), refreshes the source device's tracked status, and detects/
+ * applies any matching graph/data templates. Called from
+ * stream_receiver.php when a receiver's configured provider is
+ * 'collectd'. Warns (and aborts) if the legacy PUTVAL wire format is
+ * detected instead of JSON.
+ *
+ * @param string $raw_post    Reference to the raw HTTP POST body
+ *                            (collectd JSON payload).
+ * @param string $host        The submitting host's name/address.
+ * @param int    $receiver_id The stream_receivers.id that received this
+ *                            payload.
+ * @param int    $provider_id The stream_providers.id identifying this as
+ *                            a collectd payload; defaults to 1.
+ *
+ * @return int|false The number of individual metrics processed, or false
+ *                    when a legacy (non-JSON) collectd payload was
+ *                    detected.
+ */
 function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 1) {
 	if (strpos($raw_post, 'PUTVAL') !== false) {
 		$log_message[] = sprintf('WARNING: Detected collectd stream feed from host %s with agent %s.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host, $agent);
@@ -82,6 +104,26 @@ function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 1) {
 	return $metrics;
 }
 
+/**
+ * Parses a JSON-formatted Telegraf metrics payload (single object or an
+ * array under a 'metrics' key) posted to a Stream receiver, extracting
+ * host/tag/field data into normalized cache rows, refreshes the source
+ * device's tracked status, and detects/applies any matching graph/data
+ * templates. Called from stream_receiver.php when a receiver's
+ * configured provider is 'telegraf'.
+ *
+ * @param string $raw_post    Reference to the raw HTTP POST body
+ *                            (Telegraf JSON payload).
+ * @param string $host        The submitting host's name/address
+ *                            (potentially overridden by a 'host'/
+ *                            'hostname' tag found in the payload).
+ * @param int    $receiver_id The stream_receivers.id that received this
+ *                            payload; defaults to 1.
+ * @param int    $provider_id The stream_providers.id identifying this as
+ *                            a Telegraf payload; defaults to 1.
+ *
+ * @return int The number of individual metrics processed.
+ */
 function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1) {
 	$raw_json = json_decode($raw_post, true, 10, JSON_INVALID_UTF8_IGNORE | JSON_INVALID_UTF8_SUBSTITUTE);
 
@@ -235,12 +277,38 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 	return $metrics;
 }
 
+/**
+ * Determines whether a string is valid JSON. Used throughout this
+ * plugin's receiver-processing code before attempting to decode a
+ * payload as JSON.
+ *
+ * @param string $string The string to check.
+ *
+ * @return bool True when $string decodes as valid JSON.
+ */
 function is_json($string) {
 	json_decode($string);
 
 	return json_last_error() === JSON_ERROR_NONE;
 }
 
+/**
+ * Processes a batch of normalized metric cache rows from a Stream
+ * receiver: auto-creates approved-but-unknown devices (when host
+ * automation is enabled), resolves each metric's mapped graph/data
+ * templates via stream_providers_templates, and upserts each metric's
+ * latest value into stream_metrics_last. Called from
+ * process_collectd()/process_telegraf() (and other provider parsers)
+ * after building a batch of parsed metrics.
+ *
+ * @param array &$saves Reference to the list of normalized metric rows
+ *                       to process/store.
+ *
+ * @return bool Always returns true.
+ *
+ * @global array $config Cacti global configuration array; used when
+ *                        auto-creating a new device via api_device_save().
+ */
 function stream_detect_templates_and_store(&$saves) {
 	global $config;
 
@@ -462,10 +530,33 @@ function stream_detect_templates_and_store(&$saves) {
 	return true;
 }
 
+/**
+ * Determines whether a previously-unknown reporting host is approved for
+ * automatic device creation. Currently always returns true (no allow-
+ * list/denial logic implemented). Called from
+ * stream_detect_templates_and_store() before auto-creating a device for
+ * a newly observed host.
+ *
+ * @param string $hostname The reporting host's name.
+ *
+ * @return bool Always returns true.
+ */
 function stream_is_approved_host($hostname) {
 	return true;
 }
 
+/**
+ * Resolves (and auto-creates if necessary) a Cacti site id for a metric
+ * row, based on a configured tag name mapped to Cacti's 'site' concept,
+ * when tag-based mapping is enabled. Called from
+ * stream_detect_templates_and_store() while auto-creating a device for a
+ * newly observed host.
+ *
+ * @param array $s The metric row, including a JSON-encoded 'tags' field.
+ *
+ * @return int The resolved (or newly created) sites.id, or 0 when tag
+ *             mapping is disabled or no matching tag was found.
+ */
 function stream_detect_site_id($s) {
 	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
 		$site_index = read_config_option('stream_tag_site');
@@ -495,6 +586,17 @@ function stream_detect_site_id($s) {
 	return 0;
 }
 
+/**
+ * Resolves a device's Location value from a configured tag name, when
+ * tag-based mapping is enabled. Called from
+ * stream_detect_templates_and_store() while auto-creating a device for a
+ * newly observed host.
+ *
+ * @param array $s The metric row, including a JSON-encoded 'tags' field.
+ *
+ * @return string The resolved location string, or '' when tag mapping is
+ *                disabled or no matching tag was found.
+ */
 function stream_detect_location($s) {
 	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
 		$location_index = read_config_option('stream_tag_location');
@@ -511,6 +613,17 @@ function stream_detect_location($s) {
 	return '';
 }
 
+/**
+ * Resolves a device's External ID value from a configured tag name, when
+ * tag-based mapping is enabled. Called from
+ * stream_detect_templates_and_store() while auto-creating a device for a
+ * newly observed host.
+ *
+ * @param array $s The metric row, including a JSON-encoded 'tags' field.
+ *
+ * @return string The resolved external id string, or '' when tag mapping
+ *                is disabled or no matching tag was found.
+ */
 function stream_detect_external_id($s) {
 	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
 		$external_id_index = read_config_option('stream_tag_external_id');
@@ -527,6 +640,22 @@ function stream_detect_external_id($s) {
 	return '';
 }
 
+/**
+ * Refreshes a reporting host's summary row in stream_hosts (record/class/
+ * metric counts, class names, mapped tag names present, last-observed
+ * time), throttled to once per minute per host via an in-process static
+ * cache to avoid excessive writes on high-frequency streams. Called from
+ * process_collectd()/process_telegraf() after processing each batch of
+ * metrics for a host.
+ *
+ * This devices structure will keep track of statistics for active
+ * devices. These devices will time out over time and update the
+ * stream_receivers and stream_providers tables.
+ *
+ * @param string $host The reporting host's name.
+ *
+ * @return bool Always returns true.
+ */
 function stream_track_device_status($host) {
 	/**
 	 * This devices structure will keep track of statistics
@@ -623,6 +752,17 @@ function stream_track_device_status($host) {
 	return true;
 }
 
+/**
+ * Determines whether a stream receiver (and its associated provider) is
+ * currently enabled, caching the result per-receiver for up to one
+ * minute to avoid repeated database lookups on high-frequency streams.
+ * Called from stream_receiver.php before processing an incoming payload
+ * for a given receiver.
+ *
+ * @param int $id The stream_receivers.id to check.
+ *
+ * @return bool True when both the receiver and its provider are enabled.
+ */
 function is_receiver_enabled($id) {
 	static $last_checked = array();
 	static $last_status  = array();

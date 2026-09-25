@@ -59,6 +59,13 @@ switch (get_request_var('action')) {
 		break;
 }
 
+/**
+ * Validates and saves a single Stream Provider Template mapping (name,
+ * enabled flag) from the submitted edit form. Invoked from this file's
+ * dispatcher when the request's 'action' is 'save'.
+ *
+ * @return void Redirects back to the edit form for this template.
+ */
 function form_save() {
 	// make sure ids are numeric
 	if (isset_request_var('id') && ! is_numeric(get_filter_request_var('id'))) {
@@ -88,6 +95,22 @@ function form_save() {
 	}
 }
 
+/**
+ * Handles the bulk-actions form for the Stream Templates list (delete/
+ * disable/enable). On first display, renders the confirmation dialog
+ * listing the selected providers; once confirmed, applies the chosen
+ * action to the underlying stream_providers rows (deleting a provider
+ * also removes its associated stream_templates rows). Invoked from this
+ * file's dispatcher when the request's 'action' is 'actions'.
+ *
+ * @return void Either redirects back to this page after applying the
+ *              action, or prints the confirmation dialog and returns
+ *              nothing.
+ *
+ * @global array $stream_actions Map of bulk-action ids to their display
+ *                               labels, used for the confirmation dialog
+ *                               title.
+ */
 function form_actions() {
 	global $stream_actions;
 
@@ -192,6 +215,14 @@ function form_actions() {
 	bottom_footer();
 }
 
+/**
+ * Renders the add/edit form for a single Stream Provider Template
+ * mapping, pre-populating its fields (including read-only observed-
+ * activity stats) when editing an existing mapping. Invoked from this
+ * file's dispatcher when the request's 'action' is 'edit'.
+ *
+ * @return void Outputs the edit form HTML directly.
+ */
 function template_edit() {
 	/* ================= input validation ================= */
 	get_filter_request_var('id');
@@ -275,6 +306,23 @@ function template_edit() {
 	form_save_button('stream_templates.php', 'return');
 }
 
+/**
+ * Renders the main Stream Provider Templates list page: draws the search
+ * filter toolbar, queries stream_providers_templates with the current
+ * filter/sort/pagination settings, and prints the paginated results
+ * table showing each mapped graph/data template's compatibility with
+ * detected metric classes. Invoked from this file's dispatcher for the
+ * default (no 'action') request.
+ *
+ * @return void Outputs the list page HTML directly.
+ *
+ * @global array $stream_actions Map of bulk-action ids to their display
+ *                               labels, used to populate the actions
+ *                               dropdown.
+ * @global array $item_rows      Rows-per-page options offered by Cacti
+ *                               core, used to populate the 'rows' select
+ *                               list.
+ */
 function provider_templates() {
 	global $stream_actions, $item_rows;
 
@@ -595,6 +643,22 @@ function provider_templates() {
 	form_end();
 }
 
+/**
+ * Builds a temporary table seeding candidate graph/data template
+ * mappings for every Stream Provider: copies each provider's existing
+ * stream_providers_templates rows, then adds an 'unmapped' placeholder
+ * row per provider summarizing every graph/data template pair driven by
+ * the given Data Input Method, for use as a staging area before the
+ * administrator confirms real mappings. Called from provider_templates()
+ * while rendering the templates list.
+ *
+ * @param int $data_input_id The data_input.id (Stream's Data Input
+ *                           Method) whose templates should be considered
+ *                           as candidates.
+ *
+ * @return string The name of the created temporary table
+ *                ('stream_providers_templates_temp').
+ */
 function create_steam_template_temp_table($data_input_id) {
 	$temp_table = 'stream_providers_templates_temp';
 
@@ -627,6 +691,22 @@ function create_steam_template_temp_table($data_input_id) {
 	return $temp_table;
 }
 
+/**
+ * Looks up the metric class already detected for a provider whose
+ * observed fields include every field named in a candidate template's
+ * data source name list, used to suggest which detected class a
+ * template mapping likely corresponds to. Called from
+ * provider_templates() while rendering each row's compatibility
+ * indicator.
+ *
+ * @param int    $provider_id The stream_providers.id to check.
+ * @param string $fields      A comma-separated list of data source field
+ *                            names the candidate template expects.
+ *
+ * @return string The detected class name (formatted as
+ *                '<Class> (Compatible)'), or '' when no matching class
+ *                was detected.
+ */
 function detect_supported_class($provider_id, $fields) {
 	$fields = explode(',', $fields);
 

@@ -149,6 +149,32 @@ if (cacti_sizeof($receiver)) {
 
 exit(0);
 
+/**
+ * Connects to the configured MQTT broker for a Telegraf/Collectd stream
+ * receiver, subscribes to its topic, and processes each inbound message
+ * via process_telegraf()/process_collectd() (when the receiver/provider
+ * are enabled), periodically sending a heartbeat and reloading the
+ * receiver's row on SIGHUP. Runs the client's blocking event loop until
+ * the process is interrupted. Called from this script's main flow when
+ * the resolved receiver's provider is 'telegraf' or 'collectd'.
+ *
+ * @param array $receiver The stream_receivers row (joined with its
+ *                        provider's name) describing the MQTT broker
+ *                        connection and topic to subscribe to.
+ *
+ * @return void
+ *
+ * @global array  $config   Cacti global configuration array; used for the
+ *                          current poller_id.
+ * @global object $client   Set to the connected MqttClient instance, so
+ *                          sig_handler() can interrupt it on shutdown.
+ * @global bool   $reload   Whether the receiver's row should be re-read
+ *                          from the database on the next message (set by
+ *                          sig_handler() on SIGHUP); cleared after
+ *                          reloading.
+ * @global string $taskname This receiver's process-registration task
+ *                          name, used for heartbeat_process() calls.
+ */
 function start_mqtt_receiver($receiver) {
 	global $config, $client, $reload, $taskname;
 
@@ -227,6 +253,18 @@ function start_mqtt_receiver($receiver) {
 	}
 }
 
+/**
+ * Writes $string to standard output when this script was invoked with
+ * the '--debug' option. Called throughout this script and
+ * start_mqtt_receiver() to trace progress.
+ *
+ * @param string $string The message to print when debugging is enabled.
+ *
+ * @return void
+ *
+ * @global bool $debug Whether debug output is enabled, set from this
+ *                      script's own CLI argument parsing.
+ */
 function debug($string) {
 	global $debug;
 
@@ -238,9 +276,33 @@ function debug($string) {
 /**
  * sig_handler - provides a generic means to catch exceptions to the Cacti log.
  *
- * @param  (int) $signo - the signal that was thrown by the interface.
+ * Handles SIGHUP by requesting a receiver-config reload (and re-reading
+ * any settings this receiver watches for changes), and SIGTERM/SIGINT by
+ * interrupting the MQTT client and unregistering this process before
+ * exiting. Registered as the handler for SIGTERM/SIGINT/SIGHUP via
+ * pcntl_signal() near the top of this script.
  *
- * @return (void)
+ * @param int $signo The signal that was thrown by the interface.
+ *
+ * @return void
+ *
+ * @global string $taskname               This receiver's process-
+ *                                        registration task name, used to
+ *                                        unregister the process on
+ *                                        shutdown.
+ * @global object $client                 The connected MqttClient
+ *                                        instance to interrupt on
+ *                                        shutdown, if any.
+ * @global bool   $force                  Whether this script was run
+ *                                        with '--force' (skips process
+ *                                        registration/unregistration).
+ * @global array  $config                 Cacti global configuration
+ *                                        array; used for the current
+ *                                        poller_id.
+ * @global bool   $reload                 Set to true on SIGHUP to signal
+ *                                        start_mqtt_receiver() to reload
+ *                                        the receiver's row.
+ * @global array  $stream_sighup_settings Settings to re-read on SIGHUP.
  */
 function sig_handler($signo) {
 	global $taskname, $client, $force, $config, $reload, $stream_sighup_settings;
@@ -280,6 +342,11 @@ function sig_handler($signo) {
 
 /**
  * display_version - displays version information
+ *
+ * Called from this script's own CLI argument parsing when '--version'
+ * is passed, and from display_help() before printing usage text.
+ *
+ * @return void
  */
 function display_version() {
 	$version = get_cacti_cli_version();
@@ -288,6 +355,11 @@ function display_version() {
 
 /**
  * display_help - displays help information
+ *
+ * Called from this script's own CLI argument parsing when '--help' is
+ * passed.
+ *
+ * @return void
  */
 function display_help() {
 	display_version();
