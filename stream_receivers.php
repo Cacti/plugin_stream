@@ -385,7 +385,7 @@ function receiver_edit() {
 	$mqtt = json_encode($mqtt_providers);
 
 	?>
-	<script type='text/javascript'>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
 	var mqtt = <?php print $mqtt;?>;
 
 	$(function() {
@@ -535,7 +535,7 @@ function receivers() {
 				</tr>
 			</table>
 			</form>
-			<script type='text/javascript'>
+			<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
 
 			function applyFilter() {
 				strURL  = 'stream_receivers.php?header=false';
