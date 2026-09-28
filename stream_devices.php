@@ -224,7 +224,7 @@ function stream_metrics() {
 				</tr>
 			</table>
 			</form>
-			<script type='text/javascript'>
+			<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
 
 			function applyFilter() {
 				strURL  = 'stream_devices.php?header=false';

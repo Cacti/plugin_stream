@@ -444,7 +444,7 @@ function providers() {
 				</tr>
 			</table>
 			</form>
-			<script type='text/javascript'>
+			<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
 
 			function applyFilter() {
 				strURL  = 'stream_providers.php?header=false';
