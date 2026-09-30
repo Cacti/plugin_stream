@@ -18,6 +18,27 @@
 */
 
 /**
+ * Returns a copy of a table definition with its array primary key
+ * normalized to the backtick-joined scalar form that
+ * api_plugin_db_table_create() expects. That API concatenates
+ * $data['primary'] straight into the CREATE statement, so an array renders
+ * as PRIMARY KEY (`Array`) and the table is never created; the array form
+ * is retained in the definitions themselves for a future db_update_table()
+ * based upgrade refresh, which requires it.
+ *
+ * @param array $data The table definition (array primary).
+ *
+ * @return array The definition with a scalar primary key.
+ */
+function stream_create_definition($data) {
+	if (isset($data['primary']) && is_array($data['primary'])) {
+		$data['primary'] = implode('`,`', $data['primary']);
+	}
+
+	return $data;
+}
+
+/**
  * Creates/upgrades this plugin's database tables (stream_providers,
  * stream_receivers, stream_metrics_last, stream_hosts,
  * stream_providers_templates, stream_classes_detected, etc.). Called
@@ -52,7 +73,7 @@ function stream_setup_table() {
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Contains the installed Stream Provider plugins';
 	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_providers', $data);
+	api_plugin_db_table_create ('stream', 'stream_providers', stream_create_definition($data));
 
 	db_execute_prepared('REPLACE INTO stream_providers
 		(id, hash, name, provider, method, system)
@@ -98,7 +119,7 @@ function stream_setup_table() {
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Contains the installed Stream Provider plugins';
 	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_receivers', $data);
+	api_plugin_db_table_create ('stream', 'stream_receivers', stream_create_definition($data));
 
 	// Built-in Receiver for Telegraph HTTPS
 	db_execute_prepared('INSERT INTO stream_receivers
@@ -137,7 +158,7 @@ function stream_setup_table() {
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Handles Mapped Data Templates to A stream provider';
 	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_providers_templates', $data);
+	api_plugin_db_table_create ('stream', 'stream_providers_templates', stream_create_definition($data));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'sequence', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'auto_increment' => true);
@@ -162,7 +183,7 @@ function stream_setup_table() {
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Transient Table that Holds Stream Metrics for Processing by the Stream Poller';
 	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_metrics', $data);
+	api_plugin_db_table_create ('stream', 'stream_metrics', stream_create_definition($data));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -181,7 +202,7 @@ function stream_setup_table() {
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Holds metrics coming in from a stream or topic without a Data Template association';
 	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_metrics_last', $data);
+	api_plugin_db_table_create ('stream', 'stream_metrics_last', stream_create_definition($data));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -199,7 +220,7 @@ function stream_setup_table() {
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Holds Cacti host to Stream Provider relationship';
 	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_hosts', $data);
+	api_plugin_db_table_create ('stream', 'stream_hosts', stream_create_definition($data));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -211,7 +232,7 @@ function stream_setup_table() {
 	$data['charset'] = 'utf8mb4';
 	$data['comment'] = 'Holds the sum of all classes and fields that have been detected since installation or when they were cleared';
 	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_classes_detected', $data);
+	api_plugin_db_table_create ('stream', 'stream_classes_detected', stream_create_definition($data));
 
 
 //	$data = array();
