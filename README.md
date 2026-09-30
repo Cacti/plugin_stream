@@ -16,6 +16,16 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 
 To install the stream plugin, simply copy the plugin_stream directory to Cacti's plugins directory and rename it to simply 'stream'. Once you have done this,go to Cacti's Plugin Management page, and Install and Enable the plugin.
 
+## Upgrading
+
+After upgrading the plugin (when new plugin files have been copied into place), restart the stream-receiver service so it runs the updated receiver code:
+
+```
+sudo systemctl restart stream-receiver
+```
+
+(or the equivalent `service`/`init.d` command on non-systemd systems). See the README in the `service` folder for the initial service setup.
+
 ## Possible Bugs and Feature Enhancements
 
 We will be adding collectd and statsd Stream Receivers before initial release.
