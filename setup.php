@@ -375,7 +375,7 @@ function stream_config_settings() {
 function stream_poller_bottom() {
 	global $config;
 
-	require_once($config['base_path'] . '/lib/poller.php');
+	include_once($config['base_path'] . '/lib/poller.php');
 
 	$command_string = trim(read_config_option('path_php_binary'));
 
