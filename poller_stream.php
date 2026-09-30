@@ -24,7 +24,7 @@
 */
 
 require(__DIR__ . '/../../include/cli_check.php');
-include_once(CACTI_PATH_LIBRARY . '/poller.php');
+require_once(CACTI_PATH_LIBRARY . '/poller.php');
 
 /* let PHP run just as long as it has to */
 ini_set('max_execution_time', '0');

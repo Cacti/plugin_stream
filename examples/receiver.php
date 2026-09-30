@@ -27,9 +27,9 @@ declare(strict_types=1);
 pcntl_async_signals(true);
 
 chdir('../../../');
-include_once('./include/cli_check.php');
+require_once('./include/cli_check.php');
 require(__DIR__ . '/../vendor/autoload.php');
-require_once('./plugins/stream/functions.php');
+require_once('./plugins/stream/includes/functions.php');
 
 use PhpMqtt\Client\ConnectionSettings;
 use PhpMqtt\Client\Examples\Shared\SimpleLogger;

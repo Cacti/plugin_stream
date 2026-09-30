@@ -23,7 +23,7 @@
 */
 
 chdir('../../');
-include('./include/auth.php');
+require('./include/auth.php');
 
 $stream_actions = array(
 	1 => __('Delete', 'streams'),
