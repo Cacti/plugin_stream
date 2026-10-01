@@ -26,25 +26,25 @@ When generating code for this repository:
 ## Project Structure
 
 ```
-stream/                    # Repository root (install to plugins/stream/ in Cacti)
-├── examples/                # Sample stream provider payloads/configs
-├── service/                    # Receiver service/process management assets
-├── templates/                    # Graph/data template XML
-├── tests/                          # Test suite
-├── vendor/                            # Composer-managed dependencies
-├── composer.json / composer.lock         # Dependency manifest
-├── functions.php                            # Core hook callbacks and shared logic
+stream/                                        # Repository root (install to plugins/stream/ in Cacti)
+├── examples/                                  # Sample stream provider payloads/configs
+├── service/                                   # Receiver service/process management assets
+├── templates/                                 # Graph/data template XML
+├── tests/                                     # Test suite
+├── vendor/                                    # Composer-managed dependencies
+├── composer.json / composer.lock              # Dependency manifest
+├── functions.php                              # Core hook callbacks and shared logic
 ├── global.php                                 # Shared bootstrap/constants
-├── poller_stream.php                            # Background poller entry point (CLI)
-├── stream.php                                     # Main dashboard/entry page
-├── stream_devices.php                               # Device automation/administration
-├── stream_metrics.php                                 # Metric administration
-├── stream_providers.php                                 # Stream provider administration
-├── stream_receiver.php / stream_receivers.php              # Receiver runtime + administration
-├── stream_templates.php                                      # Template administration
-├── INFO                                                        # Plugin metadata (name, version, compat)
+├── poller_stream.php                          # Background poller entry point (CLI)
+├── stream.php                                 # Main dashboard/entry page
+├── stream_devices.php                         # Device automation/administration
+├── stream_metrics.php                         # Metric administration
+├── stream_providers.php                       # Stream provider administration
+├── stream_receiver.php / stream_receivers.php # Receiver runtime + administration
+├── stream_templates.php                       # Template administration
+├── INFO                                       # Plugin metadata (name, version, compat)
 ├── README.md
-└── setup.php                                                    # Plugin install/uninstall/upgrade hooks
+└── setup.php                                  # Plugin install/uninstall/upgrade hooks
 ```
 
 ## Naming Conventions
