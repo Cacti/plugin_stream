@@ -145,7 +145,7 @@ function plugin_stream_check_upgrade() {
 		stream_setup_table();
 
 		// Remove files tombstoned in manifest.json plus the dev-only tests/ tree.
-		plugin_stream_prune_files();
+		stream_prune_files();
 	}
 }
 
@@ -435,7 +435,7 @@ function stream_substitute_query_data($txt_graph_items, $graph, $local_data_id) 
  * @global array $config Cacti global configuration array; used to resolve
  *                       the plugin directory.
  */
-function plugin_stream_prune_files(): void {
+function stream_prune_files(): void {
 	global $config;
 
 	$plugin_dir    = $config['base_path'] . '/plugins/stream';
@@ -521,7 +521,7 @@ function plugin_stream_prune_files(): void {
 		}
 
 		if (is_dir($path) && !is_link($path)) {
-			$removed = plugin_stream_rmtree($path);
+			$removed = stream_rmtree($path);
 		} else {
 			$removed = @unlink($path);
 		}
@@ -555,14 +555,14 @@ function plugin_stream_prune_files(): void {
 
 /**
  * Recursively deletes a directory and its contents. Symlinks are removed
- * without being followed. Helper for plugin_stream_prune_files().
+ * without being followed. Helper for stream_prune_files().
  *
  * @param string $dir Absolute path to the directory to remove.
  *
  * @return bool True if the directory and everything under it was removed;
  *              false if any entry could not be deleted.
  */
-function plugin_stream_rmtree(string $dir): bool {
+function stream_rmtree(string $dir): bool {
 	$entries = scandir($dir);
 	$ok      = true;
 
@@ -574,7 +574,7 @@ function plugin_stream_rmtree(string $dir): bool {
 		$path = $dir . '/' . $entry;
 
 		if (is_dir($path) && !is_link($path)) {
-			if (!plugin_stream_rmtree($path)) {
+			if (!stream_rmtree($path)) {
 				$ok = false;
 			}
 		} elseif (!@unlink($path)) {
