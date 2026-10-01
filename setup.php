@@ -50,6 +50,10 @@ function plugin_stream_csp_nonce(): string {
  * @return void
  */
 function plugin_stream_install() {
+	global $config;
+
+	require_once($config['base_path'] . '/plugins/stream/includes/database.php');
+
 	api_plugin_register_hook('stream', 'config_arrays',         'stream_config_arrays',        'setup.php');
 	api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigation_text', 'setup.php');
 	api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
@@ -109,10 +113,14 @@ function plugin_stream_upgrade() {
  * @return void
  */
 function plugin_stream_check_upgrade() {
+	global $config;
+
 	$files = array('plugins.php', 'stream.php', 'index.php');
 	if (!in_array(basename(get_current_page()), $files)) {
 		return;
 	}
+
+	require_once($config['base_path'] . '/plugins/stream/includes/database.php');
 
 	$info    = plugin_stream_version();
 	$current = $info['version'];
@@ -135,6 +143,9 @@ function plugin_stream_check_upgrade() {
 		);
 
 		stream_setup_table();
+
+		// Remove files tombstoned in manifest.json plus the dev-only tests/ tree.
+		stream_prune_files();
 	}
 }
 
@@ -409,376 +420,171 @@ function stream_substitute_query_data($txt_graph_items, $graph, $local_data_id) 
 }
 
 /**
- * Creates/upgrades this plugin's database tables (stream_providers,
- * stream_receivers, stream_metrics_last, stream_hosts,
- * stream_providers_templates, stream_classes_detected, etc.). Called
- * from plugin_stream_install() during installation and
- * plugin_stream_check_upgrade() during upgrades.
+ * Removes files and directories that a previous version of this plugin
+ * shipped but that have since moved or been deleted, using the tombstone
+ * and whitelist lists in manifest.json. Whitelisted (user-data) paths and
+ * any VCS metadata (.git*) are never touched; the dev-only tests/ tree is
+ * removed. Any path that resolves outside the plugin directory (a tampered
+ * manifest.json) is refused, and any file/directory that cannot be removed
+ * (e.g. read-only) is reported to the Cacti log. Any top-level entry that is
+ * neither expected nor a tombstone nor whitelisted is logged to the Cacti
+ * log and left in place. Called on a plugin version change.
  *
  * @return void
  *
- * @global array $config Cacti global configuration array; used throughout
- *                        table creation.
+ * @global array $config Cacti global configuration array; used to resolve
+ *                       the plugin directory.
  */
-function stream_setup_table() {
+function stream_prune_files(): void {
 	global $config;
 
-	$data = array();
-	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
-	$data['columns'][] = array('name' => 'hash', 'type' => 'varchar(32)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'method', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'system', 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'feeds', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'devices', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'devices_unmanaged', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
-	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
-	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
-	$data['columns'][] = array('name' => 'data_sources', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
-	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
-	$data['primary'] = 'id';
-	$data['type'] = 'InnoDB';
-	$data['comment'] = 'Contains the installed Stream Provider plugins';
-	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_providers', $data);
+	$plugin_dir    = $config['base_path'] . '/plugins/stream';
+	$manifest_path = $plugin_dir . '/manifest.json';
 
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (1, ?, ?, ?, ?, 1)',
-		array('10156244133bc569b234836a89cdc263', 'Telegraf HTTP/HTTPS', 'telegraf', 'http'));
-
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (2, ?, ?, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Telegraf MQTT', 'telegraph', 'mqtt'));
-
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (3, ?, ?, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Collectd HTTP/HTTPS', 'collectd', 'http'));
-
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (4, ?, ?, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Collectd MQTT', 'collectd', 'http'));
-
-	$data = array();
-	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
-	$data['columns'][] = array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'server', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'port', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'topic', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'devices', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'devices_unmanaged', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'templates', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'graphs', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
-	$data['columns'][] = array('name' => 'data_sources', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => true, 'default' => '0');
-	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
-	$data['primary'] = 'id';
-	$data['type'] = 'InnoDB';
-	$data['comment'] = 'Contains the installed Stream Provider plugins';
-	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_receivers', $data);
-
-	// Built-in Receiver for Telegraph HTTPS
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 1, 'Telegraph HTTP/HTTPS', 'on', '', '', '', '', ''));
-
-	// Built-in Receiver for Telegraph MQTT on Localhost
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 2, 'Telegraph MQTT (Localhost)', 'on', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
-
-	// Built-in Receiver for Colectd HTTP/HTTPS on Localhost
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 3, 'Collectd HTTP/HTTPS (Localhost)', 'on', '', '', '', '', ''));
-
-	// Built-in Receiver for Collectd MQTT on Localhost
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 4, 'Collectd MQTT (Localhost)', 'on', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
-
-	$data = array();
-	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
-	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'provider_hash', 'type' => 'varchar(32)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'fields', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'data_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'graph_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['primary'] = 'id';
-	$data['unique_key'] = 'provider_id`,`class`,`data_template_id`,`graph_template_id';
-	$data['type'] = 'InnoDB';
-	$data['comment'] = 'Handles Mapped Data Templates to A stream provider';
-	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_providers_templates', $data);
-
-	$data = array();
-	$data['columns'][] = array('name' => 'sequence', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'auto_increment' => true);
-	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'client_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'local_data_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'rrd_name', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'date_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
-	$data['primary'] = 'sequence';
-	$data['keys'][] = array('name' => 'local_data_id', 'columns' => 'local_data_id');
-	$data['keys'][] = array('name' => 'host_date_observed', 'columns' => array('host', 'date_observed'));
-	$data['type'] = 'InnoDB';
-	$data['comment'] = 'Transient Table that Holds Stream Metrics for Processing by the Stream Poller';
-	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_metrics', $data);
-
-	$data = array();
-	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
-	$data['primary'] = 'provider_id`,`receiver_id`,`host`,`class`,`class_index`,`field';
-	$data['type'] = 'InnoDB';
-	$data['comment'] = 'Holds metrics coming in from a stream or topic without a Data Template association';
-	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_metrics_last', $data);
-
-	$data = array();
-	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'host_tags', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'class_names', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
-	$data['primary'] = 'provider_id`,`host';
-	$data['keys'][] = array('name' => 'provider_id', 'columns' => 'provider_id');
-	$data['type'] = 'InnoDB';
-	$data['comment'] = 'Holds Cacti host to Stream Provider relationship';
-	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_hosts', $data);
-
-	$data = array();
-	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'fields', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
-	$data['primary'] = 'provider_id`,`class';
-	$data['type'] = 'InnoDB';
-	$data['charset'] = 'utf8mb4';
-	$data['comment'] = 'Holds the sum of all classes and fields that have been detected since installation or when they were cleared';
-	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_classes_detected', $data);
-
-
-//	$data = array();
-//	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-//	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-//	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-//	$data['columns'][] = array('name' => 'local_data_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-//	$data['columns'][] = array('name' => 'rrd_name', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
-//	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-//	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-//	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-//	$data['primary'] = 'local_data_id`,`rrd_name';
-//	$data['keys'][] = array('name' => 'idx_unique', 'columns' => 'provider_id`,`field`,`class`,`class_index');
-//	$data['type'] = 'InnoDB';
-//	$data['comment'] = 'Holds the relationship between a stream source and its local data id';
-//	$data['row_format'] = 'Dynamic';
-//	api_plugin_db_table_create ('stream', 'stream_data_sources', $data);
-
-//	$data = array();
-//	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-//	$data['columns'][] = array('name' => 'client_address', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-//	$data['columns'][] = array('name' => 'method', 'type' => 'varchar(20)', 'NULL' => false, 'default' => 'https');
-//	$data['columns'][] = array('name' => 'data_sources', 'type' => 'int', 'unsigned' => true, 'NULL' => false, 'default' => '0');
-//	$data['primary'] = 'provider_id`,`source_address';
-//	$data['type'] = 'InnoDB';
-//	$data['comment'] = 'Holds relationship of an incoming steam to a provider id';
-//	$data['row_format'] = 'Dynamic';
-//	api_plugin_db_table_create ('stream', 'stream_sources', $data);
-
-//	$data = array();
-//	$data['columns'][] = array('name' => 'tagname', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-//	$data['columns'][] = array('name' => 'host_field', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
-//	$data['primary'] = 'tagname`,`host_field';
-//	$data['type'] = 'InnoDB';
-//	$data['comment'] = 'Allows Tags to populate Device columns';
-//	$data['row_format'] = 'Dynamic';
-//	api_plugin_db_table_create ('stream', 'stream_tags_to_device', $data);
-
-	// Stream Data
-	$exists = db_fetch_cell_prepared('SELECT COUNT(*)
-		FROM data_input
-		WHERE hash = ?',
-		array('7ed649bfa9cd627d7482b7700e88db53'));
-
-	if (!$exists) {
-		db_execute_prepared("INSERT INTO data_input
-				(hash, name, input_string, type_id)
-				VALUES (?, ?, ?, ?)",
-			array('7ed649bfa9cd627d7482b7700e88db53', 'Stream Data', '', 7));
-	} else {
-		db_execute_prepared('UPDATE data_input
-			SET name = ?
-			WHERE hash = ?',
-			array('Stream Data', '7ed649bfa9cd627d7482b7700e88db53'));
+	if (!is_readable($manifest_path)) {
+		return;
 	}
 
-	// Stream Data (Indexed)
-	$exists = db_fetch_cell_prepared('SELECT COUNT(*)
-		FROM data_input
-		WHERE hash =?',
-		array('8489967af7ec4addacc6a67ca4e36c16'));
+	$manifest = json_decode((string) file_get_contents($manifest_path), true);
 
-	if (!$exists) {
-		db_execute_prepared("INSERT INTO data_input
-				(hash, name, input_string, type_id)
-				VALUES (?, ?, ?, ?)",
-			array('8489967af7ec4addacc6a67ca4e36c16', 'Stream Data (Indexed)', '', 8));
-	} else {
-		db_execute_prepared('UPDATE data_input
-			SET name = ?
-			WHERE hash = ?',
-			array('Stream Data (Indexed)', '8489967af7ec4addacc6a67ca4e36c16'));
+	if (!is_array($manifest)) {
+		cacti_log('WARNING: stream manifest.json could not be parsed; skipping file prune', false, 'STREAM');
+
+		return;
 	}
 
-	// Stream Data Input/Output Fields
-	$data_input_id = db_fetch_cell_prepared('SELECT id
-		FROM data_input
-		WHERE hash = ?',
-		array('7ed649bfa9cd627d7482b7700e88db53'));
+	$tombstones = isset($manifest['tombstones']) && is_array($manifest['tombstones']) ? $manifest['tombstones'] : [];
+	$expected   = isset($manifest['expected'])   && is_array($manifest['expected'])   ? $manifest['expected']   : [];
+	$whitelist  = isset($manifest['whitelist'])  && is_array($manifest['whitelist'])  ? $manifest['whitelist']  : [];
 
-	$hashes['c18bed538761eb9dbdd79031830ef3a7'] = array(
-		'data_input_id' => $data_input_id,
-		'name'          => 'The value returned be the stream service',
-		'data_name'     => 'value',
-		'input_output'  => 'out',
-		'type_code'     => '',
-		'update_rra'    => 'on'
-	);
-
-	$hashes['1d85beeb34e5329ca28ce150666e72ad'] = array(
-		'data_input_id' => $data_input_id,
-		'name'          => 'The Data Class',
-		'data_name'     => 'class',
-		'input_output'  => 'in',
-		'type_code'     => '',
-		'update_rra'    => ''
-	);
-
-	$hashes['3f68a0a7f0fcf03da414b4fb036ee4c5'] = array(
-		'data_input_id' => $data_input_id,
-		'name'          => 'The Data Class Field',
-		'data_name'     => 'field',
-		'input_output'  => 'in',
-		'type_code'     => '',
-		'update_rra'    => ''
-	);
-
-	// Stream Data (Indexed) Input/Output Fields
-	$data_input_id = db_fetch_cell_prepared('SELECT id
-		FROM data_input
-		WHERE hash = ?',
-		array('8489967af7ec4addacc6a67ca4e36c16'));
-
-	$hashes['61e7ba6365438e97220f02756a227a4a'] = array(
-		'data_input_id' => $data_input_id,
-		'name'          => 'Index Type',
-		'data_name'     => 'index_type',
-		'input_output'  => 'in',
-		'type_code'     => 'index_type',
-		'update_rra'    => ''
-	);
-
-	$hashes['58300df7bedfb0360a3b1d716ba744b3'] = array(
-		'data_input_id' => $data_input_id,
-		'name'          => 'Index Value',
-		'data_name'     => 'index_value',
-		'input_output'  => 'in',
-		'type_code'     => 'index_value',
-		'update_rra'    => ''
-	);
-
-	$hashes['3db8579028a6890a60a3d0622d319b6f'] = array(
-		'data_input_id' => $data_input_id,
-		'name'          => 'Output Type ID',
-		'data_name'     => 'output_type',
-		'input_output'  => 'in',
-		'type_code'     => 'output_type',
-		'update_rra'    => ''
-	);
-
-	foreach($hashes as $hash => $data) {
-		$exists = db_fetch_cell_prepared('SELECT COUNT(*)
-			FROM data_input_fields
-			WHERE hash = ?',
-			array($hash));
-
-		if (!$exists) {
-			db_execute_prepared("INSERT INTO data_input_fields
-				(hash, data_input_id, name, data_name, input_output, update_rra, type_code)
-				VALUES (?, ?, ?, ?, ?, ?, ?)",
-				array(
-					$hash,
-					$data_input_id,
-					$data['name'],
-					$data['data_name'],
-					$data['input_output'],
-					$data['update_rra'],
-					$data['type_code']
-				)
-			);
-		} else {
-			db_execute_prepared("UPDATE data_input_fields
-				SET data_input_id = ?, name = ?, data_name = ?,
-				input_output = ?, update_rra = ?, type_code = ?
-				WHERE hash = ?",
-				array(
-					$data_input_id,
-					$data['name'],
-					$data['data_name'],
-					$data['input_output'],
-					$data['update_rra'],
-					$data['type_code'],
-					$hash
-				)
-			);
+	$protected = function (string $rel) use ($whitelist): bool {
+		if (strncmp($rel, '.git', 4) === 0 || strncmp($rel, '.md', 3) === 0) {
+			return true;
 		}
+
+		foreach ($whitelist as $entry) {
+			$entry = trim((string) $entry, '/');
+
+			if ($entry !== '' && ($rel === $entry
+				|| strncmp($rel, $entry . '/', strlen($entry) + 1) === 0
+				|| strncmp($entry, $rel . '/', strlen($rel) + 1) === 0)) {
+				return true;
+			}
+		}
+
+		return false;
+	};
+
+	// Security: resolve the plugin directory so a tampered manifest.json
+	// cannot steer the prune outside of it.
+	$plugin_real = realpath($plugin_dir);
+
+	// Remove tombstoned (moved/deleted) paths plus the dev-only tests/
+	// tree and the phpunit.xml test configuration.
+	$remove   = $tombstones;
+	$remove[] = 'tests/';
+	$remove[] = 'phpunit.xml';
+
+	foreach ($remove as $rel) {
+		$rel = trim((string) $rel, '/');
+
+		if ($rel === '' || $protected($rel)) {
+			continue;
+		}
+
+		// A tombstone must never contain '.'/'..' segments; a tampered manifest
+		// could use them to escape the plugin directory or target its root.
+		$segments = explode('/', $rel);
+
+		if (in_array('.', $segments, true) || in_array('..', $segments, true)) {
+			cacti_log(sprintf('WARNING: stream prune refused to remove %s: path contains a traversal segment (tampered manifest.json?)', $rel), false, 'STREAM');
+
+			continue;
+		}
+
+		$path = $plugin_dir . '/' . $rel;
+
+		if (!is_link($path) && !file_exists($path)) {
+			continue;
+		}
+
+		// Refuse any path that, after resolving symlinks and ../ segments,
+		// escapes the plugin directory (protects user data from a tampered
+		// manifest.json).
+		$anchor = is_link($path) ? dirname($path) : $path;
+		$real   = realpath($anchor);
+
+		if ($real === false || ($real !== $plugin_real && strncmp($real, $plugin_real . DIRECTORY_SEPARATOR, strlen((string) $plugin_real) + 1) !== 0)) {
+			cacti_log(sprintf('WARNING: stream prune refused to remove %s: path resolves outside the plugin directory (tampered manifest.json?)', $rel), false, 'STREAM');
+
+			continue;
+		}
+
+		if (is_dir($path) && !is_link($path)) {
+			$removed = stream_rmtree($path);
+		} else {
+			$removed = @unlink($path);
+		}
+
+		if (!$removed) {
+			cacti_log(sprintf('WARNING: stream upgrade could not remove %s (check file/directory permissions)', $rel), false, 'STREAM');
+		}
+	}
+
+	// Surface any top-level entry the manifest does not account for.
+	$known = [];
+
+	foreach (array_merge($expected, $tombstones) as $entry) {
+		$top = explode('/', trim((string) $entry, '/'))[0];
+
+		if ($top !== '') {
+			$known[$top] = true;
+		}
+	}
+
+	$entries = scandir($plugin_dir);
+
+	foreach (($entries !== false ? $entries : []) as $entry) {
+		if ($entry === '.' || $entry === '..' || $entry === 'tests' || $entry === 'phpunit.xml' || $protected($entry) || isset($known[$entry])) {
+			continue;
+		}
+
+		cacti_log(sprintf('WARNING: stream upgrade found a file/directory not described in manifest.json: %s (left in place)', $entry), false, 'STREAM');
 	}
 }
 
+/**
+ * Recursively deletes a directory and its contents. Symlinks are removed
+ * without being followed. Helper for stream_prune_files().
+ *
+ * @param string $dir Absolute path to the directory to remove.
+ *
+ * @return bool True if the directory and everything under it was removed;
+ *              false if any entry could not be deleted.
+ */
+function stream_rmtree(string $dir): bool {
+	$entries = scandir($dir);
+	$ok      = true;
+
+	foreach (($entries !== false ? $entries : []) as $entry) {
+		if ($entry === '.' || $entry === '..') {
+			continue;
+		}
+
+		$path = $dir . '/' . $entry;
+
+		if (is_dir($path) && !is_link($path)) {
+			if (!stream_rmtree($path)) {
+				$ok = false;
+			}
+		} elseif (!@unlink($path)) {
+			$ok = false;
+		}
+	}
+
+	if (!@rmdir($dir)) {
+		$ok = false;
+	}
+
+	return $ok;
+}

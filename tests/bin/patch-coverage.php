@@ -160,6 +160,17 @@ foreach ($clover->xpath('//file') as $file) {
  * Empty by default; add entries per repository as the need arises.
  */
 $unmeasured_allowlist = [
+	'includes/database.php',  // install/upgrade schema bootstrap; require_once's the live Cacti library, only runs during a real install/upgrade
+	'global.php',             // plugin bootstrap loaded by Cacti core on page load; not isolable in the unit process
+	'poller_stream.php',      // CLI poller entry point (require cli_check.php); not loadable in the isolated unit process
+	'stream.php',             // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_devices.php',     // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_metrics.php',     // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_providers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_receivers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_templates.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_receiver.php',    // receiver daemon entry point; not loadable in the isolated unit process
+	'examples/receiver.php',  // example script; not part of the runtime plugin
 ];
 $unmeasured            = array_values(array_diff(array_keys($changed), array_keys($measured)));
 $unexpected_unmeasured = array_values(array_diff($unmeasured, $unmeasured_allowlist));

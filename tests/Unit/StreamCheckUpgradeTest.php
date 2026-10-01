@@ -54,12 +54,29 @@ it('does nothing further when the stored version already matches', function () {
 });
 
 it('updates plugin_config and re-runs table setup when the version drifts', function () {
-	$info = plugin_stream_version();
+	$realBase = $GLOBALS['config']['base_path'];
+	$info     = plugin_stream_version();
+
+	// Load the relocated schema library from the real checkout so its functions
+	// are defined before we sandbox base_path for the upgrade-time prune.
+	require_once $realBase . '/plugins/stream/includes/database.php';
 
 	test_set_current_page('plugins.php');
 	stream_test_set_db_fetch_cell_prepared_return('0.0.0');
 
-	plugin_stream_check_upgrade();
+	// Sandbox base_path (a copy of the real INFO keeps the asserted params
+	// identical) so the prune runs against a throwaway tree, never the checkout.
+	$base = sys_get_temp_dir() . '/stream-upg-' . uniqid();
+	mkdir($base . '/plugins/stream/includes', 0777, true);
+	copy($realBase . '/plugins/stream/INFO', $base . '/plugins/stream/INFO');
+	file_put_contents($base . '/plugins/stream/includes/database.php', "<?php\n");
+	$GLOBALS['config']['base_path'] = $base;
+
+	try {
+		plugin_stream_check_upgrade();
+	} finally {
+		$GLOBALS['config']['base_path'] = $realBase;
+	}
 
 	$updates = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'UPDATE plugin_config') !== false;

@@ -20,6 +20,7 @@
 
 beforeAll(function () {
 	require_once __DIR__ . '/../../setup.php';
+	require_once __DIR__ . '/../../includes/database.php';
 });
 
 beforeEach(function () {
@@ -66,4 +67,29 @@ it('seeds the 4 built-in stream providers and their default receivers', function
 	});
 
 	expect($receiverSeeds)->toHaveCount(4);
+});
+
+it('creates every table with the expected primary key', function () {
+	stream_setup_table();
+
+	$primaries = array();
+
+	foreach ($GLOBALS['__test_db_calls'] as $call) {
+		if ($call['fn'] === 'api_plugin_db_table_create') {
+			$primaries[$call['table']] = $call['data']['primary'];
+		}
+	}
+
+	// stream_create_definition() normalizes the array primary key to the
+	// backtick-joined scalar form api_plugin_db_table_create() emits, so a
+	// mistyped or reordered composite key is caught here.
+	expect($primaries)->toBe(array(
+		'stream_providers'            => 'id',
+		'stream_receivers'            => 'id',
+		'stream_providers_templates'  => 'id',
+		'stream_metrics'              => 'sequence',
+		'stream_metrics_last'         => 'provider_id`,`receiver_id`,`host`,`class`,`class_index`,`field',
+		'stream_hosts'                => 'provider_id`,`host',
+		'stream_classes_detected'     => 'provider_id`,`class',
+	));
 });

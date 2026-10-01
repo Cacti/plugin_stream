@@ -106,7 +106,7 @@ $config = array();
 
 /* Include configuration, or use the defaults */
 if (file_exists('../../include/config.php')) {
-	include('../../include/config.php');
+	require('../../include/config.php');
 }
 
 if (isset($config['cacti_version'])) {
@@ -124,7 +124,7 @@ if (isset($poller_id) && $poller_id > 0) {
 }
 
 /* Define global paths */
-include(__DIR__ . '/../../include/global_path.php');
+require(__DIR__ . '/../../include/global_path.php');
 
 /* Set the poller_id */
 if (isset($poller_id)) {
@@ -235,11 +235,11 @@ if (isset($input_whitelist)) {
 $no_http_header_files = array();
 
 /* include base modules */
-include_once(__DIR__ . '/vendor/autoload.php');
-include_once($config['library_path'] . '/database.php');
-include_once($config['library_path'] . '/functions.php');
-include_once($config['include_path'] . '/global_constants.php');
-include_once($config['include_path'] . '/vendor/autoload.php');
+require_once(__DIR__ . '/vendor/autoload.php');
+require_once($config['library_path'] . '/database.php');
+require_once($config['library_path'] . '/functions.php');
+require_once($config['include_path'] . '/global_constants.php');
+require_once($config['include_path'] . '/vendor/autoload.php');
 
 $filename = get_current_page();
 
@@ -366,23 +366,23 @@ if ($config['is_web']) {
 
 define('CACTI_DATE_TIME_FORMAT', date_time_format());
 
-include_once($config['include_path'] . '/global_languages.php');
-include_once($config['library_path'] . '/auth.php');
-include_once($config['library_path'] . '/plugins.php');
-include_once($config['include_path'] . '/plugins.php');
-include_once($config['library_path'] . '/html_validate.php');
-include_once($config['library_path'] . '/html_utility.php');
-include_once($config['include_path'] . '/global_arrays.php');
-include_once($config['include_path'] . '/global_settings.php');
-include_once($config['include_path'] . '/global_form.php');
-include_once($config['library_path'] . '/html.php');
-include_once($config['library_path'] . '/html_form.php');
-include_once($config['library_path'] . '/html_filter.php');
-include_once($config['library_path'] . '/variables.php');
-include_once($config['library_path'] . '/mib_cache.php');
-include_once($config['library_path'] . '/snmpagent.php');
-include_once($config['library_path'] . '/aggregate.php');
-include_once($config['library_path'] . '/api_automation.php');
+require_once($config['include_path'] . '/global_languages.php');
+require_once($config['library_path'] . '/auth.php');
+require_once($config['library_path'] . '/plugins.php');
+require_once($config['include_path'] . '/plugins.php');
+require_once($config['library_path'] . '/html_validate.php');
+require_once($config['library_path'] . '/html_utility.php');
+require_once($config['include_path'] . '/global_arrays.php');
+require_once($config['include_path'] . '/global_settings.php');
+require_once($config['include_path'] . '/global_form.php');
+require_once($config['library_path'] . '/html.php');
+require_once($config['library_path'] . '/html_form.php');
+require_once($config['library_path'] . '/html_filter.php');
+require_once($config['library_path'] . '/variables.php');
+require_once($config['library_path'] . '/mib_cache.php');
+require_once($config['library_path'] . '/snmpagent.php');
+require_once($config['library_path'] . '/aggregate.php');
+require_once($config['library_path'] . '/api_automation.php');
 
 /* set config cacti_version for plugins */
 $config['cacti_version'] = CACTI_VERSION;

@@ -22,8 +22,8 @@
  +-------------------------------------------------------------------------+
 */
 
-include('./global.php');
-include_once('./functions.php');
+require('./global.php');
+require_once('./includes/functions.php');
 
 $raw_post = file_get_contents('php://input');
 $enabled  = api_plugin_is_enabled('stream');

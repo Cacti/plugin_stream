@@ -40,11 +40,11 @@ ini_set('max_execution_time', '-1');
 ob_implicit_flush();
 
 chdir(__DIR__ . '/../../');
-include('./include/cli_check.php');
+require('./include/cli_check.php');
 require(__DIR__ . '/vendor/autoload.php');
-include_once($config['base_path'] . '/lib/poller.php');
-include_once($config['base_path'] . '/plugins/stream/setup.php');
-include_once($config['base_path'] . '/plugins/stream/functions.php');
+require_once($config['base_path'] . '/lib/poller.php');
+require_once($config['base_path'] . '/plugins/stream/setup.php');
+require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 
 use PhpMqtt\Client\ConnectionSettings;
 use PhpMqtt\Client\Examples\Shared\SimpleLogger;

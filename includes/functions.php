@@ -312,20 +312,20 @@ function is_json($string) {
 function stream_detect_templates_and_store(&$saves) {
 	global $config;
 
-	include_once(CACTI_PATH_LIBRARY . '/api_device.php');
-	include_once(CACTI_PATH_LIBRARY . '/api_automation.php');
-	include_once(CACTI_PATH_LIBRARY . '/api_data_source.php');
-	include_once(CACTI_PATH_LIBRARY . '/api_device.php');
-	include_once(CACTI_PATH_LIBRARY . '/api_graph.php');
-	include_once(CACTI_PATH_LIBRARY . '/api_tree.php');
-	include_once(CACTI_PATH_LIBRARY . '/data_query.php');
-	include_once(CACTI_PATH_LIBRARY . '/html_tree.php');
-	include_once(CACTI_PATH_LIBRARY . '/ping.php');
-	include_once(CACTI_PATH_LIBRARY . '/poller.php');
-	include_once(CACTI_PATH_LIBRARY . '/reports.php');
-	include_once(CACTI_PATH_LIBRARY . '/snmp.php');
-	include_once(CACTI_PATH_LIBRARY . '/template.php');
-	include_once(CACTI_PATH_LIBRARY . '/utility.php');
+	require_once(CACTI_PATH_LIBRARY . '/api_device.php');
+	require_once(CACTI_PATH_LIBRARY . '/api_automation.php');
+	require_once(CACTI_PATH_LIBRARY . '/api_data_source.php');
+	require_once(CACTI_PATH_LIBRARY . '/api_device.php');
+	require_once(CACTI_PATH_LIBRARY . '/api_graph.php');
+	require_once(CACTI_PATH_LIBRARY . '/api_tree.php');
+	require_once(CACTI_PATH_LIBRARY . '/data_query.php');
+	require_once(CACTI_PATH_LIBRARY . '/html_tree.php');
+	require_once(CACTI_PATH_LIBRARY . '/ping.php');
+	require_once(CACTI_PATH_LIBRARY . '/poller.php');
+	require_once(CACTI_PATH_LIBRARY . '/reports.php');
+	require_once(CACTI_PATH_LIBRARY . '/snmp.php');
+	require_once(CACTI_PATH_LIBRARY . '/template.php');
+	require_once(CACTI_PATH_LIBRARY . '/utility.php');
 
 	static $mapped_templates         = array();
 	static $processed_host_templates = array();
