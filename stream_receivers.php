@@ -509,7 +509,7 @@ function receivers() {
 						<?php print __('Receivers', 'stream');?>
 					</td>
 					<td>
-						<select id='rows' name='rows' onChange='applyFilter()'>
+						<select id='rows' name='rows'>
 							<option value='-1'<?php print (get_request_var('rows') == '-1' ? ' selected>':'>') . __('Default', 'stream');?></option>
 							<?php
 							if (cacti_sizeof($item_rows) > 0) {
@@ -561,6 +561,10 @@ function receivers() {
 			}
 
 			$(function() {
+				$('#rows').change(function() {
+					applyFilter();
+				});
+
 				$('#refresh').click(function() {
 					applyFilter();
 				});
