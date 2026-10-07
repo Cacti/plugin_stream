@@ -12,6 +12,20 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 * Maintains the state of built-in receivers eventually third party Stream Receivers.
 * Will eventually support the ability to incorporate additional Stream Receivers as they come on board, for example graphite, telemetry.
 
+## Cacti compatibility
+
+If you are running a version of Cacti below 1.2.31, please add the function
+below to the `applySkin()` function in `include/layout.js` to enable the Cancel
+buttons on forms to work:
+
+```js
+$(document).off('click.cactiReturnTo', '.cactiReturnTo')
+    .on('click.cactiReturnTo', '.cactiReturnTo', function(event) {
+        event.preventDefault();
+        cactiReturnTo($(this).attr('data-url'));
+    });
+```
+
 ## Installation
 
 To install the stream plugin, simply copy the plugin_stream directory to Cacti's plugins directory and rename it to simply 'stream'. Once you have done this,go to Cacti's Plugin Management page, and Install and Enable the plugin.
@@ -40,6 +54,7 @@ The stream plugin has been initially developed by Cacti group members. Chief amo
 
 --- develop ---
 
+* security: Replace the confirmation pages' inline `onClick='cactiReturnTo()'` Cancel buttons with the CSP-safe `cactiReturnTo` class so the pages no longer trip Cacti's Content-Security-Policy script-src-attr directive
 * Initial release
 
 -----------------------------------------------
