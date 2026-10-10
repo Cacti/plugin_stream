@@ -190,7 +190,7 @@ function start_mqtt_receiver($receiver) {
 	}
 
 	debug("The Topic is /$topic");
-	debug("The User is: $username, The Password is: $password");
+	debug('Broker authentication configured: ' . ($username !== '' ? 'yes' : 'no'));
 	debug("The Server is: $server:$port");
 
 	try {
