@@ -1,6 +1,7 @@
 {
     "tombstones": [],
     "expected": [
+        "CHANGELOG.md",
         "INFO",
         "LICENSE",
         "README.md",
