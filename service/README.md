@@ -4,12 +4,12 @@ This folder contains files for control plugin Cacti Stream receiver services:
 
 - stream-receiver is for Linux OS with init.d
 - stream-receiver.service is for Linux OS with systemd
-- stream-receiver.freebsd and cacti-stream-receiverare for FreeBSD system
+- stream-receiver-freebsd and cacti-stream-receiver are for FreeBSD system
 
 # Features
 
-The Cacti Stream Receiver service if for capturing feeds from a AMQP
-feed such as Reddis, Mosquitto, etc.  The service instance will manage
+The Cacti Stream Receiver service if for capturing feeds from an MQTT
+broker such as Mosquitto.  The service instance will manage
 all children processes that are listening to feeds from any number
 of topics and deliver that telemetry data into Cacti.
 
