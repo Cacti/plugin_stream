@@ -6,29 +6,27 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 ## Features
 
 * Seamless integration to Cacti 1.3.x and above
-* Telegraf based Stream Providers are supported for both MQTT and HTTPS JSON Stream types
+* Telegraf and collectd based Stream Providers are supported for both MQTT and HTTPS JSON Stream types
 * Leverages Cacti Graph and Data Templating engines
 * Discovers Devices from Stream data and automatically creates Cacti Devices and Graphs
 * Maintains the state of built-in receivers eventually third party Stream Receivers.
 * Will eventually support the ability to incorporate additional Stream Receivers as they come on board, for example graphite, telemetry.
 
-## Cacti compatibility
-
-If you are running a version of Cacti below 1.2.31, please add the function
-below to the `applySkin()` function in `include/layout.js` to enable the Cancel
-buttons on forms to work:
-
-```js
-$(document).off('click.cactiReturnTo', '.cactiReturnTo')
-    .on('click.cactiReturnTo', '.cactiReturnTo', function(event) {
-        event.preventDefault();
-        cactiReturnTo($(this).attr('data-url'));
-    });
-```
-
 ## Installation
 
 To install the stream plugin, simply copy the plugin_stream directory to Cacti's plugins directory and rename it to simply 'stream'. Once you have done this,go to Cacti's Plugin Management page, and Install and Enable the plugin.
+
+## Permissions and settings
+
+Grant the **Data Stream Administration** realm to users who need to manage
+stream providers, receivers, devices, metrics and templates.
+
+The **Stream** tab under Settings holds the device automation options:
+
+* **Enable Device Automation** - add Stream Devices to Cacti automatically.
+* **Enable Device Tag Detection** - set Cacti Device metadata from stream tags.
+* **Site Tag Name**, **Location Tag Name** and **External ID Tag Name** - the
+  tag names used to set the Cacti Site, Location and External ID.
 
 ## Upgrading
 
@@ -42,7 +40,7 @@ sudo systemctl restart stream-receiver
 
 ## Possible Bugs and Feature Enhancements
 
-We will be adding collectd and statsd Stream Receivers before initial release.
+The Telegraf and collectd Stream Providers are supported. A statsd Stream Provider is not available.
 
 Bug and feature enhancements for the stream plugin are handled in GitHub. If you find a first search the Cacti forums for a solution before creating an issue in GitHub.
 
