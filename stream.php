@@ -107,12 +107,12 @@ print '<p>' . __('The following Stream Protocols are currently Supported:', 'str
 print '<ul>';
 print '<li>' . __('Telegraf MQTT', 'stream') . '</li>';
 print '<li>' . __('Telegraf HTTP', 'stream') . '</li>';
+print '<li>' . __('Collectd HTTP', 'stream') . '</li>';
 print '</ul>';
 
 print '<p>' . __('The following Stream Protocols are currently under Development:', 'stream') . '</p>';
 print '<ul>';
 print '<li>' . __('Collectd MQTT', 'stream') . '</li>';
-print '<li>' . __('Collectd HTTP', 'stream') . '</li>';
 print '<li>' . __('Statsd MQTT', 'stream') . '</li>';
 print '<li>' . __('Statsd HTTP', 'stream') . '</li>';
 print '</ul>';
