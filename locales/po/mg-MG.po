@@ -1,0 +1,869 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR The Cacti Group
+# This file is distributed under the same license as the Cacti package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cacti\n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-10-07 16:17-0400\n"
+"PO-Revision-Date: 2026-11-27 18:00-0800\n"
+"Last-Translator: The Cacti Group <developers@cacti.net>\n"
+"Language-Team: Malagasy <developers@cacti.net>\n"
+"Language: mg_MG\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: includes/functions.php
+#, php-format
+msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+msgstr "Nahita famatsiana collectd avy amin'ny mpampiantrano %s miaraka amin'ny masoivoho %s, saingy ny Endrika dia voapetraka ho Collectd.  Ovao ho 'Format \"JSON\"' ao amin'ny rakitra collectd.conf anao ary avereno alefa!"
+
+#: setup.php
+msgid "Data Stream Administration"
+msgstr "Fitantanana Fikorianan'angona"
+
+#: setup.php
+msgid "Data Collection"
+msgstr "Fanangonana tahiry"
+
+#: setup.php
+msgid "Data Streams"
+msgstr "Fikorianan'angona"
+
+#: setup.php stream_providers.php stream_templates.php
+msgid "Providers"
+msgstr "Mpamatsy"
+
+#: setup.php stream_receivers.php
+msgid "Receivers"
+msgstr "Mpandray"
+
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "Fitaovana"
+
+#: setup.php
+msgid "Templates"
+msgstr "Modely"
+
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Metrics"
+msgstr "Metrika"
+
+#: setup.php
+msgid "System Administration"
+msgstr "Fitantanana ny rafitra"
+
+#: setup.php stream_providers.php stream_receivers.php
+msgid "Stream Providers"
+msgstr "Mpamatsy Fikoriana"
+
+#: setup.php
+msgid "(view)"
+msgstr "(jereo)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(tehirizo)"
+
+#: setup.php stream_receivers.php
+msgid "Stream Receivers"
+msgstr "Mpandray Fikoriana"
+
+#: setup.php
+msgid "Stream Settings"
+msgstr "Fandrindrana Fikoriana"
+
+#: setup.php
+msgid "Enable Device Automation"
+msgstr "Alefa ny Fampiasana Mandeha Ho Azy ny Fitaovana"
+
+#: setup.php
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
+msgstr "Raha tianao hampidirina ao amin'ny Cacti ny Fitaovana Fikoriana, dia mariho ity boaty ity."
+
+#: setup.php
+msgid "Stream Device Automation Tag Mapping"
+msgstr "Fampifandraisana Marika Fampiasana Mandeha Ho Azy ny Fitaovana Fikoriana"
+
+#: setup.php
+msgid "Enable Device Tag Detection"
+msgstr "Alefa ny Famantarana Mariky ny Fitaovana"
+
+#: setup.php
+msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
+msgstr "Raha tianao hametraka ny metadata fototra an'ny Fitaovana Cacti ny serivisy Fikoriana, dia mariho ity boaty ity ary apetraho eto ambany ny anaran'ny marika."
+
+#: setup.php
+msgid "Site Tag Name"
+msgstr "Anaran'ny Mariky ny Foibe"
+
+#: setup.php
+msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
+msgstr "Raha tianao hapetraka mandeha ho azy ny Foibe Cacti, ity anaran'ny marika ity no hampiasaina hanatanterahana mandeha ho azy ny famoronana sy fampifandraisana ny Foibe."
+
+#: setup.php
+msgid "Location Tag Name"
+msgstr "Anaran'ny Mariky ny Toerana"
+
+#: setup.php
+msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
+msgstr "Raha tianao hapetraka mandeha ho azy ny Toerana Cacti, ity anaran'ny marika ity no hampiasaina hanatanterahana mandeha ho azy ny famoronana sy fampifandraisana ny Toerana."
+
+#: setup.php
+msgid "External ID Tag Name"
+msgstr "Anaran'ny Mariky ny ID Ivelany"
+
+#: setup.php
+msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
+msgstr "Raha tianao hapetraka mandeha ho azy ny ID Ivelany Cacti, ity anaran'ny marika ity no hampiasaina hanatanterahana mandeha ho azy ny famoronana sy fampifandraisana ny ID Ivelany."
+
+#: setup.php
+msgid "Stream"
+msgstr "Fikoriana"
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Famatsiana Fikoriana Tsy Tohanana"
+
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Mpandray Fikoriana Cacti"
+
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Tsy Mavitrika ny Fanampiny Stream"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Alefaso ny Fanampiny Stream avy amin'ny Fifandraisana Fitantanana Fanampiny ao amin'ny Cacti mba hanohizana!"
+
+#: stream.php
+#, php-format
+msgid "Agent not Supported: '%s'"
+msgstr "Masoivoho tsy Tohanana: '%s'"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Natao ho an'ny Loharanon'angona Fikoriana mifototra amin'ny HTTP[S] ity teboka fiafarana ity.  Amboary ny Mpamatsy Fikoriana anao avy amin'ny lisitra HTTP[S] eto ambany hanondro ity toerana ity ary hampiasa ny endrika vokatra JSON."
+
+#: stream.php
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "Rehefa manao izany dia hamantatra ny Karazana Angona Fikoriana ny fanampiny Cacti Stream ary hamorona Fitaovana, Kisary, ary Loharanon'angona Cacti avy amin'ireo Fikoriana ireo."
+
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "Ireto Protokoly Fikoriana manaraka ireto no Tohanana ankehitriny:"
+
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Ireto Protokoly Fikoriana manaraka ireto no eo am-panamboarana ankehitriny:"
+
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
+
+#: stream.php
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
+
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "Nodiovina tanteraka ireo firaketana Metrika Fikoriana tsy tantanana %s efa lany andro.  Ny hoe lany andro dia midika fa tsy nandefa angona fikoriana nandritra ny mihoatra ny iray andro izy ireo."
+
+#: stream_devices.php
+msgid "Stream Devices"
+msgstr "Fitaovana Fikoriana"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "Fikarohana"
+
+#: stream_devices.php stream_metrics.php
+msgid "Device"
+msgstr "Fitaovana"
+
+#: stream_devices.php stream_metrics.php stream_templates.php
+msgid "All"
+msgstr "Rehetra"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Mpandray"
+
+#: stream_devices.php stream_metrics.php
+msgid "Class"
+msgstr "Sokajy"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Default"
+msgstr "Voafaritra mialoha"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "Alefa"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Set/Refresh Filters"
+msgstr "Hametraka/Hanavao sivana"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Clear"
+msgstr "Fafao"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Clear Filters"
+msgstr "Esory ny sivana"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge"
+msgstr "Diovy tanteraka"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge Filters"
+msgstr "Diovy tanteraka ny Sivana"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "Anaran'ny Mpandray"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Ny anaran'ity Mpandray Fikoriana ity."
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Fitaovana (anaran'ny mpampiantrano)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Ny anaran'ny mpampiantranon'ity Fitaovana ity."
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "Ny ID-n'ny Fitaovana Cacti an'ity Fitaovana ity."
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "Mariky ny Fitaovana"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "Ireo Mariky ny Fitaovana nofaritan'ny mpampiasa hita."
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "Firaketana"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "Ny isan'ny firaketana voatahiry isaky ny elanelana."
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Sokajy"
+
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "Ny isan'ny sokajy ankehitriny voatahiry isaky ny elanelana."
+
+#: stream_devices.php
+msgid "The number of current metrics stored per interval."
+msgstr "Ny isan'ny metrika ankehitriny voatahiry isaky ny elanelana."
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "Anaran'ny Sokajy"
+
+#: stream_devices.php
+msgid "The Class Names being fed to the Receiver."
+msgstr "Ny Anaran'ny Sokajy alefa any amin'ny Mpandray."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Last Observed"
+msgstr "Hita Farany"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Ny fotoana farany nampidiran'ity Mpamatsy Fikoriana ity firaketana tao amin'ny Cacti."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_templates.php
+msgid "Streams"
+msgstr "Fikoriana"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Tsy mbola ao amin'ny Cacti ny fitaovana"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Efa ao amin'ny Cacti ny fitaovana"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "Tsy nisy Fitaovana Fikoriana hita"
+
+#: stream_metrics.php
+msgid "Stream Metrics"
+msgstr "Metrika Fikoriana"
+
+#: stream_metrics.php
+msgid "Device Hostname"
+msgstr "Anaran'ny Mpampiantranon'ny Fitaovana"
+
+#: stream_metrics.php
+msgid "Device ID"
+msgstr "ID-n'ny fitaovana"
+
+#: stream_metrics.php
+msgid "Interval"
+msgstr "Elanelana"
+
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "Ny elanelam-pikoriana omen'ny mpamatsy fikoriana."
+
+#: stream_metrics.php
+msgid "Data Source Type"
+msgstr "Karazana loharanom-baovao"
+
+#: stream_metrics.php
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "Ny karazana fitahirizana ho an'ny Loharanon'angona omen'ny mpamatsy fikoriana."
+
+#: stream_metrics.php
+msgid "The Data Class for the Metric."
+msgstr "Ny Sokajin'angona ho an'ny Metrika."
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "Tondro"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "Ny Tondron'ny Sokajy an'ity Metrika ity."
+
+#: stream_metrics.php
+msgid "Field Name"
+msgstr "Anaran'ny saha"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "Ny Anaran'ny Saha ho an'ity Metrika ity."
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "Marika"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "Ny Marika omen'ity Metrika ity."
+
+#: stream_metrics.php
+msgid "Value"
+msgstr "Sanda"
+
+#: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "Ny Sanda notehirizina ho an'ny Metrika."
+
+#: stream_metrics.php
+msgid "No Stream Metrics Found"
+msgstr "Tsy nisy Metrika Fikoriana hita"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Delete"
+msgstr "Fafao"
+
+#: stream_providers.php stream_receivers.php
+msgid "Disable"
+msgstr "Ajanony"
+
+#: stream_providers.php stream_receivers.php
+msgid "Enable"
+msgstr "Alefa"
+
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "Tsindrio ny 'Tohizo' hamafana ity Mpamatsy Fikoriana manaraka ity."
+msgstr[1] "Tsindrio ny 'Tohizo' hamafana ireto Mpamatsy Fikoriana rehetra manaraka ireto."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Cancel"
+msgstr "Foano"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Continue"
+msgstr "Tohizo"
+
+#: stream_providers.php stream_templates.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Fafao ny Mpamatsy Fikoriana"
+msgstr[1] "Fafao ireo Mpamatsy Fikoriana"
+
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "Tsindrio ny 'Tohizo' hampijanona ity Mpamatsy Fikoriana manaraka ity."
+msgstr[1] "Tsindrio ny 'Tohizo' hampijanona ireto Mpamatsy Fikoriana rehetra manaraka ireto."
+
+#: stream_providers.php stream_templates.php
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "Ajanony ny Mpamatsy Fikoriana"
+msgstr[1] "Ajanony ireo Mpamatsy Fikoriana"
+
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Tsindrio ny 'Tohizo' handefasana ity Mpamatsy Fikoriana manaraka ity."
+msgstr[1] "Tsindrio ny 'Tohizo' handefasana ireto Mpamatsy Fikoriana rehetra manaraka ireto."
+
+#: stream_providers.php stream_templates.php
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "Alefaso ny Mpamatsy Fikoriana"
+msgstr[1] "Alefaso ireo Mpamatsy Fikoriana"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Provider Name"
+msgstr "Anaran'ny Mpamatsy"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The Name for this Provider."
+msgstr "Ny Anarana ho an'ity Mpamatsy ity."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "New Stream Provider"
+msgstr "Mpamatsy Fikoriana Vaovao"
+
+#: stream_providers.php
+msgid "Provider"
+msgstr "Mpamatsy"
+
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "Ny fanampiny Mpamatsy ampiasaina hanodinana ny angona tonga."
+
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php
+msgid "Telegraf"
+msgstr "Telegraf"
+
+#: stream_providers.php
+msgid "Method"
+msgstr "Fomba"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "Ny fomba ampiasain'ity mpandray ity handraisana angona."
+
+#: stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Enabled"
+msgstr "Mavitrika"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "Raha te hampijanona vonjimaika ny Fikoriana rehetra avy amin'ity mpamatsy ity ianao, esory ny marika amin'ity boaty ity."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Classes Observed"
+msgstr "Isan'ny Sokajy Hita"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Ny isan'ny Sokajy Hita avy amin'ity Mpamatsy Fikoriana ity."
+
+#: stream_providers.php stream_templates.php
+msgid "Number of Feeds Observed"
+msgstr "Isan'ny Famatsiana Hita"
+
+#: stream_providers.php stream_templates.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Ny isan'ny famatsiana tonga ao amin'ity Mpamatsy Fikoriana ity ankehitriny."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Data Sources Created"
+msgstr "Isan'ny Loharanon'angona Noforonina"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Ny isan'ny Loharanon'angona mifandray amin'ity Mpamatsy Fikoriana ity."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Last Observed Active"
+msgstr "Hita Mavitrika Farany"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "Ny fotoana farany naharaisan'ity mpamatsy Fikoriana ity angona."
+
+#: stream_providers.php
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "Mpamatsy Fikoriana [ovao: %s]"
+
+#: stream_providers.php
+msgid "Stream Provider [new]"
+msgstr "Mpamatsy Fikoriana [vaovao]"
+
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Tsy mihitsy"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "In Use"
+msgstr "Ampiasaina"
+
+#: stream_providers.php stream_templates.php
+msgid "The name of this Stream Provider."
+msgstr "Ny anaran'ity Mpamatsy Fikoriana ity."
+
+#: stream_providers.php
+msgid "The Provider id"
+msgstr "Ny ID-n'ny Mpamatsy"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "Azo fafana"
+
+#: stream_providers.php
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Tsy azo Fafana ny Mpamatsy ampiasaina.  Tsy azo esorina ny Mpamatsy ampiasaina.  Fafao ny Kisary Fikoriana alohan'ny hanesorana ny Mpamatsy."
+
+#: stream_providers.php
+msgid "Is this Stream Provider Enabled?"
+msgstr "Mavitrika ve ity Mpamatsy Fikoriana ity?"
+
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "Efa tafiditra ao anatiny"
+
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "Tsy azo Fafana ny Mpamatsy efa tafiditra ao anatiny."
+
+#: stream_providers.php
+msgid "Feeds"
+msgstr "Famatsiana"
+
+#: stream_providers.php
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "Ny isan'ny famatsiana mampiasa ity Mpamatsy Fikoriana ity."
+
+#: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "Ny isan'ny Fitaovana nampidirina tao anatin'ny minitra farany ho an'ity Mpamatsy Fikoriana ity."
+
+#: stream_providers.php
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "Ny isan'ny firaketana nampidirina tao anatin'ny minitra farany ho an'ity Mpamatsy Fikoriana ity."
+
+#: stream_providers.php
+msgid "Data Sources"
+msgstr "Loharanon'angona"
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "Ny isan'ny Lasitra Kisary mampiasa ity Mpamatsy ity."
+
+#: stream_providers.php stream_receivers.php
+msgid "No"
+msgstr "Tsia"
+
+#: stream_providers.php stream_receivers.php
+msgid "Yes"
+msgstr "Eny"
+
+#: stream_providers.php
+msgid "No Stream Providers Found"
+msgstr "Tsy nisy Mpamatsy Fikoriana hita"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "Tsindrio ny 'Tohizo' hamafana ity Mpandray Fikoriana manaraka ity."
+msgstr[1] "Tsindrio ny 'Tohizo' hamafana ireto Mpandray Fikoriana rehetra manaraka ireto."
+
+#: stream_receivers.php
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "Fafao ny Mpandray Fikoriana"
+msgstr[1] "Fafao ireo Mpandray Fikoriana"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "Tsindrio ny 'Tohizo' hampijanona ity Mpandray Fikoriana manaraka ity."
+msgstr[1] "Tsindrio ny 'Tohizo' hampijanona ireto Mpandray Fikoriana rehetra manaraka ireto."
+
+#: stream_receivers.php
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "Ajanony ny Mpandray Fikoriana"
+msgstr[1] "Ajanony ireo Mpandray Fikoriana"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "Tsindrio ny 'Tohizo' handefasana ity Mpandray Fikoriana manaraka ity."
+msgstr[1] "Tsindrio ny 'Tohizo' handefasana ireto Mpandray Fikoriana rehetra manaraka ireto."
+
+#: stream_receivers.php
+msgid "Enable Stream Receiver"
+msgid_plural "Enable Stream Receivers"
+msgstr[0] "Alefaso ny Mpandray Fikoriana"
+msgstr[1] "Alefaso ireo Mpandray Fikoriana"
+
+#: stream_receivers.php
+msgid "Poller Name"
+msgstr "Anaran'ny Mpanangona"
+
+#: stream_receivers.php
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Ny Mpanangona Cacti izay hampandeha ny serivisy Mpandray Fikoriana."
+
+#: stream_receivers.php
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Ny Mpamatsy Fikoriana mandefa angona any amin'ny Cacti"
+
+#: stream_receivers.php
+msgid "Server Name"
+msgstr "Anaran'ny Mpizara"
+
+#: stream_receivers.php
+msgid "The server hostname to connect to."
+msgstr "Ny anaran'ny mpampiantranon'ny mpizara ifandraisana."
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "Laharan'ny seranana"
+
+#: stream_receivers.php
+msgid "The server port to connect to."
+msgstr "Ny seranan'ny mpizara ifandraisana."
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "Anaran'ny mpampiasa"
+
+#: stream_receivers.php
+msgid "The user name for the connection if any."
+msgstr "Ny anaran'ny mpampiasa ho an'ny fifandraisana raha misy."
+
+#: stream_receivers.php
+msgid "User Password"
+msgstr "Tenimiafin'ny Mpampiasa"
+
+#: stream_receivers.php
+msgid "The users password for the connection if any."
+msgstr "Ny tenimiafin'ny mpampiasa ho an'ny fifandraisana raha misy."
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "Lohahevitry ny Fifandraisana"
+
+#: stream_receivers.php
+msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgstr "Ho an'ny loharano karazana AMQP toy ny MQTT, Redis, Kafka, sns., ny anaran'ny Lohahevitra."
+
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "Isan'ny Metrika Hita"
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Ny isan'ny Metrika Hita avy amin'ity Mpamatsy Fikoriana ity."
+
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "Isan'ny Fitaovana Hita"
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Ny isan'ny Fitaovana tonga ao amin'ity Mpamatsy Fikoriana ity ankehitriny."
+
+#: stream_receivers.php
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "Mpandray Fikoriana [ovao: %s]"
+
+#: stream_receivers.php
+msgid "Stream Receiver [new]"
+msgstr "Mpandray Fikoriana [vaovao]"
+
+#: stream_receivers.php
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Tsy azo fafana ny Mpamatsy ampiasaina.  Ny hoe ampiasaina dia midika fa tondroin'ny Kisary na Lasitra Kisary."
+
+#: stream_receivers.php
+msgid "Is this Stream Receiver Enabled?"
+msgstr "Mavitrika ve ity Mpandray Fikoriana ity?"
+
+#: stream_receivers.php
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Raha efa tafiditra ao anatiny ny Mpandray, dia tsy azo fafana izy.  Azo ovaina izy, fa tsy azo fafana."
+
+#: stream_receivers.php
+msgid "The number of Graphs using this Provider."
+msgstr "Ny isan'ny Kisary mampiasa ity Mpamatsy ity."
+
+#: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "Ny isan'ny Sokajy raisin'ity Mpandray ity."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Ny isan'ny Metrika raisin'ity Mpandray ity."
+
+#: stream_receivers.php
+msgid "Graphs Using"
+msgstr "Kisary mampiasa"
+
+#: stream_receivers.php
+msgid "Mapped Metrics"
+msgstr "Metrika Mifandray"
+
+#: stream_receivers.php
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Ny isan'ny Metrika Sokajy Mifandray amin'ny Loharanon'angona Cacti."
+
+#: stream_receivers.php
+msgid "Graph Templates"
+msgstr "Lasitra kisary"
+
+#: stream_receivers.php
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "Ny isan'ny Lasitra Kisary mampiasa ity Mpandray ity."
+
+#: stream_receivers.php
+msgid "No Stream Receivers"
+msgstr "Tsy misy Mpandray Fikoriana"
+
+#: stream_templates.php
+msgid "Associate"
+msgstr "Ampifandraiso"
+
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "Esory ny fifandraisana"
+
+#: stream_templates.php
+#, php-format
+msgid "Stream Template [edit: %s]"
+msgstr "Modely Fikoriana [ovao: %s]"
+
+#: stream_templates.php
+msgid "Stream Template [new]"
+msgstr "Modely Fikoriana [vaovao]"
+
+#: stream_templates.php
+msgid "Stream Provider Templates"
+msgstr "Modely Mpamatsy Fikoriana"
+
+#: stream_templates.php
+msgid "Template Association"
+msgstr "Fifandraisan'ny Modely"
+
+#: stream_templates.php
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "Raha Mifandray amin'ity Mpamatsy Fikoriana ity ity Modely Kisary sy Lasitra Angona ity, dia hiseho ho Mifandray ity Modely ity."
+
+#: stream_templates.php
+msgid "Detected Class"
+msgstr "Sokajy Hita"
+
+#: stream_templates.php
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "Mifototra amin'ny Fikorianan'angona miditra, inona no sokajy mifanaraka amin'ity Modely Kisary ity."
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Modely kisary"
+
+#: stream_templates.php
+msgid "The name of the Graph Template that is mapped to this Stream Provider."
+msgstr "Ny anaran'ny Modely Kisary mifandray amin'ity Mpamatsy Fikoriana ity."
+
+#: stream_templates.php
+msgid "Data Template"
+msgstr "Lasitra Angona"
+
+#: stream_templates.php
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "Ny anaran'ny Lasitra Angona mifandray amin'ity Mpamatsy Fikoriana ity."
+
+#: stream_templates.php
+msgid "Data Source Names"
+msgstr "Anaran'ny Loharanon'angona"
+
+#: stream_templates.php
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "Ny Loharanon'angona/Saha tafiditra avy amin'ity Sokajy Fikoriana ity"
+
+#: stream_templates.php
+msgid "Unmapped"
+msgstr "Tsy mifandray"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "Tsy Ampifandraisina"
+
+#: stream_templates.php
+msgid "No Data"
+msgstr "Tsy misy Angona"
+
+#: stream_templates.php
+msgid "No Stream Provider Templates Found"
+msgstr "Tsy nisy Modely Mpamatsy Fikoriana hita"
+
+#: stream_templates.php
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (Mifanaraka)"
