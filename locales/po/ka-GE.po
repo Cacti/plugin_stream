@@ -1,0 +1,869 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR The Cacti Group
+# This file is distributed under the same license as the Cacti package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cacti\n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-10-07 16:17-0400\n"
+"PO-Revision-Date: 2026-11-27 18:00-0800\n"
+"Last-Translator: The Cacti Group <developers@cacti.net>\n"
+"Language-Team: Georgian <https://translate.cacti.net/projects/cacti/core/ka/>\n"
+"Language: ka-GE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: includes/functions.php
+#, php-format
+msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+msgstr "აღმოჩენილია collectd ნაკადი ჰოსტიდან %s აგენტით %s, მაგრამ ფორმატი დაყენებულია Collectd-ზე. შეცვალეთ 'Format \"JSON\"' თქვენს collectd.conf ფაილში და გადატვირთეთ!"
+
+#: setup.php
+msgid "Data Stream Administration"
+msgstr "მონაცემთა ნაკადების ადმინისტრირება"
+
+#: setup.php
+msgid "Data Collection"
+msgstr "მონაცემების შეგროვება"
+
+#: setup.php
+msgid "Data Streams"
+msgstr "მონაცემთა ნაკადები"
+
+#: setup.php stream_providers.php stream_templates.php
+msgid "Providers"
+msgstr "პროვაიდერები"
+
+#: setup.php stream_receivers.php
+msgid "Receivers"
+msgstr "მიმღებები"
+
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "მოწყობილობები"
+
+#: setup.php
+msgid "Templates"
+msgstr "ნიმუშები"
+
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Metrics"
+msgstr "მეტრიკები"
+
+#: setup.php
+msgid "System Administration"
+msgstr "სისტემის ადმინისტრაცია"
+
+#: setup.php stream_providers.php stream_receivers.php
+msgid "Stream Providers"
+msgstr "ნაკადის პროვაიდერები"
+
+#: setup.php
+msgid "(view)"
+msgstr "(ნახვა)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(შენახვა)"
+
+#: setup.php stream_receivers.php
+msgid "Stream Receivers"
+msgstr "ნაკადის მიმღებები"
+
+#: setup.php
+msgid "Stream Settings"
+msgstr "ნაკადის პარამეტრები"
+
+#: setup.php
+msgid "Enable Device Automation"
+msgstr "მოწყობილობების ავტომატიზაციის ჩართვა"
+
+#: setup.php
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
+msgstr "თუ გსურთ ნაკადის მოწყობილობები დაემატოს Cacti-ში, მონიშნეთ ეს ველი."
+
+#: setup.php
+msgid "Stream Device Automation Tag Mapping"
+msgstr "ნაკადის მოწყობილობების ავტომატიზაციის ჭდეების შესაბამისობა"
+
+#: setup.php
+msgid "Enable Device Tag Detection"
+msgstr "მოწყობილობის ჭდეების აღმოჩენის ჩართვა"
+
+#: setup.php
+msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
+msgstr "თუ გსურთ ნაკადის სერვისმა დააყენოს Cacti მოწყობილობის ძირითადი მეტამონაცემები, მონიშნეთ ეს ველი და ქვემოთ მიუთითეთ ჭდეების სახელები."
+
+#: setup.php
+msgid "Site Tag Name"
+msgstr "საიტის ჭდის სახელი"
+
+#: setup.php
+msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
+msgstr "თუ გსურთ ავტომატურად დააყენოთ Cacti საიტი, ეს ჭდის სახელი გამოყენებული იქნება საიტის შექმნისა და შესაბამისობის ავტომატიზაციისთვის."
+
+#: setup.php
+msgid "Location Tag Name"
+msgstr "მდებარეობის ჭდის სახელი"
+
+#: setup.php
+msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
+msgstr "თუ გსურთ ავტომატურად დააყენოთ Cacti მდებარეობა, ეს ჭდის სახელი გამოყენებული იქნება მდებარეობის შექმნისა და შესაბამისობის ავტომატიზაციისთვის."
+
+#: setup.php
+msgid "External ID Tag Name"
+msgstr "გარე ID ჭდის სახელი"
+
+#: setup.php
+msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
+msgstr "თუ გსურთ ავტომატურად დააყენოთ Cacti გარე ID, ეს ჭდის სახელი გამოყენებული იქნება გარე ID-ის შექმნისა და შესაბამისობის ავტომატიზაციისთვის."
+
+#: setup.php
+msgid "Stream"
+msgstr "ნაკადი"
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "მხარდაუჭერელი ნაკადის არხი"
+
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Cacti ნაკადის მიმღები"
+
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Stream პლაგინი არ არის ჩართული"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "გასაგრძელებლად ჩართეთ Stream პლაგინი Cacti-ის პლაგინების მართვის ინტერფეისიდან!"
+
+#: stream.php
+#, php-format
+msgid "Agent not Supported: '%s'"
+msgstr "აგენტი არ არის მხარდაჭერილი: '%s'"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "ეს საბოლოო წერტილი განკუთვნილია HTTP[S]-ზე დაფუძნებული ნაკადის მონაცემთა წყაროებისთვის. დააკონფიგურირეთ თქვენი ნაკადის პროვაიდერი ქვემოთ მოცემული HTTP[S] სიიდან, რათა მიუთითოს ამ მისამართზე და გამოიყენოს JSON გამოტანის ფორმატი."
+
+#: stream.php
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "ამის შემდეგ Cacti Stream პლაგინი აღმოაჩენს ნაკადის მონაცემთა ტიპს და ამ ნაკადებიდან შექმნის Cacti მოწყობილობებს, გრაფიკებს და მონაცემთა წყაროებს."
+
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "ამჟამად მხარდაჭერილია ნაკადის შემდეგი პროტოკოლები:"
+
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "ამჟამად დამუშავების პროცესშია ნაკადის შემდეგი პროტოკოლები:"
+
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
+
+#: stream.php
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
+
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "გაიწმინდა %s ვადაგასული უმართავი ნაკადის მეტრიკის ჩანაწერი. ვადაგასული ნიშნავს, რომ მათ ერთ დღეზე მეტია მონაცემები არ გადმოუციათ."
+
+#: stream_devices.php
+msgid "Stream Devices"
+msgstr "ნაკადის მოწყობილობები"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "ძებნა"
+
+#: stream_devices.php stream_metrics.php
+msgid "Device"
+msgstr "მოწყობილობა"
+
+#: stream_devices.php stream_metrics.php stream_templates.php
+msgid "All"
+msgstr "ყველა"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "მიმღები"
+
+#: stream_devices.php stream_metrics.php
+msgid "Class"
+msgstr "კლასი"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Default"
+msgstr "ნაგულისხმევი"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "მიდი"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Set/Refresh Filters"
+msgstr "ფილტრების დაყენება/განახლება"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Clear"
+msgstr "გასუფთავება"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Clear Filters"
+msgstr "ფილტრების გასუფთავება"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge"
+msgstr "გაწმენდა"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge Filters"
+msgstr "ფილტრების გაწმენდა"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "მიმღების სახელი"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "ამ ნაკადის მიმღების სახელი."
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "მოწყობილობა (ჰოსტის სახელი)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "ამ მოწყობილობის ჰოსტის სახელი."
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "ამ მოწყობილობის Cacti მოწყობილობის ID."
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "მოწყობილობის ჭდეები"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "აღმოჩენილი მომხმარებლის მიერ განსაზღვრული მოწყობილობის ჭდეები."
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "ჩანაწერები"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "ინტერვალში შენახული ჩანაწერების რაოდენობა."
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "კლასები"
+
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "ინტერვალში შენახული მიმდინარე კლასების რაოდენობა."
+
+#: stream_devices.php
+msgid "The number of current metrics stored per interval."
+msgstr "ინტერვალში შენახული მიმდინარე მეტრიკების რაოდენობა."
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "კლასების სახელები"
+
+#: stream_devices.php
+msgid "The Class Names being fed to the Receiver."
+msgstr "კლასების სახელები, რომლებიც მიეწოდება მიმღებს."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Last Observed"
+msgstr "ბოლოს დაფიქსირებული"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "ბოლო დრო, როდესაც ამ ნაკადის პროვაიდერმა ჩანაწერები ჩასვა Cacti-ში."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_templates.php
+msgid "Streams"
+msgstr "ნაკადები"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "მოწყობილობა ჯერ არ არის Cacti-ში"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "მოწყობილობა უკვე არის Cacti-ში"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "ნაკადის მოწყობილობები ვერ მოიძებნა"
+
+#: stream_metrics.php
+msgid "Stream Metrics"
+msgstr "ნაკადის მეტრიკები"
+
+#: stream_metrics.php
+msgid "Device Hostname"
+msgstr "მოწყობილობის ჰოსტის სახელი"
+
+#: stream_metrics.php
+msgid "Device ID"
+msgstr "მოწყობილობის ID"
+
+#: stream_metrics.php
+msgid "Interval"
+msgstr "ინტერვალი"
+
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "ნაკადის პროვაიდერის მიერ მოწოდებული ნაკადის ინტერვალი."
+
+#: stream_metrics.php
+msgid "Data Source Type"
+msgstr "მონაცემთა წყაროს ტიპი"
+
+#: stream_metrics.php
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "ნაკადის პროვაიდერის მიერ მოწოდებული მონაცემთა წყაროს შენახვის ტიპი."
+
+#: stream_metrics.php
+msgid "The Data Class for the Metric."
+msgstr "მეტრიკის მონაცემთა კლასი."
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "ინდექსი"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "ამ მეტრიკის კლასის ინდექსი."
+
+#: stream_metrics.php
+msgid "Field Name"
+msgstr "ველის სახელი"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "ამ მეტრიკის ველის სახელი."
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "ჭდეები"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "ამ მეტრიკის მიერ მოწოდებული ჭდეები."
+
+#: stream_metrics.php
+msgid "Value"
+msgstr "მნიშვნელობა"
+
+#: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "მეტრიკისთვის შენახული მნიშვნელობა."
+
+#: stream_metrics.php
+msgid "No Stream Metrics Found"
+msgstr "ნაკადის მეტრიკები ვერ მოიძებნა"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Delete"
+msgstr "წაშლა"
+
+#: stream_providers.php stream_receivers.php
+msgid "Disable"
+msgstr "გათიშვა"
+
+#: stream_providers.php stream_receivers.php
+msgid "Enable"
+msgstr "ჩართვა"
+
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის პროვაიდერის წასაშლელად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის პროვაიდერის წასაშლელად."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Cancel"
+msgstr "გაუქმება"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Continue"
+msgstr "გაგრძელება"
+
+#: stream_providers.php stream_templates.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "ნაკადის პროვაიდერის წაშლა"
+msgstr[1] "ნაკადის პროვაიდერების წაშლა"
+
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის პროვაიდერის გასათიშად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის პროვაიდერის გასათიშად."
+
+#: stream_providers.php stream_templates.php
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "ნაკადის პროვაიდერის გათიშვა"
+msgstr[1] "ნაკადის პროვაიდერების გათიშვა"
+
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის პროვაიდერის ჩასართავად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის პროვაიდერის ჩასართავად."
+
+#: stream_providers.php stream_templates.php
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "ნაკადის პროვაიდერის ჩართვა"
+msgstr[1] "ნაკადის პროვაიდერების ჩართვა"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Provider Name"
+msgstr "პროვაიდერის სახელი"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The Name for this Provider."
+msgstr "ამ პროვაიდერის სახელი."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "New Stream Provider"
+msgstr "ახალი ნაკადის პროვაიდერი"
+
+#: stream_providers.php
+msgid "Provider"
+msgstr "პროვაიდერი"
+
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "შემომავალი მონაცემების დასამუშავებლად გამოსაყენებელი პროვაიდერის პლაგინი."
+
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php
+msgid "Telegraf"
+msgstr "Telegraf"
+
+#: stream_providers.php
+msgid "Method"
+msgstr "მეთოდი"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "მეთოდი, რომლითაც ეს მიმღები იღებს მონაცემებს."
+
+#: stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Enabled"
+msgstr "ჩართულია"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "თუ გსურთ დროებით გათიშოთ ამ პროვაიდერიდან მომავალი ყველა ნაკადი, მოხსენით მონიშვნა ამ ველს."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Classes Observed"
+msgstr "დაფიქსირებული კლასების რაოდენობა"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერიდან დაფიქსირებული კლასების რაოდენობა."
+
+#: stream_providers.php stream_templates.php
+msgid "Number of Feeds Observed"
+msgstr "დაფიქსირებული არხების რაოდენობა"
+
+#: stream_providers.php stream_templates.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერში ამჟამად შემომავალი არხების რაოდენობა."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Data Sources Created"
+msgstr "შექმნილი მონაცემთა წყაროების რაოდენობა"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერთან დაკავშირებული მონაცემთა წყაროების რაოდენობა."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Last Observed Active"
+msgstr "ბოლოს აქტიური იყო"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "ბოლო დრო, როდესაც ამ ნაკადის პროვაიდერმა მონაცემები მიიღო."
+
+#: stream_providers.php
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "ნაკადის პროვაიდერი [ჩასწორება: %s]"
+
+#: stream_providers.php
+msgid "Stream Provider [new]"
+msgstr "ნაკადის პროვაიდერი [ახალი]"
+
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "არასდროს"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "In Use"
+msgstr "გამოიყენება"
+
+#: stream_providers.php stream_templates.php
+msgid "The name of this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერის სახელი."
+
+#: stream_providers.php
+msgid "The Provider id"
+msgstr "პროვაიდერის ID"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "წაშლადი"
+
+#: stream_providers.php
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "გამოყენებაში მყოფი პროვაიდერების წაშლა შეუძლებელია. პროვაიდერის წაშლამდე წაშალეთ ნაკადის გრაფიკები."
+
+#: stream_providers.php
+msgid "Is this Stream Provider Enabled?"
+msgstr "ჩართულია თუ არა ეს ნაკადის პროვაიდერი?"
+
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "ჩაშენებული"
+
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "ჩაშენებული პროვაიდერების წაშლა შეუძლებელია."
+
+#: stream_providers.php
+msgid "Feeds"
+msgstr "არხები"
+
+#: stream_providers.php
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "არხების რაოდენობა, რომლებიც იყენებენ ამ ნაკადის პროვაიდერს."
+
+#: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "ბოლო წუთში ამ ნაკადის პროვაიდერისთვის ჩასმული მოწყობილობების რაოდენობა."
+
+#: stream_providers.php
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "ბოლო წუთში ამ ნაკადის პროვაიდერისთვის ჩასმული ჩანაწერების რაოდენობა."
+
+#: stream_providers.php
+msgid "Data Sources"
+msgstr "მონაცემთა წყაროები"
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "გრაფიკის შაბლონების რაოდენობა, რომლებიც იყენებენ ამ პროვაიდერს."
+
+#: stream_providers.php stream_receivers.php
+msgid "No"
+msgstr "არა"
+
+#: stream_providers.php stream_receivers.php
+msgid "Yes"
+msgstr "დიახ"
+
+#: stream_providers.php
+msgid "No Stream Providers Found"
+msgstr "ნაკადის პროვაიდერები ვერ მოიძებნა"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის მიმღების წასაშლელად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის მიმღების წასაშლელად."
+
+#: stream_receivers.php
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "ნაკადის მიმღების წაშლა"
+msgstr[1] "ნაკადის მიმღებების წაშლა"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის მიმღების გასათიშად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის მიმღების გასათიშად."
+
+#: stream_receivers.php
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "ნაკადის მიმღების გათიშვა"
+msgstr[1] "ნაკადის მიმღებების გათიშვა"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის მიმღების ჩასართავად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის მიმღების ჩასართავად."
+
+#: stream_receivers.php
+msgid "Enable Stream Receiver"
+msgid_plural "Enable Stream Receivers"
+msgstr[0] "ნაკადის მიმღების ჩართვა"
+msgstr[1] "ნაკადის მიმღებების ჩართვა"
+
+#: stream_receivers.php
+msgid "Poller Name"
+msgstr "Poller-ის სახელი"
+
+#: stream_receivers.php
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Cacti Poller, რომელიც გაუშვებს ნაკადის მიმღების სერვისს."
+
+#: stream_receivers.php
+msgid "The Stream Provider sending data to Cacti"
+msgstr "ნაკადის პროვაიდერი, რომელიც აგზავნის მონაცემებს Cacti-ში"
+
+#: stream_receivers.php
+msgid "Server Name"
+msgstr "სერვერის სახელი"
+
+#: stream_receivers.php
+msgid "The server hostname to connect to."
+msgstr "სერვერის ჰოსტის სახელი დასაკავშირებლად."
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "პორტის ნომერი"
+
+#: stream_receivers.php
+msgid "The server port to connect to."
+msgstr "სერვერის პორტი დასაკავშირებლად."
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "მომხმარებლის სახელი"
+
+#: stream_receivers.php
+msgid "The user name for the connection if any."
+msgstr "მომხმარებლის სახელი კავშირისთვის, ასეთის არსებობის შემთხვევაში."
+
+#: stream_receivers.php
+msgid "User Password"
+msgstr "მომხმარებლის პაროლი"
+
+#: stream_receivers.php
+msgid "The users password for the connection if any."
+msgstr "მომხმარებლის პაროლი კავშირისთვის, ასეთის არსებობის შემთხვევაში."
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "კავშირის თემა (Topic)"
+
+#: stream_receivers.php
+msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgstr "AMQP ტიპის წყაროებისთვის, როგორიცაა MQTT, Redis, Kafka და სხვ., თემის (Topic) სახელი."
+
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "დაფიქსირებული მეტრიკების რაოდენობა"
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერიდან დაფიქსირებული მეტრიკების რაოდენობა."
+
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "დაფიქსირებული მოწყობილობების რაოდენობა"
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერში ამჟამად შემომავალი მოწყობილობების რაოდენობა."
+
+#: stream_receivers.php
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "ნაკადის მიმღები [ჩასწორება: %s]"
+
+#: stream_receivers.php
+msgid "Stream Receiver [new]"
+msgstr "ნაკადის მიმღები [ახალი]"
+
+#: stream_receivers.php
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "გამოყენებაში მყოფი პროვაიდერების წაშლა შეუძლებელია. გამოყენებაში ყოფნა ნიშნავს, რომ მასზე მიუთითებს გრაფიკი ან გრაფიკის შაბლონი."
+
+#: stream_receivers.php
+msgid "Is this Stream Receiver Enabled?"
+msgstr "ჩართულია თუ არა ეს ნაკადის მიმღები?"
+
+#: stream_receivers.php
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "თუ მიმღები ჩაშენებულია, მისი წაშლა შეუძლებელია. მისი ჩასწორება შესაძლებელია, მაგრამ წაშლა — არა."
+
+#: stream_receivers.php
+msgid "The number of Graphs using this Provider."
+msgstr "გრაფიკების რაოდენობა, რომლებიც იყენებენ ამ პროვაიდერს."
+
+#: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "კლასების რაოდენობა, რომლებსაც იღებს ეს მიმღები."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "მეტრიკების რაოდენობა, რომლებსაც იღებს ეს მიმღები."
+
+#: stream_receivers.php
+msgid "Graphs Using"
+msgstr "გრაფიკები იყენებენ"
+
+#: stream_receivers.php
+msgid "Mapped Metrics"
+msgstr "დაკავშირებული მეტრიკები"
+
+#: stream_receivers.php
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Cacti-ის მონაცემთა წყაროსთან დაკავშირებული კლასის მეტრიკების რაოდენობა."
+
+#: stream_receivers.php
+msgid "Graph Templates"
+msgstr "გრაფიკის შაბლონები"
+
+#: stream_receivers.php
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "გრაფიკის შაბლონების რაოდენობა, რომლებიც იყენებენ ამ მიმღებს."
+
+#: stream_receivers.php
+msgid "No Stream Receivers"
+msgstr "ნაკადის მიმღებები არ არის"
+
+#: stream_templates.php
+msgid "Associate"
+msgstr "დაკავშირება"
+
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "კავშირის გაწყვეტა"
+
+#: stream_templates.php
+#, php-format
+msgid "Stream Template [edit: %s]"
+msgstr "ნაკადის შაბლონი [ჩასწორება: %s]"
+
+#: stream_templates.php
+msgid "Stream Template [new]"
+msgstr "ნაკადის შაბლონი [ახალი]"
+
+#: stream_templates.php
+msgid "Stream Provider Templates"
+msgstr "ნაკადის პროვაიდერის შაბლონები"
+
+#: stream_templates.php
+msgid "Template Association"
+msgstr "შაბლონის დაკავშირება"
+
+#: stream_templates.php
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "თუ ეს გრაფიკისა და მონაცემების შაბლონი დაკავშირებულია ამ ნაკადის პროვაიდერთან, ეს შაბლონი გამოჩნდება როგორც დაკავშირებული."
+
+#: stream_templates.php
+msgid "Detected Class"
+msgstr "აღმოჩენილი კლასი"
+
+#: stream_templates.php
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "შემომავალი მონაცემთა ნაკადების საფუძველზე, რომელი კლასი შეესაბამება ამ გრაფიკის შაბლონს."
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "გრაფიკის შაბლონი"
+
+#: stream_templates.php
+msgid "The name of the Graph Template that is mapped to this Stream Provider."
+msgstr "გრაფიკის შაბლონის სახელი, რომელიც დაკავშირებულია ამ ნაკადის პროვაიდერთან."
+
+#: stream_templates.php
+msgid "Data Template"
+msgstr "მონაცემების შაბლონი"
+
+#: stream_templates.php
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "მონაცემების შაბლონის სახელი, რომელიც დაკავშირებულია ამ ნაკადის პროვაიდერთან."
+
+#: stream_templates.php
+msgid "Data Source Names"
+msgstr "მონაცემთა წყაროების სახელები"
+
+#: stream_templates.php
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "მონაცემთა წყაროები/ველები, რომლებიც შედის ამ ნაკადის კლასში"
+
+#: stream_templates.php
+msgid "Unmapped"
+msgstr "დაუკავშირებელი"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "არ არის დაკავშირებული"
+
+#: stream_templates.php
+msgid "No Data"
+msgstr "მონაცემები არ არის"
+
+#: stream_templates.php
+msgid "No Stream Provider Templates Found"
+msgstr "ნაკადის პროვაიდერის შაბლონები ვერ მოიძებნა"
+
+#: stream_templates.php
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (თავსებადი)"
