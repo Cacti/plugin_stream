@@ -73,6 +73,9 @@ function stream_setup_hooks() {
 	api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
 	api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
 	api_plugin_register_hook('stream', 'run_data_query',        'stream_run_data_query',       'includes/data_query.php');
+	api_plugin_register_hook('stream', 'config_form',           'stream_config_form',          'setup.php');
+	api_plugin_register_hook('stream', 'api_device_save',       'stream_api_device_save',      'setup.php');
+	api_plugin_register_hook('stream', 'host_edit_bottom',      'stream_host_edit_bottom',     'setup.php');
 }
 
 /**
@@ -324,7 +327,9 @@ function stream_draw_navigation_text($nav) {
  *                         here with the 'stream' tab label.
  */
 function stream_config_settings() {
-	global $settings, $tabs;
+	global $config, $settings, $tabs;
+
+	include_once($config['base_path'] . '/plugins/stream/includes/status.php');
 
 	$temp = array(
 		'stream_header' => array(
@@ -336,6 +341,13 @@ function stream_config_settings() {
 			'friendly_name' => __('Enable Device Automation', 'stream'),
 			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.', 'stream'),
 			'default' => ''
+		),
+		'stream_down_timeout' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Stream Device Down Timeout', 'stream'),
+			'description' => __('A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.', 'stream'),
+			'default' => '300',
+			'array' => stream_timeout_options()
 		),
 		'stream_device_automation' => array(
 			'method' => 'spacer',
@@ -380,6 +392,84 @@ function stream_config_settings() {
 	} else {
 		$settings['stream'] = $temp;
 	}
+}
+
+/**
+ * Hook implementation for Cacti's 'config_form' hook.  Adds the Stream
+ * Device Down Timeout to the Device form, after the Availability Method.
+ *
+ * @return void
+ */
+function stream_config_form() {
+	global $config, $fields_host_edit;
+
+	include_once($config['base_path'] . '/plugins/stream/includes/status.php');
+
+	$default = read_config_option('stream_down_timeout');
+	$options = stream_timeout_options();
+	$label   = isset($options[$default]) ? $options[$default] : $options[300];
+
+	$field = array(
+		'method' => 'drop_array',
+		'friendly_name' => __('Stream Device Down Timeout', 'stream'),
+		'description' => __('A Stream Device is down when no data has arrived from it for this long.', 'stream'),
+		'value' => '|arg1:stream_timeout|',
+		'default' => '0',
+		'array' => array(0 => __('Stream Setting (%s)', $label, 'stream')) + $options,
+	);
+
+	$fields = array();
+
+	foreach ($fields_host_edit as $name => $value) {
+		$fields[$name] = $value;
+
+		if ($name == 'availability_method') {
+			$fields['stream_timeout'] = $field;
+		}
+	}
+
+	if (!isset($fields['stream_timeout'])) {
+		$fields['stream_timeout'] = $field;
+	}
+
+	$fields_host_edit = $fields;
+}
+
+/**
+ * Hook implementation for Cacti's 'api_device_save' filter.  Saves the
+ * Stream Device Down Timeout from the Device form.
+ *
+ * @param array $save The Device being saved.
+ *
+ * @return array The Device with its timeout.
+ */
+function stream_api_device_save($save) {
+	if (isset_request_var('stream_timeout')) {
+		$save['stream_timeout'] = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+$', true, 3);
+	}
+
+	return $save;
+}
+
+/**
+ * Hook implementation for Cacti's 'host_edit_bottom' hook.  Shows the Stream
+ * Device Down Timeout only for Stream Devices.
+ *
+ * @return void
+ */
+function stream_host_edit_bottom() {
+	?>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
+	$(function() {
+		function streamTimeoutRow() {
+			$('#row_stream_timeout').toggle($('#availability_method').val() == '<?php print AVAIL_STREAM; ?>');
+		}
+
+		$('#availability_method').on('change', streamTimeoutRow);
+		streamTimeoutRow();
+	});
+	</script>
+	<?php
 }
 
 /**

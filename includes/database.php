@@ -251,12 +251,25 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'class_names', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
+	$data['columns'][] = array('name' => 'last_received', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['primary'] = ['provider_id', 'host'];
 	$data['keys'][] = array('name' => 'provider_id', 'columns' => 'provider_id');
+	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Holds Cacti host to Stream Provider relationship';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_hosts', stream_create_definition($data));
+
+	// When this Data Collector last received data from the sender, which decides whether its Device is up
+	if (!db_column_exists('stream_hosts', 'last_received')) {
+		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'last_received', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP', 'after' => 'last_observed'));
+		db_execute('ALTER TABLE stream_hosts ADD INDEX host_id (host_id)');
+	}
+
+	// Seconds without data before a Stream Device is down; 0 uses the Stream setting
+	if (!db_column_exists('host', 'stream_timeout')) {
+		api_plugin_db_add_column('stream', 'host', array('name' => 'stream_timeout', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0', 'after' => 'availability_method'));
+	}
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');

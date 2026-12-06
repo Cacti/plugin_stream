@@ -353,6 +353,14 @@ if (!defined('MESSAGE_LEVEL_ERROR')) {
 	define('MESSAGE_LEVEL_ERROR', 1);
 }
 
+if (!defined('HOST_DOWN')) {
+	define('HOST_DOWN', 1);
+}
+
+if (!defined('HOST_UP')) {
+	define('HOST_UP', 3);
+}
+
 if (!function_exists('plugin_test_read_source')) {
 	function plugin_test_read_source($relative_file) {
 		$path = realpath(__DIR__ . '/../' . $relative_file);

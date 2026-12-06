@@ -9,6 +9,7 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 * Telegraf and collectd based Stream Providers are supported for both MQTT and HTTPS JSON Stream types
 * Leverages Cacti Graph and Data Templating engines
 * Discovers Devices from Stream data and automatically creates Cacti Devices and Graphs
+* Marks Stream Devices up or down by how long ago their data last arrived
 * Maintains the state of built-in receivers eventually third party Stream Receivers.
 * Will eventually support the ability to incorporate additional Stream Receivers as they come on board, for example graphite, telemetry.
 * Ships a catalogue of the data source names, types and units that popular providers publish (see `catalogue/README.md`)
@@ -172,6 +173,27 @@ The **Stream** tab under Settings holds the device automation options:
 * **Enable Device Tag Detection** - set Cacti Device metadata from stream tags.
 * **Site Tag Name**, **Location Tag Name** and **External ID Tag Name** - the
   tag names used to set the Cacti Site, Location and External ID.
+* **Stream Device Down Timeout** - how long a Stream Device may go without
+  data before it is down (default 5 minutes).
+
+## Device status
+
+Cacti does not poll Stream Devices (Availability Method **Stream Device**).
+Each polling cycle, the Stream poller checks when the Data Collector last
+received data from each one. A Device is up when that was within its timeout,
+and down otherwise. The status goes through Cacti's own status handling:
+
+* The **Ping Failure Count** and **Ping Recovery Count** under Settings >
+  Poller apply, one check per polling cycle.
+* Availability statistics and the Device DOWN and recovered events in the
+  Cacti log work as they do for polled Devices.
+
+The timeout is the **Stream Device Down Timeout** setting. A Device can
+override it with the field of the same name on its edit page, shown only for
+Stream Devices. Choose a timeout longer than the sender's reporting interval.
+The time is when the data arrived, not the sender's timestamp, so a sender
+with a wrong clock does not look down. A Stream Device that has never
+received data stays Unknown.
 
 ## Upgrading
 

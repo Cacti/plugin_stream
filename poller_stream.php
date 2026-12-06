@@ -28,6 +28,7 @@ require_once($config['library_path'] . '/poller.php');
 require_once($config['library_path'] . '/data_query.php');
 require_once(__DIR__ . '/includes/functions.php');
 require_once(__DIR__ . '/includes/data_query.php');
+require_once(__DIR__ . '/includes/status.php');
 
 /* let PHP run just as long as it has to */
 ini_set('max_execution_time', '0');
@@ -117,9 +118,12 @@ if ($config['poller_id'] == 1) {
 /* stream devices are not polled, so their data queries are re-run here when their instances change */
 $reindexed = stream_reindex_devices((int) $config['poller_id']);
 
+/* stream devices are up while their senders keep reporting */
+$status = stream_update_device_status((int) $config['poller_id']);
+
 $end = microtime(true);
 
-cacti_log(sprintf('STREAM STATS: Time:%0.2f Reindexed:%d', $end - $start, $reindexed), false, 'SYSTEM');
+cacti_log(sprintf('STREAM STATS: Time:%0.2f Reindexed:%d DevicesUp:%d DevicesDown:%d', $end - $start, $reindexed, $status['up'], $status['down']), false, 'SYSTEM');
 
 if (!$force) {
 	unregister_process('stream', 'poller', $config['poller_id']);

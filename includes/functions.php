@@ -1000,8 +1000,8 @@ function stream_track_device_status($host, $provider_id = 0) {
 		$class_names = $metrics['class_names'] != '' ? json_encode(explode(',', $metrics['class_names'])) : '';
 
 		db_execute_prepared('INSERT INTO stream_hosts
-			(provider_id, receiver_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			(provider_id, receiver_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
 			ON DUPLICATE KEY UPDATE
 				receiver_id = VALUES(receiver_id),
 				host_id = VALUES(host_id),
@@ -1010,7 +1010,8 @@ function stream_track_device_status($host, $provider_id = 0) {
 				classes = VALUES(classes),
 				metrics = VALUES(metrics),
 				class_names = VALUES(class_names),
-				last_observed = VALUES(last_observed)',
+				last_observed = VALUES(last_observed),
+				last_received = VALUES(last_received)',
 			array(
 				$metrics['provider_id'],
 				$metrics['receiver_id'],
