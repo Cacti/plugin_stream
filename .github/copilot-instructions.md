@@ -13,10 +13,10 @@ When generating code for this repository:
 ## Technology Stack
 
 ### Core Technologies
-- **PHP**: Compatible with Cacti 1.3.x (develop) supported versions
-- **Platform**: Cacti Plugin Architecture ("Data Streams" - MQTT/HTTPS JSON telemetry ingestion, e.g. via Telegraf)
+- **PHP**: Compatible with the PHP versions of Cacti 1.2.32 and later, including develop
+- **Platform**: Cacti Plugin Architecture ("Data Streams" - Telegraf, collectd, StatsD, IoT and Cisco telemetry over HTTPS, MQTT, AMQP and UDP)
 - **Database**: MySQL/MariaDB
-- **Dependency Management**: Uses **Composer** (`composer.json`/`composer.lock`/`vendor/`) — unlike most Cacti plugins, which have no local vendor tree
+- **Dependency Management**: No plugin-local Composer. The MQTT client comes from Cacti's own Composer dependencies (`include/vendor`); the optional php-amqplib is installed into Cacti, as the README describes
 
 ### Key Dependencies
 - Cacti core framework (`api_plugin_*`, `db_*`, Cacti's Graph/Data Template engines)
@@ -27,20 +27,24 @@ When generating code for this repository:
 
 ```
 stream/                                        # Repository root (install to plugins/stream/ in Cacti)
+├── catalogue/                                 # Data source catalogue per provider (JSON)
+├── contrib/                                   # Catalogue and template builders, research notes
 ├── examples/                                  # Sample stream provider payloads/configs
+├── includes/                                  # Parsers, Boost, rules, status, collectors, attach, data queries
+├── locales/                                   # POT, .po and .mo files
+├── resource/stream_queries/                   # Draft Stream Data Query XML (moves to Cacti's resource/)
 ├── service/                                   # Receiver service/process management assets
-├── templates/                                 # Graph/data template XML
-├── tests/                                     # Test suite
-├── vendor/                                    # Composer-managed dependencies
-├── composer.json / composer.lock              # Dependency manifest
-├── functions.php                              # Core hook callbacks and shared logic
+├── templates/                                 # One Device Template XML per file
+├── tests/                                     # Pest test suite, fixtures and CI helpers
 ├── global.php                                 # Shared bootstrap/constants
-├── poller_stream.php                          # Background poller entry point (CLI)
-├── stream.php                                 # Main dashboard/entry page
-├── stream_devices.php                         # Device automation/administration
+├── poller_stream.php                          # Per-cycle Stream poller (CLI)
+├── stream.php                                 # HTTPS receiver endpoint
+├── stream_data_sources.php                    # Stream data source status (silence)
+├── stream_devices.php                         # Senders, collector state, attach/link
 ├── stream_metrics.php                         # Metric administration
 ├── stream_providers.php                       # Stream provider administration
-├── stream_receiver.php / stream_receivers.php # Receiver runtime + administration
+├── stream_receiver.php / stream_receivers.php # Receiver daemon + administration
+├── stream_rules.php                           # Stream Device Rules
 ├── stream_templates.php                       # Template administration
 ├── INFO                                       # Plugin metadata (name, version, compat)
 ├── README.md
@@ -110,20 +114,20 @@ api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigat
 api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
 api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
 
-api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
+api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
 ```
 
 ### Auto-Discovery
-Stream data can automatically create Cacti Devices/Graphs; keep this behavior gated behind the `stream_host_automation`/tag-mapping settings (`stream_tag_mapping_enabled`, `stream_tag_site`, `stream_tag_location`, `stream_tag_external_id`) rather than unconditionally auto-creating objects.
+Stream data can automatically create Cacti Devices; keep this gated behind `stream_host_automation` and the Stream Device Rules (`includes/rules.php`) rather than unconditionally auto-creating objects. Attaching senders to existing polled Devices (`includes/attach.php`) is gated by `stream_attach`; never change the availability method, status or Data Collector of a polled Device.
 
-### Composer Dependencies
-Unlike most Cacti plugins, this one manages its own PHP dependencies via Composer. Keep `vendor/` out of manual edits — update `composer.json` and run `composer install`/`composer update` instead.
+### Dependencies
+The plugin ships no `composer.json` or `vendor/`. It uses only the libraries Cacti's autoloader provides; a second copy inside the plugin would conflict with the one Cacti loads.
 
 ## Best Practices
 
-1. Do not backport 1.3-only APIs into contexts expecting 1.2.x compatibility — this plugin is explicitly 1.3+ only.
+1. The plugin supports Cacti 1.2.32 and develop: do not use develop-only APIs without a 1.2.x fallback.
 2. Validate all ingested stream payload fields before using them to create Cacti objects.
-3. Manage dependencies through Composer, not manual `vendor/` edits.
+3. Do not add plugin-local dependencies; use Cacti's.
 4. Wrap all user-facing strings with `__('text', 'stream')`.
 
 ## Common Pitfalls to Avoid
@@ -142,7 +146,7 @@ Document all changes in `CHANGELOG.md`; use descriptive commit messages referenc
 
 ## CI & Dependency Baselines
 
-- This plugin is an explicit exception to the fleet-wide "no plugin-local composer.json" convention — see the Composer Dependencies note above; keep managing dependencies via this plugin's own `composer.json`/`composer.lock`/`vendor/`, not Cacti's.
+- Follow the fleet-wide "no plugin-local composer.json" convention; dependencies come from Cacti's own Composer tree.
 - Do not add a plugin-local `.phpstan.neon`/`phpstan.neon` or `.php-cs-fixer.php`/`.php-cs-fixer.dist.php` — lint/static-analysis steps run against Cacti's own config from the Cacti core checkout, targeting this plugin's directory. Use the Cacti version, not a plugin-local config.
 - Prefer Cacti's `cacti_count()`/`cacti_sizeof()` wrappers over the raw `count()`/`sizeof()` builtins in new or edited code.
 
