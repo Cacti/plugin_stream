@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 14:40-0500\n"
+"POT-Creation-Date: 2026-12-06 17:52-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Georgian <https://translate.cacti.net/projects/cacti/core/ka/>\n"
@@ -984,6 +984,14 @@ msgstr "HTTP/HTTPS"
 #: stream_providers.php
 msgid "MQTT"
 msgstr "MQTT"
+
+#: stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enabled"

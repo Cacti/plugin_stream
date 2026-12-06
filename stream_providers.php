@@ -81,8 +81,8 @@ function form_save() {
 		$save['id']       = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
 		$save['hash']     = get_nfilter_request_var('hash');
 		$save['name']     = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
-		$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '', false, 3);
-		$save['method']   = form_input_validate(get_nfilter_request_var('method'), 'method', '', false, 3);
+		$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^(telegraf|collectd|statsd|tasmota|shelly|zigbee2mqtt|esphome|sparkplug)$', false, 3);
+		$save['method']   = form_input_validate(get_nfilter_request_var('method'), 'method', '^(http|mqtt|udp|amqp)$', false, 3);
 		$save['enabled']  = isset_request_var('enabled') ? 'on':'';
 
 		if (!is_error_message()) {
@@ -265,7 +265,12 @@ function provider_edit() {
 			'friendly_name' => __('Method', 'stream'),
 			'description'   => __('The method used to receive data by this receiver.', 'stream'),
 			'value'         => '|arg1:method|',
-			'array'         => array('http' => __('HTTP/HTTPS', 'stream'), 'mqtt' => __('MQTT', 'stream')),
+			'array'         => array(
+				'http' => __('HTTP/HTTPS', 'stream'),
+				'mqtt' => __('MQTT', 'stream'),
+				'udp'  => __('UDP', 'stream'),
+				'amqp' => __('AMQP', 'stream'),
+			),
 			'default'       => 'http'
 		),
 		'enabled' => array(
