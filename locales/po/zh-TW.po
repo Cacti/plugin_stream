@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 09:22-0500\n"
+"POT-Creation-Date: 2026-12-06 11:04-0500\n"
 "PO-Revision-Date: 2024-11-12 14:54-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,9 +18,74 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 3.4.4\n"
 
+#: includes/attach.php
+msgid "Hostname, Description or SNMP System Name"
+msgstr "主機名稱、描述或 SNMP 系統名稱"
+
+#: includes/attach.php stream_rules.php
+msgid "Hostname"
+msgstr "主機名稱"
+
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "描述"
+
+#: includes/attach.php
+msgid "SNMP System Name"
+msgstr "SNMP 系統名稱"
+
+#: includes/attach.php
+#, php-format
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Cacti 串流傳送端 %s 符合多個裝置"
+
 #: includes/collectors.php
-msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
-msgstr "在此問題解決之前，此裝置的資料收集器自動移動將會停止。請參閱「資料串流 > 裝置」。"
+msgid "OK"
+msgstr "正常"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "移動中"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "正在檢查兩個收集器"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "正在向兩個收集器回報"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "兩個傳送端同名"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "共用代理主題"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "移動過於頻繁"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "收集器已停用"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "未知的收集器"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "需要移動"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "正在等待收集器"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "收集器未運作"
 
 #: includes/collectors.php
 #, php-format
@@ -28,67 +93,13 @@ msgid "Cacti Stream Device %s needs attention: %s"
 msgstr "Cacti 串流裝置 %s 需要處理：%s"
 
 #: includes/collectors.php
-msgid "Checking Two Collectors"
-msgstr "正在檢查兩個收集器"
-
-#: includes/collectors.php
-msgid "Collector Disabled"
-msgstr "收集器已停用"
-
-#: includes/collectors.php
-msgid "Collector Not Up"
-msgstr "收集器未運作"
-
-#: includes/collectors.php
-msgid "Move Needed"
-msgstr "需要移動"
-
-#: includes/collectors.php stream_devices.php
-msgid "Moving"
-msgstr "移動中"
-
-#: includes/collectors.php
-msgid "Moving Too Often"
-msgstr "移動過於頻繁"
-
-#: includes/collectors.php
-msgid "OK"
-msgstr "正常"
-
-#: includes/collectors.php
-msgid "Reporting to Two Collectors"
-msgstr "正在向兩個收集器回報"
-
-#: includes/collectors.php
-msgid "Shared Broker Topic"
-msgstr "共用代理主題"
-
-#: includes/collectors.php
 #, php-format
 msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
 msgstr "串流裝置 %s（裝置 ID %d，資料收集器 %d）需要處理。"
 
 #: includes/collectors.php
-msgid "Two Senders, One Name"
-msgstr "兩個傳送端同名"
-
-#: includes/collectors.php
-msgid "Unknown Collector"
-msgstr "未知的收集器"
-
-#: includes/collectors.php
-msgid "Waiting for Collector"
-msgstr "正在等待收集器"
-
-#: includes/status.php
-#, php-format
-msgid "%d Hour"
-msgstr "%d 小時"
-
-#: includes/status.php
-#, php-format
-msgid "%d Hours"
-msgstr "%d 小時"
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "在此問題解決之前，此裝置的資料收集器自動移動將會停止。請參閱「資料串流 > 裝置」。"
 
 #: includes/status.php stream_receivers.php
 #, php-format
@@ -100,101 +111,27 @@ msgstr "%d 分鐘"
 msgid "%d Minutes"
 msgstr "%d 分鐘"
 
-#: setup.php
-msgid "(edit)"
-msgstr "（編輯）"
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "%d 小時"
 
-#: setup.php
-msgid "(save)"
-msgstr "（儲存）"
-
-#: setup.php
-msgid "(view)"
-msgstr "（檢視）"
-
-#: setup.php
-msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
-msgstr "一天內移動達此次數的裝置將停止移動並標示為需要處理，因為其傳送端不斷更換資料收集器。"
-
-#: setup.php
-msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
-msgstr "串流裝置屬於接收其資料之串流接收器所在的資料收集器，無法手動移動。當其傳送端開始向另一個資料收集器回報時，將裝置移至該處。取消勾選則改為在「資料串流 > 裝置」中標示此類裝置。"
-
-#: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long."
-msgstr "若在此時間內未收到串流裝置的任何資料，該裝置即視為離線。"
-
-#: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
-msgstr "若在此時間內未收到串流裝置的任何資料，該裝置即視為離線。每個裝置皆可覆寫此值。與輪詢的裝置相同，之後會套用「設定 > 輪詢器」中的 Ping 失敗計數與恢復計數，每個輪詢週期檢查一次。"
-
-#: setup.php
-msgid "Actions"
-msgstr "動作"
-
-#: setup.php
-msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
-msgstr "當串流裝置需要處理時（例如某個傳送端同時向兩個資料收集器回報）要通知的電子郵件地址，以逗號分隔。留空則僅記錄於日誌。"
-
-#: setup.php
-msgid "Data Collection"
-msgstr "資料收集"
-
-#: setup.php
-msgid "Data Collectors"
-msgstr "資料收集器"
-
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "資料來源"
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "%d 小時"
 
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "資料串流管理"
 
 #: setup.php
+msgid "Data Collection"
+msgstr "資料收集"
+
+#: setup.php
 msgid "Data Streams"
 msgstr "資料串流"
-
-#: setup.php
-msgid "Device Rules"
-msgstr "裝置規則"
-
-#: setup.php stream_devices.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "裝置"
-
-#: setup.php
-msgid "Enable Device Automation"
-msgstr "啟用裝置自動化"
-
-#: setup.php
-msgid "Escalation Email"
-msgstr "升級通知電子郵件"
-
-#: setup.php
-msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
-msgstr "與 Cacti 輪詢器相同，將寫入串流資料來源的每個值傳遞給讀取輪詢值的外掛程式，例如 thold。在沒有此類外掛程式的繁忙系統上，取消勾選可節省處理工作。"
-
-#: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
-msgstr "若希望將串流裝置新增至 Cacti，請勾選此核取方塊。「資料串流 > 裝置規則」會決定新裝置的裝置範本、站台、位置及其他值，或忽略傳送端。"
-
-#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Metrics"
-msgstr "指標"
-
-#: setup.php
-msgid "Move Stream Devices Automatically"
-msgstr "自動移動串流裝置"
-
-#: setup.php
-msgid "Moves per Day"
-msgstr "每日移動次數"
-
-#: setup.php
-msgid "Pass Stream Values to Threshold Plugins"
-msgstr "將串流值傳遞給閾值外掛程式"
 
 #: setup.php stream_providers.php stream_templates.php
 msgid "Providers"
@@ -204,46 +141,178 @@ msgstr "提供者"
 msgid "Receivers"
 msgstr "接收器"
 
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "裝置"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "資料來源"
+
 #: setup.php
-msgid "Stream"
-msgstr "串流"
+msgid "Device Rules"
+msgstr "裝置規則"
+
+#: setup.php
+msgid "Templates"
+msgstr "範本"
+
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Metrics"
+msgstr "指標"
+
+#: setup.php
+msgid "System Administration"
+msgstr "系統管理"
+
+#: setup.php stream_providers.php stream_receivers.php
+msgid "Stream Providers"
+msgstr "串流提供者"
+
+#: setup.php
+msgid "(view)"
+msgstr "（檢視）"
+
+#: setup.php
+msgid "(save)"
+msgstr "（儲存）"
 
 #: setup.php stream_data_sources.php
 msgid "Stream Data Sources"
 msgstr "串流資料來源"
 
 #: setup.php stream_rules.php
-msgid "Stream Device Down Timeout"
-msgstr "串流裝置離線逾時"
-
-#: setup.php stream_rules.php
 msgid "Stream Device Rules"
 msgstr "串流裝置規則"
 
-#: setup.php stream_providers.php stream_receivers.php
-msgid "Stream Providers"
-msgstr "串流提供者"
+#: setup.php
+msgid "(edit)"
+msgstr "（編輯）"
+
+#: setup.php
+msgid "Actions"
+msgstr "動作"
 
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
 msgstr "串流接收器"
 
 #: setup.php
-#, php-format
-msgid "Stream Setting (%s)"
-msgstr "串流設定（%s）"
-
-#: setup.php
 msgid "Stream Settings"
 msgstr "串流設定"
 
 #: setup.php
-msgid "System Administration"
-msgstr "系統管理"
+msgid "Enable Device Automation"
+msgstr "啟用裝置自動化"
 
 #: setup.php
-msgid "Templates"
-msgstr "範本"
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "若希望將串流裝置新增至 Cacti，請勾選此核取方塊。「資料串流 > 裝置規則」會決定新裝置的裝置範本、站台、位置及其他值，或忽略傳送端。"
+
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "將串流值傳遞給閾值外掛程式"
+
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "與 Cacti 輪詢器相同，將寫入串流資料來源的每個值傳遞給讀取輪詢值的外掛程式，例如 thold。在沒有此類外掛程式的繁忙系統上，取消勾選可節省處理工作。"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "串流裝置離線逾時"
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "若在此時間內未收到串流裝置的任何資料，該裝置即視為離線。每個裝置皆可覆寫此值。與輪詢的裝置相同，之後會套用「設定 > 輪詢器」中的 Ping 失敗計數與恢復計數，每個輪詢週期檢查一次。"
+
+#: setup.php
+msgid "Existing Devices"
+msgstr "現有裝置"
+
+#: setup.php
+msgid "Attach to Existing Devices"
+msgstr "關聯至現有裝置"
+
+#: setup.php
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names."
+msgstr "若新傳送端的名稱符合某個非串流裝置的裝置（例如同時串流傳送遙測資料的 SNMP 輪詢路由器），其資料會儲存在該裝置上，而非儲存在自己的串流裝置上。該裝置保留其裝置範本、可用性方法與資料收集器，並取得傳送端裝置範本的資料查詢。主機名稱或 SNMP 系統名稱也可作為完整網域名稱的第一部分進行比對。若有多個裝置符合，則不選擇任何裝置。裝置規則可依其他名稱關聯傳送端。"
+
+#: setup.php
+msgid "Never, Only Stream Devices"
+msgstr "從不，僅串流裝置"
+
+#: setup.php
+msgid "By Hostname or Address"
+msgstr "依主機名稱或位址"
+
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "依主機名稱、位址、描述或 SNMP 系統名稱"
+
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "建立重複的介面圖形"
+
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "當傳送端關聯至已有 SNMP 介面圖形的裝置時，自動化會略過會與之重複的傳送端介面圖形。其資料查詢仍會加入，因此可在「建立圖形」頁面上建立這些圖形。勾選此項可讓自動化也建立它們。"
+
+#: setup.php
+msgid "Data Collectors"
+msgstr "資料收集器"
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "自動移動串流裝置"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "串流裝置屬於接收其資料之串流接收器所在的資料收集器，無法手動移動。當其傳送端開始向另一個資料收集器回報時，將裝置移至該處。取消勾選則改為在「資料串流 > 裝置」中標示此類裝置。"
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "每日移動次數"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "一天內移動達此次數的裝置將停止移動並標示為需要處理，因為其傳送端不斷更換資料收集器。"
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "升級通知電子郵件"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "當串流裝置需要處理時（例如某個傳送端同時向兩個資料收集器回報）要通知的電子郵件地址，以逗號分隔。留空則僅記錄於日誌。"
+
+#: setup.php
+msgid "Stream"
+msgstr "串流"
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgstr "若在此時間內未收到串流裝置的任何資料，該裝置即視為離線。對於同時由傳送端提供資料的輪詢裝置，超過此時間後這些資料來源會變為靜默，thold 會將其顯示為無法使用；裝置是否上線仍由輪詢器決定。"
+
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "串流設定（%s）"
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "不支援的串流饋送"
+
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Cacti 串流接收器"
+
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Stream 外掛程式未啟用"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "請在 Cacti 的外掛程式管理介面中啟用 Stream 外掛程式以繼續！"
 
 #: stream.php
 #, php-format
@@ -251,70 +320,107 @@ msgid "Agent not Supported: '%s'"
 msgstr "不支援的代理程式：'%s'"
 
 #: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Cacti 串流接收器"
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "此端點適用於以 HTTP[S] 為基礎的串流資料來源。請將下方 HTTP[S] 清單中的串流提供者設定為指向此位置，並使用 JSON 輸出格式。"
 
 #: stream.php
-msgid "Collectd HTTP"
-msgstr "Collectd HTTP"
-
-#: stream.php
-msgid "Collectd MQTT"
-msgstr "Collectd MQTT"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "請在 Cacti 的外掛程式管理介面中啟用 Stream 外掛程式以繼續！"
-
-#: stream.php
-msgid "Statsd HTTP"
-msgstr "Statsd HTTP"
-
-#: stream.php
-msgid "Statsd MQTT"
-msgstr "Statsd MQTT"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Stream 外掛程式未啟用"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "如此一來，Cacti Stream 外掛程式會偵測串流資料類型，並從這些串流建立 Cacti 裝置、圖表及資料來源。"
 
 #: stream.php
 msgid "The following Stream Protocols are currently Supported:"
 msgstr "目前支援下列串流通訊協定："
 
 #: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
+
+#: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
 msgid "The following Stream Protocols are currently under Development:"
 msgstr "下列串流通訊協定目前正在開發中："
 
 #: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "此端點適用於以 HTTP[S] 為基礎的串流資料來源。請將下方 HTTP[S] 清單中的串流提供者設定為指向此位置，並使用 JSON 輸出格式。"
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
 
 #: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "不支援的串流饋送"
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
 
 #: stream.php
-msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "如此一來，Cacti Stream 外掛程式會偵測串流資料類型，並從這些串流建立 Cacti 裝置、圖表及資料來源。"
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_templates.php
 msgid "All"
 msgstr "全部"
 
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "接收中"
+
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "靜默"
+
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "從未接收"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "裝置離線"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "裝置已停用"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "搜尋"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "裝置"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "狀態"
+
+#: stream_data_sources.php
+msgid "Rows"
+msgstr "列數"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php
+msgid "Default"
+msgstr "預設"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "送出"
+
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Clear"
 msgstr "清除"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "接收中：%s，靜默：%s，從未接收：%s，裝置離線：%s，裝置已停用：%s。若資料來源未收到任何值的時間超過其裝置的串流裝置離線逾時（預設為 %s），該資料來源即為靜默狀態。已停用裝置的值會被捨棄；「資料串流 > 裝置」會顯示其傳送端是否仍在回報。"
 
 #: stream_data_sources.php
 msgid "Data Source"
@@ -324,161 +430,120 @@ msgstr "資料來源"
 msgid "Data Template"
 msgstr "資料範本"
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
-msgid "Default"
-msgstr "預設"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_rules.php
-msgid "Device"
-msgstr "裝置"
-
-#: stream_data_sources.php
-msgid "Device Disabled"
-msgstr "裝置已停用"
-
-#: stream_data_sources.php
-msgid "Device Down"
-msgstr "裝置離線"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Go"
-msgstr "送出"
-
 #: stream_data_sources.php
 msgid "Last Received"
 msgstr "上次接收"
 
 #: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "此資料收集器上次收到該資料來源值的時間。"
+
+#: stream_data_sources.php
 msgid "Last Sample"
 msgstr "最新樣本"
-
-#: stream_data_sources.php stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "從不"
-
-#: stream_data_sources.php
-msgid "Never Received"
-msgstr "從未接收"
-
-#: stream_data_sources.php
-msgid "No Stream Data Sources"
-msgstr "沒有串流資料來源"
-
-#: stream_data_sources.php
-msgid "Receiving"
-msgstr "接收中"
-
-#: stream_data_sources.php
-#, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "接收中：%s，靜默：%s，從未接收：%s，裝置離線：%s，裝置已停用：%s。若資料來源未收到任何值的時間超過其裝置的串流裝置離線逾時（預設為 %s），該資料來源即為靜默狀態。已停用裝置的值會被捨棄；「資料串流 > 裝置」會顯示其傳送端是否仍在回報。"
-
-#: stream_data_sources.php
-msgid "Rows"
-msgstr "列數"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Search"
-msgstr "搜尋"
-
-#: stream_data_sources.php
-msgid "Silent"
-msgstr "靜默"
-
-#: stream_data_sources.php
-msgid "Silent For"
-msgstr "靜默時間"
-
-#: stream_data_sources.php
-msgid "State"
-msgstr "狀態"
 
 #: stream_data_sources.php
 msgid "The time the sender gave its newest value."
 msgstr "傳送端為其最新值標示的時間。"
 
 #: stream_data_sources.php
+msgid "Silent For"
+msgstr "靜默時間"
+
+#: stream_data_sources.php
 msgid "Timeout"
 msgstr "逾時"
 
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "從不"
+
 #: stream_data_sources.php
-msgid "When this Data Collector last received a value for the data source."
-msgstr "此資料收集器上次收到該資料來源值的時間。"
+msgid "No Stream Data Sources"
+msgstr "沒有串流資料來源"
+
+#: stream_devices.php
+msgid "The sender is no longer reporting."
+msgstr "此傳送端已不再回報。"
+
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "已清除 %s 筆過期的未受管串流指標記錄。過期是指超過一天未傳送串流資料。"
 
 #: stream_devices.php
 #, php-format
-msgid "%s values discarded, the last %s ago"
-msgstr "已捨棄 %s 個值，最近一次在 %s 前"
+msgid "Detach Sender %s"
+msgstr "取消關聯傳送端 %s"
+
+#: stream_devices.php
+#, php-format
+msgid "Link Sender %s to a Device"
+msgstr "將傳送端 %s 關聯至裝置"
+
+#: stream_devices.php
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "將此傳送端的資料儲存到非串流裝置的現有裝置上，例如同時串流傳送遙測資料的 SNMP 輪詢路由器。該裝置保留其裝置範本、可用性方法與資料收集器，並在收到下一筆資料時取得傳送端裝置範本的資料查詢。接收器最多需要五分鐘才會察覺此變更。此傳送端先前提供資料的串流裝置將停止接收資料，之後即可刪除。"
+
+#: stream_devices.php
+msgid "The Device to store the sender's data on."
+msgstr "用來儲存傳送端資料的裝置。"
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "停止將此傳送端的資料儲存到其裝置上。此傳送端不會再次關聯至裝置；若已啟用裝置自動化，其下一筆資料會建立自己的串流裝置。該裝置保留傳送端提供資料的圖形與資料來源，但它們將停止接收資料。接收器最多需要五分鐘才會察覺此變更。"
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "已取消關聯傳送端 %s。"
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "請選擇非串流裝置的裝置。"
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "已關聯傳送端 %s。其裝置會在收到下一筆資料時取得傳送端的資料查詢。"
+
+#: stream_devices.php
+msgid "Stream Devices"
+msgstr "串流裝置"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "接收器"
 
 #: stream_devices.php stream_metrics.php
 msgid "Class"
 msgstr "類別"
 
 #: stream_devices.php
-msgid "Class Names"
-msgstr "類別名稱"
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "類別"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Clear Filters"
-msgstr "清除篩選條件"
-
-#: stream_devices.php
 msgid "Collector State"
 msgstr "收集器狀態"
-
-#: stream_devices.php
-msgid "Data Collector"
-msgstr "資料收集器"
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "裝置（主機名稱）"
-
-#: stream_devices.php
-msgid "Device Tags"
-msgstr "裝置標籤"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "裝置已在 Cacti 中"
-
-#: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "裝置尚未在 Cacti 中"
-
-#: stream_devices.php
-msgid "Disabled"
-msgstr "已停用"
-
-#: stream_devices.php
-msgid "Disabled, Still Receiving"
-msgstr "已停用，仍在接收"
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "ID"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
-msgid "Last Observed"
-msgstr "上次觀察時間"
 
 #: stream_devices.php
 msgid "Needs Attention"
 msgstr "需要處理"
 
 #: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "找不到串流裝置"
+msgid "Disabled, Still Receiving"
+msgstr "已停用，仍在接收"
+
+#: stream_devices.php
+msgid "Attached to Polled Devices"
+msgstr "已關聯至輪詢裝置"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Set/Refresh Filters"
+msgstr "設定/重新整理篩選條件"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Clear Filters"
+msgstr "清除篩選條件"
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -488,68 +553,69 @@ msgstr "清除"
 msgid "Purge Filters"
 msgstr "依篩選條件清除"
 
-#: stream_devices.php stream_metrics.php
-#, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "已清除 %s 筆過期的未受管串流指標記錄。過期是指超過一天未傳送串流資料。"
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "接收器名稱"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "此串流接收器的名稱。"
 
 #: stream_devices.php
 msgid "Received By"
 msgstr "接收端"
 
-#: stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "接收器"
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Receiver Name"
-msgstr "接收器名稱"
-
-#: stream_devices.php stream_providers.php
-msgid "Records"
-msgstr "記錄"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Set/Refresh Filters"
-msgstr "設定/重新整理篩選條件"
+#: stream_devices.php
+msgid "The Data Collector that last received data from this sender."
+msgstr "最近一次從此傳送端接收資料的資料收集器。"
 
 #: stream_devices.php
-msgid "Stream Devices"
-msgstr "串流裝置"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
-msgid "Streams"
-msgstr "串流"
-
-#: stream_devices.php stream_metrics.php
-msgid "The Cacti Device ID of this Device."
-msgstr "此裝置的 Cacti 裝置 ID。"
-
-#: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "正在送入接收器的類別名稱。"
+msgid "Data Collector"
+msgstr "資料收集器"
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
 msgstr "Cacti 裝置的資料收集器。串流裝置會自行移至接收其資料的資料收集器。"
 
 #: stream_devices.php
-msgid "The Data Collector that last received data from this sender."
-msgstr "最近一次從此傳送端接收資料的資料收集器。"
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "裝置是否正在移至另一個資料收集器，或因接收它的資料收集器不一致而需要處理。將滑鼠停留在上方可檢視詳細資訊。"
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "裝置（主機名稱）"
 
 #: stream_devices.php stream_metrics.php
 msgid "The hostname of this Device."
 msgstr "此裝置的主機名稱。"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "此串流提供者上次將記錄插入 Cacti 的時間。"
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
 
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "此串流接收器的名稱。"
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "此裝置的 Cacti 裝置 ID。"
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "裝置標籤"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "偵測到的使用者定義裝置標籤。"
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "記錄"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "每個間隔儲存的記錄數。"
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "類別"
 
 #: stream_devices.php
 msgid "The number of current classes stored per interval."
@@ -560,20 +626,106 @@ msgid "The number of current metrics stored per interval."
 msgstr "每個間隔儲存的目前指標數。"
 
 #: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "每個間隔儲存的記錄數。"
+msgid "Class Names"
+msgstr "類別名稱"
 
 #: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "偵測到的使用者定義裝置標籤。"
+msgid "The Class Names being fed to the Receiver."
+msgstr "正在送入接收器的類別名稱。"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Last Observed"
+msgstr "上次觀察時間"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "此串流提供者上次將記錄插入 Cacti 的時間。"
 
 #: stream_devices.php
-msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
-msgstr "裝置是否正在移至另一個資料收集器，或因接收它的資料收集器不一致而需要處理。將滑鼠停留在上方可檢視詳細資訊。"
+msgid "Link"
+msgstr "關聯"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "將傳送端關聯至現有裝置（例如同時串流傳送遙測資料的 SNMP 輪詢路由器），或取消關聯。"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_templates.php
+msgid "Streams"
+msgstr "串流"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "裝置尚未在 Cacti 中"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "裝置已在 Cacti 中"
+
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "裝置 %s 皆符合此傳送端，因此不會儲存其資料。請將其關聯至其中一個裝置。"
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "符合多個裝置"
+
+#: stream_devices.php
+msgid "Detached"
+msgstr "已取消關聯"
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "遙測靜默"
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgstr "%s 內未收到任何資料。裝置是否上線仍由輪詢器決定。"
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "已關聯，於其他位置接收"
+
+#: stream_devices.php
+#, php-format
+msgid "The Device is polled by %s, and its sender reports to %s.  Its data is stored all the same, but if %s cannot reach the main server, the data is lost until it can.  Point the sender at the Device's own Data Collector to avoid that."
+msgstr "此裝置由 %s 輪詢，而其傳送端向 %s 回報。其資料仍會照常儲存，但若 %s 無法連線至主伺服器，在恢復連線之前資料將會遺失。為避免此情況，請讓傳送端指向該裝置本身的資料收集器。"
+
+#: stream_devices.php
+msgid "Attached"
+msgstr "已關聯"
+
+#: stream_devices.php
+msgid "The sender's data is stored on this polled Device."
+msgstr "傳送端的資料儲存在此輪詢裝置上。"
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "已捨棄 %s 個值，最近一次在 %s 前"
+
+#: stream_devices.php
+msgid "Disabled"
+msgstr "已停用"
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "取消與其裝置的關聯"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "關聯至現有裝置"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "找不到串流裝置"
 
 #: stream_metrics.php
-msgid "Data Source Type"
-msgstr "資料來源類型"
+msgid "Stream Metrics"
+msgstr "串流指標"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -584,78 +736,93 @@ msgid "Device ID"
 msgstr "裝置 ID"
 
 #: stream_metrics.php
-msgid "Field Name"
-msgstr "欄位名稱"
-
-#: stream_metrics.php
-msgid "Index"
-msgstr "索引"
-
-#: stream_metrics.php
 msgid "Interval"
 msgstr "間隔"
-
-#: stream_metrics.php
-msgid "No Stream Metrics Found"
-msgstr "找不到串流指標"
-
-#: stream_metrics.php
-msgid "Stream Metrics"
-msgstr "串流指標"
-
-#: stream_metrics.php
-msgid "Tags"
-msgstr "標籤"
-
-#: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "此指標的類別索引。"
-
-#: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "該指標的資料類別。"
-
-#: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "此指標的欄位名稱。"
-
-#: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "此指標提供的標籤。"
-
-#: stream_metrics.php
-msgid "The Value that was stored for the Metric."
-msgstr "為該指標儲存的值。"
-
-#: stream_metrics.php
-msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "串流提供者提供的資料來源儲存類型。"
 
 #: stream_metrics.php
 msgid "The stream interval provided by the stream provider."
 msgstr "串流提供者提供的串流間隔。"
 
 #: stream_metrics.php
+msgid "Data Source Type"
+msgstr "資料來源類型"
+
+#: stream_metrics.php
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "串流提供者提供的資料來源儲存類型。"
+
+#: stream_metrics.php
+msgid "The Data Class for the Metric."
+msgstr "該指標的資料類別。"
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "索引"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "此指標的類別索引。"
+
+#: stream_metrics.php
+msgid "Field Name"
+msgstr "欄位名稱"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "此指標的欄位名稱。"
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "標籤"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "此指標提供的標籤。"
+
+#: stream_metrics.php
 msgid "Value"
 msgstr "值"
 
-#: stream_providers.php stream_receivers.php
-msgid "Built-in"
-msgstr "內建"
+#: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "為該指標儲存的值。"
 
-#: stream_providers.php
-msgid "Built-in Providers can not be Deleted."
-msgstr "無法刪除內建提供者。"
+#: stream_metrics.php
+msgid "No Stream Metrics Found"
+msgstr "找不到串流指標"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Delete"
+msgstr "刪除"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "停用"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "啟用"
+
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "按一下「繼續」以刪除下列串流提供者。"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 #: stream_templates.php
 msgid "Cancel"
 msgstr "取消"
 
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Continue"
+msgstr "繼續"
+
 #: stream_providers.php stream_templates.php
-msgid "Click 'Continue' to Delete the following Stream Provider."
-msgid_plural "Click 'Continue' to Delete all following Stream Providers."
-msgstr[0] "按一下「繼續」以刪除下列串流提供者。"
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "刪除串流提供者"
 
 #: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
@@ -663,139 +830,128 @@ msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "按一下「繼續」以停用下列串流提供者。"
 
 #: stream_providers.php stream_templates.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "按一下「繼續」以啟用下列串流提供者。"
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Continue"
-msgstr "繼續"
-
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "可刪除"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Delete"
-msgstr "刪除"
-
-#: stream_providers.php stream_templates.php
-msgid "Delete Stream Provider"
-msgid_plural "Delete Stream Providers"
-msgstr[0] "刪除串流提供者"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "停用"
-
-#: stream_providers.php stream_templates.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "停用串流提供者"
 
-#: stream_providers.php
-msgid "ESPHome"
-msgstr "ESPHome"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "啟用"
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "按一下「繼續」以啟用下列串流提供者。"
 
 #: stream_providers.php stream_templates.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "啟用串流提供者"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Enabled"
-msgstr "已啟用"
-
-#: stream_providers.php
-msgid "Feeds"
-msgstr "饋送"
-
-#: stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Provider Name"
+msgstr "提供者名稱"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "若要暫時停用來自此提供者的所有串流，請取消勾選此核取方塊。"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "In Use"
-msgstr "正在使用"
-
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "是否啟用此串流提供者？"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Last Observed Active"
-msgstr "上次觀察到的活動"
-
-#: stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "方式"
+msgid "The Name for this Provider."
+msgstr "此提供者的名稱。"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "New Stream Provider"
 msgstr "新增串流提供者"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "No"
-msgstr "否"
-
-#: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "找不到串流提供者"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Classes Observed"
-msgstr "觀察到的類別數"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Data Sources Created"
-msgstr "已建立的資料來源數"
-
-#: stream_providers.php stream_templates.php
-msgid "Number of Feeds Observed"
-msgstr "觀察到的饋送數"
-
 #: stream_providers.php stream_rules.php
 msgid "Provider"
 msgstr "提供者"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Provider Name"
-msgstr "提供者名稱"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "用於處理傳入資料的提供者外掛程式。"
 
 #: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "無法刪除使用中的提供者。使用中的提供者無法移除。請先刪除串流圖表，再移除提供者。"
+msgid "Telegraf"
+msgstr "Telegraf"
+
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
+
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
 
 #: stream_providers.php
 msgid "Shelly"
 msgstr "Shelly"
 
 #: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
 msgid "Sparkplug B"
 msgstr "Sparkplug B"
 
 #: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
+msgid "Method"
+msgstr "方式"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "此接收器用於接收資料的方式。"
+
+#: stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Enabled"
+msgstr "已啟用"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "若要暫時停用來自此提供者的所有串流，請取消勾選此核取方塊。"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Classes Observed"
+msgstr "觀察到的類別數"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "來自此串流提供者的已觀察類別數量。"
+
+#: stream_providers.php stream_templates.php
+msgid "Number of Feeds Observed"
+msgstr "觀察到的饋送數"
+
+#: stream_providers.php stream_templates.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "目前進入此串流提供者的饋送數。"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Data Sources Created"
+msgstr "已建立的資料來源數"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "對應至此串流提供者的資料來源數。"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Last Observed Active"
+msgstr "上次觀察到的活動"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "此串流提供者上次接收資料的時間。"
 
 #: stream_providers.php
 #, php-format
@@ -806,96 +962,69 @@ msgstr "串流提供者 [編輯：%s]"
 msgid "Stream Provider [new]"
 msgstr "串流提供者 [新增]"
 
-#: stream_providers.php
-msgid "Tasmota"
-msgstr "Tasmota"
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The Name for this Provider."
-msgstr "此提供者的名稱。"
-
-#: stream_providers.php
-msgid "The Provider id"
-msgstr "提供者 ID"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "用於處理傳入資料的提供者外掛程式。"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "此串流提供者上次接收資料的時間。"
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "此接收器用於接收資料的方式。"
+msgid "In Use"
+msgstr "正在使用"
 
 #: stream_providers.php stream_templates.php
 msgid "The name of this Stream Provider."
 msgstr "此串流提供者的名稱。"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "對應至此串流提供者的資料來源數。"
+#: stream_providers.php
+msgid "The Provider id"
+msgstr "提供者 ID"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "可刪除"
 
 #: stream_providers.php
-msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "最近一分鐘內為此串流提供者插入的裝置數。"
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "無法刪除使用中的提供者。使用中的提供者無法移除。請先刪除串流圖表，再移除提供者。"
 
 #: stream_providers.php
-msgid "The number of Graphs Templates using this Provider."
-msgstr "使用此提供者的圖表範本數量。"
+msgid "Is this Stream Provider Enabled?"
+msgstr "是否啟用此串流提供者？"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "來自此串流提供者的已觀察類別數量。"
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "內建"
 
-#: stream_providers.php stream_templates.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "目前進入此串流提供者的饋送數。"
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "無法刪除內建提供者。"
+
+#: stream_providers.php
+msgid "Feeds"
+msgstr "饋送"
 
 #: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "使用此串流提供者的饋送數。"
 
 #: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "最近一分鐘內為此串流提供者插入的裝置數。"
+
+#: stream_providers.php
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
 msgstr "最近一分鐘內為此串流提供者插入的記錄數。"
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "使用此提供者的圖表範本數量。"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "否"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "是"
 
 #: stream_providers.php
-msgid "Zigbee2MQTT"
-msgstr "Zigbee2MQTT"
-
-#: stream_receivers.php
-#, php-format
-msgid "%d Seconds"
-msgstr "%d 秒"
-
-#: stream_receivers.php
-msgid "Bearer Token"
-msgstr "Bearer 權杖"
-
-#: stream_receivers.php
-msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
-msgstr "若此接收器對應的 collectd StoreRates 選項為 true（計數器以每秒速率形式送達），請勾選。collectd 對 write_http 與 AMQP 的預設值為 false，對 MQTT 為 true。"
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Disable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "按一下「繼續」以停用下列串流接收器。"
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Enable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "按一下「繼續」以啟用下列串流接收器。"
+msgid "No Stream Providers Found"
+msgstr "找不到串流提供者"
 
 #: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
@@ -903,13 +1032,14 @@ msgid_plural "Click 'Continue' to delete all following Stream Receivers."
 msgstr[0] "按一下「繼續」以刪除下列串流接收器。"
 
 #: stream_receivers.php
-msgid "Connection Topic"
-msgstr "連線主題"
-
-#: stream_receivers.php
 msgid "Delete Stream Receiver"
 msgid_plural "Delete Stream Receiver"
 msgstr[0] "刪除串流接收器"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "按一下「繼續」以停用下列串流接收器。"
 
 #: stream_receivers.php
 msgid "Disable Stream Receiver"
@@ -917,73 +1047,111 @@ msgid_plural "Disable Stream Receiver"
 msgstr[0] "停用串流接收器"
 
 #: stream_receivers.php
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "按一下「繼續」以啟用下列串流接收器。"
+
+#: stream_receivers.php
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
 msgstr[0] "啟用串流接收器"
-
-#: stream_receivers.php
-msgid "Flush Interval"
-msgstr "排清間隔"
-
-#: stream_receivers.php
-msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
-msgstr "對於 HTTP/HTTPS 提供者，每個請求都必須在 'Authorization: Bearer <token>' 標頭中提供的選用權杖。留空則接受不含權杖的請求。"
-
-#: stream_receivers.php
-msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
-msgstr "對於 MQTT，為主題；接收器會訂閱 <topic>/#。對於 AMQP，為交換器；接收器會以 # 將其佇列繫結至該交換器。"
-
-#: stream_receivers.php
-msgid "Graph Templates"
-msgstr "圖表範本"
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "使用中的圖表"
-
-#: stream_receivers.php
-msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
-msgstr "statsd 值的彙總與儲存頻率，類似 statsd 常駐程式的 flushInterval。請使其與資料來源設定檔一致，串流裝置範本為 1 分鐘。HTTP/HTTPS 接收器則改為在每個輪詢週期排清。"
-
-#: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "若接收器為內建，則無法刪除。可以編輯，但無法刪除。"
-
-#: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "是否啟用此串流接收器？"
-
-#: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "已對應的指標"
-
-#: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "沒有串流接收器"
-
-#: stream_receivers.php
-msgid "Number of Devices Observed"
-msgstr "觀察到的裝置數"
-
-#: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "觀察到的指標數"
 
 #: stream_receivers.php
 msgid "Poller Name"
 msgstr "輪詢器名稱"
 
 #: stream_receivers.php
-msgid "Port Number"
-msgstr "連接埠"
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "將執行串流接收器服務的 Cacti 輪詢器。"
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "無法刪除使用中的提供者。使用中是指被圖表或圖表範本參照。"
+msgid "The Stream Provider sending data to Cacti"
+msgstr "向 Cacti 傳送資料的串流提供者"
 
 #: stream_receivers.php
 msgid "Server Name"
 msgstr "伺服器名稱"
+
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "要連線的伺服器主機名稱。對於 UDP 接收器，為要監聽的本機位址；0.0.0.0 會監聽所有 IPv4 位址，:: 則監聽所有位址。"
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "連接埠"
+
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "要連線的伺服器連接埠。對於 UDP 接收器，為要監聽的連接埠；statsd 使用 8125。"
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "使用者名稱"
+
+#: stream_receivers.php
+msgid "The user name for the connection if any."
+msgstr "連線的使用者名稱（如有）。"
+
+#: stream_receivers.php
+msgid "User Password"
+msgstr "使用者密碼"
+
+#: stream_receivers.php
+msgid "The users password for the connection if any."
+msgstr "連線的使用者密碼（如有）。"
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "連線主題"
+
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "對於 MQTT，為主題；接收器會訂閱 <topic>/#。對於 AMQP，為交換器；接收器會以 # 將其佇列繫結至該交換器。"
+
+#: stream_receivers.php
+msgid "Bearer Token"
+msgstr "Bearer 權杖"
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+msgstr "對於 HTTP/HTTPS 提供者，每個請求都必須在 'Authorization: Bearer <token>' 標頭中提供的選用權杖。留空則接受不含權杖的請求。"
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd 傳送速率"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "若此接收器對應的 collectd StoreRates 選項為 true（計數器以每秒速率形式送達），請勾選。collectd 對 write_http 與 AMQP 的預設值為 false，對 MQTT 為 true。"
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "排清間隔"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "statsd 值的彙總與儲存頻率，類似 statsd 常駐程式的 flushInterval。請使其與資料來源設定檔一致，串流裝置範本為 1 分鐘。HTTP/HTTPS 接收器則改為在每個輪詢週期排清。"
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d 秒"
+
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "觀察到的指標數"
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "來自此串流提供者的已觀察指標數量。"
+
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "觀察到的裝置數"
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "目前進入此串流提供者的裝置數。"
 
 #: stream_receivers.php
 #, php-format
@@ -995,100 +1163,124 @@ msgid "Stream Receiver [new]"
 msgstr "串流接收器 [新增]"
 
 #: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "將執行串流接收器服務的 Cacti 輪詢器。"
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "無法刪除使用中的提供者。使用中是指被圖表或圖表範本參照。"
 
 #: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "向 Cacti 傳送資料的串流提供者"
+msgid "Is this Stream Receiver Enabled?"
+msgstr "是否啟用此串流接收器？"
 
 #: stream_receivers.php
-msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "對應至 Cacti 資料來源的類別指標數量。"
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "此接收器正在接收的類別數。"
-
-#: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "目前進入此串流提供者的裝置數。"
-
-#: stream_receivers.php
-msgid "The number of Graphs Templates using this Receiver."
-msgstr "使用此接收器的圖表範本數量。"
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "若接收器為內建，則無法刪除。可以編輯，但無法刪除。"
 
 #: stream_receivers.php
 msgid "The number of Graphs using this Provider."
 msgstr "使用此提供者的圖表數量。"
 
 #: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "此接收器正在接收的類別數。"
+
+#: stream_receivers.php
 msgid "The number of Metrics being received by this Receiver."
 msgstr "此接收器正在接收的指標數。"
 
 #: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "來自此串流提供者的已觀察指標數量。"
+msgid "Graphs Using"
+msgstr "使用中的圖表"
 
 #: stream_receivers.php
-msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
-msgstr "要連線的伺服器主機名稱。對於 UDP 接收器，為要監聽的本機位址；0.0.0.0 會監聽所有 IPv4 位址，:: 則監聽所有位址。"
+msgid "Mapped Metrics"
+msgstr "已對應的指標"
 
 #: stream_receivers.php
-msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
-msgstr "要連線的伺服器連接埠。對於 UDP 接收器，為要監聽的連接埠；statsd 使用 8125。"
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "對應至 Cacti 資料來源的類別指標數量。"
 
 #: stream_receivers.php
-msgid "The user name for the connection if any."
-msgstr "連線的使用者名稱（如有）。"
+msgid "Graph Templates"
+msgstr "圖表範本"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "連線的使用者密碼（如有）。"
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "使用此接收器的圖表範本數量。"
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "使用者名稱"
-
-#: stream_receivers.php
-msgid "User Password"
-msgstr "使用者密碼"
-
-#: stream_receivers.php
-msgid "collectd Sends Rates"
-msgstr "collectd 傳送速率"
+msgid "No Stream Receivers"
+msgstr "沒有串流接收器"
 
 #: stream_rules.php
-#, php-format
-msgid "%d Stream Device was updated."
-msgid_plural "%d Stream Devices were updated."
-msgstr[0] "已更新 %d 個串流裝置。"
+msgid "Duplicate"
+msgstr "複製"
 
 #: stream_rules.php
-#, php-format
-msgid "%d more senders match, but an earlier rule matches them first."
-msgstr "另有 %d 個傳送端符合，但會先符合較前面的規則。"
+msgid "Apply to Existing Stream Devices"
+msgstr "套用至現有串流裝置"
 
 #: stream_rules.php
-#, php-format
-msgid "%s (copy)"
-msgstr "%s（複本）"
+msgid "Stream Setting"
+msgstr "串流設定"
 
 #: stream_rules.php
-msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
-msgstr "標籤值必須符合的規則運算式（不區分大小寫）。留空則僅要求具有該標籤。"
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "替代變數：|host|、|host:N|（主機名稱模式的第 N 個擷取群組）、|address|、|provider| 與 |tag:name|。留空則使用 Cacti 的預設值。"
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "規則"
+
+#: stream_rules.php
+msgid "Name"
+msgstr "名稱"
 
 #: stream_rules.php
 msgid "A name for this rule."
 msgstr "此規則的名稱。"
 
 #: stream_rules.php
-msgid "A tag the sender must have, such as datacenter."
-msgstr "傳送端必須具有的標籤，例如 datacenter。"
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "規則依序檢查，第一個符合新傳送端的已啟用規則會決定其裝置。"
 
 #: stream_rules.php
-msgid "Address"
-msgstr "位址"
+msgid "Match"
+msgstr "符合"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "僅符合此提供者的傳送端。"
+
+#: stream_rules.php
+msgid "Any"
+msgstr "任何"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "主機名稱比對"
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "主機名稱模式的解讀方式。萬用字元使用 * 與 ?，每個都可作為 |host:N| 使用。規則運算式不區分大小寫，除非使用 ^ 與 $，否則不會錨定。"
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "任何主機名稱"
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "萬用字元"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "規則運算式"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "主機名稱模式"
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "回報的主機名稱必須符合的模式，例如 web-* 或 ^(nyc|lon)-r(\\d+)-。"
 
 #: stream_rules.php
 msgid "Address Networks"
@@ -1099,20 +1291,119 @@ msgid "Addresses and CIDR networks, separated by commas or spaces, that the send
 msgstr "傳送端必須所在的位址與 CIDR 網路，以逗號或空格分隔。對於 HTTPS，即資料來源位址；MQTT 與 AMQP 只會顯示其代理，因此改為解析其主機名稱。"
 
 #: stream_rules.php
-msgid "Any"
-msgstr "任何"
+msgid "Tag Name"
+msgstr "標籤名稱"
 
 #: stream_rules.php
-msgid "Any Hostname"
-msgstr "任何主機名稱"
+msgid "A tag the sender must have, such as datacenter."
+msgstr "傳送端必須具有的標籤，例如 datacenter。"
 
 #: stream_rules.php
-msgid "Apply to Existing Stream Devices"
-msgstr "套用至現有串流裝置"
+msgid "Tag Value Pattern"
+msgstr "標籤值模式"
 
 #: stream_rules.php
-msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
-msgstr "按一下「繼續」，將下列規則套用至以其為第一個符合規則的現有串流裝置。規則設定的值將覆寫裝置的目前值，包括手動編輯的值。忽略規則不會變更現有裝置。"
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "標籤值必須符合的規則運算式（不區分大小寫）。留空則僅要求具有該標籤。"
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "忽略傳送端"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "不為符合的傳送端建立裝置。其資料仍會被接收並顯示在「資料串流」下。"
+
+#: stream_rules.php
+msgid "Attach To Existing Device"
+msgstr "關聯至現有裝置"
+
+#: stream_rules.php
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "將傳送端的資料儲存到依此欄位找到的、非串流裝置的現有裝置上，例如同時串流傳送遙測資料的 SNMP 輪詢路由器。該裝置保留其裝置範本、可用性方法與資料收集器，並取得傳送端裝置範本的資料查詢。若有多個裝置符合，則不選擇任何裝置，且此傳送端需要在「資料串流 > 裝置」中處理。若沒有符合的裝置，則依下方設定建立新裝置。"
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "否，使用「關聯至現有裝置」設定"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "現有裝置名稱"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "要尋找的名稱。主機名稱或 SNMP 系統名稱也可作為完整網域名稱的第一部分進行比對。"
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "新裝置"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "裝置範本"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "新裝置的裝置範本，以及隨之決定的裝置類別。"
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "提供者預設值"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "裝置描述。"
+
+#: stream_rules.php
+msgid "Site"
+msgstr "站台"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "站台名稱。新名稱會建立該站台。"
+
+#: stream_rules.php
+msgid "Location"
+msgstr "位置"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "裝置位置。"
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "外部 ID"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "裝置外部 ID。"
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "裝置在視為離線之前可以沒有資料的時間。"
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "主機名稱模式不是有效的模式。"
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "標籤值模式不是有效的規則運算式。"
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "位址網路必須是 IP 位址或 CIDR 網路。"
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s（複本）"
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "已更新 %d 個串流裝置。"
 
 #: stream_rules.php
 msgid "Click 'Continue' to delete the following Stream Device Rule."
@@ -1125,150 +1416,18 @@ msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
 msgstr[0] "按一下「繼續」以停用下列串流裝置規則。"
 
 #: stream_rules.php
-msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
-msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
-msgstr[0] "按一下「繼續」以複製下列串流裝置規則。複本為停用狀態。"
-
-#: stream_rules.php
 msgid "Click 'Continue' to enable the following Stream Device Rule."
 msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
 msgstr[0] "按一下「繼續」以啟用下列串流裝置規則。"
 
 #: stream_rules.php
-msgid "Description"
-msgstr "描述"
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "按一下「繼續」以複製下列串流裝置規則。複本為停用狀態。"
 
 #: stream_rules.php
-msgid "Device Template"
-msgstr "裝置範本"
-
-#: stream_rules.php
-msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
-msgstr "不為符合的傳送端建立裝置。其資料仍會被接收並顯示在「資料串流」下。"
-
-#: stream_rules.php
-msgid "Duplicate"
-msgstr "複製"
-
-#: stream_rules.php
-msgid "External ID"
-msgstr "外部 ID"
-
-#: stream_rules.php
-msgid "Hostname"
-msgstr "主機名稱"
-
-#: stream_rules.php
-msgid "Hostname Match"
-msgstr "主機名稱比對"
-
-#: stream_rules.php
-msgid "Hostname Pattern"
-msgstr "主機名稱模式"
-
-#: stream_rules.php
-msgid "How long the Device may go without data before it is down."
-msgstr "裝置在視為離線之前可以沒有資料的時間。"
-
-#: stream_rules.php
-msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
-msgstr "主機名稱模式的解讀方式。萬用字元使用 * 與 ?，每個都可作為 |host:N| 使用。規則運算式不區分大小寫，除非使用 ^ 與 $，否則不會錨定。"
-
-#: stream_rules.php
-msgid "Ignore Sender"
-msgstr "忽略傳送端"
-
-#: stream_rules.php
-msgid "Ignored"
-msgstr "已忽略"
-
-#: stream_rules.php
-msgid "Location"
-msgstr "位置"
-
-#: stream_rules.php
-msgid "Match"
-msgstr "符合"
-
-#: stream_rules.php
-msgid "Move Down"
-msgstr "下移"
-
-#: stream_rules.php
-msgid "Move Up"
-msgstr "上移"
-
-#: stream_rules.php
-msgid "Name"
-msgstr "名稱"
-
-#: stream_rules.php
-msgid "Networks"
-msgstr "網路"
-
-#: stream_rules.php
-msgid "New"
-msgstr "新增"
-
-#: stream_rules.php
-msgid "New Device"
-msgstr "新裝置"
-
-#: stream_rules.php
-msgid "No Stream Device Rules"
-msgstr "沒有串流裝置規則"
-
-#: stream_rules.php
-msgid "No reporting senders match this rule."
-msgstr "沒有正在回報的傳送端符合此規則。"
-
-#: stream_rules.php
-msgid "Only match senders of this provider."
-msgstr "僅符合此提供者的傳送端。"
-
-#: stream_rules.php
-msgid "Order"
-msgstr "順序"
-
-#: stream_rules.php
-msgid "Provider Default"
-msgstr "提供者預設值"
-
-#: stream_rules.php
-msgid "Regex"
-msgstr "規則運算式"
-
-#: stream_rules.php
-msgid "Regular Expression"
-msgstr "規則運算式"
-
-#: stream_rules.php
-msgid "Rule"
-msgstr "規則"
-
-#: stream_rules.php
-msgid "Rule Name"
-msgstr "規則名稱"
-
-#: stream_rules.php
-msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
-msgstr "規則依序檢查，第一個符合新傳送端的已啟用規則會決定其裝置。"
-
-#: stream_rules.php
-msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
-msgstr "在「設定 > 串流」中啟用裝置自動化時，規則決定新傳送端如何成為 Cacti 裝置。規則依序檢查，第一個符合的已啟用規則生效。不符合任何規則的傳送端會使用其提供者的預設值。"
-
-#: stream_rules.php
-msgid "Sender"
-msgstr "傳送端"
-
-#: stream_rules.php
-msgid "Senders This Rule Matches"
-msgstr "此規則符合的傳送端"
-
-#: stream_rules.php
-msgid "Site"
-msgstr "站台"
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "按一下「繼續」，將下列規則套用至以其為第一個符合規則的現有串流裝置。規則設定的值將覆寫裝置的目前值，包括手動編輯的值。忽略規則不會變更現有裝置。"
 
 #: stream_rules.php
 #, php-format
@@ -1280,113 +1439,92 @@ msgid "Stream Device Rule [new]"
 msgstr "串流裝置規則 [新增]"
 
 #: stream_rules.php
-msgid "Stream Setting"
-msgstr "串流設定"
+msgid "Senders This Rule Matches"
+msgstr "此規則符合的傳送端"
 
 #: stream_rules.php
-msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
-msgstr "替代變數：|host|、|host:N|（主機名稱模式的第 N 個擷取群組）、|address|、|provider| 與 |tag:name|。留空則使用 Cacti 的預設值。"
+msgid "Sender"
+msgstr "傳送端"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "位址"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "已忽略"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "關聯至 %s"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "符合多個裝置：%s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "新增"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "沒有正在回報的傳送端符合此規則。"
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "另有 %d 個傳送端符合，但會先符合較前面的規則。"
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "規則運算式"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "在「設定 > 串流」中啟用裝置自動化時，規則決定新傳送端如何成為 Cacti 裝置。規則依序檢查，第一個符合的已啟用規則生效。不符合任何規則的傳送端會使用其提供者的預設值。"
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "規則名稱"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "網路"
 
 #: stream_rules.php
 msgid "Tag"
 msgstr "標籤"
 
 #: stream_rules.php
-msgid "Tag Name"
-msgstr "標籤名稱"
+msgid "Order"
+msgstr "順序"
 
 #: stream_rules.php
-msgid "Tag Value Pattern"
-msgstr "標籤值模式"
-
-#: stream_rules.php
-msgid "The Address Networks must be IP addresses or CIDR networks."
-msgstr "位址網路必須是 IP 位址或 CIDR 網路。"
-
-#: stream_rules.php
-msgid "The Device External ID."
-msgstr "裝置外部 ID。"
-
-#: stream_rules.php
-msgid "The Device Template, and with it the Device Class, of new Devices."
-msgstr "新裝置的裝置範本，以及隨之決定的裝置類別。"
-
-#: stream_rules.php
-msgid "The Device description."
-msgstr "裝置描述。"
-
-#: stream_rules.php
-msgid "The Device location."
-msgstr "裝置位置。"
-
-#: stream_rules.php
-msgid "The Hostname Pattern is not a valid pattern."
-msgstr "主機名稱模式不是有效的模式。"
-
-#: stream_rules.php
-msgid "The Site name.  A new name creates the Site."
-msgstr "站台名稱。新名稱會建立該站台。"
-
-#: stream_rules.php
-msgid "The Tag Value Pattern is not a valid regular expression."
-msgstr "標籤值模式不是有效的規則運算式。"
-
-#: stream_rules.php
-msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
-msgstr "回報的主機名稱必須符合的模式，例如 web-* 或 ^(nyc|lon)-r(\\d+)-。"
-
-#: stream_rules.php
-msgid "Wildcard"
-msgstr "萬用字元"
-
-#: stream_templates.php
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s（相容）"
+msgid "Attach by %s"
+msgstr "依 %s 關聯"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "下移"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "上移"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "沒有串流裝置規則"
 
 #: stream_templates.php
 msgid "Associate"
 msgstr "關聯"
 
 #: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "根據傳入的資料串流，適合此圖表範本的類別。"
-
-#: stream_templates.php
-msgid "Data Source Names"
-msgstr "資料來源名稱"
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "偵測到的類別"
-
-#: stream_templates.php
 msgid "Disassociate"
 msgstr "取消關聯"
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "圖表範本"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "若此圖表範本與資料範本已與此串流提供者關聯，則此範本會顯示為已關聯。"
-
-#: stream_templates.php
-msgid "No Data"
-msgstr "無資料"
-
-#: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "找不到串流提供者範本"
-
-#: stream_templates.php
-msgid "Not Associated"
-msgstr "未關聯"
-
-#: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "串流提供者範本"
 
 #: stream_templates.php
 #, php-format
@@ -1398,24 +1536,68 @@ msgid "Stream Template [new]"
 msgstr "串流範本 [新增]"
 
 #: stream_templates.php
+msgid "Stream Provider Templates"
+msgstr "串流提供者範本"
+
+#: stream_templates.php
 msgid "Template Association"
 msgstr "範本關聯"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "此串流類別包含的資料來源/欄位"
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "若此圖表範本與資料範本已與此串流提供者關聯，則此範本會顯示為已關聯。"
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "對應至此串流提供者的資料範本名稱。"
+msgid "Detected Class"
+msgstr "偵測到的類別"
+
+#: stream_templates.php
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "根據傳入的資料串流，適合此圖表範本的類別。"
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "圖表範本"
 
 #: stream_templates.php
 msgid "The name of the Graph Template that is mapped to this Stream Provider."
 msgstr "對應至此串流提供者的圖表範本名稱。"
 
 #: stream_templates.php
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "對應至此串流提供者的資料範本名稱。"
+
+#: stream_templates.php
+msgid "Data Source Names"
+msgstr "資料來源名稱"
+
+#: stream_templates.php
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "此串流類別包含的資料來源/欄位"
+
+#: stream_templates.php
 msgid "Unmapped"
 msgstr "未對應"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "未關聯"
+
+#: stream_templates.php
+msgid "No Data"
+msgstr "無資料"
+
+#: stream_templates.php
+msgid "No Stream Provider Templates Found"
+msgstr "找不到串流提供者範本"
+
+#: stream_templates.php
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s（相容）"
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "若在此時間內未收到串流裝置的任何資料，該裝置即視為離線。"
 
 #~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 #~ msgstr "對於 MQTT、Reddis、Kafka 等 AMQP 類型來源，為主題名稱。"

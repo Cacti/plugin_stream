@@ -269,8 +269,10 @@ function stream_collector_record(int $host_id, int $poller_id, int $receiver_id,
 /**
  * Tells whether this Data Collector may store a Device's data.  It may,
  * unless the Device is disabled, which in Cacti collects nothing, or it
- * reports to more than one collector and this is not the Device's own.
- * Answers are cached for a minute.
+ * reports to more than one collector and this is not the Device's own.  A
+ * polled Device that senders are attached to keeps the Data Collector an
+ * administrator chose, so whichever collector receives its senders stores
+ * their data.  Answers are cached for a minute.
  *
  * @param int $host_id   The Device.
  * @param int $poller_id This Data Collector.
@@ -283,7 +285,7 @@ function stream_collector_accepts(int $host_id, int $poller_id): string {
 	$now = time();
 
 	if (!isset($cache[$host_id]) || $now - $cache[$host_id]['time'] >= 60) {
-		$row = db_fetch_row_prepared('SELECT h.poller_id, h.disabled, IFNULL(scs.state, "ok") AS state
+		$row = db_fetch_row_prepared('SELECT h.poller_id, h.disabled, h.availability_method, IFNULL(scs.state, "ok") AS state
 			FROM host AS h
 			LEFT JOIN stream_collector_state AS scs
 			ON scs.host_id = h.id
@@ -294,6 +296,7 @@ function stream_collector_accepts(int $host_id, int $poller_id): string {
 			'poller_id' => (int) ($row['poller_id'] ?? 0),
 			'disabled'  => ($row['disabled'] ?? '') == 'on',
 			'state'     => (string) ($row['state'] ?? 'ok'),
+			'polled'    => (int) ($row['availability_method'] ?? AVAIL_STREAM) != AVAIL_STREAM,
 			'time'      => $now,
 		);
 	}
@@ -302,7 +305,7 @@ function stream_collector_accepts(int $host_id, int $poller_id): string {
 		return 'disabled';
 	}
 
-	if ($cache[$host_id]['poller_id'] != $poller_id && in_array($cache[$host_id]['state'], stream_collector_exclusive_states(), true)) {
+	if (!$cache[$host_id]['polled'] && $cache[$host_id]['poller_id'] != $poller_id && in_array($cache[$host_id]['state'], stream_collector_exclusive_states(), true)) {
 		return 'exclusive';
 	}
 

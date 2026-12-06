@@ -6,6 +6,7 @@
 		<catalogue>cisco_mdt</catalogue>
 		<class>Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/data-rate</class>
 		<index_source>class_index</index_source>
+		<overlaps>snmp_interface</overlaps>
 	</stream>
 	<index_order>interface_name</index_order>
 	<index_order_type>alphabetic</index_order_type>

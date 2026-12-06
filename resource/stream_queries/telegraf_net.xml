@@ -6,6 +6,7 @@
 		<catalogue>telegraf</catalogue>
 		<class>net</class>
 		<index_source>class_index</index_source>
+		<overlaps>snmp_interface</overlaps>
 	</stream>
 	<index_order>interface</index_order>
 	<index_order_type>alphabetic</index_order_type>

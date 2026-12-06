@@ -137,6 +137,10 @@ graphs of what it reports. The `<stream>` block can also index:
 * only instances that report a `<requires>` field, so a Zigbee2MQTT sensor
   without a battery gets no Battery graph.
 
+Interface queries carry `<overlaps>snmp_interface</overlaps>`: on a Device
+that is also polled and already has an SNMP interface query, automation
+leaves their graphs out (see [Devices that are also polled](#devices-that-are-also-polled)).
+
 The data query files are drafted in the plugin's `resource/stream_queries`
 directory. They belong in Cacti's own `resource/stream_queries` directory,
 where the Device Templates look for them, and will move there, likely as
@@ -366,6 +370,60 @@ IOS XR reports optical power and temperature in hundredths, which the graphs
 divide back. NX-OS DME instances are their `dn`, so interface input and output
 counters (`.../dbgIfIn` and `.../dbgIfOut`) are separate instances.
 
+A router or switch that is already a polled Cacti Device keeps its Device:
+its telemetry attaches to it, as the next section describes.
+
+## Devices that are also polled
+
+A router or switch is often polled over SNMP and streams telemetry too, as
+Cisco's telemetry guides deploy it. Its telemetry then belongs on the polled
+Device, not on a Stream Device of its own. Such a sender **attaches** to the
+existing Device:
+
+* The Device keeps its Device Template, availability method and Data
+  Collector. Cacti's poller, spine or cmd.php, keeps polling its SNMP data
+  and deciding whether it is up; the plugin never changes its status.
+* It gets the data queries and Graph Templates of the Device Template the
+  sender would have had, such as Cisco IOS XR Telemetry Router. As for a new
+  Device, Cacti's automation creates the template's graphs and those of its
+  enabled Graph Rules; the rest are on the Create Graphs page. Interface graphs that
+  repeat the Device's SNMP interface graphs are left out unless **Create
+  Duplicate Interface Graphs** is on; their data queries are still added, so
+  they can be created on the Create Graphs page.
+* Its Stream data sources have no poller items, so the poller never sees
+  them. The receivers write them to Boost, as for a Stream Device.
+* When the telemetry stops, its data sources are handed to thold as
+  unavailable after the Device's **Stream Device Down Timeout**, which the
+  Device form shows for such Devices, and Data Streams > Devices shows
+  **Telemetry Silent**.
+
+A new sender attaches by the **Attach to Existing Devices** setting:
+
+| Setting | A sender attaches to a polled Device whose |
+|---------|---------------------------------------------|
+| Never, Only Stream Devices | (never; senders only find Stream Devices) |
+| By Hostname or Address | hostname is the sender's name or address |
+| By Hostname, Address, Description or SNMP System Name (default) | hostname, description or SNMP system name is the sender's name; a hostname or system name also matches as the first part of a fully qualified name, so `asr9k-pe1` finds `asr9k-pe1.example.com` |
+
+A Device Rule can attach senders by another name with **Attach To Existing
+Device**, such as `|host:1|.example.com`. When several Devices match, none is
+chosen: the sender's data is not stored, it shows **Several Devices Match**
+under Needs Attention on Data Streams > Devices, and it is logged and
+emailed to the Escalation Email addresses.
+
+On **Data Streams > Devices**, the link icon of a sender links it to a polled
+Device by hand, and the unlink icon detaches it. A detached sender is never
+attached again; with Device Automation on, its next data makes a Stream
+Device of its own. The Device keeps the graphs the sender fed. Receivers
+take up to five minutes to notice a change.
+
+A polled Device's Data Collector is chosen by an administrator, so a sender
+can report to a different collector than the one that polls its Device. Its
+data is stored all the same, and Data Streams > Devices shows **Attached,
+Received Elsewhere**. If that collector cannot reach the main server, the
+sender's data is lost until it can, because only the main server knows the
+Device. Point the sender at its Device's own Data Collector to avoid that.
+
 ## Permissions and settings
 
 Grant the **Data Stream Administration** realm to users who need to manage
@@ -377,6 +435,8 @@ The **Stream** tab under Settings holds the device automation options:
   Device Rules decide what new Devices get.
 * **Stream Device Down Timeout** - how long a Stream Device may go without
   data before it is down (default 5 minutes).
+* **Attach to Existing Devices** and **Create Duplicate Interface Graphs** -
+  see [Devices that are also polled](#devices-that-are-also-polled).
 * **Move Stream Devices Automatically**, **Moves per Day** and **Escalation
   Email** - see [Data Collector ownership](#data-collector-ownership).
 
@@ -398,7 +458,10 @@ A rule can match on these conditions; every condition that is set must hold:
 * **Tag** - a tag name, and optionally a regular expression for its value.
 
 A rule can ignore matching senders: no Device is created, but their data
-still shows under Data Streams. Otherwise it sets the new Device's Device
+still shows under Data Streams. It can attach them to an existing polled
+Device found by hostname, description or SNMP system name (see
+[Devices that are also polled](#devices-that-are-also-polled)); when no
+Device matches, a new one is created as the rule says. Otherwise it sets the new Device's Device
 Template (and with it the Device Class), Description, Site, Location,
 External ID and Stream Device Down Timeout. A new Site name creates the
 Site. Text values can use these substitutions:
@@ -564,11 +627,13 @@ sudo systemctl restart stream-receiver
 
 Current limitations:
 
-* A Cisco router or switch that streams telemetry and is also polled over
-  SNMP, as Cisco's documentation commonly deploys them, is not supported yet.
-  A Stream Device's availability is locked to Stream, and the Device would be
-  both polled and streamed. Until that is supported, keep the SNMP Device and
-  the telemetry Device separate.
+* A Stream Device cannot become a polled Device: core keeps its availability
+  method. To poll a router that already has a Stream Device, add it as an
+  SNMP Device, link its sender to it on Data Streams > Devices, and delete
+  the Stream Device.
+* A sender attached to a polled Device that reports to another Data
+  Collector loses its data while that collector cannot reach the main
+  server.
 * Cisco QoS paths (`Cisco-IOS-XE-qos-oper`, `Cisco-IOS-XR-qos-ma-oper`) have no
   templates: their instances are class names, which repeat across interfaces
   and policies.

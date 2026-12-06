@@ -79,6 +79,8 @@ it('uses the first enabled matching rule and substitutes its values', function (
 		'location'         => 'Rack 12',
 		'external_id'      => '',
 		'description'      => 'telegraf nyc-r12-web01 (10.20.30.40)',
+		'attach_match'     => '',
+		'attach_value'     => '',
 	));
 
 	$other = stream_test_sender(array('host' => 'lon-r1-web01'));
@@ -86,4 +88,19 @@ it('uses the first enabled matching rule and substitutes its values', function (
 	expect(stream_rule_device(stream_rule_find($rules, $other), $other)['ignore'])->toBeTrue();
 	expect(stream_rule_device(stream_rule_find(array(), $other), $other)['rule_id'])->toBe(0);
 	expect(stream_rule_tag_names($rules))->toBe(array('datacenter', 'missing'));
+});
+
+it('attaches by the rule column and substitutes the name to look for', function () {
+	$rule   = stream_test_rule(array('host_match_type' => STREAM_RULE_HOST_WILDCARD, 'host_match' => '*-web??', 'attach_match' => 'sysname', 'attach_value' => '|host:1|.|tag:datacenter|'));
+	$device = stream_rule_device(stream_rule_find(array($rule), stream_test_sender()), stream_test_sender());
+
+	expect($device['attach_match'])->toBe('sysname');
+	expect($device['attach_value'])->toBe('nyc-r12.NYC1');
+
+	// An empty value looks for the sender's own name; an unknown column does not attach
+	$device = stream_rule_device(array('rule' => stream_test_rule(array('attach_match' => 'any', 'attach_value' => '')), 'captures' => array()), stream_test_sender());
+
+	expect($device['attach_value'])->toBe('nyc-r12-web01');
+	expect(stream_rule_device(array('rule' => stream_test_rule(array('attach_match' => 'bogus')), 'captures' => array()), stream_test_sender())['attach_match'])->toBe('');
+	expect(stream_rule_tag_names(array($rule)))->toBe(array('datacenter'));
 });

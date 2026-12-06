@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 09:22-0500\n"
+"POT-Creation-Date: 2026-12-06 11:04-0500\n"
 "PO-Revision-Date: 2024-11-12 14:52-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,9 +18,74 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.4.4\n"
 
+#: includes/attach.php
+msgid "Hostname, Description or SNMP System Name"
+msgstr "Sunucu Adı, Açıklama veya SNMP Sistem Adı"
+
+#: includes/attach.php stream_rules.php
+msgid "Hostname"
+msgstr "Sunucu Adı"
+
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "Açıklama"
+
+#: includes/attach.php
+msgid "SNMP System Name"
+msgstr "SNMP Sistem Adı"
+
+#: includes/attach.php
+#, php-format
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Cacti Akış göndericisi %s birden çok Cihazla eşleşiyor"
+
 #: includes/collectors.php
-msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
-msgstr "Bu sorun çözülene kadar bu Cihazın otomatik Veri Toplayıcı taşımaları durdurulur.  Bkz. Veri Akışları > Cihazlar."
+msgid "OK"
+msgstr "Tamam"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Taşınıyor"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "İki Toplayıcı Denetleniyor"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "İki Toplayıcıya Raporluyor"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "İki Gönderici, Tek Ad"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Paylaşılan Broker Konusu"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Çok Sık Taşınıyor"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "Toplayıcı Devre Dışı"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Bilinmeyen Toplayıcı"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Taşıma Gerekli"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Toplayıcı Bekleniyor"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Toplayıcı Çalışmıyor"
 
 #: includes/collectors.php
 #, php-format
@@ -28,67 +93,13 @@ msgid "Cacti Stream Device %s needs attention: %s"
 msgstr "Cacti Akış Cihazı %s müdahale gerektiriyor: %s"
 
 #: includes/collectors.php
-msgid "Checking Two Collectors"
-msgstr "İki Toplayıcı Denetleniyor"
-
-#: includes/collectors.php
-msgid "Collector Disabled"
-msgstr "Toplayıcı Devre Dışı"
-
-#: includes/collectors.php
-msgid "Collector Not Up"
-msgstr "Toplayıcı Çalışmıyor"
-
-#: includes/collectors.php
-msgid "Move Needed"
-msgstr "Taşıma Gerekli"
-
-#: includes/collectors.php stream_devices.php
-msgid "Moving"
-msgstr "Taşınıyor"
-
-#: includes/collectors.php
-msgid "Moving Too Often"
-msgstr "Çok Sık Taşınıyor"
-
-#: includes/collectors.php
-msgid "OK"
-msgstr "Tamam"
-
-#: includes/collectors.php
-msgid "Reporting to Two Collectors"
-msgstr "İki Toplayıcıya Raporluyor"
-
-#: includes/collectors.php
-msgid "Shared Broker Topic"
-msgstr "Paylaşılan Broker Konusu"
-
-#: includes/collectors.php
 #, php-format
 msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
 msgstr "Akış Cihazı %s (Cihaz ID %d, Veri Toplayıcı %d) müdahale gerektiriyor."
 
 #: includes/collectors.php
-msgid "Two Senders, One Name"
-msgstr "İki Gönderici, Tek Ad"
-
-#: includes/collectors.php
-msgid "Unknown Collector"
-msgstr "Bilinmeyen Toplayıcı"
-
-#: includes/collectors.php
-msgid "Waiting for Collector"
-msgstr "Toplayıcı Bekleniyor"
-
-#: includes/status.php
-#, php-format
-msgid "%d Hour"
-msgstr "%d Saat"
-
-#: includes/status.php
-#, php-format
-msgid "%d Hours"
-msgstr "%d Saat"
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Bu sorun çözülene kadar bu Cihazın otomatik Veri Toplayıcı taşımaları durdurulur.  Bkz. Veri Akışları > Cihazlar."
 
 #: includes/status.php stream_receivers.php
 #, php-format
@@ -100,101 +111,27 @@ msgstr "%d Dakika"
 msgid "%d Minutes"
 msgstr "%d Dakika"
 
-#: setup.php
-msgid "(edit)"
-msgstr "(düzenle)"
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "%d Saat"
 
-#: setup.php
-msgid "(save)"
-msgstr "(kaydet)"
-
-#: setup.php
-msgid "(view)"
-msgstr "(görüntüle)"
-
-#: setup.php
-msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
-msgstr "Bir günde bu kadar çok taşınan bir Cihaz, göndericisi Veri Toplayıcısını sürekli değiştirdiği için taşınmayı durdurur ve müdahale gerektirir."
-
-#: setup.php
-msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
-msgstr "Bir Akış Cihazı, Akış alıcısı verilerini alan Veri Toplayıcısına aittir ve elle taşınamaz.  Göndericisi başka bir Veri Toplayıcısına raporlamaya başladığında Cihaz oraya taşınır.  Bunun yerine bu tür Cihazların Veri Akışları > Cihazlar sayfasında işaretlenmesi için işareti kaldırın."
-
-#: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long."
-msgstr "Bu süre boyunca kendisinden hiç veri gelmeyen bir Akış Cihazı kapalı sayılır."
-
-#: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
-msgstr "Bu süre boyunca kendisinden hiç veri gelmeyen bir Akış Cihazı kapalı sayılır.  Her Cihaz bu değeri geçersiz kılabilir.  Yoklanan Cihazlarda olduğu gibi, ardından Ayarlar > Poller altındaki Ping Hatası ve Kurtarma Sayıları, yoklama döngüsü başına bir kontrol olarak uygulanır."
-
-#: setup.php
-msgid "Actions"
-msgstr "Eylemler"
-
-#: setup.php
-msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
-msgstr "Bir Akış Cihazı müdahale gerektirdiğinde (örneğin bir gönderici aynı anda iki Veri Toplayıcısına raporladığında) bilgilendirilecek, virgülle ayrılmış e-posta adresleri.  Yalnızca günlüğe kaydetmek için boş bırakın."
-
-#: setup.php
-msgid "Data Collection"
-msgstr "Veri Koleksiyonu"
-
-#: setup.php
-msgid "Data Collectors"
-msgstr "Veri Toplayıcıları"
-
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "Veri Kaynakları"
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "%d Saat"
 
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "Veri Akışı Yönetimi"
 
 #: setup.php
+msgid "Data Collection"
+msgstr "Veri Koleksiyonu"
+
+#: setup.php
 msgid "Data Streams"
 msgstr "Veri Akışları"
-
-#: setup.php
-msgid "Device Rules"
-msgstr "Cihaz Kuralları"
-
-#: setup.php stream_devices.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "Cihazlar"
-
-#: setup.php
-msgid "Enable Device Automation"
-msgstr "Cihaz Otomasyonunu Etkinleştir"
-
-#: setup.php
-msgid "Escalation Email"
-msgstr "Eskalasyon E-postası"
-
-#: setup.php
-msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
-msgstr "Bir Akış veri kaynağına yazılan her değeri, Cacti'nin poller'ının yaptığı gibi, thold gibi yoklanan değerleri okuyan eklentilere iletin.  Bu tür eklentilerin olmadığı yoğun sistemlerde bu yükten kaçınmak için işareti kaldırın."
-
-#: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
-msgstr "Akış Cihazlarının Cacti'ye eklenmesini istiyorsanız bu onay kutusunu işaretleyin.  Veri Akışları > Cihaz Kuralları, yeni Cihazların Cihaz Şablonunu, Sitesini, Konumunu ve diğer değerlerini belirler ya da göndericileri yok sayar."
-
-#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Metrics"
-msgstr "Ölçümler"
-
-#: setup.php
-msgid "Move Stream Devices Automatically"
-msgstr "Akış Cihazlarını Otomatik Taşı"
-
-#: setup.php
-msgid "Moves per Day"
-msgstr "Günlük Taşıma Sayısı"
-
-#: setup.php
-msgid "Pass Stream Values to Threshold Plugins"
-msgstr "Akış Değerlerini Eşik Eklentilerine Aktar"
 
 #: setup.php stream_providers.php stream_templates.php
 msgid "Providers"
@@ -204,46 +141,178 @@ msgstr "Sağlayıcılar"
 msgid "Receivers"
 msgstr "Alıcılar"
 
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "Cihazlar"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Veri Kaynakları"
+
 #: setup.php
-msgid "Stream"
-msgstr "Akış"
+msgid "Device Rules"
+msgstr "Cihaz Kuralları"
+
+#: setup.php
+msgid "Templates"
+msgstr "Şablonlar"
+
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Metrics"
+msgstr "Ölçümler"
+
+#: setup.php
+msgid "System Administration"
+msgstr "Sistem Yönetimi"
+
+#: setup.php stream_providers.php stream_receivers.php
+msgid "Stream Providers"
+msgstr "Akış Sağlayıcıları"
+
+#: setup.php
+msgid "(view)"
+msgstr "(görüntüle)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(kaydet)"
 
 #: setup.php stream_data_sources.php
 msgid "Stream Data Sources"
 msgstr "Akış Veri Kaynakları"
 
 #: setup.php stream_rules.php
-msgid "Stream Device Down Timeout"
-msgstr "Akış Cihazı Kapalı Zaman Aşımı"
-
-#: setup.php stream_rules.php
 msgid "Stream Device Rules"
 msgstr "Akış Cihazı Kuralları"
 
-#: setup.php stream_providers.php stream_receivers.php
-msgid "Stream Providers"
-msgstr "Akış Sağlayıcıları"
+#: setup.php
+msgid "(edit)"
+msgstr "(düzenle)"
+
+#: setup.php
+msgid "Actions"
+msgstr "Eylemler"
 
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
 msgstr "Akış Alıcıları"
 
 #: setup.php
-#, php-format
-msgid "Stream Setting (%s)"
-msgstr "Akış Ayarı (%s)"
-
-#: setup.php
 msgid "Stream Settings"
 msgstr "Akış Ayarları"
 
 #: setup.php
-msgid "System Administration"
-msgstr "Sistem Yönetimi"
+msgid "Enable Device Automation"
+msgstr "Cihaz Otomasyonunu Etkinleştir"
 
 #: setup.php
-msgid "Templates"
-msgstr "Şablonlar"
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Akış Cihazlarının Cacti'ye eklenmesini istiyorsanız bu onay kutusunu işaretleyin.  Veri Akışları > Cihaz Kuralları, yeni Cihazların Cihaz Şablonunu, Sitesini, Konumunu ve diğer değerlerini belirler ya da göndericileri yok sayar."
+
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "Akış Değerlerini Eşik Eklentilerine Aktar"
+
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Bir Akış veri kaynağına yazılan her değeri, Cacti'nin poller'ının yaptığı gibi, thold gibi yoklanan değerleri okuyan eklentilere iletin.  Bu tür eklentilerin olmadığı yoğun sistemlerde bu yükten kaçınmak için işareti kaldırın."
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Akış Cihazı Kapalı Zaman Aşımı"
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "Bu süre boyunca kendisinden hiç veri gelmeyen bir Akış Cihazı kapalı sayılır.  Her Cihaz bu değeri geçersiz kılabilir.  Yoklanan Cihazlarda olduğu gibi, ardından Ayarlar > Poller altındaki Ping Hatası ve Kurtarma Sayıları, yoklama döngüsü başına bir kontrol olarak uygulanır."
+
+#: setup.php
+msgid "Existing Devices"
+msgstr "Mevcut Cihazlar"
+
+#: setup.php
+msgid "Attach to Existing Devices"
+msgstr "Mevcut Cihazlara Bağla"
+
+#: setup.php
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names."
+msgstr "Adı Akış Cihazı olmayan bir Cihazla eşleşen yeni bir gönderici (örneğin telemetri de akışla gönderen, SNMP ile yoklanan bir yönlendirici), verilerini kendi Akış Cihazı yerine o Cihazda depolar.  Cihaz; Cihaz Şablonunu, erişilebilirlik yöntemini ve Veri Toplayıcısını korur ve göndericinin Cihaz Şablonundaki veri sorgularını alır.  Bir sunucu adı veya SNMP Sistem Adı, tam nitelikli bir adın ilk bölümü olarak da eşleşir.  Birden çok Cihaz eşleştiğinde hiçbiri seçilmez.  Cihaz Kuralları göndericileri başka adlarla da bağlayabilir."
+
+#: setup.php
+msgid "Never, Only Stream Devices"
+msgstr "Asla, Yalnızca Akış Cihazları"
+
+#: setup.php
+msgid "By Hostname or Address"
+msgstr "Sunucu Adı veya Adrese Göre"
+
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "Sunucu Adı, Adres, Açıklama veya SNMP Sistem Adına Göre"
+
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "Yinelenen Arayüz Grafikleri Oluştur"
+
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "Bir gönderici zaten SNMP arayüz grafikleri olan bir Cihaza bağlandığında, otomasyon bunları tekrarlayacak olan göndericinin arayüz grafiklerini atlar.  Veri sorguları yine de eklenir, böylece grafikler Grafik Oluştur sayfasında oluşturulabilir.  Otomasyonun bunları da oluşturması için işaretleyin."
+
+#: setup.php
+msgid "Data Collectors"
+msgstr "Veri Toplayıcıları"
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Akış Cihazlarını Otomatik Taşı"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Bir Akış Cihazı, Akış alıcısı verilerini alan Veri Toplayıcısına aittir ve elle taşınamaz.  Göndericisi başka bir Veri Toplayıcısına raporlamaya başladığında Cihaz oraya taşınır.  Bunun yerine bu tür Cihazların Veri Akışları > Cihazlar sayfasında işaretlenmesi için işareti kaldırın."
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "Günlük Taşıma Sayısı"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Bir günde bu kadar çok taşınan bir Cihaz, göndericisi Veri Toplayıcısını sürekli değiştirdiği için taşınmayı durdurur ve müdahale gerektirir."
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "Eskalasyon E-postası"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Bir Akış Cihazı müdahale gerektirdiğinde (örneğin bir gönderici aynı anda iki Veri Toplayıcısına raporladığında) bilgilendirilecek, virgülle ayrılmış e-posta adresleri.  Yalnızca günlüğe kaydetmek için boş bırakın."
+
+#: setup.php
+msgid "Stream"
+msgstr "Akış"
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgstr "Bu süre boyunca kendisinden hiç veri gelmeyen bir Akış Cihazı kapalı sayılır.  Göndericilerin de veri sağladığı yoklanan bir Cihazda, bu sürenin sonunda onların veri kaynakları sessiz kalır ve thold bunları kullanılamaz olarak gösterir; Cihazın çalışır olup olmadığına yine poller karar verir."
+
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "Akış Ayarı (%s)"
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Desteklenmeyen Akış Beslemesi"
+
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Cacti Akış Alıcısı"
+
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Akış Eklentisi Etkin Değil"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Devam etmek için Cacti'nin Eklenti Yönetimi Arayüzünden Akış Eklentisini etkinleştirin!"
 
 #: stream.php
 #, php-format
@@ -251,70 +320,107 @@ msgid "Agent not Supported: '%s'"
 msgstr "Ajan Desteklenmiyor: '%s'"
 
 #: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Cacti Akış Alıcısı"
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Bu uç nokta HTTP[S] tabanlı Akış Veri Kaynakları için tasarlanmıştır.  Aşağıdaki HTTP[S] listesinden Akış Sağlayıcınızı bu konumu gösterecek şekilde yapılandırın ve JSON çıktı biçimini kullanın."
 
 #: stream.php
-msgid "Collectd HTTP"
-msgstr "Collectd HTTP"
-
-#: stream.php
-msgid "Collectd MQTT"
-msgstr "Collectd MQTT"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "Devam etmek için Cacti'nin Eklenti Yönetimi Arayüzünden Akış Eklentisini etkinleştirin!"
-
-#: stream.php
-msgid "Statsd HTTP"
-msgstr "Statsd HTTP"
-
-#: stream.php
-msgid "Statsd MQTT"
-msgstr "Statsd MQTT"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Akış Eklentisi Etkin Değil"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "Bunu yaptığınızda Cacti Stream eklentisi Akış Veri Türünü algılar ve ardından bu Akışlardan Cacti Cihazları, Grafikleri ve Veri Kaynakları oluşturur."
 
 #: stream.php
 msgid "The following Stream Protocols are currently Supported:"
 msgstr "Şu anda desteklenen Akış Protokolleri:"
 
 #: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
+
+#: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
 msgid "The following Stream Protocols are currently under Development:"
 msgstr "Şu anda geliştirilmekte olan Akış Protokolleri:"
 
 #: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "Bu uç nokta HTTP[S] tabanlı Akış Veri Kaynakları için tasarlanmıştır.  Aşağıdaki HTTP[S] listesinden Akış Sağlayıcınızı bu konumu gösterecek şekilde yapılandırın ve JSON çıktı biçimini kullanın."
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
 
 #: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "Desteklenmeyen Akış Beslemesi"
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
 
 #: stream.php
-msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "Bunu yaptığınızda Cacti Stream eklentisi Akış Veri Türünü algılar ve ardından bu Akışlardan Cacti Cihazları, Grafikleri ve Veri Kaynakları oluşturur."
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_templates.php
 msgid "All"
 msgstr "Tümü"
 
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "Alınıyor"
+
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "Sessiz"
+
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "Hiç Alınmadı"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "Cihaz Kapalı"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Cihaz Devre Dışı"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "Arama"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "Cihaz"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "Durum"
+
+#: stream_data_sources.php
+msgid "Rows"
+msgstr "Satırlar"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php
+msgid "Default"
+msgstr "Varsayılan"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "Git"
+
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Clear"
 msgstr "Temizle"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Alınıyor: %s, Sessiz: %s, Hiç Alınmadı: %s, Cihaz Kapalı: %s, Cihaz Devre Dışı: %s.  Bir veri kaynağı, Cihazının Akış Cihazı Kapalı Zaman Aşımından (varsayılan %s) daha uzun süre değer almadığında sessizdir.  Devre dışı Cihazların değerleri atılır; Veri Akışları > Cihazlar, göndericilerinin hâlâ raporlayıp raporlamadığını gösterir."
 
 #: stream_data_sources.php
 msgid "Data Source"
@@ -324,161 +430,120 @@ msgstr "Veri Kaynağı"
 msgid "Data Template"
 msgstr "Veri Şablonu"
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
-msgid "Default"
-msgstr "Varsayılan"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_rules.php
-msgid "Device"
-msgstr "Cihaz"
-
-#: stream_data_sources.php
-msgid "Device Disabled"
-msgstr "Cihaz Devre Dışı"
-
-#: stream_data_sources.php
-msgid "Device Down"
-msgstr "Cihaz Kapalı"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Go"
-msgstr "Git"
-
 #: stream_data_sources.php
 msgid "Last Received"
 msgstr "Son Alınan"
 
 #: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Bu Veri Toplayıcının veri kaynağı için en son değer aldığı zaman."
+
+#: stream_data_sources.php
 msgid "Last Sample"
 msgstr "Son Örnek"
-
-#: stream_data_sources.php stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Asla"
-
-#: stream_data_sources.php
-msgid "Never Received"
-msgstr "Hiç Alınmadı"
-
-#: stream_data_sources.php
-msgid "No Stream Data Sources"
-msgstr "Akış Veri Kaynağı Yok"
-
-#: stream_data_sources.php
-msgid "Receiving"
-msgstr "Alınıyor"
-
-#: stream_data_sources.php
-#, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "Alınıyor: %s, Sessiz: %s, Hiç Alınmadı: %s, Cihaz Kapalı: %s, Cihaz Devre Dışı: %s.  Bir veri kaynağı, Cihazının Akış Cihazı Kapalı Zaman Aşımından (varsayılan %s) daha uzun süre değer almadığında sessizdir.  Devre dışı Cihazların değerleri atılır; Veri Akışları > Cihazlar, göndericilerinin hâlâ raporlayıp raporlamadığını gösterir."
-
-#: stream_data_sources.php
-msgid "Rows"
-msgstr "Satırlar"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Search"
-msgstr "Arama"
-
-#: stream_data_sources.php
-msgid "Silent"
-msgstr "Sessiz"
-
-#: stream_data_sources.php
-msgid "Silent For"
-msgstr "Sessizlik Süresi"
-
-#: stream_data_sources.php
-msgid "State"
-msgstr "Durum"
 
 #: stream_data_sources.php
 msgid "The time the sender gave its newest value."
 msgstr "Göndericinin en yeni değerini verdiği zaman."
 
 #: stream_data_sources.php
+msgid "Silent For"
+msgstr "Sessizlik Süresi"
+
+#: stream_data_sources.php
 msgid "Timeout"
 msgstr "Zaman Aşımı"
 
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Asla"
+
 #: stream_data_sources.php
-msgid "When this Data Collector last received a value for the data source."
-msgstr "Bu Veri Toplayıcının veri kaynağı için en son değer aldığı zaman."
+msgid "No Stream Data Sources"
+msgstr "Akış Veri Kaynağı Yok"
+
+#: stream_devices.php
+msgid "The sender is no longer reporting."
+msgstr "Gönderici artık raporlamıyor."
+
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "Süresi dolmuş %s yönetilmeyen Akış Metriği kaydı temizlendi.  Süresi dolmuş, bir günden uzun süredir veri akışı göndermedikleri anlamına gelir."
 
 #: stream_devices.php
 #, php-format
-msgid "%s values discarded, the last %s ago"
-msgstr "%s değer atıldı, sonuncusu %s önce"
+msgid "Detach Sender %s"
+msgstr "%s Göndericisini Ayır"
+
+#: stream_devices.php
+#, php-format
+msgid "Link Sender %s to a Device"
+msgstr "%s Göndericisini bir Cihaza Bağla"
+
+#: stream_devices.php
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "Bu göndericinin verilerini Akış Cihazı olmayan mevcut bir Cihazda depolayın; örneğin telemetri de akışla gönderen, SNMP ile yoklanan bir yönlendirici.  Cihaz; Cihaz Şablonunu, erişilebilirlik yöntemini ve Veri Toplayıcısını korur ve sonraki verileriyle birlikte göndericinin Cihaz Şablonundaki veri sorgularını alır.  Alıcıların bunu fark etmesi beş dakikayı bulabilir.  Göndericinin şimdiye kadar veri sağladığı Akış Cihazı veri almayı durdurur ve ardından silinebilir."
+
+#: stream_devices.php
+msgid "The Device to store the sender's data on."
+msgstr "Göndericinin verilerinin depolanacağı Cihaz."
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "Bu göndericinin verilerini Cihazında depolamayı durdurun.  Gönderici yeniden bir Cihaza bağlanmaz; Cihaz Otomasyonu açıksa sonraki verileri kendine ait bir Akış Cihazı oluşturur.  Cihaz, göndericinin veri sağladığı grafikleri ve veri kaynaklarını korur; bunlar veri almayı durdurur.  Alıcıların bunu fark etmesi beş dakikayı bulabilir."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "%s göndericisi ayrıldı."
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "Akış Cihazı olmayan bir Cihaz seçin."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "%s göndericisi bağlandı.  Cihazı, sonraki verileriyle birlikte göndericinin veri sorgularını alır."
+
+#: stream_devices.php
+msgid "Stream Devices"
+msgstr "Akış Cihazları"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Alıcı"
 
 #: stream_devices.php stream_metrics.php
 msgid "Class"
 msgstr "Sınıf"
 
 #: stream_devices.php
-msgid "Class Names"
-msgstr "Sınıf Adları"
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "Sınıflar"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Clear Filters"
-msgstr "Filtreleri Temizle"
-
-#: stream_devices.php
 msgid "Collector State"
 msgstr "Toplayıcı Durumu"
-
-#: stream_devices.php
-msgid "Data Collector"
-msgstr "Veri Toplayıcı"
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Cihaz (sunucu adı)"
-
-#: stream_devices.php
-msgid "Device Tags"
-msgstr "Cihaz Etiketleri"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "Cihaz zaten Cacti'de"
-
-#: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "Cihaz henüz Cacti'de değil"
-
-#: stream_devices.php
-msgid "Disabled"
-msgstr "Devre dışı"
-
-#: stream_devices.php
-msgid "Disabled, Still Receiving"
-msgstr "Devre Dışı, Hâlâ Alınıyor"
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "ID"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
-msgid "Last Observed"
-msgstr "Son Gözlemlenen"
 
 #: stream_devices.php
 msgid "Needs Attention"
 msgstr "Müdahale Gerekiyor"
 
 #: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "Akış Cihazı Bulunamadı"
+msgid "Disabled, Still Receiving"
+msgstr "Devre Dışı, Hâlâ Alınıyor"
+
+#: stream_devices.php
+msgid "Attached to Polled Devices"
+msgstr "Yoklanan Cihazlara Bağlı"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Set/Refresh Filters"
+msgstr "Filtreleri Ayarla / Yenile"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Clear Filters"
+msgstr "Filtreleri Temizle"
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -488,68 +553,69 @@ msgstr "Tamamen Temizle"
 msgid "Purge Filters"
 msgstr "Temizleme Filtreleri"
 
-#: stream_devices.php stream_metrics.php
-#, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "Süresi dolmuş %s yönetilmeyen Akış Metriği kaydı temizlendi.  Süresi dolmuş, bir günden uzun süredir veri akışı göndermedikleri anlamına gelir."
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "Alıcı Adı"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Bu Akış Alıcısının adı."
 
 #: stream_devices.php
 msgid "Received By"
 msgstr "Alan"
 
-#: stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "Alıcı"
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Receiver Name"
-msgstr "Alıcı Adı"
-
-#: stream_devices.php stream_providers.php
-msgid "Records"
-msgstr "Kayıtlar"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Set/Refresh Filters"
-msgstr "Filtreleri Ayarla / Yenile"
+#: stream_devices.php
+msgid "The Data Collector that last received data from this sender."
+msgstr "Bu göndericiden en son veri alan Veri Toplayıcı."
 
 #: stream_devices.php
-msgid "Stream Devices"
-msgstr "Akış Cihazları"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
-msgid "Streams"
-msgstr "Akışlar"
-
-#: stream_devices.php stream_metrics.php
-msgid "The Cacti Device ID of this Device."
-msgstr "Bu Cihazın Cacti Cihaz ID'si."
-
-#: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "Alıcıya beslenen Sınıf Adları."
+msgid "Data Collector"
+msgstr "Veri Toplayıcı"
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
 msgstr "Cacti Cihazının Veri Toplayıcısı.  Bir Akış Cihazı kendini verilerini alan Veri Toplayıcısına taşır."
 
 #: stream_devices.php
-msgid "The Data Collector that last received data from this sender."
-msgstr "Bu göndericiden en son veri alan Veri Toplayıcı."
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "Cihazın başka bir Veri Toplayıcısına taşınıp taşınmadığı ya da onu alan Veri Toplayıcıları uyuşmadığı için müdahale gerektirip gerektirmediği.  Ayrıntılar için üzerine gelin."
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Cihaz (sunucu adı)"
 
 #: stream_devices.php stream_metrics.php
 msgid "The hostname of this Device."
 msgstr "Bu Cihazın sunucu adı."
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Bu Akış Sağlayıcısının Cacti'ye en son kayıt eklediği zaman."
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
 
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "Bu Akış Alıcısının adı."
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "Bu Cihazın Cacti Cihaz ID'si."
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "Cihaz Etiketleri"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "Algılanan, kullanıcı tanımlı Cihaz Etiketleri."
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "Kayıtlar"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "Aralık başına depolanan kayıt sayısı."
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Sınıflar"
 
 #: stream_devices.php
 msgid "The number of current classes stored per interval."
@@ -560,20 +626,106 @@ msgid "The number of current metrics stored per interval."
 msgstr "Aralık başına depolanan güncel metrik sayısı."
 
 #: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "Aralık başına depolanan kayıt sayısı."
+msgid "Class Names"
+msgstr "Sınıf Adları"
 
 #: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "Algılanan, kullanıcı tanımlı Cihaz Etiketleri."
+msgid "The Class Names being fed to the Receiver."
+msgstr "Alıcıya beslenen Sınıf Adları."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Last Observed"
+msgstr "Son Gözlemlenen"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Bu Akış Sağlayıcısının Cacti'ye en son kayıt eklediği zaman."
 
 #: stream_devices.php
-msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
-msgstr "Cihazın başka bir Veri Toplayıcısına taşınıp taşınmadığı ya da onu alan Veri Toplayıcıları uyuşmadığı için müdahale gerektirip gerektirmediği.  Ayrıntılar için üzerine gelin."
+msgid "Link"
+msgstr "Bağla"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "Göndericiyi mevcut bir Cihaza (örneğin telemetri de akışla gönderen, SNMP ile yoklanan bir yönlendiriciye) bağlayın veya ayırın."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_templates.php
+msgid "Streams"
+msgstr "Akışlar"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Cihaz henüz Cacti'de değil"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Cihaz zaten Cacti'de"
+
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "%s Cihazları bu göndericiyle eşleştiği için verileri depolanmıyor.  Onu bunlardan birine bağlayın."
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "Birden Çok Cihaz Eşleşiyor"
+
+#: stream_devices.php
+msgid "Detached"
+msgstr "Ayrıldı"
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "Telemetri Sessiz"
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgstr "%s boyunca hiçbir şey alınmadı.  Cihazın çalışır olup olmadığına yine poller karar verir."
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "Bağlı, Başka Yerde Alınıyor"
+
+#: stream_devices.php
+#, php-format
+msgid "The Device is polled by %s, and its sender reports to %s.  Its data is stored all the same, but if %s cannot reach the main server, the data is lost until it can.  Point the sender at the Device's own Data Collector to avoid that."
+msgstr "Cihaz %s tarafından yoklanıyor ve göndericisi %s konumuna raporluyor.  Verileri yine de depolanır, ancak %s ana sunucuya ulaşamazsa veriler ulaşabilene kadar kaybolur.  Bunu önlemek için göndericiyi Cihazın kendi Veri Toplayıcısına yönlendirin."
+
+#: stream_devices.php
+msgid "Attached"
+msgstr "Bağlı"
+
+#: stream_devices.php
+msgid "The sender's data is stored on this polled Device."
+msgstr "Göndericinin verileri bu yoklanan Cihazda depolanır."
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "%s değer atıldı, sonuncusu %s önce"
+
+#: stream_devices.php
+msgid "Disabled"
+msgstr "Devre dışı"
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "Cihazından ayır"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "Mevcut bir Cihaza bağla"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "Akış Cihazı Bulunamadı"
 
 #: stream_metrics.php
-msgid "Data Source Type"
-msgstr "Veri Kaynağı Türü"
+msgid "Stream Metrics"
+msgstr "Akış Metrikleri"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -584,79 +736,95 @@ msgid "Device ID"
 msgstr "Cihaz ID"
 
 #: stream_metrics.php
-msgid "Field Name"
-msgstr "Alan Adı"
-
-#: stream_metrics.php
-msgid "Index"
-msgstr "Dizin"
-
-#: stream_metrics.php
 msgid "Interval"
 msgstr "Aralık"
-
-#: stream_metrics.php
-msgid "No Stream Metrics Found"
-msgstr "Akış Metriği Bulunamadı"
-
-#: stream_metrics.php
-msgid "Stream Metrics"
-msgstr "Akış Metrikleri"
-
-#: stream_metrics.php
-msgid "Tags"
-msgstr "Etiketler"
-
-#: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "Bu Metriğin Sınıf Dizini."
-
-#: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "Metriğin Veri Sınıfı."
-
-#: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "Bu Metriğin Alan Adı."
-
-#: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "Bu Metriğin sağladığı Etiketler."
-
-#: stream_metrics.php
-msgid "The Value that was stored for the Metric."
-msgstr "Metrik için depolanan Değer."
-
-#: stream_metrics.php
-msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "Akış sağlayıcısının sağladığı Veri Kaynağının depolama türü."
 
 #: stream_metrics.php
 msgid "The stream interval provided by the stream provider."
 msgstr "Akış sağlayıcısının sağladığı akış aralığı."
 
 #: stream_metrics.php
+msgid "Data Source Type"
+msgstr "Veri Kaynağı Türü"
+
+#: stream_metrics.php
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "Akış sağlayıcısının sağladığı Veri Kaynağının depolama türü."
+
+#: stream_metrics.php
+msgid "The Data Class for the Metric."
+msgstr "Metriğin Veri Sınıfı."
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "Dizin"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "Bu Metriğin Sınıf Dizini."
+
+#: stream_metrics.php
+msgid "Field Name"
+msgstr "Alan Adı"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "Bu Metriğin Alan Adı."
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "Etiketler"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "Bu Metriğin sağladığı Etiketler."
+
+#: stream_metrics.php
 msgid "Value"
 msgstr "Değer"
 
-#: stream_providers.php stream_receivers.php
-msgid "Built-in"
-msgstr "Yerleşik"
+#: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "Metrik için depolanan Değer."
 
-#: stream_providers.php
-msgid "Built-in Providers can not be Deleted."
-msgstr "Yerleşik Sağlayıcılar Silinemez."
+#: stream_metrics.php
+msgid "No Stream Metrics Found"
+msgstr "Akış Metriği Bulunamadı"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 #: stream_templates.php
-msgid "Cancel"
-msgstr "İptal"
+msgid "Delete"
+msgstr "Sil"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Devre Dışı"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Etkinleştir"
 
 #: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Aşağıdaki Akış Sağlayıcısını Silmek için 'Devam'ı tıklayın."
 msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını Silmek için 'Devam'ı tıklayın."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Cancel"
+msgstr "İptal"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Continue"
+msgstr "Devam et"
+
+#: stream_providers.php stream_templates.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Akış Sağlayıcısını Sil"
+msgstr[1] "Akış Sağlayıcılarını Sil"
 
 #: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
@@ -665,52 +833,16 @@ msgstr[0] "Aşağıdaki Akış Sağlayıcısını Devre Dışı Bırakmak için 
 msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını Devre Dışı Bırakmak için 'Devam'ı tıklayın."
 
 #: stream_providers.php stream_templates.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "Aşağıdaki Akış Sağlayıcısını Etkinleştirmek için 'Devam'ı tıklayın."
-msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını etkinleştirmek için 'Devam'ı tıklayın."
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Continue"
-msgstr "Devam et"
-
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "Silinebilir"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Delete"
-msgstr "Sil"
-
-#: stream_providers.php stream_templates.php
-msgid "Delete Stream Provider"
-msgid_plural "Delete Stream Providers"
-msgstr[0] "Akış Sağlayıcısını Sil"
-msgstr[1] "Akış Sağlayıcılarını Sil"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "Devre Dışı"
-
-#: stream_providers.php stream_templates.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Akış sağlayıcısını devre dışı bırak"
 msgstr[1] "Akış Sağlayıcılarını Devre Dışı Bırak"
 
-#: stream_providers.php
-msgid "ESPHome"
-msgstr "ESPHome"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "Etkinleştir"
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Aşağıdaki Akış Sağlayıcısını Etkinleştirmek için 'Devam'ı tıklayın."
+msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını etkinleştirmek için 'Devam'ı tıklayın."
 
 #: stream_providers.php stream_templates.php
 msgid "Enable Stream Provider"
@@ -718,90 +850,114 @@ msgid_plural "Enable Stream Providers"
 msgstr[0] "Akış Sağlayıcısını Etkinleştir"
 msgstr[1] "Akış Sağlayıcılarını Etkinleştir"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Enabled"
-msgstr "Etkin"
-
-#: stream_providers.php
-msgid "Feeds"
-msgstr "Beslemeler"
-
-#: stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Provider Name"
+msgstr "Sağlayıcı Adı"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "Bu sağlayıcıdan beslenen tüm Akışları geçici olarak devre dışı bırakmak istiyorsanız bu onay kutusunun işaretini kaldırın."
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "In Use"
-msgstr "Kullanımda"
-
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "Bu Akış Sağlayıcısı Etkin mi?"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Last Observed Active"
-msgstr "Son Gözlemlenen Aktif"
-
-#: stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "Yöntem"
+msgid "The Name for this Provider."
+msgstr "Bu Sağlayıcının Adı."
 
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "New Stream Provider"
 msgstr "Yeni Akış Sağlayıcısı"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "No"
-msgstr "Hayır"
-
-#: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "Akış Sağlayıcısı Bulunamadı"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Classes Observed"
-msgstr "Gözlemlenen Sınıf Sayısı"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Data Sources Created"
-msgstr "Oluşturulan Veri Kaynaklarının Sayısı"
-
-#: stream_providers.php stream_templates.php
-msgid "Number of Feeds Observed"
-msgstr "Gözlemlenen besleme sayısı"
-
 #: stream_providers.php stream_rules.php
 msgid "Provider"
 msgstr "Sağlayıcı"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Provider Name"
-msgstr "Sağlayıcı Adı"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "Gelen verileri işlemek için kullanılacak Sağlayıcı eklentisi."
 
 #: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "Kullanımda olan sağlayıcılar Silinemez.  Kullanımda olan sağlayıcılar kaldırılamaz.  Sağlayıcıyı kaldırmadan önce Akış Grafiklerini silin."
+msgid "Telegraf"
+msgstr "Telegraf"
+
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
+
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
 
 #: stream_providers.php
 msgid "Shelly"
 msgstr "Shelly"
 
 #: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
 msgid "Sparkplug B"
 msgstr "Sparkplug B"
 
 #: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
+msgid "Method"
+msgstr "Yöntem"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "Bu alıcının veri almak için kullandığı yöntem."
+
+#: stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Enabled"
+msgstr "Etkin"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "Bu sağlayıcıdan beslenen tüm Akışları geçici olarak devre dışı bırakmak istiyorsanız bu onay kutusunun işaretini kaldırın."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Classes Observed"
+msgstr "Gözlemlenen Sınıf Sayısı"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Bu Akış Sağlayıcısından Gözlemlenen Sınıfların sayısı."
+
+#: stream_providers.php stream_templates.php
+msgid "Number of Feeds Observed"
+msgstr "Gözlemlenen besleme sayısı"
+
+#: stream_providers.php stream_templates.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Bu Akış Sağlayıcısına şu anda gelen besleme sayısı."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Data Sources Created"
+msgstr "Oluşturulan Veri Kaynaklarının Sayısı"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Bu Akış Sağlayıcısı ile eşlenen Veri Kaynaklarının sayısı."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Last Observed Active"
+msgstr "Son Gözlemlenen Aktif"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "Verilerin bu Stream sağlayıcısı tarafından en son ne zaman alındığı."
 
 #: stream_providers.php
 #, php-format
@@ -812,98 +968,69 @@ msgstr "Akış Sağlayıcı [düzenle: %s]"
 msgid "Stream Provider [new]"
 msgstr "Akış Sağlayıcı [yeni]"
 
-#: stream_providers.php
-msgid "Tasmota"
-msgstr "Tasmota"
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The Name for this Provider."
-msgstr "Bu Sağlayıcının Adı."
-
-#: stream_providers.php
-msgid "The Provider id"
-msgstr "Sağlayıcı ID'si"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "Gelen verileri işlemek için kullanılacak Sağlayıcı eklentisi."
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "Verilerin bu Stream sağlayıcısı tarafından en son ne zaman alındığı."
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "Bu alıcının veri almak için kullandığı yöntem."
+msgid "In Use"
+msgstr "Kullanımda"
 
 #: stream_providers.php stream_templates.php
 msgid "The name of this Stream Provider."
 msgstr "Bu Akış Sağlayıcısının adı."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "Bu Akış Sağlayıcısı ile eşlenen Veri Kaynaklarının sayısı."
+#: stream_providers.php
+msgid "The Provider id"
+msgstr "Sağlayıcı ID'si"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "Silinebilir"
 
 #: stream_providers.php
-msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "Bu Akış Sağlayıcısı için son bir dakikada eklenen Cihaz sayısı."
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Kullanımda olan sağlayıcılar Silinemez.  Kullanımda olan sağlayıcılar kaldırılamaz.  Sağlayıcıyı kaldırmadan önce Akış Grafiklerini silin."
 
 #: stream_providers.php
-msgid "The number of Graphs Templates using this Provider."
-msgstr "Bu Sağlayıcıyı kullanan Grafik Şablonlarının sayısı."
+msgid "Is this Stream Provider Enabled?"
+msgstr "Bu Akış Sağlayıcısı Etkin mi?"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "Bu Akış Sağlayıcısından Gözlemlenen Sınıfların sayısı."
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "Yerleşik"
 
-#: stream_providers.php stream_templates.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Bu Akış Sağlayıcısına şu anda gelen besleme sayısı."
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "Yerleşik Sağlayıcılar Silinemez."
+
+#: stream_providers.php
+msgid "Feeds"
+msgstr "Beslemeler"
 
 #: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "Bu Akış Sağlayıcısı'ndan yararlanan akışların sayısı."
 
 #: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "Bu Akış Sağlayıcısı için son bir dakikada eklenen Cihaz sayısı."
+
+#: stream_providers.php
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
 msgstr "Bu Akış Sağlayıcısı için son bir dakikada eklenen kayıt sayısı."
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "Bu Sağlayıcıyı kullanan Grafik Şablonlarının sayısı."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "Hayır"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Evet"
 
 #: stream_providers.php
-msgid "Zigbee2MQTT"
-msgstr "Zigbee2MQTT"
-
-#: stream_receivers.php
-#, php-format
-msgid "%d Seconds"
-msgstr "%d Saniye"
-
-#: stream_receivers.php
-msgid "Bearer Token"
-msgstr "Bearer Belirteci"
-
-#: stream_receivers.php
-msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
-msgstr "collectd'nin StoreRates seçeneği bu alıcı için true olduğunda işaretleyin; böylece sayaçlar saniye başına oran olarak gelir.  collectd'nin varsayılanı write_http ve AMQP için false, MQTT için true'dur."
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Disable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "Aşağıdaki Akış Alıcısını Devre Dışı Bırakmak için 'Devam'ı tıklayın."
-msgstr[1] "Aşağıdaki tüm Akış Alıcılarını Devre Dışı Bırakmak için 'Devam'ı tıklayın."
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Enable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "Aşağıdaki Akış Alıcısını Etkinleştirmek için 'Devam'ı tıklayın."
-msgstr[1] "Aşağıdaki tüm Akış Alıcılarını Etkinleştirmek için 'Devam'ı tıklayın."
+msgid "No Stream Providers Found"
+msgstr "Akış Sağlayıcısı Bulunamadı"
 
 #: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
@@ -912,14 +1039,16 @@ msgstr[0] "Aşağıdaki Akış Alıcısını silmek için 'Devam'ı tıklayın."
 msgstr[1] "Aşağıdaki tüm Akış Alıcılarını silmek için 'Devam'ı tıklayın."
 
 #: stream_receivers.php
-msgid "Connection Topic"
-msgstr "Bağlantı Konusu"
-
-#: stream_receivers.php
 msgid "Delete Stream Receiver"
 msgid_plural "Delete Stream Receiver"
 msgstr[0] "Akış Alıcısını Sil"
 msgstr[1] "Akış Alıcılarını Sil"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "Aşağıdaki Akış Alıcısını Devre Dışı Bırakmak için 'Devam'ı tıklayın."
+msgstr[1] "Aşağıdaki tüm Akış Alıcılarını Devre Dışı Bırakmak için 'Devam'ı tıklayın."
 
 #: stream_receivers.php
 msgid "Disable Stream Receiver"
@@ -928,74 +1057,113 @@ msgstr[0] "Akış Alıcısını Devre Dışı Bırak"
 msgstr[1] "Akış Alıcılarını Devre Dışı Bırak"
 
 #: stream_receivers.php
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "Aşağıdaki Akış Alıcısını Etkinleştirmek için 'Devam'ı tıklayın."
+msgstr[1] "Aşağıdaki tüm Akış Alıcılarını Etkinleştirmek için 'Devam'ı tıklayın."
+
+#: stream_receivers.php
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
 msgstr[0] "Akış Alıcısını Etkinleştir"
 msgstr[1] "Akış Alıcılarını Etkinleştir"
 
 #: stream_receivers.php
-msgid "Flush Interval"
-msgstr "Boşaltma Aralığı"
-
-#: stream_receivers.php
-msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
-msgstr "HTTP/HTTPS sağlayıcıları için, her isteğin 'Authorization: Bearer <token>' başlığında sunması gereken isteğe bağlı bir belirteç.  Belirteçsiz istekleri kabul etmek için boş bırakın."
-
-#: stream_receivers.php
-msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
-msgstr "MQTT için konu; alıcı <topic>/# konusuna abone olur.  AMQP için exchange; alıcı kuyruğunu # ile buna bağlar."
-
-#: stream_receivers.php
-msgid "Graph Templates"
-msgstr "Grafik Şablonları"
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "Kullanan Grafikler"
-
-#: stream_receivers.php
-msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
-msgstr "statsd değerlerinin ne sıklıkla toplanıp depolanacağı; statsd hizmetinin flushInterval ayarına benzer.  Bunu Veri Kaynağı Profiliyle eşleştirin; Akış Cihaz Şablonları için 1 dakika.  HTTP/HTTPS alıcıları bunun yerine her yoklama döngüsünde boşaltır."
-
-#: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "Bir Alıcı Dahili ise, silinemez.  Düzenlenebilir, ancak silinemez."
-
-#: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "Bu Akış Alıcısı Etkin mi?"
-
-#: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "Eşlenmiş Metrikler"
-
-#: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "Akış Alıcısı Yok"
-
-#: stream_receivers.php
-msgid "Number of Devices Observed"
-msgstr "Gözlemlenen Cihaz Sayısı"
-
-#: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "Gözlemlenen Metrik Sayısı"
-
-#: stream_receivers.php
 msgid "Poller Name"
 msgstr "Poller Adı"
+
+#: stream_receivers.php
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Akış Alıcısı hizmetini çalıştıracak Cacti Poller'ı."
+
+#: stream_receivers.php
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Cacti'ye veri gönderen Akış Sağlayıcısı"
+
+#: stream_receivers.php
+msgid "Server Name"
+msgstr "Sunucu Adı"
+
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "Bağlanılacak sunucunun ana bilgisayar adı.  UDP alıcısı için dinlenecek yerel adres; 0.0.0.0 tüm IPv4 adreslerini, :: ise tüm adresleri dinler."
 
 #: stream_receivers.php
 msgid "Port Number"
 msgstr "Port Numarası"
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "Kullanımda olan sağlayıcılar silinemez.  Kullanımda, bir Grafik veya Grafik Şablonu tarafından başvurulması olarak tanımlanır."
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "Bağlanılacak sunucu portu.  UDP alıcısı için dinlenecek port; statsd 8125 kullanır."
 
 #: stream_receivers.php
-msgid "Server Name"
-msgstr "Sunucu Adı"
+msgid "User Name"
+msgstr "Kullanıcı Adı"
+
+#: stream_receivers.php
+msgid "The user name for the connection if any."
+msgstr "Varsa, bağlantının kullanıcı adı."
+
+#: stream_receivers.php
+msgid "User Password"
+msgstr "Kullanıcı Parolası"
+
+#: stream_receivers.php
+msgid "The users password for the connection if any."
+msgstr "Varsa, bağlantı için kullanıcı parolası."
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "Bağlantı Konusu"
+
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "MQTT için konu; alıcı <topic>/# konusuna abone olur.  AMQP için exchange; alıcı kuyruğunu # ile buna bağlar."
+
+#: stream_receivers.php
+msgid "Bearer Token"
+msgstr "Bearer Belirteci"
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+msgstr "HTTP/HTTPS sağlayıcıları için, her isteğin 'Authorization: Bearer <token>' başlığında sunması gereken isteğe bağlı bir belirteç.  Belirteçsiz istekleri kabul etmek için boş bırakın."
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd Oran Gönderir"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "collectd'nin StoreRates seçeneği bu alıcı için true olduğunda işaretleyin; böylece sayaçlar saniye başına oran olarak gelir.  collectd'nin varsayılanı write_http ve AMQP için false, MQTT için true'dur."
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "Boşaltma Aralığı"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "statsd değerlerinin ne sıklıkla toplanıp depolanacağı; statsd hizmetinin flushInterval ayarına benzer.  Bunu Veri Kaynağı Profiliyle eşleştirin; Akış Cihaz Şablonları için 1 dakika.  HTTP/HTTPS alıcıları bunun yerine her yoklama döngüsünde boşaltır."
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d Saniye"
+
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "Gözlemlenen Metrik Sayısı"
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Bu Akış Sağlayıcısından Gözlemlenen Ölçümlerin sayısı."
+
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "Gözlemlenen Cihaz Sayısı"
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Bu Akış Sağlayıcısına şu anda gelen Cihaz sayısı."
 
 #: stream_receivers.php
 #, php-format
@@ -1007,101 +1175,124 @@ msgid "Stream Receiver [new]"
 msgstr "Akış Alıcısı [yeni]"
 
 #: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Akış Alıcısı hizmetini çalıştıracak Cacti Poller'ı."
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Kullanımda olan sağlayıcılar silinemez.  Kullanımda, bir Grafik veya Grafik Şablonu tarafından başvurulması olarak tanımlanır."
 
 #: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Cacti'ye veri gönderen Akış Sağlayıcısı"
+msgid "Is this Stream Receiver Enabled?"
+msgstr "Bu Akış Alıcısı Etkin mi?"
 
 #: stream_receivers.php
-msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "Bir Cacti Veri Kaynağına Eşlenen Sınıf Ölçümlerinin Sayısı."
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "Bu Alıcının aldığı Sınıf sayısı."
-
-#: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "Bu Akış Sağlayıcısına şu anda gelen Cihaz sayısı."
-
-#: stream_receivers.php
-msgid "The number of Graphs Templates using this Receiver."
-msgstr "Bu Alıcıyı kullanan Grafik Şablonlarının sayısı."
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Bir Alıcı Dahili ise, silinemez.  Düzenlenebilir, ancak silinemez."
 
 #: stream_receivers.php
 msgid "The number of Graphs using this Provider."
 msgstr "Bu Sağlayıcıyı kullanan Grafiklerin sayısı."
 
 #: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "Bu Alıcının aldığı Sınıf sayısı."
+
+#: stream_receivers.php
 msgid "The number of Metrics being received by this Receiver."
 msgstr "Bu Alıcının aldığı Metrik sayısı."
 
 #: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "Bu Akış Sağlayıcısından Gözlemlenen Ölçümlerin sayısı."
+msgid "Graphs Using"
+msgstr "Kullanan Grafikler"
 
 #: stream_receivers.php
-msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
-msgstr "Bağlanılacak sunucunun ana bilgisayar adı.  UDP alıcısı için dinlenecek yerel adres; 0.0.0.0 tüm IPv4 adreslerini, :: ise tüm adresleri dinler."
+msgid "Mapped Metrics"
+msgstr "Eşlenmiş Metrikler"
 
 #: stream_receivers.php
-msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
-msgstr "Bağlanılacak sunucu portu.  UDP alıcısı için dinlenecek port; statsd 8125 kullanır."
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Bir Cacti Veri Kaynağına Eşlenen Sınıf Ölçümlerinin Sayısı."
 
 #: stream_receivers.php
-msgid "The user name for the connection if any."
-msgstr "Varsa, bağlantının kullanıcı adı."
+msgid "Graph Templates"
+msgstr "Grafik Şablonları"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "Varsa, bağlantı için kullanıcı parolası."
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "Bu Alıcıyı kullanan Grafik Şablonlarının sayısı."
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "Kullanıcı Adı"
-
-#: stream_receivers.php
-msgid "User Password"
-msgstr "Kullanıcı Parolası"
-
-#: stream_receivers.php
-msgid "collectd Sends Rates"
-msgstr "collectd Oran Gönderir"
+msgid "No Stream Receivers"
+msgstr "Akış Alıcısı Yok"
 
 #: stream_rules.php
-#, php-format
-msgid "%d Stream Device was updated."
-msgid_plural "%d Stream Devices were updated."
-msgstr[0] "%d Akış Cihazı güncellendi."
-msgstr[1] "%d Akış Cihazı güncellendi."
+msgid "Duplicate"
+msgstr "Kopyala"
 
 #: stream_rules.php
-#, php-format
-msgid "%d more senders match, but an earlier rule matches them first."
-msgstr "%d gönderici daha eşleşiyor, ancak daha önceki bir kural onlarla önce eşleşiyor."
+msgid "Apply to Existing Stream Devices"
+msgstr "Mevcut Akış Cihazlarına Uygula"
 
 #: stream_rules.php
-#, php-format
-msgid "%s (copy)"
-msgstr "%s (kopya)"
+msgid "Stream Setting"
+msgstr "Akış Ayarı"
 
 #: stream_rules.php
-msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
-msgstr "Etiket değerinin eşleşmesi gereken, büyük/küçük harf duyarsız bir düzenli ifade.  Yalnızca etiketin varlığını şart koşmak için boş bırakın."
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Değişkenler: |host|, |host:N| (sunucu adı deseninin N. yakalaması), |address|, |provider| ve |tag:name|.  Cacti'nin varsayılanı için boş bırakın."
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "Kural"
+
+#: stream_rules.php
+msgid "Name"
+msgstr "İsim"
 
 #: stream_rules.php
 msgid "A name for this rule."
 msgstr "Bu kural için bir ad."
 
 #: stream_rules.php
-msgid "A tag the sender must have, such as datacenter."
-msgstr "Göndericinin sahip olması gereken bir etiket, örneğin datacenter."
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "Kurallar sırayla denetlenir ve yeni bir göndericiyle eşleşen ilk etkin kural onun Cihazını belirler."
 
 #: stream_rules.php
-msgid "Address"
-msgstr "Adres"
+msgid "Match"
+msgstr "Eşleşme"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "Yalnızca bu sağlayıcının göndericileriyle eşleş."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "Herhangi"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Sunucu Adı Eşleşmesi"
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Sunucu adı deseninin nasıl yorumlanacağı.  Joker karakter * ve ? kullanır; her biri |host:N| olarak kullanılabilir.  Düzenli ifade büyük/küçük harf duyarsızdır ve ^ ile $ kullanmadıkça sabitlenmez."
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "Herhangi Bir Sunucu Adı"
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Joker Karakter"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Düzenli İfade"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Sunucu Adı Deseni"
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Bildirilen sunucu adının eşleşmesi gereken desen, örneğin web-* veya ^(nyc|lon)-r(\\d+)-."
 
 #: stream_rules.php
 msgid "Address Networks"
@@ -1112,20 +1303,120 @@ msgid "Addresses and CIDR networks, separated by commas or spaces, that the send
 msgstr "Göndericinin içinde bulunması gereken, virgül veya boşlukla ayrılmış adresler ve CIDR ağları.  HTTPS için bu, verinin geldiği adrestir; MQTT ve AMQP yalnızca broker'larını gösterdiğinden bunların yerine sunucu adı çözümlenir."
 
 #: stream_rules.php
-msgid "Any"
-msgstr "Herhangi"
+msgid "Tag Name"
+msgstr "Etiket Adı"
 
 #: stream_rules.php
-msgid "Any Hostname"
-msgstr "Herhangi Bir Sunucu Adı"
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Göndericinin sahip olması gereken bir etiket, örneğin datacenter."
 
 #: stream_rules.php
-msgid "Apply to Existing Stream Devices"
-msgstr "Mevcut Akış Cihazlarına Uygula"
+msgid "Tag Value Pattern"
+msgstr "Etiket Değeri Deseni"
 
 #: stream_rules.php
-msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
-msgstr "Aşağıdaki kuralları, ilk eşleşen kuralı bunlar olan mevcut Akış Cihazlarına uygulamak için 'Devam'ı tıklayın.  Kuralların belirlediği değerler, elle düzenlenenler dahil Cihazların mevcut değerlerinin üzerine yazar.  Yok sayma kuralları mevcut Cihazları değiştirmez."
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Etiket değerinin eşleşmesi gereken, büyük/küçük harf duyarsız bir düzenli ifade.  Yalnızca etiketin varlığını şart koşmak için boş bırakın."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Göndericiyi Yok Say"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Eşleşen göndericiler için Cihaz oluşturma.  Verileri yine de alınır ve Veri Akışları altında gösterilir."
+
+#: stream_rules.php
+msgid "Attach To Existing Device"
+msgstr "Mevcut Cihaza Bağla"
+
+#: stream_rules.php
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "Göndericinin verilerini, bu sütuna göre bulunan ve Akış Cihazı olmayan mevcut bir Cihazda depolayın; örneğin telemetri de akışla gönderen, SNMP ile yoklanan bir yönlendirici.  Cihaz; Cihaz Şablonunu, erişilebilirlik yöntemini ve Veri Toplayıcısını korur ve göndericinin Cihaz Şablonundaki veri sorgularını alır.  Birden çok Cihaz eşleştiğinde hiçbiri seçilmez ve gönderici Veri Akışları > Cihazlar altında müdahale gerektirir.  Hiçbiri eşleşmediğinde aşağıdaki gibi yeni bir Cihaz oluşturulur."
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "Hayır, Mevcut Cihazlara Bağla Ayarını Kullan"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "Mevcut Cihaz Adı"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "Aranacak ad.  Bir sunucu adı veya SNMP Sistem Adı, tam nitelikli bir adın ilk bölümü olarak da eşleşir."
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Yeni Cihaz"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Cihaz Şablonu"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Yeni Cihazların Cihaz Şablonu ve onunla birlikte Cihaz Sınıfı."
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Sağlayıcı Varsayılanı"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "Cihaz açıklaması."
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Site"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "Site adı.  Yeni bir ad Siteyi oluşturur."
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Konum"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "Cihaz konumu."
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "Harici ID"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "Cihazın Harici ID'si."
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Cihazın kapalı sayılmadan önce veri almadan geçirebileceği süre."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Sunucu Adı Deseni geçerli bir desen değil."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Etiket Değeri Deseni geçerli bir düzenli ifade değil."
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "Adres Ağları IP adresleri veya CIDR ağları olmalıdır."
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (kopya)"
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "%d Akış Cihazı güncellendi."
+msgstr[1] "%d Akış Cihazı güncellendi."
 
 #: stream_rules.php
 msgid "Click 'Continue' to delete the following Stream Device Rule."
@@ -1140,152 +1431,20 @@ msgstr[0] "Aşağıdaki Akış Cihazı Kuralını devre dışı bırakmak için 
 msgstr[1] "Aşağıdaki Akış Cihazı Kurallarını devre dışı bırakmak için 'Devam'ı tıklayın."
 
 #: stream_rules.php
-msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
-msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
-msgstr[0] "Aşağıdaki Akış Cihazı Kuralını çoğaltmak için 'Devam'ı tıklayın.  Kopya devre dışıdır."
-msgstr[1] "Aşağıdaki Akış Cihazı Kurallarını çoğaltmak için 'Devam'ı tıklayın.  Kopyalar devre dışıdır."
-
-#: stream_rules.php
 msgid "Click 'Continue' to enable the following Stream Device Rule."
 msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
 msgstr[0] "Aşağıdaki Akış Cihazı Kuralını etkinleştirmek için 'Devam'ı tıklayın."
 msgstr[1] "Aşağıdaki Akış Cihazı Kurallarını etkinleştirmek için 'Devam'ı tıklayın."
 
 #: stream_rules.php
-msgid "Description"
-msgstr "Açıklama"
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "Aşağıdaki Akış Cihazı Kuralını çoğaltmak için 'Devam'ı tıklayın.  Kopya devre dışıdır."
+msgstr[1] "Aşağıdaki Akış Cihazı Kurallarını çoğaltmak için 'Devam'ı tıklayın.  Kopyalar devre dışıdır."
 
 #: stream_rules.php
-msgid "Device Template"
-msgstr "Cihaz Şablonu"
-
-#: stream_rules.php
-msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
-msgstr "Eşleşen göndericiler için Cihaz oluşturma.  Verileri yine de alınır ve Veri Akışları altında gösterilir."
-
-#: stream_rules.php
-msgid "Duplicate"
-msgstr "Kopyala"
-
-#: stream_rules.php
-msgid "External ID"
-msgstr "Harici ID"
-
-#: stream_rules.php
-msgid "Hostname"
-msgstr "Sunucu Adı"
-
-#: stream_rules.php
-msgid "Hostname Match"
-msgstr "Sunucu Adı Eşleşmesi"
-
-#: stream_rules.php
-msgid "Hostname Pattern"
-msgstr "Sunucu Adı Deseni"
-
-#: stream_rules.php
-msgid "How long the Device may go without data before it is down."
-msgstr "Cihazın kapalı sayılmadan önce veri almadan geçirebileceği süre."
-
-#: stream_rules.php
-msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
-msgstr "Sunucu adı deseninin nasıl yorumlanacağı.  Joker karakter * ve ? kullanır; her biri |host:N| olarak kullanılabilir.  Düzenli ifade büyük/küçük harf duyarsızdır ve ^ ile $ kullanmadıkça sabitlenmez."
-
-#: stream_rules.php
-msgid "Ignore Sender"
-msgstr "Göndericiyi Yok Say"
-
-#: stream_rules.php
-msgid "Ignored"
-msgstr "Yok Sayıldı"
-
-#: stream_rules.php
-msgid "Location"
-msgstr "Konum"
-
-#: stream_rules.php
-msgid "Match"
-msgstr "Eşleşme"
-
-#: stream_rules.php
-msgid "Move Down"
-msgstr "Aşağı al"
-
-#: stream_rules.php
-msgid "Move Up"
-msgstr "Yukarı Taşı"
-
-#: stream_rules.php
-msgid "Name"
-msgstr "İsim"
-
-#: stream_rules.php
-msgid "Networks"
-msgstr "Ağlar"
-
-#: stream_rules.php
-msgid "New"
-msgstr "Yeni"
-
-#: stream_rules.php
-msgid "New Device"
-msgstr "Yeni Cihaz"
-
-#: stream_rules.php
-msgid "No Stream Device Rules"
-msgstr "Akış Cihazı Kuralı Yok"
-
-#: stream_rules.php
-msgid "No reporting senders match this rule."
-msgstr "Bu kuralla eşleşen, raporlayan gönderici yok."
-
-#: stream_rules.php
-msgid "Only match senders of this provider."
-msgstr "Yalnızca bu sağlayıcının göndericileriyle eşleş."
-
-#: stream_rules.php
-msgid "Order"
-msgstr "Sıra"
-
-#: stream_rules.php
-msgid "Provider Default"
-msgstr "Sağlayıcı Varsayılanı"
-
-#: stream_rules.php
-msgid "Regex"
-msgstr "Regex"
-
-#: stream_rules.php
-msgid "Regular Expression"
-msgstr "Düzenli İfade"
-
-#: stream_rules.php
-msgid "Rule"
-msgstr "Kural"
-
-#: stream_rules.php
-msgid "Rule Name"
-msgstr "Kural Adı"
-
-#: stream_rules.php
-msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
-msgstr "Kurallar sırayla denetlenir ve yeni bir göndericiyle eşleşen ilk etkin kural onun Cihazını belirler."
-
-#: stream_rules.php
-msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
-msgstr "Kurallar, Ayarlar > Akış altında Cihaz Otomasyonu etkinleştirildiğinde yeni göndericilerin nasıl Cacti Cihazına dönüşeceğini belirler.  Sırayla denetlenirler ve eşleşen ilk etkin kural geçerli olur.  Hiçbir kuralla eşleşmeyen göndericiler sağlayıcılarının varsayılanlarını alır."
-
-#: stream_rules.php
-msgid "Sender"
-msgstr "Gönderici"
-
-#: stream_rules.php
-msgid "Senders This Rule Matches"
-msgstr "Bu Kuralın Eşleştiği Göndericiler"
-
-#: stream_rules.php
-msgid "Site"
-msgstr "Site"
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Aşağıdaki kuralları, ilk eşleşen kuralı bunlar olan mevcut Akış Cihazlarına uygulamak için 'Devam'ı tıklayın.  Kuralların belirlediği değerler, elle düzenlenenler dahil Cihazların mevcut değerlerinin üzerine yazar.  Yok sayma kuralları mevcut Cihazları değiştirmez."
 
 #: stream_rules.php
 #, php-format
@@ -1297,113 +1456,92 @@ msgid "Stream Device Rule [new]"
 msgstr "Akış Cihazı Kuralı [yeni]"
 
 #: stream_rules.php
-msgid "Stream Setting"
-msgstr "Akış Ayarı"
+msgid "Senders This Rule Matches"
+msgstr "Bu Kuralın Eşleştiği Göndericiler"
 
 #: stream_rules.php
-msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
-msgstr "Değişkenler: |host|, |host:N| (sunucu adı deseninin N. yakalaması), |address|, |provider| ve |tag:name|.  Cacti'nin varsayılanı için boş bırakın."
+msgid "Sender"
+msgstr "Gönderici"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "Adres"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "Yok Sayıldı"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "Şu Cihaza Bağla: %s"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "Birden Çok Cihaz Eşleşiyor: %s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Yeni"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Bu kuralla eşleşen, raporlayan gönderici yok."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "%d gönderici daha eşleşiyor, ancak daha önceki bir kural onlarla önce eşleşiyor."
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Regex"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Kurallar, Ayarlar > Akış altında Cihaz Otomasyonu etkinleştirildiğinde yeni göndericilerin nasıl Cacti Cihazına dönüşeceğini belirler.  Sırayla denetlenirler ve eşleşen ilk etkin kural geçerli olur.  Hiçbir kuralla eşleşmeyen göndericiler sağlayıcılarının varsayılanlarını alır."
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Kural Adı"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Ağlar"
 
 #: stream_rules.php
 msgid "Tag"
 msgstr "Etiket"
 
 #: stream_rules.php
-msgid "Tag Name"
-msgstr "Etiket Adı"
+msgid "Order"
+msgstr "Sıra"
 
 #: stream_rules.php
-msgid "Tag Value Pattern"
-msgstr "Etiket Değeri Deseni"
-
-#: stream_rules.php
-msgid "The Address Networks must be IP addresses or CIDR networks."
-msgstr "Adres Ağları IP adresleri veya CIDR ağları olmalıdır."
-
-#: stream_rules.php
-msgid "The Device External ID."
-msgstr "Cihazın Harici ID'si."
-
-#: stream_rules.php
-msgid "The Device Template, and with it the Device Class, of new Devices."
-msgstr "Yeni Cihazların Cihaz Şablonu ve onunla birlikte Cihaz Sınıfı."
-
-#: stream_rules.php
-msgid "The Device description."
-msgstr "Cihaz açıklaması."
-
-#: stream_rules.php
-msgid "The Device location."
-msgstr "Cihaz konumu."
-
-#: stream_rules.php
-msgid "The Hostname Pattern is not a valid pattern."
-msgstr "Sunucu Adı Deseni geçerli bir desen değil."
-
-#: stream_rules.php
-msgid "The Site name.  A new name creates the Site."
-msgstr "Site adı.  Yeni bir ad Siteyi oluşturur."
-
-#: stream_rules.php
-msgid "The Tag Value Pattern is not a valid regular expression."
-msgstr "Etiket Değeri Deseni geçerli bir düzenli ifade değil."
-
-#: stream_rules.php
-msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
-msgstr "Bildirilen sunucu adının eşleşmesi gereken desen, örneğin web-* veya ^(nyc|lon)-r(\\d+)-."
-
-#: stream_rules.php
-msgid "Wildcard"
-msgstr "Joker Karakter"
-
-#: stream_templates.php
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (Uyumlu)"
+msgid "Attach by %s"
+msgstr "Şuna Göre Bağla: %s"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "Aşağı al"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "Yukarı Taşı"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "Akış Cihazı Kuralı Yok"
 
 #: stream_templates.php
 msgid "Associate"
 msgstr "İlişkilendir"
 
 #: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "Gelen Veri Akışlarına göre bu Grafik Şablonuna hangi sınıfın uyduğu."
-
-#: stream_templates.php
-msgid "Data Source Names"
-msgstr "Veri Kaynağı Adları"
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Algılanan Sınıf"
-
-#: stream_templates.php
 msgid "Disassociate"
 msgstr "İlişkiyi Kaldır"
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "Grafik Şablonu"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "Bu Grafik ve Veri Şablonu bu Akış Sağlayıcısıyla İlişkiliyse, bu Şablon İlişkili olarak görünür."
-
-#: stream_templates.php
-msgid "No Data"
-msgstr "Veri Yok"
-
-#: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "Akış Sağlayıcı Şablonu Bulunamadı"
-
-#: stream_templates.php
-msgid "Not Associated"
-msgstr "İlişkili Değil"
-
-#: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Akış Sağlayıcı Şablonları"
 
 #: stream_templates.php
 #, php-format
@@ -1415,24 +1553,68 @@ msgid "Stream Template [new]"
 msgstr "Akış Şablonu [yeni]"
 
 #: stream_templates.php
+msgid "Stream Provider Templates"
+msgstr "Akış Sağlayıcı Şablonları"
+
+#: stream_templates.php
 msgid "Template Association"
 msgstr "Şablon İlişkilendirme"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "Bu Akış Sınıfından dahil edilen Veri Kaynakları/Alanlar"
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "Bu Grafik ve Veri Şablonu bu Akış Sağlayıcısıyla İlişkiliyse, bu Şablon İlişkili olarak görünür."
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Bu Akış Sağlayıcısına eşlenen Veri Şablonunun adı."
+msgid "Detected Class"
+msgstr "Algılanan Sınıf"
+
+#: stream_templates.php
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "Gelen Veri Akışlarına göre bu Grafik Şablonuna hangi sınıfın uyduğu."
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Grafik Şablonu"
 
 #: stream_templates.php
 msgid "The name of the Graph Template that is mapped to this Stream Provider."
 msgstr "Bu Akış Sağlayıcısına eşlenen Grafik Şablonunun adı."
 
 #: stream_templates.php
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "Bu Akış Sağlayıcısına eşlenen Veri Şablonunun adı."
+
+#: stream_templates.php
+msgid "Data Source Names"
+msgstr "Veri Kaynağı Adları"
+
+#: stream_templates.php
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "Bu Akış Sınıfından dahil edilen Veri Kaynakları/Alanlar"
+
+#: stream_templates.php
 msgid "Unmapped"
 msgstr "Eşlenmemiş"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "İlişkili Değil"
+
+#: stream_templates.php
+msgid "No Data"
+msgstr "Veri Yok"
+
+#: stream_templates.php
+msgid "No Stream Provider Templates Found"
+msgstr "Akış Sağlayıcı Şablonu Bulunamadı"
+
+#: stream_templates.php
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (Uyumlu)"
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "Bu süre boyunca kendisinden hiç veri gelmeyen bir Akış Cihazı kapalı sayılır."
 
 #~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 #~ msgstr "AMQP için MQTT, Reddis, Kafka vb. gibi kaynakları yazın, Konu adı."

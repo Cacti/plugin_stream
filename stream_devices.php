@@ -24,7 +24,7 @@
 
 chdir('../../');
 require('./include/auth.php');
-require_once($config['base_path'] . '/plugins/stream/includes/collectors.php');
+require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 
 /* set default action */
 set_default_action();
@@ -34,6 +34,36 @@ switch (get_request_var('action')) {
 		stream_metrics_purge();
 
 		header('Location: stream_devices.php');
+
+		break;
+	case 'ajax_hosts':
+		get_allowed_ajax_hosts(false, 'applyFilter', 'availability_method != ' . AVAIL_STREAM);
+
+		break;
+	case 'save':
+		// csrf-magic only checks POST requests
+		if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+			stream_link_save();
+		}
+
+		header('Location: stream_devices.php');
+
+		break;
+	case 'link':
+	case 'unlink':
+		if (!stream_link_sender_valid(get_nfilter_request_var('sender'))) {
+			raise_message('stream_sender', __('The sender is no longer reporting.', 'stream'), MESSAGE_LEVEL_ERROR);
+
+			header('Location: stream_devices.php');
+
+			break;
+		}
+
+		top_header();
+
+		stream_link_form(get_request_var('action'));
+
+		bottom_footer();
 
 		break;
 	default:
@@ -59,6 +89,97 @@ function stream_metrics_purge() {
 	$rows = db_affected_rows();
 
 	raise_message('purge', __('Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day.', $rows, 'stream'), MESSAGE_LEVEL_INFO);
+}
+
+/**
+ * Shows the form that links a sender to an existing Device, or confirms
+ * detaching it.
+ *
+ * @param string $action 'link' or 'unlink'.
+ *
+ * @return void
+ */
+function stream_link_form(string $action) {
+	$sender = get_nfilter_request_var('sender');
+	$link   = stream_attach_link_row($sender);
+
+	form_start('stream_devices.php');
+
+	html_start_box($action == 'link' ? __esc('Link Sender %s to a Device', $sender, 'stream') : __esc('Detach Sender %s', $sender, 'stream'), '60%', '', '3', 'center', '');
+
+	if ($action == 'link') {
+		print "<tr><td class='textArea'><p>" . __('Store this sender\'s data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender\'s Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted.', 'stream') . '</p></td></tr>';
+
+		html_end_box();
+
+		draw_edit_form(array(
+			'config' => array('no_form_tag' => true),
+			'fields' => array(
+				'host_id' => array(
+					'method' => 'drop_callback',
+					'friendly_name' => __('Device', 'stream'),
+					'description' => __('The Device to store the sender\'s data on.', 'stream'),
+					'sql' => 'SELECT id, description AS name FROM host WHERE availability_method != ' . AVAIL_STREAM . ' AND deleted = "" ORDER BY name',
+					'action' => 'ajax_hosts',
+					'id' => (int) ($link['host_id'] ?? 0),
+					'value' => db_fetch_cell_prepared('SELECT description FROM host WHERE id = ?', array((int) ($link['host_id'] ?? 0))),
+				),
+			),
+		));
+	} else {
+		print "<tr><td class='textArea'><p>" . __('Stop storing this sender\'s data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice.', 'stream') . '</p></td></tr>';
+
+		html_end_box();
+	}
+
+	form_hidden_box('sender', $sender, '');
+	form_hidden_box('link_action', $action, '');
+
+	form_save_button('stream_devices.php', 'save', 'sender');
+}
+
+/**
+ * Tells whether a sender is one that reports.
+ *
+ * @param string $sender The sender's name.
+ *
+ * @return bool True when stream_hosts lists it.
+ */
+function stream_link_sender_valid(string $sender): bool {
+	return $sender != '' && db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_hosts WHERE host = ?', array($sender)) > 0;
+}
+
+/**
+ * Links a sender to the chosen Device, or detaches it.
+ *
+ * @return void
+ */
+function stream_link_save() {
+	$sender = get_nfilter_request_var('sender');
+
+	if (!stream_link_sender_valid($sender)) {
+		return;
+	}
+
+	if (get_nfilter_request_var('link_action') == 'unlink') {
+		stream_attach_unlink($sender);
+
+		raise_message('stream_unlinked', __('Sender %s detached.', $sender, 'stream'), MESSAGE_LEVEL_INFO);
+
+		return;
+	}
+
+	$host_id = (int) get_filter_request_var('host_id');
+
+	if ($host_id <= 0 || !stream_device_is_polled($host_id) || db_fetch_cell_prepared('SELECT deleted FROM host WHERE id = ?', array($host_id)) == 'on') {
+		raise_message('stream_link', __('Choose a Device that is not a Stream Device.', 'stream'), MESSAGE_LEVEL_ERROR);
+
+		return;
+	}
+
+	stream_attach_link($sender, $host_id, 'manual');
+
+	raise_message('stream_linked', __('Sender %s linked.  Its Device gets the sender\'s data queries with its next data.', $sender, 'stream'), MESSAGE_LEVEL_INFO);
 }
 
 /**
@@ -104,7 +225,7 @@ function stream_metrics() {
 		),
 		'collector' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
-			'options' => array('options' => array('regexp' => '/^(all|attention|moving|disabled)$/')),
+			'options' => array('options' => array('regexp' => '/^(all|attention|moving|disabled|attached)$/')),
 			'pageset' => true,
 			'default' => 'all'
 		),
@@ -217,6 +338,7 @@ function stream_metrics() {
 								'attention' => __('Needs Attention', 'stream'),
 								'moving'    => __('Moving', 'stream'),
 								'disabled'  => __('Disabled, Still Receiving', 'stream'),
+								'attached'  => __('Attached to Polled Devices', 'stream'),
 							);
 
 							foreach ($collector_filters as $key => $value) {
@@ -347,7 +469,7 @@ function stream_metrics() {
 			}
 		}
 
-		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' scs.state IN (' . implode(', ', $escalated) . ')';
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' (scs.state IN (' . implode(', ', $escalated) . ') OR l.source = "ambiguous")';
 	} elseif (get_request_var('collector') == 'moving') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' scs.state IN ("moving", "overlap", "sync_pending")';
 	} elseif (get_request_var('collector') == 'disabled') {
@@ -358,6 +480,8 @@ function stream_metrics() {
 			ON hd.id = shc.host_id
 			WHERE hd.disabled = "on"
 			AND shc.last_discarded > UNIX_TIMESTAMP() - ' . (int) stream_collector_default_timeout() . ')';
+	} elseif (get_request_var('collector') == 'attached') {
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' l.host_id > 0';
 	}
 
 	$total_rows = db_fetch_cell_prepared("SELECT COUNT(*)
@@ -366,6 +490,8 @@ function stream_metrics() {
 		ON sr.id = sh.receiver_id
 		LEFT JOIN stream_collector_state AS scs
 		ON scs.host_id = sh.host_id
+		LEFT JOIN stream_host_links AS l
+		ON l.host = sh.host
 		$sql_where",
 		$sql_params);
 
@@ -375,7 +501,10 @@ function stream_metrics() {
 
 	$hosts = db_fetch_assoc_prepared("SELECT sh.*, sr.name AS receiver_name, p.name AS poller_name,
 		dp.name AS device_poller_name, IFNULL(scs.state, '') AS collector_state, IFNULL(scs.detail, '') AS collector_detail,
-		IFNULL(h.disabled, '') AS device_disabled, d.discarded, UNIX_TIMESTAMP() - d.last_discarded AS discarded_age
+		IFNULL(h.disabled, '') AS device_disabled, d.discarded, UNIX_TIMESTAMP() - d.last_discarded AS discarded_age,
+		IFNULL(h.availability_method, 0) AS availability_method, IFNULL(h.stream_timeout, 0) AS device_timeout,
+		IFNULL(h.poller_id, 0) AS device_poller_id, TIMESTAMPDIFF(SECOND, sh.last_received, NOW()) AS received_age,
+		IFNULL(l.source, '') AS link_source, IFNULL(l.detail, '') AS link_detail
 		FROM stream_hosts sh
 		LEFT JOIN stream_receivers AS sr
 		ON sr.id = sh.receiver_id
@@ -394,6 +523,8 @@ function stream_metrics() {
 			GROUP BY host_id
 		) AS d
 		ON d.host_id = sh.host_id
+		LEFT JOIN stream_host_links AS l
+		ON l.host = sh.host
 		$sql_where
 		$sql_order
 		$sql_limit",
@@ -474,6 +605,11 @@ function stream_metrics() {
 			'align'   => 'right',
 			'sort'    => 'DESC',
 			'tip'     => __('The last time this Stream Provider inserted records into Cacti.', 'stream')
+		),
+		'nosort' => array(
+			'display' => __('Link', 'stream'),
+			'align'   => 'right',
+			'tip'     => __('Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it.', 'stream')
 		)
 	);
 
@@ -506,9 +642,32 @@ function stream_metrics() {
 			form_selectable_cell(filter_value($h['receiver_name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $h['receiver_id']), $id);
 			form_selectable_cell(html_escape($h['poller_name'] ?? ''), $id);
 
-			if ($h['host_id'] == 0) {
+			if ($h['host_id'] == 0 && $h['link_source'] == 'ambiguous') {
 				form_selectable_cell('', $id);
+				form_selectable_cell(__esc('Several Devices Match', 'stream'), $id, '', 'deviceDown', __esc('Devices %s match this sender, so its data is not stored.  Link it to one of them.', $h['link_detail'], 'stream'));
+			} elseif ($h['host_id'] == 0) {
 				form_selectable_cell('', $id);
+				form_selectable_cell($h['link_source'] == 'detached' ? __esc('Detached', 'stream') : '', $id);
+			} elseif ($h['availability_method'] != AVAIL_STREAM) {
+				// A polled Device keeps the Data Collector an administrator chose, and the poller decides whether it is up
+				$timeout = $h['device_timeout'] > 0 ? (int) $h['device_timeout'] : $default_timeout;
+
+				if ($h['received_age'] !== null && (int) $h['received_age'] > $timeout) {
+					$label       = __('Telemetry Silent', 'stream');
+					$state_class = 'deviceDown';
+					$title       = __('Nothing received for %s.  The poller still decides whether the Device is up.', stream_collector_duration((int) $h['received_age']), 'stream');
+				} elseif ($h['device_poller_id'] != $h['poller_id']) {
+					$label       = __('Attached, Received Elsewhere', 'stream');
+					$state_class = 'deviceRecovering';
+					$title       = __('The Device is polled by %s, and its sender reports to %s.  Its data is stored all the same, but if %s cannot reach the main server, the data is lost until it can.  Point the sender at the Device\'s own Data Collector to avoid that.', $h['device_poller_name'], $h['poller_name'], $h['poller_name'], 'stream');
+				} else {
+					$label       = __('Attached', 'stream');
+					$state_class = '';
+					$title       = __('The sender\'s data is stored on this polled Device.', 'stream');
+				}
+
+				form_selectable_cell(html_escape($h['device_poller_name'] ?? ''), $id);
+				form_selectable_cell(html_escape($label), $id, '', $state_class, html_escape($title));
 			} else {
 				$state = $h['collector_state'] != '' ? $h['collector_state'] : 'ok';
 				$label = $collector_states[$state][0] ?? $state;
@@ -539,6 +698,16 @@ function stream_metrics() {
 			form_selectable_cell($h['metrics'], $id, '', 'right');
 			form_selectable_cell($h['class_names'], $id, '', 'white-space:pre-wrap;text-align:right');
 			form_selectable_cell($h['last_observed'], $id, '', 'right');
+
+			$url = 'stream_devices.php?sender=' . urlencode($h['host']);
+
+			if ($h['link_source'] != '' && $h['link_source'] != 'ambiguous' && $h['link_source'] != 'detached' && $h['host_id'] > 0) {
+				$links = "<a class='pic' href='" . html_escape($url . '&action=unlink') . "' title='" . __esc('Detach from its Device', 'stream') . "'><i class='fa fa-unlink'></i></a>";
+			} else {
+				$links = "<a class='pic' href='" . html_escape($url . '&action=link') . "' title='" . __esc('Link to an existing Device', 'stream') . "'><i class='fa fa-link'></i></a>";
+			}
+
+			form_selectable_cell($links, $id, '', 'right');
 
 			form_end_row();
 

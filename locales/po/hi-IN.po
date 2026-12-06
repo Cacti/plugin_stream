@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 09:22-0500\n"
+"POT-Creation-Date: 2026-12-06 11:04-0500\n"
 "PO-Revision-Date: 2024-11-12 14:45-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,9 +18,74 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n==0 || n==1);\n"
 "X-Generator: Poedit 3.4.4\n"
 
+#: includes/attach.php
+msgid "Hostname, Description or SNMP System Name"
+msgstr "होस्टनाम, विवरण या SNMP सिस्टम नाम"
+
+#: includes/attach.php stream_rules.php
+msgid "Hostname"
+msgstr "होस्टनाम"
+
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "विवरण"
+
+#: includes/attach.php
+msgid "SNMP System Name"
+msgstr "SNMP सिस्टम नाम"
+
+#: includes/attach.php
+#, php-format
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Cacti स्ट्रीम प्रेषक %s कई डिवाइस से मेल खाता है"
+
 #: includes/collectors.php
-msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
-msgstr "इसके हल होने तक इस डिवाइस का स्वचालित डेटा संग्राहक स्थानांतरण रुका रहेगा।  डेटा स्ट्रीम > डिवाइस देखें।"
+msgid "OK"
+msgstr "ठीक"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "स्थानांतरित हो रहा है"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "दो संग्राहकों की जाँच हो रही है"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "दो संग्राहकों को रिपोर्ट कर रहा है"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "दो प्रेषक, एक नाम"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "साझा ब्रोकर टॉपिक"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "बहुत बार स्थानांतरित हो रहा है"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "संग्राहक अक्षम"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "अज्ञात संग्राहक"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "स्थानांतरण आवश्यक"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "संग्राहक की प्रतीक्षा"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "संग्राहक चालू नहीं"
 
 #: includes/collectors.php
 #, php-format
@@ -28,67 +93,13 @@ msgid "Cacti Stream Device %s needs attention: %s"
 msgstr "Cacti स्ट्रीम डिवाइस %s पर ध्यान देने की आवश्यकता है: %s"
 
 #: includes/collectors.php
-msgid "Checking Two Collectors"
-msgstr "दो संग्राहकों की जाँच हो रही है"
-
-#: includes/collectors.php
-msgid "Collector Disabled"
-msgstr "संग्राहक अक्षम"
-
-#: includes/collectors.php
-msgid "Collector Not Up"
-msgstr "संग्राहक चालू नहीं"
-
-#: includes/collectors.php
-msgid "Move Needed"
-msgstr "स्थानांतरण आवश्यक"
-
-#: includes/collectors.php stream_devices.php
-msgid "Moving"
-msgstr "स्थानांतरित हो रहा है"
-
-#: includes/collectors.php
-msgid "Moving Too Often"
-msgstr "बहुत बार स्थानांतरित हो रहा है"
-
-#: includes/collectors.php
-msgid "OK"
-msgstr "ठीक"
-
-#: includes/collectors.php
-msgid "Reporting to Two Collectors"
-msgstr "दो संग्राहकों को रिपोर्ट कर रहा है"
-
-#: includes/collectors.php
-msgid "Shared Broker Topic"
-msgstr "साझा ब्रोकर टॉपिक"
-
-#: includes/collectors.php
 #, php-format
 msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
 msgstr "स्ट्रीम डिवाइस %s (डिवाइस ID %d, डेटा संग्राहक %d) पर ध्यान देने की आवश्यकता है।"
 
 #: includes/collectors.php
-msgid "Two Senders, One Name"
-msgstr "दो प्रेषक, एक नाम"
-
-#: includes/collectors.php
-msgid "Unknown Collector"
-msgstr "अज्ञात संग्राहक"
-
-#: includes/collectors.php
-msgid "Waiting for Collector"
-msgstr "संग्राहक की प्रतीक्षा"
-
-#: includes/status.php
-#, php-format
-msgid "%d Hour"
-msgstr "%d घंटा"
-
-#: includes/status.php
-#, php-format
-msgid "%d Hours"
-msgstr "%d घंटे"
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "इसके हल होने तक इस डिवाइस का स्वचालित डेटा संग्राहक स्थानांतरण रुका रहेगा।  डेटा स्ट्रीम > डिवाइस देखें।"
 
 #: includes/status.php stream_receivers.php
 #, php-format
@@ -100,101 +111,27 @@ msgstr "%d मिनट"
 msgid "%d Minutes"
 msgstr "%d मिनट"
 
-#: setup.php
-msgid "(edit)"
-msgstr "(संपादित करें)"
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "%d घंटा"
 
-#: setup.php
-msgid "(save)"
-msgstr "(सहेजें)"
-
-#: setup.php
-msgid "(view)"
-msgstr "(देखें)"
-
-#: setup.php
-msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
-msgstr "जो डिवाइस एक दिन में इतनी बार स्थानांतरित होता है, वह स्थानांतरित होना बंद कर देता है और उस पर ध्यान देने की आवश्यकता होती है, क्योंकि उसका प्रेषक बार-बार डेटा संग्राहक बदलता रहता है।"
-
-#: setup.php
-msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
-msgstr "स्ट्रीम डिवाइस उस डेटा संग्राहक का होता है जिसका स्ट्रीम रिसीवर उसका डेटा प्राप्त करता है, और इसे हाथ से स्थानांतरित नहीं किया जा सकता।  जब उसका प्रेषक किसी अन्य डेटा संग्राहक को रिपोर्ट करना शुरू करता है, तो डिवाइस को वहाँ स्थानांतरित किया जाता है।  इसके बजाय ऐसे डिवाइस को डेटा स्ट्रीम > डिवाइस पर चिह्नित करवाने के लिए अनचेक करें।"
-
-#: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long."
-msgstr "स्ट्रीम डिवाइस तब डाउन माना जाता है जब इतने समय तक उससे कोई डेटा नहीं आया हो।"
-
-#: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
-msgstr "स्ट्रीम डिवाइस तब डाउन माना जाता है जब इतने समय तक उससे कोई डेटा नहीं आया हो।  प्रत्येक डिवाइस इसे ओवरराइड कर सकता है।  पोल किए गए डिवाइस की तरह, इसके बाद सेटिंग्स > Poller के अंतर्गत पिंग विफलता और पुनर्प्राप्ति गणना लागू होती हैं, प्रति पोलिंग चक्र एक जाँच।"
-
-#: setup.php
-msgid "Actions"
-msgstr "कार्रवाइयाँ"
-
-#: setup.php
-msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
-msgstr "अल्पविराम से अलग किए गए ईमेल पते, जिन्हें तब सूचित किया जाता है जब किसी स्ट्रीम डिवाइस पर ध्यान देने की आवश्यकता हो, जैसे कोई प्रेषक एक साथ दो डेटा संग्राहकों को रिपोर्ट कर रहा हो।  केवल लॉग करने के लिए खाली छोड़ें।"
-
-#: setup.php
-msgid "Data Collection"
-msgstr "डेटा संग्रहण"
-
-#: setup.php
-msgid "Data Collectors"
-msgstr "डेटा संग्राहक"
-
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "डेटा स्रोत"
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "%d घंटे"
 
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "डेटा स्ट्रीम व्यवस्थापन"
 
 #: setup.php
+msgid "Data Collection"
+msgstr "डेटा संग्रहण"
+
+#: setup.php
 msgid "Data Streams"
 msgstr "डेटा स्ट्रीम"
-
-#: setup.php
-msgid "Device Rules"
-msgstr "डिवाइस नियम"
-
-#: setup.php stream_devices.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "डिवाइस"
-
-#: setup.php
-msgid "Enable Device Automation"
-msgstr "डिवाइस स्वचालन सक्षम करें"
-
-#: setup.php
-msgid "Escalation Email"
-msgstr "एस्केलेशन ईमेल"
-
-#: setup.php
-msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
-msgstr "किसी स्ट्रीम डेटा स्रोत में लिखा गया हर मान उन प्लगइन्स को सौंपें जो पोल किए गए मान पढ़ते हैं, जैसे thold, जैसा Cacti का poller करता है।  ऐसे प्लगइन्स के बिना व्यस्त सिस्टम पर यह काम बचाने के लिए अनचेक करें।"
-
-#: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
-msgstr "यदि आप चाहते हैं कि स्ट्रीम डिवाइस Cacti में जोड़े जाएँ, तो इस चेकबॉक्स को चेक करें।  डेटा स्ट्रीम > डिवाइस नियम नए डिवाइस का डिवाइस टेम्पलेट, साइट, स्थान और अन्य मान तय करते हैं, या प्रेषकों को अनदेखा करते हैं।"
-
-#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Metrics"
-msgstr "मेट्रिक्स"
-
-#: setup.php
-msgid "Move Stream Devices Automatically"
-msgstr "स्ट्रीम डिवाइस स्वचालित रूप से स्थानांतरित करें"
-
-#: setup.php
-msgid "Moves per Day"
-msgstr "प्रति दिन स्थानांतरण"
-
-#: setup.php
-msgid "Pass Stream Values to Threshold Plugins"
-msgstr "स्ट्रीम मान थ्रेशोल्ड प्लगइन्स को भेजें"
 
 #: setup.php stream_providers.php stream_templates.php
 msgid "Providers"
@@ -204,46 +141,178 @@ msgstr "प्रदाता"
 msgid "Receivers"
 msgstr "रिसीवर"
 
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "डिवाइस"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "डेटा स्रोत"
+
 #: setup.php
-msgid "Stream"
-msgstr "स्ट्रीम"
+msgid "Device Rules"
+msgstr "डिवाइस नियम"
+
+#: setup.php
+msgid "Templates"
+msgstr "टेम्पलेट्स"
+
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Metrics"
+msgstr "मेट्रिक्स"
+
+#: setup.php
+msgid "System Administration"
+msgstr "तंत्र प्रशासन"
+
+#: setup.php stream_providers.php stream_receivers.php
+msgid "Stream Providers"
+msgstr "स्ट्रीम प्रदाता"
+
+#: setup.php
+msgid "(view)"
+msgstr "(देखें)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(सहेजें)"
 
 #: setup.php stream_data_sources.php
 msgid "Stream Data Sources"
 msgstr "स्ट्रीम डेटा स्रोत"
 
 #: setup.php stream_rules.php
-msgid "Stream Device Down Timeout"
-msgstr "स्ट्रीम डिवाइस डाउन टाइमआउट"
-
-#: setup.php stream_rules.php
 msgid "Stream Device Rules"
 msgstr "स्ट्रीम डिवाइस नियम"
 
-#: setup.php stream_providers.php stream_receivers.php
-msgid "Stream Providers"
-msgstr "स्ट्रीम प्रदाता"
+#: setup.php
+msgid "(edit)"
+msgstr "(संपादित करें)"
+
+#: setup.php
+msgid "Actions"
+msgstr "कार्रवाइयाँ"
 
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
 msgstr "स्ट्रीम रिसीवर"
 
 #: setup.php
-#, php-format
-msgid "Stream Setting (%s)"
-msgstr "स्ट्रीम सेटिंग (%s)"
-
-#: setup.php
 msgid "Stream Settings"
 msgstr "स्ट्रीम सेटिंग्स"
 
 #: setup.php
-msgid "System Administration"
-msgstr "तंत्र प्रशासन"
+msgid "Enable Device Automation"
+msgstr "डिवाइस स्वचालन सक्षम करें"
 
 #: setup.php
-msgid "Templates"
-msgstr "टेम्पलेट्स"
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "यदि आप चाहते हैं कि स्ट्रीम डिवाइस Cacti में जोड़े जाएँ, तो इस चेकबॉक्स को चेक करें।  डेटा स्ट्रीम > डिवाइस नियम नए डिवाइस का डिवाइस टेम्पलेट, साइट, स्थान और अन्य मान तय करते हैं, या प्रेषकों को अनदेखा करते हैं।"
+
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "स्ट्रीम मान थ्रेशोल्ड प्लगइन्स को भेजें"
+
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "किसी स्ट्रीम डेटा स्रोत में लिखा गया हर मान उन प्लगइन्स को सौंपें जो पोल किए गए मान पढ़ते हैं, जैसे thold, जैसा Cacti का poller करता है।  ऐसे प्लगइन्स के बिना व्यस्त सिस्टम पर यह काम बचाने के लिए अनचेक करें।"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "स्ट्रीम डिवाइस डाउन टाइमआउट"
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "स्ट्रीम डिवाइस तब डाउन माना जाता है जब इतने समय तक उससे कोई डेटा नहीं आया हो।  प्रत्येक डिवाइस इसे ओवरराइड कर सकता है।  पोल किए गए डिवाइस की तरह, इसके बाद सेटिंग्स > Poller के अंतर्गत पिंग विफलता और पुनर्प्राप्ति गणना लागू होती हैं, प्रति पोलिंग चक्र एक जाँच।"
+
+#: setup.php
+msgid "Existing Devices"
+msgstr "मौजूदा डिवाइस"
+
+#: setup.php
+msgid "Attach to Existing Devices"
+msgstr "मौजूदा डिवाइस से जोड़ें"
+
+#: setup.php
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names."
+msgstr "कोई नया प्रेषक जिसका नाम ऐसे डिवाइस से मेल खाता है जो स्ट्रीम डिवाइस नहीं है, जैसे SNMP से पोल किया जाने वाला राउटर जो टेलीमेट्री भी स्ट्रीम करता है, अपना डेटा अपने अलग स्ट्रीम डिवाइस के बजाय उसी डिवाइस पर संग्रहीत करता है।  डिवाइस अपना डिवाइस टेम्पलेट, उपलब्धता विधि और डेटा संग्राहक बनाए रखता है, और प्रेषक के डिवाइस टेम्पलेट की डेटा क्वेरी प्राप्त करता है।  होस्टनाम या SNMP सिस्टम नाम पूर्ण योग्य नाम के पहले भाग के रूप में भी मेल खाता है।  जब कई डिवाइस मेल खाते हैं, तो कोई भी नहीं चुना जाता।  डिवाइस नियम प्रेषकों को अन्य नामों से भी जोड़ सकते हैं।"
+
+#: setup.php
+msgid "Never, Only Stream Devices"
+msgstr "कभी नहीं, केवल स्ट्रीम डिवाइस"
+
+#: setup.php
+msgid "By Hostname or Address"
+msgstr "होस्टनाम या पते से"
+
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "होस्टनाम, पते, विवरण या SNMP सिस्टम नाम से"
+
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "डुप्लिकेट इंटरफ़ेस ग्राफ़ बनाएँ"
+
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "जब कोई प्रेषक ऐसे डिवाइस से जुड़ता है जिसमें पहले से SNMP इंटरफ़ेस ग्राफ़ हैं, तो स्वचालन प्रेषक के इंटरफ़ेस ग्राफ़ छोड़ देता है, क्योंकि वे उन्हें दोहराएँगे।  उनकी डेटा क्वेरी फिर भी जोड़ी जाती हैं, इसलिए ग्राफ़ 'ग्राफ़ बनाएँ' पृष्ठ पर बनाए जा सकते हैं।  स्वचालन से इन्हें भी बनवाने के लिए चिह्नित करें।"
+
+#: setup.php
+msgid "Data Collectors"
+msgstr "डेटा संग्राहक"
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "स्ट्रीम डिवाइस स्वचालित रूप से स्थानांतरित करें"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "स्ट्रीम डिवाइस उस डेटा संग्राहक का होता है जिसका स्ट्रीम रिसीवर उसका डेटा प्राप्त करता है, और इसे हाथ से स्थानांतरित नहीं किया जा सकता।  जब उसका प्रेषक किसी अन्य डेटा संग्राहक को रिपोर्ट करना शुरू करता है, तो डिवाइस को वहाँ स्थानांतरित किया जाता है।  इसके बजाय ऐसे डिवाइस को डेटा स्ट्रीम > डिवाइस पर चिह्नित करवाने के लिए अनचेक करें।"
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "प्रति दिन स्थानांतरण"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "जो डिवाइस एक दिन में इतनी बार स्थानांतरित होता है, वह स्थानांतरित होना बंद कर देता है और उस पर ध्यान देने की आवश्यकता होती है, क्योंकि उसका प्रेषक बार-बार डेटा संग्राहक बदलता रहता है।"
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "एस्केलेशन ईमेल"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "अल्पविराम से अलग किए गए ईमेल पते, जिन्हें तब सूचित किया जाता है जब किसी स्ट्रीम डिवाइस पर ध्यान देने की आवश्यकता हो, जैसे कोई प्रेषक एक साथ दो डेटा संग्राहकों को रिपोर्ट कर रहा हो।  केवल लॉग करने के लिए खाली छोड़ें।"
+
+#: setup.php
+msgid "Stream"
+msgstr "स्ट्रीम"
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgstr "स्ट्रीम डिवाइस तब डाउन माना जाता है जब इतनी देर तक उससे कोई डेटा नहीं आता।  किसी पोल किए गए डिवाइस पर, जिसे प्रेषक भी डेटा देते हैं, इतनी देर के बाद उनके डेटा स्रोत मौन हो जाते हैं, जिन्हें thold अनुपलब्ध के रूप में दिखाता है; डिवाइस चालू है या नहीं, यह अब भी poller तय करता है।"
+
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "स्ट्रीम सेटिंग (%s)"
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "असमर्थित स्ट्रीम फ़ीड"
+
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Cacti स्ट्रीम रिसीवर"
+
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Stream प्लगइन सक्षम नहीं है"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "जारी रखने के लिए Cacti के प्लगइन प्रबंधन इंटरफ़ेस से Stream प्लगइन सक्षम करें!"
 
 #: stream.php
 #, php-format
@@ -251,70 +320,107 @@ msgid "Agent not Supported: '%s'"
 msgstr "एजेंट समर्थित नहीं: '%s'"
 
 #: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Cacti स्ट्रीम रिसीवर"
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "यह एंडपॉइंट HTTP[S] आधारित स्ट्रीम डेटा स्रोतों के लिए बनाया गया है।  अपने स्ट्रीम प्रदाता को नीचे दी गई HTTP[S] सूची से इस स्थान की ओर इंगित करने के लिए कॉन्फ़िगर करें और JSON आउटपुट प्रारूप का उपयोग करें।"
 
 #: stream.php
-msgid "Collectd HTTP"
-msgstr "Collectd HTTP"
-
-#: stream.php
-msgid "Collectd MQTT"
-msgstr "Collectd MQTT"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "जारी रखने के लिए Cacti के प्लगइन प्रबंधन इंटरफ़ेस से Stream प्लगइन सक्षम करें!"
-
-#: stream.php
-msgid "Statsd HTTP"
-msgstr "Statsd HTTP"
-
-#: stream.php
-msgid "Statsd MQTT"
-msgstr "Statsd MQTT"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Stream प्लगइन सक्षम नहीं है"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "ऐसा करने पर, Cacti Stream प्लगइन स्ट्रीम डेटा प्रकार का पता लगाएगा और फिर इन स्ट्रीम से Cacti डिवाइस, ग्राफ़ और डेटा स्रोत बनाएगा।"
 
 #: stream.php
 msgid "The following Stream Protocols are currently Supported:"
 msgstr "निम्नलिखित स्ट्रीम प्रोटोकॉल वर्तमान में समर्थित हैं:"
 
 #: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
+
+#: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
 msgid "The following Stream Protocols are currently under Development:"
 msgstr "निम्नलिखित स्ट्रीम प्रोटोकॉल वर्तमान में विकासाधीन हैं:"
 
 #: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "यह एंडपॉइंट HTTP[S] आधारित स्ट्रीम डेटा स्रोतों के लिए बनाया गया है।  अपने स्ट्रीम प्रदाता को नीचे दी गई HTTP[S] सूची से इस स्थान की ओर इंगित करने के लिए कॉन्फ़िगर करें और JSON आउटपुट प्रारूप का उपयोग करें।"
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
 
 #: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "असमर्थित स्ट्रीम फ़ीड"
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
 
 #: stream.php
-msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "ऐसा करने पर, Cacti Stream प्लगइन स्ट्रीम डेटा प्रकार का पता लगाएगा और फिर इन स्ट्रीम से Cacti डिवाइस, ग्राफ़ और डेटा स्रोत बनाएगा।"
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_templates.php
 msgid "All"
 msgstr "सभी"
 
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "प्राप्त हो रहा है"
+
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "मौन"
+
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "कभी प्राप्त नहीं"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "डिवाइस डाउन"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "डिवाइस अक्षम"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "खोजें"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "डिवाइस"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "स्थिति"
+
+#: stream_data_sources.php
+msgid "Rows"
+msgstr "पंक्तियाँ"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php
+msgid "Default"
+msgstr "डिफ़ॉल्ट"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "जाएं"
+
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Clear"
 msgstr "साफ़ करें"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "प्राप्त हो रहा: %s, मौन: %s, कभी प्राप्त नहीं: %s, डिवाइस डाउन: %s, डिवाइस अक्षम: %s।  कोई डेटा स्रोत तब मौन होता है जब उसे अपने डिवाइस के स्ट्रीम डिवाइस डाउन टाइमआउट (डिफ़ॉल्ट रूप से %s) से अधिक समय तक कोई मान नहीं मिला हो।  अक्षम डिवाइस के मान छोड़ दिए जाते हैं; डेटा स्ट्रीम > डिवाइस दिखाता है कि उनके प्रेषक अभी भी रिपोर्ट कर रहे हैं या नहीं।"
 
 #: stream_data_sources.php
 msgid "Data Source"
@@ -324,161 +430,120 @@ msgstr "डेटा स्रोत"
 msgid "Data Template"
 msgstr "डेटा टेम्पलेट"
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
-msgid "Default"
-msgstr "डिफ़ॉल्ट"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_rules.php
-msgid "Device"
-msgstr "डिवाइस"
-
-#: stream_data_sources.php
-msgid "Device Disabled"
-msgstr "डिवाइस अक्षम"
-
-#: stream_data_sources.php
-msgid "Device Down"
-msgstr "डिवाइस डाउन"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Go"
-msgstr "जाएं"
-
 #: stream_data_sources.php
 msgid "Last Received"
 msgstr "अंतिम बार प्राप्त"
 
 #: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "वह समय जब इस डेटा संग्राहक को डेटा स्रोत के लिए अंतिम बार कोई मान प्राप्त हुआ।"
+
+#: stream_data_sources.php
 msgid "Last Sample"
 msgstr "अंतिम सैंपल"
-
-#: stream_data_sources.php stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "कभी नहीं"
-
-#: stream_data_sources.php
-msgid "Never Received"
-msgstr "कभी प्राप्त नहीं"
-
-#: stream_data_sources.php
-msgid "No Stream Data Sources"
-msgstr "कोई स्ट्रीम डेटा स्रोत नहीं"
-
-#: stream_data_sources.php
-msgid "Receiving"
-msgstr "प्राप्त हो रहा है"
-
-#: stream_data_sources.php
-#, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "प्राप्त हो रहा: %s, मौन: %s, कभी प्राप्त नहीं: %s, डिवाइस डाउन: %s, डिवाइस अक्षम: %s।  कोई डेटा स्रोत तब मौन होता है जब उसे अपने डिवाइस के स्ट्रीम डिवाइस डाउन टाइमआउट (डिफ़ॉल्ट रूप से %s) से अधिक समय तक कोई मान नहीं मिला हो।  अक्षम डिवाइस के मान छोड़ दिए जाते हैं; डेटा स्ट्रीम > डिवाइस दिखाता है कि उनके प्रेषक अभी भी रिपोर्ट कर रहे हैं या नहीं।"
-
-#: stream_data_sources.php
-msgid "Rows"
-msgstr "पंक्तियाँ"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Search"
-msgstr "खोजें"
-
-#: stream_data_sources.php
-msgid "Silent"
-msgstr "मौन"
-
-#: stream_data_sources.php
-msgid "Silent For"
-msgstr "मौन अवधि"
-
-#: stream_data_sources.php
-msgid "State"
-msgstr "स्थिति"
 
 #: stream_data_sources.php
 msgid "The time the sender gave its newest value."
 msgstr "वह समय जब प्रेषक ने अपना नवीनतम मान दिया।"
 
 #: stream_data_sources.php
+msgid "Silent For"
+msgstr "मौन अवधि"
+
+#: stream_data_sources.php
 msgid "Timeout"
 msgstr "टाइमआउट"
 
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "कभी नहीं"
+
 #: stream_data_sources.php
-msgid "When this Data Collector last received a value for the data source."
-msgstr "वह समय जब इस डेटा संग्राहक को डेटा स्रोत के लिए अंतिम बार कोई मान प्राप्त हुआ।"
+msgid "No Stream Data Sources"
+msgstr "कोई स्ट्रीम डेटा स्रोत नहीं"
+
+#: stream_devices.php
+msgid "The sender is no longer reporting."
+msgstr "प्रेषक अब रिपोर्ट नहीं कर रहा है।"
+
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "%s पुराने हो चुके अप्रबंधित स्ट्रीम मीट्रिक रिकॉर्ड साफ़ किए गए।  पुराने हो चुके का अर्थ है कि उन्होंने एक दिन से अधिक समय से डेटा स्ट्रीम नहीं किया है।"
 
 #: stream_devices.php
 #, php-format
-msgid "%s values discarded, the last %s ago"
-msgstr "%s मान छोड़े गए, अंतिम %s पहले"
+msgid "Detach Sender %s"
+msgstr "प्रेषक %s को अलग करें"
+
+#: stream_devices.php
+#, php-format
+msgid "Link Sender %s to a Device"
+msgstr "प्रेषक %s को किसी डिवाइस से जोड़ें"
+
+#: stream_devices.php
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "इस प्रेषक का डेटा किसी ऐसे मौजूदा डिवाइस पर संग्रहीत करें जो स्ट्रीम डिवाइस नहीं है, जैसे SNMP से पोल किया जाने वाला राउटर जो टेलीमेट्री भी स्ट्रीम करता है।  डिवाइस अपना डिवाइस टेम्पलेट, उपलब्धता विधि और डेटा संग्राहक बनाए रखता है, और अपने अगले डेटा के साथ प्रेषक के डिवाइस टेम्पलेट की डेटा क्वेरी प्राप्त करता है।  रिसीवर को इसे नोटिस करने में पाँच मिनट तक लगते हैं।  जिस स्ट्रीम डिवाइस को प्रेषक अब तक डेटा देता था, वह डेटा प्राप्त करना बंद कर देता है, और फिर उसे हटाया जा सकता है।"
+
+#: stream_devices.php
+msgid "The Device to store the sender's data on."
+msgstr "वह डिवाइस जिस पर प्रेषक का डेटा संग्रहीत करना है।"
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "इस प्रेषक का डेटा उसके डिवाइस पर संग्रहीत करना बंद करें।  प्रेषक फिर से किसी डिवाइस से नहीं जोड़ा जाता; डिवाइस स्वचालन चालू होने पर, उसका अगला डेटा उसका अपना स्ट्रीम डिवाइस बनाता है।  डिवाइस उन ग्राफ़ और डेटा स्रोतों को बनाए रखता है जिन्हें प्रेषक डेटा देता था, जो डेटा प्राप्त करना बंद कर देते हैं।  रिसीवर को इसे नोटिस करने में पाँच मिनट तक लगते हैं।"
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "प्रेषक %s अलग किया गया।"
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "ऐसा डिवाइस चुनें जो स्ट्रीम डिवाइस नहीं है।"
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "प्रेषक %s जोड़ा गया।  उसका डिवाइस अपने अगले डेटा के साथ प्रेषक की डेटा क्वेरी प्राप्त करता है।"
+
+#: stream_devices.php
+msgid "Stream Devices"
+msgstr "स्ट्रीम डिवाइस"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "रिसीवर"
 
 #: stream_devices.php stream_metrics.php
 msgid "Class"
 msgstr "क्लास"
 
 #: stream_devices.php
-msgid "Class Names"
-msgstr "क्लास नाम"
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "क्लासें"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Clear Filters"
-msgstr "फ़िल्टर साफ़ करें"
-
-#: stream_devices.php
 msgid "Collector State"
 msgstr "संग्राहक स्थिति"
-
-#: stream_devices.php
-msgid "Data Collector"
-msgstr "डेटा संग्राहक"
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "डिवाइस (होस्टनाम)"
-
-#: stream_devices.php
-msgid "Device Tags"
-msgstr "डिवाइस टैग"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "डिवाइस पहले से Cacti में है"
-
-#: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "डिवाइस अभी Cacti में नहीं है"
-
-#: stream_devices.php
-msgid "Disabled"
-msgstr "अक्षम"
-
-#: stream_devices.php
-msgid "Disabled, Still Receiving"
-msgstr "अक्षम, अभी भी प्राप्त हो रहा है"
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "ID"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
-msgid "Last Observed"
-msgstr "अंतिम बार देखा गया"
 
 #: stream_devices.php
 msgid "Needs Attention"
 msgstr "ध्यान देने की आवश्यकता"
 
 #: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "कोई स्ट्रीम डिवाइस नहीं मिला"
+msgid "Disabled, Still Receiving"
+msgstr "अक्षम, अभी भी प्राप्त हो रहा है"
+
+#: stream_devices.php
+msgid "Attached to Polled Devices"
+msgstr "पोल किए गए डिवाइस से जुड़े"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Set/Refresh Filters"
+msgstr "सेट / फ़िल्टर ताज़ा करें"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Clear Filters"
+msgstr "फ़िल्टर साफ़ करें"
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -488,68 +553,69 @@ msgstr "सफाई"
 msgid "Purge Filters"
 msgstr "सफाई फ़िल्टर"
 
-#: stream_devices.php stream_metrics.php
-#, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "%s पुराने हो चुके अप्रबंधित स्ट्रीम मीट्रिक रिकॉर्ड साफ़ किए गए।  पुराने हो चुके का अर्थ है कि उन्होंने एक दिन से अधिक समय से डेटा स्ट्रीम नहीं किया है।"
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "रिसीवर नाम"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "इस स्ट्रीम रिसीवर का नाम।"
 
 #: stream_devices.php
 msgid "Received By"
 msgstr "द्वारा प्राप्त"
 
-#: stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "रिसीवर"
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Receiver Name"
-msgstr "रिसीवर नाम"
-
-#: stream_devices.php stream_providers.php
-msgid "Records"
-msgstr "रिकॉर्ड"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Set/Refresh Filters"
-msgstr "सेट / फ़िल्टर ताज़ा करें"
+#: stream_devices.php
+msgid "The Data Collector that last received data from this sender."
+msgstr "वह डेटा संग्राहक जिसने इस प्रेषक से अंतिम बार डेटा प्राप्त किया।"
 
 #: stream_devices.php
-msgid "Stream Devices"
-msgstr "स्ट्रीम डिवाइस"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
-msgid "Streams"
-msgstr "स्ट्रीम"
-
-#: stream_devices.php stream_metrics.php
-msgid "The Cacti Device ID of this Device."
-msgstr "इस डिवाइस की Cacti डिवाइस ID।"
-
-#: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "रिसीवर को भेजे जा रहे क्लास नाम।"
+msgid "Data Collector"
+msgstr "डेटा संग्राहक"
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
 msgstr "Cacti डिवाइस का डेटा संग्राहक।  स्ट्रीम डिवाइस स्वयं को उस डेटा संग्राहक पर स्थानांतरित कर लेता है जो उसका डेटा प्राप्त करता है।"
 
 #: stream_devices.php
-msgid "The Data Collector that last received data from this sender."
-msgstr "वह डेटा संग्राहक जिसने इस प्रेषक से अंतिम बार डेटा प्राप्त किया।"
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "क्या डिवाइस किसी अन्य डेटा संग्राहक पर स्थानांतरित हो रहा है, या उस पर ध्यान देने की आवश्यकता है क्योंकि उसे प्राप्त करने वाले डेटा संग्राहक असहमत हैं।  विवरण के लिए होवर करें।"
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "डिवाइस (होस्टनाम)"
 
 #: stream_devices.php stream_metrics.php
 msgid "The hostname of this Device."
 msgstr "इस डिवाइस का होस्टनाम।"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "अंतिम बार जब इस स्ट्रीम प्रदाता ने Cacti में रिकॉर्ड डाले।"
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
 
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "इस स्ट्रीम रिसीवर का नाम।"
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "इस डिवाइस की Cacti डिवाइस ID।"
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "डिवाइस टैग"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "पता लगाए गए उपयोगकर्ता परिभाषित डिवाइस टैग।"
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "रिकॉर्ड"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "प्रति अंतराल संग्रहीत रिकॉर्ड की संख्या।"
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "क्लासें"
 
 #: stream_devices.php
 msgid "The number of current classes stored per interval."
@@ -560,20 +626,106 @@ msgid "The number of current metrics stored per interval."
 msgstr "प्रति अंतराल संग्रहीत वर्तमान मेट्रिक्स की संख्या।"
 
 #: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "प्रति अंतराल संग्रहीत रिकॉर्ड की संख्या।"
+msgid "Class Names"
+msgstr "क्लास नाम"
 
 #: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "पता लगाए गए उपयोगकर्ता परिभाषित डिवाइस टैग।"
+msgid "The Class Names being fed to the Receiver."
+msgstr "रिसीवर को भेजे जा रहे क्लास नाम।"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Last Observed"
+msgstr "अंतिम बार देखा गया"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "अंतिम बार जब इस स्ट्रीम प्रदाता ने Cacti में रिकॉर्ड डाले।"
 
 #: stream_devices.php
-msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
-msgstr "क्या डिवाइस किसी अन्य डेटा संग्राहक पर स्थानांतरित हो रहा है, या उस पर ध्यान देने की आवश्यकता है क्योंकि उसे प्राप्त करने वाले डेटा संग्राहक असहमत हैं।  विवरण के लिए होवर करें।"
+msgid "Link"
+msgstr "जोड़ें"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "प्रेषक को किसी मौजूदा डिवाइस से जोड़ें, जैसे SNMP से पोल किया जाने वाला राउटर जो टेलीमेट्री भी स्ट्रीम करता है, या उसे अलग करें।"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_templates.php
+msgid "Streams"
+msgstr "स्ट्रीम"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "डिवाइस अभी Cacti में नहीं है"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "डिवाइस पहले से Cacti में है"
+
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "डिवाइस %s इस प्रेषक से मेल खाते हैं, इसलिए उसका डेटा संग्रहीत नहीं किया जाता।  इसे उनमें से किसी एक से जोड़ें।"
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "कई डिवाइस मेल खाते हैं"
+
+#: stream_devices.php
+msgid "Detached"
+msgstr "अलग किया गया"
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "टेलीमेट्री मौन"
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgstr "%s तक कुछ भी प्राप्त नहीं हुआ।  डिवाइस चालू है या नहीं, यह अब भी poller तय करता है।"
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "जुड़ा हुआ, कहीं और प्राप्त"
+
+#: stream_devices.php
+#, php-format
+msgid "The Device is polled by %s, and its sender reports to %s.  Its data is stored all the same, but if %s cannot reach the main server, the data is lost until it can.  Point the sender at the Device's own Data Collector to avoid that."
+msgstr "डिवाइस को %s पोल करता है, और उसका प्रेषक %s को रिपोर्ट करता है।  उसका डेटा फिर भी संग्रहीत होता है, लेकिन यदि %s मुख्य सर्वर तक नहीं पहुँच पाता, तो पहुँचने तक डेटा खो जाता है।  इससे बचने के लिए प्रेषक को डिवाइस के अपने डेटा संग्राहक की ओर इंगित करें।"
+
+#: stream_devices.php
+msgid "Attached"
+msgstr "जुड़ा हुआ"
+
+#: stream_devices.php
+msgid "The sender's data is stored on this polled Device."
+msgstr "प्रेषक का डेटा इस पोल किए गए डिवाइस पर संग्रहीत होता है।"
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "%s मान छोड़े गए, अंतिम %s पहले"
+
+#: stream_devices.php
+msgid "Disabled"
+msgstr "अक्षम"
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "उसके डिवाइस से अलग करें"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "किसी मौजूदा डिवाइस से जोड़ें"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "कोई स्ट्रीम डिवाइस नहीं मिला"
 
 #: stream_metrics.php
-msgid "Data Source Type"
-msgstr "डेटा स्रोत प्रकार"
+msgid "Stream Metrics"
+msgstr "स्ट्रीम मेट्रिक्स"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -584,79 +736,95 @@ msgid "Device ID"
 msgstr "डिवाइस ID"
 
 #: stream_metrics.php
-msgid "Field Name"
-msgstr "फ़ील्ड नाम"
-
-#: stream_metrics.php
-msgid "Index"
-msgstr "इंडैक्स"
-
-#: stream_metrics.php
 msgid "Interval"
 msgstr "अंतराल"
-
-#: stream_metrics.php
-msgid "No Stream Metrics Found"
-msgstr "कोई स्ट्रीम मेट्रिक्स नहीं मिला"
-
-#: stream_metrics.php
-msgid "Stream Metrics"
-msgstr "स्ट्रीम मेट्रिक्स"
-
-#: stream_metrics.php
-msgid "Tags"
-msgstr "टैग"
-
-#: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "इस मीट्रिक का क्लास इंडैक्स।"
-
-#: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "मीट्रिक का डेटा क्लास।"
-
-#: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "इस मीट्रिक का फ़ील्ड नाम।"
-
-#: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "इस मीट्रिक द्वारा प्रदान किए जा रहे टैग।"
-
-#: stream_metrics.php
-msgid "The Value that was stored for the Metric."
-msgstr "मीट्रिक के लिए संग्रहीत मान।"
-
-#: stream_metrics.php
-msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "स्ट्रीम प्रदाता द्वारा प्रदान किए गए डेटा स्रोत का संग्रहण प्रकार।"
 
 #: stream_metrics.php
 msgid "The stream interval provided by the stream provider."
 msgstr "स्ट्रीम प्रदाता द्वारा प्रदान किया गया स्ट्रीम अंतराल।"
 
 #: stream_metrics.php
+msgid "Data Source Type"
+msgstr "डेटा स्रोत प्रकार"
+
+#: stream_metrics.php
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "स्ट्रीम प्रदाता द्वारा प्रदान किए गए डेटा स्रोत का संग्रहण प्रकार।"
+
+#: stream_metrics.php
+msgid "The Data Class for the Metric."
+msgstr "मीट्रिक का डेटा क्लास।"
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "इंडैक्स"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "इस मीट्रिक का क्लास इंडैक्स।"
+
+#: stream_metrics.php
+msgid "Field Name"
+msgstr "फ़ील्ड नाम"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "इस मीट्रिक का फ़ील्ड नाम।"
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "टैग"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "इस मीट्रिक द्वारा प्रदान किए जा रहे टैग।"
+
+#: stream_metrics.php
 msgid "Value"
 msgstr "मान"
 
-#: stream_providers.php stream_receivers.php
-msgid "Built-in"
-msgstr "अंतर्निर्मित"
+#: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "मीट्रिक के लिए संग्रहीत मान।"
 
-#: stream_providers.php
-msgid "Built-in Providers can not be Deleted."
-msgstr "अंतर्निहित प्रदाता हटाए नहीं जा सकते."
+#: stream_metrics.php
+msgid "No Stream Metrics Found"
+msgstr "कोई स्ट्रीम मेट्रिक्स नहीं मिला"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 #: stream_templates.php
-msgid "Cancel"
-msgstr "कैंसिल करें"
+msgid "Delete"
+msgstr "हटाएं"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "अक्षम करें"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "सक्षम करें"
 
 #: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "निम्न स्ट्रीम प्रदाता को हटाने के लिए 'जारी रखें' पर क्लिक करें।"
 msgstr[1] "निम्नलिखित सभी स्ट्रीम प्रदाताओं को हटाने के लिए 'जारी रखें' पर क्लिक करें।"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Cancel"
+msgstr "कैंसिल करें"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Continue"
+msgstr "जारी रखें"
+
+#: stream_providers.php stream_templates.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "स्ट्रीम प्रदाता हटाएं"
+msgstr[1] "स्ट्रीम प्रदाता हटाएं"
 
 #: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
@@ -665,52 +833,16 @@ msgstr[0] "निम्न स्ट्रीम प्रदाता को �
 msgstr[1] "निम्नलिखित सभी स्ट्रीम प्रदाताओं को अक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
 
 #: stream_providers.php stream_templates.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "निम्न स्ट्रीम प्रदाता को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
-msgstr[1] "सभी निम्नलिखित स्ट्रीम प्रदाताओं को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Continue"
-msgstr "जारी रखें"
-
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "हटाने योग्य"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Delete"
-msgstr "हटाएं"
-
-#: stream_providers.php stream_templates.php
-msgid "Delete Stream Provider"
-msgid_plural "Delete Stream Providers"
-msgstr[0] "स्ट्रीम प्रदाता हटाएं"
-msgstr[1] "स्ट्रीम प्रदाता हटाएं"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "अक्षम करें"
-
-#: stream_providers.php stream_templates.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "स्ट्रीम प्रदाता अक्षम करें"
 msgstr[1] "स्ट्रीम प्रदाता अक्षम करें"
 
-#: stream_providers.php
-msgid "ESPHome"
-msgstr "ESPHome"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "सक्षम करें"
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "निम्न स्ट्रीम प्रदाता को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
+msgstr[1] "सभी निम्नलिखित स्ट्रीम प्रदाताओं को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
 
 #: stream_providers.php stream_templates.php
 msgid "Enable Stream Provider"
@@ -718,90 +850,114 @@ msgid_plural "Enable Stream Providers"
 msgstr[0] "स्ट्रीम प्रदाता सक्षम करें"
 msgstr[1] "स्ट्रीम प्रदाता सक्षम करें"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Enabled"
-msgstr "सक्षम"
-
-#: stream_providers.php
-msgid "Feeds"
-msgstr "फ़ीड"
-
-#: stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Provider Name"
+msgstr "प्रदाता नाम"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "यदि आप इस प्रदाता से आने वाली सभी स्ट्रीम को अस्थायी रूप से अक्षम करना चाहते हैं, तो इस चेकबॉक्स को अनचेक करें।"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "In Use"
-msgstr "उपयोग में"
-
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "क्या यह स्ट्रीम प्रदाता सक्षम है?"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Last Observed Active"
-msgstr "अंतिम बार सक्रिय देखा गया"
-
-#: stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "तरीका"
+msgid "The Name for this Provider."
+msgstr "इस प्रदाता का नाम."
 
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "New Stream Provider"
 msgstr "नया स्ट्रीम प्रदाता"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "No"
-msgstr "नहीं"
-
-#: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "कोई स्ट्रीम प्रदाता नहीं मिला"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Classes Observed"
-msgstr "देखी गई कक्षाओं की संख्या"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Data Sources Created"
-msgstr "बनाए गए डेटा स्रोतों की संख्या"
-
-#: stream_providers.php stream_templates.php
-msgid "Number of Feeds Observed"
-msgstr "देखे गए फ़ीड की संख्या"
-
 #: stream_providers.php stream_rules.php
 msgid "Provider"
 msgstr "प्रदाता"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Provider Name"
-msgstr "प्रदाता नाम"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "आने वाले डेटा को संसाधित करने के लिए उपयोग किया जाने वाला प्रदाता प्लगइन।"
 
 #: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "उपयोग में आने वाले प्रदाताओं को हटाया नहीं जा सकता.  उपयोग में प्रदाताओं को हटाया नहीं जा सकता है।  प्रदाता को हटाने से पहले स्ट्रीम ग्राफ़ हटाएं।"
+msgid "Telegraf"
+msgstr "Telegraf"
+
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
+
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
 
 #: stream_providers.php
 msgid "Shelly"
 msgstr "Shelly"
 
 #: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
 msgid "Sparkplug B"
 msgstr "Sparkplug B"
 
 #: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
+msgid "Method"
+msgstr "तरीका"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "इस रिसीवर द्वारा डेटा प्राप्त करने के लिए उपयोग किया जाने वाला तरीका।"
+
+#: stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Enabled"
+msgstr "सक्षम"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "यदि आप इस प्रदाता से आने वाली सभी स्ट्रीम को अस्थायी रूप से अक्षम करना चाहते हैं, तो इस चेकबॉक्स को अनचेक करें।"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Classes Observed"
+msgstr "देखी गई कक्षाओं की संख्या"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता से अवलोकन किए गए वर्गों की संख्या।"
+
+#: stream_providers.php stream_templates.php
+msgid "Number of Feeds Observed"
+msgstr "देखे गए फ़ीड की संख्या"
+
+#: stream_providers.php stream_templates.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता में वर्तमान में आ रही फ़ीड की संख्या।"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Data Sources Created"
+msgstr "बनाए गए डेटा स्रोतों की संख्या"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता को मैप किए गए डेटा स्रोतों की संख्या."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Last Observed Active"
+msgstr "अंतिम बार सक्रिय देखा गया"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "अंतिम बार जब इस स्ट्रीम प्रदाता द्वारा डेटा प्राप्त किया गया।"
 
 #: stream_providers.php
 #, php-format
@@ -812,98 +968,69 @@ msgstr "स्ट्रीम प्रदाता[संपादित कर
 msgid "Stream Provider [new]"
 msgstr "स्ट्रीम प्रदाता [नया]"
 
-#: stream_providers.php
-msgid "Tasmota"
-msgstr "Tasmota"
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The Name for this Provider."
-msgstr "इस प्रदाता का नाम."
-
-#: stream_providers.php
-msgid "The Provider id"
-msgstr "प्रदाता ID"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "आने वाले डेटा को संसाधित करने के लिए उपयोग किया जाने वाला प्रदाता प्लगइन।"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "अंतिम बार जब इस स्ट्रीम प्रदाता द्वारा डेटा प्राप्त किया गया।"
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "इस रिसीवर द्वारा डेटा प्राप्त करने के लिए उपयोग किया जाने वाला तरीका।"
+msgid "In Use"
+msgstr "उपयोग में"
 
 #: stream_providers.php stream_templates.php
 msgid "The name of this Stream Provider."
 msgstr "इस स्ट्रीम प्रदाता का नाम."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "इस स्ट्रीम प्रदाता को मैप किए गए डेटा स्रोतों की संख्या."
+#: stream_providers.php
+msgid "The Provider id"
+msgstr "प्रदाता ID"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "हटाने योग्य"
 
 #: stream_providers.php
-msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "इस स्ट्रीम प्रदाता के लिए पिछले एक मिनट में जोड़े गए डिवाइस की संख्या।"
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "उपयोग में आने वाले प्रदाताओं को हटाया नहीं जा सकता.  उपयोग में प्रदाताओं को हटाया नहीं जा सकता है।  प्रदाता को हटाने से पहले स्ट्रीम ग्राफ़ हटाएं।"
 
 #: stream_providers.php
-msgid "The number of Graphs Templates using this Provider."
-msgstr "इस प्रदाता का उपयोग करने वाले ग्राफ़ टेम्पलेट्स की संख्या."
+msgid "Is this Stream Provider Enabled?"
+msgstr "क्या यह स्ट्रीम प्रदाता सक्षम है?"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "इस स्ट्रीम प्रदाता से अवलोकन किए गए वर्गों की संख्या।"
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "अंतर्निर्मित"
 
-#: stream_providers.php stream_templates.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "इस स्ट्रीम प्रदाता में वर्तमान में आ रही फ़ीड की संख्या।"
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "अंतर्निहित प्रदाता हटाए नहीं जा सकते."
+
+#: stream_providers.php
+msgid "Feeds"
+msgstr "फ़ीड"
 
 #: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "फ़ीड की संख्या जो इस स्ट्रीम प्रदाता का लाभ उठा रही है।"
 
 #: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता के लिए पिछले एक मिनट में जोड़े गए डिवाइस की संख्या।"
+
+#: stream_providers.php
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
 msgstr "इस स्ट्रीम प्रदाता के लिए पिछले एक मिनट में जोड़े गए रिकॉर्ड की संख्या।"
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "इस प्रदाता का उपयोग करने वाले ग्राफ़ टेम्पलेट्स की संख्या."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "नहीं"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "हाँ"
 
 #: stream_providers.php
-msgid "Zigbee2MQTT"
-msgstr "Zigbee2MQTT"
-
-#: stream_receivers.php
-#, php-format
-msgid "%d Seconds"
-msgstr "%d सेकंड"
-
-#: stream_receivers.php
-msgid "Bearer Token"
-msgstr "बियरर टोकन"
-
-#: stream_receivers.php
-msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
-msgstr "जब इस रिसीवर के लिए collectd का StoreRates विकल्प true हो, तब चेक करें, ताकि काउंटर प्रति सेकंड दर के रूप में आएँ।  collectd का डिफ़ॉल्ट write_http और AMQP के लिए false और MQTT के लिए true है।"
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Disable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "निम्न स्ट्रीम रिसीवर को अक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
-msgstr[1] "निम्नलिखित सभी स्ट्रीम रिसीवर को अक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Enable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "निम्न स्ट्रीम रिसीवर को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
-msgstr[1] "निम्नलिखित सभी स्ट्रीम रिसीवर को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
+msgid "No Stream Providers Found"
+msgstr "कोई स्ट्रीम प्रदाता नहीं मिला"
 
 #: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
@@ -912,14 +1039,16 @@ msgstr[0] "निम्न स्ट्रीम रिसीवर को ह�
 msgstr[1] "निम्नलिखित सभी स्ट्रीम रिसीवर को हटाने के लिए 'जारी रखें' पर क्लिक करें।"
 
 #: stream_receivers.php
-msgid "Connection Topic"
-msgstr "कनेक्शन विषय"
-
-#: stream_receivers.php
 msgid "Delete Stream Receiver"
 msgid_plural "Delete Stream Receiver"
 msgstr[0] "स्ट्रीम रिसीवर हटाएं"
 msgstr[1] "स्ट्रीम रिसीवर हटाएं"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "निम्न स्ट्रीम रिसीवर को अक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
+msgstr[1] "निम्नलिखित सभी स्ट्रीम रिसीवर को अक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
 
 #: stream_receivers.php
 msgid "Disable Stream Receiver"
@@ -928,74 +1057,113 @@ msgstr[0] "स्ट्रीम रिसीवर अक्षम करें
 msgstr[1] "स्ट्रीम रिसीवर अक्षम करें"
 
 #: stream_receivers.php
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "निम्न स्ट्रीम रिसीवर को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
+msgstr[1] "निम्नलिखित सभी स्ट्रीम रिसीवर को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
+
+#: stream_receivers.php
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
 msgstr[0] "स्ट्रीम रिसीवर सक्षम करें"
 msgstr[1] "स्ट्रीम रिसीवर सक्षम करें"
 
 #: stream_receivers.php
-msgid "Flush Interval"
-msgstr "फ़्लश अंतराल"
-
-#: stream_receivers.php
-msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
-msgstr "HTTP/HTTPS प्रदाताओं के लिए, एक वैकल्पिक टोकन जिसे हर अनुरोध को 'Authorization: Bearer <token>' हेडर में प्रस्तुत करना होगा।  बिना टोकन वाले अनुरोध स्वीकार करने के लिए खाली छोड़ें।"
-
-#: stream_receivers.php
-msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
-msgstr "MQTT के लिए टॉपिक; रिसीवर <topic>/# की सदस्यता लेता है।  AMQP के लिए एक्सचेंज; रिसीवर अपनी कतार को # के साथ उससे बाइंड करता है।"
-
-#: stream_receivers.php
-msgid "Graph Templates"
-msgstr "ग्राफ़ टेम्पलेट्स"
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "उपयोग करने वाले ग्राफ़"
-
-#: stream_receivers.php
-msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
-msgstr "statsd मानों को कितनी बार एकत्रित और संग्रहीत किया जाए, statsd डेमॉन के flushInterval की तरह।  इसे डेटा स्रोत प्रोफ़ाइल से मिलाएँ, स्ट्रीम डिवाइस टेम्पलेट्स के लिए 1 मिनट।  HTTP/HTTPS रिसीवर इसके बजाय हर पोलिंग चक्र में फ़्लश करते हैं।"
-
-#: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "यदि कोई रिसीवर बिल्ट-इन है, तो इसे हटाया नहीं जा सकता।  इसे संपादित किया जा सकता है, लेकिन हटाया नहीं जा सकता है।"
-
-#: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "क्या यह स्ट्रीम रिसीवर सक्षम है?"
-
-#: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "मैप किए गए मीट्रिक"
-
-#: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "कोई स्ट्रीम रिसीवर नहीं"
-
-#: stream_receivers.php
-msgid "Number of Devices Observed"
-msgstr "देखे गए उपकरणों की संख्या"
-
-#: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "देखे गए मेट्रिक्स की संख्या"
-
-#: stream_receivers.php
 msgid "Poller Name"
 msgstr "Poller नाम"
+
+#: stream_receivers.php
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "वह Cacti Poller जो स्ट्रीम रिसीवर सेवा चलाएगा।"
+
+#: stream_receivers.php
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Cacti को डेटा भेजने वाला स्ट्रीम प्रदाता"
+
+#: stream_receivers.php
+msgid "Server Name"
+msgstr "सर्वर नाम"
+
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "कनेक्ट करने के लिए सर्वर होस्टनाम।  UDP रिसीवर के लिए, सुनने हेतु स्थानीय पता; 0.0.0.0 हर IPv4 पते पर और :: हर पते पर सुनता है।"
 
 #: stream_receivers.php
 msgid "Port Number"
 msgstr "पोर्ट संख्या"
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "उपयोग में आने वाले प्रदाताओं को हटाया नहीं जा सकता.  उपयोग में एक ग्राफ या एक ग्राफ टेम्पलेट द्वारा संदर्भित होने के रूप में परिभाषित किया गया है।"
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "कनेक्ट करने के लिए सर्वर पोर्ट।  UDP रिसीवर के लिए, सुनने हेतु पोर्ट; statsd 8125 का उपयोग करता है।"
 
 #: stream_receivers.php
-msgid "Server Name"
-msgstr "सर्वर नाम"
+msgid "User Name"
+msgstr "उपयोगकर्ता नाम"
+
+#: stream_receivers.php
+msgid "The user name for the connection if any."
+msgstr "कनेक्शन के लिए उपयोगकर्ता नाम, यदि कोई हो।"
+
+#: stream_receivers.php
+msgid "User Password"
+msgstr "उपयोगकर्ता पासवर्ड"
+
+#: stream_receivers.php
+msgid "The users password for the connection if any."
+msgstr "कनेक्शन के लिए उपयोगकर्ता पासवर्ड, यदि कोई हो।"
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "कनेक्शन विषय"
+
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "MQTT के लिए टॉपिक; रिसीवर <topic>/# की सदस्यता लेता है।  AMQP के लिए एक्सचेंज; रिसीवर अपनी कतार को # के साथ उससे बाइंड करता है।"
+
+#: stream_receivers.php
+msgid "Bearer Token"
+msgstr "बियरर टोकन"
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+msgstr "HTTP/HTTPS प्रदाताओं के लिए, एक वैकल्पिक टोकन जिसे हर अनुरोध को 'Authorization: Bearer <token>' हेडर में प्रस्तुत करना होगा।  बिना टोकन वाले अनुरोध स्वीकार करने के लिए खाली छोड़ें।"
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd दरें भेजता है"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "जब इस रिसीवर के लिए collectd का StoreRates विकल्प true हो, तब चेक करें, ताकि काउंटर प्रति सेकंड दर के रूप में आएँ।  collectd का डिफ़ॉल्ट write_http और AMQP के लिए false और MQTT के लिए true है।"
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "फ़्लश अंतराल"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "statsd मानों को कितनी बार एकत्रित और संग्रहीत किया जाए, statsd डेमॉन के flushInterval की तरह।  इसे डेटा स्रोत प्रोफ़ाइल से मिलाएँ, स्ट्रीम डिवाइस टेम्पलेट्स के लिए 1 मिनट।  HTTP/HTTPS रिसीवर इसके बजाय हर पोलिंग चक्र में फ़्लश करते हैं।"
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d सेकंड"
+
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "देखे गए मेट्रिक्स की संख्या"
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता से देखे गए मीट्रिक की संख्या."
+
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "देखे गए उपकरणों की संख्या"
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता में वर्तमान में आ रहे डिवाइस की संख्या।"
 
 #: stream_receivers.php
 #, php-format
@@ -1007,101 +1175,124 @@ msgid "Stream Receiver [new]"
 msgstr "स्ट्रीम रिसीवर [नया]"
 
 #: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "वह Cacti Poller जो स्ट्रीम रिसीवर सेवा चलाएगा।"
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "उपयोग में आने वाले प्रदाताओं को हटाया नहीं जा सकता.  उपयोग में एक ग्राफ या एक ग्राफ टेम्पलेट द्वारा संदर्भित होने के रूप में परिभाषित किया गया है।"
 
 #: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Cacti को डेटा भेजने वाला स्ट्रीम प्रदाता"
+msgid "Is this Stream Receiver Enabled?"
+msgstr "क्या यह स्ट्रीम रिसीवर सक्षम है?"
 
 #: stream_receivers.php
-msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "Cacti डेटा स्रोत पर मैप किए गए क्लास मेट्रिक्स की संख्या."
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "इस रिसीवर द्वारा प्राप्त की जा रही क्लासों की संख्या।"
-
-#: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "इस स्ट्रीम प्रदाता में वर्तमान में आ रहे डिवाइस की संख्या।"
-
-#: stream_receivers.php
-msgid "The number of Graphs Templates using this Receiver."
-msgstr "इस रिसीवर का उपयोग करने वाले ग्राफ़ टेम्पलेट्स की संख्या।"
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "यदि कोई रिसीवर बिल्ट-इन है, तो इसे हटाया नहीं जा सकता।  इसे संपादित किया जा सकता है, लेकिन हटाया नहीं जा सकता है।"
 
 #: stream_receivers.php
 msgid "The number of Graphs using this Provider."
 msgstr "इस प्रदाता का उपयोग करने वाले ग्राफ़ की संख्या."
 
 #: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "इस रिसीवर द्वारा प्राप्त की जा रही क्लासों की संख्या।"
+
+#: stream_receivers.php
 msgid "The number of Metrics being received by this Receiver."
 msgstr "इस रिसीवर द्वारा प्राप्त किए जा रहे मेट्रिक्स की संख्या।"
 
 #: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "इस स्ट्रीम प्रदाता से देखे गए मीट्रिक की संख्या."
+msgid "Graphs Using"
+msgstr "उपयोग करने वाले ग्राफ़"
 
 #: stream_receivers.php
-msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
-msgstr "कनेक्ट करने के लिए सर्वर होस्टनाम।  UDP रिसीवर के लिए, सुनने हेतु स्थानीय पता; 0.0.0.0 हर IPv4 पते पर और :: हर पते पर सुनता है।"
+msgid "Mapped Metrics"
+msgstr "मैप किए गए मीट्रिक"
 
 #: stream_receivers.php
-msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
-msgstr "कनेक्ट करने के लिए सर्वर पोर्ट।  UDP रिसीवर के लिए, सुनने हेतु पोर्ट; statsd 8125 का उपयोग करता है।"
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Cacti डेटा स्रोत पर मैप किए गए क्लास मेट्रिक्स की संख्या."
 
 #: stream_receivers.php
-msgid "The user name for the connection if any."
-msgstr "कनेक्शन के लिए उपयोगकर्ता नाम, यदि कोई हो।"
+msgid "Graph Templates"
+msgstr "ग्राफ़ टेम्पलेट्स"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "कनेक्शन के लिए उपयोगकर्ता पासवर्ड, यदि कोई हो।"
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "इस रिसीवर का उपयोग करने वाले ग्राफ़ टेम्पलेट्स की संख्या।"
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "उपयोगकर्ता नाम"
-
-#: stream_receivers.php
-msgid "User Password"
-msgstr "उपयोगकर्ता पासवर्ड"
-
-#: stream_receivers.php
-msgid "collectd Sends Rates"
-msgstr "collectd दरें भेजता है"
+msgid "No Stream Receivers"
+msgstr "कोई स्ट्रीम रिसीवर नहीं"
 
 #: stream_rules.php
-#, php-format
-msgid "%d Stream Device was updated."
-msgid_plural "%d Stream Devices were updated."
-msgstr[0] "%d स्ट्रीम डिवाइस अपडेट किया गया।"
-msgstr[1] "%d स्ट्रीम डिवाइस अपडेट किए गए।"
+msgid "Duplicate"
+msgstr "डुप्लीकेट"
 
 #: stream_rules.php
-#, php-format
-msgid "%d more senders match, but an earlier rule matches them first."
-msgstr "%d और प्रेषक मेल खाते हैं, लेकिन एक पहले वाला नियम उनसे पहले मेल खाता है।"
+msgid "Apply to Existing Stream Devices"
+msgstr "मौजूदा स्ट्रीम डिवाइस पर लागू करें"
 
 #: stream_rules.php
-#, php-format
-msgid "%s (copy)"
-msgstr "%s (प्रतिलिपि)"
+msgid "Stream Setting"
+msgstr "स्ट्रीम सेटिंग"
 
 #: stream_rules.php
-msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
-msgstr "एक केस-असंवेदनशील रेगुलर एक्सप्रेशन जिससे टैग मान का मेल खाना आवश्यक है।  केवल टैग की आवश्यकता रखने के लिए खाली छोड़ें।"
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "प्रतिस्थापन: |host|, |host:N| (होस्टनाम पैटर्न का N-वाँ कैप्चर), |address|, |provider| और |tag:name|।  Cacti के डिफ़ॉल्ट के लिए खाली छोड़ें।"
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "नियम"
+
+#: stream_rules.php
+msgid "Name"
+msgstr "नाम"
 
 #: stream_rules.php
 msgid "A name for this rule."
 msgstr "इस नियम के लिए एक नाम।"
 
 #: stream_rules.php
-msgid "A tag the sender must have, such as datacenter."
-msgstr "एक टैग जो प्रेषक के पास होना चाहिए, जैसे datacenter।"
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "नियमों की जाँच क्रम से होती है, और नए प्रेषक से मेल खाने वाला पहला सक्षम नियम उसका डिवाइस तय करता है।"
 
 #: stream_rules.php
-msgid "Address"
-msgstr "पता"
+msgid "Match"
+msgstr "मिलान"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "केवल इस प्रदाता के प्रेषकों से मिलान करें।"
+
+#: stream_rules.php
+msgid "Any"
+msgstr "कोई भी"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "होस्टनाम मिलान"
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "होस्टनाम पैटर्न को कैसे पढ़ा जाए।  वाइल्डकार्ड * और ? का उपयोग करता है, जिनमें से प्रत्येक को |host:N| के रूप में उपयोग किया जा सकता है।  रेगुलर एक्सप्रेशन केस-असंवेदनशील होता है और जब तक वह ^ और $ का उपयोग न करे, एंकर नहीं होता।"
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "कोई भी होस्टनाम"
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "वाइल्डकार्ड"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "रेगुलर एक्सप्रेशन"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "होस्टनाम पैटर्न"
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "वह पैटर्न जिससे रिपोर्ट किए गए होस्टनाम का मेल खाना आवश्यक है, उदाहरण के लिए web-* या ^(nyc|lon)-r(\\d+)-."
 
 #: stream_rules.php
 msgid "Address Networks"
@@ -1112,20 +1303,120 @@ msgid "Addresses and CIDR networks, separated by commas or spaces, that the send
 msgstr "पते और CIDR नेटवर्क, अल्पविराम या रिक्त स्थान से अलग, जिनमें प्रेषक का होना आवश्यक है।  HTTPS के लिए यह वह पता है जहाँ से डेटा आया; MQTT और AMQP केवल अपना ब्रोकर बताते हैं, इसलिए उनके बजाय होस्टनाम को रिज़ॉल्व किया जाता है।"
 
 #: stream_rules.php
-msgid "Any"
-msgstr "कोई भी"
+msgid "Tag Name"
+msgstr "टैग नाम"
 
 #: stream_rules.php
-msgid "Any Hostname"
-msgstr "कोई भी होस्टनाम"
+msgid "A tag the sender must have, such as datacenter."
+msgstr "एक टैग जो प्रेषक के पास होना चाहिए, जैसे datacenter।"
 
 #: stream_rules.php
-msgid "Apply to Existing Stream Devices"
-msgstr "मौजूदा स्ट्रीम डिवाइस पर लागू करें"
+msgid "Tag Value Pattern"
+msgstr "टैग मान पैटर्न"
 
 #: stream_rules.php
-msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
-msgstr "निम्नलिखित नियमों को उन मौजूदा स्ट्रीम डिवाइस पर लागू करने के लिए 'जारी रखें' पर क्लिक करें जिनका पहला मेल खाने वाला नियम ये हैं।  नियमों द्वारा सेट किए गए मान डिवाइस के वर्तमान मानों को अधिलेखित कर देते हैं, जिनमें हाथ से संपादित मान भी शामिल हैं।  अनदेखा करने वाले नियम मौजूदा डिवाइस को नहीं बदलते।"
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "एक केस-असंवेदनशील रेगुलर एक्सप्रेशन जिससे टैग मान का मेल खाना आवश्यक है।  केवल टैग की आवश्यकता रखने के लिए खाली छोड़ें।"
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "प्रेषक को अनदेखा करें"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "मेल खाने वाले प्रेषकों के लिए डिवाइस न बनाएँ।  उनका डेटा फिर भी प्राप्त होता है और डेटा स्ट्रीम के अंतर्गत दिखाया जाता है।"
+
+#: stream_rules.php
+msgid "Attach To Existing Device"
+msgstr "मौजूदा डिवाइस से जोड़ें"
+
+#: stream_rules.php
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "प्रेषक का डेटा किसी ऐसे मौजूदा डिवाइस पर संग्रहीत करें जो स्ट्रीम डिवाइस नहीं है, जैसे SNMP से पोल किया जाने वाला राउटर जो टेलीमेट्री भी स्ट्रीम करता है, जिसे इस कॉलम से खोजा जाता है।  डिवाइस अपना डिवाइस टेम्पलेट, उपलब्धता विधि और डेटा संग्राहक बनाए रखता है, और प्रेषक के डिवाइस टेम्पलेट की डेटा क्वेरी प्राप्त करता है।  जब कई डिवाइस मेल खाते हैं, तो कोई भी नहीं चुना जाता और प्रेषक पर डेटा स्ट्रीम > डिवाइस में ध्यान देना आवश्यक है।  जब कोई भी मेल नहीं खाता, तो नीचे बताए अनुसार नया डिवाइस बनाया जाता है।"
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "नहीं, 'मौजूदा डिवाइस से जोड़ें' सेटिंग का उपयोग करें"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "मौजूदा डिवाइस का नाम"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "खोजा जाने वाला नाम।  होस्टनाम या SNMP सिस्टम नाम पूर्ण योग्य नाम के पहले भाग के रूप में भी मेल खाता है।"
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "नया डिवाइस"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "डिवाइस टेम्पलेट"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "नए डिवाइस का डिवाइस टेम्पलेट, और उसके साथ डिवाइस क्लास।"
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "प्रदाता डिफ़ॉल्ट"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "डिवाइस का विवरण।"
+
+#: stream_rules.php
+msgid "Site"
+msgstr "साइट"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "साइट का नाम।  नया नाम साइट बनाता है।"
+
+#: stream_rules.php
+msgid "Location"
+msgstr "स्थान"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "डिवाइस का स्थान।"
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "बाहरी आईडी"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "डिवाइस की बाहरी आईडी।"
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "डिवाइस बिना डेटा के कितने समय तक रह सकता है, इसके बाद वह डाउन माना जाता है।"
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "होस्टनाम पैटर्न एक मान्य पैटर्न नहीं है।"
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "टैग मान पैटर्न एक मान्य रेगुलर एक्सप्रेशन नहीं है।"
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "पता नेटवर्क IP पते या CIDR नेटवर्क होने चाहिए।"
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (प्रतिलिपि)"
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "%d स्ट्रीम डिवाइस अपडेट किया गया।"
+msgstr[1] "%d स्ट्रीम डिवाइस अपडेट किए गए।"
 
 #: stream_rules.php
 msgid "Click 'Continue' to delete the following Stream Device Rule."
@@ -1140,152 +1431,20 @@ msgstr[0] "निम्न स्ट्रीम डिवाइस नियम
 msgstr[1] "निम्नलिखित स्ट्रीम डिवाइस नियमों को अक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
 
 #: stream_rules.php
-msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
-msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
-msgstr[0] "निम्न स्ट्रीम डिवाइस नियम की प्रतिलिपि बनाने के लिए 'जारी रखें' पर क्लिक करें।  प्रतिलिपि अक्षम रहती है।"
-msgstr[1] "निम्नलिखित स्ट्रीम डिवाइस नियमों की प्रतिलिपियाँ बनाने के लिए 'जारी रखें' पर क्लिक करें।  प्रतिलिपियाँ अक्षम रहती हैं।"
-
-#: stream_rules.php
 msgid "Click 'Continue' to enable the following Stream Device Rule."
 msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
 msgstr[0] "निम्न स्ट्रीम डिवाइस नियम को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
 msgstr[1] "निम्नलिखित स्ट्रीम डिवाइस नियमों को सक्षम करने के लिए 'जारी रखें' पर क्लिक करें।"
 
 #: stream_rules.php
-msgid "Description"
-msgstr "विवरण"
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "निम्न स्ट्रीम डिवाइस नियम की प्रतिलिपि बनाने के लिए 'जारी रखें' पर क्लिक करें।  प्रतिलिपि अक्षम रहती है।"
+msgstr[1] "निम्नलिखित स्ट्रीम डिवाइस नियमों की प्रतिलिपियाँ बनाने के लिए 'जारी रखें' पर क्लिक करें।  प्रतिलिपियाँ अक्षम रहती हैं।"
 
 #: stream_rules.php
-msgid "Device Template"
-msgstr "डिवाइस टेम्पलेट"
-
-#: stream_rules.php
-msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
-msgstr "मेल खाने वाले प्रेषकों के लिए डिवाइस न बनाएँ।  उनका डेटा फिर भी प्राप्त होता है और डेटा स्ट्रीम के अंतर्गत दिखाया जाता है।"
-
-#: stream_rules.php
-msgid "Duplicate"
-msgstr "डुप्लीकेट"
-
-#: stream_rules.php
-msgid "External ID"
-msgstr "बाहरी आईडी"
-
-#: stream_rules.php
-msgid "Hostname"
-msgstr "होस्टनाम"
-
-#: stream_rules.php
-msgid "Hostname Match"
-msgstr "होस्टनाम मिलान"
-
-#: stream_rules.php
-msgid "Hostname Pattern"
-msgstr "होस्टनाम पैटर्न"
-
-#: stream_rules.php
-msgid "How long the Device may go without data before it is down."
-msgstr "डिवाइस बिना डेटा के कितने समय तक रह सकता है, इसके बाद वह डाउन माना जाता है।"
-
-#: stream_rules.php
-msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
-msgstr "होस्टनाम पैटर्न को कैसे पढ़ा जाए।  वाइल्डकार्ड * और ? का उपयोग करता है, जिनमें से प्रत्येक को |host:N| के रूप में उपयोग किया जा सकता है।  रेगुलर एक्सप्रेशन केस-असंवेदनशील होता है और जब तक वह ^ और $ का उपयोग न करे, एंकर नहीं होता।"
-
-#: stream_rules.php
-msgid "Ignore Sender"
-msgstr "प्रेषक को अनदेखा करें"
-
-#: stream_rules.php
-msgid "Ignored"
-msgstr "अनदेखा किया गया"
-
-#: stream_rules.php
-msgid "Location"
-msgstr "स्थान"
-
-#: stream_rules.php
-msgid "Match"
-msgstr "मिलान"
-
-#: stream_rules.php
-msgid "Move Down"
-msgstr "नीचे ले जाएं"
-
-#: stream_rules.php
-msgid "Move Up"
-msgstr "ऊपर ले जाएं"
-
-#: stream_rules.php
-msgid "Name"
-msgstr "नाम"
-
-#: stream_rules.php
-msgid "Networks"
-msgstr "नेटवर्क"
-
-#: stream_rules.php
-msgid "New"
-msgstr "नया"
-
-#: stream_rules.php
-msgid "New Device"
-msgstr "नया डिवाइस"
-
-#: stream_rules.php
-msgid "No Stream Device Rules"
-msgstr "कोई स्ट्रीम डिवाइस नियम नहीं"
-
-#: stream_rules.php
-msgid "No reporting senders match this rule."
-msgstr "कोई भी रिपोर्ट करने वाला प्रेषक इस नियम से मेल नहीं खाता।"
-
-#: stream_rules.php
-msgid "Only match senders of this provider."
-msgstr "केवल इस प्रदाता के प्रेषकों से मिलान करें।"
-
-#: stream_rules.php
-msgid "Order"
-msgstr "क्रम"
-
-#: stream_rules.php
-msgid "Provider Default"
-msgstr "प्रदाता डिफ़ॉल्ट"
-
-#: stream_rules.php
-msgid "Regex"
-msgstr "रेगेक्स"
-
-#: stream_rules.php
-msgid "Regular Expression"
-msgstr "रेगुलर एक्सप्रेशन"
-
-#: stream_rules.php
-msgid "Rule"
-msgstr "नियम"
-
-#: stream_rules.php
-msgid "Rule Name"
-msgstr "नियम नाम"
-
-#: stream_rules.php
-msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
-msgstr "नियमों की जाँच क्रम से होती है, और नए प्रेषक से मेल खाने वाला पहला सक्षम नियम उसका डिवाइस तय करता है।"
-
-#: stream_rules.php
-msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
-msgstr "सेटिंग्स > स्ट्रीम के अंतर्गत डिवाइस स्वचालन सक्षम होने पर नियम तय करते हैं कि नए प्रेषक Cacti डिवाइस कैसे बनें।  उनकी जाँच क्रम से होती है और मेल खाने वाला पहला सक्षम नियम लागू होता है।  जो प्रेषक किसी नियम से मेल नहीं खाते, उन्हें उनके प्रदाता के डिफ़ॉल्ट मिलते हैं।"
-
-#: stream_rules.php
-msgid "Sender"
-msgstr "प्रेषक"
-
-#: stream_rules.php
-msgid "Senders This Rule Matches"
-msgstr "इस नियम से मेल खाने वाले प्रेषक"
-
-#: stream_rules.php
-msgid "Site"
-msgstr "साइट"
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "निम्नलिखित नियमों को उन मौजूदा स्ट्रीम डिवाइस पर लागू करने के लिए 'जारी रखें' पर क्लिक करें जिनका पहला मेल खाने वाला नियम ये हैं।  नियमों द्वारा सेट किए गए मान डिवाइस के वर्तमान मानों को अधिलेखित कर देते हैं, जिनमें हाथ से संपादित मान भी शामिल हैं।  अनदेखा करने वाले नियम मौजूदा डिवाइस को नहीं बदलते।"
 
 #: stream_rules.php
 #, php-format
@@ -1297,113 +1456,92 @@ msgid "Stream Device Rule [new]"
 msgstr "स्ट्रीम डिवाइस नियम [नया]"
 
 #: stream_rules.php
-msgid "Stream Setting"
-msgstr "स्ट्रीम सेटिंग"
+msgid "Senders This Rule Matches"
+msgstr "इस नियम से मेल खाने वाले प्रेषक"
 
 #: stream_rules.php
-msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
-msgstr "प्रतिस्थापन: |host|, |host:N| (होस्टनाम पैटर्न का N-वाँ कैप्चर), |address|, |provider| और |tag:name|।  Cacti के डिफ़ॉल्ट के लिए खाली छोड़ें।"
+msgid "Sender"
+msgstr "प्रेषक"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "पता"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "अनदेखा किया गया"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "%s से जोड़ें"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "कई डिवाइस मेल खाते हैं: %s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "नया"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "कोई भी रिपोर्ट करने वाला प्रेषक इस नियम से मेल नहीं खाता।"
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "%d और प्रेषक मेल खाते हैं, लेकिन एक पहले वाला नियम उनसे पहले मेल खाता है।"
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "रेगेक्स"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "सेटिंग्स > स्ट्रीम के अंतर्गत डिवाइस स्वचालन सक्षम होने पर नियम तय करते हैं कि नए प्रेषक Cacti डिवाइस कैसे बनें।  उनकी जाँच क्रम से होती है और मेल खाने वाला पहला सक्षम नियम लागू होता है।  जो प्रेषक किसी नियम से मेल नहीं खाते, उन्हें उनके प्रदाता के डिफ़ॉल्ट मिलते हैं।"
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "नियम नाम"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "नेटवर्क"
 
 #: stream_rules.php
 msgid "Tag"
 msgstr "टैग"
 
 #: stream_rules.php
-msgid "Tag Name"
-msgstr "टैग नाम"
+msgid "Order"
+msgstr "क्रम"
 
 #: stream_rules.php
-msgid "Tag Value Pattern"
-msgstr "टैग मान पैटर्न"
-
-#: stream_rules.php
-msgid "The Address Networks must be IP addresses or CIDR networks."
-msgstr "पता नेटवर्क IP पते या CIDR नेटवर्क होने चाहिए।"
-
-#: stream_rules.php
-msgid "The Device External ID."
-msgstr "डिवाइस की बाहरी आईडी।"
-
-#: stream_rules.php
-msgid "The Device Template, and with it the Device Class, of new Devices."
-msgstr "नए डिवाइस का डिवाइस टेम्पलेट, और उसके साथ डिवाइस क्लास।"
-
-#: stream_rules.php
-msgid "The Device description."
-msgstr "डिवाइस का विवरण।"
-
-#: stream_rules.php
-msgid "The Device location."
-msgstr "डिवाइस का स्थान।"
-
-#: stream_rules.php
-msgid "The Hostname Pattern is not a valid pattern."
-msgstr "होस्टनाम पैटर्न एक मान्य पैटर्न नहीं है।"
-
-#: stream_rules.php
-msgid "The Site name.  A new name creates the Site."
-msgstr "साइट का नाम।  नया नाम साइट बनाता है।"
-
-#: stream_rules.php
-msgid "The Tag Value Pattern is not a valid regular expression."
-msgstr "टैग मान पैटर्न एक मान्य रेगुलर एक्सप्रेशन नहीं है।"
-
-#: stream_rules.php
-msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
-msgstr "वह पैटर्न जिससे रिपोर्ट किए गए होस्टनाम का मेल खाना आवश्यक है, उदाहरण के लिए web-* या ^(nyc|lon)-r(\\d+)-."
-
-#: stream_rules.php
-msgid "Wildcard"
-msgstr "वाइल्डकार्ड"
-
-#: stream_templates.php
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (संगत)"
+msgid "Attach by %s"
+msgstr "%s के आधार पर जोड़ें"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "नीचे ले जाएं"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "ऊपर ले जाएं"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "कोई स्ट्रीम डिवाइस नियम नहीं"
 
 #: stream_templates.php
 msgid "Associate"
 msgstr "संबद्ध करें"
 
 #: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "आने वाली डेटा स्ट्रीम के आधार पर, कौन सा क्लास इस ग्राफ टेम्पलेट के लिए उपयुक्त है।"
-
-#: stream_templates.php
-msgid "Data Source Names"
-msgstr "डेटा स्रोत नाम"
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "पहचाना गया क्लास"
-
-#: stream_templates.php
 msgid "Disassociate"
 msgstr "असंबद्ध करें"
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "ग्राफ टेम्पलेट"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "यदि यह ग्राफ और डेटा टेम्पलेट इस स्ट्रीम प्रदाता से संबद्ध हैं, तो यह टेम्पलेट संबद्ध के रूप में दिखाई देगा।"
-
-#: stream_templates.php
-msgid "No Data"
-msgstr "कोई डेटा नहीं"
-
-#: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "कोई स्ट्रीम प्रदाता टेम्पलेट नहीं मिला"
-
-#: stream_templates.php
-msgid "Not Associated"
-msgstr "संबद्ध नहीं"
-
-#: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "स्ट्रीम प्रदाता टेम्पलेट्स"
 
 #: stream_templates.php
 #, php-format
@@ -1415,24 +1553,68 @@ msgid "Stream Template [new]"
 msgstr "स्ट्रीम टेम्पलेट [नया]"
 
 #: stream_templates.php
+msgid "Stream Provider Templates"
+msgstr "स्ट्रीम प्रदाता टेम्पलेट्स"
+
+#: stream_templates.php
 msgid "Template Association"
 msgstr "टेम्पलेट संबद्धता"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "इस स्ट्रीम क्लास से शामिल डेटा स्रोत/फ़ील्ड"
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "यदि यह ग्राफ और डेटा टेम्पलेट इस स्ट्रीम प्रदाता से संबद्ध हैं, तो यह टेम्पलेट संबद्ध के रूप में दिखाई देगा।"
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "इस स्ट्रीम प्रदाता से मैप किए गए डेटा टेम्पलेट का नाम।"
+msgid "Detected Class"
+msgstr "पहचाना गया क्लास"
+
+#: stream_templates.php
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "आने वाली डेटा स्ट्रीम के आधार पर, कौन सा क्लास इस ग्राफ टेम्पलेट के लिए उपयुक्त है।"
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "ग्राफ टेम्पलेट"
 
 #: stream_templates.php
 msgid "The name of the Graph Template that is mapped to this Stream Provider."
 msgstr "इस स्ट्रीम प्रदाता से मैप किए गए ग्राफ टेम्पलेट का नाम।"
 
 #: stream_templates.php
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "इस स्ट्रीम प्रदाता से मैप किए गए डेटा टेम्पलेट का नाम।"
+
+#: stream_templates.php
+msgid "Data Source Names"
+msgstr "डेटा स्रोत नाम"
+
+#: stream_templates.php
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "इस स्ट्रीम क्लास से शामिल डेटा स्रोत/फ़ील्ड"
+
+#: stream_templates.php
 msgid "Unmapped"
 msgstr "मैप नहीं किया गया"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "संबद्ध नहीं"
+
+#: stream_templates.php
+msgid "No Data"
+msgstr "कोई डेटा नहीं"
+
+#: stream_templates.php
+msgid "No Stream Provider Templates Found"
+msgstr "कोई स्ट्रीम प्रदाता टेम्पलेट नहीं मिला"
+
+#: stream_templates.php
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (संगत)"
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "स्ट्रीम डिवाइस तब डाउन माना जाता है जब इतने समय तक उससे कोई डेटा नहीं आया हो।"
 
 #~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 #~ msgstr "AMQP प्रकार के स्रोतों जैसे MQTT, Reddis, Kafka, आदि के लिए, विषय का नाम।"

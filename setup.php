@@ -393,6 +393,27 @@ function stream_config_settings() {
 			'default' => '300',
 			'array' => stream_timeout_options()
 		),
+		'stream_attach_header' => array(
+			'method' => 'spacer',
+			'friendly_name' => __('Existing Devices', 'stream'),
+		),
+		'stream_attach' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Attach to Existing Devices', 'stream'),
+			'description' => __('A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender\'s Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.', 'stream'),
+			'default' => 'extended',
+			'array' => array(
+				'off'      => __('Never, Only Stream Devices', 'stream'),
+				'hostname' => __('By Hostname or Address', 'stream'),
+				'extended' => __('By Hostname, Address, Description or SNMP System Name', 'stream'),
+			)
+		),
+		'stream_attach_duplicates' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Create Duplicate Interface Graphs', 'stream'),
+			'description' => __('When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender\'s interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too.', 'stream'),
+			'default' => ''
+		),
 		'stream_collector_header' => array(
 			'method' => 'spacer',
 			'friendly_name' => __('Data Collectors', 'stream'),
@@ -447,7 +468,7 @@ function stream_config_form() {
 	$field = array(
 		'method' => 'drop_array',
 		'friendly_name' => __('Stream Device Down Timeout', 'stream'),
-		'description' => __('A Stream Device is down when no data has arrived from it for this long.', 'stream'),
+		'description' => __('A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up.', 'stream'),
 		'value' => '|arg1:stream_timeout|',
 		'default' => '0',
 		'array' => array(0 => __('Stream Setting (%s)', $label, 'stream')) + $options,
@@ -489,16 +510,22 @@ function stream_api_device_save($save) {
 
 /**
  * Hook implementation for Cacti's 'host_edit_bottom' hook.  Shows the Stream
- * Device Down Timeout only for Stream Devices.
+ * Device Down Timeout for Stream Devices, and for polled Devices that Stream
+ * senders are attached to.
  *
  * @return void
  */
 function stream_host_edit_bottom() {
+	$attached = isset_request_var('id') && db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM stream_host_links
+		WHERE host_id = ?',
+		array(get_filter_request_var('id'))) > 0;
+
 	?>
 	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
 	$(function() {
 		function streamTimeoutRow() {
-			$('#row_stream_timeout').toggle($('#availability_method').val() == '<?php print AVAIL_STREAM; ?>');
+			$('#row_stream_timeout').toggle(<?php print $attached ? 'true' : 'false'; ?> || $('#availability_method').val() == '<?php print AVAIL_STREAM; ?>');
 		}
 
 		$('#availability_method').on('change', streamTimeoutRow);

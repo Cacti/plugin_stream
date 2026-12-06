@@ -501,6 +501,8 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'external_id', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'description', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'stream_timeout', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'attach_match', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'attach_value', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '|host|');
 	$data['primary'] = ['id'];
 	$data['keys'][] = array('name' => 'sequence', 'columns' => 'sequence');
 	$data['type'] = 'InnoDB';
@@ -508,6 +510,27 @@ function stream_setup_table() {
 	$data['comment'] = 'Stream Device Rules: how new senders become Cacti Devices';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_device_rules', stream_create_definition($data));
+
+	// Rules can attach a sender to an existing Device, such as an SNMP polled router that also streams telemetry
+	if (!db_column_exists('stream_device_rules', 'attach_match')) {
+		api_plugin_db_add_column('stream', 'stream_device_rules', array('name' => 'attach_match', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '', 'after' => 'stream_timeout'));
+		api_plugin_db_add_column('stream', 'stream_device_rules', array('name' => 'attach_value', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '|host|', 'after' => 'attach_match'));
+	}
+
+	$data = array();
+	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'source', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'rule_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'host_template_ids', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'detail', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['host'];
+	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'Senders whose data goes to an existing Device instead of a Stream Device of their own';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_host_links', stream_create_definition($data));
 
 	stream_migrate_tag_mapping();
 
@@ -522,6 +545,10 @@ function stream_setup_table() {
 
 	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_move_limit'")) {
 		set_config_option('stream_move_limit', '3');
+	}
+
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_attach'")) {
+		set_config_option('stream_attach', 'extended');
 	}
 
 

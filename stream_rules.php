@@ -159,7 +159,7 @@ function rule_fields(): array {
 		),
 		'spacer2' => array(
 			'method' => 'spacer',
-			'friendly_name' => __('New Device', 'stream'),
+			'friendly_name' => __('Device', 'stream'),
 		),
 		'ignore_sender' => array(
 			'method' => 'checkbox',
@@ -167,6 +167,27 @@ function rule_fields(): array {
 			'description' => __('Do not create Devices for matching senders.  Their data is still received and shown under Data Streams.', 'stream'),
 			'value' => '|arg1:ignore_sender|',
 			'default' => '',
+		),
+		'attach_match' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Attach To Existing Device', 'stream'),
+			'description' => __('Store the sender\'s data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender\'s Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below.', 'stream'),
+			'value' => '|arg1:attach_match|',
+			'array' => array('' => __('No, Use the Attach to Existing Devices Setting', 'stream')) + stream_attach_columns(),
+			'default' => '',
+		),
+		'attach_value' => array(
+			'method' => 'textbox',
+			'friendly_name' => __('Existing Device Name', 'stream'),
+			'description' => __('The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.', 'stream') . ' ' . $subst,
+			'value' => '|arg1:attach_value|',
+			'default' => '|host|',
+			'max_length' => '255',
+			'size' => '50',
+		),
+		'spacer3' => array(
+			'method' => 'spacer',
+			'friendly_name' => __('New Device', 'stream'),
 		),
 		'host_template_id' => array(
 			'method' => 'drop_sql',
@@ -256,6 +277,12 @@ function rule_save() {
 	$save['location']         = form_input_validate(get_nfilter_request_var('location'), 'location', '', true, 3);
 	$save['external_id']      = form_input_validate(get_nfilter_request_var('external_id'), 'external_id', '', true, 3);
 	$save['stream_timeout']   = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+$', false, 3);
+	$save['attach_match']     = form_input_validate(get_nfilter_request_var('attach_match'), 'attach_match', '^(any|hostname|description|sysname)?$', true, 3);
+	$save['attach_value']     = form_input_validate(get_nfilter_request_var('attach_value'), 'attach_value', '', true, 3);
+
+	if ($save['attach_value'] == '') {
+		$save['attach_value'] = '|host|';
+	}
 
 	if ($save['provider'] == '0') {
 		$save['provider'] = '';
@@ -466,12 +493,14 @@ function rule_edit() {
 
 			var ignore = $('#ignore_sender').is(':checked');
 
-			$.each(['host_template_id', 'description', 'site', 'location', 'external_id', 'stream_timeout'], function(index, field) {
+			$.each(['attach_match', 'host_template_id', 'description', 'site', 'location', 'external_id', 'stream_timeout', 'spacer3'], function(index, field) {
 				$('#row_' + field).toggle(!ignore);
 			});
+
+			$('#row_attach_value').toggle(!ignore && $('#attach_match').val() != '');
 		}
 
-		$('#host_match_type, #ignore_sender').on('change', ruleFields);
+		$('#host_match_type, #ignore_sender, #attach_match').on('change', ruleFields);
 		$('#tag_name').on('keyup change', ruleFields);
 		ruleFields();
 	});
@@ -550,8 +579,14 @@ function rule_preview(array $rule) {
 
 		$device = stream_rule_device($match, $sender);
 
+		$attach = $device['ignore'] ? array() : stream_attach_resolve($sender['host'], $device, stream_attach_mode(), '', 'stream_attach_candidates');
+
 		if ($device['ignore']) {
 			$template = __('Ignored', 'stream');
+		} elseif (cacti_sizeof($attach) && $attach['host_id'] > 0) {
+			$template = __('Attach to %s', db_fetch_cell_prepared('SELECT description FROM host WHERE id = ?', array($attach['host_id'])), 'stream');
+		} elseif (cacti_sizeof($attach) && $attach['ambiguous']) {
+			$template = __('Several Devices Match: %s', implode(', ', $attach['ids']), 'stream');
 		} elseif ($device['host_template_id'] > 0) {
 			$template = $templates[$device['host_template_id']] ?? '';
 		} else {
@@ -596,6 +631,8 @@ function rules() {
 	$templates = array_rekey(db_fetch_assoc('SELECT id, name FROM host_template'), 'id', 'name');
 	$types     = array(STREAM_RULE_HOST_WILDCARD => __('Wildcard', 'stream'), STREAM_RULE_HOST_REGEX => __('Regex', 'stream'));
 
+	$attach_columns = stream_attach_columns();
+
 	html_start_box(__('Stream Device Rules', 'stream'), '100%', '', '3', 'center', 'stream_rules.php?action=edit');
 
 	print "<tr class='even'><td>" . __('Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider\'s defaults.', 'stream') . '</td></tr>';
@@ -628,6 +665,10 @@ function rules() {
 			$template = html_escape($templates[$r['host_template_id']] ?? '');
 		} else {
 			$template = __('Provider Default', 'stream');
+		}
+
+		if ($r['ignore_sender'] != 'on' && isset($attach_columns[$r['attach_match']])) {
+			$template = '<em>' . __esc('Attach by %s', $attach_columns[$r['attach_match']], 'stream') . '</em>, ' . $template;
 		}
 
 		$host = $r['host_match_type'] > 0 && $r['host_match'] != '' ? html_escape($r['host_match']) . ' (' . $types[$r['host_match_type']] . ')' : __('Any', 'stream');

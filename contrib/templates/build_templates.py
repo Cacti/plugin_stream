@@ -1239,6 +1239,10 @@ def resource_xml(dev, q):
 	if 'requires' in q:
 		out += x('requires', q['requires'], 2)
 
+	# Interface graphs repeat what SNMP graphs on a Device that is also polled
+	if any(g['name'].startswith('Interface') for g in q['graphs']):
+		out += x('overlaps', 'snmp_interface', 2)
+
 	out += '\t</stream>\n'
 	out += x('index_order', index, 1) + x('index_order_type', 'alphabetic', 1)
 	out += x('index_title_format', '|chosen_order_field|', 1)

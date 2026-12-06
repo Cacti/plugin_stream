@@ -25,14 +25,17 @@
 /*
  * Stream Device Rules decide how a new sender becomes a Cacti Device: which
  * Device Template, Site, Location, External ID, Description and Down Timeout
- * it gets, or that it is ignored.  Rules are checked in sequence and the
- * first one that matches wins.  A sender that matches no rule is created
- * with its provider's defaults.
+ * it gets, that it is ignored, or that it attaches to an existing Device
+ * found by hostname, description or SNMP system name.  Rules are checked in
+ * sequence and the first one that matches wins.  A sender that matches no
+ * rule is created with its provider's defaults.
  *
  * A sender is an array of host (the name it reports), address (its IP
  * address when known), provider_id, provider (the provider name, such as
  * telegraf, shared by its HTTPS and MQTT providers) and tags (name => value).
  */
+
+require_once(__DIR__ . '/attach.php');
 
 define('STREAM_RULE_HOST_ANY', 0);
 define('STREAM_RULE_HOST_WILDCARD', 1);
@@ -280,8 +283,10 @@ function stream_rule_substitute(string $value, array $sender, array $captures): 
  * @param array      $sender The sender.
  *
  * @return array rule_id, ignore, host_template_id (0 for the provider
- *               default), site, location, external_id, description and
- *               stream_timeout (0 for the Stream setting).  Empty values
+ *               default), site, location, external_id, description,
+ *               stream_timeout (0 for the Stream setting), and attach_match
+ *               and attach_value: the Device column and value an existing
+ *               Device is looked for by, or '' to create one.  Empty values
  *               are left to Cacti's defaults.
  */
 function stream_rule_device(?array $match, array $sender): array {
@@ -298,6 +303,10 @@ function stream_rule_device(?array $match, array $sender): array {
 	foreach (array('site', 'location', 'external_id', 'description') as $field) {
 		$device[$field] = stream_rule_substitute((string) ($rule[$field] ?? ''), $sender, $captures);
 	}
+
+	// Attach To Existing Device looks for a Device by this column and value instead of creating one
+	$device['attach_match'] = isset(stream_attach_columns()[$rule['attach_match'] ?? '']) ? $rule['attach_match'] : '';
+	$device['attach_value'] = $device['attach_match'] != '' ? stream_rule_substitute((string) (($rule['attach_value'] ?? '') != '' ? $rule['attach_value'] : '|host|'), $sender, $captures) : '';
 
 	return $device;
 }
@@ -317,7 +326,7 @@ function stream_rule_tag_names(array $rules): array {
 			$names[$rule['tag_name']] = true;
 		}
 
-		foreach (array('site', 'location', 'external_id', 'description') as $field) {
+		foreach (array('site', 'location', 'external_id', 'description', 'attach_value') as $field) {
 			if (preg_match_all('/\|tag:([^|]+)\|/', (string) ($rule[$field] ?? ''), $m)) {
 				foreach ($m[1] as $name) {
 					$names[$name] = true;

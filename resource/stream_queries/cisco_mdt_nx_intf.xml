@@ -7,6 +7,7 @@
 		<class>sys/intf</class>
 		<index_source>class_index</index_source>
 		<requires>octets</requires>
+		<overlaps>snmp_interface</overlaps>
 	</stream>
 	<index_order>dn</index_order>
 	<index_order_type>alphabetic</index_order_type>

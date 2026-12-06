@@ -38,6 +38,9 @@
  *   <index_source> 'field' to use the field names of <class>, for metrics
  *                  named by their users (ESPHome, Sparkplug B)
  *   <requires>     a field an index must report to be listed
+ *   <overlaps>     'snmp_interface' when its graphs repeat a polled Device's
+ *                  SNMP interface graphs; automation leaves them out on
+ *                  Devices that are also polled (includes/attach.php)
  *
  * Input fields with the query_name 'index' take the index itself, and those
  * with tag:<name> the index's tag of that name, such as its unit.

@@ -426,10 +426,11 @@ function stream_silent_data_sources(array $data_sources, int $default_timeout): 
 
 /**
  * Hands thold and the other poller_output plugins an unknown value ('U') for
- * every silent data source of a Data Collector's Stream Devices that are up,
- * so their thresholds show the value as unavailable instead of keeping the
- * last one.  A Device that is down is left to Cacti's Device status.  Run
- * once per polling cycle.
+ * every silent data source of a Data Collector's Devices that are up, both
+ * Stream Devices and polled Devices that senders are attached to, so their
+ * thresholds show the value as unavailable instead of keeping the last
+ * one.  A Device that is down is left to Cacti's Device status.  Run once
+ * per polling cycle.
  *
  * @param int $poller_id The Data Collector.
  *
@@ -448,11 +449,10 @@ function stream_poller_output_silent(int $poller_id): int {
 		INNER JOIN host AS h
 		ON h.id = dl.host_id
 		WHERE h.poller_id = ?
-		AND h.availability_method = ?
 		AND h.status = ?
 		AND h.disabled = ""
 		AND h.deleted = ""',
-		array($poller_id, AVAIL_STREAM, HOST_UP));
+		array($poller_id, HOST_UP));
 
 	$default = (int) read_config_option('stream_down_timeout');
 	$silent  = stream_silent_data_sources($data_sources, $default > 0 ? $default : 300);

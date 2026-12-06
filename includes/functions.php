@@ -22,6 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/attach.php');
 require_once(__DIR__ . '/catalogue.php');
 require_once(__DIR__ . '/boost.php');
 require_once(__DIR__ . '/collectors.php');
@@ -505,7 +506,10 @@ function stream_telegraf_index_tag(string $class, array $tags, string $catalogue
 /**
  * Finds the Cacti Device of a stream host, caching the answer, including a
  * miss, for five minutes so busy streams do not repeat the lookup or the
- * name resolution.
+ * name resolution.  A sender attached to an existing Device finds it
+ * first; otherwise a Device whose hostname is the host or its address, a
+ * Stream Device before a polled one.  With Attach to Existing Devices off,
+ * or for a sender detached by hand, only Stream Devices are found.
  *
  * @param string   $host     The host name or address that the stream reports.
  * @param int|null $remember A Device just created for the host, recorded in
@@ -528,13 +532,32 @@ function stream_lookup_host_id(string $host, ?int $remember = null): int {
 		return $cache[$host]['id'];
 	}
 
+	// A sender attached to an existing Device, such as an SNMP polled router streaming telemetry
+	$link = db_fetch_row_prepared('SELECT l.source, h.id AS host_id
+		FROM stream_host_links AS l
+		LEFT JOIN host AS h
+		ON h.id = l.host_id
+		AND h.deleted = ""
+		WHERE l.host = ?',
+		array($host));
+
+	if (!empty($link['host_id'])) {
+		$cache[$host] = array('id' => (int) $link['host_id'], 'time' => $now);
+
+		return (int) $link['host_id'];
+	}
+
 	$ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : gethostbyname($host);
+
+	// With attaching off, or for a sender detached by hand, polled Devices of the same name are left alone
+	$stream_only = stream_attach_mode() == 'off' || ($link['source'] ?? '') == 'detached';
 
 	$id = (int) db_fetch_cell_prepared('SELECT id
 		FROM host
 		WHERE hostname IN (?, ?)
 		AND deleted = ""
-		ORDER BY id
+		' . ($stream_only ? 'AND availability_method = ' . AVAIL_STREAM : '') . '
+		ORDER BY availability_method = ' . AVAIL_STREAM . ' DESC, id
 		LIMIT 1',
 		array($host, $ip));
 
@@ -655,35 +678,69 @@ function stream_detect_templates_and_store(&$saves) {
 		$batch_classes[$s['host']][$s['class']] = $s['class'];
 	}
 
+	$ensured = array();
+	$now     = time();
+
 	foreach ($saves as &$s) {
 		$s['class_index'] = (string) ($s['class_index'] ?? '');
 
-		// Find or create the Device of the stream host
+		// Find, attach or create the Device of the stream host; misses are retried every five minutes
 		if (empty($s['host_id'])) {
-			if (isset($added_devices[$s['host']])) {
-				$s['host_id'] = $added_devices[$s['host']];
-			} elseif (read_config_option('stream_host_automation') == 'on' && !stream_use_main_database()) {
+			$automation = read_config_option('stream_host_automation') == 'on';
+			$create     = false;
+
+			// Like the lookup cache, so a sender detached or relinked by hand is seen again
+			if (isset($added_devices[$s['host']]) && $now - $added_devices[$s['host']]['time'] < 300) {
+				$s['host_id'] = $added_devices[$s['host']]['id'];
+			} elseif (!stream_use_main_database()) {
 				// Devices live on the main server; a collector that cannot reach it creates them once it is back online
-				if (debounce_run_notification('stream_offline_' . $config['poller_id'], 3600)) {
+				if ($automation && debounce_run_notification('stream_offline_' . $config['poller_id'], 3600)) {
 					cacti_log(sprintf('NOTE: Data Collector %d is %s, so new Stream senders become Devices once it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM');
 				}
 
-				$added_devices[$s['host']] = 0;
-			} elseif (read_config_option('stream_host_automation') == 'on') {
+				$added_devices[$s['host']] = array('id' => 0, 'time' => $now);
+			} else {
 				$sender = stream_rule_sender($s, stream_sender_address());
-				$device = stream_rule_device(stream_rule_find(stream_device_rules(), $sender), $sender);
+				$device = stream_rule_device($automation ? stream_rule_find(stream_device_rules(), $sender) : null, $sender);
 
 				if ($device['ignore']) {
 					if (debounce_run_notification('stream_ignore_' . $s['provider_id'] . '_' . $s['host'], 14400)) {
 						cacti_log(sprintf('NOTE: Stream Device Rule %d ignores the sender %s', $device['rule_id'], $s['host']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
 					}
 
-					$added_devices[$s['host']] = 0;
+					$added_devices[$s['host']] = array('id' => 0, 'time' => $now);
 					$s['host_id']              = 0;
 
 					continue;
 				}
 
+				// A polled Device of the same name, such as an SNMP router streaming telemetry, takes the data
+				$link   = stream_attach_link_row((string) $s['host']);
+				$attach = stream_attach_resolve((string) $s['host'], $device, stream_attach_mode(), (string) ($link['source'] ?? ''), 'stream_attach_candidates');
+
+				if ($attach['host_id'] > 0) {
+					stream_attach_link((string) $s['host'], $attach['host_id'], $attach['rule'] ? 'rule' : 'match', $attach['rule'] ? $device['rule_id'] : 0);
+					stream_lookup_host_id((string) $s['host'], $attach['host_id']);
+
+					$added_devices[$s['host']] = array('id' => $attach['host_id'], 'time' => $now);
+					$s['host_id']              = $attach['host_id'];
+				} elseif ($attach['ambiguous']) {
+					stream_attach_ambiguous((string) $s['host'], $attach['ids'], $attach['rule'] ? $device['rule_id'] : 0);
+
+					$added_devices[$s['host']] = array('id' => 0, 'time' => $now);
+					$s['host_id']              = 0;
+
+					continue;
+				} elseif (!$automation) {
+					$added_devices[$s['host']] = array('id' => 0, 'time' => $now);
+
+					continue;
+				} else {
+					$create = true;
+				}
+			}
+
+			if ($create) {
 				stream_require_device_libraries();
 
 				$template_id = $device['host_template_id'] > 0 ? $device['host_template_id'] : stream_device_template_id($sender['provider'], $s, $batch_classes[$s['host']] ?? array());
@@ -705,7 +762,7 @@ function stream_detect_templates_and_store(&$saves) {
 				);
 
 				// Remember failures too, so a rejected host is not retried for every metric
-				$added_devices[$s['host']] = $host_id;
+				$added_devices[$s['host']] = array('id' => $host_id, 'time' => $now);
 
 				if ($host_id > 0) {
 					api_plugin_hook_function('host_save', array('host_id' => $host_id));
@@ -724,6 +781,14 @@ function stream_detect_templates_and_store(&$saves) {
 
 		if (empty($s['host_id'])) {
 			continue;
+		}
+
+		if (!isset($ensured[$s['host_id'] . '|' . $s['host']])) {
+			$ensured[$s['host_id'] . '|' . $s['host']] = true;
+
+			if (stream_device_is_polled((int) $s['host_id']) && stream_use_main_database()) {
+				stream_attach_ensure((int) $s['host_id'], (string) $s['host'], stream_device_template_id(stream_provider_name((int) $s['provider_id']), $s, $batch_classes[$s['host']] ?? array()));
+			}
 		}
 
 		// Find the Stream Data Templates mapped to this provider for the field
