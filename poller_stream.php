@@ -116,12 +116,18 @@ if ($config['poller_id'] == 1) {
 	}
 }
 
-$reindexed = 0;
-$statsd    = 0;
-$silent    = 0;
-$status    = array('up' => 0, 'down' => 0);
+$reindexed  = 0;
+$statsd     = 0;
+$silent     = 0;
+$status     = array('up' => 0, 'down' => 0);
+$collectors = array('moved' => 0, 'escalated' => 0);
 
 if (stream_use_main_database()) {
+	/* stream devices move themselves to the data collector that receives their data, decided on the main server */
+	if ($config['poller_id'] == 1) {
+		$collectors = stream_collector_evaluate();
+	}
+
 	/* statsd values posted over HTTPS are aggregated between polling cycles */
 	$statsd = stream_statsd_flush_http((int) $config['poller_id']);
 
@@ -141,7 +147,7 @@ if (stream_use_main_database()) {
 
 $end = microtime(true);
 
-cacti_log(sprintf('STREAM STATS: Time:%0.2f StatsD:%d Reindexed:%d DevicesUp:%d DevicesDown:%d SilentDataSources:%d', $end - $start, $statsd, $reindexed, $status['up'], $status['down'], $silent), false, 'SYSTEM');
+cacti_log(sprintf('STREAM STATS: Time:%0.2f StatsD:%d Reindexed:%d DevicesUp:%d DevicesDown:%d SilentDataSources:%d DevicesMoved:%d DevicesEscalated:%d', $end - $start, $statsd, $reindexed, $status['up'], $status['down'], $silent, $collectors['moved'], $collectors['escalated']), false, 'SYSTEM');
 
 if (!$force) {
 	unregister_process('stream', 'poller', $config['poller_id']);
@@ -160,6 +166,23 @@ function stream_maintenance() {
 		LEFT JOIN data_local AS dl
 		ON dl.id = s.local_data_id
 		WHERE dl.id IS NULL');
+
+	/* collectors that stopped hearing from a device a week ago, and devices that are gone, no longer matter */
+	db_execute('DELETE c
+		FROM stream_host_collectors AS c
+		LEFT JOIN host AS h
+		ON h.id = c.host_id
+		WHERE h.id IS NULL
+		OR GREATEST(c.last_received, c.last_stale) < UNIX_TIMESTAMP() - 604800');
+
+	db_execute('DELETE s
+		FROM stream_collector_state AS s
+		LEFT JOIN host AS h
+		ON h.id = s.host_id
+		WHERE h.id IS NULL');
+
+	db_execute('DELETE FROM stream_collector_events
+		WHERE time < UNIX_TIMESTAMP() - 2592000');
 
 	db_execute('OPTIMIZE TABLE stream_metrics_last');
 }

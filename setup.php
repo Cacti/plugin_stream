@@ -393,6 +393,31 @@ function stream_config_settings() {
 			'default' => '300',
 			'array' => stream_timeout_options()
 		),
+		'stream_collector_header' => array(
+			'method' => 'spacer',
+			'friendly_name' => __('Data Collectors', 'stream'),
+		),
+		'stream_auto_move' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Move Stream Devices Automatically', 'stream'),
+			'description' => __('A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead.', 'stream'),
+			'default' => 'on'
+		),
+		'stream_move_limit' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Moves per Day', 'stream'),
+			'description' => __('A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors.', 'stream'),
+			'default' => '3',
+			'array' => array(1 => '1', 2 => '2', 3 => '3', 5 => '5', 10 => '10')
+		),
+		'stream_escalation_email' => array(
+			'method' => 'textbox',
+			'friendly_name' => __('Escalation Email', 'stream'),
+			'description' => __('Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it.', 'stream'),
+			'default' => '',
+			'max_length' => '255',
+			'size' => '60'
+		),
 	);
 
 	$tabs['stream'] = __('Stream', 'stream');

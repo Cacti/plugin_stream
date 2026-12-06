@@ -24,6 +24,7 @@
 
 chdir('../../');
 require('./include/auth.php');
+require_once($config['base_path'] . '/plugins/stream/includes/collectors.php');
 
 /* set default action */
 set_default_action();
@@ -100,6 +101,12 @@ function stream_metrics() {
 			'filter' => FILTER_CALLBACK,
 			'default' => '-1',
 			'options' => array('options' => 'sanitize_search_string')
+		),
+		'collector' => array(
+			'filter' => FILTER_VALIDATE_REGEXP,
+			'options' => array('options' => array('regexp' => '/^(all|attention|moving)$/')),
+			'pageset' => true,
+			'default' => 'all'
 		),
 		'filter' => array(
 			'filter' => FILTER_DEFAULT,
@@ -200,6 +207,24 @@ function stream_metrics() {
 						</select>
 					</td>
 					<td>
+						<?php print __('Collector State', 'stream');?>
+					</td>
+					<td>
+						<select id='collector' name='collector'>
+							<?php
+							$collector_filters = array(
+								'all'       => __('All', 'stream'),
+								'attention' => __('Needs Attention', 'stream'),
+								'moving'    => __('Moving', 'stream'),
+							);
+
+							foreach ($collector_filters as $key => $value) {
+								print "<option value='" . $key . "'" . (get_request_var('collector') == $key ? ' selected':'') . '>' . html_escape($value) . '</option>';
+							}
+							?>
+						</select>
+					</td>
+					<td>
 						<?php print __('Devices', 'stream');?>
 					</td>
 					<td>
@@ -231,6 +256,7 @@ function stream_metrics() {
 				strURL += '&host='+$('#host').val();
 				strURL += '&receiver='+$('#receiver').val();
 				strURL += '&class='+$('#class').val();
+				strURL += '&collector='+$('#collector').val();
 				strURL += '&filter='+$('#filter').val();
 				strURL += '&rows='+$('#rows').val();
 
@@ -262,7 +288,7 @@ function stream_metrics() {
 					applyFilter();
 				});
 
-				$('#host, #receiver, #rows, #class').change(function() {
+				$('#host, #receiver, #rows, #class, #collector').change(function() {
 					applyFilter();
 				});
 
@@ -311,10 +337,26 @@ function stream_metrics() {
 		$sql_params[] = '%' . get_request_var('class') . '%';
 	}
 
+	if (get_request_var('collector') == 'attention') {
+		$escalated = array();
+
+		foreach (stream_collector_states() as $state => $info) {
+			if ($info[1]) {
+				$escalated[] = db_qstr($state);
+			}
+		}
+
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' scs.state IN (' . implode(', ', $escalated) . ')';
+	} elseif (get_request_var('collector') == 'moving') {
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' scs.state IN ("moving", "overlap", "sync_pending")';
+	}
+
 	$total_rows = db_fetch_cell_prepared("SELECT COUNT(*)
 		FROM stream_hosts AS sh
 		LEFT JOIN stream_receivers AS sr
 		ON sr.id = sh.receiver_id
+		LEFT JOIN stream_collector_state AS scs
+		ON scs.host_id = sh.host_id
 		$sql_where",
 		$sql_params);
 
@@ -322,16 +364,25 @@ function stream_metrics() {
 
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$hosts = db_fetch_assoc_prepared("SELECT sh.*, sr.name AS receiver_name, p.name AS poller_name
+	$hosts = db_fetch_assoc_prepared("SELECT sh.*, sr.name AS receiver_name, p.name AS poller_name,
+		dp.name AS device_poller_name, IFNULL(scs.state, '') AS collector_state, IFNULL(scs.detail, '') AS collector_detail
 		FROM stream_hosts sh
 		LEFT JOIN stream_receivers AS sr
 		ON sr.id = sh.receiver_id
 		LEFT JOIN poller AS p
 		ON p.id = sh.poller_id
+		LEFT JOIN host AS h
+		ON h.id = sh.host_id
+		LEFT JOIN poller AS dp
+		ON dp.id = h.poller_id
+		LEFT JOIN stream_collector_state AS scs
+		ON scs.host_id = sh.host_id
 		$sql_where
 		$sql_order
 		$sql_limit",
 		$sql_params);
+
+	$collector_states = stream_collector_states();
 
 	$display_text = array(
 		'receiver_name' => array(
@@ -341,10 +392,22 @@ function stream_metrics() {
 			'tip'     => __('The name of this Stream Receiver.', 'stream')
 		),
 		'poller_name' => array(
-			'display' => __('Data Collector', 'stream'),
+			'display' => __('Received By', 'stream'),
 			'align'   => 'left',
 			'sort'    => 'ASC',
 			'tip'     => __('The Data Collector that last received data from this sender.', 'stream')
+		),
+		'device_poller_name' => array(
+			'display' => __('Data Collector', 'stream'),
+			'align'   => 'left',
+			'sort'    => 'ASC',
+			'tip'     => __('The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data.', 'stream')
+		),
+		'collector_state' => array(
+			'display' => __('Collector State', 'stream'),
+			'align'   => 'left',
+			'sort'    => 'ASC',
+			'tip'     => __('Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details.', 'stream')
 		),
 		'host' => array(
 			'display' => __('Device (hostname)', 'stream'),
@@ -424,6 +487,17 @@ function stream_metrics() {
 
 			form_selectable_cell(filter_value($h['receiver_name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $h['receiver_id']), $id);
 			form_selectable_cell(html_escape($h['poller_name'] ?? ''), $id);
+
+			if ($h['host_id'] == 0) {
+				form_selectable_cell('', $id);
+				form_selectable_cell('', $id);
+			} else {
+				$state = $h['collector_state'] != '' ? $h['collector_state'] : 'ok';
+				$label = $collector_states[$state][0] ?? $state;
+
+				form_selectable_cell(html_escape($h['device_poller_name'] ?? ''), $id);
+				form_selectable_cell(html_escape($label), $id, '', stream_collector_escalated($state) ? 'deviceDown' : ($state != 'ok' ? 'deviceRecovering' : ''), html_escape($h['collector_detail']));
+			}
 			form_selectable_cell(filter_value($h['host'], get_request_var('filter')), $id, '', $class);
 			form_selectable_cell($h['host_id'], $id);
 			form_selectable_cell($h['host_tags'], $id);

@@ -369,6 +369,55 @@ function stream_setup_table() {
 	api_plugin_db_table_create ('stream', 'stream_data_source_status', stream_create_definition($data));
 
 	$data = array();
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'address', 'type' => 'varchar(45)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'run_start', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_received', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_sample', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'batches', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'stale_batches', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_stale', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['primary'] = ['host_id', 'poller_id'];
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'The Data Collectors that receive each Stream Device, in Unix times, which decide where the Device belongs';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_host_collectors', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'state', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'target_poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'detail', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'since', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'sync_poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'sync_since', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['primary'] = ['host_id'];
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'Stream Devices that are moving to another Data Collector or need attention';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_collector_state', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'time', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'event', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'from_poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'to_poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'detail', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['primary'] = ['id'];
+	$data['keys'][] = array('name' => 'host_id_time', 'columns' => array('host_id', 'time'));
+	$data['keys'][] = array('name' => 'time', 'columns' => 'time');
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'History of Stream Device Data Collector moves and escalations';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_collector_events', stream_create_definition($data));
+
+	$data = array();
 	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'state', 'type' => 'mediumtext', 'NULL' => true);
@@ -411,6 +460,14 @@ function stream_setup_table() {
 	// On unless an administrator turned it off; plugin settings have no default until saved
 	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_poller_output'")) {
 		set_config_option('stream_poller_output', 'on');
+	}
+
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_auto_move'")) {
+		set_config_option('stream_auto_move', 'on');
+	}
+
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_move_limit'")) {
+		set_config_option('stream_move_limit', '3');
 	}
 
 

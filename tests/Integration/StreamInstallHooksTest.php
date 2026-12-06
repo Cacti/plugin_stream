@@ -82,6 +82,9 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 		'stream_hosts',
 		'stream_classes_detected',
 		'stream_data_source_status',
+		'stream_host_collectors',
+		'stream_collector_state',
+		'stream_collector_events',
 		'stream_statsd_state',
 		'stream_device_rules',
 	));

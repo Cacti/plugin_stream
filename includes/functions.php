@@ -24,6 +24,7 @@
 
 require_once(__DIR__ . '/catalogue.php');
 require_once(__DIR__ . '/boost.php');
+require_once(__DIR__ . '/collectors.php');
 require_once(__DIR__ . '/rules.php');
 require_once(__DIR__ . '/statsd.php');
 
@@ -745,7 +746,12 @@ function stream_detect_templates_and_store(&$saves) {
 
 	db_execute_prepared($sql_prefix . implode(', ', $sql) . $sql_suffix, $sql_params);
 
-	stream_write_boost($saves);
+	// Record which Data Collector heard from each Device; a Device reporting to two of them is stored by its own
+	$store = stream_collector_admit($saves);
+
+	if (cacti_sizeof($store)) {
+		stream_write_boost($store);
+	}
 
 	return true;
 }

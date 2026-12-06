@@ -289,6 +289,8 @@ The **Stream** tab under Settings holds the device automation options:
   Device Rules decide what new Devices get.
 * **Stream Device Down Timeout** - how long a Stream Device may go without
   data before it is down (default 5 minutes).
+* **Move Stream Devices Automatically**, **Moves per Day** and **Escalation
+  Email** - see [Data Collector ownership](#data-collector-ownership).
 
 ## Device Rules
 
@@ -377,6 +379,52 @@ Cacti's `db_switch_remote_to_main()`, as Cacti's own CLI tools do.
   Status and data queries also wait.
 * **Requirement:** this needs the Cacti fix that gives a remote collector's
   connection to the main server Cacti's SQL mode, which is in 1.2.32.
+
+### Data Collector ownership
+
+A Stream Device is not polled, so it belongs to the Data Collector whose
+receiver gets its data, and only the Device can move itself. Cacti locks its
+**Poller Association** on the Device edit page, and the **Change Device
+Settings** action leaves the Data Collector of Stream Devices alone.
+
+Each receiver records the Devices it hears from in `stream_host_collectors`.
+Every polling cycle the main server compares them:
+
+* **Move:** a Data Collector is live while it keeps hearing from the Device
+  about as often as the sender reports. When the only live collector is
+  another one, which has received at least two batches, the Device moves
+  there. Cacti's own move steps run: the old remote collector drops the
+  Device, or is told to once reachable, and the new one gets a copy. A
+  remote collector that is not up gets its copy once it is (**Waiting for
+  Collector**).
+* **Checking Two Collectors:** a sender switching collectors can briefly
+  reach both, so two live collectors only become a conflict once they stay
+  live together for five minutes (or the timeout, if shorter). A sender that
+  reports elsewhere for a moment and comes back changes nothing.
+* **Backlog:** a batch whose newest sample is older than the timeout, such
+  as a broker queue drained after a receiver restarts, does not count as
+  the Device reporting to that collector.
+
+These cases need a person. The Device stays where it is and does not move
+automatically. The plugin logs a warning and emails the **Escalation Email**
+addresses, if any. **Data Streams > Devices** shows the Collector State; its
+**Needs Attention** filter lists these Devices. The state clears by itself
+once the evidence agrees again.
+
+| Collector State | Cause | Usual fix |
+|-----------------|-------|-----------|
+| Reporting to Two Collectors | One sender reports to receivers on two Data Collectors at once: two Telegraf outputs, or a load balancer or DNS name spread across collectors | Point the sender at one collector |
+| Two Senders, One Name | Different addresses report the same host name, such as cloned images, containers or `localhost` | Give the senders unique names, or set Telegraf's `hostname` |
+| Shared Broker Topic | Receivers on two Data Collectors subscribe to the same MQTT or AMQP topic, so each gets every message | Give each collector its own topic or receiver |
+| Moving Too Often | The Device moved **Moves per Day** times in a day | Find why the sender keeps changing collectors |
+| Collector Disabled / Unknown Collector | The collector receiving the Device is disabled, or is not a Cacti Data Collector | Enable it, or fix the receiver's configuration |
+| Collector Not Up | The Device's new remote collector has not been reachable for an hour to receive its copy | Bring the collector up; the copy is retried every cycle |
+| Move Needed | **Move Stream Devices Automatically** is off and another collector receives the Device | Turn the setting on, or fix the sender |
+
+While a Device reports to two Data Collectors, or two senders share its name,
+only the Device's own Data Collector writes its values to Boost. Writing both
+would store each time twice, or mix two senders' counters in one data source.
+The other collector logs how many values it dropped.
 
 ## Device status
 

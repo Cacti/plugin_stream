@@ -53,6 +53,9 @@ it('creates every stream table via the plugin table-creation API', function () {
 		'stream_hosts',
 		'stream_classes_detected',
 		'stream_data_source_status',
+		'stream_host_collectors',
+		'stream_collector_state',
+		'stream_collector_events',
 		'stream_statsd_state',
 		'stream_device_rules',
 	));
@@ -104,6 +107,9 @@ it('creates every table with the expected primary key', function () {
 		'stream_hosts'                => 'provider_id`,`host',
 		'stream_classes_detected'     => 'provider_id`,`class',
 		'stream_data_source_status'   => 'local_data_id',
+		'stream_host_collectors'      => 'host_id`,`poller_id',
+		'stream_collector_state'      => 'host_id',
+		'stream_collector_events'     => 'id',
 		'stream_statsd_state'         => 'receiver_id`,`host',
 		'stream_device_rules'         => 'id',
 	));
