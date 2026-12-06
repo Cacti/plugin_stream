@@ -25,6 +25,7 @@
 require_once(__DIR__ . '/catalogue.php');
 require_once(__DIR__ . '/boost.php');
 require_once(__DIR__ . '/rules.php');
+require_once(__DIR__ . '/statsd.php');
 
 // Cacti 1.2.32 and develop define the Stream Device availability method
 if (!defined('AVAIL_STREAM')) {

@@ -59,6 +59,9 @@ include_once($cacti_base . '/lib/poller.php');
 include_once($cacti_base . '/plugins/stream/setup.php');
 include_once($cacti_base . '/plugins/stream/includes/functions.php');
 
+/* receivers are configured on the main Cacti server */
+stream_use_main_database();
+
 $shortopts = 'VvHh';
 $longopts = array(
 	'systemd',
@@ -146,7 +149,7 @@ function start($systemd = true) {
 		ON sp.id = sr.provider_id
 		WHERE sr.enabled = "on" 
 		AND sp.enabled = "on" 
-		AND sp.method = "mqtt"
+		AND sp.method IN ("mqtt", "udp")
 		AND sr.poller_id = ?',
 		array($config['poller_id']));
 
@@ -186,7 +189,7 @@ function check_processes() {
 		ON sp.id = sr.provider_id
 		WHERE sr.enabled = "on" 
 		AND sp.enabled = "on" 
-		AND sp.method = "mqtt"
+		AND sp.method IN ("mqtt", "udp")
 		AND sr.poller_id = ?',
 		array($config['poller_id']));
 

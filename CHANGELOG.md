@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Add Device Templates for Telegraf and collectd Linux hosts and for StatsD applications (native and through Telegraf) in `templates/stream_device_templates.xml`, with 44 Graph Templates and 16 Stream Data Queries whose draft files are in `resource/stream_queries` until they move to Cacti's resource directory; Devices created by automation get their template and Device Class.
+- Add a native statsd server over UDP, HTTPS and MQTT, which aggregates counters, gauges, timers, histograms, distributions and sets per sender like the etsy statsd daemon, stores the catalogued statistics every flush interval (catalogued emitter classes such as Envoy as well), and feeds the StatsD Application Device Template.
+- Fix `stream.php` failing on Cacti 1.2.x, which has no `include/global_path.php` and needs its HTML helpers loaded before its languages.
 - Write everything a remote Data Collector receives to the main Cacti server, as Cacti's design expects: Boost output, Devices, Device status, data query results and the Stream tables. Offline collectors queue Boost output locally for Cacti's recovery and hold back new Devices. `stream_hosts` records the receiving Data Collector, which the Stream Devices page shows.
 - Add Stream Device Rules (Data Streams > Device Rules): matched in sequence by provider, hostname wildcard or regular expression, address network and tag, they set the Device Template, Description, Site, Location, External ID and Down Timeout of new Devices with substitutions, or ignore senders; they can be applied to existing Stream Devices, and replace the Device Tag Detection settings, which upgrades turn into a rule.
 - Fix the Stream Devices page failing on senders without tags or classes.

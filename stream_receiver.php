@@ -115,7 +115,7 @@ if (function_exists('pcntl_signal')) {
 	pcntl_signal(SIGHUP, 'sig_handler');
 }
 
-$receiver  = db_fetch_row_prepared('SELECT sr.*, sp.provider
+$receiver  = db_fetch_row_prepared('SELECT sr.*, sp.provider, sp.method
 	FROM stream_receivers AS sr
 	INNER JOIN stream_providers AS sp
 	ON sp.id = sr.provider_id
@@ -138,8 +138,9 @@ if (cacti_sizeof($receiver)) {
 
 	cacti_log("WARNING: Stream Receiver child:$stream_id is starting up", false, 'STREAM');
 
-	// Telegraf MQTT Receiver
-	if ($receiver['provider'] == 'telegraf' || $receiver['provider'] == 'collectd') {
+	if ($receiver['method'] == 'udp') {
+		start_udp_receiver($receiver);
+	} elseif ($receiver['method'] == 'mqtt') {
 		if (!stream_mqtt_available()) {
 			cacti_log("ERROR: Stream Receiver child:$stream_id needs the php-mqtt/client library, which Cacti 1.2.32 and later include.  See the Stream plugin README.", false, 'STREAM');
 		} else {
@@ -182,7 +183,7 @@ exit(0);
  *                          name, used for heartbeat_process() calls.
  */
 function start_mqtt_receiver($receiver) {
-	global $config, $client, $reload, $taskname;
+	global $config, $client, $reload, $taskname, $statsd_states, $statsd_receiver;
 
 	$server    = $receiver['server'];
 	$port      = $receiver['port'];
@@ -212,8 +213,20 @@ function start_mqtt_receiver($receiver) {
 		if (is_object($client)) {
 			debug('About to Subscribe');
 
+			if (($receiver['provider'] ?? '') == 'statsd') {
+				$statsd_states   = array();
+				$statsd_receiver = $receiver;
+
+				register_shutdown_function('stream_statsd_flush_due', true);
+
+				// statsd values are aggregated here and stored every flush interval
+				$client->registerLoopEventHandler(function ($client, $elapsed) {
+					stream_statsd_flush_due(false);
+				});
+			}
+
 			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use (&$receiver, $poller_id, $taskname) {
-				global $reload;
+				global $reload, $statsd_states;
 
 				static $last_update = false;
 
@@ -239,6 +252,8 @@ function start_mqtt_receiver($receiver) {
 						process_telegraf($message, $host, $receiver['id'], $receiver['provider_id']);
 					} elseif ($receiver['provider'] == 'collectd') {
 						process_collectd_mqtt($topic, $message, $receiver['id'], $receiver['provider_id']);
+					} elseif ($receiver['provider'] == 'statsd') {
+						stream_statsd_collect($statsd_states, $message, $host, '', time());
 					}
 				} else {
 					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
@@ -260,6 +275,133 @@ function start_mqtt_receiver($receiver) {
 		}
 	} catch (MqttClientException $e) {
 		printf('Unable to subscribe to the topic due to %s' . PHP_EOL, $e);
+	}
+}
+
+/**
+ * Stores the aggregated statsd values when the flush interval is over, or
+ * always when $force is set.  The UDP and MQTT statsd receivers call it from
+ * their loops, and on shutdown so the last interval is not lost.
+ *
+ * @param bool $force Flush even when the interval is not over.
+ *
+ * @return void
+ *
+ * @global array $statsd_states   Sender => aggregation state.
+ * @global array $statsd_receiver The receiver.
+ */
+function stream_statsd_flush_due(bool $force) {
+	global $statsd_states, $statsd_receiver, $statsd_next;
+
+	if (!is_array($statsd_receiver) || !cacti_sizeof($statsd_receiver)) {
+		return;
+	}
+
+	$interval = max(1, (int) ($statsd_receiver['flush_interval'] ?? 60));
+	$now      = time();
+
+	if ($statsd_next === null) {
+		$statsd_next = $now + $interval;
+	}
+
+	if (!$force && $now < $statsd_next) {
+		return;
+	}
+
+	if (!is_array($statsd_states)) {
+		$statsd_states = array();
+	}
+
+	$stored = stream_statsd_flush_all($statsd_states, (int) $statsd_receiver['id'], (int) $statsd_receiver['provider_id'], $now);
+
+	debug(sprintf('Flushed %d statsd values for %d senders', $stored, cacti_sizeof($statsd_states)));
+
+	$statsd_next = $now + $interval;
+}
+
+/**
+ * Listens for statsd datagrams on the receiver's address and port (8125 by
+ * default), aggregates them per sender and stores them every flush interval.
+ * A datagram's sender is its host tag, or the address it came from.
+ *
+ * @param array $receiver The stream_receivers row.
+ *
+ * @return void
+ */
+function start_udp_receiver($receiver) {
+	global $config, $reload, $taskname, $statsd_states, $statsd_receiver;
+
+	$bind = $receiver['server'] != '' ? $receiver['server'] : '0.0.0.0';
+	$port = $receiver['port'] > 0 ? (int) $receiver['port'] : 8125;
+	$url  = 'udp://' . (strpos($bind, ':') !== false ? '[' . $bind . ']' : $bind) . ':' . $port;
+
+	$socket = @stream_socket_server($url, $errno, $errstr, STREAM_SERVER_BIND);
+
+	if ($socket === false) {
+		cacti_log(sprintf('ERROR: Stream Receiver %d could not listen on %s: %s', $receiver['id'], $url, $errstr), false, 'STREAM');
+
+		return;
+	}
+
+	stream_set_blocking($socket, false);
+
+	$statsd_states   = array();
+	$statsd_receiver = $receiver;
+
+	register_shutdown_function('stream_statsd_flush_due', true);
+
+	debug("Listening on $url");
+
+	$last_beat = 0;
+
+	while (true) {
+		if (function_exists('pcntl_signal_dispatch')) {
+			pcntl_signal_dispatch();
+		}
+
+		if ($reload) {
+			$fresh = db_fetch_row_prepared('SELECT sr.*, sp.provider, sp.method
+				FROM stream_receivers AS sr
+				INNER JOIN stream_providers AS sp
+				ON sp.id = sr.provider_id
+				WHERE sr.id = ?',
+				array($receiver['id']));
+
+			if (cacti_sizeof($fresh)) {
+				$statsd_receiver = $fresh;
+			}
+
+			$reload = false;
+		}
+
+		$read   = array($socket);
+		$write  = null;
+		$except = null;
+
+		if (@stream_select($read, $write, $except, 1, 0) > 0) {
+			// Drain what is waiting, a bounded number at a time so flushes stay on time
+			for ($i = 0; $i < 10000; $i++) {
+				$data = @stream_socket_recvfrom($socket, 65535, 0, $peer);
+
+				if ($data === false || $data === '') {
+					break;
+				}
+
+				if (is_receiver_enabled($receiver['id'])) {
+					$address = stream_statsd_peer_address((string) $peer);
+
+					stream_statsd_collect($statsd_states, $data, $address, $address, time());
+				}
+			}
+		}
+
+		stream_statsd_flush_due(false);
+
+		if (time() - $last_beat >= 60) {
+			heartbeat_process('stream', $taskname, $config['poller_id'], getmypid());
+
+			$last_beat = time();
+		}
 	}
 }
 

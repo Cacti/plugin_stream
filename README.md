@@ -151,6 +151,53 @@ MQTT receivers subscribe to `<topic>/#` on their broker. Telegraf publishes
 `<topic>/<host>/<measurement>` with `data_format = "json"`; collectd's MQTT
 plugin publishes `<topic>/<host>/<plugin>[-<instance>]/<type>[-<instance>]`.
 
+### StatsD
+
+The plugin is its own statsd server. Senders send raw events
+(`name:value|type[|@rate][|#tag:value,...]`, types `c`, `g`, `ms`, `h`, `d`
+and `s`), and the plugin aggregates them per sender like the etsy statsd
+daemon. Every flush interval it stores the statistics named in
+`catalogue/statsd.json`:
+
+* counters: count and rate;
+* gauges: the value, with `+n` and `-n` adjusting it;
+* timers, histograms and distributions: count, count_ps, lower, upper,
+  mean, median, std, sum, sum_squares, and the 90th percentile statistics
+  (distributions also get the 95th and 99th);
+* sets: the number of unique values.
+
+Each metric is stored under its generic class (`statsd_counter` and so on,
+indexed by the metric name), which the StatsD Application Device Template's
+data queries graph. Metrics of a catalogued emitter, such as
+`envoy.cluster.<cluster>.upstream_cx_total`, are stored under the emitter's
+class as well.
+
+Idle counters, timers and sets are sent as 0, and idle gauges repeat their
+value, for an hour. Then the metric is forgotten.
+
+A sender is its `host` (or `hostname`) tag when it sends one. Otherwise it
+is the address the data came from, or for MQTT, the host in the topic.
+
+* **UDP** - the native statsd transport. Enable the **StatsD UDP** receiver
+  and set the address and port to listen on (8125 by default). The Stream
+  receiver service runs it and flushes every **Flush Interval**, 1 minute by
+  default to match the Stream Device Templates.
+* **HTTPS** - post the lines to `stream.php`, as `text/plain`. They are
+  recognised by their format, or by `?provider=statsd`, and the bearer token
+  works as for the other providers. Requests are stateless, so the
+  aggregation is kept in the database and the Stream poller flushes it every
+  polling cycle.
+* **MQTT** - the **StatsD MQTT** receiver subscribes to `<topic>/#`. Publish
+  the lines to `<topic>/<host>`.
+
+```
+echo "checkout.orders:1|c|#host:app01" | nc -u -w0 cacti.example.com 8125
+curl -H 'Authorization: Bearer <token>' --data-binary 'checkout.latency:42|ms' https://cacti.example.com/cacti/plugins/stream/stream.php
+```
+
+Telegraf's statsd input aggregates on its own and sends Telegraf metrics; it
+uses the Telegraf StatsD Application template instead.
+
 ### collectd counters and StoreRates
 
 collectd's StoreRates option turns counters into per second rates before they

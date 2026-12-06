@@ -52,6 +52,7 @@ it('creates every stream table via the plugin table-creation API', function () {
 		'stream_metrics_last',
 		'stream_hosts',
 		'stream_classes_detected',
+		'stream_statsd_state',
 		'stream_device_rules',
 	));
 
@@ -62,14 +63,15 @@ it('creates every stream table via the plugin table-creation API', function () {
 	}
 });
 
-it('seeds the 4 built-in stream providers and their default receivers', function () {
+it('seeds the built-in stream providers and their default receivers', function () {
 	stream_setup_table();
 
 	$providerSeeds = array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_providers') !== false;
 	});
 
-	expect($providerSeeds)->toHaveCount(4);
+	// Telegraf and collectd by id, and the three StatsD providers by hash
+	expect($providerSeeds)->toHaveCount(7);
 
 	$receiverSeeds = array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_receivers') !== false;
@@ -100,6 +102,7 @@ it('creates every table with the expected primary key', function () {
 		'stream_metrics_last'         => 'provider_id`,`receiver_id`,`host`,`class`,`class_index`,`field',
 		'stream_hosts'                => 'provider_id`,`host',
 		'stream_classes_detected'     => 'provider_id`,`class',
+		'stream_statsd_state'         => 'receiver_id`,`host',
 		'stream_device_rules'         => 'id',
 	));
 });

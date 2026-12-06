@@ -117,9 +117,13 @@ if ($config['poller_id'] == 1) {
 }
 
 $reindexed = 0;
+$statsd    = 0;
 $status    = array('up' => 0, 'down' => 0);
 
 if (stream_use_main_database()) {
+	/* statsd values posted over HTTPS are aggregated between polling cycles */
+	$statsd = stream_statsd_flush_http((int) $config['poller_id']);
+
 	/* stream devices are not polled, so their data queries are re-run here when their instances change */
 	$reindexed = stream_reindex_devices((int) $config['poller_id']);
 
@@ -133,7 +137,7 @@ if (stream_use_main_database()) {
 
 $end = microtime(true);
 
-cacti_log(sprintf('STREAM STATS: Time:%0.2f Reindexed:%d DevicesUp:%d DevicesDown:%d', $end - $start, $reindexed, $status['up'], $status['down']), false, 'SYSTEM');
+cacti_log(sprintf('STREAM STATS: Time:%0.2f StatsD:%d Reindexed:%d DevicesUp:%d DevicesDown:%d', $end - $start, $statsd, $reindexed, $status['up'], $status['down']), false, 'SYSTEM');
 
 if (!$force) {
 	unregister_process('stream', 'poller', $config['poller_id']);

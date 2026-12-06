@@ -104,6 +104,32 @@ function stream_setup_table() {
 			$provider);
 	}
 
+	/*
+	 * Providers added later are found by their hash, since an administrator
+	 * may already have used the next ids.
+	 */
+	$providers = array(
+		array(md5('plugin_stream:provider:statsd_udp'),  'StatsD UDP',        'statsd', 'udp'),
+		array(md5('plugin_stream:provider:statsd_http'), 'StatsD HTTP/HTTPS', 'statsd', 'http'),
+		array(md5('plugin_stream:provider:statsd_mqtt'), 'StatsD MQTT',       'statsd', 'mqtt'),
+	);
+
+	foreach ($providers as $provider) {
+		$id = db_fetch_cell_prepared('SELECT id FROM stream_providers WHERE hash = ?', array($provider[0]));
+
+		if ($id) {
+			db_execute_prepared('UPDATE stream_providers
+				SET name = ?, provider = ?, method = ?, system = 1
+				WHERE id = ?',
+				array($provider[1], $provider[2], $provider[3], $id));
+		} else {
+			db_execute_prepared('INSERT INTO stream_providers
+				(hash, name, provider, method, system)
+				VALUES (?, ?, ?, ?, 1)',
+				$provider);
+		}
+	}
+
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -147,6 +173,11 @@ function stream_setup_table() {
 			WHERE provider_id = 4");
 	}
 
+	// How often a statsd receiver ends an aggregation interval, in seconds
+	if (!db_column_exists('stream_receivers', 'flush_interval')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'flush_interval', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '60', 'after' => 'store_rates'));
+	}
+
 	/**
 	 * Earlier versions inserted the built-in receivers again on every upgrade
 	 * and misspelled their names.  Correct the names and topic, then keep only
@@ -184,6 +215,25 @@ function stream_setup_table() {
 			(id, poller_id, provider_id, name, enabled, server, port, username, password, topic, store_rates)
 			VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
 			$receiver);
+	}
+
+	// Receivers of providers added later, inserted when their provider has none
+	$receivers = array(
+		// The UDP listener opens a port, so it waits until an administrator enables it
+		array('statsd_udp',  'StatsD UDP',              '',   '0.0.0.0',   8125, '',      '',      ''),
+		array('statsd_http', 'StatsD HTTP/HTTPS',       'on', '',          0,    '',      '',      ''),
+		array('statsd_mqtt', 'StatsD MQTT (Localhost)', 'on', 'localhost', 1883, 'guest', 'guest', 'statsd'),
+	);
+
+	foreach ($receivers as $receiver) {
+		$provider_id = db_fetch_cell_prepared('SELECT id FROM stream_providers WHERE hash = ?', array(md5('plugin_stream:provider:' . $receiver[0])));
+
+		if ($provider_id && !db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_receivers WHERE provider_id = ?', array($provider_id))) {
+			db_execute_prepared('INSERT INTO stream_receivers
+				(poller_id, provider_id, name, enabled, server, port, username, password, topic)
+				VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)',
+				array_merge(array($provider_id), array_slice($receiver, 1)));
+		}
 	}
 
 	$data = array();
@@ -299,6 +349,18 @@ function stream_setup_table() {
 	$data['comment'] = 'Holds the sum of all classes and fields that have been detected since installation or when they were cleared';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_classes_detected', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'state', 'type' => 'mediumtext', 'NULL' => true);
+	$data['columns'][] = array('name' => 'last_updated', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['receiver_id', 'host'];
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'statsd aggregation state of HTTPS senders until the Stream poller flushes it';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_statsd_state', stream_create_definition($data));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);

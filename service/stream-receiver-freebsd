@@ -43,6 +43,9 @@ include_once($cacti_base . '/lib/poller.php');
 include_once($cacti_base . '/plugins/stream/setup.php');
 include_once($cacti_base . '/plugins/stream/includes/functions.php');
 
+/* receivers are configured on the main Cacti server */
+stream_use_main_database();
+
 global $global, $cacti_base;
 
 print 'NOTE: Starting Stream Collection' . PHP_EOL;

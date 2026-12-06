@@ -41,6 +41,17 @@ if ($enabled && stripos($agent, 'collectd') !== false && !is_json($raw_post)) {
 	exit(0);
 }
 
+// statsd lines, from any agent; ?provider=statsd also selects it
+if ($enabled && !is_json($raw_post) && (($_GET['provider'] ?? '') === 'statsd' || stream_statsd_detect($raw_post))) {
+	$receiver = stream_http_accept('statsd', $host);
+
+	stream_statsd_http($raw_post, $host, $receiver);
+
+	http_response_code(204);
+
+	exit(0);
+}
+
 if (is_json($raw_post)) {
 	if (stripos($agent, 'Telegraf') !== false && $enabled) {
 		$provider = 'telegraf';
@@ -51,28 +62,7 @@ if (is_json($raw_post)) {
 	}
 
 	if ($provider !== '') {
-		$receiver = stream_http_receiver($provider, (int) $config['poller_id']);
-
-		if (!cacti_sizeof($receiver)) {
-			if (debounce_run_notification('stream_no_receiver_' . $provider . '_' . $host, 14410)) {
-				cacti_log("WARNING: A $provider stream from $host arrived, but $provider has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
-			}
-
-			http_response_code(404);
-
-			exit(0);
-		}
-
-		if (!stream_http_request_authorized($receiver)) {
-			if (debounce_run_notification('stream_unauthorized_' . $receiver['id'] . '_' . $host, 3600)) {
-				cacti_log("WARNING: Rejected a $provider stream from $host without a valid bearer token for Stream Receiver {$receiver['id']}", false, 'STREAM');
-			}
-
-			header('WWW-Authenticate: Bearer');
-			http_response_code(401);
-
-			exit(0);
-		}
+		$receiver = stream_http_accept($provider, $host);
 
 		if ($provider == 'telegraf') {
 			process_telegraf($raw_post, $host, $receiver['id'], $receiver['provider_id']);
@@ -137,3 +127,41 @@ print '<hr>';
 print '<h3>' . COPYRIGHT_YEARS . '</h3>';
 print '</body></html>';
 
+/**
+ * Finds the enabled HTTP/HTTPS receiver of a provider on this Data Collector
+ * and checks the request's bearer token.  Ends the request with 404 when
+ * there is no receiver and 401 when the token is wrong.
+ *
+ * @param string $provider The provider name.
+ * @param string $host     The client address.
+ *
+ * @return array The receiver.
+ */
+function stream_http_accept(string $provider, string $host): array {
+	global $config;
+
+	$receiver = stream_http_receiver($provider, (int) $config['poller_id']);
+
+	if (!cacti_sizeof($receiver)) {
+		if (debounce_run_notification('stream_no_receiver_' . $provider . '_' . $host, 14410)) {
+			cacti_log("WARNING: A $provider stream from $host arrived, but $provider has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
+		}
+
+		http_response_code(404);
+
+		exit(0);
+	}
+
+	if (!stream_http_request_authorized($receiver)) {
+		if (debounce_run_notification('stream_unauthorized_' . $receiver['id'] . '_' . $host, 3600)) {
+			cacti_log("WARNING: Rejected a $provider stream from $host without a valid bearer token for Stream Receiver {$receiver['id']}", false, 'STREAM');
+		}
+
+		header('WWW-Authenticate: Bearer');
+		http_response_code(401);
+
+		exit(0);
+	}
+
+	return $receiver;
+}

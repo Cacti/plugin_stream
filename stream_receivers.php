@@ -81,6 +81,11 @@ function form_save() {
 		$save['topic']       = form_input_validate(get_nfilter_request_var('topic'), 'topic', '', true, 3);
 		$save['token']       = form_input_validate(get_nfilter_request_var('token'), 'token', '^[A-Za-z0-9._~+\/=-]*$', true, 3);
 		$save['store_rates'] = isset_request_var('store_rates') ? 'on':'';
+		$save['flush_interval'] = form_input_validate(get_nfilter_request_var('flush_interval'), 'flush_interval', '^[0-9]+$', true, 3);
+
+		if (empty($save['flush_interval'])) {
+			$save['flush_interval'] = 60;
+		}
 
 		if (!is_error_message()) {
 			$id = sql_save($save, 'stream_receivers');
@@ -272,7 +277,7 @@ function receiver_edit() {
 		'server' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('Server Name', 'stream'),
-			'description'   => __('The server hostname to connect to.', 'stream'),
+			'description'   => __('The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address.', 'stream'),
 			'value'         => '|arg1:server|',
 			'max_length'    => '100',
 			'size'          => '60',
@@ -280,7 +285,7 @@ function receiver_edit() {
 		'port' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('Port Number', 'stream'),
-			'description'   => __('The server port to connect to.', 'stream'),
+			'description'   => __('The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125.', 'stream'),
 			'value'         => '|arg1:port|',
 			'max_length'    => '5',
 			'size'          => '5',
@@ -323,6 +328,19 @@ function receiver_edit() {
 			'description'   => __('Check when collectd\'s StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd\'s default is false for write_http and AMQP, and true for MQTT.', 'stream'),
 			'value'         => '|arg1:store_rates|',
 			'default'       => '',
+		),
+		'flush_interval' => array(
+			'method'        => 'drop_array',
+			'friendly_name' => __('Flush Interval', 'stream'),
+			'description'   => __('How often statsd values are aggregated and stored, like the statsd daemon\'s flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead.', 'stream'),
+			'value'         => '|arg1:flush_interval|',
+			'array'         => array(
+				10  => __('%d Seconds', 10, 'stream'),
+				30  => __('%d Seconds', 30, 'stream'),
+				60  => __('%d Minute', 1, 'stream'),
+				300 => __('%d Minutes', 5, 'stream'),
+			),
+			'default'       => 60,
 		),
 		'classes' => array(
 			'method'        => 'other',
@@ -390,16 +408,18 @@ function receiver_edit() {
 
 	form_save_button('stream_receivers.php', 'return');
 
-	$mqtt_providers = array_rekey(
-		db_fetch_assoc('SELECT sp.id
-			FROM stream_receivers AS sr
-			INNER JOIN stream_providers AS sp
-			ON sr.provider_id = sp.id
-			WHERE sp.method = "mqtt"'),
-		'id', 'id'
-	);
+	$methods = json_encode(array_rekey(
+		db_fetch_assoc('SELECT id, method
+			FROM stream_providers'),
+		'id', 'method'
+	));
 
-	$mqtt = json_encode($mqtt_providers);
+	$statsd = json_encode(array_rekey(
+		db_fetch_assoc('SELECT id
+			FROM stream_providers
+			WHERE provider = "statsd"'),
+		'id', 'id'
+	));
 
 	$collectd = json_encode(array_rekey(
 		db_fetch_assoc('SELECT id
@@ -410,7 +430,8 @@ function receiver_edit() {
 
 	?>
 	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
-	var mqtt     = <?php print $mqtt;?>;
+	var methods  = <?php print $methods;?>;
+	var statsd   = <?php print $statsd;?>;
 	var collectd = <?php print $collectd;?>;
 
 	$(function() {
@@ -423,25 +444,17 @@ function receiver_edit() {
 
 	function updateProvider() {
 		var value  = $('#provider_id').val();
-		var exists = mqtt[value];
+		var method = methods[value];
 
 		$('#row_store_rates').toggle(collectd[value] !== undefined);
+		$('#row_flush_interval').toggle(statsd[value] !== undefined && method != 'http');
 
-		if (exists) {
-			$('#row_server').show();
-			$('#row_port').show();
-			$('#row_username').show();
-			$('#row_password').show();
-			$('#row_topic').show();
-			$('#row_token').hide();
-		} else {
-			$('#row_server').hide();
-			$('#row_port').hide();
-			$('#row_username').hide();
-			$('#row_password').hide();
-			$('#row_topic').hide();
-			$('#row_token').show();
-		}
+		$('#row_server').toggle(method == 'mqtt' || method == 'udp');
+		$('#row_port').toggle(method == 'mqtt' || method == 'udp');
+		$('#row_username').toggle(method == 'mqtt');
+		$('#row_password').toggle(method == 'mqtt');
+		$('#row_topic').toggle(method == 'mqtt');
+		$('#row_token').toggle(method == 'http');
 
 		if ($('poller_id').val() == 1) {
 			$('#provider_id option[value=1]').prop('disabled', true);
