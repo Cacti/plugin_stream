@@ -292,7 +292,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'changed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['primary'] = ['provider', 'graph_template_id'];
 	$data['type'] = 'InnoDB';
-	$data['comment'] = 'Graph Templates whose graphs the Stream poller creates for a provider\'s data';
+	$data['comment'] = 'Graph Templates whose graphs the Stream poller creates from the data of a provider';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_template_associations', stream_create_definition($data));
 
