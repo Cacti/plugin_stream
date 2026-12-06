@@ -140,6 +140,12 @@ if (cacti_sizeof($receiver)) {
 
 	if ($receiver['method'] == 'udp') {
 		start_udp_receiver($receiver);
+	} elseif ($receiver['method'] == 'amqp') {
+		if (!stream_amqp_available()) {
+			cacti_log("ERROR: Stream Receiver child:$stream_id needs the php-amqplib/php-amqplib library.  See the Stream plugin README.", false, 'STREAM');
+		} else {
+			start_amqp_receiver($receiver);
+		}
 	} elseif ($receiver['method'] == 'mqtt') {
 		if (!stream_mqtt_available()) {
 			cacti_log("ERROR: Stream Receiver child:$stream_id needs the php-mqtt/client library, which Cacti 1.2.32 and later include.  See the Stream plugin README.", false, 'STREAM');
@@ -402,6 +408,108 @@ function start_udp_receiver($receiver) {
 
 			$last_beat = time();
 		}
+	}
+}
+
+/**
+ * Consumes an AMQP exchange.  The receiver's topic names the exchange, which
+ * is declared as a durable topic exchange when it does not exist yet.  A
+ * durable queue, cacti.stream.<poller>.<receiver>, bound with #, keeps
+ * messages for up to 10 minutes while the receiver restarts.  Messages are
+ * acknowledged once they are processed.
+ *
+ * @param array $receiver The stream_receivers row.
+ *
+ * @return void
+ */
+function start_amqp_receiver($receiver) {
+	global $config, $reload, $taskname, $statsd_states, $statsd_receiver;
+
+	$server   = $receiver['server'] != '' ? $receiver['server'] : 'localhost';
+	$port     = $receiver['port'] > 0 ? (int) $receiver['port'] : 5672;
+	$exchange = $receiver['topic'] != '' ? $receiver['topic'] : $receiver['provider'];
+	$queue    = 'cacti.stream.' . $config['poller_id'] . '.' . $receiver['id'];
+
+	if ($receiver['provider'] == 'statsd') {
+		$statsd_states   = array();
+		$statsd_receiver = $receiver;
+
+		register_shutdown_function('stream_statsd_flush_due', true);
+	}
+
+	try {
+		$connection = new PhpAmqpLib\Connection\AMQPStreamConnection($server, $port, $receiver['username'], $receiver['password']);
+		$channel    = $connection->channel();
+
+		try {
+			$channel->exchange_declare($exchange, 'topic', true);
+		} catch (PhpAmqpLib\Exception\AMQPProtocolChannelException $e) {
+			// A passive declare of a missing exchange closes the channel
+			$channel = $connection->channel();
+			$channel->exchange_declare($exchange, 'topic', false, true, false);
+		}
+
+		$channel->queue_declare($queue, false, true, false, false, false, new PhpAmqpLib\Wire\AMQPTable(array('x-message-ttl' => 600000)));
+		$channel->queue_bind($queue, $exchange, '#');
+		$channel->basic_qos(0, 200, false);
+
+		debug("Consuming exchange $exchange on $server:$port through queue $queue");
+
+		$channel->basic_consume($queue, 'cacti-' . $config['poller_id'] . '-' . $receiver['id'], false, false, false, false, function ($message) use (&$receiver) {
+			global $statsd_states;
+
+			if (is_receiver_enabled($receiver['id'])) {
+				stream_amqp_dispatch($receiver, (string) $message->getBody(), (string) $message->getRoutingKey(), $statsd_states);
+			}
+
+			$message->ack();
+		});
+
+		$last_beat = 0;
+
+		while ($channel->is_consuming()) {
+			try {
+				$channel->wait(null, false, 1.0);
+			} catch (PhpAmqpLib\Exception\AMQPTimeoutException $e) {
+				// Nothing arrived; fall through to housekeeping
+			}
+
+			if (function_exists('pcntl_signal_dispatch')) {
+				pcntl_signal_dispatch();
+			}
+
+			if ($reload) {
+				$fresh = db_fetch_row_prepared('SELECT sr.*, sp.provider, sp.method
+					FROM stream_receivers AS sr
+					INNER JOIN stream_providers AS sp
+					ON sp.id = sr.provider_id
+					WHERE sr.id = ?',
+					array($receiver['id']));
+
+				if (cacti_sizeof($fresh)) {
+					$receiver = $fresh;
+
+					if ($receiver['provider'] == 'statsd') {
+						$statsd_receiver = $fresh;
+					}
+				}
+
+				$reload = false;
+			}
+
+			stream_statsd_flush_due(false);
+
+			if (time() - $last_beat >= 60) {
+				heartbeat_process('stream', $taskname, $config['poller_id'], getmypid());
+
+				$last_beat = time();
+			}
+		}
+
+		$channel->close();
+		$connection->close();
+	} catch (Throwable $e) {
+		cacti_log(sprintf('ERROR: Stream Receiver %d could not consume AMQP exchange %s on %s:%d: %s', $receiver['id'], $exchange, $server, $port, $e->getMessage()), false, 'STREAM');
 	}
 }
 

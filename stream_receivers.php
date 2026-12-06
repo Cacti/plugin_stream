@@ -309,7 +309,7 @@ function receiver_edit() {
 		'topic' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('Connection Topic', 'stream'),
-			'description'   => __('For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name.', 'stream'),
+			'description'   => __('For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #.', 'stream'),
 			'value'         => '|arg1:topic|',
 			'max_length'    => '30',
 			'size'          => '20',
@@ -449,11 +449,11 @@ function receiver_edit() {
 		$('#row_store_rates').toggle(collectd[value] !== undefined);
 		$('#row_flush_interval').toggle(statsd[value] !== undefined && method != 'http');
 
-		$('#row_server').toggle(method == 'mqtt' || method == 'udp');
-		$('#row_port').toggle(method == 'mqtt' || method == 'udp');
-		$('#row_username').toggle(method == 'mqtt');
-		$('#row_password').toggle(method == 'mqtt');
-		$('#row_topic').toggle(method == 'mqtt');
+		$('#row_server').toggle(method == 'mqtt' || method == 'udp' || method == 'amqp');
+		$('#row_port').toggle(method == 'mqtt' || method == 'udp' || method == 'amqp');
+		$('#row_username').toggle(method == 'mqtt' || method == 'amqp');
+		$('#row_password').toggle(method == 'mqtt' || method == 'amqp');
+		$('#row_topic').toggle(method == 'mqtt' || method == 'amqp');
 		$('#row_token').toggle(method == 'http');
 
 		if ($('poller_id').val() == 1) {

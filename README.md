@@ -6,7 +6,7 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 ## Features
 
 * Seamless integration with Cacti 1.2.32 and above
-* Telegraf and collectd based Stream Providers are supported for both MQTT and HTTPS JSON Stream types
+* Telegraf and collectd over HTTPS, MQTT and AMQP, and statsd (with its own aggregation, like the statsd daemon) over UDP, HTTPS, MQTT and AMQP
 * Leverages Cacti Graph and Data Templating engines
 * Discovers Devices from Stream data and automatically creates Cacti Devices and Graphs
 * Marks Stream Devices up or down by how long ago their data last arrived
@@ -197,6 +197,44 @@ curl -H 'Authorization: Bearer <token>' --data-binary 'checkout.latency:42|ms' h
 
 Telegraf's statsd input aggregates on its own and sends Telegraf metrics; it
 uses the Telegraf StatsD Application template instead.
+
+### AMQP
+
+AMQP receivers (**Telegraf AMQP**, **Collectd AMQP** and **StatsD AMQP**) need
+the php-amqplib library described under Requirements. A receiver's **Topic**
+is the exchange. The receiver declares the exchange as a durable topic
+exchange if it does not exist, and binds a durable queue,
+`cacti.stream.<poller>.<receiver>`, to it with `#`. The queue keeps messages
+for up to 10 minutes while the receiver restarts. Each message is
+acknowledged once it is processed.
+
+Telegraf:
+
+```toml
+[[outputs.amqp]]
+  brokers = ["amqp://cacti.example.com:5672/"]
+  exchange = "telegraf"
+  exchange_type = "topic"
+  routing_tag = "host"
+  data_format = "json"
+```
+
+collectd:
+
+```
+<Plugin amqp>
+  <Publish "cacti">
+    Host "cacti.example.com"
+    Exchange "collectd"
+    ExchangeType "topic"
+    Format "JSON"
+    StoreRates false
+  </Publish>
+</Plugin>
+```
+
+statsd lines can be published to the `statsd` exchange. The routing key names
+the sender, unless a line carries a `host` tag.
 
 ### collectd counters and StoreRates
 

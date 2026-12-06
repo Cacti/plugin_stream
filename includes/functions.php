@@ -1083,6 +1083,34 @@ function stream_amqp_available(): bool {
 }
 
 /**
+ * Processes one AMQP message.  Telegraf and collectd messages carry their
+ * host; a statsd message's sender is its host tag or the routing key.
+ *
+ * @param array      $receiver      The receiver, with its provider name.
+ * @param string     $body          The message body.
+ * @param string     $routing_key   The message's routing key.
+ * @param array|null $statsd_states The statsd aggregation states, updated.
+ *
+ * @return int The number of values or events taken.
+ */
+function stream_amqp_dispatch(array $receiver, string $body, string $routing_key, ?array &$statsd_states): int {
+	switch ($receiver['provider']) {
+		case 'telegraf':
+			return (int) process_telegraf($body, $routing_key, $receiver['id'], $receiver['provider_id']);
+		case 'collectd':
+			return (int) process_collectd($body, $routing_key, $receiver['id'], $receiver['provider_id']);
+		case 'statsd':
+			if (!is_array($statsd_states)) {
+				$statsd_states = array();
+			}
+
+			return stream_statsd_collect($statsd_states, $body, $routing_key !== '' ? $routing_key : 'amqp', '', time());
+	}
+
+	return 0;
+}
+
+/**
  * Determines whether a stream receiver (and its associated provider) is
  * currently enabled, caching the result per-receiver for up to one
  * minute to avoid repeated database lookups on high-frequency streams.

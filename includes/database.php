@@ -112,6 +112,9 @@ function stream_setup_table() {
 		array(md5('plugin_stream:provider:statsd_udp'),  'StatsD UDP',        'statsd', 'udp'),
 		array(md5('plugin_stream:provider:statsd_http'), 'StatsD HTTP/HTTPS', 'statsd', 'http'),
 		array(md5('plugin_stream:provider:statsd_mqtt'), 'StatsD MQTT',       'statsd', 'mqtt'),
+		array(md5('plugin_stream:provider:telegraf_amqp'), 'Telegraf AMQP',   'telegraf', 'amqp'),
+		array(md5('plugin_stream:provider:collectd_amqp'), 'Collectd AMQP',   'collectd', 'amqp'),
+		array(md5('plugin_stream:provider:statsd_amqp'),   'StatsD AMQP',     'statsd',   'amqp'),
 	);
 
 	foreach ($providers as $provider) {
@@ -223,6 +226,10 @@ function stream_setup_table() {
 		array('statsd_udp',  'StatsD UDP',              '',   '0.0.0.0',   8125, '',      '',      ''),
 		array('statsd_http', 'StatsD HTTP/HTTPS',       'on', '',          0,    '',      '',      ''),
 		array('statsd_mqtt', 'StatsD MQTT (Localhost)', 'on', 'localhost', 1883, 'guest', 'guest', 'statsd'),
+		// For AMQP the topic is the exchange
+		array('telegraf_amqp', 'Telegraf AMQP (Localhost)', 'on', 'localhost', 5672, 'guest', 'guest', 'telegraf'),
+		array('collectd_amqp', 'Collectd AMQP (Localhost)', 'on', 'localhost', 5672, 'guest', 'guest', 'collectd'),
+		array('statsd_amqp',   'StatsD AMQP (Localhost)',   'on', 'localhost', 5672, 'guest', 'guest', 'statsd'),
 	);
 
 	foreach ($receivers as $receiver) {

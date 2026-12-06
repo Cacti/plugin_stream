@@ -106,3 +106,12 @@ it('adds the catalogued emitter class of a metric', function () {
 	expect($rows['statsd_counter|envoy.cluster.backend.upstream_cx_total|count'])->toBe(array(4.0, 'absolute'));
 	expect(stream_statsd_emitter('unknown.metric', array()))->toBeNull();
 });
+
+it('names a statsd sender over AMQP by its routing key unless it sends a host tag', function () {
+	$states   = null;
+	$receiver = array('id' => 10, 'provider_id' => 10, 'provider' => 'statsd');
+
+	expect(stream_amqp_dispatch($receiver, "a.hits:1|c\nb.hits:1|c|#host:tagged", 'web07', $states))->toBe(2);
+	expect(array_keys($states))->toBe(array('web07', 'tagged'));
+	expect(stream_amqp_dispatch(array('provider' => 'unknown') + $receiver, 'x:1|c', 'web07', $states))->toBe(0);
+});

@@ -149,7 +149,7 @@ function start($systemd = true) {
 		ON sp.id = sr.provider_id
 		WHERE sr.enabled = "on" 
 		AND sp.enabled = "on" 
-		AND sp.method IN ("mqtt", "udp")
+		AND sp.method IN ("mqtt", "udp", "amqp")
 		AND sr.poller_id = ?',
 		array($config['poller_id']));
 
@@ -189,7 +189,7 @@ function check_processes() {
 		ON sp.id = sr.provider_id
 		WHERE sr.enabled = "on" 
 		AND sp.enabled = "on" 
-		AND sp.method IN ("mqtt", "udp")
+		AND sp.method IN ("mqtt", "udp", "amqp")
 		AND sr.poller_id = ?',
 		array($config['poller_id']));
 
