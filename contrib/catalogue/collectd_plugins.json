@@ -1,0 +1,783 @@
+{
+  "_comment": [
+    "Curated map of collectd 5.x read plugins for contrib/catalogue/build_collectd.py.",
+    "Each series lists the collectd type (a types.db entry) and the type_instance values the plugin",
+    "dispatches, taken from the plugin's source file (vl.type / plugin_dispatch_values / submit helpers).",
+    "A type_instance of \"\" means the plugin leaves type_instance empty. A type_instance in braces,",
+    "for example \"{irq}\", is a run time value (device, peer, sensor ...); the builder emits it as a",
+    "pattern field (\"pattern\": true) because the concrete field name is only known on the wire.",
+    "index describes what plugin_instance holds; \"\" when the plugin never sets plugin_instance."
+  ],
+  "plugins": {
+    "apache": {
+      "category": "Web Servers",
+      "description": "Apache httpd / lighttpd mod_status scoreboard, requests and traffic",
+      "index": "Instance name from the <Instance> block",
+      "popular": true,
+      "source": "src/apache.c",
+      "series": [
+        {"type": "apache_bytes", "type_instances": [""]},
+        {"type": "apache_requests", "type_instances": [""]},
+        {"type": "apache_connections", "type_instances": [""]},
+        {"type": "apache_idle_workers", "type_instances": [""]},
+        {"type": "apache_scoreboard", "type_instances": ["open", "waiting", "starting", "reading", "sending", "keepalive", "dnslookup", "closing", "logging", "finishing", "idle_cleanup"]},
+        {"type": "apache_scoreboard", "type_instances": ["connect", "close", "hard_error", "read", "read_post", "write", "handle_request", "request_start", "request_end", "response_start", "response_end"], "note": "lighttpd servers"}
+      ]
+    },
+    "apcups": {
+      "category": "Power",
+      "description": "APC UPS status from apcupsd",
+      "index": "",
+      "popular": false,
+      "source": "src/apcups.c",
+      "series": [
+        {"type": "voltage", "type_instances": ["input", "output", "battery"]},
+        {"type": "charge", "type_instances": [""]},
+        {"type": "percent", "type_instances": ["load"]},
+        {"type": "timeleft", "type_instances": [""]},
+        {"type": "temperature", "type_instances": [""]},
+        {"type": "frequency", "type_instances": ["input"]}
+      ]
+    },
+    "battery": {
+      "category": "Power",
+      "description": "Laptop and server battery charge, voltage, current and capacity",
+      "index": "Battery name (for example BAT0)",
+      "popular": false,
+      "source": "src/battery.c",
+      "series": [
+        {"type": "charge", "type_instances": [""]},
+        {"type": "current", "type_instances": [""]},
+        {"type": "voltage", "type_instances": [""]},
+        {"type": "power", "type_instances": [""]},
+        {"type": "capacity", "type_instances": ["", "charged", "discharged", "degraded"]},
+        {"type": "percent", "type_instances": ["charged", "discharged", "degraded"], "note": "ValuesPercentage true"}
+      ]
+    },
+    "bind": {
+      "category": "Applications",
+      "description": "BIND named statistics channel: requests, responses, queries and resolver",
+      "index": "Statistics group, for example global-server_stats, global-qtypes, global-opcodes or <view>-<group>",
+      "popular": false,
+      "source": "src/bind.c",
+      "series": [
+        {"type": "dns_request", "type_instances": ["IPv4", "IPv6", "EDNS0", "BadEDNSVer", "TSIG", "SIG0", "BadSIG", "TCP"]},
+        {"type": "dns_reject", "type_instances": ["authoritative", "recursive", "transfer", "update"]},
+        {"type": "dns_response", "type_instances": ["normal", "truncated", "EDNS0", "TSIG", "SIG0"]},
+        {"type": "dns_query", "type_instances": ["authoritative", "nonauth", "referral", "recursion", "duplicate", "dropped", "failure"]},
+        {"type": "dns_rcode", "type_instances": ["tx-NOERROR", "tx-NXRRSET", "tx-SERVFAIL", "tx-FORMERR", "tx-NXDOMAIN"]},
+        {"type": "dns_qtype", "type_instances": ["{qtype}"]},
+        {"type": "dns_opcode", "type_instances": ["{opcode}"]}
+      ]
+    },
+    "chrony": {
+      "category": "System",
+      "description": "chronyd tracking (type_instance chrony) and per source statistics",
+      "index": "Optional instance name; usually empty",
+      "popular": false,
+      "source": "src/chrony.c",
+      "series": [
+        {"type": "clock_stratum", "type_instances": ["chrony", "{source}"]},
+        {"type": "time_ref", "type_instances": ["chrony"]},
+        {"type": "time_offset_ntp", "type_instances": ["chrony"]},
+        {"type": "time_offset", "type_instances": ["chrony", "{source}"]},
+        {"type": "time_offset_rms", "type_instances": ["chrony"]},
+        {"type": "frequency_error", "type_instances": ["chrony", "{source}"]},
+        {"type": "clock_skew_ppm", "type_instances": ["chrony", "{source}"]},
+        {"type": "root_delay", "type_instances": ["chrony"]},
+        {"type": "root_dispersion", "type_instances": ["chrony"]},
+        {"type": "clock_last_update", "type_instances": ["chrony"]},
+        {"type": "clock_state", "type_instances": ["{source}"]},
+        {"type": "clock_mode", "type_instances": ["{source}"]},
+        {"type": "clock_reachability", "type_instances": ["{source}"]},
+        {"type": "clock_last_meas", "type_instances": ["{source}"]}
+      ]
+    },
+    "conntrack": {
+      "category": "Network",
+      "description": "Netfilter connection tracking table usage",
+      "index": "",
+      "popular": false,
+      "source": "src/conntrack.c",
+      "series": [
+        {"type": "conntrack", "type_instances": ["", "max"]},
+        {"type": "percent", "type_instances": ["used"]}
+      ]
+    },
+    "contextswitch": {
+      "category": "System",
+      "description": "Context switches performed by the kernel",
+      "index": "",
+      "popular": true,
+      "source": "src/contextswitch.c",
+      "series": [
+        {"type": "contextswitch", "type_instances": [""]}
+      ]
+    },
+    "cpu": {
+      "category": "CPU",
+      "description": "CPU time per state (jiffies as DERIVE) or percentages with ValuesPercentage",
+      "index": "CPU number; empty when ReportByCpu false",
+      "popular": true,
+      "source": "src/cpu.c",
+      "series": [
+        {"type": "cpu", "type_instances": ["user", "system", "wait", "nice", "swap", "interrupt", "softirq", "steal", "guest", "guest_nice", "idle", "active"]},
+        {"type": "percent", "type_instances": ["user", "system", "wait", "nice", "swap", "interrupt", "softirq", "steal", "guest", "guest_nice", "idle", "active"], "note": "ValuesPercentage true"},
+        {"type": "count", "type_instances": [""], "note": "ReportNumCpu true"}
+      ]
+    },
+    "cpufreq": {
+      "category": "CPU",
+      "description": "CPU frequency, P-state residency and transitions",
+      "index": "CPU number",
+      "popular": false,
+      "source": "src/cpufreq.c",
+      "series": [
+        {"type": "cpufreq", "type_instances": [""]},
+        {"type": "transitions", "type_instances": [""]},
+        {"type": "percent", "type_instances": ["{frequency}"]}
+      ]
+    },
+    "df": {
+      "category": "Storage",
+      "description": "File system space and inode usage",
+      "index": "Mount point or device name (ReportByDevice)",
+      "popular": true,
+      "source": "src/df.c",
+      "series": [
+        {"type": "df_complex", "type_instances": ["free", "reserved", "used"]},
+        {"type": "percent_bytes", "type_instances": ["free", "reserved", "used"], "note": "ValuesPercentage true"},
+        {"type": "df_inodes", "type_instances": ["free", "reserved", "used"], "note": "ReportInodes true"},
+        {"type": "percent_inodes", "type_instances": ["free", "reserved", "used"], "note": "ReportInodes and ValuesPercentage true"}
+      ]
+    },
+    "disk": {
+      "category": "Storage",
+      "description": "Block device octets, operations, time and merged requests",
+      "index": "Disk device name (for example sda, nvme0n1)",
+      "popular": true,
+      "source": "src/disk.c",
+      "series": [
+        {"type": "disk_octets", "type_instances": [""]},
+        {"type": "disk_ops", "type_instances": [""]},
+        {"type": "disk_time", "type_instances": [""]},
+        {"type": "disk_merged", "type_instances": [""]},
+        {"type": "disk_io_time", "type_instances": [""]},
+        {"type": "pending_operations", "type_instances": [""]}
+      ]
+    },
+    "dns": {
+      "category": "Network",
+      "description": "DNS traffic sniffed with libpcap: octets, query types, opcodes and rcodes",
+      "index": "",
+      "popular": false,
+      "source": "src/dns.c",
+      "series": [
+        {"type": "dns_octets", "type_instances": [""]},
+        {"type": "dns_qtype", "type_instances": ["{qtype}"]},
+        {"type": "dns_opcode", "type_instances": ["{opcode}"]},
+        {"type": "dns_rcode", "type_instances": ["{rcode}"]}
+      ]
+    },
+    "entropy": {
+      "category": "System",
+      "description": "Available kernel entropy",
+      "index": "",
+      "popular": true,
+      "source": "src/entropy.c",
+      "series": [
+        {"type": "entropy", "type_instances": [""]}
+      ]
+    },
+    "ethstat": {
+      "category": "Network",
+      "description": "NIC driver statistics from ethtool -S (type derive unless MappedValue is configured)",
+      "index": "Interface name",
+      "popular": false,
+      "source": "src/ethstat.c",
+      "series": [
+        {"type": "derive", "type_instances": ["{stat}"]}
+      ]
+    },
+    "fhcount": {
+      "category": "System",
+      "description": "System wide file handle usage",
+      "index": "",
+      "popular": false,
+      "source": "src/fhcount.c",
+      "series": [
+        {"type": "file_handles", "type_instances": ["used", "unused", "max"]},
+        {"type": "percent", "type_instances": ["used", "unused"], "note": "ValuesPercentage true"}
+      ]
+    },
+    "gpu_nvidia": {
+      "category": "Sensors",
+      "description": "NVIDIA GPU memory, utilisation, fan, temperature, clocks and power via NVML",
+      "index": "GPU index and name (<index>-<name>)",
+      "popular": false,
+      "source": "src/gpu_nvidia.c",
+      "series": [
+        {"type": "memory", "type_instances": ["used", "free"]},
+        {"type": "percent", "type_instances": ["gpu_used"]},
+        {"type": "fanspeed", "type_instances": [""]},
+        {"type": "temperature", "type_instances": ["core"]},
+        {"type": "frequency", "type_instances": ["multiprocessor", "memory"]},
+        {"type": "power", "type_instances": [""]}
+      ]
+    },
+    "hddtemp": {
+      "category": "Sensors",
+      "description": "Hard disk temperatures from the hddtemp daemon",
+      "index": "",
+      "popular": false,
+      "source": "src/hddtemp.c",
+      "series": [
+        {"type": "temperature", "type_instances": ["{disk}"]}
+      ]
+    },
+    "hugepages": {
+      "category": "Memory",
+      "description": "Huge page pool usage per page size and NUMA node",
+      "index": "Page size, optionally prefixed with the NUMA node (node0-2048Kb)",
+      "popular": false,
+      "source": "src/hugepages.c",
+      "series": [
+        {"type": "vmpage_number", "type_instances": ["free", "used"]},
+        {"type": "memory", "type_instances": ["free", "used"], "note": "ValuesBytes true"},
+        {"type": "percent", "type_instances": ["free", "used"], "note": "ValuesPercentage true"}
+      ]
+    },
+    "interface": {
+      "category": "Network",
+      "description": "Network interface octets, packets, errors and drops",
+      "index": "Interface name",
+      "popular": true,
+      "source": "src/interface.c",
+      "series": [
+        {"type": "if_octets", "type_instances": [""]},
+        {"type": "if_packets", "type_instances": [""]},
+        {"type": "if_errors", "type_instances": [""]},
+        {"type": "if_dropped", "type_instances": [""]}
+      ]
+    },
+    "intel_rdt": {
+      "category": "CPU",
+      "description": "Intel Resource Director Technology: LLC occupancy, IPC and memory bandwidth",
+      "index": "Monitored core group or process group",
+      "popular": false,
+      "source": "src/intel_rdt.c",
+      "series": [
+        {"type": "bytes", "type_instances": ["llc"]},
+        {"type": "ipc", "type_instances": [""]},
+        {"type": "memory_bandwidth", "type_instances": ["local", "remote"]}
+      ]
+    },
+    "ipmi": {
+      "category": "Sensors",
+      "description": "IPMI BMC sensors; type_instance is the sensor name",
+      "index": "Instance name from the <Instance> block; empty for the local BMC",
+      "popular": true,
+      "source": "src/ipmi.c",
+      "series": [
+        {"type": "temperature", "type_instances": ["{sensor}"]},
+        {"type": "voltage", "type_instances": ["{sensor}"]},
+        {"type": "current", "type_instances": ["{sensor}"]},
+        {"type": "fanspeed", "type_instances": ["{sensor}"]},
+        {"type": "power", "type_instances": ["{sensor}"]},
+        {"type": "percent", "type_instances": ["{sensor}"]}
+      ]
+    },
+    "irq": {
+      "category": "System",
+      "description": "Interrupts serviced per IRQ",
+      "index": "",
+      "popular": false,
+      "source": "src/irq.c",
+      "series": [
+        {"type": "irq", "type_instances": ["{irq}"]}
+      ]
+    },
+    "load": {
+      "category": "System",
+      "description": "System load average (1, 5 and 15 minutes)",
+      "index": "",
+      "popular": true,
+      "source": "src/load.c",
+      "series": [
+        {"type": "load", "type_instances": ["", "relative"], "note": "relative when ReportRelative true"}
+      ]
+    },
+    "md": {
+      "category": "Storage",
+      "description": "Linux software RAID disk counts",
+      "index": "md device minor number",
+      "popular": false,
+      "source": "src/md.c",
+      "series": [
+        {"type": "md_disks", "type_instances": ["active", "failed", "spare", "missing"]}
+      ]
+    },
+    "memcached": {
+      "category": "Caching",
+      "description": "memcached items, connections, commands, hit ratios and traffic",
+      "index": "Instance name; empty for the default instance",
+      "popular": true,
+      "source": "src/memcached.c",
+      "series": [
+        {"type": "ps_count", "type_instances": [""]},
+        {"type": "memcached_items", "type_instances": ["current"]},
+        {"type": "uptime", "type_instances": [""]},
+        {"type": "memcached_connections", "type_instances": ["current"]},
+        {"type": "total_events", "type_instances": ["listen_disabled"]},
+        {"type": "connections", "type_instances": ["opened"]},
+        {"type": "memcached_command", "type_instances": ["get", "set", "flush", "touch"]},
+        {"type": "memcached_ops", "type_instances": ["hits", "misses", "evictions", "incr_hits", "incr_misses", "decr_hits", "decr_misses", "delete_hits", "delete_misses", "incr", "decr"]},
+        {"type": "df", "type_instances": ["cache"]},
+        {"type": "ps_cputime", "type_instances": [""]},
+        {"type": "memcached_octets", "type_instances": [""]},
+        {"type": "percent", "type_instances": ["hitratio", "incr_hitratio", "decr_hitratio"]}
+      ]
+    },
+    "memory": {
+      "category": "Memory",
+      "description": "Physical memory usage by state",
+      "index": "",
+      "popular": true,
+      "source": "src/memory.c",
+      "series": [
+        {"type": "memory", "type_instances": ["used", "buffered", "cached", "free", "slab_recl", "slab_unrecl", "slab"], "note": "Linux; slab instead of slab_recl/slab_unrecl on old kernels"},
+        {"type": "percent", "type_instances": ["used", "buffered", "cached", "free", "slab_recl", "slab_unrecl", "slab"], "note": "ValuesPercentage true"}
+      ]
+    },
+    "mysql": {
+      "category": "Databases",
+      "description": "MySQL / MariaDB server status: commands, handlers, InnoDB, query cache, threads and traffic",
+      "index": "Database block name (<Database name>)",
+      "popular": true,
+      "source": "src/mysql.c",
+      "series": [
+        {"type": "mysql_octets", "type_instances": [""]},
+        {"type": "mysql_commands", "type_instances": ["select", "insert", "update", "delete", "replace", "begin", "commit", "rollback", "{command}"]},
+        {"type": "mysql_handler", "type_instances": ["commit", "delete", "read_first", "read_key", "read_last", "read_next", "read_prev", "read_rnd", "read_rnd_next", "rollback", "update", "write"]},
+        {"type": "mysql_locks", "type_instances": ["immediate", "waited"]},
+        {"type": "mysql_select", "type_instances": ["full_join", "full_range_join", "range", "range_check", "scan"]},
+        {"type": "mysql_sort", "type_instances": ["range", "scan"]},
+        {"type": "mysql_sort_merge_passes", "type_instances": [""]},
+        {"type": "mysql_sort_rows", "type_instances": [""]},
+        {"type": "mysql_slow_queries", "type_instances": [""]},
+        {"type": "uptime", "type_instances": [""]},
+        {"type": "cache_result", "type_instances": ["qcache-hits", "qcache-inserts", "qcache-not_cached", "qcache-prunes"]},
+        {"type": "cache_size", "type_instances": ["qcache"]},
+        {"type": "threads", "type_instances": ["running", "connected", "cached"]},
+        {"type": "total_threads", "type_instances": ["created"]},
+        {"type": "mysql_bpool_pages", "type_instances": ["data", "dirty", "free", "misc", "total"]},
+        {"type": "mysql_bpool_counters", "type_instances": ["pages_flushed", "read_ahead_rnd", "read_ahead", "read_ahead_evicted", "read_requests", "reads", "wait_free", "write_requests"]},
+        {"type": "mysql_bpool_bytes", "type_instances": ["data", "dirty"]},
+        {"type": "mysql_innodb_data", "type_instances": ["fsyncs", "read", "reads", "writes", "written"]},
+        {"type": "mysql_innodb_dblwr", "type_instances": ["writes", "written", "page_size"]},
+        {"type": "mysql_innodb_log", "type_instances": ["waits", "write_requests", "writes", "fsyncs", "written"]},
+        {"type": "mysql_innodb_pages", "type_instances": ["created", "read", "written"]},
+        {"type": "mysql_innodb_row_lock", "type_instances": ["time", "waits"]},
+        {"type": "mysql_innodb_rows", "type_instances": ["deleted", "inserted", "read", "updated"]},
+        {"type": "mysql_log_position", "type_instances": ["master-bin", "slave-read", "slave-exec"], "note": "MasterStats / SlaveStats true"},
+        {"type": "time_offset", "type_instances": [""], "note": "SlaveStats true (seconds behind master)"},
+        {"type": "bool", "type_instances": ["slave-sql-running", "slave-io-running"], "note": "SlaveStats true"}
+      ]
+    },
+    "netlink": {
+      "category": "Network",
+      "description": "Interface, qdisc, class and filter statistics via rtnetlink",
+      "index": "Interface name",
+      "popular": false,
+      "source": "src/netlink.c",
+      "series": [
+        {"type": "if_octets", "type_instances": [""]},
+        {"type": "if_packets", "type_instances": [""]},
+        {"type": "if_errors", "type_instances": [""]},
+        {"type": "if_dropped", "type_instances": [""]},
+        {"type": "if_multicast", "type_instances": [""]},
+        {"type": "if_collisions", "type_instances": [""]},
+        {"type": "if_rx_nohandler", "type_instances": [""]},
+        {"type": "if_rx_errors", "type_instances": ["length", "over", "crc", "frame", "fifo", "missed"], "note": "VerboseInterface"},
+        {"type": "if_tx_errors", "type_instances": ["aborted", "carrier", "fifo", "heartbeat", "window"], "note": "VerboseInterface"},
+        {"type": "ipt_bytes", "type_instances": ["{qdisc}"], "note": "QDisc / Class / Filter"},
+        {"type": "ipt_packets", "type_instances": ["{qdisc}"], "note": "QDisc / Class / Filter"},
+        {"type": "if_tx_dropped", "type_instances": ["{qdisc}"], "note": "QDisc"}
+      ]
+    },
+    "nfs": {
+      "category": "Storage",
+      "description": "NFS client and server procedure calls",
+      "index": "Protocol version and role, for example v3client or v4server",
+      "popular": false,
+      "source": "src/nfs.c",
+      "series": [
+        {"type": "nfs_procedure", "type_instances": ["{procedure}"]}
+      ]
+    },
+    "nginx": {
+      "category": "Web Servers",
+      "description": "nginx stub_status connections and requests",
+      "index": "",
+      "popular": true,
+      "source": "src/nginx.c",
+      "series": [
+        {"type": "nginx_connections", "type_instances": ["active", "reading", "writing", "waiting"]},
+        {"type": "connections", "type_instances": ["accepted", "handled", "failed"]},
+        {"type": "nginx_requests", "type_instances": [""]}
+      ]
+    },
+    "ntpd": {
+      "category": "System",
+      "description": "ntpd loop filter and per peer offset, delay and dispersion",
+      "index": "",
+      "popular": false,
+      "source": "src/ntpd.c",
+      "series": [
+        {"type": "frequency_offset", "type_instances": ["loop"]},
+        {"type": "time_offset", "type_instances": ["loop", "error", "{peer}"]},
+        {"type": "time_dispersion", "type_instances": ["{peer}"]},
+        {"type": "delay", "type_instances": ["{peer}"]}
+      ]
+    },
+    "numa": {
+      "category": "Memory",
+      "description": "NUMA allocation hits and misses per node",
+      "index": "NUMA node (node0, node1, ...)",
+      "popular": false,
+      "source": "src/numa.c",
+      "series": [
+        {"type": "vmpage_action", "type_instances": ["numa_hit", "numa_miss", "numa_foreign", "interleave_hit", "local_node", "other_node"]}
+      ]
+    },
+    "nut": {
+      "category": "Power",
+      "description": "UPS status from Network UPS Tools",
+      "index": "UPS name (ups@host)",
+      "popular": true,
+      "source": "src/nut.c",
+      "series": [
+        {"type": "humidity", "type_instances": ["ambient"]},
+        {"type": "temperature", "type_instances": ["ambient", "battery", "ups"]},
+        {"type": "percent", "type_instances": ["charge", "load"]},
+        {"type": "current", "type_instances": ["battery", "output"]},
+        {"type": "timeleft", "type_instances": ["battery"]},
+        {"type": "voltage", "type_instances": ["battery", "input", "output"]},
+        {"type": "frequency", "type_instances": ["input", "output"]},
+        {"type": "power", "type_instances": ["watt-output", "voltampere-output", "ups"]}
+      ]
+    },
+    "openvpn": {
+      "category": "Network",
+      "description": "OpenVPN status file: users, traffic, overhead and compression",
+      "index": "Status file name",
+      "popular": false,
+      "source": "src/openvpn.c",
+      "series": [
+        {"type": "users", "type_instances": [""]},
+        {"type": "if_octets", "type_instances": ["traffic", "overhead", "{common_name}"]},
+        {"type": "compression", "type_instances": ["data_in", "data_out"]}
+      ]
+    },
+    "ping": {
+      "category": "Network",
+      "description": "ICMP latency, standard deviation and drop rate per target host",
+      "index": "",
+      "popular": true,
+      "source": "src/ping.c",
+      "series": [
+        {"type": "ping", "type_instances": ["{host}"]},
+        {"type": "ping_stddev", "type_instances": ["{host}"]},
+        {"type": "ping_droprate", "type_instances": ["{host}"]}
+      ]
+    },
+    "postgresql": {
+      "category": "Databases",
+      "description": "PostgreSQL default queries: backends, transactions, tuples, scans, block I/O and size",
+      "index": "Database block name (<Database name>)",
+      "popular": true,
+      "source": "src/postgresql.c, src/postgresql_default.conf",
+      "series": [
+        {"type": "pg_numbackends", "type_instances": [""]},
+        {"type": "pg_xact", "type_instances": ["commit", "rollback"]},
+        {"type": "pg_n_tup_c", "type_instances": ["ins", "upd", "del", "hot_upd"]},
+        {"type": "pg_scan", "type_instances": ["seq", "seq_tup_read", "idx", "idx_tup_fetch"]},
+        {"type": "pg_n_tup_g", "type_instances": ["live", "dead"]},
+        {"type": "pg_blks", "type_instances": ["heap_read", "heap_hit", "idx_read", "idx_hit", "toast_read", "toast_hit", "tidx_read", "tidx_hit"]},
+        {"type": "pg_db_size", "type_instances": [""]}
+      ]
+    },
+    "processes": {
+      "category": "Processes",
+      "description": "Process states and fork rate (empty index) and per process or ProcessMatch group resources",
+      "index": "Process name or ProcessMatch name; empty for the system wide state counts",
+      "popular": true,
+      "source": "src/processes.c",
+      "series": [
+        {"type": "ps_state", "type_instances": ["running", "sleeping", "zombies", "stopped", "paging", "blocked"]},
+        {"type": "fork_rate", "type_instances": [""]},
+        {"type": "ps_vm", "type_instances": [""]},
+        {"type": "ps_rss", "type_instances": [""]},
+        {"type": "ps_data", "type_instances": [""]},
+        {"type": "ps_code", "type_instances": [""]},
+        {"type": "ps_stacksize", "type_instances": [""]},
+        {"type": "ps_cputime", "type_instances": [""]},
+        {"type": "ps_count", "type_instances": [""]},
+        {"type": "ps_pagefaults", "type_instances": [""]},
+        {"type": "io_octets", "type_instances": [""]},
+        {"type": "io_ops", "type_instances": [""]},
+        {"type": "disk_octets", "type_instances": [""]},
+        {"type": "file_handles", "type_instances": ["", "mapped"]},
+        {"type": "contextswitch", "type_instances": ["voluntary", "involuntary"]},
+        {"type": "delay_rate", "type_instances": ["delay-cpu", "delay-blkio", "delay-swapin", "delay-freepages"], "note": "CollectDelayAccounting true"}
+      ]
+    },
+    "protocols": {
+      "category": "Network",
+      "description": "Kernel protocol counters from /proc/net/snmp and netstat",
+      "index": "Protocol (Ip, Icmp, Tcp, Udp, TcpExt, ...)",
+      "popular": false,
+      "source": "src/protocols.c",
+      "series": [
+        {"type": "protocol_counter", "type_instances": ["{counter}"]}
+      ]
+    },
+    "redis": {
+      "category": "Caching",
+      "description": "Redis INFO: clients, memory, keys, commands, hit ratio and traffic",
+      "index": "Node name from the <Node> block",
+      "popular": true,
+      "source": "src/redis.c",
+      "series": [
+        {"type": "uptime", "type_instances": [""]},
+        {"type": "current_connections", "type_instances": ["clients", "slaves"]},
+        {"type": "blocked_clients", "type_instances": [""]},
+        {"type": "memory", "type_instances": [""]},
+        {"type": "memory_lua", "type_instances": [""]},
+        {"type": "volatile_changes", "type_instances": [""]},
+        {"type": "total_connections", "type_instances": [""]},
+        {"type": "total_operations", "type_instances": [""]},
+        {"type": "expired_keys", "type_instances": [""]},
+        {"type": "evicted_keys", "type_instances": [""]},
+        {"type": "pubsub", "type_instances": ["channels", "patterns"]},
+        {"type": "total_bytes", "type_instances": ["input", "output"]},
+        {"type": "cache_result", "type_instances": ["hits", "misses"]},
+        {"type": "percent", "type_instances": ["hitratio"]},
+        {"type": "records", "type_instances": ["{db}"]},
+        {"type": "ps_cputime", "type_instances": ["daemon", "children"], "note": "ReportCpuUsage true"}
+      ]
+    },
+    "rrdcached": {
+      "category": "Monitoring",
+      "description": "rrdcached daemon queue, tree and journal statistics",
+      "index": "",
+      "popular": false,
+      "source": "src/rrdcached.c",
+      "series": [
+        {"type": "queue_length", "type_instances": [""]},
+        {"type": "operations", "type_instances": ["write-updates", "write-data_sets", "receive-flush", "receive-update"]},
+        {"type": "gauge", "type_instances": ["tree_nodes", "tree_depth"]},
+        {"type": "counter", "type_instances": ["journal-bytes", "journal-rotates"]}
+      ]
+    },
+    "sensors": {
+      "category": "Sensors",
+      "description": "lm-sensors hardware monitoring; type_instance is the feature name (temp1, fan1, in0)",
+      "index": "Sensor chip name (for example coretemp-isa-0000)",
+      "popular": true,
+      "source": "src/sensors.c",
+      "series": [
+        {"type": "temperature", "type_instances": ["{feature}"]},
+        {"type": "fanspeed", "type_instances": ["{feature}"]},
+        {"type": "voltage", "type_instances": ["{feature}"]},
+        {"type": "power", "type_instances": ["{feature}"]},
+        {"type": "current", "type_instances": ["{feature}"]},
+        {"type": "humidity", "type_instances": ["{feature}"]}
+      ]
+    },
+    "smart": {
+      "category": "Storage",
+      "description": "S.M.A.R.T. disk health and NVMe log page",
+      "index": "Disk device name",
+      "popular": true,
+      "source": "src/smart.c",
+      "series": [
+        {"type": "smart_poweron", "type_instances": [""]},
+        {"type": "smart_powercycles", "type_instances": [""]},
+        {"type": "smart_badsectors", "type_instances": [""]},
+        {"type": "smart_temperature", "type_instances": [""]},
+        {"type": "smart_attribute", "type_instances": ["{attribute}"]},
+        {"type": "nvme_critical_warning", "type_instances": [""]},
+        {"type": "nvme_temperature", "type_instances": [""]},
+        {"type": "nvme_avail_spare", "type_instances": [""]},
+        {"type": "nvme_avail_spare_thresh", "type_instances": [""]},
+        {"type": "nvme_percent_used", "type_instances": [""]},
+        {"type": "nvme_warning_temp_time", "type_instances": [""]},
+        {"type": "nvme_critical_comp_time", "type_instances": [""]}
+      ]
+    },
+    "snmp": {
+      "category": "Network Devices",
+      "description": "Generic SNMP collector: type, type_instance and plugin_instance come from the <Data> blocks you configure; look the type up in types.db",
+      "index": "Host block or InstancePrefix configured per <Data> block",
+      "popular": true,
+      "source": "src/snmp.c",
+      "series": [
+        {"type": "if_octets", "type_instances": ["{instance}"], "note": "the common <Data std_traffic> example"},
+        {"type": "if_packets", "type_instances": ["{instance}"]},
+        {"type": "if_errors", "type_instances": ["{instance}"]}
+      ]
+    },
+    "swap": {
+      "category": "Memory",
+      "description": "Swap space usage and paging I/O",
+      "index": "Swap device when ReportByDevice true, else empty",
+      "popular": true,
+      "source": "src/swap.c",
+      "series": [
+        {"type": "swap", "type_instances": ["used", "free", "cached", "reserved"]},
+        {"type": "percent", "type_instances": ["used", "free", "cached", "reserved"], "note": "ValuesPercentage true"},
+        {"type": "swap_io", "type_instances": ["in", "out"]}
+      ]
+    },
+    "tcpconns": {
+      "category": "Network",
+      "description": "TCP connection counts by state, per port or for all ports",
+      "index": "<port>-local, <port>-remote or all",
+      "popular": true,
+      "source": "src/tcpconns.c",
+      "series": [
+        {"type": "tcp_connections", "type_instances": ["ESTABLISHED", "SYN_SENT", "SYN_RECV", "FIN_WAIT1", "FIN_WAIT2", "TIME_WAIT", "CLOSED", "CLOSE_WAIT", "LAST_ACK", "LISTEN", "CLOSING"]}
+      ]
+    },
+    "thermal": {
+      "category": "Sensors",
+      "description": "Linux thermal zones and cooling devices",
+      "index": "Thermal zone or cooling device name",
+      "popular": true,
+      "source": "src/thermal.c",
+      "series": [
+        {"type": "temperature", "type_instances": [""]},
+        {"type": "gauge", "type_instances": [""], "note": "cooling devices"}
+      ]
+    },
+    "turbostat": {
+      "category": "CPU",
+      "description": "Intel turbostat: C-state residency, frequencies, temperatures and RAPL power",
+      "index": "cpuNN, coreNN or pkgNN",
+      "popular": false,
+      "source": "src/turbostat.c",
+      "series": [
+        {"type": "percent", "type_instances": ["c0", "c1", "c3", "c6", "c7", "pc2", "pc3", "pc6", "pc7", "pc8", "pc9", "pc10"]},
+        {"type": "frequency", "type_instances": ["average", "busy"]},
+        {"type": "gauge", "type_instances": ["TSC"]},
+        {"type": "count", "type_instances": [""]},
+        {"type": "temperature", "type_instances": ["", "tcc_activation"]},
+        {"type": "power", "type_instances": ["pkg", "cores", "GFX", "DRAM"]},
+        {"type": "tdp", "type_instances": ["pkg"]},
+        {"type": "turbo_enabled", "type_instances": [""]},
+        {"type": "pstates_enabled", "type_instances": [""]},
+        {"type": "uncore_ratio", "type_instances": [""]}
+      ]
+    },
+    "uptime": {
+      "category": "System",
+      "description": "System uptime in seconds",
+      "index": "",
+      "popular": true,
+      "source": "src/uptime.c",
+      "series": [
+        {"type": "uptime", "type_instances": [""]}
+      ]
+    },
+    "users": {
+      "category": "System",
+      "description": "Number of logged in users",
+      "index": "",
+      "popular": true,
+      "source": "src/users.c",
+      "series": [
+        {"type": "users", "type_instances": [""]}
+      ]
+    },
+    "varnish": {
+      "category": "Caching",
+      "description": "Varnish cache default categories: cache, connections, backend and shm",
+      "index": "<instance>-<category>, for example default-cache or default-backend",
+      "popular": false,
+      "source": "src/varnish.c",
+      "series": [
+        {"type": "cache_result", "type_instances": ["hit", "miss", "hitpass", "hit_grace", "hitmiss"]},
+        {"type": "connections", "type_instances": ["accepted", "dropped", "received", "error_400", "error_417", "success", "not-attempted", "too-many", "failures", "reuses", "was-closed", "recycled", "unused", "retries"]},
+        {"type": "http_requests", "type_instances": ["requests"]},
+        {"type": "backends", "type_instances": ["n_backends"]},
+        {"type": "total_operations", "type_instances": ["records", "writes", "flushes", "cycles"]}
+      ]
+    },
+    "virt": {
+      "category": "Virtualization",
+      "description": "libvirt guest CPU, memory, disk and interface statistics; host is the domain name by default (HostnameFormat name)",
+      "index": "Empty by default (PluginInstanceFormat none); domain name or UUID when configured",
+      "popular": true,
+      "source": "src/virt.c",
+      "series": [
+        {"type": "virt_cpu_total", "type_instances": [""]},
+        {"type": "percent", "type_instances": ["virt_cpu_total"]},
+        {"type": "virt_vcpu", "type_instances": ["{vcpu}"]},
+        {"type": "memory", "type_instances": ["total", "swap_in", "swap_out", "major_fault", "minor_fault", "unused", "available", "actual_balloon", "rss", "usable", "last_update", "disk_caches"]},
+        {"type": "ps_cputime", "type_instances": [""]},
+        {"type": "disk_octets", "type_instances": ["{disk}"]},
+        {"type": "disk_ops", "type_instances": ["{disk}"]},
+        {"type": "disk_time", "type_instances": ["{disk}"]},
+        {"type": "if_octets", "type_instances": ["{interface}"]},
+        {"type": "if_packets", "type_instances": ["{interface}"]},
+        {"type": "if_errors", "type_instances": ["{interface}"]},
+        {"type": "if_dropped", "type_instances": ["{interface}"]}
+      ]
+    },
+    "vmem": {
+      "category": "Memory",
+      "description": "Linux virtual memory subsystem counters from /proc/vmstat",
+      "index": "Memory zone for the per zone allocation counters (Verbose true), else empty",
+      "popular": false,
+      "source": "src/vmem.c",
+      "series": [
+        {"type": "vmpage_faults", "type_instances": [""]},
+        {"type": "vmpage_io", "type_instances": ["memory", "swap"]},
+        {"type": "vmpage_action", "type_instances": ["free", "activate", "deactivate", "dirtied", "written", "alloc", "refill", "steal_kswapd", "steal_direct", "steal", "scan_kswapd", "scan_direct"]},
+        {"type": "vmpage_number", "type_instances": ["{counter}"]}
+      ]
+    },
+    "wireless": {
+      "category": "Network",
+      "description": "Wireless link quality, signal power, noise and bit rate",
+      "index": "Wireless interface name",
+      "popular": false,
+      "source": "src/wireless.c",
+      "series": [
+        {"type": "signal_quality", "type_instances": [""]},
+        {"type": "signal_power", "type_instances": [""]},
+        {"type": "signal_noise", "type_instances": [""]},
+        {"type": "bitrate", "type_instances": [""]}
+      ]
+    },
+    "zfs_arc": {
+      "category": "Storage",
+      "description": "ZFS Adaptive Replacement Cache sizes, hit ratios and L2ARC",
+      "index": "",
+      "popular": false,
+      "source": "src/zfs_arc.c",
+      "series": [
+        {"type": "cache_size", "type_instances": ["anon_size", "c", "c_max", "c_min", "hdr_size", "metadata_size", "mfu_ghost_size", "mfu_size", "mru_ghost_size", "mru_size", "p", "arc", "dbuf_size", "dnode_size", "bonus_size", "other_size", "L2"]},
+        {"type": "cache_operation", "type_instances": ["deleted", "allocated"]},
+        {"type": "mutex_operations", "type_instances": ["miss"]},
+        {"type": "hash_collisions", "type_instances": [""]},
+        {"type": "memory_throttle_count", "type_instances": [""]},
+        {"type": "cache_eviction", "type_instances": ["cached", "eligible", "ineligible"]},
+        {"type": "cache_result", "type_instances": ["demand_data-hit", "demand_metadata-hit", "prefetch_data-hit", "prefetch_metadata-hit", "demand_data-miss", "demand_metadata-miss", "prefetch_data-miss", "prefetch_metadata-miss", "mfu-hit", "mfu_ghost-hit", "mru-hit", "mru_ghost-hit"]},
+        {"type": "cache_ratio", "type_instances": ["arc", "L2"]},
+        {"type": "io_octets", "type_instances": ["L2"]}
+      ]
+    }
+  }
+}

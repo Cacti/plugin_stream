@@ -5,16 +5,100 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 
 ## Features
 
-* Seamless integration to Cacti 1.3.x and above
+* Seamless integration with Cacti 1.2.32 and above
 * Telegraf and collectd based Stream Providers are supported for both MQTT and HTTPS JSON Stream types
 * Leverages Cacti Graph and Data Templating engines
 * Discovers Devices from Stream data and automatically creates Cacti Devices and Graphs
 * Maintains the state of built-in receivers eventually third party Stream Receivers.
 * Will eventually support the ability to incorporate additional Stream Receivers as they come on board, for example graphite, telemetry.
+* Ships a catalogue of the data source names, types and units that popular providers publish (see `catalogue/README.md`)
+
+## Requirements
+
+* Cacti 1.2.32 or later, with Boost enabled. Stream data is written straight to
+  Boost, and Stream data sources have no poller items.
+* For HTTPS receivers, nothing else: providers post to `plugins/stream/stream.php`
+  through Cacti's web server.
+* For MQTT receivers, the `php-mqtt/client` library. Cacti 1.2.32 and later
+  include it in Cacti's own Composer dependencies (`include/vendor`), so
+  nothing needs to be installed.
+* For AMQP receivers, the `php-amqplib/php-amqplib` library, which Cacti does not
+  include. Add it to Cacti's Composer dependencies from the Cacti base
+  directory:
+
+  ```shell
+  composer require php-amqplib/php-amqplib
+  ```
+
+  Cacti 1.2.x keeps its Composer libraries in `include/vendor`, which a Cacti
+  upgrade replaces, so run the command again after upgrading Cacti. AMQP
+  receivers stay stopped while the library is missing.
+
+The plugin has no Composer dependencies of its own: it does not ship a
+`composer.json` or a `vendor/` directory, and it uses only the libraries that
+Cacti's autoloader provides. Installing a second copy of a library inside the
+plugin would conflict with the copy Cacti loads.
 
 ## Installation
 
 To install the stream plugin, simply copy the plugin_stream directory to Cacti's plugins directory and rename it to simply 'stream'. Once you have done this,go to Cacti's Plugin Management page, and Install and Enable the plugin.
+
+## Configuring providers
+
+### HTTPS
+
+HTTP/HTTPS providers post JSON to `https://<cacti>/cacti/plugins/stream/stream.php`.
+The plugin recognises the provider from its User-Agent and stores the data
+with that provider's enabled HTTP/HTTPS Stream Receiver on the Data
+Collector that received the request.
+
+Give the receiver a **Bearer Token** to accept only requests that send it in
+an `Authorization: Bearer <token>` header. Without a token, the receiver
+accepts every request. Some Apache configurations do not pass the
+Authorization header on to PHP; add `CGIPassAuth On` (or the equivalent
+`SetEnvIf Authorization` rule) for the Cacti directory when requests are
+rejected even though the token is right.
+
+Telegraf:
+
+```toml
+[[outputs.http]]
+  url = "https://cacti.example.com/cacti/plugins/stream/stream.php"
+  data_format = "json"
+  [outputs.http.headers]
+    Authorization = "Bearer <token>"
+```
+
+collectd:
+
+```
+<Plugin write_http>
+  <Node "cacti">
+    URL "https://cacti.example.com/cacti/plugins/stream/stream.php"
+    Format "JSON"
+    StoreRates false
+    Header "Authorization: Bearer <token>"
+  </Node>
+</Plugin>
+```
+
+### MQTT
+
+MQTT receivers subscribe to `<topic>/#` on their broker. Telegraf publishes
+`<topic>/<host>/<measurement>` with `data_format = "json"`; collectd's MQTT
+plugin publishes `<topic>/<host>/<plugin>[-<instance>]/<type>[-<instance>]`.
+
+### collectd counters and StoreRates
+
+collectd's StoreRates option turns counters into per second rates before they
+are sent, but collectd still labels them `counter` or `derive`. Check
+**collectd Sends Rates** on a collectd receiver whose senders use
+`StoreRates true`, so those values are stored as gauges; leave it clear for
+raw counters, which Cacti then stores as COUNTER, DERIVE or ABSOLUTE data
+sources. collectd's default is `StoreRates false` for write_http and AMQP and
+`StoreRates true` for MQTT, which is how the built-in receivers are set up.
+The MQTT plugin sends no data source types at all, so they come from the
+collectd types in `catalogue/collectd.json`.
 
 ## Permissions and settings
 
@@ -52,6 +136,8 @@ The stream plugin has been initially developed by Cacti group members. Chief amo
 
 --- develop ---
 
+* feature: Add a data source catalogue of the names, types and units that popular Stream providers publish
+* feature: Use the MQTT client from Cacti's own Composer dependencies (Cacti 1.2.32 and later) and stop shipping a plugin composer.json and vendor/ directory
 * security: Replace the confirmation pages' inline `onClick='cactiReturnTo()'` Cancel buttons with the CSP-safe `cactiReturnTo` class so the pages no longer trip Cacti's Content-Security-Policy script-src-attr directive
 * Initial release
 

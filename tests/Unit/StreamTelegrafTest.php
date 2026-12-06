@@ -1,0 +1,154 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Unit coverage for process_telegraf() and the value helpers it uses.
+ * Hosts are IP addresses so that no test resolves a name.
+ */
+
+beforeAll(function () {
+	require_once __DIR__ . '/../../includes/functions.php';
+});
+
+beforeEach(function () {
+	$GLOBALS['__test_db_calls'] = array();
+});
+
+/**
+ * Returns the rows process_telegraf() stored in stream_metrics_last, keyed
+ * by field, each with the stored column values.
+ */
+function stream_test_stored_metrics(): array {
+	$columns = array('provider_id', 'receiver_id', 'host', 'host_id', 'interval_time', 'dstype', 'field', 'class', 'class_index', 'value', 'tags', 'last_observed');
+	$rows    = array();
+
+	foreach ($GLOBALS['__test_db_calls'] as $call) {
+		if ($call['fn'] === 'db_execute_prepared' && strpos($call['sql'], 'INSERT INTO stream_metrics_last') === 0) {
+			foreach (array_chunk($call['params'], count($columns)) as $values) {
+				$row = array_combine($columns, $values);
+
+				$rows[$row['class'] . '.' . $row['field']] = $row;
+			}
+		}
+	}
+
+	return $rows;
+}
+
+it('stores the numeric fields of a Telegraf batch against the tagged device and index', function () {
+	$payload = json_encode(array('metrics' => array(
+		array(
+			'name'      => 'net',
+			'tags'      => array('host' => '192.0.2.10', 'interface' => 'eth0', 'site' => 'nyc'),
+			'fields'    => array('bytes_recv' => 1234, 'speed' => 1000, 'description' => 'uplink'),
+			'timestamp' => 1764979200,
+		),
+		array(
+			'name'      => 'system',
+			'tags'      => array('host' => '192.0.2.10'),
+			'fields'    => array('load1' => 0.25, 'uptime_format' => '1 day'),
+			'timestamp' => 1764979200,
+		),
+	)));
+
+	expect(process_telegraf($payload, '198.51.100.1', 2, 1))->toBe(3);
+
+	$rows = stream_test_stored_metrics();
+
+	expect(array_keys($rows))->toEqualCanonicalizing(array('net.bytes_recv', 'net.speed', 'system.load1'))
+		->and($rows['net.bytes_recv']['host'])->toBe('192.0.2.10')
+		->and($rows['net.bytes_recv']['class_index'])->toBe('eth0')
+		->and($rows['net.bytes_recv']['tags'])->toBe('{"site":"nyc"}')
+		->and($rows['net.bytes_recv']['last_observed'])->toBe(date('Y-m-d H:i:s', 1764979200))
+		->and($rows['system.load1']['class_index'])->toBe('')
+		->and($rows['system.load1']['value'])->toBe('0.25')
+		->and($rows['system.load1']['interval_time'])->toBe(0);
+});
+
+it('uses the SNMP agent as the device and the sender when no tag names one', function () {
+	$payload = json_encode(array(
+		array('name' => 'interface', 'tags' => array('host' => '192.0.2.10', 'agent_host' => '192.0.2.20', 'ifDescr' => 'Gi0/1'), 'fields' => array('ifHCInOctets' => 5), 'timestamp' => 1764979200),
+	));
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	$single = json_encode(array('name' => 'mem', 'fields' => array('used' => 10), 'timestamp' => 1764979200));
+
+	process_telegraf($single, '198.51.100.1', 2, 1);
+
+	$rows = stream_test_stored_metrics();
+
+	expect($rows['interface.ifHCInOctets']['host'])->toBe('192.0.2.20')
+		->and($rows['interface.ifHCInOctets']['class_index'])->toBe('Gi0/1')
+		->and($rows['mem.used']['host'])->toBe('198.51.100.1');
+});
+
+it('ignores payloads that are not Telegraf metrics', function () {
+	$payload = 'not json';
+
+	expect(process_telegraf($payload, '198.51.100.1', 2, 1))->toBe(0);
+
+	$payload = json_encode(array('name' => 'cpu'));
+
+	expect(process_telegraf($payload, '198.51.100.1', 2, 1))->toBe(0)
+		->and(stream_test_stored_metrics())->toBe(array());
+});
+
+it('converts timestamps in any Telegraf precision to seconds', function () {
+	expect(stream_normalize_timestamp(1764979200))->toBe(1764979200)
+		->and(stream_normalize_timestamp(1764979200123))->toBe(1764979200)
+		->and(stream_normalize_timestamp(1764979200123456))->toBe(1764979200)
+		->and(stream_normalize_timestamp(1764979200123456789))->toBe(1764979200);
+});
+
+it('keeps numbers and booleans and drops values that cannot be graphed', function () {
+	expect(stream_numeric_value(42))->toBe('42')
+		->and(stream_numeric_value(1.5))->toBe('1.5')
+		->and(stream_numeric_value('7'))->toBe('7')
+		->and(stream_numeric_value(true))->toBe('1')
+		->and(stream_numeric_value(false))->toBe('0')
+		->and(stream_numeric_value('up'))->toBeNull()
+		->and(stream_numeric_value(NAN))->toBeNull()
+		->and(stream_numeric_value(null))->toBeNull();
+});
+
+it('scales decimal totals and rounds counters, which RRDtool only accepts as whole numbers', function () {
+	expect(stream_rrd_value('12345.67', 'counter'))->toBe('12346')
+		->and(stream_rrd_value('1.5e3', 'derive'))->toBe('1500')
+		->and(stream_rrd_value('123.4567', 'derive', 1000))->toBe('123457')
+		->and(stream_rrd_value('18446744073709551615', 'counter'))->toBe('18446744073709551615')
+		->and(stream_rrd_value('0.002', 'absolute'))->toBe('0.002')
+		->and(stream_rrd_value('0.25', 'gauge'))->toBe('0.25');
+});
+
+it('stores Telegraf data source types from the catalogue', function () {
+	$payload = json_encode(array(
+		array('name' => 'cpu', 'tags' => array('host' => '192.0.2.10', 'cpu' => 'cpu-total'), 'fields' => array('usage_idle' => 97.5, 'time_user' => 12345.67), 'timestamp' => 1764979200),
+		array('name' => 'net', 'tags' => array('host' => '192.0.2.10', 'interface' => 'eth0'), 'fields' => array('bytes_recv' => 1234), 'timestamp' => 1764979200),
+		array('name' => 'not_catalogued', 'tags' => array('host' => '192.0.2.10'), 'fields' => array('value' => 1), 'timestamp' => 1764979200),
+	));
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	$rows = stream_test_stored_metrics();
+
+	expect($rows['cpu.usage_idle']['dstype'])->toBe('gauge')
+		->and($rows['cpu.usage_idle']['class_index'])->toBe('cpu-total')
+		->and($rows['cpu.time_user']['dstype'])->toBe('counter')
+		->and($rows['cpu.time_user']['value'])->toBe('12345670')
+		->and($rows['net.bytes_recv']['dstype'])->toBe('counter')
+		->and($rows['not_catalogued.value']['dstype'])->toBe('gauge');
+});

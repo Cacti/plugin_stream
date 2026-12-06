@@ -75,25 +75,29 @@ function stream_setup_table() {
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_providers', stream_create_definition($data));
 
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (1, ?, ?, ?, ?, 1)',
-		array('10156244133bc569b234836a89cdc263', 'Telegraf HTTP/HTTPS', 'telegraf', 'http'));
+	/**
+	 * Built-in providers.  Upsert them so an upgrade corrects their definition
+	 * without resetting whether the administrator enabled them.
+	 */
+	$providers = array(
+		array(1, '10156244133bc569b234836a89cdc263', 'Telegraf HTTP/HTTPS', 'telegraf', 'http'),
+		array(2, '8fb06e40fe5883dfebcd1eee5ce1c223', 'Telegraf MQTT',       'telegraf', 'mqtt'),
+		array(3, '3d6058265c64c2fd826acc4275e185c8', 'Collectd HTTP/HTTPS', 'collectd', 'http'),
+		array(4, 'da5df90d17b5f9a0d89c731b9b11b09c', 'Collectd MQTT',       'collectd', 'mqtt'),
+	);
 
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (2, ?, ?, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Telegraf MQTT', 'telegraph', 'mqtt'));
-
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (3, ?, ?, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Collectd HTTP/HTTPS', 'collectd', 'http'));
-
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (4, ?, ?, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Collectd MQTT', 'collectd', 'http'));
+	foreach ($providers as $provider) {
+		db_execute_prepared('INSERT INTO stream_providers
+			(id, hash, name, provider, method, system)
+			VALUES (?, ?, ?, ?, ?, 1)
+			ON DUPLICATE KEY UPDATE
+				hash = VALUES(hash),
+				name = VALUES(name),
+				provider = VALUES(provider),
+				method = VALUES(method),
+				system = VALUES(system)',
+			$provider);
+	}
 
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
@@ -106,6 +110,8 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'topic', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'token', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'store_rates', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -121,29 +127,59 @@ function stream_setup_table() {
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_receivers', stream_create_definition($data));
 
-	// Built-in Receiver for Telegraph HTTPS
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 1, 'Telegraph HTTP/HTTPS', 'on', '', '', '', '', ''));
+	// Optional bearer token that HTTP/HTTPS providers must present
+	if (!db_column_exists('stream_receivers', 'token')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'token', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '', 'after' => 'topic'));
+	}
 
-	// Built-in Receiver for Telegraph MQTT on Localhost
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 2, 'Telegraph MQTT (Localhost)', 'on', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
+	// Whether a collectd receiver gets rates (collectd StoreRates true) instead of raw counters
+	if (!db_column_exists('stream_receivers', 'store_rates')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'store_rates', 'type' => 'char(2)', 'NULL' => false, 'default' => '', 'after' => 'token'));
 
-	// Built-in Receiver for Colectd HTTP/HTTPS on Localhost
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 3, 'Collectd HTTP/HTTPS (Localhost)', 'on', '', '', '', '', ''));
+		// collectd's MQTT plugin sends rates by default
+		db_execute("UPDATE stream_receivers
+			SET store_rates = 'on'
+			WHERE provider_id = 4");
+	}
 
-	// Built-in Receiver for Collectd MQTT on Localhost
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 4, 'Collectd MQTT (Localhost)', 'on', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
+	/**
+	 * Earlier versions inserted the built-in receivers again on every upgrade
+	 * and misspelled their names.  Correct the names and topic, then keep only
+	 * the oldest copy of each built-in receiver.
+	 */
+	db_execute("UPDATE stream_receivers
+		SET name = REPLACE(name, 'Telegraph', 'Telegraf')
+		WHERE provider_id IN (1, 2)
+		AND name LIKE 'Telegraph %'");
+
+	db_execute("UPDATE stream_receivers
+		SET topic = 'collectd'
+		WHERE provider_id = 4
+		AND topic = 'telegraf'");
+
+	db_execute("DELETE sr
+		FROM stream_receivers AS sr
+		INNER JOIN stream_receivers AS keep
+		ON keep.provider_id = sr.provider_id
+		AND keep.name = sr.name
+		AND keep.id < sr.id
+		WHERE sr.provider_id IN (1, 2, 3, 4)
+		AND sr.name IN ('Telegraf HTTP/HTTPS', 'Telegraf MQTT (Localhost)', 'Collectd HTTP/HTTPS (Localhost)', 'Collectd MQTT (Localhost)')");
+
+	// Built-in receivers, inserted only when missing
+	$receivers = array(
+		array(1, 1, 1, 'Telegraf HTTP/HTTPS',             'on', '',          0,    '',      '',      '',         ''),
+		array(2, 1, 2, 'Telegraf MQTT (Localhost)',       'on', 'localhost', 1883, 'guest', 'guest', 'telegraf', ''),
+		array(3, 1, 3, 'Collectd HTTP/HTTPS (Localhost)', 'on', '',          0,    '',      '',      '',         ''),
+		array(4, 1, 4, 'Collectd MQTT (Localhost)',       'on', 'localhost', 1883, 'guest', 'guest', 'collectd', 'on'),
+	);
+
+	foreach ($receivers as $receiver) {
+		db_execute_prepared('INSERT IGNORE INTO stream_receivers
+			(id, poller_id, provider_id, name, enabled, server, port, username, password, topic, store_rates)
+			VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+			$receiver);
+	}
 
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);

@@ -28,41 +28,55 @@ require_once('./includes/functions.php');
 $raw_post = file_get_contents('php://input');
 $enabled  = api_plugin_is_enabled('stream');
 $host     = get_client_addr();
-$agent    = $_SERVER['HTTP_USER_AGENT'];
+$agent    = $_SERVER['HTTP_USER_AGENT'] ?? '';
 
-static $telegraph_receiver_id = null;
-static $collectd_receiver_id  = null;
+// collectd's write_http sends its Command (PUTVAL) format unless Format "JSON" is set
+if ($enabled && stripos($agent, 'collectd') !== false && !is_json($raw_post)) {
+	process_collectd($raw_post, $host, 0, 0);
 
-//cacti_log("We got some data:" . $raw_post);
-//cacti_log("The agent is $agent from host $host");
+	http_response_code(400);
+
+	exit(0);
+}
 
 if (is_json($raw_post)) {
-	if (strpos($agent, 'Telegraf') !== false && $enabled) {
-		if ($telegraph_receiver_id == null) {
-			$telegraph_receiver_id = db_fetch_cell_prepared('SELECT sr.*
-				FROM stream_receivers AS sr
-				INNER JOIN stream_providers AS sp
-				ON sp.id = sr.provider_id
-				WHERE method = "http"
-				AND poller_id = ?',
-				array($config['poller_id']));
+	if (stripos($agent, 'Telegraf') !== false && $enabled) {
+		$provider = 'telegraf';
+	} elseif (stripos($agent, 'collectd') !== false && $enabled) {
+		$provider = 'collectd';
+	} else {
+		$provider = '';
+	}
+
+	if ($provider !== '') {
+		$receiver = stream_http_receiver($provider, (int) $config['poller_id']);
+
+		if (!cacti_sizeof($receiver)) {
+			if (debounce_run_notification('stream_no_receiver_' . $provider . '_' . $host, 14410)) {
+				cacti_log("WARNING: A $provider stream from $host arrived, but $provider has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
+			}
+
+			http_response_code(404);
+
+			exit(0);
 		}
 
-		process_telegraf($raw_post, $host, $telegraph_receiver_id, 1);
+		if (!stream_http_request_authorized($receiver)) {
+			if (debounce_run_notification('stream_unauthorized_' . $receiver['id'] . '_' . $host, 3600)) {
+				cacti_log("WARNING: Rejected a $provider stream from $host without a valid bearer token for Stream Receiver {$receiver['id']}", false, 'STREAM');
+			}
 
-		exit(0);
-	} elseif (strpos($agent, 'collectd') !== false && $enabled) {
-		if ($collectd_receiver_id == null) {
-			$collectd_receiver_id = db_fetch_cell_prepared('SELECT sr.*
-				FROM stream_receivers AS sr
-				INNER JOIN stream_providers AS sp
-				ON sp.id = sr.provider_id
-				WHERE method = "http"
-				AND poller_id = ?',
-				array($config['poller_id']));
+			header('WWW-Authenticate: Bearer');
+			http_response_code(401);
+
+			exit(0);
 		}
 
-		process_collectd($raw_post, $host, $collectd_receiver_id, 3);
+		if ($provider == 'telegraf') {
+			process_telegraf($raw_post, $host, $receiver['id'], $receiver['provider_id']);
+		} else {
+			process_collectd($raw_post, $host, $receiver['id'], $receiver['provider_id']);
+		}
 
 		exit(0);
 	} else {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add a data source catalogue (`catalogue/`) of the names, RRD types and units that popular Stream providers publish, with `tests/bin/validate-catalogue.php` to check it.
+- Use the MQTT client from Cacti's own Composer dependencies (Cacti 1.2.32 and later) and stop shipping a plugin `composer.json`, `composer.lock` and `vendor/` directory; upgrades remove them. Raise the minimum Cacti version to 1.2.32.
 - dev: Batch permission changes in plugin CI and fail the log check when the Cacti log is missing or unreadable.
 - Fix the receiver landing page to list Collectd HTTP as supported instead of under development, matching the implemented `process_collectd()` handler.
 - dev: Run the CI poller with the shared runner group so RRD files and structured directories pass permission verification

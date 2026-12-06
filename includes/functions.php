@@ -22,259 +22,504 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/catalogue.php');
+
+// Cacti 1.2.32 and develop define the Stream Device availability method
+if (!defined('AVAIL_STREAM')) {
+	define('AVAIL_STREAM', 7);
+}
+
 /**
- * Parses a JSON-formatted collectd metrics payload posted to a Stream
- * receiver, converting each metric into a normalized cache row (field
- * name derived from plugin/type/instance, value, dstype, timestamp,
- * etc.), refreshes the source device's tracked status, and detects/
- * applies any matching graph/data templates. Called from
- * stream_receiver.php when a receiver's configured provider is
- * 'collectd'. Warns (and aborts) if the legacy PUTVAL wire format is
- * detected instead of JSON.
+ * Parses a collectd write_http payload in the JSON format, turns every value
+ * into a normalized cache row and stores the batch.  Called from stream.php
+ * for collectd providers.
  *
- * @param string $raw_post    Reference to the raw HTTP POST body
- *                            (collectd JSON payload).
- * @param string $host        The submitting host's name/address.
- * @param int    $receiver_id The stream_receivers.id that received this
- *                            payload.
- * @param int    $provider_id The stream_providers.id identifying this as
- *                            a collectd payload; defaults to 1.
+ * collectd labels every value with the type its types.db gives the data
+ * source, even when its StoreRates option has already turned counters into
+ * per second rates, so the receiver's "collectd Sends Rates" option decides
+ * how the values are stored.  See contrib/catalogue/collectd_wire_formats.md.
  *
- * @return int|false The number of individual metrics processed, or false
- *                    when a legacy (non-JSON) collectd payload was
- *                    detected.
+ * @param string $raw_post    Reference to the raw collectd JSON payload.
+ * @param string $host        The sender's address.
+ * @param int    $receiver_id The stream_receivers.id that received the payload.
+ * @param int    $provider_id The stream_providers.id of the receiver.
+ *
+ * @return int|false The number of values stored, or false when collectd sent
+ *                   its Command (PUTVAL) format instead of JSON.
  */
-function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 1) {
+function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 3) {
 	if (strpos($raw_post, 'PUTVAL') !== false) {
-		$log_message[] = sprintf('WARNING: Detected collectd stream feed from host %s with agent %s.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host, $agent);
-		$email_message .= __('Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change \'Format "JSON"\' in your collectd.conf file and restart!', $host, $agent);
+		if (debounce_run_notification('stream_collectd_putval_' . $host, 14410)) {
+			cacti_log(sprintf('WARNING: The collectd stream from %s uses the Command format.  Set \'Format "JSON"\' in the write_http plugin of its collectd.conf and restart collectd.', $host), false, 'STREAM');
+		}
 
 		return false;
 	}
 
-	$json    = json_decode($raw_post, true, 10, JSON_INVALID_UTF8_IGNORE | JSON_INVALID_UTF8_SUBSTITUTE);
-	$csaves  = array();
-	$metrics = 0;
-	$ip      = gethostbyname($host);
+	$json = json_decode($raw_post, true, 10, JSON_BIGINT_AS_STRING | JSON_INVALID_UTF8_SUBSTITUTE);
 
-	$host_id = db_fetch_cell_prepared('SELECT id
-		FROM host
-		WHERE hostname IN (?, ?)
-		AND deleted = ""',
-		array($host, $ip));
-
-	foreach($json as $r) {
-		/* for updating records in the cache table */
-		$save   = array();
-
-		$save['sequence']       = 0;
-		$save['provider_id']    = $provider_id;
-		$save['receiver_id']    = $receiver_id;
-		$save['client_address'] = $host;
-		$save['tags']           = '';
-		$save['host']           = $r['host'];
-		$save['host_id']        = $host_id > 0 ? $host_id:0;
-		$save['date_observed']  = date('Y-m-d H:i:s', intval($r['time']));
-		$save['interval']       = $r['interval'];
-		$save['class']          = $r['plugin'];
-		$save['class_index']    = $r['plugin_instance'];
-
-		foreach($r['dsnames'] as $index => $name) {
-			if ($r['type'] == $r['plugin']) {
-				$save['field']  = "{$r['type_instance']}" . ($name != 'value' ? "_{$name}":'');
-			} elseif ($r['type_instance'] != '') {
-				$save['field']  = "{$r['type']}_{$r['type_instance']}" . ($name != 'value' ? "_{$name}":'');
-			} else {
-				$save['field']  = "{$r['type']}" . ($name != 'value' ? "_{$name}":'');
-			}
-
-			$save['dstype'] = $r['dstypes'][$index];
-			$save['value']  = $r['values'][$index];
-
-			$csaves[] = $save;
-
-			$metrics++;
-		}
+	if (!is_array($json)) {
+		return 0;
 	}
 
-	stream_track_device_status($host);
+	$rates  = stream_receiver_store_rates((int) $receiver_id);
+	$csaves = array();
+	$hosts  = array();
+
+	foreach ($json as $r) {
+		if (!is_array($r) || !isset($r['values'], $r['plugin'], $r['type']) || !is_array($r['values'])) {
+			continue;
+		}
+
+		$metric_host = (string) ($r['host'] ?? $host);
+		$dsnames     = isset($r['dsnames']) && is_array($r['dsnames']) ? $r['dsnames'] : array();
+		$dstypes     = isset($r['dstypes']) && is_array($r['dstypes']) ? $r['dstypes'] : array();
+
+		$values = array();
+
+		foreach ($r['values'] as $index => $value) {
+			$values[] = array(
+				'dsname' => (string) ($dsnames[$index] ?? ''),
+				'dstype' => (string) ($dstypes[$index] ?? ''),
+				'value'  => $value,
+			);
+		}
+
+		$hosts[$metric_host] = true;
+
+		$csaves = array_merge($csaves, stream_collectd_saves(
+			array(
+				'provider_id'   => $provider_id,
+				'receiver_id'   => $receiver_id,
+				'host'          => $metric_host,
+				'time'          => $r['time'] ?? time(),
+				'interval'      => $r['interval'] ?? 0,
+				'plugin'        => (string) $r['plugin'],
+				'plugin_inst'   => (string) ($r['plugin_instance'] ?? ''),
+				'type'          => (string) $r['type'],
+				'type_inst'     => (string) ($r['type_instance'] ?? ''),
+			),
+			$values,
+			$rates
+		));
+	}
 
 	stream_detect_templates_and_store($csaves);
+
+	foreach (array_keys($hosts) as $metric_host) {
+		stream_track_device_status($metric_host, $provider_id);
+	}
+
+	return cacti_sizeof($csaves);
+}
+
+/**
+ * Parses one message of collectd's MQTT plugin and stores its values.  The
+ * topic is <prefix>/<host>/<plugin>[-<plugin_instance>]/<type>[-<type_instance>]
+ * and the payload is "<time>:<value>[:<value>...]" without data source names
+ * or types, which come from collectd's types.db through the catalogue.
+ *
+ * @param string $topic       The MQTT topic.
+ * @param string $payload     The MQTT payload.
+ * @param int    $receiver_id The stream_receivers.id that received the message.
+ * @param int    $provider_id The stream_providers.id of the receiver.
+ *
+ * @return int The number of values stored.
+ */
+function process_collectd_mqtt(string $topic, string $payload, $receiver_id, $provider_id = 4): int {
+	$levels = explode('/', trim($topic, '/'));
+
+	if (cacti_sizeof($levels) < 3) {
+		return 0;
+	}
+
+	$type_part   = array_pop($levels);
+	$plugin_part = array_pop($levels);
+	$metric_host = (string) array_pop($levels);
+
+	$plugin = explode('-', $plugin_part, 2);
+	$type   = explode('-', $type_part, 2);
+
+	$parts = explode(':', rtrim($payload, "\0\r\n "));
+
+	if (cacti_sizeof($parts) < 2) {
+		return 0;
+	}
+
+	$time   = array_shift($parts);
+	$table  = stream_collectd_types()[$type[0]] ?? array();
+	$values = array();
+
+	foreach ($parts as $index => $value) {
+		$values[] = array(
+			'dsname' => (string) ($table[$index]['dsname'] ?? (cacti_sizeof($parts) == 1 ? 'value' : (string) $index)),
+			'dstype' => '',
+			'value'  => $value,
+		);
+	}
+
+	$csaves = stream_collectd_saves(
+		array(
+			'provider_id'   => $provider_id,
+			'receiver_id'   => $receiver_id,
+			'host'          => $metric_host,
+			'time'          => $time === 'N' ? time() : $time,
+			'interval'      => 0,
+			'plugin'        => $plugin[0],
+			'plugin_inst'   => $plugin[1] ?? '',
+			'type'          => $type[0],
+			'type_inst'     => $type[1] ?? '',
+		),
+		$values,
+		stream_receiver_store_rates((int) $receiver_id)
+	);
+
+	stream_detect_templates_and_store($csaves);
+	stream_track_device_status($metric_host, $provider_id);
+
+	return cacti_sizeof($csaves);
+}
+
+/**
+ * Builds the cache rows of one collectd value list.
+ *
+ * @param array $list   The identity of the value list: provider_id, receiver_id,
+ *                      host, time, interval, plugin, plugin_inst, type, type_inst.
+ * @param array $values Per data source: dsname, dstype as sent ('' when the
+ *                      transport sends none) and the value.
+ * @param bool  $rates  Whether the sender converts counters to rates (StoreRates).
+ *
+ * @return array The cache rows; values that cannot be graphed are left out.
+ */
+function stream_collectd_saves(array $list, array $values, bool $rates): array {
+	$table = stream_collectd_types()[$list['type']] ?? array();
+	$saves = array();
+
+	foreach ($values as $index => $item) {
+		$value = stream_numeric_value($item['value']);
+
+		if ($value === null) {
+			continue;
+		}
+
+		$dsname = $item['dsname'] !== '' ? $item['dsname'] : (string) ($table[$index]['dsname'] ?? 'value');
+		$sent   = strtolower($item['dstype'] !== '' ? $item['dstype'] : (string) ($table[$index]['type'] ?? 'gauge'));
+
+		$saves[] = array(
+			'sequence'      => 0,
+			'provider_id'   => $list['provider_id'],
+			'receiver_id'   => $list['receiver_id'],
+			'host'          => $list['host'],
+			'host_id'       => stream_lookup_host_id($list['host']),
+			'date_observed' => date('Y-m-d H:i:s', stream_normalize_timestamp($list['time'])),
+			'interval'      => $list['interval'],
+			'class'         => $list['plugin'],
+			'class_index'   => $list['plugin_inst'],
+			'field'         => stream_collectd_field_name($list['plugin'], $list['type'], $list['type_inst'], $dsname),
+			'dstype'        => stream_collectd_effective_type($sent, $item['value'], $rates),
+			'value'         => $value,
+			'tags'          => '',
+		);
+	}
+
+	return $saves;
+}
+
+/**
+ * Names the field of a collectd value: the type instance when the type is
+ * named after the plugin, otherwise the type with its instance, falling back
+ * to the type name; plus the data source name when it is not 'value'.
+ *
+ * @param string $plugin    The collectd plugin.
+ * @param string $type      The collectd type.
+ * @param string $type_inst The collectd type instance.
+ * @param string $dsname    The data source name within the type.
+ *
+ * @return string The field name.
+ */
+function stream_collectd_field_name(string $plugin, string $type, string $type_inst, string $dsname): string {
+	if ($type == $plugin) {
+		$base = $type_inst;
+	} elseif ($type_inst != '') {
+		$base = $type . '_' . $type_inst;
+	} else {
+		$base = $type;
+	}
+
+	if ($base == '') {
+		$base = $type;
+	}
+
+	return $base . ($dsname != 'value' && $dsname != '' ? '_' . $dsname : '');
+}
+
+/**
+ * Decides the data source type a collectd value is stored with.  Rates that
+ * collectd computed (StoreRates true) are gauges whatever collectd calls them;
+ * raw counter, derive and absolute values keep their type.  A value of a
+ * counting type that is not a whole number can only be a rate.
+ *
+ * @param string $dstype The collectd type: gauge, counter, derive or absolute.
+ * @param mixed  $value  The value as received.
+ * @param bool   $rates  Whether the sender converts counters to rates.
+ *
+ * @return string The data source type in lower case.
+ */
+function stream_collectd_effective_type(string $dstype, $value, bool $rates): string {
+	if (!in_array($dstype, array('counter', 'derive', 'absolute'), true)) {
+		return 'gauge';
+	}
+
+	if ($rates || (!is_int($value) && !(is_string($value) && preg_match('/^-?[0-9]+$/', $value)))) {
+		return 'gauge';
+	}
+
+	return $dstype;
+}
+
+/**
+ * Returns collectd's types.db as recorded in the catalogue: for each type,
+ * its data sources with dsname, type, min and max.
+ *
+ * @return array The types keyed by type name.
+ */
+function stream_collectd_types(): array {
+	$types = stream_catalogue_load('collectd')['types'] ?? array();
+
+	return is_array($types) ? $types : array();
+}
+
+/**
+ * Determines whether a collectd receiver gets rates (collectd StoreRates
+ * true) instead of raw counter values.  Cached for a minute.
+ *
+ * @param int $receiver_id The stream_receivers.id.
+ *
+ * @return bool True when the receiver's "collectd Sends Rates" option is on.
+ */
+function stream_receiver_store_rates(int $receiver_id): bool {
+	static $cache = array();
+
+	if (!isset($cache[$receiver_id]) || time() - $cache[$receiver_id]['time'] >= 60) {
+		$cache[$receiver_id] = array(
+			'rates' => db_fetch_cell_prepared('SELECT store_rates
+				FROM stream_receivers
+				WHERE id = ?',
+				array($receiver_id)) == 'on',
+			'time'  => time(),
+		);
+	}
+
+	return $cache[$receiver_id]['rates'];
+}
+
+/**
+ * Parses a JSON-formatted Telegraf metrics payload (single metric or a batch
+ * under a 'metrics' key), turns every numeric field into a normalized cache
+ * row and stores the batch.  Called from stream.php and stream_receiver.php
+ * for Telegraf providers.
+ *
+ * The Device is taken from the agent_host tag (the target of SNMP and other
+ * remote inputs), then the host or hostname tag, then the sender.  The
+ * class_index is the tag the catalogue names for the measurement.  Telegraf
+ * does not send data source types, so they come from the catalogue too.
+ *
+ * @param string $raw_post    Reference to the raw Telegraf JSON payload.
+ * @param string $host        The sender's address, used when no tag names the Device.
+ * @param int    $receiver_id The stream_receivers.id that received the payload.
+ * @param int    $provider_id The stream_providers.id of the receiver.
+ *
+ * @return int The number of fields stored.
+ */
+function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1) {
+	$raw_json = json_decode($raw_post, true, 10, JSON_BIGINT_AS_STRING | JSON_INVALID_UTF8_SUBSTITUTE);
+
+	if (!is_array($raw_json)) {
+		return 0;
+	}
+
+	if (isset($raw_json['metrics']) && is_array($raw_json['metrics'])) {
+		$pjson = $raw_json['metrics'];
+	} elseif (array_is_list($raw_json)) {
+		$pjson = $raw_json;
+	} else {
+		$pjson = array($raw_json);
+	}
+
+	$csaves  = array();
+	$hosts   = array();
+	$metrics = 0;
+
+	foreach ($pjson as $json) {
+		if (!is_array($json) || !isset($json['name'], $json['fields']) || !is_array($json['fields'])) {
+			continue;
+		}
+
+		$class = (string) $json['name'];
+		$tags  = isset($json['tags']) && is_array($json['tags']) ? $json['tags'] : array();
+
+		$metric_host = (string) ($tags['agent_host'] ?? ($tags['host'] ?? ($tags['hostname'] ?? $host)));
+
+		unset($tags['agent_host'], $tags['host'], $tags['hostname']);
+
+		$index_tag   = stream_telegraf_index_tag($class, $tags);
+		$class_index = $index_tag !== '' ? (string) $tags[$index_tag] : '';
+
+		unset($tags[$index_tag]);
+
+		$save = array(
+			'sequence'      => 0,
+			'provider_id'   => $provider_id,
+			'receiver_id'   => $receiver_id,
+			'host'          => $metric_host,
+			'host_id'       => stream_lookup_host_id($metric_host),
+			'class'         => $class,
+			'class_index'   => $class_index,
+			'tags'          => json_encode($tags),
+			'date_observed' => date('Y-m-d H:i:s', stream_normalize_timestamp($json['timestamp'] ?? time())),
+		);
+
+		foreach ($json['fields'] as $name => $value) {
+			$value = stream_numeric_value($value);
+
+			if ($value === null) {
+				continue;
+			}
+
+			$entry = stream_catalogue_field('telegraf', $class, (string) $name);
+
+			$save['field']  = (string) $name;
+			$save['value']  = $value;
+			$save['dstype'] = strtolower($entry['type'] ?? 'gauge');
+			$save['scale']  = $entry['scale'] ?? 1;
+
+			$csaves[] = $save;
+			$metrics++;
+		}
+
+		$hosts[$metric_host] = true;
+	}
+
+	stream_detect_templates_and_store($csaves);
+
+	foreach (array_keys($hosts) as $metric_host) {
+		stream_track_device_status($metric_host, $provider_id);
+	}
 
 	return $metrics;
 }
 
 /**
- * Parses a JSON-formatted Telegraf metrics payload (single object or an
- * array under a 'metrics' key) posted to a Stream receiver, extracting
- * host/tag/field data into normalized cache rows, refreshes the source
- * device's tracked status, and detects/applies any matching graph/data
- * templates. Called from stream_receiver.php when a receiver's
- * configured provider is 'telegraf'.
+ * Chooses the tag that distinguishes the instances of a Telegraf measurement:
+ * the index the catalogue names for the measurement, otherwise the first of
+ * the tags Telegraf commonly uses for that purpose.
  *
- * @param string $raw_post    Reference to the raw HTTP POST body
- *                            (Telegraf JSON payload).
- * @param string $host        The submitting host's name/address
- *                            (potentially overridden by a 'host'/
- *                            'hostname' tag found in the payload).
- * @param int    $receiver_id The stream_receivers.id that received this
- *                            payload; defaults to 1.
- * @param int    $provider_id The stream_providers.id identifying this as
- *                            a Telegraf payload; defaults to 1.
+ * @param string $class The measurement name.
+ * @param array  $tags  The metric's tags, without the Device tags.
  *
- * @return int The number of individual metrics processed.
+ * @return string The tag name, or '' when the measurement has a single instance.
  */
-function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1) {
-	$raw_json = json_decode($raw_post, true, 10, JSON_INVALID_UTF8_IGNORE | JSON_INVALID_UTF8_SUBSTITUTE);
+function stream_telegraf_index_tag(string $class, array $tags): string {
+	$index = (string) (stream_catalogue_class('telegraf', $class)['index'] ?? '');
 
-	//cacti_log("NOTE: Telegraf Input received from $host", false, 'STREAM');
-
-	$pjson = array();
-
-	if (isset($raw_json['metrics']) && cacti_sizeof($raw_json['metrics'])) {
-		//cacti_log("Found JSON with 'metrics' Index for $host", false, 'STREAM');
-
-		foreach($raw_json['metrics'] as $jarray) {
-			$pjson[] = $jarray;
-		}
-	} else {
-		//cacti_log("Found JSON with NO 'metrics' Index for $host", false, 'STREAM');
-
-		$pjson[] = $raw_json;
+	if ($index !== '' && isset($tags[$index])) {
+		return $index;
 	}
 
-	$metrics = 0;
-
-	/* for updating records in the cache table */
-	$save   = array();
-
-	/* for template checkings */
-	$csaves = array();
-
-	$save['sequence']    = 0;
-	$save['provider_id'] = $provider_id;
-	$save['receiver_id'] = $receiver_id;
-	$save['host']        = $host;
-
-	$host_save = array();
-
-	foreach($pjson as $index => $json) {
-		foreach($json as $key => $detail) {
-			// cacti_log("Host $host, Processing $key with " . json_encode($detail), false, 'STREAM');
-
-			switch($key) {
-				case 'fields':
-					$fields = $detail;
-
-					break;
-				case 'name':
-					$save['class'] = $detail;
-
-					break;
-				case 'tags':
-					foreach($detail as $name => $value) {
-						switch($name) {
-							case 'host':
-								$host = $value;
-								$ip   = gethostbyname($host);
-
-								$host_save['host'] = $host;
-								$host_save['last_observed'] = date('Y-m-d H:i:s');
-
-								$host_id = db_fetch_cell_prepared('SELECT id
-									FROM host
-									WHERE hostname IN (?, ?)
-									AND deleted = ""',
-									array($host, $ip));
-
-								if ($host_id > 0) {
-									$host_save['host_id'] = $host_id;
-									$save['host_id'] = $host_id;
-								} else {
-									$host_save['host_id'] = 0;
-									$save['host_id'] = 0;
-								}
-
-								$save['host'] = $value;
-								unset($detail['host']);
-
-								break;
-							case 'name':
-								$save['class_index'] = $value;
-								unset($detail['name']);
-
-								break;
-							case 'cpu':
-								$save['class_index'] = $value;
-								unset($detail['cpu']);
-
-								break;
-							case 'device':
-								$save['class_index'] = $value;
-								unset($detail['device']);
-
-								break;
-							case 'agent_host':
-								unset($detail['agent_host']);
-
-								break;
-							case 'hostname':
-								$save['host'] = $value;
-								unset($detail['hostname']);
-
-								break;
-							case 'interface':
-								$save['class_index'] = $detail['interface'];
-								unset($detail['interface']);
-
-								break;
-							case 'ifDescr':
-								$save['class_index'] = $detail['ifDescr'];
-								unset($detail['ifDescr']);
-
-								break;
-						}
-					}
-
-					if (cacti_sizeof($detail)) {
-						$save['tags'] = json_encode($detail);
-					}
-
-					break;
-				case 'timestamp':
-					$save['date_observed']      = date('Y-m-d H:i:s', $detail);
-					$host_save['last_observed'] = date('Y-m-d H:i:s', $detail);
-
-					break;
-			}
-		}
-
-		if (isset($save['date_observed']) && is_array($fields)) {
-			if (!isset($save['tags'])) {
-				$save['tags'] = json_encode(array());
-			}
-
-			foreach($fields as $name => $value) {
-				$save['field'] = $name;
-				$save['value'] = $value;
-
-				$csaves[] = $save;
-				$metrics++;
-			}
-
-			$save = array();
-
-			$save['sequence']    = 0;
-			$save['provider_id'] = $provider_id;
-			$save['receiver_id'] = $receiver_id;
+	foreach (array('cpu', 'interface', 'ifDescr', 'device', 'name', 'path', 'container_name', 'db', 'server', 'instance') as $candidate) {
+		if (isset($tags[$candidate])) {
+			return $candidate;
 		}
 	}
 
-	stream_track_device_status($host);
+	return '';
+}
 
-	stream_detect_templates_and_store($csaves);
+/**
+ * Finds the Cacti Device of a stream host, caching the answer, including a
+ * miss, for five minutes so busy streams do not repeat the lookup or the
+ * name resolution.
+ *
+ * @param string   $host     The host name or address that the stream reports.
+ * @param int|null $remember A Device just created for the host, recorded in
+ *                           the cache instead of looking the host up.
+ *
+ * @return int The host.id, or 0 when no Device matches.
+ */
+function stream_lookup_host_id(string $host, ?int $remember = null): int {
+	static $cache = array();
 
-	return $metrics;
+	$now = time();
+
+	if ($remember !== null) {
+		$cache[$host] = array('id' => $remember, 'time' => $now);
+
+		return $remember;
+	}
+
+	if (isset($cache[$host]) && $now - $cache[$host]['time'] < 300) {
+		return $cache[$host]['id'];
+	}
+
+	$ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : gethostbyname($host);
+
+	$id = (int) db_fetch_cell_prepared('SELECT id
+		FROM host
+		WHERE hostname IN (?, ?)
+		AND deleted = ""
+		ORDER BY id
+		LIMIT 1',
+		array($host, $ip));
+
+	$cache[$host] = array('id' => $id, 'time' => $now);
+
+	return $id;
+}
+
+/**
+ * Converts a provider timestamp to Unix seconds.  Telegraf can be configured
+ * to send seconds, milliseconds, microseconds or nanoseconds.
+ *
+ * @param mixed $timestamp The timestamp as received.
+ *
+ * @return int The Unix time in seconds, or the current time for an invalid value.
+ */
+function stream_normalize_timestamp($timestamp): int {
+	if (!is_numeric($timestamp) || $timestamp <= 0) {
+		return time();
+	}
+
+	$timestamp = (float) $timestamp;
+
+	while ($timestamp > 100000000000) {
+		$timestamp /= 1000;
+	}
+
+	return (int) $timestamp;
+}
+
+/**
+ * Converts a field value to the string that is stored, or rejects it.
+ *
+ * @param mixed $value The value as received.
+ *
+ * @return string|null The numeric value, 1 or 0 for a boolean, or null for a
+ *                     value that cannot be graphed.
+ */
+function stream_numeric_value($value): ?string {
+	if (is_bool($value)) {
+		return $value ? '1' : '0';
+	}
+
+	if (is_int($value) || (is_float($value) && is_finite($value))) {
+		return (string) $value;
+	}
+
+	if (is_string($value) && is_numeric($value)) {
+		return $value;
+	}
+
+	return null;
 }
 
 /**
@@ -312,32 +557,15 @@ function is_json($string) {
 function stream_detect_templates_and_store(&$saves) {
 	global $config;
 
-	require_once(CACTI_PATH_LIBRARY . '/api_device.php');
-	require_once(CACTI_PATH_LIBRARY . '/api_automation.php');
-	require_once(CACTI_PATH_LIBRARY . '/api_data_source.php');
-	require_once(CACTI_PATH_LIBRARY . '/api_device.php');
-	require_once(CACTI_PATH_LIBRARY . '/api_graph.php');
-	require_once(CACTI_PATH_LIBRARY . '/api_tree.php');
-	require_once(CACTI_PATH_LIBRARY . '/data_query.php');
-	require_once(CACTI_PATH_LIBRARY . '/html_tree.php');
-	require_once(CACTI_PATH_LIBRARY . '/ping.php');
-	require_once(CACTI_PATH_LIBRARY . '/poller.php');
-	require_once(CACTI_PATH_LIBRARY . '/reports.php');
-	require_once(CACTI_PATH_LIBRARY . '/snmp.php');
-	require_once(CACTI_PATH_LIBRARY . '/template.php');
-	require_once(CACTI_PATH_LIBRARY . '/utility.php');
-
-	static $mapped_templates         = array();
-	static $processed_host_templates = array();
-	static $added_devices            = array();
+	static $mapped_templates = array();
+	static $added_devices    = array();
 
 	static $data_input_id = false;
 	static $data_query_id = false;
 
-	$saves_unmapped = array();
-	$saves_mapped   = array();
-
-	//return true;
+	if (!cacti_sizeof($saves)) {
+		return true;
+	}
 
 	if ($data_input_id === false) {
 		$data_input_id = db_fetch_cell_prepared('SELECT id
@@ -353,181 +581,188 @@ function stream_detect_templates_and_store(&$saves) {
 			array('8489967af7ec4addacc6a67ca4e36c16'));
 	}
 
-	$processed_templates = array();
+	foreach ($saves as &$s) {
+		$s['class_index'] = (string) ($s['class_index'] ?? '');
 
-	if (cacti_sizeof($saves)) {
-		foreach($saves as $s) {
-			if (!isset($s['class_index'])) {
-				$s['class_index'] = '';
-			}
+		// Find or create the Device of the stream host
+		if (empty($s['host_id'])) {
+			if (isset($added_devices[$s['host']])) {
+				$s['host_id'] = $added_devices[$s['host']];
+			} elseif (read_config_option('stream_host_automation') == 'on' && stream_is_approved_host($s['host'])) {
+				require_once($config['library_path'] . '/api_device.php');
+				require_once($config['library_path'] . '/api_automation.php');
+				require_once($config['library_path'] . '/api_data_source.php');
+				require_once($config['library_path'] . '/api_graph.php');
+				require_once($config['library_path'] . '/api_tree.php');
+				require_once($config['library_path'] . '/data_query.php');
+				require_once($config['library_path'] . '/html_tree.php');
+				require_once($config['library_path'] . '/ping.php');
+				require_once($config['library_path'] . '/poller.php');
+				require_once($config['library_path'] . '/reports.php');
+				require_once($config['library_path'] . '/snmp.php');
+				require_once($config['library_path'] . '/template.php');
+				require_once($config['library_path'] . '/utility.php');
 
-			/* check for a new host and add it if not */
-			if ($s['host_id'] == 0 && !isset($added_devices[$s['host']])) {
-				if (stream_is_approved_host($s['host']) && read_config_option('stream_host_automation') == 'on') {
-					// cacti_log("Approved Host {$s['host']}", false, 'STREAM');
-					$site_id     = stream_detect_site_id($s);
-					$location    = stream_detect_location($s);
-					$external_id = stream_detect_external_id($s);
-					$hostname    = gethostbyname($s['host']);
+				$site_id     = stream_detect_site_id($s);
+				$location    = stream_detect_location($s);
+				$external_id = stream_detect_external_id($s);
+				$hostname    = filter_var($s['host'], FILTER_VALIDATE_IP) ? $s['host'] : gethostbyname($s['host']);
 
-					/* create the device as it's approved */
-					$s['host_id'] = api_device_save(
-						0, 0,                              // Host ID, Host Template ID
-						$s['host'], $hostname,             // Host Description, Hostname
-						'', 0, '', '', 0, 0,               // SNMP Base Info
-						'', AVAIL_STREAM,                  // Disabled, Availability
-						0, 0, 0, 0,                        // Ping Data
-						'',                                // Notes
-						'MD5', '', 'AES', '', '', 5, 1,    // SNMPv3, Threads
-						$config['poller_id'],              // Data Collector
-						$site_id,                          // Site Name
-						$external_id,                      // External ID
-						$location,                         // Location
-						0                                  // Bulk Walk Size
-					);
+				$host_id = (int) api_device_save(
+					0, 0,                              // Host ID, Host Template ID
+					$s['host'], $hostname,             // Host Description, Hostname
+					'', 0, '', '', 0, 0,               // SNMP Base Info
+					'', AVAIL_STREAM,                  // Disabled, Availability
+					0, 0, 0, 0,                        // Ping Data
+					'',                                // Notes
+					'MD5', '', 'AES', '', '', 5, 1,    // SNMPv3, Threads
+					$config['poller_id'],              // Data Collector
+					$site_id,                          // Site Name
+					$external_id,                      // External ID
+					$location,                         // Location
+					0                                  // Bulk Walk Size
+				);
 
-					if ($s['host_id'] > 0) {
-						api_plugin_hook_function('host_save', array('host_id' => $s['host_id']));
-					}
+				// Remember failures too, so a rejected host is not retried for every metric
+				$added_devices[$s['host']] = $host_id;
 
-					$added_devices[$s['host']] = $s['host_id'];
+				if ($host_id > 0) {
+					api_plugin_hook_function('host_save', array('host_id' => $host_id));
 
 					db_execute_prepared('UPDATE host
 						SET status = 3
 						WHERE id = ?',
-						array($s['host_id']));
-				} else {
-					/* enter the host into an unapproved host table */
-					$saves_unmapped[] = $s;
+						array($host_id));
 
-					continue;
-				}
-			} elseif (isset($added_devices[$s['host']])) {
-				if (isset($added_devices[$s['host']])) {
-					$s['host_id'] = $added_devices[$s['host']];
+					stream_lookup_host_id($s['host'], $host_id);
 				}
 
-				/* set the last updated time as applicable */
-				$saves_unmapped[] = $s;
-
-				continue;
-			}
-
-			$key = "{$s['class']}||{$s['class_index']}||{$s['field']}";
-
-			if ($s['host_id'] > 0) {
-				if (!isset($mapped_templates[$key])) {
-					if ($s['class_index'] == '') {
-						$input_id = $data_input_id;
-					} else {
-						$input_id = $data_query_id;
-					}
-
-					// Check for a valid template mapping
-					// And make it.
-					$data_template_id = db_fetch_cell_prepared('SELECT dtd.id
-						FROM data_template_data AS dtd
-						INNER JOIN data_template_rrd AS dtr
-						ON dtd.local_data_id = dtr.local_data_id
-						INNER JOIN stream_providers_templates AS spt
-						ON dtd.id = spt.data_template_id
-						WHERE data_source_name = ?
-						AND dtd.local_data_id = 0
-						AND dtd.data_input_id = ?
-						AND spt.provider_id = ?',
-						array(
-							$s['field'],
-							$input_id,
-							$s['provider_id']
-						)
-					);
-
-					if (!empty($data_template_id)) {
-						/* find the mapped graph templates */
-						$templates = db_fetch_assoc_prepared('SELECT DISTINCT gti.graph_template_id, dtr.local_data_id
-							FROM graph_templates_item AS gti
-							INNER JOIN data_template_rrd AS dtr
-							ON dtr.id = gti.task_item_id
-							WHERE dtr.data_template_id = ?',
-							array($data_template_id));
-
-						/* store the graph template in the cache */
-						if (cacti_sizeof($templates)) {
-							foreach($templates as $t) {
-								$mapped_templates[$key] = $t;
-							}
-						}
-					}
-				}
-
-				/* now check for the presence of templates and process */
-				if (isset($mapped_templates[$key])) {
-					/**
-					 * The cache_array, which is returned from the create complete graph from template
-					 * has the following indexes:
-					 *
-					 * 'local_graph_id' - The graph that was created
-					 * 'local_data_id'  - An array of local_data_id's by data template for the Graph
-					 */
-					if (isset($processes_host_template[$s['host_id']][$key])) {
-						/* set the graph and data attributes now */
-						$cache_array = $processed_host_templates[$s['host_id']][$key];
-					} else {
-						/* create complete graph from template */
-						$suggested_values = array();
-
-						foreach($mapped_templates as $gt) {
-							if ($s['class_index'] != '') {
-								// $suggested_values['cg'][graph_template_id]['graph_template'][field_name] = $value  // graph template
-								// $suggested_values['cg'][graph_template_id]['graph_template_item'][graph_template_item_id][field_name] = $value  // graph template item
-								// $suggested_values['cg'][data_template_id]['data_template'][field_name] = $value  // data template
-								// $suggested_values['cg'][data_template_id]['data_template_item'][data_template_item_id][field_name] = $value  // data template item
-							} else {
-							}
-
-							//$cache_array = create_complete_graph_from_template($gt, $s['host_id'], 0, $suggested_values);
-							//$processed_host_templates[$s['host_id'][$key] = $cache_array;
-						}
-					}
-				} else {
-					/* put entries from receiver into unmapped table */
-				}
+				$s['host_id'] = $host_id;
 			}
 		}
+
+		if (empty($s['host_id'])) {
+			continue;
+		}
+
+		// Find the Stream Data Templates mapped to this provider for the field
+		$key = "{$s['provider_id']}||{$s['class']}||{$s['field']}";
+
+		if (!isset($mapped_templates[$key])) {
+			$input_id = $s['class_index'] == '' ? $data_input_id : $data_query_id;
+			$ds_name  = stream_catalogue_field(stream_provider_name((int) $s['provider_id']), $s['class'], $s['field'])['ds_name'] ?? $s['field'];
+
+			$data_template_id = db_fetch_cell_prepared('SELECT dtd.data_template_id
+				FROM data_template_data AS dtd
+				INNER JOIN data_template_rrd AS dtr
+				ON dtr.data_template_id = dtd.data_template_id
+				AND dtr.local_data_id = 0
+				INNER JOIN stream_providers_templates AS spt
+				ON spt.data_template_id = dtd.data_template_id
+				WHERE dtr.data_source_name IN (?, ?)
+				AND dtd.local_data_id = 0
+				AND dtd.data_input_id = ?
+				AND spt.provider_id = ?
+				LIMIT 1',
+				array($ds_name, $s['field'], $input_id, $s['provider_id']));
+
+			$mapped_templates[$key] = array();
+
+			if (!empty($data_template_id)) {
+				$mapped_templates[$key] = array_rekey(
+					db_fetch_assoc_prepared('SELECT DISTINCT gti.graph_template_id
+						FROM graph_templates_item AS gti
+						INNER JOIN data_template_rrd AS dtr
+						ON dtr.id = gti.task_item_id
+						WHERE dtr.data_template_id = ?
+						AND gti.local_graph_id = 0',
+						array($data_template_id)),
+					'graph_template_id', 'graph_template_id'
+				);
+			}
+		}
+
+		/**
+		 * Graph creation from the mapped Graph Templates through
+		 * create_complete_graph_from_template() is not implemented yet.
+		 */
 	}
 
+	unset($s);
+
 	$sql_prefix = 'INSERT INTO stream_metrics_last (provider_id, receiver_id, host, host_id, interval_time, dstype, field, class, class_index, value, tags, last_observed) VALUES ';
-	$sql_suffix = ' ON DUPLICATE KEY UPDATE last_observed=VALUES(last_observed), value=VALUES(value)';
-	$sql_params = [];
-	$sql        = [];
+	$sql_suffix = ' ON DUPLICATE KEY UPDATE host_id=VALUES(host_id), interval_time=VALUES(interval_time), dstype=VALUES(dstype), last_observed=VALUES(last_observed), value=VALUES(value), tags=VALUES(tags)';
+	$sql_params = array();
+	$sql        = array();
 
-	if (cacti_sizeof($saves)) {
-		foreach($saves as $s) {
-			if (!isset($s['class_index']) || $s['class_index'] == null) {
-				$s['class_index'] = '';
-			}
+	foreach ($saves as $s) {
+		$sql[] = '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
-			$sql[] = '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-
-
-			$sql_params[] = $s['provider_id'];
-			$sql_params[] = $s['receiver_id'];
-			$sql_params[] = $s['host'];
-			$sql_params[] = $s['host_id'];
-			$sql_params[] = (isset($s['interval']) ? $s['interval']:'-1');
-			$sql_params[] = (isset($s['dstype'])   ? $s['dstype']:'guage');
-			$sql_params[] = $s['field'];
-			$sql_params[] = $s['class'];
-			$sql_params[] = $s['class_index'];
-			$sql_params[] = $s['value'];
-			$sql_params[] = $s['tags'];
-			$sql_params[] = $s['date_observed'];
-		}
+		// Values are cut to their column sizes, which strict SQL modes would otherwise reject
+		$sql_params[] = $s['provider_id'];
+		$sql_params[] = $s['receiver_id'];
+		$sql_params[] = substr((string) $s['host'], 0, 64);
+		$sql_params[] = (int) $s['host_id'];
+		$sql_params[] = max(0, min(255, (int) round((float) ($s['interval'] ?? 0))));
+		$sql_params[] = substr((string) ($s['dstype'] ?? 'gauge'), 0, 10);
+		$sql_params[] = substr((string) $s['field'], 0, 40);
+		$sql_params[] = substr((string) $s['class'], 0, 40);
+		$sql_params[] = substr($s['class_index'], 0, 40);
+		$sql_params[] = substr(stream_rrd_value((string) $s['value'], (string) ($s['dstype'] ?? 'gauge'), (float) ($s['scale'] ?? 1)), 0, 40);
+		$sql_params[] = substr((string) ($s['tags'] ?? ''), 0, 255);
+		$sql_params[] = $s['date_observed'];
 	}
 
 	db_execute_prepared($sql_prefix . implode(', ', $sql) . $sql_suffix, $sql_params);
 
 	return true;
+}
+
+/**
+ * Prepares a value for its data source type.  The value is first multiplied
+ * by the catalogue's scale for the field, which turns decimal totals such as
+ * seconds or kWh into whole numbers of a finer unit.  RRDtool accepts only
+ * whole numbers for COUNTER and DERIVE data sources, so those are then
+ * rounded.  Whole numbers, including 64 bit values kept as strings, are left
+ * as they are when there is no scale.
+ *
+ * @param string $value  The numeric value.
+ * @param string $dstype The data source type in lower case.
+ * @param float  $scale  The catalogue scale of the field.
+ *
+ * @return string The value to store.
+ */
+function stream_rrd_value(string $value, string $dstype, float $scale = 1.0): string {
+	if ($scale != 1.0) {
+		$value = (string) ((float) $value * $scale);
+	}
+
+	if (!in_array($dstype, array('counter', 'derive'), true) || preg_match('/^-?[0-9]+$/', $value)) {
+		return $value;
+	}
+
+	return sprintf('%.0f', round((float) $value));
+}
+
+/**
+ * Returns the provider name of a provider id, such as 'telegraf' or
+ * 'collectd', which is also the provider's catalogue document name.
+ *
+ * @param int $provider_id The stream_providers.id.
+ *
+ * @return string The provider name, or '' for an unknown provider.
+ */
+function stream_provider_name(int $provider_id): string {
+	static $names = array();
+
+	if (!isset($names[$provider_id])) {
+		$names[$provider_id] = (string) db_fetch_cell_prepared('SELECT provider
+			FROM stream_providers
+			WHERE id = ?',
+			array($provider_id));
+	}
+
+	return $names[$provider_id];
 }
 
 /**
@@ -643,35 +878,25 @@ function stream_detect_external_id($s) {
 /**
  * Refreshes a reporting host's summary row in stream_hosts (record/class/
  * metric counts, class names, mapped tag names present, last-observed
- * time), throttled to once per minute per host via an in-process static
- * cache to avoid excessive writes on high-frequency streams. Called from
- * process_collectd()/process_telegraf() after processing each batch of
- * metrics for a host.
+ * time), throttled to once per minute per provider and host to avoid
+ * excessive writes on high-frequency streams.  Called from the provider
+ * parsers after storing a batch of metrics for a host.
  *
- * This devices structure will keep track of statistics for active
- * devices. These devices will time out over time and update the
- * stream_receivers and stream_providers tables.
- *
- * @param string $host The reporting host's name.
+ * @param string $host        The reporting host's name.
+ * @param int    $provider_id The stream_providers.id the metrics came from.
  *
  * @return bool Always returns true.
  */
-function stream_track_device_status($host) {
-	/**
-	 * This devices structure will keep track of statistics
-	 * for active devices.  These devices will time out over time
-	 * and update the stream_receivers and stream_providers
-	 * tables.
-	 */
+function stream_track_device_status($host, $provider_id = 0) {
 	static $device_last_update = array();
 
-	$refresh = true;
+	$key = $provider_id . '|' . $host;
 
-	if (!isset($device_last_update[$host])) {
-		$device_last_update[$host] = time();
-	} elseif (time() - $device_last_update[$host] < 60) {
-		$refresh = false;
+	if (isset($device_last_update[$key]) && time() - $device_last_update[$key] < 60) {
+		return true;
 	}
+
+	$tag_names = array();
 
 	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
 		$tag_names['site']        = read_config_option('stream_tag_site');
@@ -679,77 +904,156 @@ function stream_track_device_status($host) {
 		$tag_names['external_id'] = read_config_option('stream_tag_external_id');
 	}
 
-	foreach($tag_names as $type => $value) {
-		if (empty($value)) {
-			unset($tag_names[$type]);
+	$metrics = db_fetch_row_prepared('SELECT provider_id, host,
+		MAX(receiver_id) AS receiver_id,
+		MAX(host_id) AS host_id,
+		COUNT(*) AS records,
+		COUNT(DISTINCT class) AS classes,
+		COUNT(DISTINCT field) AS metrics,
+		GROUP_CONCAT(DISTINCT class) AS class_names,
+		GROUP_CONCAT(DISTINCT tags) AS tags,
+		MAX(last_observed) AS last_observed
+		FROM stream_metrics_last
+		WHERE host = ?
+		AND provider_id = ?
+		GROUP BY provider_id, host',
+		array($host, $provider_id));
+
+	if (cacti_sizeof($metrics)) {
+		$tags = array();
+
+		foreach ($tag_names as $tag) {
+			if ($tag != '' && strpos((string) $metrics['tags'], "\"$tag\":") !== false) {
+				$tags[] = $tag;
+			}
 		}
+
+		$tag_data    = cacti_sizeof($tags) ? json_encode($tags) : '';
+		$class_names = $metrics['class_names'] != '' ? json_encode(explode(',', $metrics['class_names'])) : '';
+
+		db_execute_prepared('INSERT INTO stream_hosts
+			(provider_id, receiver_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			ON DUPLICATE KEY UPDATE
+				receiver_id = VALUES(receiver_id),
+				host_id = VALUES(host_id),
+				host_tags = VALUES(host_tags),
+				records = VALUES(records),
+				classes = VALUES(classes),
+				metrics = VALUES(metrics),
+				class_names = VALUES(class_names),
+				last_observed = VALUES(last_observed)',
+			array(
+				$metrics['provider_id'],
+				$metrics['receiver_id'],
+				$metrics['host'],
+				$metrics['host_id'],
+				substr($tag_data, 0, 255),
+				$metrics['records'],
+				$metrics['classes'],
+				$metrics['metrics'],
+				substr($class_names, 0, 2048),
+				$metrics['last_observed']
+			)
+		);
 	}
 
-	if ($refresh) {
-		$metrics = db_fetch_row_prepared("SELECT provider_id, receiver_id, host, host_id,
-			COUNT(*) AS records,
-			COUNT(DISTINCT class) AS classes,
-			COUNT(DISTINCT field) AS metrics,
-			GROUP_CONCAT(DISTINCT class) AS class_names,
-			GROUP_CONCAT(DISTINCT tags) AS tags,
-			MAX(last_observed) AS last_observed
-			FROM stream_metrics_last
-			WHERE host = ?
-			GROUP BY host",
-			array($host));
-
-		if (cacti_sizeof($metrics)) {
-			$tags = array();
-
-			if (cacti_sizeof($tag_names)) {
-				foreach($tag_names as $type => $tag) {
-					if ($tag != '') {
-						if (strpos($metrics['tags'], "\"$tag\":") !== false) {
-							$tags[] = $tag;
-						}
-					}
-				}
-			}
-
-			if (cacti_sizeof($tags)) {
-				$tag_data = json_encode($tags);
-			} else {
-				$tag_data = '';
-			}
-
-			if ($metrics['class_names'] != '') {
-				$metrics['class_names'] = json_encode(explode(',', $metrics['class_names']));
-			}
-
-			db_execute_prepared('INSERT INTO stream_hosts
-				(receiver_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-				ON DUPLICATE KEY UPDATE
-					host_id = VALUES(host_id),
-					host_tags = VALUES(host_tags),
-					records = VALUES(records),
-					classes = VALUES(classes),
-					metrics = VALUES(metrics),
-					class_names = VALUES(class_names),
-					last_observed = VALUES(last_observed)',
-				array(
-					$metrics['receiver_id'],
-					$metrics['host'],
-					$metrics['host_id'],
-					$tag_data,
-					$metrics['records'],
-					$metrics['classes'],
-					$metrics['metrics'],
-					$metrics['class_names'],
-					$metrics['last_observed']
-				)
-			);
-
-			$device_last_update[$host] = time();
-		}
-	}
+	$device_last_update[$key] = time();
 
 	return true;
+}
+
+/**
+ * Finds the enabled HTTP/HTTPS receiver of a provider on a data collector.
+ *
+ * @param string $provider  The provider name, for example 'telegraf' or 'collectd'.
+ * @param int    $poller_id The data collector that received the request.
+ *
+ * @return array The receiver row with its provider_id, or an empty array when
+ *               the provider has no enabled HTTP/HTTPS receiver there.
+ */
+function stream_http_receiver(string $provider, int $poller_id): array {
+	$receiver = db_fetch_row_prepared('SELECT sr.id, sr.provider_id, sr.token
+		FROM stream_receivers AS sr
+		INNER JOIN stream_providers AS sp
+		ON sp.id = sr.provider_id
+		WHERE sp.provider = ?
+		AND sp.method = "http"
+		AND sp.enabled = "on"
+		AND sr.enabled = "on"
+		AND sr.poller_id = ?
+		ORDER BY sr.id
+		LIMIT 1',
+		array($provider, $poller_id));
+
+	return is_array($receiver) ? $receiver : array();
+}
+
+/**
+ * Returns the bearer token of the current HTTP request.  Web servers expose
+ * the Authorization header differently, so every known location is checked.
+ *
+ * @return string The token, or '' when the request has no bearer token.
+ */
+function stream_request_bearer_token(): string {
+	$header = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+
+	if ($header === '' && function_exists('getallheaders')) {
+		foreach (getallheaders() as $name => $value) {
+			if (strcasecmp($name, 'Authorization') === 0) {
+				$header = $value;
+
+				break;
+			}
+		}
+	}
+
+	if (preg_match('/^\s*Bearer\s+(\S+)\s*$/i', (string) $header, $matches)) {
+		return $matches[1];
+	}
+
+	return '';
+}
+
+/**
+ * Determines whether the current request may post to an HTTP/HTTPS receiver:
+ * a receiver without a token accepts every request, otherwise the request
+ * must present the same bearer token.
+ *
+ * @param array $receiver The receiver row from stream_http_receiver().
+ *
+ * @return bool True when the request is authorized.
+ */
+function stream_http_request_authorized(array $receiver): bool {
+	$token = (string) ($receiver['token'] ?? '');
+
+	if ($token === '') {
+		return true;
+	}
+
+	return hash_equals($token, stream_request_bearer_token());
+}
+
+/**
+ * Determines whether an MQTT client library is available. The Stream plugin
+ * does not bundle one: it uses php-mqtt/client from Cacti's own Composer
+ * dependencies, which Cacti 1.2.32 and later include.
+ *
+ * @return bool True when the php-mqtt/client classes can be loaded.
+ */
+function stream_mqtt_available(): bool {
+	return class_exists('PhpMqtt\Client\MqttClient');
+}
+
+/**
+ * Determines whether an AMQP client library is available. Cacti does not
+ * include one, so AMQP receivers need php-amqplib/php-amqplib added to
+ * Cacti's Composer dependencies (see the README).
+ *
+ * @return bool True when the php-amqplib classes can be loaded.
+ */
+function stream_amqp_available(): bool {
+	return class_exists('PhpAmqpLib\Connection\AMQPStreamConnection');
 }
 
 /**

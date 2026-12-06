@@ -1,0 +1,1792 @@
+{
+  "schema": 1,
+  "provider": "otlp",
+  "name": "OpenTelemetry OTLP metrics (host and process semantic conventions)",
+  "version": "OTLP 1.x, opentelemetry-collector-contrib hostmetricsreceiver (main, December 2026), semantic conventions main",
+  "generated_by": "curated",
+  "transports": [
+    "https",
+    "mqtt",
+    "amqp"
+  ],
+  "formats": [
+    "otlp-protobuf",
+    "otlp-json"
+  ],
+  "notes": [
+    "Transport: OTLP/HTTP POST to <base>/v1/metrics with Content-Type application/x-protobuf (ExportMetricsServiceRequest) or application/json (the protobuf JSON mapping), optional Content-Encoding gzip and Authorization: Bearer <token> (otlphttp exporter headers or the bearertokenauth extension). The response is ExportMetricsServiceResponse (partial_success.rejected_data_points on partial errors); 400 for bad data, 429/503 for retryable throttling. OTLP/gRPC (port 4317) is not an HTTPS POST and would need a Collector in front. Over MQTT/AMQP there is no standard OTLP topic; a Collector or bridge can publish the same JSON/protobuf body.",
+    "Payload: resourceMetrics[] -> resource.attributes (host.name, service.name, ...) -> scopeMetrics[] -> metrics[] {name, unit, description, and exactly one of gauge, sum, histogram, exponentialHistogram, summary} -> dataPoints[] {attributes[], startTimeUnixNano, timeUnixNano, asDouble | asInt}. OTLP JSON uses lowerCamelCase keys, encodes 64 bit integers (asInt, *TimeUnixNano) as strings and aggregationTemporality as an integer (1 = DELTA, 2 = CUMULATIVE). Example: {\"resourceMetrics\":[{\"resource\":{\"attributes\":[{\"key\":\"host.name\",\"value\":{\"stringValue\":\"web1\"}}]},\"scopeMetrics\":[{\"metrics\":[{\"name\":\"system.network.io\",\"unit\":\"By\",\"sum\":{\"aggregationTemporality\":2,\"isMonotonic\":true,\"dataPoints\":[{\"attributes\":[{\"key\":\"device\",\"value\":{\"stringValue\":\"eth0\"}},{\"key\":\"direction\",\"value\":{\"stringValue\":\"receive\"}}],\"startTimeUnixNano\":\"1764980000000000000\",\"timeUnixNano\":\"1764986000000000000\",\"asInt\":\"123456789\"}]}}]}]}]}.",
+    "Type signalling (the payload says it, the plugin should not guess): gauge -> GAUGE. sum with isMonotonic true and aggregationTemporality CUMULATIVE -> DERIVE min 0 (a running total since startTimeUnixNano; a new startTimeUnixNano or a lower value marks a reset, which DERIVE with min 0 turns into an unknown instead of a spike; COUNTER is only right for values that wrap). sum with isMonotonic true and DELTA -> ABSOLUTE (each point is the increase since the previous point; ABSOLUTE divides by the step). sum with isMonotonic false (UpDownCounter) -> GAUGE whatever the temporality, but a non monotonic DELTA sum must first be accumulated by the plugin (rare; Collector cumulativetodelta/deltatocumulative processors can normalise). histogram / exponentialHistogram / summary -> not catalogued; the plugin can store count and sum as DERIVE (cumulative) or ABSOLUTE (delta) and quantiles/averages as GAUGE.",
+    "RRDtool only accepts integers for COUNTER and DERIVE (ABSOLUTE and GAUGE accept floats). asDouble cumulative sums (system.cpu.time, system.disk.operation_time, io_time, weighted_io_time, process.cpu.time) therefore carry scale 1000: the receiver multiplies the seconds by 1000 and rounds, storing milliseconds (the unit key is the stored unit; a cpu.time DERIVE rate / 10 is percent of one CPU). asInt sums (bytes, packets, operations) need no scale. For a field not in the catalogue the plugin should apply the same rule: a DERIVE from an asDouble sum gets scale 1000.",
+    "Mapping to class / class_index / field: class = metric name (system.network.io). class_index = the value of the instance attribute named by index (cpu, device, mountpoint, protocol, process.pid); field = the value of the dimension attribute named in the class description (state, direction, type, status), or value for metrics without one; when two dimension attributes are present (system.paging.operations: type and direction) join their values with _ (major_page_in). Remaining data point attributes (mode, type, device of a filesystem) are tags. Attribute values are short enums, so ds names stay well under 19 characters; sanitise anything outside [A-Za-z0-9_] to _ (FIN_WAIT_1 is fine). Resource attributes (host.name, host.id, service.instance.id) identify the Cacti device, not the class_index. Data points of the same class and class_index that share a timestamp form one RRD update.",
+    "Attribute names: hostmetricsreceiver still emits the older names (cpu, state, device, direction, mountpoint, status). The semantic conventions (and SDK host instrumentation) use cpu.logical_number + cpu.mode, system.device.name / network.interface.name + disk.io.direction / network.io.direction, system.memory.state, system.filesystem.state / mountpoint, system.paging.state / direction / fault.type, process.state, network.connection.state; the plugin should treat these as aliases of the hostmetrics names (index cpu = cpu.logical_number, field split state = cpu.mode, ...). Some metric names differ too: system.network.packets / dropped -> system.network.packet.count / packet.dropped, system.network.connections -> system.network.connection.count, system.processes.count -> system.process.count; system.cpu.load_average.* has no semantic conventions equivalent. Process metrics carry process.pid and process.executable.name as resource attributes; the process scraper can switch to the v1 conventions (cpu.mode, disk.io.direction) with feature gates.",
+    "Units are UCUM strings in metric.unit: s, By, 1 (ratio 0-1, multiply by 100 for percent), {packets}, {operations}."
+  ],
+  "references": [
+    "https://opentelemetry.io/docs/specs/otlp/",
+    "https://opentelemetry.io/docs/specs/otel/metrics/data-model/",
+    "https://github.com/open-telemetry/opentelemetry-proto/blob/main/opentelemetry/proto/metrics/v1/metrics.proto",
+    "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+    "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/",
+    "https://opentelemetry.io/docs/specs/semconv/system/process-metrics/"
+  ],
+  "classes": [
+    {
+      "class": "system.cpu.time",
+      "plugin": "hostmetricsreceiver cpu",
+      "category": "CPU",
+      "description": "Sum, monotonic, cumulative, double seconds per logical CPU and state; field = value of the state attribute, class_index = cpu attribute",
+      "index": "cpu",
+      "tags": [
+        "host.name",
+        "cpu.logical_number",
+        "cpu.mode"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "user",
+          "ds_name": "user",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in user, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)"
+        },
+        {
+          "field": "system",
+          "ds_name": "system",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in system, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)"
+        },
+        {
+          "field": "idle",
+          "ds_name": "idle",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in idle, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)"
+        },
+        {
+          "field": "interrupt",
+          "ds_name": "interrupt",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in interrupt, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)"
+        },
+        {
+          "field": "nice",
+          "ds_name": "nice",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in nice, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)"
+        },
+        {
+          "field": "softirq",
+          "ds_name": "softirq",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in softirq, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)"
+        },
+        {
+          "field": "steal",
+          "ds_name": "steal",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in steal, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)"
+        },
+        {
+          "field": "wait",
+          "ds_name": "wait",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in wait, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)"
+        }
+      ]
+    },
+    {
+      "class": "system.cpu.utilization",
+      "plugin": "hostmetricsreceiver cpu",
+      "category": "CPU",
+      "description": "Gauge, ratio 0-1 per logical CPU and state (disabled by default); field = value of the state attribute, class_index = cpu attribute",
+      "index": "cpu",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "user",
+          "ds_name": "user",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction of time in user"
+        },
+        {
+          "field": "system",
+          "ds_name": "system",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction of time in system"
+        },
+        {
+          "field": "idle",
+          "ds_name": "idle",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction of time in idle"
+        },
+        {
+          "field": "interrupt",
+          "ds_name": "interrupt",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction of time in interrupt"
+        },
+        {
+          "field": "nice",
+          "ds_name": "nice",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction of time in nice"
+        },
+        {
+          "field": "softirq",
+          "ds_name": "softirq",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction of time in softirq"
+        },
+        {
+          "field": "steal",
+          "ds_name": "steal",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction of time in steal"
+        },
+        {
+          "field": "wait",
+          "ds_name": "wait",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction of time in wait"
+        }
+      ]
+    },
+    {
+      "class": "system.cpu.load_average.1m",
+      "plugin": "hostmetricsreceiver cpu",
+      "category": "CPU",
+      "description": "Gauge, 1 minute load average; single data point series, field = value",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Load average"
+        }
+      ]
+    },
+    {
+      "class": "system.cpu.load_average.5m",
+      "plugin": "hostmetricsreceiver cpu",
+      "category": "CPU",
+      "description": "Gauge, 5 minute load average; single data point series, field = value",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Load average"
+        }
+      ]
+    },
+    {
+      "class": "system.cpu.load_average.15m",
+      "plugin": "hostmetricsreceiver cpu",
+      "category": "CPU",
+      "description": "Gauge, 15 minute load average; single data point series, field = value",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Load average"
+        }
+      ]
+    },
+    {
+      "class": "system.cpu.logical.count",
+      "plugin": "hostmetricsreceiver cpu",
+      "category": "CPU",
+      "description": "Sum, non monotonic, number of logical CPUs; single data point series, field = value",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "cpus",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Logical CPUs"
+        }
+      ]
+    },
+    {
+      "class": "system.memory.usage",
+      "plugin": "hostmetricsreceiver memory",
+      "category": "Memory",
+      "description": "Sum, non monotonic (UpDownCounter), bytes per memory state; field = value of the state attribute",
+      "index": "",
+      "tags": [
+        "host.name",
+        "system.memory.state"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "used",
+          "ds_name": "used",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes used"
+        },
+        {
+          "field": "free",
+          "ds_name": "free",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes free"
+        },
+        {
+          "field": "buffered",
+          "ds_name": "buffered",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes buffered"
+        },
+        {
+          "field": "cached",
+          "ds_name": "cached",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes cached"
+        },
+        {
+          "field": "inactive",
+          "ds_name": "inactive",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes inactive"
+        },
+        {
+          "field": "slab_reclaimable",
+          "ds_name": "slab_reclaimable",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes slab_reclaimable"
+        },
+        {
+          "field": "slab_unreclaimable",
+          "ds_name": "slab_unreclaimable",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes slab_unreclaimable"
+        }
+      ]
+    },
+    {
+      "class": "system.memory.utilization",
+      "plugin": "hostmetricsreceiver memory",
+      "category": "Memory",
+      "description": "Gauge, ratio 0-1 per memory state (disabled by default); field = value of the state attribute",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "used",
+          "ds_name": "used",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction used"
+        },
+        {
+          "field": "free",
+          "ds_name": "free",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction free"
+        },
+        {
+          "field": "buffered",
+          "ds_name": "buffered",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction buffered"
+        },
+        {
+          "field": "cached",
+          "ds_name": "cached",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction cached"
+        },
+        {
+          "field": "inactive",
+          "ds_name": "inactive",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction inactive"
+        },
+        {
+          "field": "slab_reclaimable",
+          "ds_name": "slab_reclaimable",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction slab_reclaimable"
+        },
+        {
+          "field": "slab_unreclaimable",
+          "ds_name": "slab_unreclaimable",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Fraction slab_unreclaimable"
+        }
+      ]
+    },
+    {
+      "class": "system.memory.limit",
+      "plugin": "hostmetricsreceiver memory",
+      "category": "Memory",
+      "description": "Sum, non monotonic, total memory (disabled by default); single data point series, field = value",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total memory"
+        }
+      ]
+    },
+    {
+      "class": "system.paging.usage",
+      "plugin": "hostmetricsreceiver paging",
+      "category": "Memory",
+      "description": "Sum, non monotonic, swap bytes per device and state; field = value of the state attribute, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name",
+        "system.device.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "used",
+          "ds_name": "used",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Swap bytes used"
+        },
+        {
+          "field": "free",
+          "ds_name": "free",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Swap bytes free"
+        },
+        {
+          "field": "cached",
+          "ds_name": "cached",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Swap bytes cached"
+        }
+      ]
+    },
+    {
+      "class": "system.paging.operations",
+      "plugin": "hostmetricsreceiver paging",
+      "category": "Memory",
+      "description": "Sum, monotonic, cumulative, page operations per type and direction; field = <type>_<direction>; field = value of the type and direction attribute",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "major_page_in",
+          "ds_name": "major_page_in",
+          "type": "DERIVE",
+          "unit": "operations",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Paging operations major_page_in"
+        },
+        {
+          "field": "major_page_out",
+          "ds_name": "major_page_out",
+          "type": "DERIVE",
+          "unit": "operations",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Paging operations major_page_out"
+        },
+        {
+          "field": "minor_page_in",
+          "ds_name": "minor_page_in",
+          "type": "DERIVE",
+          "unit": "operations",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Paging operations minor_page_in"
+        },
+        {
+          "field": "minor_page_out",
+          "ds_name": "minor_page_out",
+          "type": "DERIVE",
+          "unit": "operations",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Paging operations minor_page_out"
+        }
+      ]
+    },
+    {
+      "class": "system.paging.faults",
+      "plugin": "hostmetricsreceiver paging",
+      "category": "Memory",
+      "description": "Sum, monotonic, cumulative, page faults per type; field = value of the type attribute",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "major",
+          "ds_name": "major",
+          "type": "DERIVE",
+          "unit": "faults",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Page faults major"
+        },
+        {
+          "field": "minor",
+          "ds_name": "minor",
+          "type": "DERIVE",
+          "unit": "faults",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Page faults minor"
+        }
+      ]
+    },
+    {
+      "class": "system.filesystem.usage",
+      "plugin": "hostmetricsreceiver filesystem",
+      "category": "Storage",
+      "description": "Sum, non monotonic, bytes per filesystem and state; field = value of the state attribute, class_index = mountpoint attribute",
+      "index": "mountpoint",
+      "tags": [
+        "host.name",
+        "device",
+        "mode",
+        "type"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "used",
+          "ds_name": "used",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes used"
+        },
+        {
+          "field": "free",
+          "ds_name": "free",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes free"
+        },
+        {
+          "field": "reserved",
+          "ds_name": "reserved",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes reserved"
+        }
+      ]
+    },
+    {
+      "class": "system.filesystem.inodes.usage",
+      "plugin": "hostmetricsreceiver filesystem",
+      "category": "Storage",
+      "description": "Sum, non monotonic, inodes per filesystem and state; field = value of the state attribute, class_index = mountpoint attribute",
+      "index": "mountpoint",
+      "tags": [
+        "host.name",
+        "device",
+        "mode",
+        "type"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "used",
+          "ds_name": "used",
+          "type": "GAUGE",
+          "unit": "inodes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inodes used"
+        },
+        {
+          "field": "free",
+          "ds_name": "free",
+          "type": "GAUGE",
+          "unit": "inodes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inodes free"
+        },
+        {
+          "field": "reserved",
+          "ds_name": "reserved",
+          "type": "GAUGE",
+          "unit": "inodes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inodes reserved"
+        }
+      ]
+    },
+    {
+      "class": "system.filesystem.utilization",
+      "plugin": "hostmetricsreceiver filesystem",
+      "category": "Storage",
+      "description": "Gauge, used ratio 0-1 per filesystem (disabled by default); single data point series, field = value, class_index = mountpoint attribute",
+      "index": "mountpoint",
+      "tags": [
+        "host.name",
+        "device",
+        "mode",
+        "type"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "ratio",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Used fraction"
+        }
+      ]
+    },
+    {
+      "class": "system.disk.io",
+      "plugin": "hostmetricsreceiver disk",
+      "category": "Storage",
+      "description": "Sum, monotonic, cumulative, bytes per disk and direction; field = value of the direction attribute, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name",
+        "disk.io.direction"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "read",
+          "ds_name": "read",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes read"
+        },
+        {
+          "field": "write",
+          "ds_name": "write",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes write"
+        }
+      ]
+    },
+    {
+      "class": "system.disk.operations",
+      "plugin": "hostmetricsreceiver disk",
+      "category": "Storage",
+      "description": "Sum, monotonic, cumulative, operations per disk and direction; field = value of the direction attribute, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "read",
+          "ds_name": "read",
+          "type": "DERIVE",
+          "unit": "operations",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Operations read"
+        },
+        {
+          "field": "write",
+          "ds_name": "write",
+          "type": "DERIVE",
+          "unit": "operations",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Operations write"
+        }
+      ]
+    },
+    {
+      "class": "system.disk.merged",
+      "plugin": "hostmetricsreceiver disk",
+      "category": "Storage",
+      "description": "Sum, monotonic, cumulative, merged operations per disk and direction; field = value of the direction attribute, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "read",
+          "ds_name": "read",
+          "type": "DERIVE",
+          "unit": "operations",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Merged operations read"
+        },
+        {
+          "field": "write",
+          "ds_name": "write",
+          "type": "DERIVE",
+          "unit": "operations",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Merged operations write"
+        }
+      ]
+    },
+    {
+      "class": "system.disk.operation_time",
+      "plugin": "hostmetricsreceiver disk",
+      "category": "Storage",
+      "description": "Sum, monotonic, cumulative, double seconds spent per disk and direction; field = value of the direction attribute, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "read",
+          "ds_name": "read",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent on read operations, sent in seconds, stored x1000 as ms"
+        },
+        {
+          "field": "write",
+          "ds_name": "write",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent on write operations, sent in seconds, stored x1000 as ms"
+        }
+      ]
+    },
+    {
+      "class": "system.disk.io_time",
+      "plugin": "hostmetricsreceiver disk",
+      "category": "Storage",
+      "description": "Sum, monotonic, cumulative, double seconds the disk was busy; single data point series, field = value, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Busy time, sent in seconds, stored x1000 as ms (rate /10 = busy percent)"
+        }
+      ]
+    },
+    {
+      "class": "system.disk.weighted_io_time",
+      "plugin": "hostmetricsreceiver disk",
+      "category": "Storage",
+      "description": "Sum, monotonic, cumulative, double seconds weighted by queue length; single data point series, field = value, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Weighted busy time, sent in seconds, stored x1000 as ms"
+        }
+      ]
+    },
+    {
+      "class": "system.disk.pending_operations",
+      "plugin": "hostmetricsreceiver disk",
+      "category": "Storage",
+      "description": "Sum, non monotonic, operations in progress; single data point series, field = value, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "operations",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Queue length"
+        }
+      ]
+    },
+    {
+      "class": "system.network.io",
+      "plugin": "hostmetricsreceiver network",
+      "category": "Network",
+      "description": "Sum, monotonic, cumulative, bytes per interface and direction; field = value of the direction attribute, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name",
+        "network.interface.name",
+        "network.io.direction"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "receive",
+          "ds_name": "receive",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes receive"
+        },
+        {
+          "field": "transmit",
+          "ds_name": "transmit",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes transmit"
+        }
+      ]
+    },
+    {
+      "class": "system.network.packets",
+      "plugin": "hostmetricsreceiver network",
+      "category": "Network",
+      "description": "Sum, monotonic, cumulative, packets per interface and direction (semconv: system.network.packet.count); field = value of the direction attribute, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "receive",
+          "ds_name": "receive",
+          "type": "DERIVE",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets receive"
+        },
+        {
+          "field": "transmit",
+          "ds_name": "transmit",
+          "type": "DERIVE",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets transmit"
+        }
+      ]
+    },
+    {
+      "class": "system.network.errors",
+      "plugin": "hostmetricsreceiver network",
+      "category": "Network",
+      "description": "Sum, monotonic, cumulative, errors per interface and direction; field = value of the direction attribute, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "receive",
+          "ds_name": "receive",
+          "type": "DERIVE",
+          "unit": "errors",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Errors receive"
+        },
+        {
+          "field": "transmit",
+          "ds_name": "transmit",
+          "type": "DERIVE",
+          "unit": "errors",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Errors transmit"
+        }
+      ]
+    },
+    {
+      "class": "system.network.dropped",
+      "plugin": "hostmetricsreceiver network",
+      "category": "Network",
+      "description": "Sum, monotonic, cumulative, dropped packets per interface and direction (semconv: system.network.packet.dropped); field = value of the direction attribute, class_index = device attribute",
+      "index": "device",
+      "tags": [
+        "host.name"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "receive",
+          "ds_name": "receive",
+          "type": "DERIVE",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Dropped packets receive"
+        },
+        {
+          "field": "transmit",
+          "ds_name": "transmit",
+          "type": "DERIVE",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Dropped packets transmit"
+        }
+      ]
+    },
+    {
+      "class": "system.network.packet.count",
+      "plugin": "hostmetricsreceiver network",
+      "category": "Network",
+      "description": "Semantic conventions name of system.network.packets; field = value of the network.io.direction attribute, class_index = system.device.name attribute",
+      "index": "system.device.name",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "receive",
+          "ds_name": "receive",
+          "type": "DERIVE",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets receive"
+        },
+        {
+          "field": "transmit",
+          "ds_name": "transmit",
+          "type": "DERIVE",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets transmit"
+        }
+      ]
+    },
+    {
+      "class": "system.network.packet.dropped",
+      "plugin": "hostmetricsreceiver network",
+      "category": "Network",
+      "description": "Semantic conventions name of system.network.dropped; field = value of the network.io.direction attribute, class_index = network.interface.name attribute",
+      "index": "network.interface.name",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "receive",
+          "ds_name": "receive",
+          "type": "DERIVE",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Dropped packets receive"
+        },
+        {
+          "field": "transmit",
+          "ds_name": "transmit",
+          "type": "DERIVE",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Dropped packets transmit"
+        }
+      ]
+    },
+    {
+      "class": "system.network.connections",
+      "plugin": "hostmetricsreceiver network",
+      "category": "Network",
+      "description": "Sum, non monotonic, connections per protocol and TCP state (semconv: system.network.connection.count); field = value of the state attribute, class_index = protocol attribute",
+      "index": "protocol",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "ESTABLISHED",
+          "ds_name": "ESTABLISHED",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in ESTABLISHED"
+        },
+        {
+          "field": "LISTEN",
+          "ds_name": "LISTEN",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in LISTEN"
+        },
+        {
+          "field": "SYN_SENT",
+          "ds_name": "SYN_SENT",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in SYN_SENT"
+        },
+        {
+          "field": "SYN_RECV",
+          "ds_name": "SYN_RECV",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in SYN_RECV"
+        },
+        {
+          "field": "FIN_WAIT_1",
+          "ds_name": "FIN_WAIT_1",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in FIN_WAIT_1"
+        },
+        {
+          "field": "FIN_WAIT_2",
+          "ds_name": "FIN_WAIT_2",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in FIN_WAIT_2"
+        },
+        {
+          "field": "TIME_WAIT",
+          "ds_name": "TIME_WAIT",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in TIME_WAIT"
+        },
+        {
+          "field": "CLOSE_WAIT",
+          "ds_name": "CLOSE_WAIT",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in CLOSE_WAIT"
+        },
+        {
+          "field": "LAST_ACK",
+          "ds_name": "LAST_ACK",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in LAST_ACK"
+        },
+        {
+          "field": "CLOSING",
+          "ds_name": "CLOSING",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in CLOSING"
+        },
+        {
+          "field": "CLOSE",
+          "ds_name": "CLOSE",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in CLOSE"
+        },
+        {
+          "field": "DELETE",
+          "ds_name": "DELETE",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections in DELETE"
+        }
+      ]
+    },
+    {
+      "class": "system.processes.count",
+      "plugin": "hostmetricsreceiver processes",
+      "category": "Processes",
+      "description": "Sum, non monotonic, processes per status (semconv: system.process.count with process.state); field = value of the status attribute",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "running",
+          "ds_name": "running",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes running"
+        },
+        {
+          "field": "sleeping",
+          "ds_name": "sleeping",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes sleeping"
+        },
+        {
+          "field": "blocked",
+          "ds_name": "blocked",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes blocked"
+        },
+        {
+          "field": "stopped",
+          "ds_name": "stopped",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes stopped"
+        },
+        {
+          "field": "zombies",
+          "ds_name": "zombies",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes zombies"
+        },
+        {
+          "field": "idle",
+          "ds_name": "idle",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes idle"
+        },
+        {
+          "field": "paging",
+          "ds_name": "paging",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes paging"
+        },
+        {
+          "field": "daemon",
+          "ds_name": "daemon",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes daemon"
+        },
+        {
+          "field": "detached",
+          "ds_name": "detached",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes detached"
+        },
+        {
+          "field": "locked",
+          "ds_name": "locked",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes locked"
+        },
+        {
+          "field": "orphan",
+          "ds_name": "orphan",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes orphan"
+        },
+        {
+          "field": "system",
+          "ds_name": "system",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes system"
+        },
+        {
+          "field": "unknown",
+          "ds_name": "unknown",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes unknown"
+        }
+      ]
+    },
+    {
+      "class": "system.processes.created",
+      "plugin": "hostmetricsreceiver processes",
+      "category": "Processes",
+      "description": "Sum, monotonic, cumulative, processes created (forks); single data point series, field = value",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "DERIVE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Processes created"
+        }
+      ]
+    },
+    {
+      "class": "system.uptime",
+      "plugin": "hostmetricsreceiver uptime",
+      "category": "System",
+      "description": "Gauge, double seconds since boot; single data point series, field = value",
+      "index": "",
+      "tags": [
+        "host.name"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/system-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Uptime"
+        }
+      ]
+    },
+    {
+      "class": "process.cpu.time",
+      "plugin": "hostmetricsreceiver process",
+      "category": "Processes",
+      "description": "Sum, monotonic, cumulative, double CPU seconds of one process per state (resource attributes identify the process); field = value of the state attribute, class_index = process.pid attribute",
+      "index": "process.pid",
+      "tags": [
+        "host.name",
+        "process.executable.name",
+        "process.command",
+        "cpu.mode"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/process-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "user",
+          "ds_name": "user",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "CPU time in user, sent in seconds, stored x1000 as ms"
+        },
+        {
+          "field": "system",
+          "ds_name": "system",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "CPU time in system, sent in seconds, stored x1000 as ms"
+        },
+        {
+          "field": "wait",
+          "ds_name": "wait",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "CPU time in wait, sent in seconds, stored x1000 as ms"
+        }
+      ]
+    },
+    {
+      "class": "process.memory.usage",
+      "plugin": "hostmetricsreceiver process",
+      "category": "Processes",
+      "description": "Sum, non monotonic, resident memory of one process; single data point series, field = value, class_index = process.pid attribute",
+      "index": "process.pid",
+      "tags": [
+        "host.name",
+        "process.executable.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/process-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Resident set size"
+        }
+      ]
+    },
+    {
+      "class": "process.memory.virtual",
+      "plugin": "hostmetricsreceiver process",
+      "category": "Processes",
+      "description": "Sum, non monotonic, virtual memory of one process; single data point series, field = value, class_index = process.pid attribute",
+      "index": "process.pid",
+      "tags": [
+        "host.name",
+        "process.executable.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/process-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Virtual memory size"
+        }
+      ]
+    },
+    {
+      "class": "process.disk.io",
+      "plugin": "hostmetricsreceiver process",
+      "category": "Processes",
+      "description": "Sum, monotonic, cumulative, disk bytes of one process per direction (disabled by default); field = value of the direction attribute, class_index = process.pid attribute",
+      "index": "process.pid",
+      "tags": [
+        "host.name",
+        "process.executable.name",
+        "disk.io.direction"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/process-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "read",
+          "ds_name": "read",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes read"
+        },
+        {
+          "field": "write",
+          "ds_name": "write",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes write"
+        }
+      ]
+    },
+    {
+      "class": "process.threads",
+      "plugin": "hostmetricsreceiver process",
+      "category": "Processes",
+      "description": "Sum, non monotonic, threads of one process (disabled by default); single data point series, field = value, class_index = process.pid attribute",
+      "index": "process.pid",
+      "tags": [
+        "host.name",
+        "process.executable.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/process-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "threads",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Threads"
+        }
+      ]
+    },
+    {
+      "class": "process.open_file_descriptors",
+      "plugin": "hostmetricsreceiver process",
+      "category": "Processes",
+      "description": "Sum, non monotonic, open file descriptors of one process (disabled by default); single data point series, field = value, class_index = process.pid attribute",
+      "index": "process.pid",
+      "tags": [
+        "host.name",
+        "process.executable.name"
+      ],
+      "references": [
+        "https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/hostmetricsreceiver",
+        "https://opentelemetry.io/docs/specs/semconv/system/process-metrics/"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "files",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Open file descriptors"
+        }
+      ]
+    }
+  ]
+}

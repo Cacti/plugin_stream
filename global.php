@@ -235,7 +235,6 @@ if (isset($input_whitelist)) {
 $no_http_header_files = array();
 
 /* include base modules */
-require_once(__DIR__ . '/vendor/autoload.php');
 require_once($config['library_path'] . '/database.php');
 require_once($config['library_path'] . '/functions.php');
 require_once($config['include_path'] . '/global_constants.php');

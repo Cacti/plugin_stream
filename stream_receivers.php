@@ -79,6 +79,8 @@ function form_save() {
 		$save['username']    = form_input_validate(get_nfilter_request_var('username'), 'username', '', true, 3);
 		$save['password']    = form_input_validate(get_nfilter_request_var('password'), 'password', '', true, 3);
 		$save['topic']       = form_input_validate(get_nfilter_request_var('topic'), 'topic', '', true, 3);
+		$save['token']       = form_input_validate(get_nfilter_request_var('token'), 'token', '^[A-Za-z0-9._~+\/=-]*$', true, 3);
+		$save['store_rates'] = isset_request_var('store_rates') ? 'on':'';
 
 		if (!is_error_message()) {
 			$id = sql_save($save, 'stream_receivers');
@@ -307,6 +309,21 @@ function receiver_edit() {
 			'max_length'    => '30',
 			'size'          => '20',
 		),
+		'token' => array(
+			'method'        => 'textbox_password',
+			'friendly_name' => __('Bearer Token', 'stream'),
+			'description'   => __('For HTTP/HTTPS providers, an optional token that every request must present in an \'Authorization: Bearer <token>\' header.  Leave blank to accept requests without a token.', 'stream'),
+			'value'         => '|arg1:token|',
+			'max_length'    => '128',
+			'size'          => '60',
+		),
+		'store_rates' => array(
+			'method'        => 'checkbox',
+			'friendly_name' => __('collectd Sends Rates', 'stream'),
+			'description'   => __('Check when collectd\'s StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd\'s default is false for write_http and AMQP, and true for MQTT.', 'stream'),
+			'value'         => '|arg1:store_rates|',
+			'default'       => '',
+		),
 		'classes' => array(
 			'method'        => 'other',
 			'friendly_name' => __('Number of Classes Observed', 'stream'),
@@ -384,9 +401,17 @@ function receiver_edit() {
 
 	$mqtt = json_encode($mqtt_providers);
 
+	$collectd = json_encode(array_rekey(
+		db_fetch_assoc('SELECT id
+			FROM stream_providers
+			WHERE provider = "collectd"'),
+		'id', 'id'
+	));
+
 	?>
 	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
-	var mqtt = <?php print $mqtt;?>;
+	var mqtt     = <?php print $mqtt;?>;
+	var collectd = <?php print $collectd;?>;
 
 	$(function() {
 		$('#provider_id, #poller_id').change(function() {
@@ -400,18 +425,22 @@ function receiver_edit() {
 		var value  = $('#provider_id').val();
 		var exists = mqtt[value];
 
+		$('#row_store_rates').toggle(collectd[value] !== undefined);
+
 		if (exists) {
 			$('#row_server').show();
 			$('#row_port').show();
 			$('#row_username').show();
 			$('#row_password').show();
 			$('#row_topic').show();
+			$('#row_token').hide();
 		} else {
 			$('#row_server').hide();
 			$('#row_port').hide();
 			$('#row_username').hide();
 			$('#row_password').hide();
 			$('#row_topic').hide();
+			$('#row_token').show();
 		}
 
 		if ($('poller_id').val() == 1) {
@@ -766,7 +795,7 @@ function is_deletable_receiver($r) {
  *              system receiver.
  */
 function is_system_receiver($r) {
-	if ($r['graphs'] == 0 && $r['templates'] == 0 && $r['system'] == 0 && $r['id'] > 2) {
+	if ($r['graphs'] == 0 && $r['templates'] == 0 && $r['system'] == 0 && $r['id'] > 4) {
 		return false;
 	}
 

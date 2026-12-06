@@ -257,6 +257,12 @@ if (!function_exists('cacti_sizeof')) {
 	}
 }
 
+if (!function_exists('debounce_run_notification')) {
+	function debounce_run_notification($id, $frequency = 7200) {
+		return true;
+	}
+}
+
 if (!function_exists('is_realm_allowed')) {
 	function is_realm_allowed($realm) {
 		return true;

@@ -28,7 +28,6 @@ pcntl_async_signals(true);
 
 chdir('../../../');
 require_once('./include/cli_check.php');
-require(__DIR__ . '/../vendor/autoload.php');
 require_once('./plugins/stream/includes/functions.php');
 
 use PhpMqtt\Client\ConnectionSettings;

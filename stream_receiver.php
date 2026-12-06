@@ -41,7 +41,6 @@ ob_implicit_flush();
 
 chdir(__DIR__ . '/../../');
 require('./include/cli_check.php');
-require(__DIR__ . '/vendor/autoload.php');
 require_once($config['base_path'] . '/lib/poller.php');
 require_once($config['base_path'] . '/plugins/stream/setup.php');
 require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
@@ -138,7 +137,11 @@ if (cacti_sizeof($receiver)) {
 
 	// Telegraf MQTT Receiver
 	if ($receiver['provider'] == 'telegraf' || $receiver['provider'] == 'collectd') {
-		start_mqtt_receiver($receiver);
+		if (!stream_mqtt_available()) {
+			cacti_log("ERROR: Stream Receiver child:$stream_id needs the php-mqtt/client library, which Cacti 1.2.32 and later include.  See the Stream plugin README.", false, 'STREAM');
+		} else {
+			start_mqtt_receiver($receiver);
+		}
 	}
 
 	unregister_process('stream', $taskname, $config['poller_id'], getmypid());
@@ -194,7 +197,8 @@ function start_mqtt_receiver($receiver) {
 	debug("The Server is: $server:$port");
 
 	try {
-		$client = new MqttClient($server, $port, 'cacti');
+		// Every receiver needs its own client id, a broker disconnects the older of two equal ids
+		$client = new MqttClient($server, $port, 'cacti-' . $poller_id . '-' . $receiver['id']);
 
 		$connectionSettings = (new ConnectionSettings)->setUsername($username)->setPassword($password);
 
@@ -205,33 +209,36 @@ function start_mqtt_receiver($receiver) {
 		if (is_object($client)) {
 			debug('About to Subscribe');
 
-			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use ($client, $receiver, $reload, $poller_id, $taskname) {
+			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use (&$receiver, $poller_id, $taskname) {
+				global $reload;
+
 				static $last_update = false;
 
-				if (is_receiver_enabled($receiver['id'])) {
-					/* get the host from the topic */
-					$tdata = explode('/', $topic);
-
-					$host  = $tdata[1];
-
-					printf('%s, Received response on topic [%s]: from host %s' . PHP_EOL, date('Y-m-d H:i:s'), $topic, $host);
-
-					if ($receiver['provider'] == 'telegraf') {
-						$metrics = process_telegraf($message, $host, $receiver['id'], $receiver['provider_id']);
-					} elseif ($receiver['provider'] == 'collectd') {
-						$metrics = process_collectd($message, $host, $receiver['id'], $receiver['provider_id']);
-					}
-				} else {
-					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
-				}
-
 				if ($reload) {
-					$receiver  = db_fetch_row_prepared('SELECT *
-						FROM stream_receivers
-						WHERE id = ?',
+					$receiver = db_fetch_row_prepared('SELECT sr.*, sp.provider
+						FROM stream_receivers AS sr
+						INNER JOIN stream_providers AS sp
+						ON sp.id = sr.provider_id
+						WHERE sr.id = ?',
 						array($receiver['id']));
 
 					$reload = false;
+				}
+
+				if (is_receiver_enabled($receiver['id'])) {
+					/* the topic is <topic>/<host>/... for both Telegraf and collectd */
+					$tdata = explode('/', $topic);
+					$host  = $tdata[1] ?? '';
+
+					debug(sprintf('%s, Received response on topic [%s]: from host %s', date('Y-m-d H:i:s'), $topic, $host));
+
+					if ($receiver['provider'] == 'telegraf') {
+						process_telegraf($message, $host, $receiver['id'], $receiver['provider_id']);
+					} elseif ($receiver['provider'] == 'collectd') {
+						process_collectd_mqtt($topic, $message, $receiver['id'], $receiver['provider_id']);
+					}
+				} else {
+					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
 				}
 
 				$end = time();

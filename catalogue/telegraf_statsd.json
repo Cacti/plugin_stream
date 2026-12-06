@@ -1,0 +1,477 @@
+{
+  "schema": 1,
+  "provider": "telegraf_statsd",
+  "name": "Telegraf StatsD",
+  "version": "1.40.4",
+  "generated_by": "curated",
+  "transports": [
+    "mqtt",
+    "amqp",
+    "https"
+  ],
+  "formats": [
+    "json"
+  ],
+  "notes": [
+    "Telegraf inputs.statsd aggregates statsd lines itself and emits one metric per statsd bucket every Telegraf interval. The measurement name is the bucket with . replaced by metric_separator (_ by default) through the graphite template measurement*, unless templates are configured; Influx style tags (bucket,tag=v:1|c) become tags and DogStatsD |#tag:v tags are only parsed when datadog_extensions = true.",
+    "Every metric carries the tag metric_type with value counter, gauge, set, timing (|ms), histogram (|h) or distribution (|d). The plugin must pick the class from tags.metric_type (telegraf_statsd_<metric_type>), not from the measurement name; the measurement is the instance (index \"measurement\"), and the remaining tags (host and any statsd tags) identify the series.",
+    "Counters: field value (int64, float64 with float_counters), already multiplied by 1/sample_rate (truncated to an integer). With the default delete_counters = true the value is the sum of the increments in the last Telegraf interval and the counter is not emitted at all in an idle interval, so ABSOLUTE is the matching type (GAUGE keeps events per interval but breaks when the interval and RRD step differ). With delete_counters = false the value is a running total since Telegraf started, so the plugin must use DERIVE with min 0 instead.",
+    "Gauges: field value (float64). With the default delete_gauges = true an idle gauge is not re-emitted, and a relative +n/-n update after an interval in which the gauge was deleted starts again from 0, unlike etsy statsd; GAUGE in both cases.",
+    "Sets: field value (int64, float64 with float_sets) = unique values in the interval with delete_sets = true, unique values since start with delete_sets = false; GAUGE in both cases.",
+    "Timings and histograms: fields count, lower, upper, mean, median, stddev, sum and <p>_percentile for each entry of percentiles. The plugin has no default percentiles in code; the sample configuration (telegraf config) sets [50.0, 90.0, 99.0, 99.9, 99.95, 100.0], giving 50_percentile, 90_percentile, 99_percentile, 99.9_percentile, 99.95_percentile and 100_percentile. With delete_timings = true (default) count is per interval (ABSOLUTE); with false every statistic is cumulative since start and count must be DERIVE. When a template sets a field name the fields are prefixed <field>_.",
+    "Distributions are emitted only when datadog_extensions = true and datadog_distributions = true; otherwise |d lines are silently dropped. Each received sample becomes its own metric with field value at the gather time, so several points share one timestamp; the plugin should summarise them like a native statsd_distribution or store the last value as GAUGE.",
+    "enable_aggregation_temporality adds the tag temporality (delta or cumulative) to counters and a string field start_time to every metric, which the plugin must ignore. Datadog service checks arrive as measurement statsd_service_check with integer field status (GAUGE) when datadog_extensions is on.",
+    "Example JSON (json serializer, json_timestamp_units 1s): {\"fields\":{\"value\":10},\"name\":\"deploys_test_myservice\",\"tags\":{\"host\":\"web1\",\"metric_type\":\"counter\"},\"timestamp\":1765000000}."
+  ],
+  "references": [
+    "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/README.md",
+    "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/statsd.go",
+    "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/running_stats.go",
+    "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/sample.conf",
+    "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/serializers/json/README.md"
+  ],
+  "classes": [
+    {
+      "class": "telegraf_statsd_counter",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "statsd counter aggregated by Telegraf (tags.metric_type = counter)",
+      "index": "measurement",
+      "tags": [
+        "metric_type"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/README.md",
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/statsd.go"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": null,
+          "max": null,
+          "value_type": "integer",
+          "description": "Sum of value/sample_rate over the Telegraf interval with delete_counters = true (default); a running total, to store as DERIVE, with delete_counters = false",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "telegraf_statsd_gauge",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "statsd gauge aggregated by Telegraf (tags.metric_type = gauge)",
+      "index": "measurement",
+      "tags": [
+        "metric_type"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/README.md",
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/statsd.go"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Last value, adjusted by +/- updates received since the gauge was last deleted",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "telegraf_statsd_set",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "statsd set aggregated by Telegraf (tags.metric_type = set)",
+      "index": "measurement",
+      "tags": [
+        "metric_type"
+      ],
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/README.md",
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/statsd.go"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "unit": "items",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unique values seen in the interval (since start with delete_sets = false)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "telegraf_statsd_timing",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "statsd timer (|ms) summarised by Telegraf (tags.metric_type = timing); percentile fields as in the sample configuration",
+      "index": "measurement",
+      "tags": [
+        "metric_type"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/README.md",
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/statsd.go",
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/running_stats.go"
+      ],
+      "fields": [
+        {
+          "field": "count",
+          "ds_name": "count",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Timings in the Telegraf interval, each repeated int(1/sample_rate) times (int64 unless float_timings)",
+          "inferred": false
+        },
+        {
+          "field": "lower",
+          "ds_name": "lower",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Smallest value in the interval",
+          "inferred": false
+        },
+        {
+          "field": "upper",
+          "ds_name": "upper",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Largest value in the interval",
+          "inferred": false
+        },
+        {
+          "field": "mean",
+          "ds_name": "mean",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values in the interval",
+          "inferred": false
+        },
+        {
+          "field": "median",
+          "ds_name": "median",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Median of up to the 1000 most recent values",
+          "inferred": false
+        },
+        {
+          "field": "stddev",
+          "ds_name": "stddev",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Population standard deviation of the values in the interval",
+          "inferred": false
+        },
+        {
+          "field": "sum",
+          "ds_name": "sum",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values in the interval, including sample rate repetitions",
+          "inferred": false
+        },
+        {
+          "field": "50_percentile",
+          "ds_name": "p50",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "50th percentile (nearest rank over up to percentile_limit values); present only when 50 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "90_percentile",
+          "ds_name": "p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "90th percentile (nearest rank over up to percentile_limit values); present only when 90 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "99_percentile",
+          "ds_name": "p99",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "99th percentile (nearest rank over up to percentile_limit values); present only when 99 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "99.9_percentile",
+          "ds_name": "p99_9",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "99.9th percentile (nearest rank over up to percentile_limit values); present only when 99.9 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "99.95_percentile",
+          "ds_name": "p99_95",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "99.95th percentile (nearest rank over up to percentile_limit values); present only when 99.95 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "100_percentile",
+          "ds_name": "p100",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "100th percentile (nearest rank over up to percentile_limit values); present only when 100 is in percentiles",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "telegraf_statsd_histogram",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "statsd histogram (|h) summarised by Telegraf exactly like a timing (tags.metric_type = histogram)",
+      "index": "measurement",
+      "tags": [
+        "metric_type"
+      ],
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/README.md",
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/statsd.go",
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/running_stats.go"
+      ],
+      "fields": [
+        {
+          "field": "count",
+          "ds_name": "count",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Samples in the Telegraf interval, each repeated int(1/sample_rate) times (int64 unless float_timings)",
+          "inferred": false
+        },
+        {
+          "field": "lower",
+          "ds_name": "lower",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Smallest value in the interval",
+          "inferred": false
+        },
+        {
+          "field": "upper",
+          "ds_name": "upper",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Largest value in the interval",
+          "inferred": false
+        },
+        {
+          "field": "mean",
+          "ds_name": "mean",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values in the interval",
+          "inferred": false
+        },
+        {
+          "field": "median",
+          "ds_name": "median",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Median of up to the 1000 most recent values",
+          "inferred": false
+        },
+        {
+          "field": "stddev",
+          "ds_name": "stddev",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Population standard deviation of the values in the interval",
+          "inferred": false
+        },
+        {
+          "field": "sum",
+          "ds_name": "sum",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values in the interval, including sample rate repetitions",
+          "inferred": false
+        },
+        {
+          "field": "50_percentile",
+          "ds_name": "p50",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "50th percentile (nearest rank over up to percentile_limit values); present only when 50 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "90_percentile",
+          "ds_name": "p90",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "90th percentile (nearest rank over up to percentile_limit values); present only when 90 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "99_percentile",
+          "ds_name": "p99",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "99th percentile (nearest rank over up to percentile_limit values); present only when 99 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "99.9_percentile",
+          "ds_name": "p99_9",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "99.9th percentile (nearest rank over up to percentile_limit values); present only when 99.9 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "99.95_percentile",
+          "ds_name": "p99_95",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "99.95th percentile (nearest rank over up to percentile_limit values); present only when 99.95 is in percentiles",
+          "inferred": false
+        },
+        {
+          "field": "100_percentile",
+          "ds_name": "p100",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "100th percentile (nearest rank over up to percentile_limit values); present only when 100 is in percentiles",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "telegraf_statsd_distribution",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "DogStatsD distribution (|d) passed through by Telegraf one sample per metric (tags.metric_type = distribution; needs datadog_extensions and datadog_distributions)",
+      "index": "measurement",
+      "tags": [
+        "metric_type"
+      ],
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/README.md",
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/statsd.go"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "One raw sample; several samples of one interval share the gather timestamp",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "statsd_service_check",
+      "plugin": "statsd",
+      "category": "Monitoring",
+      "description": "DogStatsD service check (_sc|name|status) when datadog_extensions = true",
+      "index": "check_name",
+      "tags": [
+        "source"
+      ],
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/statsd/README.md"
+      ],
+      "fields": [
+        {
+          "field": "status",
+          "ds_name": "status",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 3,
+          "value_type": "integer",
+          "description": "0 OK, 1 warning, 2 critical, 3 unknown",
+          "inferred": false
+        }
+      ]
+    }
+  ]
+}

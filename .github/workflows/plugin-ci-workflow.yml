@@ -104,6 +104,9 @@ jobs:
     - name: Validate plugin manifest (expected-file drift)
       run: php cacti/plugins/stream/tests/bin/validate-manifest.php
 
+    - name: Validate the data source catalogue
+      run: php cacti/plugins/stream/tests/bin/validate-catalogue.php
+
     - name: Run apt-get update
       run: sudo apt-get update
 

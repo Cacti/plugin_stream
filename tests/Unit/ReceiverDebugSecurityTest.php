@@ -58,7 +58,7 @@ it('does not log broker credentials and still authenticates with them', function
 	$GLOBALS['reload'] = false;
 	$GLOBALS['taskname'] = 'test';
 	$GLOBALS['config']['poller_id'] = 1;
-	$receiver = array('server' => 'broker.invalid', 'port' => 1883, 'username' => 'synthetic-user', 'password' => 'synthetic-secret-do-not-log', 'topic' => 'test');
+	$receiver = array('id' => 1, 'server' => 'broker.invalid', 'port' => 1883, 'username' => 'synthetic-user', 'password' => 'synthetic-secret-do-not-log', 'topic' => 'test');
 	ob_start();
 	try {
 		start_mqtt_receiver($receiver);
