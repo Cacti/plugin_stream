@@ -372,6 +372,12 @@ function stream_config_settings() {
 			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders.', 'stream'),
 			'default' => ''
 		),
+		'stream_poller_output' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Pass Stream Values to Threshold Plugins', 'stream'),
+			'description' => __('Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti\'s poller does.  Uncheck to save the work on busy systems without such plugins.', 'stream'),
+			'default' => 'on'
+		),
 		'stream_down_timeout' => array(
 			'method' => 'drop_array',
 			'friendly_name' => __('Stream Device Down Timeout', 'stream'),

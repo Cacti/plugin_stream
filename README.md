@@ -328,6 +328,26 @@ Earlier versions set Site, Location and External ID from the **Device Tag
 Detection** settings. Upgrading turns those settings into an equivalent
 catch-all rule.
 
+## Thresholds (thold)
+
+Stream values reach thold, and other plugins that read polled values, the way
+polled values do. After each batch is stored, the plugin calls Cacti's
+`poller_output` hook with the values it writes to Boost, converted for each
+data source's RRD type. thold then works out COUNTER and DERIVE rates and
+ABSOLUTE counts itself, and checks the thresholds every polling cycle. Each
+sample time gets its own call, oldest first, so a sender that reports every
+10 seconds is followed sample by sample. **Pass Stream Values to Threshold
+Plugins** under Settings > Stream turns this off on busy systems without such
+plugins.
+
+* **Thresholds** - create them on Stream graphs as on any other graph, or
+  through thold templates for the Stream data templates. Thresholds are
+  created automatically when automation adds the graphs.
+* **Device down and up notices** - thold's notices use the Device status, so
+  Stream Devices get them as well. A notice follows the Stream Device Down
+  Timeout, then the Ping Failure Count to mark the Device down, then thold's
+  failure count again before it notifies, one polling cycle each.
+
 ## Remote Data Collectors
 
 Receivers can run on any Data Collector, and everything they produce goes to

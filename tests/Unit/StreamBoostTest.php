@@ -123,3 +123,24 @@ it('writes nothing for values of unknown Devices', function () {
 		throw new RuntimeException('no lookup expected');
 	}))->toBe(array());
 });
+
+it('hands values to poller_output plugins one sample time at a time, as Cacti\'s poller does', function () {
+	$rows = array(
+		array('local_data_id' => 11, 'rrd_name' => 'used', 'time' => 1060, 'output' => '5'),
+		array('local_data_id' => 11, 'rrd_name' => 'free', 'time' => 1060, 'output' => '7'),
+		array('local_data_id' => 11, 'rrd_name' => 'used', 'time' => 1000, 'output' => '4'),
+		array('local_data_id' => 21, 'rrd_name' => 'count', 'time' => 1060, 'output' => '128'),
+	);
+
+	$arrays = stream_poller_output_arrays($rows, function ($id) {
+		return array('path' => "/rra/ds_$id.rrd", 'data_template_id' => $id * 10);
+	});
+
+	expect($arrays)->toBe(array(
+		array('/rra/ds_11.rrd' => array('local_data_id' => 11, 'data_template_id' => 110, 'times' => array(1000 => array('used' => '4')))),
+		array(
+			'/rra/ds_11.rrd' => array('local_data_id' => 11, 'data_template_id' => 110, 'times' => array(1060 => array('used' => '5', 'free' => '7'))),
+			'/rra/ds_21.rrd' => array('local_data_id' => 21, 'data_template_id' => 210, 'times' => array(1060 => array('count' => '128'))),
+		),
+	));
+});

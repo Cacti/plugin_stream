@@ -397,6 +397,11 @@ function stream_setup_table() {
 
 	stream_migrate_tag_mapping();
 
+	// On unless an administrator turned it off; plugin settings have no default until saved
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_poller_output'")) {
+		set_config_option('stream_poller_output', 'on');
+	}
+
 
 //	$data = array();
 //	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');

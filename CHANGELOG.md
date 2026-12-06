@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add Device Templates for Telegraf and collectd Linux hosts and for StatsD applications (native and through Telegraf) in `templates/stream_device_templates.xml`, with 79 Graph Templates and 29 Stream Data Queries in all whose draft files are in `resource/stream_queries` until they move to Cacti's resource directory; Devices created by automation get their template and Device Class.
+- Hand Stream values to plugins that read polled values, such as thold, through Cacti's `poller_output` hook, one sample time at a time, with a Pass Stream Values to Threshold Plugins setting.
 - Add a Telegraf Windows Host Device Template (win_perf_counters), and nginx, MySQL, Redis and Docker container data queries on both Telegraf host templates; catalogue the win_perf_counters measurements of Telegraf's sample configuration, and keep only Docker's total rows through a new catalogue class `filter`.
 - Add AMQP receivers for Telegraf, collectd and statsd: each consumes its exchange through a durable queue, `cacti.stream.<poller>.<receiver>`, which holds messages for up to 10 minutes while the receiver restarts.
 - Add a native statsd server over UDP, HTTPS and MQTT, which aggregates counters, gauges, timers, histograms, distributions and sets per sender like the etsy statsd daemon, stores the catalogued statistics every flush interval (catalogued emitter classes such as Envoy as well), and feeds the StatsD Application Device Template.

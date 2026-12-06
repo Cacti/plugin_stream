@@ -253,6 +253,10 @@ function stream_write_boost(array $saves): int {
 		return 0;
 	}
 
+	if (read_config_option('stream_poller_output') == 'on') {
+		stream_poller_output($rows);
+	}
+
 	if (read_config_option('boost_rrd_update_enable') != 'on') {
 		if (debounce_run_notification('stream_boost_disabled', 14400)) {
 			cacti_log('WARNING: Stream data sources need Boost.  Enable On Demand RRD Updating under Settings > Performance.', false, 'STREAM');
@@ -278,4 +282,77 @@ function stream_write_boost(array $saves): int {
 		$params);
 
 	return cacti_sizeof($rows);
+}
+
+/**
+ * Turns Boost rows into the $rrd_update_array that Cacti hands the
+ * poller_output hook: path => local_data_id, data_template_id and
+ * times => time => rrd_name => value.  Plugins such as thold read only the
+ * first time of each data source, so there is one array per sample time.
+ *
+ * @param array    $rows   Boost rows: local_data_id, rrd_name, time, output.
+ * @param callable $source Returns path and data_template_id of a local_data_id.
+ *
+ * @return array The arrays, oldest sample time first.
+ */
+function stream_poller_output_arrays(array $rows, callable $source): array {
+	$arrays = array();
+
+	foreach ($rows as $row) {
+		$ds   = $source((int) $row['local_data_id']);
+		$path = $ds['path'];
+
+		$arrays[$row['time']][$path]['local_data_id']    = (int) $row['local_data_id'];
+		$arrays[$row['time']][$path]['data_template_id'] = (int) $ds['data_template_id'];
+		$arrays[$row['time']][$path]['times'][$row['time']][$row['rrd_name']] = $row['output'];
+	}
+
+	ksort($arrays, SORT_NUMERIC);
+
+	return array_values($arrays);
+}
+
+/**
+ * The RRD path and data template of a data source, cached per process.
+ *
+ * @param int $local_data_id The data source.
+ *
+ * @return array path and data_template_id.
+ */
+function stream_poller_output_source(int $local_data_id): array {
+	static $sources = array();
+
+	if (!isset($sources[$local_data_id])) {
+		$row = db_fetch_row_prepared('SELECT data_template_id, data_source_path
+			FROM data_template_data
+			WHERE local_data_id = ?',
+			array($local_data_id));
+
+		$sources[$local_data_id] = array(
+			'path'             => cacti_sizeof($row) ? str_replace('<path_rra>', read_config_option('path_rra') != '' ? read_config_option('path_rra') : $GLOBALS['config']['rra_path'], $row['data_source_path']) : (string) $local_data_id,
+			'data_template_id' => (int) ($row['data_template_id'] ?? 0),
+		);
+	}
+
+	return $sources[$local_data_id];
+}
+
+/**
+ * Hands the values of a batch to the plugins that read polled values through
+ * Cacti's poller_output hook, such as thold, as Cacti's poller does for
+ * polled data sources.  Each sample time gets its own call, oldest first, so
+ * rates and ABSOLUTE counts are worked out sample by sample.
+ *
+ * @param array $rows Boost rows: local_data_id, rrd_name, time, output.
+ *
+ * @return int The number of hook calls.
+ */
+function stream_poller_output(array $rows): int {
+	$arrays = stream_poller_output_arrays($rows, 'stream_poller_output_source');
+
+	foreach ($arrays as $rrd_update_array) {
+		api_plugin_hook_function('poller_output', $rrd_update_array);
+	}
+
+	return cacti_sizeof($arrays);
 }
