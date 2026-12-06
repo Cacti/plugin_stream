@@ -65,6 +65,7 @@ stream_use_main_database();
 $shortopts = 'VvHh';
 $longopts = array(
 	'systemd',
+	'supervise',
 	'version',
 	'help',
 );
@@ -76,11 +77,15 @@ $reload  = false;
 
 if (isset($options['systemd'])) {
 	start(true);
+} elseif (isset($options['supervise'])) {
+	start(false, true);
 } else {
 	if (isset($_SERVER['argv'][1])) {
 		switch (strtolower($_SERVER['argv'][1])) {
 		case 'start':
-			start(false);
+			// init.d returns at once, so a detached process launches and supervises the receivers
+			exec_background(read_config_option('path_php_binary'), ' -q ' . __FILE__ . ' --supervise');
+			print 'NOTE: Starting the Stream Receiver supervisor' . PHP_EOL;
 			break;
 		case 'stop':
 			stop('initd');
@@ -129,7 +134,7 @@ function get_cacti_base() {
 	return false;
 }
 
-function start($systemd = true) {
+function start($systemd = true, $supervise = false) {
 	global $config, $cacti_base, $reload, $webuser;;
 
 	if (!register_process_start('stream', 'master', $config['poller_id'], 315360000)) {
@@ -164,8 +169,8 @@ function start($systemd = true) {
 		print 'NOTE: No Stream Receivers configured' . PHP_EOL;
 	}
 
-	// Just hang on for a while
-	if ($systemd) {
+	// Keep starting new or crashed receivers and stopping disabled ones
+	if ($systemd || $supervise) {
 		while (true) {
 			sleep(300);
 
@@ -193,6 +198,13 @@ function check_processes() {
 		AND sr.poller_id = ?',
 		array($config['poller_id']));
 
+	// A failed lookup is retried next cycle; it must not look like every receiver was disabled
+	if ($streams === false) {
+		print 'WARNING: Unable to read the Stream Receivers, retrying next cycle' . PHP_EOL;
+
+		return;
+	}
+
 	$php_binary = read_config_option('path_php_binary');
 
 	// Stop the children of receivers that were disabled or removed, so an AMQP consumer or a UDP port is released
@@ -205,10 +217,17 @@ function check_processes() {
 		AND taskid = ?',
 		array('stream', 'child:%', $config['poller_id']));
 
-	foreach($running as $task) {
+	foreach((array) $running as $task) {
 		$id = (int) substr($task['taskname'], 6);
 
-		if (!isset($enabled[$id]) && $task['pid'] > 0 && posix_kill($task['pid'], 0)) {
+		// A registration whose pid is gone or now belongs to another program is removed, never signalled
+		if (!stream_receiver_child_running($task['pid'], $id)) {
+			unregister_process('stream', $task['taskname'], $config['poller_id'], $task['pid']);
+
+			continue;
+		}
+
+		if (!isset($enabled[$id])) {
 			cacti_log(sprintf('Stopping the Stream Receiver with the id:%s, which is disabled or removed.', $id), false, 'STREAM');
 
 			posix_kill($task['pid'], SIGINT);
@@ -216,22 +235,15 @@ function check_processes() {
 	}
 
 	foreach($streams as $stream) {
-		$start = false;
+		// Registrations are kept on the main database, so only this Data Collector's count
+		$registered = db_fetch_cell_prepared('SELECT pid
+			FROM processes
+			WHERE tasktype = "stream"
+			AND taskname = ?
+			AND taskid = ?',
+			array('child:' . $stream['id'], $config['poller_id']));
 
-		$registered = db_fetch_cell_prepared('SELECT pid 
-			FROM processes 
-			WHERE tasktype = "stream" 
-			AND taskname = ?',
-			array('child:' . $stream['id']));
-
-		if ($registered > 0) {
-			/* if true, the process is running */
-			if (!posix_kill($registered, 0)) {
-				$start = true;
-			}
-		} else {
-			$start = true;
-		}
+		$start = !stream_receiver_child_running($registered, $stream['id']);
 
 		if ($start) {
 			cacti_log(sprintf("Detecting a new or crashed Stream Receiver with name '%s' with the id:%s.  Relaunching!", $stream['name'], $stream['id']), false, 'STREAM');
@@ -243,6 +255,34 @@ function check_processes() {
 			exec_background($php_binary, ' -q ' . $cacti_base . '/plugins/stream/stream_receiver.php --stream-id=' . $stream['id']);
 		}
 	}
+}
+
+/**
+ * Whether a registered pid is still the receiver child it was registered
+ * for, rather than gone or reused by an unrelated process.  Without procfs
+ * the pid existing is all that can be checked.
+ *
+ * @param int $pid The registered pid.
+ * @param int $id  The stream_receivers.id.
+ *
+ * @return bool
+ */
+function stream_receiver_child_running($pid, $id) {
+	$pid = (int) $pid;
+
+	if ($pid <= 0 || !posix_kill($pid, 0)) {
+		return false;
+	}
+
+	$cmdline = @file_get_contents('/proc/' . $pid . '/cmdline');
+
+	if ($cmdline === false || $cmdline === '') {
+		return true;
+	}
+
+	$cmdline = str_replace("\0", ' ', $cmdline) . ' ';
+
+	return strpos($cmdline, 'stream_receiver.php') !== false && strpos($cmdline, '--stream-id=' . (int) $id . ' ') !== false;
 }
 
 function stop() {

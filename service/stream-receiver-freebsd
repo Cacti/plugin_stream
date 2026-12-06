@@ -50,34 +50,89 @@ global $global, $cacti_base;
 
 print 'NOTE: Starting Stream Collection' . PHP_EOL;
 
-// only the enabled daemon receivers of this Data Collector, as the Linux service starts
-$streams = db_fetch_assoc_prepared('SELECT sr.*
-	FROM stream_receivers AS sr
-	INNER JOIN stream_providers AS sp
-	ON sp.id = sr.provider_id
-	WHERE sr.enabled = "on"
-	AND sp.enabled = "on"
-	AND sp.method IN ("mqtt", "udp", "amqp")
-	AND sr.poller_id = ?',
-	array($config['poller_id']));
+stream_freebsd_supervise(true);
 
-if (!empty($streams)) {
+// do not stop this process. Without this, service control will fail.  Every five minutes new or
+// crashed receivers are started and disabled ones stopped, as the Linux service does
+$cycles = 0;
+
+do {
+	sleep(10);
+
+	if (++$cycles % 30 == 0) {
+		db_check_reconnect(false, true);
+
+		stream_freebsd_supervise(false);
+	}
+}
+while (true);
+
+/**
+ * Starts the enabled daemon receivers of this Data Collector that are not
+ * running and stops the children of receivers that were disabled or removed.
+ *
+ * @param bool $initial Whether this is the start of the service.
+ *
+ * @return void
+ */
+function stream_freebsd_supervise($initial) {
+	global $config, $cacti_base;
+
+	$streams = db_fetch_assoc_prepared('SELECT sr.*
+		FROM stream_receivers AS sr
+		INNER JOIN stream_providers AS sp
+		ON sp.id = sr.provider_id
+		WHERE sr.enabled = "on"
+		AND sp.enabled = "on"
+		AND sp.method IN ("mqtt", "udp", "amqp")
+		AND sr.poller_id = ?',
+		array($config['poller_id']));
+
+	// a failed lookup is retried next cycle; it must not look like every receiver was disabled
+	if ($streams === false) {
+		return;
+	}
+
+	$running = db_fetch_assoc_prepared('SELECT pid, taskname
+		FROM processes
+		WHERE tasktype = ?
+		AND taskname LIKE ?
+		AND taskid = ?',
+		array('stream', 'child:%', $config['poller_id']));
+
+	$enabled = array_column($streams, 'id', 'id');
+	$alive   = array();
+
+	foreach ((array) $running as $task) {
+		$id = (int) substr($task['taskname'], 6);
+
+		if ($task['pid'] <= 0 || !posix_kill($task['pid'], 0)) {
+			unregister_process('stream', $task['taskname'], $config['poller_id'], $task['pid']);
+		} elseif (!isset($enabled[$id])) {
+			cacti_log(sprintf('Stopping the Stream Receiver with the id:%s, which is disabled or removed.', $id), false, 'STREAM');
+
+			posix_kill($task['pid'], SIGINT);
+		} else {
+			$alive[$id] = true;
+		}
+	}
+
+	if (!cacti_sizeof($streams) && $initial) {
+		print 'NOTE: No Stream Receiver Listeners configured' . PHP_EOL;
+	}
+
+	$php_binary = read_config_option('path_php_binary');
+
 	foreach ($streams as $stream) {
-		$php_binary = read_config_option('path_php_binary');
+		if (isset($alive[(int) $stream['id']])) {
+			continue;
+		}
+
 		print "NOTE: Launching cacti-stream-receiver as '" . $cacti_base . '/plugins/stream/stream_receiver.php --stream-id=' . $stream['id'] . "'" . PHP_EOL;
 
 		exec_background($php_binary, ' -q ' . $cacti_base . '/plugins/stream/stream_receiver.php --stream-id=' . $stream['id']);
-
 	}
-} else {
-	print 'NOTE: No Stream Receiver Listeners configured' . PHP_EOL;
 }
-
-// do not stop this process. Without this, service control will fail
-do {
-	sleep (10);
-}
-while (true);
 
 function get_cacti_base() {
 	$cacti_bases = array(

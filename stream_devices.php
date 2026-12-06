@@ -440,7 +440,7 @@ function stream_metrics() {
 	$sql_where  = '';
 	$sql_params = array();
 	if (get_request_var('filter') != '') {
-		$sql_where    = 'WHERE (host LIKE ? OR class_names LIKE ?)';
+		$sql_where    = 'WHERE (sh.host LIKE ? OR sh.class_names LIKE ?)';
 		$sql_params[] = '%' . get_request_var('filter') . '%';
 		$sql_params[] = '%' . get_request_var('filter') . '%';
 	}

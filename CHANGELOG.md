@@ -4,6 +4,8 @@
 
 - Keep the discovery scale of user named ESPHome and Sparkplug B metrics whose name matches a catalogue entry, instead of applying the catalogue scale.
 - Convert Tasmota temperatures in F to degrees C and pressures in mmHg, inHg or kPa to hPa, the units their graphs show.
+- The receiver service checks that a registered pid is still that receiver before signalling it, counts only its own Data Collector's registrations, survives a failed receiver lookup, and also supervises on init.d (through a detached `--supervise` process) and FreeBSD.
+- Fix the Data Streams > Devices search, which became ambiguous after the link join.
 - The receiver service stops the children of disabled or removed receivers, a disabled AMQP receiver leaves its messages queued instead of discarding them, and the FreeBSD service starts only enabled daemon receivers of its Data Collector.
 - Offer each Provider only the methods its receivers parse, and refuse to save another pair, such as an IoT provider over HTTP.
 - Let `<requires>` in a Stream Data Query list alternatives separated by `|`. The NX-OS BGP Peers query requires `msgRcvd|acceptedPaths`, because NX-OS reports message counters and prefix counts on different objects, and requiring `msgRcvd` alone left the BGP Prefixes graphs without data.
