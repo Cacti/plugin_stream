@@ -445,6 +445,23 @@ The time is when the data arrived, not the sender's timestamp, so a sender
 with a wrong clock does not look down. A Stream Device that has never
 received data stays Unknown.
 
+### Disabled Stream Devices
+
+As for any Cacti Device, a disabled Stream Device collects nothing:
+receivers discard its values instead of writing them to Boost or handing
+them to thold. Its sender may still be reporting, so the plugin keeps track:
+
+* **Data Streams > Devices** shows **Disabled, Still Receiving** while values
+  keep arriving within the Stream Device Down Timeout. The hover text says how
+  many were discarded and when the last one came. The **Disabled, Still
+  Receiving** filter lists these Devices.
+* **Data Streams > Data Sources** shows its data sources as **Device
+  Disabled**.
+* The Cacti log notes once a day per Device that its sender still reports.
+
+Enable the Device to collect again, or stop the sender, or ignore it with a
+Device Rule and delete the Device.
+
 ## Upgrading
 
 After upgrading the plugin (when new plugin files have been copied into place), restart the stream-receiver service so it runs the updated receiver code:

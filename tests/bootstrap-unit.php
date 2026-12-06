@@ -123,7 +123,7 @@ if (!function_exists('db_fetch_row')) {
 
 if (!function_exists('db_fetch_row_prepared')) {
 	function db_fetch_row_prepared($sql, $params = array()) {
-		return array();
+		return $GLOBALS['__test_db_fetch_row_prepared_return'] ?? array();
 	}
 }
 

@@ -80,6 +80,31 @@ function stream_collector_exclusive_states(): array {
 }
 
 /**
+ * A number of seconds as a short duration, such as 1h 5m or 40s.
+ *
+ * @param int $seconds The seconds.
+ *
+ * @return string The duration.
+ */
+function stream_collector_duration(int $seconds): string {
+	$seconds = max(0, $seconds);
+
+	if ($seconds < 60) {
+		return $seconds . 's';
+	}
+
+	if ($seconds < 3600) {
+		return intdiv($seconds, 60) . 'm';
+	}
+
+	if ($seconds < 86400) {
+		return intdiv($seconds, 3600) . 'h ' . intdiv($seconds % 3600, 60) . 'm';
+	}
+
+	return intdiv($seconds, 86400) . 'd ' . intdiv($seconds % 86400, 3600) . 'h';
+}
+
+/**
  * The Stream Device Down Timeout in seconds.  A collector that has not
  * heard from a Device for this long no longer counts as reporting it.
  *
@@ -127,20 +152,25 @@ function stream_collector_admit(array $saves): array {
 		return $saves;
 	}
 
-	$accepted = array();
+	$admission = array();
 
 	foreach ($hosts as $host_id => $host) {
 		stream_collector_record((int) $host_id, $poller_id, $host['receiver_id'], $host['sample'], stream_collector_device_timeout((int) $host_id));
 
-		$accepted[$host_id] = stream_collector_accepts((int) $host_id, $poller_id);
+		$admission[$host_id] = stream_collector_accepts((int) $host_id, $poller_id);
 	}
 
-	$dropped = 0;
-	$kept    = array();
+	$dropped   = 0;
+	$discarded = array();
+	$kept      = array();
 
 	foreach ($saves as $s) {
-		if (!empty($s['host_id']) && !$accepted[$s['host_id']]) {
-			$dropped++;
+		if (!empty($s['host_id']) && $admission[$s['host_id']] != 'store') {
+			if ($admission[$s['host_id']] == 'disabled') {
+				$discarded[$s['host_id']] = ($discarded[$s['host_id']] ?? 0) + 1;
+			} else {
+				$dropped++;
+			}
 
 			continue;
 		}
@@ -150,6 +180,19 @@ function stream_collector_admit(array $saves): array {
 
 	if ($dropped > 0 && debounce_run_notification('stream_exclusive_' . $poller_id, 3600)) {
 		cacti_log(sprintf('WARNING: Data Collector %d dropped %d Stream values of Devices that report to more than one Data Collector.  See Data Streams > Devices.', $poller_id, $dropped), false, 'STREAM');
+	}
+
+	// A disabled Device collects nothing, as in Cacti, but its sender still reporting is worth knowing
+	foreach ($discarded as $host_id => $values) {
+		db_execute_prepared('UPDATE stream_host_collectors
+			SET discarded = discarded + ?, last_discarded = UNIX_TIMESTAMP()
+			WHERE host_id = ?
+			AND poller_id = ?',
+			array($values, $host_id, $poller_id));
+
+		if (debounce_run_notification('stream_disabled_' . $host_id, 86400)) {
+			cacti_log(sprintf('NOTE: Stream Device[%d] is disabled, but its sender still reports to Data Collector %d.  Its values are discarded.  See Data Streams > Devices.', $host_id, $poller_id), false, 'STREAM');
+		}
 	}
 
 	return $kept;
@@ -225,21 +268,22 @@ function stream_collector_record(int $host_id, int $poller_id, int $receiver_id,
 
 /**
  * Tells whether this Data Collector may store a Device's data.  It may,
- * unless the Device reports to more than one collector and this is not
- * the Device's own.  Answers are cached for a minute.
+ * unless the Device is disabled, which in Cacti collects nothing, or it
+ * reports to more than one collector and this is not the Device's own.
+ * Answers are cached for a minute.
  *
  * @param int $host_id   The Device.
  * @param int $poller_id This Data Collector.
  *
- * @return bool True to store the data.
+ * @return string 'store', 'disabled' or 'exclusive'.
  */
-function stream_collector_accepts(int $host_id, int $poller_id): bool {
+function stream_collector_accepts(int $host_id, int $poller_id): string {
 	static $cache = array();
 
 	$now = time();
 
 	if (!isset($cache[$host_id]) || $now - $cache[$host_id]['time'] >= 60) {
-		$row = db_fetch_row_prepared('SELECT h.poller_id, IFNULL(scs.state, "ok") AS state
+		$row = db_fetch_row_prepared('SELECT h.poller_id, h.disabled, IFNULL(scs.state, "ok") AS state
 			FROM host AS h
 			LEFT JOIN stream_collector_state AS scs
 			ON scs.host_id = h.id
@@ -248,12 +292,21 @@ function stream_collector_accepts(int $host_id, int $poller_id): bool {
 
 		$cache[$host_id] = array(
 			'poller_id' => (int) ($row['poller_id'] ?? 0),
+			'disabled'  => ($row['disabled'] ?? '') == 'on',
 			'state'     => (string) ($row['state'] ?? 'ok'),
 			'time'      => $now,
 		);
 	}
 
-	return $cache[$host_id]['poller_id'] == $poller_id || !in_array($cache[$host_id]['state'], stream_collector_exclusive_states(), true);
+	if ($cache[$host_id]['disabled']) {
+		return 'disabled';
+	}
+
+	if ($cache[$host_id]['poller_id'] != $poller_id && in_array($cache[$host_id]['state'], stream_collector_exclusive_states(), true)) {
+		return 'exclusive';
+	}
+
+	return 'store';
 }
 
 /**

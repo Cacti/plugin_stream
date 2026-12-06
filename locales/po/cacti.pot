@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 08:29-0500\n"
+"POT-Creation-Date: 2026-12-06 08:33-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -327,6 +327,10 @@ msgstr ""
 msgid "Device Down"
 msgstr ""
 
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr ""
+
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Search"
@@ -362,7 +366,7 @@ msgstr ""
 
 #: stream_data_sources.php
 #, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default)."
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
 msgstr ""
 
 #: stream_data_sources.php
@@ -428,6 +432,10 @@ msgstr ""
 
 #: stream_devices.php
 msgid "Needs Attention"
+msgstr ""
+
+#: stream_devices.php
+msgid "Disabled, Still Receiving"
 msgstr ""
 
 #: stream_devices.php stream_metrics.php stream_providers.php
@@ -548,6 +556,15 @@ msgstr ""
 
 #: stream_devices.php
 msgid "Device is already in Cacti"
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr ""
+
+#: stream_devices.php
+msgid "Disabled"
 msgstr ""
 
 #: stream_devices.php

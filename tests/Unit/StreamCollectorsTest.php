@@ -185,3 +185,21 @@ it('leaves silent and disabled Devices alone', function () {
 	expect($silent['state'])->toBe('ok');
 	expect($disabled['state'])->toBe('ok');
 });
+it('discards the values of a disabled Device and keeps a reporting Device on its own collector', function () {
+	$GLOBALS['__test_db_fetch_row_prepared_return'] = array('poller_id' => 1, 'disabled' => 'on', 'state' => 'ok');
+	$disabled = stream_collector_accepts(9001, 1);
+
+	$GLOBALS['__test_db_fetch_row_prepared_return'] = array('poller_id' => 2, 'disabled' => '', 'state' => 'dual');
+	$other = stream_collector_accepts(9002, 1);
+	$own   = stream_collector_accepts(9002, 2);
+
+	$GLOBALS['__test_db_fetch_row_prepared_return'] = array('poller_id' => 2, 'disabled' => '', 'state' => 'moving');
+	$moving = stream_collector_accepts(9003, 1);
+
+	unset($GLOBALS['__test_db_fetch_row_prepared_return']);
+
+	expect($disabled)->toBe('disabled');
+	expect($other)->toBe('exclusive');
+	expect($own)->toBe('store');
+	expect($moving)->toBe('store');
+});

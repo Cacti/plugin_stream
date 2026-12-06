@@ -379,6 +379,8 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'batches', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'stale_batches', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'last_stale', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'discarded', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_discarded', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['primary'] = ['host_id', 'poller_id'];
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'The Data Collectors that receive each Stream Device, in Unix times, which decide where the Device belongs';

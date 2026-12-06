@@ -39,8 +39,9 @@ stream_data_sources();
 bottom_footer();
 
 /**
- * The SQL that works out a data source's state: never, device_down, silent
- * or receiving.
+ * The SQL that works out a data source's state: device_disabled, never,
+ * device_down, silent or receiving.  A disabled Device's values are
+ * discarded, as Cacti collects nothing for it.
  *
  * @param int $default The Stream Device Down Timeout setting, in seconds.
  *
@@ -48,6 +49,7 @@ bottom_footer();
  */
 function stream_data_source_state_sql(int $default): string {
 	return 'CASE
+		WHEN h.disabled = "on" THEN "device_disabled"
 		WHEN s.local_data_id IS NULL THEN "never"
 		WHEN h.status = ' . HOST_DOWN . ' THEN "device_down"
 		WHEN TIMESTAMPDIFF(SECOND, s.last_received, NOW()) > IF(h.stream_timeout > 0, h.stream_timeout, ' . $default . ') THEN "silent"
@@ -85,7 +87,7 @@ function stream_data_sources() {
 		),
 		'state' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
-			'options' => array('options' => array('regexp' => '/^(all|receiving|silent|never|device_down)$/')),
+			'options' => array('options' => array('regexp' => '/^(all|receiving|silent|never|device_down|device_disabled)$/')),
 			'pageset' => true,
 			'default' => 'all'
 		),
@@ -117,6 +119,7 @@ function stream_data_sources() {
 		'silent'      => __('Silent', 'stream'),
 		'never'       => __('Never Received', 'stream'),
 		'device_down' => __('Device Down', 'stream'),
+		'device_disabled' => __('Device Disabled', 'stream'),
 	);
 
 	$from = "FROM data_local AS dl
@@ -223,7 +226,7 @@ function stream_data_sources() {
 	<tr class='even'>
 		<td>
 			<?php
-			print __('Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s.  A data source is silent when it has received no value for longer than its Device\'s Stream Device Down Timeout (%s by default).', number_format_i18n($counts['receiving'] ?? 0), number_format_i18n($counts['silent'] ?? 0), number_format_i18n($counts['never'] ?? 0), number_format_i18n($counts['device_down'] ?? 0), stream_timeout_options()[$default] ?? $default . 's', 'stream');
+			print __('Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device\'s Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report.', number_format_i18n($counts['receiving'] ?? 0), number_format_i18n($counts['silent'] ?? 0), number_format_i18n($counts['never'] ?? 0), number_format_i18n($counts['device_down'] ?? 0), number_format_i18n($counts['device_disabled'] ?? 0), stream_timeout_options()[$default] ?? $default . 's', 'stream');
 			?>
 		</td>
 	</tr>
@@ -270,7 +273,7 @@ function stream_data_sources() {
 
 	html_header_sort($columns, get_request_var('sort_column'), get_request_var('sort_direction'), false);
 
-	$classes = array('receiving' => 'deviceUp', 'silent' => 'deviceRecovering', 'never' => 'deviceUnknown', 'device_down' => 'deviceDown');
+	$classes = array('receiving' => 'deviceUp', 'silent' => 'deviceRecovering', 'never' => 'deviceUnknown', 'device_down' => 'deviceDown', 'device_disabled' => 'deviceDisabled');
 
 	foreach ($data_sources as $ds) {
 		form_alternate_row('line' . $ds['id'], true);

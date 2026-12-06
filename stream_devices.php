@@ -104,7 +104,7 @@ function stream_metrics() {
 		),
 		'collector' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
-			'options' => array('options' => array('regexp' => '/^(all|attention|moving)$/')),
+			'options' => array('options' => array('regexp' => '/^(all|attention|moving|disabled)$/')),
 			'pageset' => true,
 			'default' => 'all'
 		),
@@ -216,6 +216,7 @@ function stream_metrics() {
 								'all'       => __('All', 'stream'),
 								'attention' => __('Needs Attention', 'stream'),
 								'moving'    => __('Moving', 'stream'),
+								'disabled'  => __('Disabled, Still Receiving', 'stream'),
 							);
 
 							foreach ($collector_filters as $key => $value) {
@@ -349,6 +350,14 @@ function stream_metrics() {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' scs.state IN (' . implode(', ', $escalated) . ')';
 	} elseif (get_request_var('collector') == 'moving') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' scs.state IN ("moving", "overlap", "sync_pending")';
+	} elseif (get_request_var('collector') == 'disabled') {
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' sh.host_id IN (
+			SELECT shc.host_id
+			FROM stream_host_collectors AS shc
+			INNER JOIN host AS hd
+			ON hd.id = shc.host_id
+			WHERE hd.disabled = "on"
+			AND shc.last_discarded > UNIX_TIMESTAMP() - ' . (int) stream_collector_default_timeout() . ')';
 	}
 
 	$total_rows = db_fetch_cell_prepared("SELECT COUNT(*)
@@ -365,7 +374,8 @@ function stream_metrics() {
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
 	$hosts = db_fetch_assoc_prepared("SELECT sh.*, sr.name AS receiver_name, p.name AS poller_name,
-		dp.name AS device_poller_name, IFNULL(scs.state, '') AS collector_state, IFNULL(scs.detail, '') AS collector_detail
+		dp.name AS device_poller_name, IFNULL(scs.state, '') AS collector_state, IFNULL(scs.detail, '') AS collector_detail,
+		IFNULL(h.disabled, '') AS device_disabled, d.discarded, UNIX_TIMESTAMP() - d.last_discarded AS discarded_age
 		FROM stream_hosts sh
 		LEFT JOIN stream_receivers AS sr
 		ON sr.id = sh.receiver_id
@@ -377,12 +387,20 @@ function stream_metrics() {
 		ON dp.id = h.poller_id
 		LEFT JOIN stream_collector_state AS scs
 		ON scs.host_id = sh.host_id
+		LEFT JOIN (
+			SELECT host_id, SUM(discarded) AS discarded, MAX(last_discarded) AS last_discarded
+			FROM stream_host_collectors
+			WHERE discarded > 0
+			GROUP BY host_id
+		) AS d
+		ON d.host_id = sh.host_id
 		$sql_where
 		$sql_order
 		$sql_limit",
 		$sql_params);
 
 	$collector_states = stream_collector_states();
+	$default_timeout  = stream_collector_default_timeout();
 
 	$display_text = array(
 		'receiver_name' => array(
@@ -494,9 +512,24 @@ function stream_metrics() {
 			} else {
 				$state = $h['collector_state'] != '' ? $h['collector_state'] : 'ok';
 				$label = $collector_states[$state][0] ?? $state;
+				$state_class = stream_collector_escalated($state) ? 'deviceDown' : ($state != 'ok' ? 'deviceRecovering' : '');
+				$title = $h['collector_detail'];
+
+				// A disabled Device's values are discarded; show whether its sender still reports
+				if ($h['device_disabled'] == 'on') {
+					$state_class = 'deviceDisabled';
+
+					if ($h['discarded_age'] !== null && (int) $h['discarded_age'] <= $default_timeout) {
+						$label = __('Disabled, Still Receiving', 'stream');
+						$title = __('%s values discarded, the last %s ago', number_format_i18n($h['discarded']), stream_collector_duration((int) $h['discarded_age']), 'stream');
+					} else {
+						$label = __('Disabled', 'stream');
+						$title = $h['discarded'] !== null ? __('%s values discarded, the last %s ago', number_format_i18n($h['discarded']), stream_collector_duration((int) $h['discarded_age']), 'stream') : '';
+					}
+				}
 
 				form_selectable_cell(html_escape($h['device_poller_name'] ?? ''), $id);
-				form_selectable_cell(html_escape($label), $id, '', stream_collector_escalated($state) ? 'deviceDown' : ($state != 'ok' ? 'deviceRecovering' : ''), html_escape($h['collector_detail']));
+				form_selectable_cell(html_escape($label), $id, '', $state_class, html_escape($title));
 			}
 			form_selectable_cell(filter_value($h['host'], get_request_var('filter')), $id, '', $class);
 			form_selectable_cell($h['host_id'], $id);
