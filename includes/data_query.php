@@ -263,7 +263,12 @@ function stream_reindex_devices(int $poller_id): int {
 		sort($cached, SORT_STRING);
 
 		if ($indexes != $cached) {
+			// On a remote Data Collector Cacti prints the query log for its remote agent; this caller has no use for it
+			ob_start();
+
 			run_data_query($q['host_id'], $q['snmp_query_id']);
+
+			ob_end_clean();
 
 			$reindexed++;
 		}

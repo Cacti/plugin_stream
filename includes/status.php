@@ -138,3 +138,42 @@ function stream_update_device_status(int $poller_id): array {
 
 	return $counts;
 }
+
+/**
+ * Copies the status of the Stream Devices of a remote Data Collector from
+ * the main server into the collector's own host table.  Cacti pushes that
+ * table's status to the main server every polling cycle, so it must hold the
+ * same values.
+ *
+ * @param int $poller_id The Data Collector.
+ *
+ * @return int The number of Devices copied.
+ */
+function stream_mirror_device_status(int $poller_id): int {
+	global $local_db_cnn_id;
+
+	if ($poller_id <= 1 || !is_object($local_db_cnn_id)) {
+		return 0;
+	}
+
+	$devices = db_fetch_assoc_prepared('SELECT id, status, status_event_count, status_fail_date, status_rec_date,
+		status_last_error, min_time, max_time, cur_time, avg_time, total_polls, failed_polls, availability
+		FROM host
+		WHERE poller_id = ?
+		AND availability_method = ?
+		AND deleted = ""',
+		array($poller_id, AVAIL_STREAM));
+
+	foreach ($devices as $d) {
+		$id = array_shift($d);
+
+		db_execute_prepared('UPDATE host
+			SET status = ?, status_event_count = ?, status_fail_date = ?, status_rec_date = ?,
+			status_last_error = ?, min_time = ?, max_time = ?, cur_time = ?, avg_time = ?,
+			total_polls = ?, failed_polls = ?, availability = ?
+			WHERE id = ?',
+			array_merge(array_values($d), array($id)), true, $local_db_cnn_id);
+	}
+
+	return cacti_sizeof($devices);
+}

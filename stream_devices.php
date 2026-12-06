@@ -322,10 +322,12 @@ function stream_metrics() {
 
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$hosts = db_fetch_assoc_prepared("SELECT sh.*, sr.name AS receiver_name
+	$hosts = db_fetch_assoc_prepared("SELECT sh.*, sr.name AS receiver_name, p.name AS poller_name
 		FROM stream_hosts sh
 		LEFT JOIN stream_receivers AS sr
 		ON sr.id = sh.receiver_id
+		LEFT JOIN poller AS p
+		ON p.id = sh.poller_id
 		$sql_where
 		$sql_order
 		$sql_limit",
@@ -337,6 +339,12 @@ function stream_metrics() {
 			'align'   => 'left',
 			'sort'    => 'ASC',
 			'tip'     => __('The name of this Stream Receiver.', 'stream')
+		),
+		'poller_name' => array(
+			'display' => __('Data Collector', 'stream'),
+			'align'   => 'left',
+			'sort'    => 'ASC',
+			'tip'     => __('The Data Collector that last received data from this sender.', 'stream')
 		),
 		'host' => array(
 			'display' => __('Device (hostname)', 'stream'),
@@ -415,6 +423,7 @@ function stream_metrics() {
 			}
 
 			form_selectable_cell(filter_value($h['receiver_name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $h['receiver_id']), $id);
+			form_selectable_cell(html_escape($h['poller_name'] ?? ''), $id);
 			form_selectable_cell(filter_value($h['host'], get_request_var('filter')), $id, '', $class);
 			form_selectable_cell($h['host_id'], $id);
 			form_selectable_cell($h['host_tags'], $id);

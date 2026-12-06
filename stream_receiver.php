@@ -45,6 +45,9 @@ require_once($config['base_path'] . '/lib/poller.php');
 require_once($config['base_path'] . '/plugins/stream/setup.php');
 require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 
+/* receivers, Devices and their data live on the main Cacti server */
+stream_use_main_database();
+
 use PhpMqtt\Client\ConnectionSettings;
 use PhpMqtt\Client\Examples\Shared\SimpleLogger;
 use PhpMqtt\Client\Exceptions\MqttClientException;

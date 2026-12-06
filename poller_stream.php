@@ -97,6 +97,7 @@ if (!$force) {
 	}
 }
 
+/* stream statistics cover every Data Collector, as they all write to the main server */
 if ($config['poller_id'] == 1) {
 	$last_start = read_config_option('stream_poller_laststart');
 	if (empty($last_start)) {
@@ -115,11 +116,20 @@ if ($config['poller_id'] == 1) {
 	}
 }
 
-/* stream devices are not polled, so their data queries are re-run here when their instances change */
-$reindexed = stream_reindex_devices((int) $config['poller_id']);
+$reindexed = 0;
+$status    = array('up' => 0, 'down' => 0);
 
-/* stream devices are up while their senders keep reporting */
-$status = stream_update_device_status((int) $config['poller_id']);
+if (stream_use_main_database()) {
+	/* stream devices are not polled, so their data queries are re-run here when their instances change */
+	$reindexed = stream_reindex_devices((int) $config['poller_id']);
+
+	/* stream devices are up while their senders keep reporting */
+	$status = stream_update_device_status((int) $config['poller_id']);
+
+	stream_mirror_device_status((int) $config['poller_id']);
+} else {
+	cacti_log(sprintf('NOTE: Data Collector %d is %s, so Stream Device status and data queries wait until it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
+}
 
 $end = microtime(true);
 

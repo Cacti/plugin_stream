@@ -258,6 +258,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
 	$data['columns'][] = array('name' => 'last_received', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['columns'][] = array('name' => 'address', 'type' => 'varchar(45)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '1');
 	$data['primary'] = ['provider_id', 'host'];
 	$data['keys'][] = array('name' => 'provider_id', 'columns' => 'provider_id');
 	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
@@ -275,6 +276,11 @@ function stream_setup_table() {
 	// The address an HTTPS sender last posted from, for Stream Device Rules that match networks
 	if (!db_column_exists('stream_hosts', 'address')) {
 		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'address', 'type' => 'varchar(45)', 'NULL' => false, 'default' => '', 'after' => 'last_received'));
+	}
+
+	// The Data Collector that last received data from the sender
+	if (!db_column_exists('stream_hosts', 'poller_id')) {
+		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '1', 'after' => 'receiver_id'));
 	}
 
 	// Seconds without data before a Stream Device is down; 0 uses the Stream setting

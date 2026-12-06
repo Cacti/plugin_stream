@@ -50,6 +50,8 @@ if (!defined('AVAIL_STREAM')) {
  *                   its Command (PUTVAL) format instead of JSON.
  */
 function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 3) {
+	stream_use_main_database();
+
 	if (strpos($raw_post, 'PUTVAL') !== false) {
 		if (debounce_run_notification('stream_collectd_putval_' . $host, 14410)) {
 			cacti_log(sprintf('WARNING: The collectd stream from %s uses the Command format.  Set \'Format "JSON"\' in the write_http plugin of its collectd.conf and restart collectd.', $host), false, 'STREAM');
@@ -129,6 +131,8 @@ function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 3) {
  * @return int The number of values stored.
  */
 function process_collectd_mqtt(string $topic, string $payload, $receiver_id, $provider_id = 4): int {
+	stream_use_main_database();
+
 	$levels = explode('/', trim($topic, '/'));
 
 	if (cacti_sizeof($levels) < 3) {
@@ -334,6 +338,8 @@ function stream_receiver_store_rates(int $receiver_id): bool {
  * @return int The number of fields stored.
  */
 function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1) {
+	stream_use_main_database();
+
 	$raw_json = json_decode($raw_post, true, 10, JSON_BIGINT_AS_STRING | JSON_INVALID_UTF8_SUBSTITUTE);
 
 	if (!is_array($raw_json)) {
@@ -590,6 +596,13 @@ function stream_detect_templates_and_store(&$saves) {
 		if (empty($s['host_id'])) {
 			if (isset($added_devices[$s['host']])) {
 				$s['host_id'] = $added_devices[$s['host']];
+			} elseif (read_config_option('stream_host_automation') == 'on' && !stream_use_main_database()) {
+				// Devices live on the main server; a collector that cannot reach it creates them once it is back online
+				if (debounce_run_notification('stream_offline_' . $config['poller_id'], 3600)) {
+					cacti_log(sprintf('NOTE: Data Collector %d is %s, so new Stream senders become Devices once it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM');
+				}
+
+				$added_devices[$s['host']] = 0;
 			} elseif (read_config_option('stream_host_automation') == 'on') {
 				$sender = stream_rule_sender($s, stream_sender_address());
 				$device = stream_rule_device(stream_rule_find(stream_device_rules(), $sender), $sender);
@@ -835,6 +848,39 @@ function stream_provider_name(int $provider_id): string {
 }
 
 /**
+ * Makes the plugin write to the main Cacti server, as Cacti's design wants
+ * of every Data Collector: Boost output, Devices, Device status and Stream
+ * data all live there.  On a remote Data Collector that is online, web
+ * requests already use the main server, and CLI processes are switched to it
+ * as Cacti's own CLI tools do.  An offline or recovering collector keeps
+ * using its local database; Cacti's recovery later moves its Boost output to
+ * the main server.
+ *
+ * @return bool True when writes reach the main server.
+ */
+function stream_use_main_database(): bool {
+	global $config;
+
+	static $main = null;
+
+	if ($main === null) {
+		if (($config['poller_id'] ?? 1) <= 1) {
+			$main = true;
+		} elseif (($config['connection'] ?? 'online') != 'online') {
+			$main = false;
+		} else {
+			if (empty($config['is_web'])) {
+				db_switch_remote_to_main();
+			}
+
+			$main = true;
+		}
+	}
+
+	return $main;
+}
+
+/**
  * Remembers the address of the sender of the current request, for Stream
  * Device Rules that match addresses.  Only the HTTPS endpoint knows it; an
  * MQTT or AMQP message only reveals the broker.
@@ -866,6 +912,8 @@ function stream_sender_address(?string $address = null): string {
  * @return bool Always returns true.
  */
 function stream_track_device_status($host, $provider_id = 0) {
+	global $config;
+
 	static $device_last_update = array();
 
 	$key = $provider_id . '|' . $host;
@@ -904,10 +952,11 @@ function stream_track_device_status($host, $provider_id = 0) {
 		$class_names = $metrics['class_names'] != '' ? json_encode(explode(',', $metrics['class_names'])) : '';
 
 		db_execute_prepared('INSERT INTO stream_hosts
-			(provider_id, receiver_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)
+			(provider_id, receiver_id, poller_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)
 			ON DUPLICATE KEY UPDATE
 				receiver_id = VALUES(receiver_id),
+				poller_id = VALUES(poller_id),
 				host_id = VALUES(host_id),
 				host_tags = VALUES(host_tags),
 				records = VALUES(records),
@@ -920,6 +969,7 @@ function stream_track_device_status($host, $provider_id = 0) {
 			array(
 				$metrics['provider_id'],
 				$metrics['receiver_id'],
+				$config['poller_id'],
 				$metrics['host'],
 				$metrics['host_id'],
 				substr($tag_data, 0, 255),

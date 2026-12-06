@@ -222,6 +222,27 @@ Earlier versions set Site, Location and External ID from the **Device Tag
 Detection** settings. Upgrading turns those settings into an equivalent
 catch-all rule.
 
+## Remote Data Collectors
+
+Receivers can run on any Data Collector, and everything they produce goes to
+the main Cacti server as Cacti's design expects: Boost output, Devices,
+Device status, data query results and the Stream tables. `stream_hosts`
+records which Data Collector last received each sender. A remote collector's
+web server (`stream.php`) already uses the main server while online. Its CLI
+processes, the MQTT receiver and `poller_stream.php`, switch to it with
+Cacti's `db_switch_remote_to_main()`, as Cacti's own CLI tools do.
+
+* **Device status:** the Stream poller of the Device's Data Collector works
+  it out on the main server, then copies it into the collector's local host
+  table, which Cacti pushes to the main server every polling cycle.
+* **Offline or recovering collectors:** values of existing Devices go to the
+  local `poller_output_boost`, using the data sources Cacti replicated to the
+  collector, and Cacti's recovery moves them to the main server once it is
+  back online. New senders become Devices only once it is online again.
+  Status and data queries also wait.
+* **Requirement:** this needs the Cacti fix that gives a remote collector's
+  connection to the main server Cacti's SQL mode, which is in 1.2.32.
+
 ## Device status
 
 Cacti does not poll Stream Devices (Availability Method **Stream Device**).
