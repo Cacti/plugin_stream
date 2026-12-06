@@ -1,0 +1,41 @@
+<interface>
+	<name>Shelly - Single Phase Meter</name>
+	<description>The Single Phase Meter that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>em1</class>
+		<index_source>class_index</index_source>
+		<requires>act_power</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Meter</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<act_power>
+			<name>Active power</name>
+			<direction>output</direction>
+			<query_name>act_power</query_name>
+		</act_power>
+		<voltage>
+			<name>Voltage</name>
+			<direction>output</direction>
+			<query_name>voltage</query_name>
+		</voltage>
+		<current>
+			<name>Current</name>
+			<direction>output</direction>
+			<query_name>current</query_name>
+		</current>
+		<pf>
+			<name>Power factor</name>
+			<direction>output</direction>
+			<query_name>pf</query_name>
+		</pf>
+	</fields>
+</interface>

@@ -189,7 +189,7 @@ function stream_test_stored_fields(array $rows): array {
 	return $fields;
 }
 
-it('ships five Device Templates with Device Classes and the 1.2.32 hash version', function () {
+it('ships eleven Device Templates with Device Classes and the 1.2.32 hash version', function () {
 	$devices = array();
 
 	foreach (stream_test_templates()['02'] as $hash => $node) {
@@ -204,6 +204,12 @@ it('ships five Device Templates with Device Classes and the 1.2.32 hash version'
 		'Telegraf Windows Host'       => 'windows',
 		'StatsD Application'          => 'application',
 		'Telegraf StatsD Application' => 'application',
+		'Tasmota Device'              => 'power',
+		'Shelly Gen2+ Device'         => 'power',
+		'Shelly Gen1 Device'          => 'power',
+		'Zigbee2MQTT Device'          => 'facilities',
+		'ESPHome Node'                => 'facilities',
+		'Sparkplug B Device'          => 'general',
 	));
 
 	$xml = stream_test_template_xml();
@@ -247,10 +253,16 @@ it('ships one file per Device Template, named and self contained as Cacti export
 
 	expect($files)->toBe(array(
 		'cacti_host_template_collectd_linux_host.xml'          => 'collectd Linux Host',
+		'cacti_host_template_esphome_node.xml'                 => 'ESPHome Node',
+		'cacti_host_template_shelly_gen1_device.xml'           => 'Shelly Gen1 Device',
+		'cacti_host_template_shelly_gen2_device.xml'           => 'Shelly Gen2+ Device',
+		'cacti_host_template_sparkplug_b_device.xml'           => 'Sparkplug B Device',
 		'cacti_host_template_statsd_application.xml'           => 'StatsD Application',
+		'cacti_host_template_tasmota_device.xml'               => 'Tasmota Device',
 		'cacti_host_template_telegraf_linux_host.xml'          => 'Telegraf Linux Host',
 		'cacti_host_template_telegraf_statsd_application.xml'  => 'Telegraf StatsD Application',
 		'cacti_host_template_telegraf_windows_host.xml'        => 'Telegraf Windows Host',
+		'cacti_host_template_zigbee2mqtt_device.xml'           => 'Zigbee2MQTT Device',
 	));
 });
 
@@ -270,10 +282,19 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(29);
+	expect($queries)->toHaveCount(80);
 
 	foreach ($queries as $name => $query) {
-		$class = $query['stream']['class'] ?? $query['stream']['catalogue_class'];
+		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
+
+		// Metrics named by their users have one value each, which no catalogue can list
+		if (($query['stream']['index_source'] ?? '') == 'field') {
+			expect(array_column(array_filter($query['fields'], function ($field) {
+				return $field['direction'] == 'output';
+			}), 'query_name'))->toBe(array('value'), "$name stores one value per metric");
+
+			continue;
+		}
 
 		foreach ($query['fields'] as $key => $field) {
 			if ($field['direction'] == 'output') {
@@ -465,4 +486,84 @@ it('picks the Device Template of new Devices by provider and the metric that fou
 	// A Windows agent may send the cpu input before its win_* measurements in the same batch
 	expect(stream_device_template_key('telegraf', array('class' => 'cpu', 'tags' => '{}'), array('cpu', 'win_mem')))->toBe('telegraf_windows')
 		->and(stream_device_template_key('unknown', array('class' => 'cpu', 'tags' => '')))->toBe('');
+});
+
+it('lists for each IoT device only the instances of the readings it sends', function () {
+	$providers = array(21 => 'sparkplug', 22 => 'tasmota', 23 => 'shelly', 24 => 'zigbee2mqtt', 25 => 'esphome');
+
+	foreach (array('tasmota.json' => 22, 'shelly_gen2.json' => 23, 'shelly_gen1.json' => 23, 'zigbee2mqtt.json' => 24, 'esphome.json' => 25, 'sparkplug.json' => 21) as $fixture => $provider_id) {
+		foreach (json_decode(file_get_contents(__DIR__ . '/../fixtures/iot/' . $fixture), true) as $message) {
+			$payload = isset($message['payload_base64']) ? base64_decode($message['payload_base64']) : $message['payload'];
+
+			stream_iot_dispatch(array('id' => 7, 'provider_id' => $provider_id, 'provider' => $providers[$provider_id], 'topic' => ''), $message['topic'], $payload);
+		}
+	}
+
+	$rows  = stream_test_mapping_rows();
+	$found = array();
+
+	foreach (stream_test_data_queries() as $name => $query) {
+		$provider = $query['stream']['provider'];
+
+		if (!in_array($provider, $providers, true)) {
+			continue;
+		}
+
+		$hosts = array();
+
+		foreach ($rows as $row) {
+			if ($providers[$row['provider_id']] == $provider && (($query['stream']['index_source'] ?? '') == 'class' || $row['class'] == $query['stream']['class'])) {
+				$hosts[$row['host']][] = $row;
+			}
+		}
+
+		foreach ($hosts as $host => $host_rows) {
+			$indexes = stream_select_data_query_indexes($host_rows, $query['stream']);
+
+			if (cacti_sizeof($indexes)) {
+				$found[$name][$host] = implode(',', $indexes);
+			}
+		}
+	}
+
+	expect($found['Tasmota - Temperature Sensors'])->toBe(array(
+		'climate' => 'DHT11,SHT3X', 'garage' => 'AM2301,BMP280', 'boiler' => 'DS18B20-1,DS18B20-2', 'airq' => 'HTU21'));
+	expect($found['Tasmota - Humidity Sensors'])->toBe(array('climate' => 'DHT11,SHT3X', 'garage' => 'AM2301', 'airq' => 'HTU21'));
+	expect($found['Tasmota - Pressure Sensors'])->toBe(array('garage' => 'BMP280'));
+	expect($found['Tasmota - Energy Monitor'])->toBe(array('sonoff-pow' => 'ENERGY', 'meter3p' => 'ENERGY', 'meter2t' => 'ENERGY'));
+	expect($found['Tasmota - Particulate Sensors'])->toBe(array('airq' => 'PMS5003'));
+
+	expect($found['Shelly - Switch Power'])->toBe(array('shelly2pmg3-aabbccddeeff' => '0,1', 'shellypstripg4-aabbccddeeff' => '0,1,2,3'));
+	expect($found['Shelly - Switch Temperature'])->toBe(array('shelly2pmg3-aabbccddeeff' => '0,1'));
+	expect($found['Shelly - Three Phase Meter'])->toBe(array('shellypro3em-aabbccddeeff' => '0'));
+	expect($found['Shelly - Three Phase Energy'])->toBe(array('shellypro3em-aabbccddeeff' => '0'));
+	expect($found['Shelly - Cover'])->toHaveKey('shelly2pmg3-cover-aabbccddeeff');
+	expect($found['Shelly Gen1 - Relay Power'])->toBe(array('shelly1pm-A4CF12F45E32' => '0'));
+	expect($found['Shelly Gen1 - Energy Meter'])->toBe(array('shellyem-B8D61A8B3F21' => '0'));
+	expect($found['Shelly Gen1 - Humidity'])->toBe(array('shellyht-6A9F1C' => 'sensor'));
+	expect($found['Shelly Gen1 - Device Temperature'])->toBe(array('shelly1pm-A4CF12F45E32' => 'device'));
+
+	expect($found['Zigbee2MQTT - Link Quality'])->toHaveCount(6);
+	expect(array_keys($found['Zigbee2MQTT - Battery']))->toBe(array('living_room/climate', 'hall_motion', 'front_door', 'office_trv'));
+	expect(array_keys($found['Zigbee2MQTT - Energy']))->toBe(array('kitchen_plug'));
+	expect(array_keys($found['Zigbee2MQTT - Thermostat']))->toBe(array('office_trv'));
+	expect(array_keys($found['Zigbee2MQTT - Carbon Dioxide']))->toBe(array('bedroom_air'));
+
+	expect($found['ESPHome - Sensors'])->toBe(array('livingroom' => 'temperature,uptime,wifi_signal'));
+	expect($found['ESPHome - Totals'])->toBe(array('livingroom' => 'total_daily_energy,water_meter'));
+	expect($found['Sparkplug B - Device Metrics']['line3-gateway/press-07'])->toBe('Cycle Count,Drift,Hydraulic Pressure,Motor Running,Odometer,Oil Temperature Offset,Position,Trim');
+	expect($found['Sparkplug B - Edge Node Metrics'])->toBe(array('line3-gateway' => 'CPU Temperature,Uptime,bdSeq'));
+
+	// The data templates every device of a kind has are filled by the examples
+	$stored = stream_test_stored_fields($rows);
+
+	foreach (stream_test_data_templates() as $name => $template) {
+		if (!in_array($template['provider'], $providers, true)) {
+			continue;
+		}
+
+		foreach ($template['names'] as $ds_name) {
+			expect($stored[$template['class']] ?? array())->toHaveKey(stream_test_field_by_ds_name($template['provider'], $template['class'], $ds_name)['field']);
+		}
+	}
 });

@@ -34,8 +34,13 @@
  *   <index_source> 'class' to use the class names themselves, filtered by
  *   <filter>       a <tag> and <value> the metric must carry (Telegraf's
  *                  statsd metrics, whose measurement is the metric name)
+ *   <class_match>  or a regular expression the class name must match, or
+ *   <index_source> 'field' to use the field names of <class>, for metrics
+ *                  named by their users (ESPHome, Sparkplug B)
+ *   <requires>     a field an index must report to be listed
  *
- * Input fields with the query_name 'index' take the index itself.
+ * Input fields with the query_name 'index' take the index itself, and those
+ * with tag:<name> the index's tag of that name, such as its unit.
  */
 
 /**
@@ -74,9 +79,9 @@ function stream_run_data_query($arguments) {
 		return $arguments;
 	}
 
-	$indexes = stream_data_query_indexes((int) $arguments['host_id'], $query['stream']);
+	$tags = stream_select_data_query_index_tags(stream_data_query_rows((int) $arguments['host_id'], $query['stream']), $query['stream']);
 
-	$arguments['result'] = stream_store_data_query_cache((int) $arguments['host_id'], (int) $arguments['snmp_query_id'], $query, $indexes);
+	$arguments['result'] = stream_store_data_query_cache((int) $arguments['host_id'], (int) $arguments['snmp_query_id'], $query, array_map('strval', array_keys($tags)), $tags);
 
 	return $arguments;
 }
@@ -90,11 +95,23 @@ function stream_run_data_query($arguments) {
  * @return array The indexes, sorted.
  */
 function stream_data_query_indexes(int $host_id, array $stream): array {
+	return stream_select_data_query_indexes(stream_data_query_rows($host_id, $stream), $stream);
+}
+
+/**
+ * Reads the stored stream rows a Stream data query picks its indexes from.
+ *
+ * @param int   $host_id The Device.
+ * @param array $stream  The <stream> block of the data query XML file.
+ *
+ * @return array Rows of class, class_index, field and tags.
+ */
+function stream_data_query_rows(int $host_id, array $stream): array {
 	$provider = (string) ($stream['provider'] ?? '');
 	$source   = (string) ($stream['index_source'] ?? 'class_index');
 
 	if ($source == 'class') {
-		$rows = db_fetch_assoc_prepared('SELECT DISTINCT sml.class, sml.tags
+		$rows = db_fetch_assoc_prepared('SELECT sml.class, sml.class_index, sml.field, sml.tags
 			FROM stream_metrics_last AS sml
 			INNER JOIN stream_providers AS sp
 			ON sp.id = sml.provider_id
@@ -102,57 +119,95 @@ function stream_data_query_indexes(int $host_id, array $stream): array {
 			AND sp.provider = ?',
 			array($host_id, $provider));
 	} else {
-		$rows = db_fetch_assoc_prepared('SELECT DISTINCT sml.class_index
+		$rows = db_fetch_assoc_prepared('SELECT sml.class, sml.class_index, sml.field, sml.tags
 			FROM stream_metrics_last AS sml
 			INNER JOIN stream_providers AS sp
 			ON sp.id = sml.provider_id
 			WHERE sml.host_id = ?
 			AND sp.provider = ?
-			AND sml.class = ?
-			AND sml.class_index != ""',
+			AND sml.class = ?',
 			array($host_id, $provider, (string) ($stream['class'] ?? '')));
 	}
 
-	return stream_select_data_query_indexes(is_array($rows) ? $rows : array(), $stream);
+	return is_array($rows) ? $rows : array();
 }
 
 /**
- * Picks the indexes out of stored stream rows, applying the data query's
- * tag filter when it indexes class names.
+ * Picks the indexes out of stored stream rows.  The <stream> block decides
+ * what an index is:
  *
- * @param array $rows   Rows with class_index, or class and tags.
+ *   index_source class_index  the class_index values of <class> (default)
+ *   index_source class        class names, optionally only those matching
+ *                             the <class_match> regular expression or
+ *                             carrying the <filter> tag value
+ *   index_source field        the field names of <class>, for providers
+ *                             whose metric names are chosen by their users
+ *
+ * A <requires> field keeps only the indexes that report that field, so a
+ * graph is made only where its data exists.
+ *
+ * @param array $rows   Rows with class, class_index, field and tags.
  * @param array $stream The <stream> block of the data query XML file.
  *
  * @return array The distinct indexes, sorted.
  */
 function stream_select_data_query_indexes(array $rows, array $stream): array {
-	$source  = (string) ($stream['index_source'] ?? 'class_index');
-	$filter  = isset($stream['filter']) && is_array($stream['filter']) ? $stream['filter'] : array();
-	$indexes = array();
+	return array_map('strval', array_keys(stream_select_data_query_index_tags($rows, $stream)));
+}
+
+/**
+ * Picks the indexes out of stored stream rows, with the tags of each, which
+ * input fields named tag:<name> show.  See stream_select_data_query_indexes().
+ *
+ * @param array $rows   Rows with class, class_index, field and tags.
+ * @param array $stream The <stream> block of the data query XML file.
+ *
+ * @return array Index => tags, sorted by index.
+ */
+function stream_select_data_query_index_tags(array $rows, array $stream): array {
+	$source   = (string) ($stream['index_source'] ?? 'class_index');
+	$filter   = isset($stream['filter']) && is_array($stream['filter']) ? $stream['filter'] : array();
+	$match    = (string) ($stream['class_match'] ?? '');
+	$requires = (string) ($stream['requires'] ?? '');
+	$indexes  = array();
+	$present  = array();
 
 	foreach ($rows as $row) {
-		if ($source == 'class') {
-			if (cacti_sizeof($filter)) {
-				$tags = json_decode((string) ($row['tags'] ?? ''), true);
+		$tags = json_decode((string) ($row['tags'] ?? ''), true);
+		$tags = is_array($tags) ? $tags : array();
 
-				if (!is_array($tags) || (string) ($tags[$filter['tag'] ?? ''] ?? '') !== (string) ($filter['value'] ?? '')) {
-					continue;
-				}
+		if ($source == 'class') {
+			if (cacti_sizeof($filter) && (string) ($tags[$filter['tag'] ?? ''] ?? '') !== (string) ($filter['value'] ?? '')) {
+				continue;
+			}
+
+			if ($match != '' && !preg_match('/' . str_replace('/', '\/', $match) . '/', (string) ($row['class'] ?? ''))) {
+				continue;
 			}
 
 			$index = (string) ($row['class'] ?? '');
+		} elseif ($source == 'field') {
+			$index = (string) ($row['field'] ?? '');
 		} else {
 			$index = (string) ($row['class_index'] ?? '');
 		}
 
-		if ($index !== '') {
-			$indexes[$index] = $index;
+		if ($index === '') {
+			continue;
 		}
+
+		if ($requires == '' || (string) ($row['field'] ?? '') === $requires) {
+			$present[$index] = true;
+		}
+
+		$indexes[$index] = ($indexes[$index] ?? array()) + $tags;
 	}
+
+	$indexes = array_intersect_key($indexes, $present);
 
 	ksort($indexes, SORT_NATURAL);
 
-	return array_values($indexes);
+	return $indexes;
 }
 
 /**
@@ -164,15 +219,19 @@ function stream_select_data_query_indexes(array $rows, array $stream): array {
  * @param int   $snmp_query_id The data query.
  * @param array $query         The data query XML file as an array.
  * @param array $indexes       The indexes found.
+ * @param array $tags          Index => tags, for input fields whose
+ *                             query_name is tag:<name>, such as a unit.
  *
  * @return bool True when there are indexes.
  */
-function stream_store_data_query_cache(int $host_id, int $snmp_query_id, array $query, array $indexes): bool {
+function stream_store_data_query_cache(int $host_id, int $snmp_query_id, array $query, array $indexes, array $tags = array()): bool {
 	$inputs = array();
 
 	foreach ($query['fields'] ?? array() as $field_name => $field) {
-		if (($field['direction'] ?? '') == 'input' && ($field['query_name'] ?? '') == 'index') {
-			$inputs[] = $field_name;
+		$query_name = (string) ($field['query_name'] ?? '');
+
+		if (($field['direction'] ?? '') == 'input' && ($query_name == 'index' || strpos($query_name, 'tag:') === 0)) {
+			$inputs[$field_name] = $query_name;
 		}
 	}
 
@@ -183,14 +242,16 @@ function stream_store_data_query_cache(int $host_id, int $snmp_query_id, array $
 		array($host_id, $snmp_query_id));
 
 	foreach ($indexes as $index) {
-		foreach ($inputs as $field_name) {
+		foreach ($inputs as $field_name => $query_name) {
+			$value = $query_name == 'index' ? $index : (string) ($tags[$index][substr($query_name, 4)] ?? '');
+
 			db_execute_prepared('INSERT INTO host_snmp_cache
 				(host_id, snmp_query_id, field_name, field_value, snmp_index, oid, present)
 				VALUES (?, ?, ?, ?, ?, "", 1)
 				ON DUPLICATE KEY UPDATE
 					field_value = VALUES(field_value),
 					present = 1',
-				array($host_id, $snmp_query_id, $field_name, $index, $index));
+				array($host_id, $snmp_query_id, $field_name, $value, $index));
 		}
 	}
 

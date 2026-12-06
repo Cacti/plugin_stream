@@ -1,0 +1,74 @@
+[
+	{
+		"topic": "shellies/shelly1pm-A4CF12F45E32/relay/0",
+		"payload": "on"
+	},
+	{
+		"topic": "shellies/shelly1pm-A4CF12F45E32/relay/0/power",
+		"payload": "45.31"
+	},
+	{
+		"topic": "shellies/shelly1pm-A4CF12F45E32/relay/0/energy",
+		"payload": "123456"
+	},
+	{
+		"topic": "shellies/shelly1pm-A4CF12F45E32/temperature",
+		"payload": "48.62"
+	},
+	{
+		"topic": "shellies/shelly1pm-A4CF12F45E32/overtemperature",
+		"payload": "0"
+	},
+	{
+		"topic": "shellies/shellyem-B8D61A8B3F21/emeter/0/power",
+		"payload": "512.17"
+	},
+	{
+		"topic": "shellies/shellyem-B8D61A8B3F21/emeter/0/reactive_power",
+		"payload": "-21.40"
+	},
+	{
+		"topic": "shellies/shellyem-B8D61A8B3F21/emeter/0/voltage",
+		"payload": "231.52"
+	},
+	{
+		"topic": "shellies/shellyem-B8D61A8B3F21/emeter/0/pf",
+		"payload": "0.97"
+	},
+	{
+		"topic": "shellies/shellyem-B8D61A8B3F21/emeter/0/total",
+		"payload": "3104523.4"
+	},
+	{
+		"topic": "shellies/shellyem-B8D61A8B3F21/emeter/0/total_returned",
+		"payload": "0.0"
+	},
+	{
+		"topic": "shellies/shellyht-6A9F1C/sensor/temperature",
+		"payload": "21.75"
+	},
+	{
+		"topic": "shellies/shellyht-6A9F1C/sensor/humidity",
+		"payload": "46.5"
+	},
+	{
+		"topic": "shellies/shellyht-6A9F1C/sensor/battery",
+		"payload": "87"
+	},
+	{
+		"topic": "shellies/shellyswitch25-C45BBE5F07A1/roller/0/pos",
+		"payload": "62"
+	},
+	{
+		"topic": "shellies/shellyswitch25-C45BBE5F07A1/roller/0/power",
+		"payload": "0.00"
+	},
+	{
+		"topic": "shellies/shellyswitch25-C45BBE5F07A1/roller/0/energy",
+		"payload": "5822"
+	},
+	{
+		"topic": "shellies/announce",
+		"payload": "{\"id\": \"shelly1pm-A4CF12F45E32\", \"model\": \"SHSW-PM\", \"mac\": \"A4CF12F45E32\", \"ip\": \"192.0.2.41\", \"new_fw\": false, \"fw_ver\": \"20230913-114008/v1.14.0-gcb84623\"}"
+	}
+]

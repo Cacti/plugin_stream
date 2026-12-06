@@ -92,6 +92,10 @@ function stream_build_data_source_map(int $host_id, array $plain, array $indexed
 
 		if (($stream['index_source'] ?? 'class_index') == 'class') {
 			$key = stream_data_source_key($host_id, $provider, (string) $row['snmp_index'], '*', $name);
+		} elseif (($stream['index_source'] ?? '') == 'field') {
+			// One data source per user named metric: the index is the field, catalogued under the catalogue class if at all
+			$key   = stream_data_source_key($host_id, $provider, $class, '', (string) $row['snmp_index']);
+			$field = stream_catalogue_field($catalogue, (string) ($stream['catalogue_class'] ?? $class), (string) $row['snmp_index']);
 		} else {
 			$key = stream_data_source_key($host_id, $provider, $class, (string) $row['snmp_index'], $name);
 		}
@@ -115,7 +119,7 @@ function stream_data_source_target(array $row, array $field): array {
 		'local_data_id' => (int) $row['local_data_id'],
 		'rrd_name'      => (string) $row['data_source_name'],
 		'type'          => STREAM_DS_TYPE_NAMES[(int) $row['data_source_type_id']] ?? 'gauge',
-		'scale'         => (float) ($field['scale'] ?? 1),
+		'scale'         => isset($field['scale']) ? (float) $field['scale'] : null,
 	);
 }
 
@@ -231,7 +235,8 @@ function stream_boost_rows(array $saves, callable $lookup): array {
 				'local_data_id' => $target['local_data_id'],
 				'rrd_name'      => $target['rrd_name'],
 				'time'          => $time,
-				'output'        => stream_rrd_value((string) $s['value'], $target['type'], $target['scale']),
+				// A catalogued field has its scale; a user named metric brings its own from the parser
+				'output'        => stream_rrd_value((string) $s['value'], $target['type'], $target['scale'] ?? (float) ($s['scale'] ?? 1)),
 			);
 		}
 	}

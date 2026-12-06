@@ -1,0 +1,41 @@
+<interface>
+	<name>Tasmota - Pulse Counters</name>
+	<description>The Pulse Counters that a Tasmota stream reports</description>
+	<stream>
+		<provider>tasmota</provider>
+		<catalogue>tasmota</catalogue>
+		<catalogue_class>COUNTER</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^COUNTER$</class_match>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<C1>
+			<name>Pulse counter 1, persists across restarts, reset with Counter1 0</name>
+			<direction>output</direction>
+			<query_name>C1</query_name>
+		</C1>
+		<C2>
+			<name>Pulse counter 2, persists across restarts, reset with Counter2 0</name>
+			<direction>output</direction>
+			<query_name>C2</query_name>
+		</C2>
+		<C3>
+			<name>Pulse counter 3, persists across restarts, reset with Counter3 0</name>
+			<direction>output</direction>
+			<query_name>C3</query_name>
+		</C3>
+		<C4>
+			<name>Pulse counter 4, persists across restarts, reset with Counter4 0</name>
+			<direction>output</direction>
+			<query_name>C4</query_name>
+		</C4>
+	</fields>
+</interface>

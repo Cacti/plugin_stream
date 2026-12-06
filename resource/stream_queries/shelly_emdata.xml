@@ -1,0 +1,46 @@
+<interface>
+	<name>Shelly - Three Phase Energy</name>
+	<description>The Three Phase Energy that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>emdata</class>
+		<index_source>class_index</index_source>
+		<requires>total_act</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Meter</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<a_total_act_energy>
+			<name>Phase A total active energy</name>
+			<direction>output</direction>
+			<query_name>a_total_act_energy</query_name>
+		</a_total_act_energy>
+		<b_total_act_energy>
+			<name>Phase B total active energy</name>
+			<direction>output</direction>
+			<query_name>b_total_act_energy</query_name>
+		</b_total_act_energy>
+		<c_total_act_energy>
+			<name>Phase C total active energy</name>
+			<direction>output</direction>
+			<query_name>c_total_act_energy</query_name>
+		</c_total_act_energy>
+		<total_act>
+			<name>Total active energy, all phases</name>
+			<direction>output</direction>
+			<query_name>total_act</query_name>
+		</total_act>
+		<total_act_ret>
+			<name>Total returned energy, all phases</name>
+			<direction>output</direction>
+			<query_name>total_act_ret</query_name>
+		</total_act_ret>
+	</fields>
+</interface>

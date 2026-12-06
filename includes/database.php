@@ -62,7 +62,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'hash', 'type' => 'varchar(32)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'method', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'system', 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
@@ -79,6 +79,17 @@ function stream_setup_table() {
 	$data['comment'] = 'Contains the installed Stream Provider plugins';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_providers', stream_create_definition($data));
+
+	// zigbee2mqtt is longer than the 10 characters provider names used to have
+	$length = (int) db_fetch_cell("SELECT CHARACTER_MAXIMUM_LENGTH
+		FROM information_schema.COLUMNS
+		WHERE TABLE_SCHEMA = DATABASE()
+		AND TABLE_NAME = 'stream_providers'
+		AND COLUMN_NAME = 'provider'");
+
+	if ($length > 0 && $length < 20) {
+		db_execute("ALTER TABLE stream_providers MODIFY provider varchar(20) NOT NULL DEFAULT ''");
+	}
 
 	/**
 	 * Built-in providers.  Upsert them so an upgrade corrects their definition
@@ -115,6 +126,11 @@ function stream_setup_table() {
 		array(md5('plugin_stream:provider:telegraf_amqp'), 'Telegraf AMQP',   'telegraf', 'amqp'),
 		array(md5('plugin_stream:provider:collectd_amqp'), 'Collectd AMQP',   'collectd', 'amqp'),
 		array(md5('plugin_stream:provider:statsd_amqp'),   'StatsD AMQP',     'statsd',   'amqp'),
+		array(md5('plugin_stream:provider:tasmota_mqtt'),     'Tasmota MQTT',     'tasmota',     'mqtt'),
+		array(md5('plugin_stream:provider:shelly_mqtt'),      'Shelly MQTT',      'shelly',      'mqtt'),
+		array(md5('plugin_stream:provider:zigbee2mqtt_mqtt'), 'Zigbee2MQTT MQTT', 'zigbee2mqtt', 'mqtt'),
+		array(md5('plugin_stream:provider:esphome_mqtt'),     'ESPHome MQTT',     'esphome',     'mqtt'),
+		array(md5('plugin_stream:provider:sparkplug_mqtt'),   'Sparkplug B MQTT', 'sparkplug',   'mqtt'),
 	);
 
 	foreach ($providers as $provider) {
@@ -230,6 +246,12 @@ function stream_setup_table() {
 		array('telegraf_amqp', 'Telegraf AMQP (Localhost)', 'on', 'localhost', 5672, 'guest', 'guest', 'telegraf'),
 		array('collectd_amqp', 'Collectd AMQP (Localhost)', 'on', 'localhost', 5672, 'guest', 'guest', 'collectd'),
 		array('statsd_amqp',   'StatsD AMQP (Localhost)',   'on', 'localhost', 5672, 'guest', 'guest', 'statsd'),
+		// IoT receivers wait until an administrator enables the ones in use; a topic can list several subscriptions
+		array('tasmota_mqtt',     'Tasmota MQTT (Localhost)',     '', 'localhost', 1883, 'guest', 'guest', 'tele'),
+		array('shelly_mqtt',      'Shelly MQTT (Localhost)',      '', 'localhost', 1883, 'guest', 'guest', 'shellies, +/status/+, +/events/rpc'),
+		array('zigbee2mqtt_mqtt', 'Zigbee2MQTT MQTT (Localhost)', '', 'localhost', 1883, 'guest', 'guest', 'zigbee2mqtt'),
+		array('esphome_mqtt',     'ESPHome MQTT (Localhost)',     '', 'localhost', 1883, 'guest', 'guest', 'homeassistant, esphome'),
+		array('sparkplug_mqtt',   'Sparkplug B MQTT (Localhost)', '', 'localhost', 1883, 'guest', 'guest', 'spBv1.0'),
 	);
 
 	foreach ($receivers as $receiver) {

@@ -25,6 +25,7 @@
 require_once(__DIR__ . '/catalogue.php');
 require_once(__DIR__ . '/boost.php');
 require_once(__DIR__ . '/collectors.php');
+require_once(__DIR__ . '/iot.php');
 require_once(__DIR__ . '/rules.php');
 require_once(__DIR__ . '/statsd.php');
 
@@ -814,6 +815,16 @@ function stream_device_template_key(string $provider, array $s, array $classes =
 			return 'collectd_linux';
 		case 'statsd':
 			return 'statsd_application';
+		case 'tasmota':
+			return 'tasmota_device';
+		case 'shelly':
+			return (string) ($tags['gen'] ?? '') === '1' ? 'shelly_gen1' : 'shelly_gen2';
+		case 'zigbee2mqtt':
+			return 'zigbee2mqtt_device';
+		case 'esphome':
+			return 'esphome_node';
+		case 'sparkplug':
+			return 'sparkplug_device';
 	}
 
 	return '';

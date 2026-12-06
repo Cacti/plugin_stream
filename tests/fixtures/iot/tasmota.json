@@ -1,0 +1,38 @@
+[
+	{
+		"topic": "tele/sonoff-pow/STATE",
+		"payload": "{\"Time\": \"2018-02-15T01:00:50\", \"Uptime\": \"1T02:33:26\", \"UptimeSec\": 95606, \"Heap\": 23, \"SleepMode\": \"Dynamic\", \"Sleep\": 50, \"LoadAvg\": 19, \"MqttCount\": 1, \"POWER\": \"ON\", \"Wifi\": {\"AP\": 1, \"SSId\": \"XXX\", \"BSSId\": \"34:31:C4:XX:XX:XX\", \"Channel\": 6, \"Mode\": \"11n\", \"RSSI\": 100, \"Signal\": -48, \"LinkCount\": 1, \"Downtime\": \"0T00:00:03\"}}"
+	},
+	{
+		"topic": "tele/sonoff-pow/SENSOR",
+		"payload": "{\"Time\": \"2018-02-04T23:17:01\", \"ENERGY\": {\"TotalStartTime\": \"2018-01-02T10:21:16\", \"Total\": 3.185, \"Yesterday\": 3.058, \"Today\": 0.127, \"Period\": 0, \"Power\": 0, \"ApparentPower\": 0, \"ReactivePower\": 0, \"Factor\": 0.0, \"Voltage\": 221, \"Current\": 0.0}}"
+	},
+	{
+		"topic": "tele/meter3p/SENSOR",
+		"payload": "{\"Time\": \"2026-11-02T21:21:16\", \"ENERGY\": {\"TotalStartTime\": \"2026-10-26T15:51:39\", \"Total\": 1749.746, \"Yesterday\": 21.747, \"Today\": 12.946, \"ExportActive\": [1184.8, 1057.966, 986.676], \"Period\": [3, 1, 3], \"Power\": [174, 38, 130], \"ApparentPower\": [198, 122, 198], \"ReactivePower\": [-56, -98, -106], \"Factor\": [0.88, 0.31, 0.65], \"Frequency\": 50, \"Voltage\": [230, 232, 230], \"Current\": [0.86, 0.525, 0.863]}}"
+	},
+	{
+		"topic": "tele/meter2t/SENSOR",
+		"payload": "{\"Time\": \"2023-01-27T11:04:56\", \"ENERGY\": {\"Total\": {\"Phase1\": 0.017, \"Phase2\": 0.017}, \"TotalStartTime\": \"2018-11-23T15:33:47\"}}"
+	},
+	{
+		"topic": "tele/climate/SENSOR",
+		"payload": "{\"Time\": \"2018-02-07T20:16:19\", \"DHT11\": {\"Temperature\": 26.0, \"Humidity\": 27.0}, \"SHT3X\": {\"Temperature\": 23.8, \"Humidity\": 18.9}, \"TempUnit\": \"C\"}"
+	},
+	{
+		"topic": "tele/garage/SENSOR",
+		"payload": "{\"Time\": \"2018-02-10T22:46:34\", \"BMP280\": {\"Temperature\": 27.2, \"Pressure\": 984.4}, \"AM2301\": {\"Temperature\": 15.5, \"Humidity\": 50.6}, \"TempUnit\": \"C\"}"
+	},
+	{
+		"topic": "tele/boiler/SENSOR",
+		"payload": "{\"Time\": \"2023-01-27T11:04:56\", \"DS18B20-1\": {\"Id\": \"01191ED79190\", \"Temperature\": 2.4}, \"DS18B20-2\": {\"Id\": \"0316A279B6FF\", \"Temperature\": 61.3}, \"TempUnit\": \"C\"}"
+	},
+	{
+		"topic": "tele/airq/SENSOR",
+		"payload": "{\"Time\": \"2018-02-16T16:22:12\", \"HTU21\": {\"Temperature\": 24.7, \"Humidity\": 32.1}, \"PMS5003\": {\"CF1\": 1, \"CF2.5\": 2, \"CF10\": 2, \"PM1\": 1, \"PM2.5\": 2, \"PM10\": 2, \"PB0.3\": 423, \"PB0.5\": 116, \"PB1\": 17, \"PB2.5\": 1, \"PB5\": 0, \"PB10\": 0}, \"TempUnit\": \"C\"}"
+	},
+	{
+		"topic": "tele/airq/LWT",
+		"payload": "Online"
+	}
+]

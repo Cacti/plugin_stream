@@ -1,0 +1,31 @@
+<interface>
+	<name>Shelly - Single Phase Energy</name>
+	<description>The Single Phase Energy that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>em1data</class>
+		<index_source>class_index</index_source>
+		<requires>total_act_energy</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Meter</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<total_act_energy>
+			<name>Total active energy</name>
+			<direction>output</direction>
+			<query_name>total_act_energy</query_name>
+		</total_act_energy>
+		<total_act_ret_energy>
+			<name>Total returned active energy</name>
+			<direction>output</direction>
+			<query_name>total_act_ret_energy</query_name>
+		</total_act_ret_energy>
+	</fields>
+</interface>

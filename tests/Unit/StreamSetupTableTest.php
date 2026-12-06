@@ -74,8 +74,8 @@ it('seeds the built-in stream providers and their default receivers', function (
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_providers') !== false;
 	});
 
-	// Telegraf and collectd by id, and the StatsD and AMQP providers by hash
-	expect($providerSeeds)->toHaveCount(10);
+	// Telegraf and collectd by id, and the StatsD, AMQP and IoT providers by hash
+	expect($providerSeeds)->toHaveCount(15);
 
 	$receiverSeeds = array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_receivers') !== false;

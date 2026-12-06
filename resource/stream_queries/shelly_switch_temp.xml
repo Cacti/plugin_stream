@@ -1,0 +1,26 @@
+<interface>
+	<name>Shelly - Switch Temperature</name>
+	<description>The Switch Temperature that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>switch</class>
+		<index_source>class_index</index_source>
+		<requires>temperature_tC</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Switch</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<temperature_tC>
+			<name>temperature.tC: device temperature</name>
+			<direction>output</direction>
+			<query_name>temperature_tC</query_name>
+		</temperature_tC>
+	</fields>
+</interface>

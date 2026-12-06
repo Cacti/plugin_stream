@@ -210,7 +210,12 @@ function start_mqtt_receiver($receiver) {
 		// Every receiver needs its own client id, a broker disconnects the older of two equal ids
 		$client = new MqttClient($server, $port, 'cacti-' . $poller_id . '-' . $receiver['id']);
 
-		$connectionSettings = (new ConnectionSettings)->setUsername($username)->setPassword($password);
+		$connectionSettings = new ConnectionSettings;
+
+		// php-mqtt rejects an empty username, so an anonymous broker gets no credentials at all
+		if ((string) $username !== '') {
+			$connectionSettings = $connectionSettings->setUsername($username)->setPassword($password);
+		}
 
 		debug('About to Connect');
 
@@ -231,7 +236,7 @@ function start_mqtt_receiver($receiver) {
 				});
 			}
 
-			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use (&$receiver, $poller_id, $taskname) {
+			$handler = function(string $topic, string $message, bool $retained) use (&$receiver, $poller_id, $taskname) {
 				global $reload, $statsd_states;
 
 				static $last_update = false;
@@ -260,6 +265,8 @@ function start_mqtt_receiver($receiver) {
 						process_collectd_mqtt($topic, $message, $receiver['id'], $receiver['provider_id']);
 					} elseif ($receiver['provider'] == 'statsd') {
 						stream_statsd_collect($statsd_states, $message, $host, '', time());
+					} else {
+						stream_iot_dispatch($receiver, $topic, $message);
 					}
 				} else {
 					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
@@ -271,7 +278,14 @@ function start_mqtt_receiver($receiver) {
 					heartbeat_process('stream', $taskname, $poller_id, getmypid());
 					$last_update = $end;
 				}
-			});
+			};
+
+			// A receiver topic can list several subscriptions, such as ESPHome's state and discovery topics
+			foreach (stream_mqtt_topic_filters($topic) as $filter) {
+				debug("Subscribing to $filter");
+
+				$client->subscribe($filter, $handler);
+			}
 
 			debug('Entering Loop');
 			$client->loop(true);

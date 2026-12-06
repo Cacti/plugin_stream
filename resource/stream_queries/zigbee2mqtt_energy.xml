@@ -1,0 +1,27 @@
+<interface>
+	<name>Zigbee2MQTT - Energy</name>
+	<description>The Energy that a Zigbee2MQTT stream reports</description>
+	<stream>
+		<provider>zigbee2mqtt</provider>
+		<catalogue>zigbee2mqtt</catalogue>
+		<catalogue_class>device</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^device$</class_match>
+		<requires>energy</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<energy>
+			<name>Sum of consumed energy (device metering cluster), sent in kWh and stored x1000 as Wh</name>
+			<direction>output</direction>
+			<query_name>energy</query_name>
+		</energy>
+	</fields>
+</interface>

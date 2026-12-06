@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 08:33-0500\n"
+"POT-Creation-Date: 2026-12-06 09:22-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -719,11 +719,35 @@ msgid "The Provider plugin to use to process incoming data."
 msgstr ""
 
 #: stream_providers.php
+msgid "Telegraf"
+msgstr ""
+
+#: stream_providers.php
 msgid "Collectd"
 msgstr ""
 
 #: stream_providers.php
-msgid "Telegraf"
+msgid "StatsD"
+msgstr ""
+
+#: stream_providers.php
+msgid "Tasmota"
+msgstr ""
+
+#: stream_providers.php
+msgid "Shelly"
+msgstr ""
+
+#: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr ""
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr ""
+
+#: stream_providers.php
+msgid "Sparkplug B"
 msgstr ""
 
 #: stream_providers.php

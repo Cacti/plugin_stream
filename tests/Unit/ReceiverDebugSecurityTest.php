@@ -39,6 +39,9 @@ it('does not log broker credentials and still authenticates with them', function
 		unlink($file);
 	}
 
+	// The receiver subscribes to the topic filters iot.php works out
+	require_once __DIR__ . '/../../includes/iot.php';
+
 	if (!class_exists('MqttClient', false)) {
 		class MqttClient {
 			public function __construct($server, $port, $id) {}

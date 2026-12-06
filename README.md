@@ -7,6 +7,7 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 
 * Seamless integration with Cacti 1.2.32 and above
 * Telegraf and collectd over HTTPS, MQTT and AMQP, and statsd (with its own aggregation, like the statsd daemon) over UDP, HTTPS, MQTT and AMQP
+* Tasmota, Shelly (Gen1 and Gen2+), Zigbee2MQTT, ESPHome and Sparkplug B devices over MQTT, each physical device a Cacti Device
 * Leverages Cacti Graph and Data Templating engines
 * Discovers Devices from Stream data and automatically creates Cacti Devices and Graphs
 * Marks Stream Devices up or down by how long ago their data last arrived
@@ -72,6 +73,12 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 | collectd Linux Host | Linux Related | Load Average, Memory, Swap, Swap I/O, Processes, Process Forks, Logged in Users, Available Entropy, Context Switches; per CPU, filesystem, disk and interface: CPU Usage, Filesystem Usage, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
 | StatsD Application | Application Related | per metric: Counter, Gauge, Timer Latency, Timer Rate, Set Size |
 | Telegraf StatsD Application | Application Related | per metric: Counter, Gauge, Timing Latency, Timing Rate, Set Size |
+| Tasmota Device | Power Related | Wi-Fi Signal, Wi-Fi Link Quality, Free Heap, Main Loop Load; when reported: Power, Voltage, Current, Power Factor, Energy Use, Energy Today, Pulse Counters; per sensor: Temperature, Humidity, Air Pressure, Carbon Dioxide, Equivalent CO2, Total VOC, Particulate Matter, Illuminance |
+| Shelly Gen2+ Device | Power Related | Free Memory, Wi-Fi Signal; per switch, cover, meter or light: Power, Voltage, Current, Energy Use, Device Temperature, Cover Position, Brightness, Three Phase Power, Voltage, Current and Energy Use; per sensor: Temperature, Humidity, Illuminance, Battery |
+| Shelly Gen1 Device | Power Related | per relay, meter, roller or light: Power, Voltage, Current, Energy Use, Roller Position; when reported: Temperature, Humidity, Battery, Illuminance, Device Temperature |
+| Zigbee2MQTT Device | Facilities Related | when reported: Link Quality, Battery, Temperature, Humidity, Air Pressure, Illuminance, Carbon Dioxide, Volatile Organic Compounds, Particulate Matter, Power, Current, Energy Use, Occupancy, Contact, Thermostat, Heating Demand |
+| ESPHome Node | Facilities Related | per sensor, total, binary sensor and switch, labelled with its unit |
+| Sparkplug B Device | Generic Device | per edge node or device metric, labelled with its engineering unit |
 
 Both Telegraf host templates also carry application data queries. A query
 whose application does not report on the host finds nothing and creates no
@@ -96,8 +103,9 @@ When **Enable Device Automation** creates a Device, it gets the template of
 its provider: collectd Linux Host for collectd, Telegraf StatsD Application
 when the first Telegraf metric carries a statsd `metric_type` tag, and
 Telegraf Windows Host when the first batch includes a Windows `win_*`
-measurement, and Telegraf Linux Host for other Telegraf metrics. Cacti's
-automation then creates the template's graphs.
+measurement, and Telegraf Linux Host for other Telegraf metrics. IoT
+providers get their own template, Shelly by the generation of its topics.
+Cacti's automation then creates the template's graphs.
 
 Graph Templates carry a class (cpu, mem, net, disk, diskio, ...) that Cacti
 1.3 and later store; Cacti 1.2.x ignores it.
@@ -110,6 +118,18 @@ use Stream Data Queries. A `<stream>` block in each data query file names the
 provider and the class whose instances are the indexes, or for Telegraf's
 statsd metrics, the `metric_type` tag that selects them; the plugin answers
 the queries from the data it received.
+
+IoT devices differ from one to the next even within a provider, so all their
+optional readings are Stream Data Queries too, and a Device only gets the
+graphs of what it reports. The `<stream>` block can also index:
+
+* class names matching a `<class_match>` regular expression, such as
+  Tasmota's sensors (`BME280`, `DS18B20-1`, `SHT3X-0x44`);
+* the field names of a class (`<index_source>field</index_source>`), for
+  ESPHome sensors and Sparkplug B metrics, which their users name, with an
+  input field `tag:unit` that labels each graph with its unit;
+* only instances that report a `<requires>` field, so a Zigbee2MQTT sensor
+  without a battery gets no Battery graph.
 
 The data query files are drafted in the plugin's `resource/stream_queries`
 directory. They belong in Cacti's own `resource/stream_queries` directory,
@@ -277,6 +297,31 @@ sources. collectd's default is `StoreRates false` for write_http and AMQP and
 `StoreRates true` for MQTT, which is how the built-in receivers are set up.
 The MQTT plugin sends no data source types at all, so they come from the
 collectd types in `catalogue/collectd.json`.
+
+### IoT devices over MQTT
+
+The plugin reads Tasmota, Shelly, Zigbee2MQTT, ESPHome and Sparkplug B
+directly from their MQTT broker; no Telegraf or bridge is needed. Each
+physical device becomes its own Cacti Device, named after its MQTT topic,
+friendly name, node or edge node, and gets its provider's Device Template.
+Their receivers are installed disabled: enable the provider under **Data
+Streams > Providers** and the receiver under **Data Streams > Receivers**,
+and set the broker. A broker without authentication needs an empty username.
+
+A receiver's **Topic** can list several subscriptions separated by commas. A
+topic without MQTT wildcards subscribes to everything below it.
+
+| Provider | Default topic | Device | Notes |
+|----------|---------------|--------|-------|
+| Tasmota | `tele` | the Tasmota topic, from `tele/<topic>/SENSOR` and `STATE` | Each sensor object is its own instance (`BME280`, `DS18B20-1`). Multi channel energy monitors report the sum of their channels' power, current and energy, and the first channel's voltage and power factor. |
+| Shelly | `shellies, +/status/+, +/events/rpc` | the MQTT prefix: the device id by default, or `shellies/<id>` on Gen1 | Gen2 and later need **Generic status update over MQTT** enabled; `NotifyStatus` partial updates are read too. A Gen2 device with a prefix such as `shellies/kitchen` is found under `shellies`. |
+| Zigbee2MQTT | `zigbee2mqtt` | the friendly name | The bridge topics and `availability`, `set` and `get` are left out. Booleans and ON/OFF are stored as 1 and 0. |
+| ESPHome | `homeassistant, esphome` | the last level of the topic prefix, the node name by default | Set `topic_prefix: esphome/<node>` so one subscription finds every node, and keep `discovery` on: its configs give each sensor its unit and state class, so list the discovery topic first. `total_increasing` sensors are stored as rates; totals in kWh, Wh, m³ and L are stored a thousand times larger, in Wh, mWh, L and mL, as RRDtool counts only whole numbers. |
+| Sparkplug B | `spBv1.0` | the edge node, or `<edge node>/<device>` | Birth messages name the metrics behind the aliases that data messages use, and give their datatype and engineering unit, which data messages leave out. Data that arrives before its birth, such as after the receiver restarts, is noted in the log and waits for the next birth; send **Node Control/Rebirth** to the edge node, or restart it, to resume at once. Numeric and boolean metrics are stored as gauges, as Sparkplug does not mark totals. |
+
+Tasmota, Shelly, Zigbee2MQTT and ESPHome send no time zone with their data,
+so values are stored at the time they arrive; Sparkplug B's UTC timestamps
+are used as sent.
 
 ## Permissions and settings
 

@@ -248,7 +248,16 @@ function provider_edit() {
 			'friendly_name' => __('Provider', 'stream'),
 			'description'   => __('The Provider plugin to use to process incoming data.', 'stream'),
 			'value'         => '|arg1:provider|',
-			'array'         => array('telegraf' => __('Telegraf', 'stream'), 'collectd' => __('Collectd', 'stream')),
+			'array'         => array(
+				'telegraf'    => __('Telegraf', 'stream'),
+				'collectd'    => __('Collectd', 'stream'),
+				'statsd'      => __('StatsD', 'stream'),
+				'tasmota'     => __('Tasmota', 'stream'),
+				'shelly'      => __('Shelly', 'stream'),
+				'zigbee2mqtt' => __('Zigbee2MQTT', 'stream'),
+				'esphome'     => __('ESPHome', 'stream'),
+				'sparkplug'   => __('Sparkplug B', 'stream'),
+			),
 			'default'       => 'telegraf'
 		),
 		'method' => array(

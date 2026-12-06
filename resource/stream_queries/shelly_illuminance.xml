@@ -1,0 +1,26 @@
+<interface>
+	<name>Shelly - Light Sensors</name>
+	<description>The Light Sensors that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>illuminance</class>
+		<index_source>class_index</index_source>
+		<requires>lux</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<lux>
+			<name>Illuminance</name>
+			<direction>output</direction>
+			<query_name>lux</query_name>
+		</lux>
+	</fields>
+</interface>

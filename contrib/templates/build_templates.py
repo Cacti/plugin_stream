@@ -105,7 +105,7 @@ def load_catalogue(provider):
 	return {c['class']: c for c in doc['classes']}
 
 
-CATALOGUES = {p: load_catalogue(p) for p in ('telegraf', 'collectd', 'statsd', 'telegraf_statsd')}
+CATALOGUES = {p: load_catalogue(p) for p in ('telegraf', 'collectd', 'statsd', 'telegraf_statsd', 'tasmota', 'shelly', 'zigbee2mqtt', 'esphome', 'sparkplug')}
 
 
 def cat_field(provider, cls, field):
@@ -114,6 +114,15 @@ def cat_field(provider, cls, field):
 			return f
 
 	raise KeyError('%s %s %s is not catalogued' % (provider, cls, field))
+
+
+def spec_field(dev, dt, field):
+	"""A field of a data template: defined by the specification for metrics
+	named by their users, otherwise catalogued."""
+	if field in dt.get('ds', {}):
+		return dt['ds'][field]
+
+	return cat_field(dev['provider'], dt.get('catalogue_class', dt['class']), field)
 
 
 def field_key(name):
@@ -150,6 +159,26 @@ def line2(field, color, label, cdef=None):
 
 
 CDEF_MS_PERCENT = 'ms_percent'   # milliseconds busy per second as a percent
+CDEF_WH_WATTS   = 'wh_watts'     # watt hours per second as watts
+CDEF_MWH_WATTS  = 'mwh_watts'    # milliwatt hours per second as watts
+CDEF_WMIN_WATTS = 'wmin_watts'   # watt minutes per second as watts
+
+# Stream CDEFs: name and items (type, value); type 4 is a special data source, 6 a number, 2 an operator (3 *, 4 /)
+CDEFS = {
+	CDEF_MS_PERCENT: ('Stream - Milliseconds per Second to Percent', [(4, 'CURRENT_DATA_SOURCE'), (6, '10'), (2, '4')]),
+	CDEF_WH_WATTS:   ('Stream - Watt Hours per Second to Watts', [(4, 'CURRENT_DATA_SOURCE'), (6, '3600'), (2, '3')]),
+	CDEF_MWH_WATTS:  ('Stream - Milliwatt Hours per Second to Watts', [(4, 'CURRENT_DATA_SOURCE'), (6, '3.6'), (2, '3')]),
+	CDEF_WMIN_WATTS: ('Stream - Watt Minutes per Second to Watts', [(4, 'CURRENT_DATA_SOURCE'), (6, '60'), (2, '3')]),
+}
+
+# A single value for metrics that their users name: ESPHome sensors and Sparkplug B metrics
+DS_VALUE_GAUGE  = {'value': {'field': 'value', 'ds_name': 'value', 'type': 'GAUGE', 'min': None, 'max': None, 'description': 'Value'}}
+DS_VALUE_DERIVE = {'value': {'field': 'value', 'ds_name': 'value', 'type': 'DERIVE', 'min': 0, 'max': None, 'description': 'Value'}}
+UNIT_INPUTS     = [('unit', 'Unit', 'tag:unit')]
+
+# Tasmota sensor objects by what they measure; several sensors of a kind arrive as DS18B20-1, SHT3X-0x44
+TASMOTA_TEMPERATURE = '^(DS18B20|DS18S20|BME280|BMP280|BME680|AM2301|DHT11|DHT22|SHT3X|SHT4X|SI7021|HTU21|SCD30|SCD40|ESP32)(-.+)?$'
+TASMOTA_HUMIDITY    = '^(BME280|BME680|AM2301|DHT11|DHT22|SHT3X|SHT4X|SI7021|HTU21|SCD30|SCD40)(-.+)?$'
 
 DEVICES = [
 	{
@@ -409,6 +438,267 @@ DEVICES = [
 ]
 
 
+# --------------------------------------------------------------------------
+# IoT devices.  Each physical device is its own Cacti Device, and what it
+# measures varies from one device to the next, so every optional reading is a
+# data query that only lists a device that reports it ('requires'), and a
+# device only gets the graphs of its readings.  Their temperatures, signal strengths
+# and reactive powers go below zero, so a field without a catalogued minimum has none.  Queries whose index is a
+# class name ('index_source': 'class') pick their classes with 'class_match';
+# queries with one instance per device leave the index out of their titles.
+# --------------------------------------------------------------------------
+
+def sensor_query(key, name, match, catalogue, fields, graphs, requires=None, title_index=True, index_title='Sensor'):
+	"""A query over the classes a device names after its sensors."""
+	q = {'key': key, 'name': name, 'class': catalogue, 'catalogue_class': catalogue, 'index_source': 'class', 'class_match': match,
+		'index': 'sensor', 'index_title': index_title, 'title_index': title_index, 'fields': fields, 'graphs': graphs}
+
+	if requires:
+		q['requires'] = requires
+
+	return q
+
+
+def single(key, name, cls, fields, graphs, requires=None):
+	"""A query over one class that a device reports once, or not at all."""
+	return sensor_query(key, name, '^%s$' % cls, cls, fields, graphs, requires, False)
+
+
+def channel(key, name, cls, fields, graphs, requires=None, index_title='Channel'):
+	"""A query over the numbered components of a class."""
+	q = {'key': key, 'name': name, 'class': cls, 'index': 'id', 'index_title': index_title, 'fields': fields, 'graphs': graphs}
+
+	if requires:
+		q['requires'] = requires
+
+	return q
+
+
+def user_metrics(key, name, cls, ds, graph_name, label, kind, color, catalogue=None, upper=None):
+	"""A query over metrics that their users name, one data source each.  A label such as |query_unit|
+	shows the unit the metric reports, as Cacti substitutes query fields when it draws the graph."""
+	graph = {'key': key, 'name': graph_name, 'gclass': 'unspecified', 'label': label, 'items': [kind('value', color, 'Value')]}
+
+	if upper is not None:
+		graph['upper'] = upper
+
+	q = {'key': key, 'name': name, 'class': cls, 'index_source': 'field', 'index': 'metric', 'index_title': 'Metric',
+		'ds': ds, 'fields': ['value'], 'inputs': UNIT_INPUTS, 'graphs': [graph]}
+
+	if catalogue:
+		q['catalogue_class'] = catalogue
+
+	return q
+
+
+def power_graphs(prefix, power, energy=None, cdef=None, voltage=None, current=None, returned=None):
+	"""Power, voltage, current and energy graphs of a metered channel."""
+	graphs = [{'key': prefix + '_power', 'name': 'Power', 'gclass': 'health', 'label': 'watts', 'items': [area(power, C['green'], 'Power')]}]
+
+	if voltage:
+		graphs.append({'key': prefix + '_voltage', 'name': 'Voltage', 'gclass': 'health', 'label': 'volts', 'autoscale': 1, 'items': [line2(voltage, C['orange'], 'Voltage')]})
+
+	if current:
+		graphs.append({'key': prefix + '_current', 'name': 'Current', 'gclass': 'health', 'label': 'amps', 'items': [area(current, C['yellow'], 'Current')]})
+
+	if energy:
+		items = [area(energy, C['blue'], 'Consumed', cdef)]
+
+		if returned:
+			items.append(line2(returned, C['dorange'], 'Returned', cdef))
+
+		graphs.append({'key': prefix + '_energy', 'name': 'Energy Use', 'gclass': 'health', 'label': 'watts', 'items': items})
+
+	return graphs
+
+
+def temperature_graph(key, field, name='Temperature', dew=None):
+	items = [line2(field, C['red'], 'Temperature')]
+
+	if dew:
+		items.append(line1(dew, C['blue'], 'Dew Point'))
+
+	return {'key': key, 'name': name, 'gclass': 'health', 'label': 'degrees', 'autoscale': 1, 'items': items}
+
+
+def percent_graph(key, field, name, label, color):
+	return {'key': key, 'name': name, 'gclass': 'health', 'label': 'percent', 'upper': 100, 'items': [area(field, color, label)]}
+
+
+def simple_graph(key, field, name, unit, color, label=None, gclass='health', autoscale=None):
+	graph = {'key': key, 'name': name, 'gclass': gclass, 'label': unit, 'items': [area(field, color, label or name)]}
+
+	if autoscale:
+		graph['autoscale'] = autoscale
+		graph['items'] = [line2(field, color, label or name)]
+
+	return graph
+
+
+DEVICES += [
+	{
+		'key': 'tasmota_device', 'min_default': 'U', 'name': 'Tasmota Device', 'class': 'power', 'provider': 'tasmota', 'prefix': 'Tasmota',
+		'data': [
+			{'key': 'state', 'name': 'State', 'class': 'STATE', 'fields': ['Wifi_Signal', 'Wifi_RSSI', 'UptimeSec', 'Heap', 'LoadAvg'],
+				'graphs': [
+					{'key': 'wifi', 'name': 'Wi-Fi Signal', 'gclass': 'net', 'label': 'dBm', 'autoscale': 1, 'items': [
+						line2('Wifi_Signal', C['blue'], 'Signal')]},
+					percent_graph('wifi_quality', 'Wifi_RSSI', 'Wi-Fi Link Quality', 'Link Quality', C['green']),
+					{'key': 'heap', 'name': 'Free Heap', 'gclass': 'mem', 'label': 'kilobytes', 'items': [area('Heap', C['teal'], 'Free Heap')]},
+					{'key': 'load', 'name': 'Main Loop Load', 'gclass': 'system', 'label': 'load', 'items': [area('LoadAvg', C['yellow'], 'Load')]}]},
+		],
+		'queries': [
+			single('energy', 'Energy Monitor', 'ENERGY', ['Power', 'ApparentPower', 'ReactivePower', 'Voltage', 'Current', 'Factor', 'Total', 'Today'],
+				[{'key': 'power', 'name': 'Power', 'gclass': 'health', 'label': 'watts', 'items': [
+					area('Power', C['green'], 'Active'), line1('ApparentPower', C['blue'], 'Apparent'), line1('ReactivePower', C['purple'], 'Reactive')]},
+				{'key': 'voltage', 'name': 'Voltage', 'gclass': 'health', 'label': 'volts', 'autoscale': 1, 'items': [line2('Voltage', C['orange'], 'Voltage')]},
+				{'key': 'current', 'name': 'Current', 'gclass': 'health', 'label': 'amps', 'items': [area('Current', C['yellow'], 'Current')]},
+				{'key': 'factor', 'name': 'Power Factor', 'gclass': 'health', 'label': 'power factor', 'upper': 1, 'items': [line2('Factor', C['teal'], 'Power Factor')]},
+				{'key': 'energy', 'name': 'Energy Use', 'gclass': 'health', 'label': 'watts', 'items': [area('Total', C['blue'], 'Consumed', CDEF_WH_WATTS)]},
+				{'key': 'today', 'name': 'Energy Today', 'gclass': 'health', 'label': 'kWh', 'items': [area('Today', C['green'], 'Today')]}]),
+			sensor_query('temperature', 'Temperature Sensors', TASMOTA_TEMPERATURE, 'BME680', ['Temperature', 'DewPoint'],
+				[temperature_graph('temperature', 'Temperature', dew='DewPoint')], 'Temperature'),
+			sensor_query('humidity', 'Humidity Sensors', TASMOTA_HUMIDITY, 'BME680', ['Humidity'],
+				[percent_graph('humidity', 'Humidity', 'Humidity', 'Relative Humidity', C['teal'])], 'Humidity'),
+			sensor_query('pressure', 'Pressure Sensors', '^(BME280|BMP280|BME680)(-.+)?$', 'BME680', ['Pressure'],
+				[simple_graph('pressure', 'Pressure', 'Air Pressure', 'hPa', C['purple'], autoscale=1)], 'Pressure'),
+			sensor_query('co2', 'CO2 Sensors', '^(SCD30|SCD40)(-.+)?$', 'SCD30', ['CarbonDioxide'],
+				[simple_graph('co2', 'CarbonDioxide', 'Carbon Dioxide', 'ppm', C['green'], 'CO2')], 'CarbonDioxide'),
+			sensor_query('voc', 'VOC Sensors', '^SGP30(-.+)?$', 'SGP30', ['eCO2', 'TVOC'],
+				[simple_graph('eco2', 'eCO2', 'Equivalent CO2', 'ppm', C['teal'], 'eCO2'),
+				simple_graph('tvoc', 'TVOC', 'Total VOC', 'ppb', C['purple'], 'TVOC')], 'TVOC'),
+			sensor_query('particulates', 'Particulate Sensors', '^PMS5003(-.+)?$', 'PMS5003', ['PM1', 'PM2.5', 'PM10'],
+				[{'key': 'particulates', 'name': 'Particulate Matter', 'gclass': 'health', 'label': 'ug/m3', 'items': [
+					area('PM10', C['gray'], 'PM10'), area('PM2.5', C['dorange'], 'PM2.5'), area('PM1', C['red'], 'PM1')]}], 'PM2.5'),
+			sensor_query('illuminance', 'Light Sensors', '^BH1750(-.+)?$', 'BH1750', ['Illuminance'],
+				[simple_graph('illuminance', 'Illuminance', 'Illuminance', 'lux', C['yellow'])], 'Illuminance'),
+			single('counter', 'Pulse Counters', 'COUNTER', ['C1', 'C2', 'C3', 'C4'],
+				[{'key': 'counter', 'name': 'Pulse Counters', 'gclass': 'health', 'label': 'pulses per second', 'items': [
+					line2('C1', C['blue'], 'Counter 1'), line2('C2', C['green'], 'Counter 2'), line2('C3', C['orange'], 'Counter 3'),
+					line2('C4', C['purple'], 'Counter 4')]}]),
+		],
+	},
+	{
+		'key': 'shelly_gen2', 'min_default': 'U', 'name': 'Shelly Gen2+ Device', 'class': 'power', 'provider': 'shelly', 'prefix': 'Shelly',
+		'data': [
+			{'key': 'sys', 'name': 'System', 'class': 'sys', 'fields': ['uptime', 'ram_free', 'fs_free'],
+				'graphs': [{'key': 'memory', 'name': 'Free Memory', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+					area('ram_free', C['teal'], 'Free RAM'), line2('fs_free', C['purple'], 'Free Flash')]}]},
+			{'key': 'wifi', 'name': 'Wi-Fi', 'class': 'wifi', 'fields': ['rssi'],
+				'graphs': [{'key': 'wifi', 'name': 'Wi-Fi Signal', 'gclass': 'net', 'label': 'dBm', 'autoscale': 1, 'items': [
+					line2('rssi', C['blue'], 'Signal')]}]},
+		],
+		'queries': [
+			channel('switch', 'Switch Power', 'switch', ['apower', 'voltage', 'current', 'aenergy_total', 'ret_aenergy_total'],
+				power_graphs('switch', 'apower', 'aenergy_total', CDEF_MWH_WATTS, 'voltage', 'current', 'ret_aenergy_total'), 'apower', 'Switch'),
+			channel('switch_temp', 'Switch Temperature', 'switch', ['temperature_tC'],
+				[temperature_graph('switch_temp', 'temperature_tC', 'Device Temperature')], 'temperature_tC', 'Switch'),
+			channel('cover', 'Cover', 'cover', ['apower', 'aenergy_total', 'current_pos'],
+				power_graphs('cover', 'apower', 'aenergy_total', CDEF_MWH_WATTS) + [
+					percent_graph('cover_pos', 'current_pos', 'Cover Position', 'Position', C['purple'])], 'apower', 'Cover'),
+			channel('pm1', 'Power Meter', 'pm1', ['apower', 'voltage', 'current', 'aenergy_total', 'ret_aenergy_total'],
+				power_graphs('pm1', 'apower', 'aenergy_total', CDEF_MWH_WATTS, 'voltage', 'current', 'ret_aenergy_total'), 'apower', 'Meter'),
+			channel('em', 'Three Phase Meter', 'em',
+				['a_act_power', 'b_act_power', 'c_act_power', 'total_act_power', 'a_voltage', 'b_voltage', 'c_voltage', 'a_current', 'b_current', 'c_current', 'n_current'],
+				[{'key': 'em_power', 'name': 'Three Phase Power', 'gclass': 'health', 'label': 'watts', 'items': [
+					area('a_act_power', C['green'], 'Phase A'), stack('b_act_power', C['blue'], 'Phase B'), stack('c_act_power', C['yellow'], 'Phase C'),
+					line1('total_act_power', C['slate'], 'Total')]},
+				{'key': 'em_voltage', 'name': 'Three Phase Voltage', 'gclass': 'health', 'label': 'volts', 'autoscale': 1, 'items': [
+					line2('a_voltage', C['green'], 'Phase A'), line2('b_voltage', C['blue'], 'Phase B'), line2('c_voltage', C['yellow'], 'Phase C')]},
+				{'key': 'em_current', 'name': 'Three Phase Current', 'gclass': 'health', 'label': 'amps', 'items': [
+					line2('a_current', C['green'], 'Phase A'), line2('b_current', C['blue'], 'Phase B'), line2('c_current', C['yellow'], 'Phase C'),
+					line1('n_current', C['gray'], 'Neutral')]}], 'total_act_power', 'Meter'),
+			channel('emdata', 'Three Phase Energy', 'emdata', ['a_total_act_energy', 'b_total_act_energy', 'c_total_act_energy', 'total_act', 'total_act_ret'],
+				[{'key': 'emdata', 'name': 'Three Phase Energy Use', 'gclass': 'health', 'label': 'watts', 'items': [
+					area('a_total_act_energy', C['green'], 'Phase A', CDEF_MWH_WATTS), stack('b_total_act_energy', C['blue'], 'Phase B', CDEF_MWH_WATTS),
+					stack('c_total_act_energy', C['yellow'], 'Phase C', CDEF_MWH_WATTS), line2('total_act_ret', C['dorange'], 'Returned', CDEF_MWH_WATTS)]}],
+				'total_act', 'Meter'),
+			channel('em1', 'Single Phase Meter', 'em1', ['act_power', 'voltage', 'current', 'pf'],
+				power_graphs('em1', 'act_power', voltage='voltage', current='current'), 'act_power', 'Meter'),
+			channel('em1data', 'Single Phase Energy', 'em1data', ['total_act_energy', 'total_act_ret_energy'],
+				[{'key': 'em1data', 'name': 'Energy Use', 'gclass': 'health', 'label': 'watts', 'items': [
+					area('total_act_energy', C['blue'], 'Consumed', CDEF_MWH_WATTS), line2('total_act_ret_energy', C['dorange'], 'Returned', CDEF_MWH_WATTS)]}],
+				'total_act_energy', 'Meter'),
+			channel('light', 'Light', 'light', ['apower', 'brightness'],
+				power_graphs('light', 'apower') + [percent_graph('light_brightness', 'brightness', 'Brightness', 'Brightness', C['yellow'])], 'apower', 'Light'),
+			channel('temperature', 'Temperature Sensors', 'temperature', ['tC'], [temperature_graph('temperature', 'tC')], 'tC', 'Sensor'),
+			channel('humidity', 'Humidity Sensors', 'humidity', ['rh'],
+				[percent_graph('humidity', 'rh', 'Humidity', 'Relative Humidity', C['teal'])], 'rh', 'Sensor'),
+			channel('illuminance', 'Light Sensors', 'illuminance', ['lux'],
+				[simple_graph('illuminance', 'lux', 'Illuminance', 'lux', C['yellow'])], 'lux', 'Sensor'),
+			channel('battery', 'Battery', 'devicepower', ['battery_percent', 'battery_V'],
+				[percent_graph('battery', 'battery_percent', 'Battery', 'Charge', C['green'])], 'battery_percent', 'Battery'),
+		],
+	},
+	{
+		'key': 'shelly_gen1', 'min_default': 'U', 'name': 'Shelly Gen1 Device', 'class': 'power', 'provider': 'shelly', 'prefix': 'Shelly Gen1',
+		'data': [],
+		'queries': [
+			channel('gen1_relay', 'Relay Power', 'relay', ['power', 'energy'], power_graphs('relay', 'power', 'energy', CDEF_WMIN_WATTS), 'power', 'Relay'),
+			channel('gen1_emeter', 'Energy Meter', 'emeter', ['power', 'reactive_power', 'voltage', 'current', 'pf', 'total', 'total_returned'],
+				power_graphs('emeter', 'power', 'total', CDEF_MWH_WATTS, 'voltage', 'current', 'total_returned'), 'power', 'Meter'),
+			channel('gen1_roller', 'Roller', 'roller', ['power', 'energy', 'pos'],
+				power_graphs('roller', 'power', 'energy', CDEF_WMIN_WATTS) + [percent_graph('roller_pos', 'pos', 'Roller Position', 'Position', C['purple'])],
+				'power', 'Roller'),
+			channel('gen1_light', 'Light', 'light', ['power', 'energy'], power_graphs('light', 'power', 'energy', CDEF_WMIN_WATTS), 'power', 'Light'),
+			single('gen1_temperature', 'Temperature', 'sensor', ['temperature'], [temperature_graph('temperature', 'temperature')], 'temperature'),
+			single('gen1_humidity', 'Humidity', 'sensor', ['humidity'], [percent_graph('humidity', 'humidity', 'Humidity', 'Relative Humidity', C['teal'])], 'humidity'),
+			single('gen1_battery', 'Battery', 'sensor', ['battery'], [percent_graph('battery', 'battery', 'Battery', 'Charge', C['green'])], 'battery'),
+			single('gen1_illuminance', 'Illuminance', 'sensor', ['lux'], [simple_graph('illuminance', 'lux', 'Illuminance', 'lux', C['yellow'])], 'lux'),
+			single('gen1_device_temp', 'Device Temperature', 'device', ['temperature'], [temperature_graph('device_temp', 'temperature', 'Device Temperature')], 'temperature'),
+		],
+	},
+	{
+		'key': 'zigbee2mqtt_device', 'min_default': 'U', 'name': 'Zigbee2MQTT Device', 'class': 'facilities', 'provider': 'zigbee2mqtt', 'prefix': 'Zigbee2MQTT',
+		'data': [],
+		'queries': [
+			single('linkquality', 'Link Quality', 'device', ['linkquality'],
+				[{'key': 'linkquality', 'name': 'Link Quality', 'gclass': 'net', 'label': 'LQI', 'upper': 255, 'items': [area('linkquality', C['blue'], 'Link Quality')]}],
+				'linkquality'),
+			single('battery', 'Battery', 'device', ['battery'], [percent_graph('battery', 'battery', 'Battery', 'Charge', C['green'])], 'battery'),
+			single('temperature', 'Temperature', 'device', ['temperature'], [temperature_graph('temperature', 'temperature')], 'temperature'),
+			single('humidity', 'Humidity', 'device', ['humidity'], [percent_graph('humidity', 'humidity', 'Humidity', 'Relative Humidity', C['teal'])], 'humidity'),
+			single('pressure', 'Pressure', 'device', ['pressure'], [simple_graph('pressure', 'pressure', 'Air Pressure', 'hPa', C['purple'], autoscale=1)], 'pressure'),
+			single('illuminance', 'Illuminance', 'device', ['illuminance'], [simple_graph('illuminance', 'illuminance', 'Illuminance', 'lux', C['yellow'])], 'illuminance'),
+			single('co2', 'Carbon Dioxide', 'device', ['co2'], [simple_graph('co2', 'co2', 'Carbon Dioxide', 'ppm', C['green'], 'CO2')], 'co2'),
+			single('voc', 'VOC', 'device', ['voc'], [simple_graph('voc', 'voc', 'Volatile Organic Compounds', 'ug/m3', C['purple'], 'VOC')], 'voc'),
+			single('particulates', 'Particulates', 'device', ['pm1', 'pm25', 'pm10'],
+				[{'key': 'particulates', 'name': 'Particulate Matter', 'gclass': 'health', 'label': 'ug/m3', 'items': [
+					area('pm10', C['gray'], 'PM10'), area('pm25', C['dorange'], 'PM2.5'), area('pm1', C['red'], 'PM1')]}], 'pm25'),
+			single('power', 'Power', 'device', ['power', 'current'], power_graphs('power', 'power', current='current'), 'power'),
+			single('energy', 'Energy', 'device', ['energy'],
+				[{'key': 'energy', 'name': 'Energy Use', 'gclass': 'health', 'label': 'watts', 'items': [area('energy', C['blue'], 'Consumed', CDEF_WH_WATTS)]}], 'energy'),
+			single('occupancy', 'Occupancy', 'device', ['occupancy'],
+				[{'key': 'occupancy', 'name': 'Occupancy', 'gclass': 'health', 'label': 'occupied', 'upper': 1, 'items': [area('occupancy', C['orange'], 'Occupied')]}], 'occupancy'),
+			single('contact', 'Contact', 'device', ['contact'],
+				[{'key': 'contact', 'name': 'Contact', 'gclass': 'health', 'label': 'closed', 'upper': 1, 'items': [area('contact', C['teal'], 'Closed')]}], 'contact'),
+			single('thermostat', 'Thermostat', 'device', ['local_temperature', 'occupied_heating_setpoint', 'pi_heating_demand'],
+				[{'key': 'thermostat', 'name': 'Thermostat', 'gclass': 'health', 'label': 'degrees', 'autoscale': 1, 'items': [
+					line2('local_temperature', C['red'], 'Temperature'), line1('occupied_heating_setpoint', C['blue'], 'Setpoint')]},
+				percent_graph('heating_demand', 'pi_heating_demand', 'Heating Demand', 'Demand', C['orange'])], 'local_temperature'),
+		],
+	},
+	{
+		'key': 'esphome_node', 'min_default': 'U', 'name': 'ESPHome Node', 'class': 'facilities', 'provider': 'esphome', 'prefix': 'ESPHome',
+		'data': [],
+		'queries': [
+			user_metrics('sensor', 'Sensors', 'sensor', DS_VALUE_GAUGE, 'Sensor', '|query_unit|', line2, C['blue']),
+			user_metrics('total', 'Totals', 'sensor_total', DS_VALUE_DERIVE, 'Rate', '|query_unit| per second', area, C['green'], 'sensor'),
+			user_metrics('binary', 'Binary Sensors', 'binary_sensor', DS_VALUE_GAUGE, 'Binary Sensor', 'state', area, C['orange'], upper=1),
+			user_metrics('switch', 'Switches', 'switch', DS_VALUE_GAUGE, 'Switch', 'state', area, C['purple'], upper=1),
+		],
+	},
+	{
+		'key': 'sparkplug_device', 'min_default': 'U', 'name': 'Sparkplug B Device', 'class': 'general', 'provider': 'sparkplug', 'prefix': 'Sparkplug B',
+		'data': [],
+		'queries': [
+			user_metrics('node', 'Edge Node Metrics', 'node', DS_VALUE_GAUGE, 'Metric', '|query_unit|', line2, C['blue']),
+			user_metrics('device', 'Device Metrics', 'device', DS_VALUE_GAUGE, 'Metric', '|query_unit|', line2, C['green']),
+		],
+	},
+]
+
+
 # Application data queries that both Telegraf Device Templates carry.  A query
 # whose application does not report finds no instances and makes no graphs.
 APPS = {
@@ -530,16 +820,25 @@ def data_input_methods():
 	return out
 
 
-def cdef_ms_percent():
-	hash32 = h('cdef', CDEF_MS_PERCENT)
-	items  = [(4, 'CURRENT_DATA_SOURCE'), (6, '10'), (2, '4')]
-	out    = '\t<%s>\n' % ref('cdef', hash32) + x('name', 'Stream - Milliseconds per Second to Percent', 2) + '\t\t<items>\n'
+def cdefs():
+	out = ''
 
-	for seq, (itype, value) in enumerate(items, 1):
-		ihash = ref('cdef_item', h('cdef_item', '%s:%d' % (CDEF_MS_PERCENT, seq)))
-		out += '\t\t\t<%s>\n' % ihash + x('sequence', seq, 4) + x('type', itype, 4) + x('value', value, 4) + '\t\t\t</%s>\n' % ihash
+	for key, (name, items) in CDEFS.items():
+		hash32 = h('cdef', key)
+		out   += '\t<%s>\n' % ref('cdef', hash32) + x('name', name, 2) + '\t\t<items>\n'
 
-	return out + '\t\t</items>\n\t</%s>\n' % ref('cdef', hash32)
+		for seq, (itype, value) in enumerate(items, 1):
+			ihash = ref('cdef_item', h('cdef_item', '%s:%d' % (key, seq)))
+			out += '\t\t\t<%s>\n' % ihash + x('sequence', seq, 4) + x('type', itype, 4) + x('value', value, 4) + '\t\t\t</%s>\n' % ihash
+
+		out += '\t\t</items>\n\t</%s>\n' % ref('cdef', hash32)
+
+	return out
+
+
+def index_suffix(dt, indexed):
+	"""The index in names and titles, which a query with a single instance per Device leaves out."""
+	return ' - |query_%s|' % field_key(dt['index']) if indexed and dt.get('title_index', True) else ''
 
 
 def data_template(dev, dt, indexed):
@@ -547,7 +846,7 @@ def data_template(dev, dt, indexed):
 	key      = '%s:%s' % (dev['key'], dt['key'])
 	hash32   = h('data_template', key)
 	name     = '%s - %s' % (dev['prefix'], dt['name'])
-	ds_name  = '|host_description| - %s' % name + (' - |query_%s|' % field_key(dt['index']) if indexed else '')
+	ds_name  = '|host_description| - %s' % name + index_suffix(dt, indexed)
 
 	out  = '\t<%s>\n' % ref('data_template', hash32) + x('name', name, 2)
 	out += '\t\t<ds>\n'
@@ -558,11 +857,11 @@ def data_template(dev, dt, indexed):
 	out += '\t\t</ds>\n\t\t<items>\n'
 
 	for field in dt['fields']:
-		f     = cat_field(provider, dt['class'], field)
+		f     = spec_field(dev, dt, field)
 		ihash = ref('data_template_item', h('data_template_item', '%s:%s' % (key, field)))
 		out += '\t\t\t<%s>\n' % ihash
 		out += x('t_data_source_name', '', 4) + x('data_source_name', f['ds_name'], 4)
-		out += x('t_rrd_minimum', '', 4) + x('rrd_minimum', 0 if f.get('min') is None else f['min'], 4)
+		out += x('t_rrd_minimum', '', 4) + x('rrd_minimum', dev.get('min_default', 0) if f.get('min') is None else f['min'], 4)
 		out += x('t_rrd_maximum', '', 4) + x('rrd_maximum', 'U' if f.get('max') is None else f['max'], 4)
 		out += x('t_data_source_type_id', '', 4) + x('data_source_type_id', DS_TYPES[f['type']], 4)
 		out += x('t_rrd_heartbeat', '', 4) + x('rrd_heartbeat', 600, 4)
@@ -603,7 +902,7 @@ def graph_template(dev, dt, graph, indexed):
 	key    = '%s:%s:%s' % (dev['key'], dt['key'], graph['key'])
 	hash32 = h('graph_template', key)
 	name   = '%s - %s' % (dev['prefix'], graph['name'])
-	title  = '|host_description| - %s' % graph['name'] + (' - |query_%s|' % field_key(dt['index']) if indexed else '')
+	title  = '|host_description| - %s' % graph['name'] + index_suffix(dt, indexed)
 
 	settings = dict(GRAPH_DEFAULTS)
 	settings['base_value'] = graph.get('base', 1000)
@@ -613,6 +912,10 @@ def graph_template(dev, dt, graph, indexed):
 
 	if graph.get('rigid'):
 		settings['auto_scale_rigid'] = 'on'
+
+	# Temperatures and pressures are graphed around their values instead of from zero
+	if 'autoscale' in graph:
+		settings['auto_scale_opts'] = graph['autoscale']
 
 	out  = '\t<%s>\n' % ref('graph_template', hash32) + x('name', name, 2)
 	out += x('class', graph['gclass'], 2)
@@ -631,15 +934,15 @@ def graph_template(dev, dt, graph, indexed):
 	inputs = {}
 
 	for kind, field, color, label, cdef in graph['items']:
-		cat_field(dev['provider'], dt['class'], field)
+		spec_field(dev, dt, field)
 
 		task    = ref('data_template_item', h('data_template_item', '%s:%s:%s' % (dev['key'], dt['key'], field)))
 		cdef_id = 0
 
 		if cdef == CDEF_BITS:
 			cdef_id = ref('cdef', CDEF_BITS)
-		elif cdef == CDEF_MS_PERCENT:
-			cdef_id = ref('cdef', h('cdef', CDEF_MS_PERCENT))
+		elif cdef in CDEFS:
+			cdef_id = ref('cdef', h('cdef', cdef))
 
 		rows = [
 			(ITEM_TYPES[kind], color, CF_AVERAGE, label.ljust(width), '', LINE_WIDTHS[kind]),
@@ -705,12 +1008,12 @@ def data_query(dev, q):
 		out += '\t\t\t\t</rrd>\n\t\t\t\t<sv_graph>\n'
 		shash = ref('data_query_sv_graph', h('data_query_sv_graph', gkey))
 		out += '\t\t\t\t\t<%s>\n' % shash + x('field_name', 'title', 6) + x('sequence', 1, 6)
-		out += x('text', '|host_description| - %s - |query_%s|' % (graph['name'], index), 6) + '\t\t\t\t\t</%s>\n' % shash
+		out += x('text', '|host_description| - %s' % graph['name'] + index_suffix(q, True), 6) + '\t\t\t\t\t</%s>\n' % shash
 		out += '\t\t\t\t</sv_graph>\n\t\t\t\t<sv_data_source>\n'
 		dhash = ref('data_query_sv_data_source', h('data_query_sv_data_source', gkey))
 		out += '\t\t\t\t\t<%s>\n' % dhash + x('field_name', 'name', 6)
 		out += x('data_template_id', ref('data_template', h('data_template', key)), 6) + x('sequence', 1, 6)
-		out += x('text', '|host_description| - %s %s - |query_%s|' % (dev['prefix'], q['name'], index), 6)
+		out += x('text', '|host_description| - %s %s' % (dev['prefix'], q['name']) + index_suffix(q, True), 6)
 		out += '\t\t\t\t\t</%s>\n' % dhash
 		out += '\t\t\t\t</sv_data_source>\n\t\t\t</%s>\n' % ghash
 
@@ -721,7 +1024,8 @@ def data_query(dev, q):
 
 def resource_xml(dev, q):
 	"""The Stream data query file read by the plugin's run_data_query hook."""
-	index = field_key(q['index'])
+	index  = field_key(q['index'])
+	source = q.get('index_source', 'class' if 'filter' in q else 'class_index')
 
 	out  = '<interface>\n'
 	out += x('name', '%s - %s' % (dev['prefix'], q['name']), 1)
@@ -730,13 +1034,25 @@ def resource_xml(dev, q):
 	out += x('provider', dev.get('stream_provider', dev['provider']), 2)
 	out += x('catalogue', dev['provider'], 2)
 
-	if 'filter' in q:
-		out += x('catalogue_class', q['class'], 2)
+	if source == 'class':
+		out += x('catalogue_class', q.get('catalogue_class', q['class']), 2)
 		out += x('index_source', 'class', 2)
-		out += '\t\t<filter>\n' + x('tag', q['filter'][0], 3) + x('value', q['filter'][1], 3) + '\t\t</filter>\n'
+
+		if 'filter' in q:
+			out += '\t\t<filter>\n' + x('tag', q['filter'][0], 3) + x('value', q['filter'][1], 3) + '\t\t</filter>\n'
+
+		if 'class_match' in q:
+			out += x('class_match', q['class_match'], 2)
 	else:
 		out += x('class', q['class'], 2)
-		out += x('index_source', 'class_index', 2)
+
+		if 'catalogue_class' in q:
+			out += x('catalogue_class', q['catalogue_class'], 2)
+
+		out += x('index_source', source, 2)
+
+	if 'requires' in q:
+		out += x('requires', q['requires'], 2)
 
 	out += '\t</stream>\n'
 	out += x('index_order', index, 1) + x('index_order_type', 'alphabetic', 1)
@@ -745,8 +1061,12 @@ def resource_xml(dev, q):
 	out += '\t\t<%s>\n' % index + x('name', q['index_title'], 3) + x('direction', 'input', 3) + x('query_name', 'index', 3)
 	out += '\t\t</%s>\n' % index
 
+	for key, title, query_name in q.get('inputs', []):
+		out += '\t\t<%s>\n' % key + x('name', title, 3) + x('direction', 'input', 3) + x('query_name', query_name, 3)
+		out += '\t\t</%s>\n' % key
+
 	for field in q['fields']:
-		f   = cat_field(dev['provider'], q['class'], field)
+		f   = spec_field(dev, q, field)
 		key = field_key(field)
 		out += '\t\t<%s>\n' % key + x('name', f.get('description') or field, 3) + x('direction', 'output', 3)
 		out += x('query_name', field, 3) + '\t\t</%s>\n' % key
@@ -778,7 +1098,7 @@ def main():
 	os.makedirs(build, exist_ok=True)
 	os.makedirs(QUERY_DIR, exist_ok=True)
 
-	body = data_input_methods() + cdef_ms_percent()
+	body = data_input_methods() + cdefs()
 
 	# The shared application queries come before the Device Templates that use them
 	for dev in [APPS] + DEVICES:
