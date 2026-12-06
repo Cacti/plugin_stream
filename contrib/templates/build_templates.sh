@@ -36,7 +36,16 @@ if ! grep -q '^1\.2\.3[0-9]' include/cacti_version; then
 	exit 1
 fi
 
-php cli/import_template.php --filename="$BUILD_DIR/stream_device_templates.import.xml" > "$BUILD_DIR/import.log"
+# Cacti gives imported Data Templates the Data Source Profile chosen at import time, not the one
+# in the file, so import with the 1 Minute Collection profile the templates are designed for.
+PROFILE_ID=$(php -r 'chdir($argv[1]); include("include/cli_check.php"); print db_fetch_cell("SELECT id FROM data_source_profiles WHERE hash = \"66d35da8f75c912ede3dbe901fedcae0\"");' "$CACTI_DIR")
+
+if [ -z "$PROFILE_ID" ]; then
+	echo "build_templates.sh: the 1 Minute Collection Data Source Profile is missing" >&2
+	exit 1
+fi
+
+php cli/import_template.php --profile-id="$PROFILE_ID" --filename="$BUILD_DIR/stream_device_templates.import.xml" > "$BUILD_DIR/import.log"
 
 if grep -q '\[fail\]' "$BUILD_DIR/import.log"; then
 	grep '\[fail\]' "$BUILD_DIR/import.log" >&2
@@ -49,8 +58,8 @@ php "$PLUGIN_DIR/contrib/templates/export_templates.php" "$BUILD_DIR/stream_devi
 # 1.2.x compares a Device Template with every Graph Template and Data Query in the file, so
 # with several Device Templates in one file they always report "updated"; their associations
 # are checked in the database instead.
-php cli/import_template.php --filename="$BUILD_DIR/stream_device_templates.xml" > /dev/null
-php cli/import_template.php --filename="$BUILD_DIR/stream_device_templates.xml" > "$BUILD_DIR/reimport.log"
+php cli/import_template.php --profile-id="$PROFILE_ID" --filename="$BUILD_DIR/stream_device_templates.xml" > /dev/null
+php cli/import_template.php --profile-id="$PROFILE_ID" --filename="$BUILD_DIR/stream_device_templates.xml" > "$BUILD_DIR/reimport.log"
 
 if awk '/^Device Template/ { device = 1; next } /^[A-Z][A-Za-z ]+$/ { device = 0 } /\[(new|updated|fail)\]/ && !(device && /\[updated\]/) { print; bad = 1 } END { exit !bad }' "$BUILD_DIR/reimport.log" >&2; then
 	echo "build_templates.sh: the exported templates do not import unchanged" >&2

@@ -45,7 +45,14 @@ plugin would conflict with the copy Cacti loads.
 their Graph Templates, Data Templates, Stream Data Queries and the two Stream
 data input methods, in one Cacti 1.2.32 template file. Import it from
 **Import/Export > Import Templates**, or with
-`php cli/import_template.php --filename=plugins/stream/templates/stream_device_templates.xml`.
+`php cli/import_template.php --profile-id=N --filename=plugins/stream/templates/stream_device_templates.xml`.
+
+Cacti gives imported Data Templates the Data Source Profile chosen at import
+time, not the one in the file. Choose **1 Minute Collection** (`--profile-id`
+is its id, 3 on a stock install), which the templates are built for; the
+system default is usually 5 minutes. Stream data sources take every value a
+sender reports, so senders that report more often than the profile step,
+such as Telegraf's default 10 seconds, are averaged into each step.
 
 | Device Template | Device Class | Graphs |
 |-----------------|--------------|--------|
@@ -67,11 +74,20 @@ Graph Templates carry a class (cpu, mem, net, disk, diskio, ...) that Cacti
 
 Telegraf and collectd send a complete table every interval: one metric per
 CPU, mount point, disk and interface, tagged with the instance. Those classes
-use Stream Data Queries, whose files are in `resource/stream_queries`. A
-`<stream>` block names the provider and the class whose instances are the
-indexes, or for Telegraf's statsd metrics, the `metric_type` tag that selects
-them; the plugin answers the queries from the data it received. Cacti 1.2.32
-reads data query files from a plugin's own `resource` directory.
+use Stream Data Queries. A `<stream>` block in each data query file names the
+provider and the class whose instances are the indexes, or for Telegraf's
+statsd metrics, the `metric_type` tag that selects them; the plugin answers
+the queries from the data it received.
+
+The data query files are drafted in the plugin's `resource/stream_queries`
+directory. They belong in Cacti's own `resource/stream_queries` directory,
+where the Device Templates look for them, and will move there, likely as
+Device Packages. Until then, copy them there to use the templates:
+
+```shell
+mkdir -p <cacti>/resource/stream_queries
+cp <cacti>/plugins/stream/resource/stream_queries/*.xml <cacti>/resource/stream_queries/
+```
 
 Stream Devices are not polled, so Cacti's re-index methods do not apply: the
 plugin sets them to None and re-runs a Device's Stream Data Queries from its

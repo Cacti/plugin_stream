@@ -5747,9 +5747,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -5865,9 +5865,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -5941,9 +5941,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -6059,9 +6059,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -6206,9 +6206,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -6297,9 +6297,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -6444,9 +6444,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -6590,9 +6590,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -6722,9 +6722,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -6868,9 +6868,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -7083,40 +7083,40 @@
 			</hash_0701033db8579028a6890a60a3d0622d319b6f>
 		</fields>
 	</hash_0301038489967af7ec4addacc6a67ca4e36c16>
-	<hash_200103d62c52891f4f9688729a5bc9fad91b18>
-		<name>5 Minute Collection</name>
-		<step>300</step>
+	<hash_20010366d35da8f75c912ede3dbe901fedcae0>
+		<name>1 Minute Collection</name>
+		<step>60</step>
 		<heartbeat>600</heartbeat>
 		<x_files_factor>0.5</x_files_factor>
-		<default>on</default>
+		<default></default>
 		<cf_items>1|2|3|4</cf_items>
 		<items>
 			<item_000>
-				<name>Daily (5 Minute Average)</name>
+				<name>Daily (1 Minute Average)</name>
 				<steps>1</steps>
-				<rows>600</rows>
+				<rows>2900</rows>
 				<timespan>86400</timespan>
 			</item_000>
 			<item_001>
-				<name>Weekly (30 Minute Average)</name>
-				<steps>6</steps>
-				<rows>700</rows>
+				<name>Weekly (15 Minute Average)</name>
+				<steps>15</steps>
+				<rows>1440</rows>
 				<timespan>604800</timespan>
 			</item_001>
 			<item_002>
-				<name>Monthly (2 Hour Average)</name>
-				<steps>24</steps>
-				<rows>775</rows>
+				<name>Monthly (1 Hour Average)</name>
+				<steps>60</steps>
+				<rows>8784</rows>
 				<timespan>2618784</timespan>
 			</item_002>
 			<item_003>
-				<name>Yearly (1 Day Average)</name>
-				<steps>288</steps>
-				<rows>797</rows>
+				<name>Yearly (12 Hour Average)</name>
+				<steps>720</steps>
+				<rows>7305</rows>
 				<timespan>31536000</timespan>
 			</item_003>
 		</items>
-	</hash_200103d62c52891f4f9688729a5bc9fad91b18>
+	</hash_20010366d35da8f75c912ede3dbe901fedcae0>
 	<hash_060103e9c43831e54eca8069317a2ce8c6f751>
 		<name>Normal</name>
 		<gprint_text>%8.2lf %s</gprint_text>
@@ -7124,7 +7124,7 @@
 	<hash_04010311a745439832766981cd87dcf200fe5f>
 		<name>Telegraf - CPU</name>
 		<description>Queries the CPU that a Telegraf stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/telegraf_cpu.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/telegraf_cpu.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_110103d9b53b8c37e85b187643180d9ce68c12>
@@ -7193,7 +7193,7 @@
 	<hash_040103e09630ebfb9311d214e6fb3b24e59b71>
 		<name>Telegraf - Disk Space</name>
 		<description>Queries the Disk Space that a Telegraf stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/telegraf_disk.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/telegraf_disk.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_110103f9516b010df035a71a63ff231aa4ebb8>
@@ -7313,7 +7313,7 @@
 	<hash_04010366cfdff1bc418da60edf493bf39085bd>
 		<name>Telegraf - Disk I/O</name>
 		<description>Queries the Disk I/O that a Telegraf stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/telegraf_diskio.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/telegraf_diskio.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_110103e2353e4635b55dd230774298c83f4136>
@@ -7504,7 +7504,7 @@
 	<hash_040103760b820b0049cd0779d106d86a1f80a5>
 		<name>Telegraf - Interface</name>
 		<description>Queries the Interface that a Telegraf stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/telegraf_net.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/telegraf_net.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_11010359d40d50045b19df1454b74c7acb97ec>
@@ -12824,9 +12824,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -12900,9 +12900,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13018,9 +13018,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13122,9 +13122,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13254,9 +13254,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13302,9 +13302,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13350,9 +13350,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301037ed649bfa9cd627d7482b7700e88db53</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13398,9 +13398,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13544,9 +13544,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13663,9 +13663,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13782,9 +13782,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -13923,7 +13923,7 @@
 	<hash_040103d47216433b382b702ff4d45a6ec72a5f>
 		<name>collectd - CPU</name>
 		<description>Queries the CPU that a collectd stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/collectd_cpu.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/collectd_cpu.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_11010307ab81008fa52497b8c0b42ea1572c82>
@@ -13992,7 +13992,7 @@
 	<hash_040103d04a3b46d8668fe5766f3368d8944c7c>
 		<name>collectd - Filesystem</name>
 		<description>Queries the Filesystem that a collectd stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/collectd_df.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/collectd_df.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_1101031689ee24dd8c19d25a5537ee35c4767d>
@@ -14046,7 +14046,7 @@
 	<hash_04010363ef7dc70a19307061bc789ebbe83dc3>
 		<name>collectd - Disk I/O</name>
 		<description>Queries the Disk I/O that a collectd stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/collectd_disk.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/collectd_disk.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_11010337b0926b41dc7d7ac1ca535ac775a86a>
@@ -14192,7 +14192,7 @@
 	<hash_04010360913b4aade6cc790212d91ee47a4cd3>
 		<name>collectd - Interface</name>
 		<description>Queries the Interface that a collectd stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/collectd_interface.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/collectd_interface.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_110103148ac5b643301307db43f4943c1525c8>
@@ -14389,7 +14389,7 @@
 	<hash_040103a60c4a04a30a9f6792d8e6816fb7a41c>
 		<name>StatsD - Counters</name>
 		<description>Queries the Counters that a StatsD stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/statsd_counter.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/statsd_counter.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_110103d5cb162e7dbcdec10b0931b80998448c>
@@ -14428,7 +14428,7 @@
 	<hash_040103b178a7fa31ff7b1af0e9120410d6fdbe>
 		<name>StatsD - Gauges</name>
 		<description>Queries the Gauges that a StatsD stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/statsd_gauge.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/statsd_gauge.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_1101030bd07b0174cffd97f26d04e6b3e8fbb0>
@@ -14462,7 +14462,7 @@
 	<hash_040103650faa8234cc32f9c5dd6ef267fdac5c>
 		<name>StatsD - Timers</name>
 		<description>Queries the Timers that a StatsD stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/statsd_timer.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/statsd_timer.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_11010363de735613cd0af27185941ad5d40edc>
@@ -14562,7 +14562,7 @@
 	<hash_0401036a4a1d6677885f1eb08309ddaa8c4a32>
 		<name>StatsD - Sets</name>
 		<description>Queries the Sets that a StatsD stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/statsd_set.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/statsd_set.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_1101038fbab1961184da5103317eec5c888423>
@@ -15617,9 +15617,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -15694,9 +15694,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -15757,9 +15757,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -15876,9 +15876,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -15940,7 +15940,7 @@
 	<hash_040103d7a4076d8ab8a21545133c9ea60543eb>
 		<name>Telegraf StatsD - Counters</name>
 		<description>Queries the Counters that a Telegraf StatsD stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/telegraf_statsd_counter.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/telegraf_statsd_counter.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_110103b2643718ff84e520c082035ff2e75318>
@@ -15974,7 +15974,7 @@
 	<hash_0401038ee9559e656c0a4f27cf65102bc1958a>
 		<name>Telegraf StatsD - Gauges</name>
 		<description>Queries the Gauges that a Telegraf StatsD stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/telegraf_statsd_gauge.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/telegraf_statsd_gauge.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_110103b02b86566a61784fd1cf559817723d55>
@@ -16008,7 +16008,7 @@
 	<hash_040103c785f2190853f0f770a450380f52b05e>
 		<name>Telegraf StatsD - Timings</name>
 		<description>Queries the Timings that a Telegraf StatsD stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/telegraf_statsd_timing.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/telegraf_statsd_timing.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_1101037cff485b4b9512f37256ad88326964fe>
@@ -16108,7 +16108,7 @@
 	<hash_040103330cdb1e6208cddcfd741c4fbc10189b>
 		<name>Telegraf StatsD - Sets</name>
 		<description>Queries the Sets that a Telegraf StatsD stream reports</description>
-		<xml_path>&lt;path_cacti&gt;/plugins/stream/resource/stream_queries/telegraf_statsd_set.xml</xml_path>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/telegraf_statsd_set.xml</xml_path>
 		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 		<graphs>
 			<hash_110103b3983ae38e3cf7d0f28c2874b9cbde40>
@@ -17163,9 +17163,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -17226,9 +17226,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -17289,9 +17289,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>
@@ -17393,9 +17393,9 @@
 			<data_source_path></data_source_path>
 			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
 			<t_data_source_profile_id></t_data_source_profile_id>
-			<data_source_profile_id>hash_200103d62c52891f4f9688729a5bc9fad91b18</data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
 			<t_rrd_step></t_rrd_step>
-			<rrd_step>300</rrd_step>
+			<rrd_step>60</rrd_step>
 			<t_active></t_active>
 			<active>on</active>
 		</ds>

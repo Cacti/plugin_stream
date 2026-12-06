@@ -17,6 +17,7 @@
 Writes, from the specification in this file and the catalogue documents:
 
   resource/stream_queries/<provider>_<query>.xml             Stream data queries
+                                                             (drafts, see the README)
   BUILD_DIR/stream_device_templates.import.xml               Cacti template XML
 
 build_templates.sh imports the template XML into a scratch Cacti 1.2.32
@@ -36,7 +37,9 @@ from xml.sax.saxutils import escape
 
 PLUGIN_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 QUERY_DIR  = os.path.join(PLUGIN_DIR, 'resource', 'stream_queries')
-QUERY_PATH = '<path_cacti>/plugins/stream/resource/stream_queries/'
+# The query files are drafted in the plugin and will move to Cacti's resource directory, where
+# the Device Templates already look for them
+QUERY_PATH = '<path_cacti>/resource/stream_queries/'
 
 VERSION = '0103'   # The template hash version of Cacti 1.2.30 to 1.2.32
 
