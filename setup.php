@@ -56,9 +56,19 @@ function plugin_stream_install() {
 
 	stream_setup_hooks();
 
-	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
+	stream_setup_realm();
 
 	stream_setup_table();
+}
+
+/**
+ * Registers the realm of the plugin's pages.  Registering again with more
+ * pages updates the realm, so it also runs on upgrade.
+ *
+ * @return void
+ */
+function stream_setup_realm() {
+	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_rules.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
 }
 
 /**
@@ -160,6 +170,8 @@ function plugin_stream_check_upgrade() {
 
 		stream_setup_hooks();
 
+		stream_setup_realm();
+
 		// Hooks added by an upgrade start disabled
 		if (api_plugin_is_enabled('stream')) {
 			api_plugin_enable_hooks('stream');
@@ -228,6 +240,7 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_providers.php'] = __('Providers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_receivers.php'] = __('Receivers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_devices.php']   = __('Devices', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_rules.php']     = __('Device Rules', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_templates.php'] = __('Templates', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Metrics', 'stream');
 		}
@@ -235,7 +248,7 @@ function stream_config_arrays() {
 	$menu = $menu2;
 
 	if (function_exists('auth_augment_roles')) {
-		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_metrics.php'));
+		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_rules.php', 'stream_metrics.php'));
 	}
 
 	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';
@@ -243,10 +256,6 @@ function stream_config_arrays() {
 	/* we will update this for SIGHUP handling in the future. */
 	$stream_sighup_settings = array(
 		'stream_host_automation',
-		'stream_tag_mapping_enabled',
-		'stream_tag_site',
-		'stream_tag_location',
-		'stream_tag_external_id',
 	);
 
 	plugin_stream_check_upgrade();
@@ -284,6 +293,27 @@ function stream_draw_navigation_text($nav) {
 		'title' => __('(save)', 'stream'),
 		'mapping' => 'stream_providers.php:',
 		'url' => 'stream_providers.php',
+		'level' => '1'
+	);
+
+	$nav['stream_rules.php:'] = array(
+		'title' => __('Stream Device Rules', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_rules.php',
+		'level' => '0'
+	);
+
+	$nav['stream_rules.php:edit'] = array(
+		'title' => __('(edit)', 'stream'),
+		'mapping' => 'index.php:,stream_rules.php:',
+		'url' => 'stream_rules.php',
+		'level' => '1'
+	);
+
+	$nav['stream_rules.php:actions'] = array(
+		'title' => __('Actions', 'stream'),
+		'mapping' => 'index.php:,stream_rules.php:',
+		'url' => 'stream_rules.php',
 		'level' => '1'
 	);
 
@@ -339,7 +369,7 @@ function stream_config_settings() {
 		'stream_host_automation' => array(
 			'method' => 'checkbox',
 			'friendly_name' => __('Enable Device Automation', 'stream'),
-			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.', 'stream'),
+			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders.', 'stream'),
 			'default' => ''
 		),
 		'stream_down_timeout' => array(
@@ -348,40 +378,6 @@ function stream_config_settings() {
 			'description' => __('A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.', 'stream'),
 			'default' => '300',
 			'array' => stream_timeout_options()
-		),
-		'stream_device_automation' => array(
-			'method' => 'spacer',
-			'friendly_name' => __('Stream Device Automation Tag Mapping', 'stream'),
-		),
-		'stream_tag_mapping_enabled' => array(
-			'method' => 'checkbox',
-			'friendly_name' => __('Enable Device Tag Detection', 'stream'),
-			'description' => __('If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below.', 'stream'),
-			'default' => ''
-		),
-		'stream_tag_site' => array(
-			'method' => 'textbox',
-			'friendly_name' => __('Site Tag Name', 'stream'),
-			'description' => __('If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process.', 'stream'),
-			'default' => 'site',
-			'size' => '20',
-			'max_length' => '20'
-		),
-		'stream_tag_location' => array(
-			'method' => 'textbox',
-			'friendly_name' => __('Location Tag Name', 'stream'),
-			'description' => __('If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process.', 'stream'),
-			'default' => 'location',
-			'size' => '20',
-			'max_length' => '20'
-		),
-		'stream_tag_external_id' => array(
-			'method' => 'textbox',
-			'friendly_name' => __('External ID Tag Name', 'stream'),
-			'description' => __('If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process.', 'stream'),
-			'default' => 'external_id',
-			'size' => '20',
-			'max_length' => '20'
 		),
 	);
 
@@ -444,7 +440,8 @@ function stream_config_form() {
  * @return array The Device with its timeout.
  */
 function stream_api_device_save($save) {
-	if (isset_request_var('stream_timeout')) {
+	// Only the Device form sets it; other callers, such as stream.php, must not take it from a request
+	if (basename(get_current_page()) == 'host.php' && isset_request_var('stream_timeout')) {
 		$save['stream_timeout'] = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+$', true, 3);
 	}
 

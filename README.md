@@ -10,6 +10,7 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 * Leverages Cacti Graph and Data Templating engines
 * Discovers Devices from Stream data and automatically creates Cacti Devices and Graphs
 * Marks Stream Devices up or down by how long ago their data last arrived
+* Device Rules set the Device Template, Site, Location, External ID and Description of new Devices from their hostname, address and tags, or ignore senders
 * Maintains the state of built-in receivers eventually third party Stream Receivers.
 * Will eventually support the ability to incorporate additional Stream Receivers as they come on board, for example graphite, telemetry.
 * Ships a catalogue of the data source names, types and units that popular providers publish (see `catalogue/README.md`)
@@ -170,11 +171,56 @@ stream providers, receivers, devices, metrics and templates.
 The **Stream** tab under Settings holds the device automation options:
 
 * **Enable Device Automation** - add Stream Devices to Cacti automatically.
-* **Enable Device Tag Detection** - set Cacti Device metadata from stream tags.
-* **Site Tag Name**, **Location Tag Name** and **External ID Tag Name** - the
-  tag names used to set the Cacti Site, Location and External ID.
+  Device Rules decide what new Devices get.
 * **Stream Device Down Timeout** - how long a Stream Device may go without
   data before it is down (default 5 minutes).
+
+## Device Rules
+
+**Data Streams > Device Rules** decides how a new sender becomes a Cacti
+Device when Device Automation is on. Rules are checked in sequence, and the
+first enabled rule that matches wins. A sender that matches no rule gets its
+provider's Device Template and Cacti's defaults.
+
+A rule can match on these conditions; every condition that is set must hold:
+
+* **Provider** - telegraf, collectd and so on, over any transport.
+* **Hostname** - a wildcard (`web-*`) or a case-insensitive regular
+  expression (`^(nyc|lon)-r(\d+)-`).
+* **Address Networks** - addresses and CIDR networks, IPv4 or IPv6. For
+  HTTPS this is the address the data came from. MQTT and AMQP only reveal
+  their broker, so the hostname is resolved instead.
+* **Tag** - a tag name, and optionally a regular expression for its value.
+
+A rule can ignore matching senders: no Device is created, but their data
+still shows under Data Streams. Otherwise it sets the new Device's Device
+Template (and with it the Device Class), Description, Site, Location,
+External ID and Stream Device Down Timeout. A new Site name creates the
+Site. Text values can use these substitutions:
+
+| Substitution | Value |
+|--------------|-------|
+| `\|host\|` | the hostname the sender reports |
+| `\|host:N\|` | the Nth capture of the hostname pattern; each wildcard `*` or `?` is a capture |
+| `\|address\|` | the sender's address |
+| `\|provider\|` | the provider name |
+| `\|tag:name\|` | the value of a tag |
+
+For example, the pattern `^(nyc|lon)-r(\d+)-` with Site `|host:1|` and
+Location `Rack |host:2|` puts `nyc-r12-web01` in Site `nyc`, Location
+`Rack 12`. The hostname tags Telegraf uses for the Device (`host`,
+`agent_host`, `hostname`) are available as `|host|`, not as tags.
+
+The edit page lists the senders already reporting that the rule matches, and
+what their Devices would get. Rules apply when Devices are created. To bring
+existing Stream Devices in line, select rules and choose **Apply to Existing
+Stream Devices**. It changes the Devices whose first matching rule is one of
+those selected, and overwrites the values the rule sets, including values
+edited by hand. Ignore rules never change existing Devices.
+
+Earlier versions set Site, Location and External ID from the **Device Tag
+Detection** settings. Upgrading turns those settings into an equivalent
+catch-all rule.
 
 ## Device status
 

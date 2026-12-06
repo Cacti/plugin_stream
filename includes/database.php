@@ -257,6 +257,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'class_names', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
 	$data['columns'][] = array('name' => 'last_received', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['columns'][] = array('name' => 'address', 'type' => 'varchar(45)', 'NULL' => false, 'default' => '');
 	$data['primary'] = ['provider_id', 'host'];
 	$data['keys'][] = array('name' => 'provider_id', 'columns' => 'provider_id');
 	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
@@ -269,6 +270,11 @@ function stream_setup_table() {
 	if (!db_column_exists('stream_hosts', 'last_received')) {
 		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'last_received', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP', 'after' => 'last_observed'));
 		db_execute('ALTER TABLE stream_hosts ADD INDEX host_id (host_id)');
+	}
+
+	// The address an HTTPS sender last posted from, for Stream Device Rules that match networks
+	if (!db_column_exists('stream_hosts', 'address')) {
+		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'address', 'type' => 'varchar(45)', 'NULL' => false, 'default' => '', 'after' => 'last_received'));
 	}
 
 	// Seconds without data before a Stream Device is down; 0 uses the Stream setting
@@ -287,6 +293,34 @@ function stream_setup_table() {
 	$data['comment'] = 'Holds the sum of all classes and fields that have been detected since installation or when they were cleared';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_classes_detected', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
+	$data['columns'][] = array('name' => 'sequence', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(100)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
+	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'host_match_type', 'unsigned' => true, 'type' => 'tinyint(3)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'host_match', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'address_match', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'tag_name', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'tag_match', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'ignore_sender', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'host_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'site', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'location', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'external_id', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'description', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'stream_timeout', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['primary'] = ['id'];
+	$data['keys'][] = array('name' => 'sequence', 'columns' => 'sequence');
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'Stream Device Rules: how new senders become Cacti Devices';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_device_rules', stream_create_definition($data));
+
+	stream_migrate_tag_mapping();
 
 
 //	$data = array();
@@ -473,4 +507,36 @@ function stream_setup_table() {
 			);
 		}
 	}
+}
+
+/**
+ * Turns the Device Tag Detection settings of earlier versions into a
+ * catch-all Stream Device Rule, once, so upgraded installs keep setting
+ * Site, Location and External ID from the same tags.
+ *
+ * @return void
+ */
+function stream_migrate_tag_mapping() {
+	if (read_config_option('stream_rules_migrated') == 'on') {
+		return;
+	}
+
+	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
+		$tags = array();
+
+		foreach (array('site' => 'stream_tag_site', 'location' => 'stream_tag_location', 'external_id' => 'stream_tag_external_id') as $field => $setting) {
+			$name = trim(read_config_option($setting));
+
+			$tags[$field] = $name != '' ? '|tag:' . $name . '|' : '';
+		}
+
+		db_execute_prepared('INSERT INTO stream_device_rules
+			(sequence, name, enabled, site, location, external_id)
+			VALUES (?, ?, ?, ?, ?, ?)',
+			array(100, 'Device Tags (from earlier settings)', 'on', $tags['site'], $tags['location'], $tags['external_id']));
+	}
+
+	db_execute("DELETE FROM settings WHERE name IN ('stream_tag_mapping_enabled', 'stream_tag_site', 'stream_tag_location', 'stream_tag_external_id', 'stream_device_automation')");
+
+	set_config_option('stream_rules_migrated', 'on');
 }

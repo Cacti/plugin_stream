@@ -24,6 +24,7 @@
 
 require_once(__DIR__ . '/catalogue.php');
 require_once(__DIR__ . '/boost.php');
+require_once(__DIR__ . '/rules.php');
 
 // Cacti 1.2.32 and develop define the Stream Device availability method
 if (!defined('AVAIL_STREAM')) {
@@ -589,38 +590,38 @@ function stream_detect_templates_and_store(&$saves) {
 		if (empty($s['host_id'])) {
 			if (isset($added_devices[$s['host']])) {
 				$s['host_id'] = $added_devices[$s['host']];
-			} elseif (read_config_option('stream_host_automation') == 'on' && stream_is_approved_host($s['host'])) {
-				require_once($config['library_path'] . '/api_device.php');
-				require_once($config['library_path'] . '/api_automation.php');
-				require_once($config['library_path'] . '/api_data_source.php');
-				require_once($config['library_path'] . '/api_graph.php');
-				require_once($config['library_path'] . '/api_tree.php');
-				require_once($config['library_path'] . '/data_query.php');
-				require_once($config['library_path'] . '/html_tree.php');
-				require_once($config['library_path'] . '/ping.php');
-				require_once($config['library_path'] . '/poller.php');
-				require_once($config['library_path'] . '/reports.php');
-				require_once($config['library_path'] . '/snmp.php');
-				require_once($config['library_path'] . '/template.php');
-				require_once($config['library_path'] . '/utility.php');
+			} elseif (read_config_option('stream_host_automation') == 'on') {
+				$sender = stream_rule_sender($s, stream_sender_address());
+				$device = stream_rule_device(stream_rule_find(stream_device_rules(), $sender), $sender);
 
-				$site_id     = stream_detect_site_id($s);
-				$location    = stream_detect_location($s);
-				$external_id = stream_detect_external_id($s);
+				if ($device['ignore']) {
+					if (debounce_run_notification('stream_ignore_' . $s['provider_id'] . '_' . $s['host'], 14400)) {
+						cacti_log(sprintf('NOTE: Stream Device Rule %d ignores the sender %s', $device['rule_id'], $s['host']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
+					}
+
+					$added_devices[$s['host']] = 0;
+					$s['host_id']              = 0;
+
+					continue;
+				}
+
+				stream_require_device_libraries();
+
+				$template_id = $device['host_template_id'] > 0 ? $device['host_template_id'] : stream_device_template_id($sender['provider'], $s);
 				$hostname    = filter_var($s['host'], FILTER_VALIDATE_IP) ? $s['host'] : gethostbyname($s['host']);
 
 				$host_id = (int) api_device_save(
-					0, stream_device_template_id(stream_provider_name((int) $s['provider_id']), $s), // Host ID, Host Template ID
-					$s['host'], $hostname,             // Host Description, Hostname
+					0, $template_id,                   // Host ID, Host Template ID
+					$device['description'] != '' ? $device['description'] : $s['host'], $hostname, // Description, Hostname
 					'', 0, '', '', 0, 0,               // SNMP Base Info
 					'', AVAIL_STREAM,                  // Disabled, Availability
 					0, 0, 0, 0,                        // Ping Data
 					'',                                // Notes
 					'MD5', '', 'AES', '', '', 5, 1,    // SNMPv3, Threads
 					$config['poller_id'],              // Data Collector
-					$site_id,                          // Site Name
-					$external_id,                      // External ID
-					$location,                         // Location
+					stream_site_id($device['site']),   // Site
+					$device['external_id'],            // External ID
+					$device['location'],               // Location
 					0                                  // Bulk Walk Size
 				);
 
@@ -631,9 +632,9 @@ function stream_detect_templates_and_store(&$saves) {
 					api_plugin_hook_function('host_save', array('host_id' => $host_id));
 
 					db_execute_prepared('UPDATE host
-						SET status = 3
+						SET status = 3, stream_timeout = ?
 						WHERE id = ?',
-						array($host_id));
+						array($device['stream_timeout'], $host_id));
 
 					stream_lookup_host_id($s['host'], $host_id);
 				}
@@ -834,113 +835,22 @@ function stream_provider_name(int $provider_id): string {
 }
 
 /**
- * Determines whether a previously-unknown reporting host is approved for
- * automatic device creation. Currently always returns true (no allow-
- * list/denial logic implemented). Called from
- * stream_detect_templates_and_store() before auto-creating a device for
- * a newly observed host.
+ * Remembers the address of the sender of the current request, for Stream
+ * Device Rules that match addresses.  Only the HTTPS endpoint knows it; an
+ * MQTT or AMQP message only reveals the broker.
  *
- * @param string $hostname The reporting host's name.
+ * @param string|null $address The address to remember, or null to read it.
  *
- * @return bool Always returns true.
+ * @return string The remembered address, or ''.
  */
-function stream_is_approved_host($hostname) {
-	return true;
-}
+function stream_sender_address(?string $address = null): string {
+	static $current = '';
 
-/**
- * Resolves (and auto-creates if necessary) a Cacti site id for a metric
- * row, based on a configured tag name mapped to Cacti's 'site' concept,
- * when tag-based mapping is enabled. Called from
- * stream_detect_templates_and_store() while auto-creating a device for a
- * newly observed host.
- *
- * @param array $s The metric row, including a JSON-encoded 'tags' field.
- *
- * @return int The resolved (or newly created) sites.id, or 0 when tag
- *             mapping is disabled or no matching tag was found.
- */
-function stream_detect_site_id($s) {
-	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
-		$site_index = read_config_option('stream_tag_site');
-
-		if (isset($s['tags']) && $site_index != '') {
-			$tags = json_decode($s['tags'], true);
-
-			if (isset($tags[$site_index])) {
-				$id = db_fetch_cell_prepared('SELECT id
-					FROM sites
-					WHERE name = ?',
-					array($tags[$site_index]));
-
-				if ($id == 0) {
-					$save = array();
-					$save['id']   = 0;
-					$save['name'] = $tags[$site_index];
-
-					$id = sql_save($save, 'sites');
-				}
-
-				return $id;
-			}
-		}
+	if ($address !== null) {
+		$current = filter_var($address, FILTER_VALIDATE_IP) ? $address : '';
 	}
 
-	return 0;
-}
-
-/**
- * Resolves a device's Location value from a configured tag name, when
- * tag-based mapping is enabled. Called from
- * stream_detect_templates_and_store() while auto-creating a device for a
- * newly observed host.
- *
- * @param array $s The metric row, including a JSON-encoded 'tags' field.
- *
- * @return string The resolved location string, or '' when tag mapping is
- *                disabled or no matching tag was found.
- */
-function stream_detect_location($s) {
-	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
-		$location_index = read_config_option('stream_tag_location');
-
-		if (isset($s['tags']) && $location_index != '') {
-			$tags = json_decode($s['tags'], true);
-
-			if (isset($tags[$location_index])) {
-				return $tags[$location_index];
-			}
-		}
-	}
-
-	return '';
-}
-
-/**
- * Resolves a device's External ID value from a configured tag name, when
- * tag-based mapping is enabled. Called from
- * stream_detect_templates_and_store() while auto-creating a device for a
- * newly observed host.
- *
- * @param array $s The metric row, including a JSON-encoded 'tags' field.
- *
- * @return string The resolved external id string, or '' when tag mapping
- *                is disabled or no matching tag was found.
- */
-function stream_detect_external_id($s) {
-	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
-		$external_id_index = read_config_option('stream_tag_external_id');
-
-		if (isset($s['tags']) && $external_id_index != '') {
-			$tags = json_decode($s['tags'], true);
-
-			if (isset($tags[$external_id_index])) {
-				return $tags[$external_id_index];
-			}
-		}
-	}
-
-	return '';
+	return $current;
 }
 
 /**
@@ -964,13 +874,7 @@ function stream_track_device_status($host, $provider_id = 0) {
 		return true;
 	}
 
-	$tag_names = array();
-
-	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
-		$tag_names['site']        = read_config_option('stream_tag_site');
-		$tag_names['location']    = read_config_option('stream_tag_location');
-		$tag_names['external_id'] = read_config_option('stream_tag_external_id');
-	}
+	$tag_names = stream_rule_tag_names(stream_device_rules());
 
 	$metrics = db_fetch_row_prepared('SELECT provider_id, host,
 		MAX(receiver_id) AS receiver_id,
@@ -1000,8 +904,8 @@ function stream_track_device_status($host, $provider_id = 0) {
 		$class_names = $metrics['class_names'] != '' ? json_encode(explode(',', $metrics['class_names'])) : '';
 
 		db_execute_prepared('INSERT INTO stream_hosts
-			(provider_id, receiver_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+			(provider_id, receiver_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)
 			ON DUPLICATE KEY UPDATE
 				receiver_id = VALUES(receiver_id),
 				host_id = VALUES(host_id),
@@ -1011,7 +915,8 @@ function stream_track_device_status($host, $provider_id = 0) {
 				metrics = VALUES(metrics),
 				class_names = VALUES(class_names),
 				last_observed = VALUES(last_observed),
-				last_received = VALUES(last_received)',
+				last_received = VALUES(last_received),
+				address = IF(VALUES(address) != "", VALUES(address), address)',
 			array(
 				$metrics['provider_id'],
 				$metrics['receiver_id'],
@@ -1022,7 +927,8 @@ function stream_track_device_status($host, $provider_id = 0) {
 				$metrics['classes'],
 				$metrics['metrics'],
 				substr($class_names, 0, 2048),
-				$metrics['last_observed']
+				$metrics['last_observed'],
+				stream_sender_address()
 			)
 		);
 	}

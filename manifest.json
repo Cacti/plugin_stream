@@ -28,6 +28,7 @@
         "stream_providers.php",
         "stream_receiver.php",
         "stream_receivers.php",
+        "stream_rules.php",
         "stream_templates.php",
         "templates/"
     ],

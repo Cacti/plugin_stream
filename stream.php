@@ -28,6 +28,8 @@ require_once('./includes/functions.php');
 $raw_post = file_get_contents('php://input');
 $enabled  = api_plugin_is_enabled('stream');
 $host     = get_client_addr();
+
+stream_sender_address($host);
 $agent    = $_SERVER['HTTP_USER_AGENT'] ?? '';
 
 // collectd's write_http sends its Command (PUTVAL) format unless Format "JSON" is set

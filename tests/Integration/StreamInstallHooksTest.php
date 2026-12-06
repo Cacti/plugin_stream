@@ -65,7 +65,7 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 	expect($hooks['run_data_query']['file'])->toBe('includes/data_query.php');
 
 	expect($GLOBALS['__test_registered_realms'])->toHaveCount(1);
-	expect($GLOBALS['__test_registered_realms'][0]['file'])->toBe('stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php');
+	expect($GLOBALS['__test_registered_realms'][0]['file'])->toBe('stream_providers.php,stream_receivers.php,stream_devices.php,stream_rules.php,stream_metrics.php,stream_templates.php');
 
 	$createdTables = array_values(array_unique(array_map(function ($call) {
 		return $call['table'];
@@ -81,5 +81,6 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 		'stream_metrics_last',
 		'stream_hosts',
 		'stream_classes_detected',
+		'stream_device_rules',
 	));
 });

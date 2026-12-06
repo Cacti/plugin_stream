@@ -403,8 +403,8 @@ function stream_metrics() {
 		foreach ($hosts as $h) {
 			form_alternate_row('line' . $id, false);
 
-			$h['class_names'] = implode(', ', array_values(json_decode($h['class_names'], true)));
-			$h['host_tags']   = implode(', ', array_values(json_decode($h['host_tags'], true)));
+			$h['class_names'] = implode(', ', array_values((array) json_decode((string) $h['class_names'], true)));
+			$h['host_tags']   = implode(', ', array_values((array) json_decode((string) $h['host_tags'], true)));
 
 			if ($h['host_id'] == 0) {
 				$class = 'deviceRecovering';

@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Add Device Templates for Telegraf and collectd Linux hosts and for StatsD applications (native and through Telegraf) in `templates/stream_device_templates.xml`, with 44 Graph Templates and 16 Stream Data Queries whose draft files are in `resource/stream_queries` until they move to Cacti's resource directory; Devices created by automation get their template and Device Class.
+- Add Stream Device Rules (Data Streams > Device Rules): matched in sequence by provider, hostname wildcard or regular expression, address network and tag, they set the Device Template, Description, Site, Location, External ID and Down Timeout of new Devices with substitutions, or ignore senders; they can be applied to existing Stream Devices, and replace the Device Tag Detection settings, which upgrades turn into a rule.
+- Fix the Stream Devices page failing on senders without tags or classes.
 - Mark Stream Devices up or down by how long ago their data arrived, through Cacti's Device status handling, with a Stream Device Down Timeout setting and a per-Device override on the Device form.
 - Write received values to Boost (`poller_output_boost`) for the Stream data sources that store them, converted for each data source's RRD type; Stream data sources need On Demand RRD Updating.
 - Build the Device Templates with the 1 Minute Collection Data Source Profile and document choosing it on import, because Cacti applies the profile chosen at import time.

@@ -71,6 +71,7 @@ it('augments roles with every stream admin page', function () {
 		'stream_providers.php',
 		'stream_templates.php',
 		'stream_devices.php',
+		'stream_rules.php',
 		'stream_metrics.php',
 	));
 });
