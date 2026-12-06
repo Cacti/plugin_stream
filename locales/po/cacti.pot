@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-10-07 16:17-0400\n"
+"POT-Creation-Date: 2026-12-06 08:29-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -18,9 +18,86 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: includes/functions.php
+#: includes/collectors.php
+msgid "OK"
+msgstr ""
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr ""
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr ""
+
+#: includes/collectors.php
 #, php-format
-msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+msgid "Cacti Stream Device %s needs attention: %s"
+msgstr ""
+
+#: includes/collectors.php
+#, php-format
+msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
+msgstr ""
+
+#: includes/collectors.php
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr ""
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr ""
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr ""
+
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr ""
+
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
 msgstr ""
 
 #: setup.php
@@ -47,6 +124,14 @@ msgstr ""
 msgid "Devices"
 msgstr ""
 
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr ""
+
+#: setup.php
+msgid "Device Rules"
+msgstr ""
+
 #: setup.php
 msgid "Templates"
 msgstr ""
@@ -71,6 +156,22 @@ msgstr ""
 msgid "(save)"
 msgstr ""
 
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr ""
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr ""
+
+#: setup.php
+msgid "(edit)"
+msgstr ""
+
+#: setup.php
+msgid "Actions"
+msgstr ""
+
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
 msgstr ""
@@ -84,47 +185,64 @@ msgid "Enable Device Automation"
 msgstr ""
 
 #: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
 msgstr ""
 
 #: setup.php
-msgid "Stream Device Automation Tag Mapping"
+msgid "Pass Stream Values to Threshold Plugins"
 msgstr ""
 
 #: setup.php
-msgid "Enable Device Tag Detection"
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr ""
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
 msgstr ""
 
 #: setup.php
-msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
 msgstr ""
 
 #: setup.php
-msgid "Site Tag Name"
+msgid "Data Collectors"
 msgstr ""
 
 #: setup.php
-msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
+msgid "Move Stream Devices Automatically"
 msgstr ""
 
 #: setup.php
-msgid "Location Tag Name"
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
 msgstr ""
 
 #: setup.php
-msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
+msgid "Moves per Day"
 msgstr ""
 
 #: setup.php
-msgid "External ID Tag Name"
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
 msgstr ""
 
 #: setup.php
-msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
+msgid "Escalation Email"
+msgstr ""
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
 msgstr ""
 
 #: setup.php
 msgid "Stream"
+msgstr ""
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long."
+msgstr ""
+
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
 msgstr ""
 
 #: stream.php
@@ -169,6 +287,10 @@ msgid "Telegraf HTTP"
 msgstr ""
 
 #: stream.php
+msgid "Collectd HTTP"
+msgstr ""
+
+#: stream.php
 msgid "The following Stream Protocols are currently under Development:"
 msgstr ""
 
@@ -177,15 +299,110 @@ msgid "Collectd MQTT"
 msgstr ""
 
 #: stream.php
-msgid "Collectd HTTP"
-msgstr ""
-
-#: stream.php
 msgid "Statsd MQTT"
 msgstr ""
 
 #: stream.php
 msgid "Statsd HTTP"
+msgstr ""
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_templates.php
+msgid "All"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Silent"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr ""
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr ""
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "State"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Rows"
+msgstr ""
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php
+msgid "Default"
+msgstr ""
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr ""
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Clear"
+msgstr ""
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default)."
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr ""
+
+#: stream_data_sources.php stream_templates.php
+msgid "Data Template"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Last Received"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Last Sample"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "The time the sender gave its newest value."
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Timeout"
+msgstr ""
+
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr ""
+
+#: stream_data_sources.php
+msgid "No Stream Data Sources"
 msgstr ""
 
 #: stream_devices.php stream_metrics.php
@@ -197,19 +414,6 @@ msgstr ""
 msgid "Stream Devices"
 msgstr ""
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Search"
-msgstr ""
-
-#: stream_devices.php stream_metrics.php
-msgid "Device"
-msgstr ""
-
-#: stream_devices.php stream_metrics.php stream_templates.php
-msgid "All"
-msgstr ""
-
 #: stream_devices.php stream_metrics.php
 msgid "Receiver"
 msgstr ""
@@ -218,24 +422,17 @@ msgstr ""
 msgid "Class"
 msgstr ""
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
-msgid "Default"
+#: stream_devices.php
+msgid "Collector State"
 msgstr ""
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Go"
+#: stream_devices.php
+msgid "Needs Attention"
 msgstr ""
 
 #: stream_devices.php stream_metrics.php stream_providers.php
 #: stream_receivers.php stream_templates.php
 msgid "Set/Refresh Filters"
-msgstr ""
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Clear"
 msgstr ""
 
 #: stream_devices.php stream_metrics.php stream_providers.php
@@ -257,6 +454,26 @@ msgstr ""
 
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "The name of this Stream Receiver."
+msgstr ""
+
+#: stream_devices.php
+msgid "Received By"
+msgstr ""
+
+#: stream_devices.php
+msgid "The Data Collector that last received data from this sender."
+msgstr ""
+
+#: stream_devices.php
+msgid "Data Collector"
+msgstr ""
+
+#: stream_devices.php
+msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgstr ""
+
+#: stream_devices.php
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
 msgstr ""
 
 #: stream_devices.php
@@ -405,15 +622,16 @@ msgstr ""
 msgid "No Stream Metrics Found"
 msgstr ""
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Delete"
 msgstr ""
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Disable"
 msgstr ""
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enable"
 msgstr ""
 
@@ -423,11 +641,13 @@ msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] ""
 msgstr[1] ""
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Cancel"
 msgstr ""
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Continue"
 msgstr ""
 
@@ -473,7 +693,7 @@ msgstr ""
 msgid "New Stream Provider"
 msgstr ""
 
-#: stream_providers.php
+#: stream_providers.php stream_rules.php
 msgid "Provider"
 msgstr ""
 
@@ -505,7 +725,8 @@ msgstr ""
 msgid "MQTT"
 msgstr ""
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Enabled"
 msgstr ""
 
@@ -552,10 +773,6 @@ msgstr ""
 
 #: stream_providers.php
 msgid "Stream Provider [new]"
-msgstr ""
-
-#: stream_providers.php stream_receivers.php
-msgid "Never"
 msgstr ""
 
 #: stream_providers.php stream_receivers.php stream_templates.php
@@ -607,18 +824,14 @@ msgid "The number of records that were inserted in the last minute for this Stre
 msgstr ""
 
 #: stream_providers.php
-msgid "Data Sources"
-msgstr ""
-
-#: stream_providers.php
 msgid "The number of Graphs Templates using this Provider."
 msgstr ""
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "No"
 msgstr ""
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr ""
 
@@ -679,7 +892,7 @@ msgid "Server Name"
 msgstr ""
 
 #: stream_receivers.php
-msgid "The server hostname to connect to."
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
 msgstr ""
 
 #: stream_receivers.php
@@ -687,7 +900,7 @@ msgid "Port Number"
 msgstr ""
 
 #: stream_receivers.php
-msgid "The server port to connect to."
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
 msgstr ""
 
 #: stream_receivers.php
@@ -711,7 +924,36 @@ msgid "Connection Topic"
 msgstr ""
 
 #: stream_receivers.php
-msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Bearer Token"
+msgstr ""
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+msgstr ""
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr ""
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr ""
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
 msgstr ""
 
 #: stream_receivers.php
@@ -787,6 +1029,292 @@ msgstr ""
 msgid "No Stream Receivers"
 msgstr ""
 
+#: stream_rules.php
+msgid "Duplicate"
+msgstr ""
+
+#: stream_rules.php
+msgid "Apply to Existing Stream Devices"
+msgstr ""
+
+#: stream_rules.php
+msgid "Stream Setting"
+msgstr ""
+
+#: stream_rules.php
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr ""
+
+#: stream_rules.php
+msgid "Rule"
+msgstr ""
+
+#: stream_rules.php
+msgid "Name"
+msgstr ""
+
+#: stream_rules.php
+msgid "A name for this rule."
+msgstr ""
+
+#: stream_rules.php
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr ""
+
+#: stream_rules.php
+msgid "Match"
+msgstr ""
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr ""
+
+#: stream_rules.php
+msgid "Any"
+msgstr ""
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr ""
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr ""
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr ""
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr ""
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr ""
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr ""
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr ""
+
+#: stream_rules.php
+msgid "Address Networks"
+msgstr ""
+
+#: stream_rules.php
+msgid "Addresses and CIDR networks, separated by commas or spaces, that the sender must be in.  For HTTPS this is the address the data came from; MQTT and AMQP only reveal their broker, so their hostname is resolved instead."
+msgstr ""
+
+#: stream_rules.php
+msgid "Tag Name"
+msgstr ""
+
+#: stream_rules.php
+msgid "A tag the sender must have, such as datacenter."
+msgstr ""
+
+#: stream_rules.php
+msgid "Tag Value Pattern"
+msgstr ""
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr ""
+
+#: stream_rules.php
+msgid "New Device"
+msgstr ""
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr ""
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr ""
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr ""
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr ""
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr ""
+
+#: stream_rules.php
+msgid "Description"
+msgstr ""
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr ""
+
+#: stream_rules.php
+msgid "Site"
+msgstr ""
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr ""
+
+#: stream_rules.php
+msgid "Location"
+msgstr ""
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr ""
+
+#: stream_rules.php
+msgid "External ID"
+msgstr ""
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr ""
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr ""
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr ""
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr ""
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_rules.php
+msgid "Click 'Continue' to delete the following Stream Device Rule."
+msgid_plural "Click 'Continue' to delete the following Stream Device Rules."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_rules.php
+msgid "Click 'Continue' to disable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_rules.php
+msgid "Click 'Continue' to enable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_rules.php
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_rules.php
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "Stream Device Rule [edit: %s]"
+msgstr ""
+
+#: stream_rules.php
+msgid "Stream Device Rule [new]"
+msgstr ""
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr ""
+
+#: stream_rules.php
+msgid "Sender"
+msgstr ""
+
+#: stream_rules.php
+msgid "Address"
+msgstr ""
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr ""
+
+#: stream_rules.php
+msgid "New"
+msgstr ""
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr ""
+
+#: stream_rules.php
+msgid "Regex"
+msgstr ""
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr ""
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr ""
+
+#: stream_rules.php
+msgid "Hostname"
+msgstr ""
+
+#: stream_rules.php
+msgid "Networks"
+msgstr ""
+
+#: stream_rules.php
+msgid "Tag"
+msgstr ""
+
+#: stream_rules.php
+msgid "Order"
+msgstr ""
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr ""
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr ""
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr ""
+
 #: stream_templates.php
 msgid "Associate"
 msgstr ""
@@ -830,10 +1358,6 @@ msgstr ""
 
 #: stream_templates.php
 msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr ""
-
-#: stream_templates.php
-msgid "Data Template"
 msgstr ""
 
 #: stream_templates.php
