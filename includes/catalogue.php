@@ -148,6 +148,25 @@ function stream_catalogue_field(string $provider, string $class, string $field):
 }
 
 /**
+ * Finds the field of a class that a Cacti data source name stores.
+ *
+ * @param string $provider The provider id.
+ * @param string $class    The class name as it arrives.
+ * @param string $ds_name  The data source name.
+ *
+ * @return array The field entry, or an empty array when no field has that name.
+ */
+function stream_catalogue_field_by_ds_name(string $provider, string $class, string $ds_name): array {
+	foreach (stream_catalogue_class($provider, $class)['fields'] ?? [] as $entry) {
+		if (($entry['ds_name'] ?? null) === $ds_name) {
+			return $entry;
+		}
+	}
+
+	return [];
+}
+
+/**
  * Checks a catalogue document against the format in catalogue/README.md.
  *
  * @param array  $document The decoded document.

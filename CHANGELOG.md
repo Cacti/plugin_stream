@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Add Device Templates for Telegraf and collectd Linux hosts and for StatsD applications (native and through Telegraf) in `templates/stream_device_templates.xml`, with 44 Graph Templates and 16 Stream Data Queries whose files are in `resource/stream_queries`; Devices created by automation get their template and Device Class.
+- Add Device Templates for Telegraf and collectd Linux hosts and for StatsD applications (native and through Telegraf) in `templates/stream_device_templates.xml`, with 44 Graph Templates and 16 Stream Data Queries whose draft files are in `resource/stream_queries` until they move to Cacti's resource directory; Devices created by automation get their template and Device Class.
+- Write received values to Boost (`poller_output_boost`) for the Stream data sources that store them, converted for each data source's RRD type; Stream data sources need On Demand RRD Updating.
+- Build the Device Templates with the 1 Minute Collection Data Source Profile and document choosing it on import, because Cacti applies the profile chosen at import time.
 - Answer Stream Data Queries through Cacti's `run_data_query` hook, keep their re-index method at None and re-run them from the Stream poller when a Device's instances change.
 - Fix the Stream Data input fields, which were attached to the Stream Data (Indexed) input method, and add its provider field.
 - Add a data source catalogue (`catalogue/`) of the names, RRD types and units that popular Stream providers publish, with `tests/bin/validate-catalogue.php` to check it.

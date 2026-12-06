@@ -1,0 +1,117 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Unit coverage for writing received values to Boost: the map from stream
+ * values to Stream data sources, and the Boost rows built from a batch.
+ * Provider ids 901 and 902 are reserved for this test because provider names
+ * are cached.
+ */
+
+beforeAll(function () {
+	require_once __DIR__ . '/../../includes/functions.php';
+
+	stream_test_set_db_fetch_cell_prepared_return('telegraf');
+	stream_provider_name(901);
+	stream_test_set_db_fetch_cell_prepared_return('collectd');
+	stream_provider_name(902);
+	stream_test_set_db_fetch_cell_prepared_return('');
+});
+
+/**
+ * The data sources of a Device with a Telegraf memory data source, a
+ * Telegraf CPU and statsd timing data query and a collectd interface query.
+ */
+function stream_test_boost_map(): array {
+	$plain = array(
+		array('local_data_id' => 11, 'data_source_name' => 'used', 'data_source_type_id' => 1, 'provider' => 'telegraf', 'class' => 'mem'),
+	);
+
+	$indexed = array(
+		array('local_data_id' => 21, 'snmp_query_id' => 1, 'snmp_index' => 'cpu-total', 'data_source_name' => 'usage_user', 'data_source_type_id' => 1),
+		array('local_data_id' => 31, 'snmp_query_id' => 2, 'snmp_index' => 'db_query', 'data_source_name' => 'p90', 'data_source_type_id' => 1),
+		array('local_data_id' => 41, 'snmp_query_id' => 3, 'snmp_index' => 'eth0', 'data_source_name' => 'if_octets_rx', 'data_source_type_id' => 3),
+		array('local_data_id' => 51, 'snmp_query_id' => 4, 'snmp_index' => 'cpu-total', 'data_source_name' => 'time_user', 'data_source_type_id' => 2),
+	);
+
+	$streams = array(
+		1 => array('provider' => 'telegraf', 'catalogue' => 'telegraf', 'class' => 'cpu', 'index_source' => 'class_index'),
+		2 => array('provider' => 'telegraf', 'catalogue' => 'telegraf_statsd', 'catalogue_class' => 'telegraf_statsd_timing', 'index_source' => 'class',
+			'filter' => array('tag' => 'metric_type', 'value' => 'timing')),
+		3 => array('provider' => 'collectd', 'catalogue' => 'collectd', 'class' => 'interface', 'index_source' => 'class_index'),
+		4 => array('provider' => 'telegraf', 'catalogue' => 'telegraf', 'class' => 'cpu', 'index_source' => 'class_index'),
+	);
+
+	return stream_build_data_source_map(7, $plain, $indexed, $streams);
+}
+
+function stream_test_save(int $provider_id, string $class, string $class_index, string $field, $value, string $dstype = 'gauge'): array {
+	return array(
+		'provider_id'   => $provider_id,
+		'host_id'       => 7,
+		'class'         => $class,
+		'class_index'   => $class_index,
+		'field'         => $field,
+		'value'         => (string) $value,
+		'dstype'        => $dstype,
+		'date_observed' => '2026-12-05 22:00:00',
+	);
+}
+
+it('writes each value to the Stream data source that stores its field', function () {
+	$map   = stream_test_boost_map();
+	$saves = array(
+		stream_test_save(901, 'mem', '', 'used', 3335778304),
+		stream_test_save(901, 'cpu', 'cpu-total', 'usage_user', 11.4),
+		stream_test_save(901, 'db_query', '', '90_percentile', 41.5),
+		stream_test_save(902, 'interface', 'eth0', 'if_octets_rx', 3284081640, 'derive'),
+		stream_test_save(901, 'cpu', 'cpu-total', 'time_user', 12345.67, 'counter'),
+		stream_test_save(901, 'cpu', 'cpu1', 'usage_user', 4.2),
+		stream_test_save(901, 'mem', '', 'not_stored', 1),
+	);
+
+	$rows = stream_boost_rows($saves, function ($host_id) use ($map) {
+		return $map;
+	});
+
+	$time = strtotime('2026-12-05 22:00:00');
+
+	expect($rows)->toBe(array(
+		array('local_data_id' => 11, 'rrd_name' => 'used', 'time' => $time, 'output' => '3335778304'),
+		array('local_data_id' => 21, 'rrd_name' => 'usage_user', 'time' => $time, 'output' => '11.4'),
+		array('local_data_id' => 31, 'rrd_name' => 'p90', 'time' => $time, 'output' => '41.5'),
+		array('local_data_id' => 41, 'rrd_name' => 'if_octets_rx', 'time' => $time, 'output' => '3284081640'),
+		array('local_data_id' => 51, 'rrd_name' => 'time_user', 'time' => $time, 'output' => '12345670'),
+	));
+});
+
+it('leaves out collectd rates meant for counting data sources', function () {
+	$map   = stream_test_boost_map();
+	$saves = array(stream_test_save(902, 'interface', 'eth0', 'if_octets_rx', 812.4, 'gauge'));
+
+	expect(stream_boost_rows($saves, function ($host_id) use ($map) {
+		return $map;
+	}))->toBe(array());
+});
+
+it('writes nothing for values of unknown Devices', function () {
+	$saves = array(stream_test_save(901, 'mem', '', 'used', 1));
+	$saves[0]['host_id'] = 0;
+
+	expect(stream_boost_rows($saves, function ($host_id) {
+		throw new RuntimeException('no lookup expected');
+	}))->toBe(array());
+});

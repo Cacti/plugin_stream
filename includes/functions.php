@@ -23,6 +23,7 @@
 */
 
 require_once(__DIR__ . '/catalogue.php');
+require_once(__DIR__ . '/boost.php');
 
 // Cacti 1.2.32 and develop define the Stream Device availability method
 if (!defined('AVAIL_STREAM')) {
@@ -714,6 +715,8 @@ function stream_detect_templates_and_store(&$saves) {
 	}
 
 	db_execute_prepared($sql_prefix . implode(', ', $sql) . $sql_suffix, $sql_params);
+
+	stream_write_boost($saves);
 
 	return true;
 }

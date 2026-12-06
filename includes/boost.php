@@ -1,0 +1,281 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/**
+ * Writes received stream values to Boost.  Stream data sources have no
+ * poller items, so the receivers put every value that belongs to a Stream
+ * data source straight into poller_output_boost, and Boost updates the RRD
+ * files as it does for polled data.
+ *
+ * A value belongs to a data source when its Device, provider, class, index
+ * and field match.  A Stream Data source names its provider and class in its
+ * data input fields; a Stream Data Query source takes them from the <stream>
+ * block of its data query file and its index.  Data source names are the
+ * catalogue's ds_name of the field.
+ */
+
+const STREAM_DS_TYPE_NAMES = array(1 => 'gauge', 2 => 'counter', 3 => 'derive', 4 => 'absolute');
+
+/**
+ * The key of a value in the data source map.
+ *
+ * @param int    $host_id     The Device.
+ * @param string $provider    The provider name.
+ * @param string $class       The class.
+ * @param string $class_index The index, or '*' for any index.
+ * @param string $field       The field.
+ *
+ * @return string The key.
+ */
+function stream_data_source_key(int $host_id, string $provider, string $class, string $class_index, string $field): string {
+	return implode("\x1f", array($host_id, $provider, $class, $class_index, $field));
+}
+
+/**
+ * Builds the data source map of a Device from its Stream data sources.
+ *
+ * @param int   $host_id The Device.
+ * @param array $plain   Stream Data sources: local_data_id, data_source_name,
+ *                       data_source_type_id, provider and class.
+ * @param array $indexed Stream Data Query sources: local_data_id, snmp_query_id,
+ *                       snmp_index, data_source_name and data_source_type_id.
+ * @param array $streams The <stream> blocks of the data queries, by snmp_query_id.
+ *
+ * @return array Keys from stream_data_source_key() to lists of data sources,
+ *               each with local_data_id, rrd_name, type and scale.
+ */
+function stream_build_data_source_map(int $host_id, array $plain, array $indexed, array $streams): array {
+	$map = array();
+
+	foreach ($plain as $row) {
+		$provider = (string) ($row['provider'] ?? '');
+		$class    = (string) ($row['class'] ?? '');
+		$field    = stream_catalogue_field_by_ds_name($provider, $class, $row['data_source_name']);
+		$key      = stream_data_source_key($host_id, $provider, $class, '', $field['field'] ?? $row['data_source_name']);
+
+		$map[$key][] = stream_data_source_target($row, $field);
+	}
+
+	foreach ($indexed as $row) {
+		$stream = $streams[$row['snmp_query_id']] ?? array();
+
+		if (!cacti_sizeof($stream)) {
+			continue;
+		}
+
+		$provider  = (string) ($stream['provider'] ?? '');
+		$catalogue = (string) ($stream['catalogue'] ?? $provider);
+		$class     = (string) ($stream['class'] ?? ($stream['catalogue_class'] ?? ''));
+		$field     = stream_catalogue_field_by_ds_name($catalogue, $class, $row['data_source_name']);
+		$name      = $field['field'] ?? $row['data_source_name'];
+
+		if (($stream['index_source'] ?? 'class_index') == 'class') {
+			$key = stream_data_source_key($host_id, $provider, (string) $row['snmp_index'], '*', $name);
+		} else {
+			$key = stream_data_source_key($host_id, $provider, $class, (string) $row['snmp_index'], $name);
+		}
+
+		$map[$key][] = stream_data_source_target($row, $field);
+	}
+
+	return $map;
+}
+
+/**
+ * One data source a value is written to.
+ *
+ * @param array $row   The data source row.
+ * @param array $field The catalogue field it stores, if catalogued.
+ *
+ * @return array local_data_id, rrd_name, type and scale.
+ */
+function stream_data_source_target(array $row, array $field): array {
+	return array(
+		'local_data_id' => (int) $row['local_data_id'],
+		'rrd_name'      => (string) $row['data_source_name'],
+		'type'          => STREAM_DS_TYPE_NAMES[(int) $row['data_source_type_id']] ?? 'gauge',
+		'scale'         => (float) ($field['scale'] ?? 1),
+	);
+}
+
+/**
+ * Returns the data source map of a Device, read from the database and kept
+ * for a minute.
+ *
+ * @param int $host_id The Device.
+ *
+ * @return array The map, see stream_build_data_source_map().
+ */
+function stream_data_source_map(int $host_id): array {
+	global $config;
+
+	static $maps = array();
+
+	if (isset($maps[$host_id]) && time() - $maps[$host_id]['time'] < 60) {
+		return $maps[$host_id]['map'];
+	}
+
+	$plain = db_fetch_assoc_prepared("SELECT dl.id AS local_data_id, dtr.data_source_name, dtr.data_source_type_id,
+		MAX(CASE WHEN dif.data_name = 'provider' THEN did.value END) AS provider,
+		MAX(CASE WHEN dif.data_name = 'class' THEN did.value END) AS class
+		FROM data_local AS dl
+		INNER JOIN data_template_data AS dtd
+		ON dtd.local_data_id = dl.id
+		INNER JOIN data_input AS di
+		ON di.id = dtd.data_input_id
+		INNER JOIN data_template_rrd AS dtr
+		ON dtr.local_data_id = dl.id
+		INNER JOIN data_input_data AS did
+		ON did.data_template_data_id = dtd.id
+		INNER JOIN data_input_fields AS dif
+		ON dif.id = did.data_input_field_id
+		WHERE dl.host_id = ?
+		AND di.type_id = ?
+		AND dtd.active = 'on'
+		GROUP BY dl.id, dtr.data_source_name, dtr.data_source_type_id",
+		array($host_id, DATA_INPUT_TYPE_STREAM));
+
+	$indexed = db_fetch_assoc_prepared("SELECT dl.id AS local_data_id, dl.snmp_query_id, dl.snmp_index,
+		dtr.data_source_name, dtr.data_source_type_id
+		FROM data_local AS dl
+		INNER JOIN data_template_data AS dtd
+		ON dtd.local_data_id = dl.id
+		INNER JOIN data_input AS di
+		ON di.id = dtd.data_input_id
+		INNER JOIN data_template_rrd AS dtr
+		ON dtr.local_data_id = dl.id
+		WHERE dl.host_id = ?
+		AND di.type_id = ?
+		AND dtd.active = 'on'",
+		array($host_id, DATA_INPUT_TYPE_STREAM_QUERY));
+
+	$streams = array();
+
+	if (cacti_sizeof($indexed)) {
+		include_once($config['library_path'] . '/data_query.php');
+
+		foreach (array_unique(array_column($indexed, 'snmp_query_id')) as $snmp_query_id) {
+			$query = get_data_query_array($snmp_query_id);
+
+			$streams[$snmp_query_id] = isset($query['stream']) && is_array($query['stream']) ? $query['stream'] : array();
+		}
+	}
+
+	$map = stream_build_data_source_map($host_id, is_array($plain) ? $plain : array(), is_array($indexed) ? $indexed : array(), $streams);
+
+	$maps[$host_id] = array('map' => $map, 'time' => time());
+
+	return $map;
+}
+
+/**
+ * Turns the cache rows of a batch into Boost rows for the Stream data
+ * sources they belong to.
+ *
+ * @param array    $saves  The cache rows: provider_id, host_id, class,
+ *                         class_index, field, value, dstype, date_observed.
+ * @param callable $lookup Returns the data source map of a Device.
+ *
+ * @return array The Boost rows: local_data_id, rrd_name, time (Unix seconds),
+ *               output.  A
+ *               rate meant for a COUNTER or DERIVE data source is left out.
+ */
+function stream_boost_rows(array $saves, callable $lookup): array {
+	$rows = array();
+
+	foreach ($saves as $s) {
+		if (empty($s['host_id'])) {
+			continue;
+		}
+
+		$map      = $lookup((int) $s['host_id']);
+		$provider = stream_provider_name((int) $s['provider_id']);
+		$targets  = $map[stream_data_source_key((int) $s['host_id'], $provider, (string) $s['class'], (string) ($s['class_index'] ?? ''), (string) $s['field'])]
+			?? ($map[stream_data_source_key((int) $s['host_id'], $provider, (string) $s['class'], '*', (string) $s['field'])] ?? array());
+
+		foreach ($targets as $target) {
+			// collectd StoreRates sends rates, which a counting data source cannot store
+			if (($s['dstype'] ?? 'gauge') == 'gauge' && ($target['type'] == 'counter' || $target['type'] == 'derive') && $provider == 'collectd') {
+				if (debounce_run_notification('stream_rates_' . $target['local_data_id'], 14400)) {
+					cacti_log(sprintf('WARNING: Stream data source %d stores collectd %s as %s, but the collectd receiver sends rates.  Set StoreRates false in collectd and clear collectd Sends Rates on the receiver.', $target['local_data_id'], $s['field'], strtoupper($target['type'])), false, 'STREAM');
+				}
+
+				continue;
+			}
+
+			$time = strtotime($s['date_observed']);
+			$key  = $target['local_data_id'] . '|' . $target['rrd_name'] . '|' . $time;
+
+			$rows[$key] = array(
+				'local_data_id' => $target['local_data_id'],
+				'rrd_name'      => $target['rrd_name'],
+				'time'          => $time,
+				'output'        => stream_rrd_value((string) $s['value'], $target['type'], $target['scale']),
+			);
+		}
+	}
+
+	return array_values($rows);
+}
+
+/**
+ * Writes the values of a batch that belong to Stream data sources to Boost.
+ *
+ * @param array $saves The cache rows of the batch.
+ *
+ * @return int The number of values written.
+ */
+function stream_write_boost(array $saves): int {
+	$rows = stream_boost_rows($saves, 'stream_data_source_map');
+
+	if (!cacti_sizeof($rows)) {
+		return 0;
+	}
+
+	if (read_config_option('boost_rrd_update_enable') != 'on') {
+		if (debounce_run_notification('stream_boost_disabled', 14400)) {
+			cacti_log('WARNING: Stream data sources need Boost.  Enable On Demand RRD Updating under Settings > Performance.', false, 'STREAM');
+		}
+
+		return 0;
+	}
+
+	$sql    = array();
+	$params = array();
+
+	foreach ($rows as $row) {
+		// Epoch seconds keep the time right when the PHP and MySQL time zones differ
+		$sql[] = '(?, ?, FROM_UNIXTIME(?), ?)';
+
+		array_push($params, $row['local_data_id'], $row['rrd_name'], $row['time'], $row['output']);
+	}
+
+	db_execute_prepared('INSERT INTO poller_output_boost
+		(local_data_id, rrd_name, time, output)
+		VALUES ' . implode(', ', $sql) . '
+		ON DUPLICATE KEY UPDATE output = VALUES(output)',
+		$params);
+
+	return cacti_sizeof($rows);
+}
