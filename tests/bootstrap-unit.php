@@ -89,6 +89,42 @@ $GLOBALS['config'] = array(
 
 $GLOBALS['__test_db_calls'] = array();
 
+/*
+ * Tests can answer queries by their SQL: each route is a regular expression
+ * the SQL must match and the result to return, or a callable given the SQL
+ * and its parameters.  Routes are checked in order before the defaults below,
+ * so tests that set none see the defaults.  read_config_option() reads
+ * $GLOBALS['__test_config'].
+ */
+$GLOBALS['__test_db_routes'] = array();
+$GLOBALS['__test_config']    = array();
+
+if (!function_exists('stream_test_db_route')) {
+	function stream_test_db_route($sql, $params, &$found) {
+		foreach ($GLOBALS['__test_db_routes'] as $route) {
+			if (preg_match($route[0], $sql)) {
+				$found = true;
+
+				return is_callable($route[1]) ? call_user_func($route[1], $sql, $params) : $route[1];
+			}
+		}
+
+		$found = false;
+
+		return null;
+	}
+}
+
+if (!function_exists('stream_test_reset_db')) {
+	function stream_test_reset_db() {
+		$GLOBALS['__test_db_calls']  = array();
+		$GLOBALS['__test_db_routes'] = array();
+		$GLOBALS['__test_config']    = array();
+		$GLOBALS['__test_db_fetch_row_prepared_return'] = array();
+		$GLOBALS['__test_db_fetch_cell_prepared_return'] = '';
+	}
+}
+
 if (!function_exists('db_execute')) {
 	function db_execute($sql) {
 		$GLOBALS['__test_db_calls'][] = array('fn' => 'db_execute', 'sql' => $sql, 'params' => array());
@@ -103,27 +139,41 @@ if (!function_exists('db_execute_prepared')) {
 	}
 }
 
+if (!function_exists('db_affected_rows')) {
+	function db_affected_rows($db_conn = false) {
+		return $GLOBALS['__test_db_affected_rows'] ?? 1;
+	}
+}
+
 if (!function_exists('db_fetch_assoc')) {
 	function db_fetch_assoc($sql) {
-		return array();
+		$result = stream_test_db_route($sql, array(), $found);
+
+		return $found ? $result : array();
 	}
 }
 
 if (!function_exists('db_fetch_assoc_prepared')) {
 	function db_fetch_assoc_prepared($sql, $params = array()) {
-		return array();
+		$result = stream_test_db_route($sql, $params, $found);
+
+		return $found ? $result : array();
 	}
 }
 
 if (!function_exists('db_fetch_row')) {
 	function db_fetch_row($sql) {
-		return array();
+		$result = stream_test_db_route($sql, array(), $found);
+
+		return $found ? $result : array();
 	}
 }
 
 if (!function_exists('db_fetch_row_prepared')) {
 	function db_fetch_row_prepared($sql, $params = array()) {
-		return $GLOBALS['__test_db_fetch_row_prepared_return'] ?? array();
+		$result = stream_test_db_route($sql, $params, $found);
+
+		return $found ? $result : ($GLOBALS['__test_db_fetch_row_prepared_return'] ?? array());
 	}
 }
 
@@ -131,14 +181,19 @@ $GLOBALS['__test_db_fetch_cell_prepared_return'] = '';
 
 if (!function_exists('db_fetch_cell')) {
 	function db_fetch_cell($sql) {
-		return '';
+		$result = stream_test_db_route($sql, array(), $found);
+
+		return $found ? $result : '';
 	}
 }
 
 if (!function_exists('db_fetch_cell_prepared')) {
 	function db_fetch_cell_prepared($sql, $params = array()) {
 		$GLOBALS['__test_db_calls'][] = array('fn' => 'db_fetch_cell_prepared', 'sql' => $sql, 'params' => $params);
-		return $GLOBALS['__test_db_fetch_cell_prepared_return'];
+
+		$result = stream_test_db_route($sql, $params, $found);
+
+		return $found ? $result : $GLOBALS['__test_db_fetch_cell_prepared_return'];
 	}
 }
 
@@ -225,7 +280,7 @@ if (!function_exists('test_set_current_page')) {
 
 if (!function_exists('read_config_option')) {
 	function read_config_option($name, $force = false) {
-		return '';
+		return $GLOBALS['__test_config'][$name] ?? '';
 	}
 }
 
@@ -256,6 +311,22 @@ if (!function_exists('cacti_log')) {
 	function cacti_log($message, $also_print = false, $log_type = '', $level = 0) {
 		$args = func_get_args();
 		$GLOBALS["__test_cacti_log"][] = isset($args[0]) ? (string) $args[0] : "";
+	}
+}
+
+if (!function_exists('array_rekey')) {
+	function array_rekey($array, $key, $key_value) {
+		$output = array();
+
+		foreach (is_array($array) ? $array : array() as $item) {
+			if (is_array($key_value)) {
+				$output[$item[$key]] = array_intersect_key($item, array_flip($key_value));
+			} else {
+				$output[$item[$key]] = $item[$key_value];
+			}
+		}
+
+		return $output;
 	}
 }
 

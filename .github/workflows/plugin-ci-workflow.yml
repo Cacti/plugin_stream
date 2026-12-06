@@ -213,7 +213,7 @@ jobs:
 
     # Whole-file coverage is meaningless here: most of the plugin only runs
     # inside a live Cacti. What is enforceable is that a change covers the
-    # lines it adds.
+    # lines it adds: 80% of them, as Cacti core requires.
     - name: Enforce coverage of changed lines
       if: github.event_name == 'pull_request'
       env:
@@ -221,7 +221,7 @@ jobs:
       run: |
         cd ${{ github.workspace }}/cacti/plugins/stream
         git config --global --add safe.directory ${{ github.workspace }}/cacti/plugins/stream
-        php tests/bin/patch-coverage.php coverage/clover.xml "$BASE_REF" 100
+        php tests/bin/patch-coverage.php coverage/clover.xml "$BASE_REF" 80
 
     - name: Upload coverage report
       if: always()

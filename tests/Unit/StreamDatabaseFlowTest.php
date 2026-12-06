@@ -1,0 +1,521 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ +-------------------------------------------------------------------------+
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * The code that reads and writes Cacti's database: Data Collector decisions,
+ * statsd over HTTPS, finding, attaching and creating Devices, Boost writes,
+ * silent data sources, Stream data queries and Device Rules.  Queries are
+ * answered by SQL pattern through the routes of tests/bootstrap-unit.php,
+ * and the Cacti functions the plugin calls are recorded.  Ids are unique to
+ * this file, as several functions cache per process.
+ */
+
+beforeAll(function () {
+	require_once __DIR__ . '/../../includes/functions.php';
+	require_once __DIR__ . '/../../includes/data_query.php';
+	require_once __DIR__ . '/../../includes/status.php';
+
+	foreach (array('DATA_INPUT_TYPE_STREAM' => 7, 'DATA_INPUT_TYPE_STREAM_QUERY' => 8, 'DATA_QUERY_AUTOINDEX_NONE' => 0) as $name => $value) {
+		if (!defined($name)) {
+			define($name, $value);
+		}
+	}
+
+	// stream_require_device_libraries() and include_once() of Cacti libraries load these empty files
+	$libraries = sys_get_temp_dir() . '/stream-test-lib-' . getmypid();
+
+	@mkdir($libraries);
+
+	foreach (array('api_device', 'api_automation', 'api_data_source', 'api_graph', 'api_tree', 'data_query',
+		'html_tree', 'ping', 'poller', 'reports', 'snmp', 'template', 'utility') as $library) {
+		file_put_contents("$libraries/$library.php", '<?php');
+	}
+
+	$GLOBALS['config']['library_path'] = $libraries;
+});
+
+/**
+ * Records a call to a Cacti function the plugin uses.
+ */
+function stream_flow_called(string $function, array $args) {
+	$GLOBALS['__flow_calls'][$function][] = $args;
+
+	return $GLOBALS['__flow_returns'][$function] ?? null;
+}
+
+foreach (array(
+	'api_plugin_hook_function', 'send_mail', 'api_device_save', 'api_device_purge_from_remote', 'api_device_cache_crc_update',
+	'api_device_replicate_out', 'api_device_update_host_template', 'remote_poller_up', 'run_data_query', 'get_data_query_array',
+	'automation_execute_graph_template', 'automation_execute_data_query', 'update_host_status',
+) as $function) {
+	if (!function_exists($function)) {
+		eval("function $function(...\$args) { return stream_flow_called('$function', \$args); }");
+	}
+}
+
+if (!class_exists('Net_Ping')) {
+	class Net_Ping {
+		public $ping_status, $ping_response, $snmp_status, $snmp_response;
+	}
+}
+
+beforeEach(function () {
+	stream_test_reset_db();
+
+	$GLOBALS['__flow_calls']   = array();
+	$GLOBALS['__flow_returns'] = array();
+	$GLOBALS['__test_cacti_log'] = array();
+});
+
+afterAll(function () {
+	stream_test_reset_db();
+});
+
+/**
+ * The SQL of the recorded db_execute_prepared() calls that match a pattern.
+ */
+function stream_flow_writes(string $pattern): array {
+	return array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) use ($pattern) {
+		return in_array($call['fn'], array('db_execute', 'db_execute_prepared'), true) && preg_match($pattern, $call['sql']);
+	}));
+}
+
+function stream_flow_logged(string $pattern): int {
+	return count(preg_grep($pattern, $GLOBALS['__test_cacti_log'] ?? array()));
+}
+
+function stream_flow_collector(int $host_id, int $poller_id, int $run_start, int $last_received, int $batches = 10, string $address = ''): array {
+	return array('host_id' => $host_id, 'poller_id' => $poller_id, 'receiver_id' => $poller_id, 'address' => $address,
+		'run_start' => $run_start, 'last_received' => $last_received, 'batches' => $batches);
+}
+
+it('moves, escalates, resolves and retries the Data Collectors of Stream Devices once per cycle', function () {
+	$GLOBALS['__test_config'] = array('stream_auto_move' => 'on', 'stream_move_limit' => '3', 'stream_escalation_email' => 'noc@example.com');
+
+	// The copy to Edge, which is not up, fails
+	$GLOBALS['__flow_returns']['api_device_replicate_out'] = false;
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM host\s+WHERE availability_method/', array(
+			array('id' => 801, 'description' => 'mover', 'poller_id' => 2, 'disabled' => '', 'stream_timeout' => 0),
+			array('id' => 802, 'description' => 'twice', 'poller_id' => 1, 'disabled' => '', 'stream_timeout' => 0),
+			array('id' => 803, 'description' => 'settled', 'poller_id' => 1, 'disabled' => '', 'stream_timeout' => 0),
+			array('id' => 804, 'description' => 'waiting', 'poller_id' => 3, 'disabled' => '', 'stream_timeout' => 0),
+		)),
+		array('/FROM stream_host_collectors/', array(
+			stream_flow_collector(801, 2, 50000, 99400),
+			stream_flow_collector(801, 1, 99700, 99990, 6),
+			stream_flow_collector(802, 1, 50000, 99990, 100, '10.0.0.5'),
+			stream_flow_collector(802, 2, 99000, 99995, 30, '10.0.0.5'),
+			stream_flow_collector(803, 1, 90000, 99990),
+			stream_flow_collector(804, 3, 90000, 99990),
+		)),
+		array('/FROM poller$/', array(
+			array('id' => 1, 'name' => 'Main', 'disabled' => ''),
+			array('id' => 2, 'name' => 'Remote', 'disabled' => ''),
+			array('id' => 3, 'name' => 'Edge', 'disabled' => ''),
+		)),
+		array('/FROM stream_receivers$/', array()),
+		array('/FROM stream_collector_state$/', array(
+			array('host_id' => 802, 'state' => 'overlap', 'since' => 99000, 'sync_poller_id' => 0, 'sync_since' => 0),
+			array('host_id' => 803, 'state' => 'dual', 'since' => 90000, 'sync_poller_id' => 0, 'sync_since' => 0),
+			array('host_id' => 804, 'state' => 'sync_pending', 'since' => 99000, 'sync_poller_id' => 3, 'sync_since' => 99000),
+		)),
+		array('/FROM stream_collector_events/', array()),
+		array('/SELECT UNIX_TIMESTAMP\(\)/', 100000),
+	);
+
+	$stats = stream_collector_evaluate();
+
+	expect($stats)->toBe(array('moved' => 1, 'escalated' => 1));
+
+	// 801 moved to Main, purged from Remote
+	expect(stream_flow_writes('/UPDATE host\s+SET poller_id/'))->toHaveCount(1);
+	expect($GLOBALS['__flow_calls']['api_device_purge_from_remote'])->toBe(array(array(801, 2)));
+
+	$events = array_map(function ($call) {
+		return $call['params'][0] . ':' . $call['params'][1];
+	}, stream_flow_writes('/INTO stream_collector_events/'));
+
+	expect($events)->toBe(array('801:move', '802:dual', '803:resolved'));
+
+	// 802 reports to two collectors and is emailed; 803 resolved; 804 still waits for Edge
+	expect($GLOBALS['__flow_calls']['send_mail'][0][0])->toBe('noc@example.com');
+	expect(stream_flow_writes('/DELETE FROM stream_collector_state/')[0]['params'])->toBe(array(803));
+
+	$states = array_column(array_map(function ($call) {
+		return array('host' => $call['params'][0], 'state' => $call['params'][1]);
+	}, stream_flow_writes('/INSERT INTO stream_collector_state/')), 'state', 'host');
+
+	expect($states)->toBe(array(802 => 'dual', 804 => 'sync_pending'));
+	expect(stream_flow_logged('/needs attention: /'))->toBe(1);
+});
+
+it('does nothing for a main server without Stream Devices', function () {
+	expect(stream_collector_evaluate())->toBe(array('moved' => 0, 'escalated' => 0));
+});
+
+it('admits, discards and drops the values a Data Collector receives', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT h\.poller_id, h\.disabled/', function ($sql, $params) {
+			return array(
+				810 => array('poller_id' => 1, 'disabled' => 'on', 'availability_method' => 7, 'state' => 'ok'),
+				811 => array('poller_id' => 2, 'disabled' => '', 'availability_method' => 7, 'state' => 'dual'),
+				812 => array('poller_id' => 1, 'disabled' => '', 'availability_method' => 7, 'state' => 'ok'),
+				813 => array('poller_id' => 2, 'disabled' => '', 'availability_method' => 2, 'state' => 'dual'),
+			)[$params[0]];
+		}),
+		array('/SELECT stream_timeout FROM host/', 0),
+	);
+
+	$now   = date('Y-m-d H:i:s');
+	$saves = array();
+
+	foreach (array(810, 811, 812, 813) as $host_id) {
+		$saves[] = array('host_id' => $host_id, 'receiver_id' => 1, 'date_observed' => $now);
+	}
+
+	$saves[] = array('host_id' => 0, 'receiver_id' => 1, 'date_observed' => $now);
+
+	// A drained backlog is recorded as stale
+	$saves[] = array('host_id' => 812, 'receiver_id' => 1, 'date_observed' => date('Y-m-d H:i:s', time() - 3600));
+
+	$kept = stream_collector_admit($saves);
+
+	// A polled Device keeps the collector its administrator chose, so any collector stores its senders
+	expect(array_column($kept, 'host_id'))->toBe(array(812, 813, 0, 812));
+	expect(stream_flow_writes('/SET discarded = discarded/')[0]['params'])->toBe(array(1, 810, 1));
+	expect(stream_flow_logged('/dropped 1 Stream values/'))->toBe(1);
+	expect(stream_flow_logged('/is disabled, but its sender/'))->toBe(1);
+
+	stream_collector_record(814, 1, 1, time() - 3600, 300);
+
+	expect(stream_flow_writes('/stale_batches = stale_batches \+ 1/'))->not->toBeEmpty();
+});
+
+it('describes how long ago something happened', function () {
+	expect(stream_collector_duration(30))->toContain('30');
+	expect(stream_collector_duration(300))->toContain('5');
+	expect(stream_collector_duration(7200))->toContain('2');
+	expect(stream_collector_duration(200000))->toContain('2');
+});
+
+it('aggregates statsd lines posted over HTTPS and stores them with the Stream poller', function () {
+	$state = null;
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT state\s+FROM stream_statsd_state/', function () use (&$state) {
+			return $state;
+		}),
+		array('/FROM stream_statsd_state AS ss/', array(array('receiver_id' => 901, 'host' => 'statsd-app', 'provider_id' => 902))),
+		array('/SELECT provider\s+FROM stream_providers/', 'statsd'),
+		array('/FROM stream_host_links AS l/', array('source' => 'match', 'host_id' => 820)),
+		array('/SELECT availability_method FROM host/', 7),
+		array('/SELECT h\.poller_id, h\.disabled/', array('poller_id' => 1, 'disabled' => '', 'availability_method' => 7, 'state' => 'ok')),
+		array('/FROM stream_metrics_last\s+WHERE host = \?/', array('provider_id' => 902, 'host' => 'statsd-app', 'receiver_id' => 901, 'host_id' => 820,
+			'records' => 4, 'classes' => 2, 'metrics' => 4, 'class_names' => 'counter,timer', 'tags' => '{"host":"statsd-app"}', 'last_observed' => date('Y-m-d H:i:s'))),
+	);
+
+	expect(stream_statsd_http("api.requests:1|c|#host:statsd-app\napi.requests:2|c|#host:statsd-app\napi.latency:20|ms|#host:statsd-app", '192.0.2.50', array('id' => 901)))->toBe(3);
+
+	$insert = stream_flow_writes('/INSERT INTO stream_statsd_state/');
+
+	expect($insert)->toHaveCount(1);
+
+	$state = $insert[0]['params'][2];
+
+	expect(stream_statsd_flush_http(1))->toBeGreaterThan(0);
+
+	// The values reached the sender's Device, and the sender's summary row
+	$stored = stream_flow_writes('/INSERT INTO stream_metrics_last/');
+
+	expect($stored)->not->toBeEmpty();
+	expect($stored[0]['params'][3])->toBe(820);
+	expect(stream_flow_writes('/INSERT INTO stream_hosts/'))->not->toBeEmpty();
+	expect(stream_flow_writes('/(UPDATE|DELETE FROM) stream_statsd_state/'))->toHaveCount(1);
+
+	// A sender whose stored state cannot be read is skipped
+	$state = 'not json';
+
+	expect(stream_statsd_flush_http(1))->toBe(0);
+});
+
+/**
+ * A Telegraf value of a new sender.
+ */
+function stream_flow_save(string $host, string $class = 'cpu', string $field = 'usage_idle'): array {
+	return array('sequence' => 0, 'provider_id' => 905, 'receiver_id' => 1, 'host' => $host, 'host_id' => 0, 'class' => $class,
+		'class_index' => '', 'tags' => '{"host":"' . $host . '"}', 'date_observed' => date('Y-m-d H:i:s'), 'field' => $field, 'value' => '42', 'dstype' => 'gauge');
+}
+
+function stream_flow_new_sender_routes(array $extra = array()): array {
+	return array_merge($extra, array(
+		array('/SELECT provider\s+FROM stream_providers/', 'telegraf'),
+		array('/SELECT \* FROM stream_device_rules/', array()),
+		array('/SELECT h\.poller_id, h\.disabled/', array('poller_id' => 1, 'disabled' => '', 'availability_method' => 7, 'state' => 'ok')),
+	));
+}
+
+it('creates a Stream Device for a new sender when Device Automation is on', function () {
+	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on');
+	$GLOBALS['__flow_returns']['api_device_save'] = 830;
+
+	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes(array(
+		array('/SELECT availability_method FROM host/', 7),
+		array('/FROM host_template\s+WHERE hash/', 11),
+	));
+
+	$saves = array(stream_flow_save('flow-new-1'));
+
+	stream_detect_templates_and_store($saves);
+
+	expect($saves[0]['host_id'])->toBe(830);
+	expect($GLOBALS['__flow_calls']['api_device_save'][0][1])->toBe(11);
+	expect($GLOBALS['__flow_calls']['api_device_save'][0][11])->toBe(AVAIL_STREAM);
+	expect(stream_flow_writes('/SET status = 3, stream_timeout/'))->toHaveCount(1);
+});
+
+it('leaves a new sender without a Device while Device Automation is off', function () {
+	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes();
+
+	$saves = array(stream_flow_save('flow-manual-1'));
+
+	stream_detect_templates_and_store($saves);
+
+	expect($saves[0]['host_id'])->toBe(0);
+	expect($GLOBALS['__flow_calls']['api_device_save'] ?? array())->toBeEmpty();
+});
+
+it('attaches a sender to the polled Device of its name and adds the telemetry data queries', function () {
+	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on');
+
+	$GLOBALS['__flow_returns']['get_data_query_array'] = array('stream' => array('overlaps' => 'snmp_interface'));
+
+	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes(array(
+		array('/FROM stream_host_links\s+WHERE host = \?/', array()),
+		array('/SELECT h\.id\s+FROM host AS h/', array(array('id' => 840))),
+		array('/SELECT availability_method FROM host/', 2),
+		array('/FROM host_template\s+WHERE hash/', 2),
+		array('/SELECT id, host_template_id, poller_id/', array('id' => 840, 'host_template_id' => 50, 'poller_id' => 2)),
+		array('/FROM host_template_graph/', array(array('graph_template_id' => 61))),
+		array('/FROM host_template_snmp_query/', array(array('snmp_query_id' => 71), array('snmp_query_id' => 72))),
+		array('/SELECT sq\.name, sq\.xml_path/', array(array('name' => 'SNMP - Interface Statistics', 'xml_path' => 'interface.xml'))),
+		array('/SELECT description FROM host/', 'Core Router PE1'),
+	));
+
+	$GLOBALS['__flow_returns']['remote_poller_up'] = true;
+
+	$saves = array(stream_flow_save('flow-pe1', 'Cisco-IOS-XR-wdsysmon-fd-oper:system-monitoring/cpu-utilization', 'total_cpu_one_minute'));
+
+	stream_detect_templates_and_store($saves);
+
+	expect($saves[0]['host_id'])->toBe(840);
+	expect(stream_flow_writes('/INTO stream_host_links/')[0]['params'])->toBe(array('flow-pe1', 840, 'match', 0));
+
+	// The Device keeps its template, gets the data queries, and the interface graphs are left out
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_snmp_query/'))->toHaveCount(2);
+	expect($GLOBALS['__flow_calls']['automation_execute_graph_template'])->toBe(array(array(840, 61)));
+	expect($GLOBALS['__flow_calls']['automation_execute_data_query'] ?? array())->toBeEmpty();
+	expect($GLOBALS['__flow_calls']['api_device_replicate_out'])->toBe(array(array(840, 2)));
+	expect(stream_flow_writes('/SET host_template_ids/')[0]['params'])->toBe(array('2', 'flow-pe1'));
+	expect(stream_flow_logged('/leaving out the graphs of 2 interface queries/'))->toBe(1);
+});
+
+it('stores nothing for a sender that several Devices match, and tells the escalation addresses', function () {
+	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on', 'stream_escalation_email' => 'noc@example.com');
+
+	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes(array(
+		array('/FROM stream_host_links\s+WHERE host = \?/', array()),
+		array('/SELECT h\.id\s+FROM host AS h/', array(array('id' => 851), array('id' => 852))),
+	));
+
+	$saves = array(stream_flow_save('flow-twin'));
+
+	stream_detect_templates_and_store($saves);
+
+	expect($saves[0]['host_id'])->toBe(0);
+	expect(stream_flow_writes('/"ambiguous"/')[0]['params'])->toBe(array('flow-twin', 0, '851,852'));
+	expect($GLOBALS['__flow_calls']['send_mail'][0][0])->toBe('noc@example.com');
+	expect(stream_flow_logged('/matches the Devices 851,852/'))->toBe(1);
+});
+
+it('detaches a sender and links it by hand', function () {
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT description FROM host/', 'Core Router PE1'));
+
+	stream_attach_unlink('flow-detached');
+
+	expect(stream_flow_writes('/"detached"/')[0]['params'])->toBe(array('flow-detached'));
+	expect(stream_flow_writes('/UPDATE stream_metrics_last\s+SET host_id = 0/'))->toHaveCount(1);
+
+	stream_attach_link('flow-detached', 860, 'manual');
+
+	expect(stream_flow_writes('/INTO stream_host_links/')[1]['params'])->toBe(array('flow-detached', 860, 'manual', 0));
+	expect(stream_flow_logged('/attached to Device\[860\] Core Router PE1 \(manual\)/'))->toBe(1);
+});
+
+it('writes received values to Boost and hands them to thold, or warns when Boost is off', function () {
+	$GLOBALS['__test_config'] = array('stream_poller_output' => 'on', 'boost_rrd_update_enable' => 'on', 'path_rra' => '/var/rra');
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT provider\s+FROM stream_providers/', 'flowprov'),
+		array('/MAX\(CASE WHEN dif\.data_name = .provider/', array(
+			array('local_data_id' => 870, 'data_source_name' => 'idle', 'data_source_type_id' => 1, 'provider' => 'flowprov', 'class' => 'cpu'),
+		)),
+		array('/dl\.snmp_query_id, dl\.snmp_index/', array(
+			array('local_data_id' => 871, 'snmp_query_id' => 91, 'snmp_index' => 'eth0', 'data_source_name' => 'rx', 'data_source_type_id' => 2),
+		)),
+		array('/SELECT data_template_id, data_source_path/', array('data_template_id' => 5, 'data_source_path' => '<path_rra>/x_870.rrd')),
+	);
+
+	$GLOBALS['__flow_returns']['get_data_query_array'] = array('stream' => array('provider' => 'flowprov', 'class' => 'net'));
+
+	$now   = date('Y-m-d H:i:s');
+	$saves = array(
+		array('host_id' => 880, 'provider_id' => 906, 'class' => 'cpu', 'class_index' => '', 'field' => 'idle', 'value' => '97.5', 'dstype' => 'gauge', 'date_observed' => $now),
+		array('host_id' => 880, 'provider_id' => 906, 'class' => 'net', 'class_index' => 'eth0', 'field' => 'rx', 'value' => '1000', 'dstype' => 'counter', 'date_observed' => $now),
+	);
+
+	expect(stream_write_boost($saves))->toBe(2);
+	expect(stream_flow_writes('/INSERT INTO poller_output_boost/')[0]['params'])->toContain(870, 871);
+	expect(stream_flow_writes('/INSERT INTO stream_data_source_status/'))->toHaveCount(1);
+	expect($GLOBALS['__flow_calls']['api_plugin_hook_function'][0][0])->toBe('poller_output');
+	expect(array_keys($GLOBALS['__flow_calls']['api_plugin_hook_function'][0][1]))->toContain('/var/rra/x_870.rrd');
+
+	$GLOBALS['__test_config']['boost_rrd_update_enable'] = '';
+	$GLOBALS['__test_db_calls'] = array();
+
+	expect(stream_write_boost($saves))->toBe(0);
+	expect(stream_flow_writes('/INSERT INTO poller_output_boost/'))->toBeEmpty();
+	expect(stream_flow_logged('/Stream data sources need Boost/'))->toBe(1);
+});
+
+it('hands thold an unknown value for data sources that went silent', function () {
+	$GLOBALS['__test_config'] = array('stream_poller_output' => 'on', 'stream_down_timeout' => '300', 'path_rra' => '/var/rra');
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_data_source_status AS s/', array(
+			array('local_data_id' => 872, 'stream_timeout' => 0, 'age' => 900),
+			array('local_data_id' => 873, 'stream_timeout' => 0, 'age' => 30),
+		)),
+		array('/FROM data_template_rrd\s+WHERE local_data_id IN \(872\)/', array(array('local_data_id' => 872, 'data_source_name' => 'idle'))),
+		array('/SELECT data_template_id, data_source_path/', array('data_template_id' => 5, 'data_source_path' => '/var/rra/x_872.rrd')),
+	);
+
+	expect(stream_poller_output_silent(1))->toBe(1);
+
+	$hook = $GLOBALS['__flow_calls']['api_plugin_hook_function'][0][1];
+
+	expect($hook['/var/rra/x_872.rrd']['times'])->toHaveCount(1);
+	expect(array_values($hook['/var/rra/x_872.rrd']['times'])[0])->toBe(array('idle' => 'U'));
+
+	$GLOBALS['__test_config']['stream_poller_output'] = '';
+
+	expect(stream_poller_output_silent(1))->toBe(0);
+});
+
+it('answers Stream data queries from the streamed instances and re-runs them when instances change', function () {
+	$query = array(
+		'stream' => array('provider' => 'telegraf', 'class' => 'net'),
+		'fields' => array(
+			'interface' => array('direction' => 'input', 'query_name' => 'index'),
+			'unit'      => array('direction' => 'input', 'query_name' => 'tag:unit'),
+			'rx'        => array('direction' => 'output'),
+		),
+	);
+
+	$GLOBALS['__flow_returns']['get_data_query_array'] = $query;
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT di\.type_id\s+FROM snmp_query/', DATA_INPUT_TYPE_STREAM_QUERY),
+		array('/FROM stream_metrics_last AS sml/', array(
+			array('class' => 'net', 'class_index' => 'eth1', 'field' => 'bytes_recv', 'tags' => '{"unit":"bytes"}'),
+			array('class' => 'net', 'class_index' => 'eth0', 'field' => 'bytes_recv', 'tags' => '{"unit":"bytes"}'),
+		)),
+		array('/SELECT hsq\.host_id, hsq\.snmp_query_id/', array(array('host_id' => 890, 'snmp_query_id' => 92))),
+		array('/SELECT DISTINCT snmp_index\s+FROM host_snmp_cache/', array(array('snmp_index' => 'eth0'))),
+	);
+
+	$result = stream_run_data_query(array('result' => false, 'host_id' => 890, 'snmp_query_id' => 92));
+
+	expect($result['result'])->toBeTrue();
+
+	$cached = array_map(function ($call) {
+		return $call['params'][2] . '=' . $call['params'][3];
+	}, stream_flow_writes('/INSERT INTO host_snmp_cache/'));
+
+	expect($cached)->toBe(array('interface=eth0', 'unit=bytes', 'interface=eth1', 'unit=bytes'));
+	expect(stream_flow_writes('/AND present = 0/'))->toHaveCount(1);
+
+	// Other data query types and finished re-index notices are left alone
+	$GLOBALS['__test_db_routes'][0][1] = 3;
+
+	expect(stream_run_data_query(array('result' => false, 'host_id' => 890, 'snmp_query_id' => 93))['result'])->toBeFalse();
+	expect(stream_run_data_query(array('host_id' => 890)))->toBe(array('host_id' => 890));
+
+	// eth1 appeared, so the query is run again
+	expect(stream_reindex_devices(1))->toBe(1);
+	expect($GLOBALS['__flow_calls']['run_data_query'])->toBe(array(array(890, 92)));
+	expect(stream_flow_writes('/SET hsq\.reindex_method = \?/'))->toHaveCount(1);
+});
+
+it('applies Device Rules to existing Stream Devices, overwriting what the rule sets', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT \* FROM stream_device_rules WHERE enabled/', array(
+			array('id' => 21, 'enabled' => 'on', 'provider' => '', 'host_match_type' => 2, 'host_match' => '^(nyc)-r(\d+)-', 'address_match' => '',
+				'tag_name' => '', 'tag_match' => '', 'ignore_sender' => '', 'host_template_id' => 12, 'site' => 'Site |host:1|',
+				'location' => 'Rack |host:2|', 'external_id' => '', 'description' => '', 'stream_timeout' => 900),
+			array('id' => 22, 'enabled' => 'on', 'provider' => '', 'host_match_type' => 0, 'host_match' => '', 'address_match' => '',
+				'tag_name' => '', 'tag_match' => '', 'ignore_sender' => 'on', 'host_template_id' => 0, 'site' => '',
+				'location' => '', 'external_id' => '', 'description' => '', 'stream_timeout' => 0),
+		)),
+		array('/FROM host AS h\s+INNER JOIN stream_hosts AS sh/', array(
+			array('id' => 895, 'hostname' => 'nyc-r12-web01', 'host_template_id' => 11, 'host' => 'nyc-r12-web01', 'provider_id' => 905, 'address' => '10.0.0.1', 'tags' => ''),
+			array('id' => 895, 'hostname' => 'nyc-r12-web01', 'host_template_id' => 11, 'host' => 'nyc-r12-web01', 'provider_id' => 906, 'address' => '10.0.0.1', 'tags' => ''),
+			array('id' => 896, 'hostname' => 'lon-web02', 'host_template_id' => 11, 'host' => 'lon-web02', 'provider_id' => 905, 'address' => '10.0.0.2', 'tags' => ''),
+		)),
+		array('/SELECT provider\s+FROM stream_providers/', 'telegraf'),
+		array('/SELECT id FROM sites WHERE name/', 0),
+	);
+
+	expect(stream_apply_rules(array(21, 22)))->toBe(1);
+
+	$update = stream_flow_writes('/^UPDATE host SET/');
+
+	expect($update)->toHaveCount(1);
+	expect($update[0]['sql'])->toContain('site_id = ?, location = ?, stream_timeout = ?');
+	// The new Site is saved by name; the sql_save() stub hands back the id it was given
+	expect($update[0]['params'])->toBe(array(0, 'Rack 12', 900, 895));
+	expect($GLOBALS['__flow_calls']['api_device_update_host_template'])->toBe(array(array(895, 12)));
+});
+
+it('marks Stream Devices up or down through Cacti\'s Device status', function () {
+	$GLOBALS['__test_config'] = array('stream_down_timeout' => '300');
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM host AS h\s+LEFT JOIN stream_hosts AS sh/', array(
+			array('id' => 897, 'stream_timeout' => 0, 'age' => 30),
+			array('id' => 898, 'stream_timeout' => 0, 'age' => 900),
+			array('id' => 899, 'stream_timeout' => 3600, 'age' => 900),
+		)),
+	);
+
+	expect(stream_update_device_status(1))->toBe(array('up' => 2, 'down' => 1));
+
+	$calls = array_map(function ($args) {
+		return $args[1] . ':' . $args[0];
+	}, $GLOBALS['__flow_calls']['update_host_status']);
+
+	expect($calls)->toBe(array('897:' . HOST_UP, '898:' . HOST_DOWN, '899:' . HOST_UP));
+
+	// Only a remote Data Collector with its own database mirrors the status
+	expect(stream_mirror_device_status(1))->toBe(0);
+});

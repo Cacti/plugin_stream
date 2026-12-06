@@ -177,6 +177,13 @@ $unmeasured_allowlist = [
 	'stream_providers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_receivers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_templates.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_data_sources.php', // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_rules.php',       // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'index.php',              // directory placeholder that only redirects; no logic
+	'locales/index.php',      // directory placeholder that only redirects; no logic
+	'locales/LC_MESSAGES/index.php', // directory placeholder that only redirects; no logic
+	'service/index.php',      // directory placeholder that only redirects; no logic
+	'contrib/templates/export_templates.php', // template build tool, run by build_templates.sh inside a scratch Cacti
 	'stream_receiver.php',    // receiver daemon entry point; not loadable in the isolated unit process
 	'examples/receiver.php',  // example script; not part of the runtime plugin
 ];
