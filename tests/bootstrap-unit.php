@@ -257,6 +257,18 @@ if (!function_exists('cacti_sizeof')) {
 	}
 }
 
+if (!function_exists('api_plugin_enable_hooks')) {
+	function api_plugin_enable_hooks($plugin) {
+		$GLOBALS['__test_enabled_hooks'][] = $plugin;
+	}
+}
+
+if (!function_exists('api_plugin_is_enabled')) {
+	function api_plugin_is_enabled($plugin, $force = false) {
+		return true;
+	}
+}
+
 if (!function_exists('debounce_run_notification')) {
 	function debounce_run_notification($id, $frequency = 7200) {
 		return true;

@@ -52,6 +52,10 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 		expect($hooks[$expected]['file'])->toBe('setup.php');
 	}
 
+	expect($hooks)->toHaveKey('run_data_query');
+	expect($hooks['run_data_query']['function'])->toBe('stream_run_data_query');
+	expect($hooks['run_data_query']['file'])->toBe('includes/data_query.php');
+
 	expect($GLOBALS['__test_registered_realms'])->toHaveCount(1);
 	expect($GLOBALS['__test_registered_realms'][0]['file'])->toBe('stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php');
 

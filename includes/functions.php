@@ -609,7 +609,7 @@ function stream_detect_templates_and_store(&$saves) {
 				$hostname    = filter_var($s['host'], FILTER_VALIDATE_IP) ? $s['host'] : gethostbyname($s['host']);
 
 				$host_id = (int) api_device_save(
-					0, 0,                              // Host ID, Host Template ID
+					0, stream_device_template_id(stream_provider_name((int) $s['provider_id']), $s), // Host ID, Host Template ID
 					$s['host'], $hostname,             // Host Description, Hostname
 					'', 0, '', '', 0, 0,               // SNMP Base Info
 					'', AVAIL_STREAM,                  // Disabled, Availability
@@ -742,6 +742,71 @@ function stream_rrd_value(string $value, string $dstype, float $scale = 1.0): st
 	}
 
 	return sprintf('%.0f', round((float) $value));
+}
+
+/**
+ * Names the Stream Device Template (templates/stream_device_templates.xml)
+ * suited to a new Device, from the provider and the first metric it sent.
+ *
+ * @param string $provider The provider name.
+ * @param array  $s        The metric row that found the new Device.
+ *
+ * @return string The template key, or '' when no template fits.
+ */
+function stream_device_template_key(string $provider, array $s): string {
+	$tags = json_decode((string) ($s['tags'] ?? ''), true);
+
+	switch ($provider) {
+		case 'telegraf':
+			if (is_array($tags) && isset($tags['metric_type'])) {
+				return 'telegraf_statsd_application';
+			}
+
+			// Windows inputs need a Windows template, which there is not yet
+			return strpos((string) $s['class'], 'win_') === 0 ? '' : 'telegraf_linux';
+		case 'collectd':
+			return 'collectd_linux';
+		case 'statsd':
+			return 'statsd_application';
+	}
+
+	return '';
+}
+
+/**
+ * Finds the Stream Device Template for a new Device.  The templates have
+ * fixed hashes, md5 of 'plugin_stream:host_template:<key>', so they are found
+ * however they were imported.
+ *
+ * @param string $provider The provider name.
+ * @param array  $s        The metric row that found the new Device.
+ *
+ * @return int The host_template.id, or 0 when no template fits or it is not imported.
+ */
+function stream_device_template_id(string $provider, array $s): int {
+	static $ids = array();
+
+	$key = stream_device_template_key($provider, $s);
+
+	if ($key === '') {
+		return 0;
+	}
+
+	if (!isset($ids[$key])) {
+		$id = (int) db_fetch_cell_prepared('SELECT id
+			FROM host_template
+			WHERE hash = ?',
+			array(md5('plugin_stream:host_template:' . $key)));
+
+		// Templates can be imported while a receiver runs, so only a found template is cached
+		if ($id == 0) {
+			return 0;
+		}
+
+		$ids[$key] = $id;
+	}
+
+	return $ids[$key];
 }
 
 /**

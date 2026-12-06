@@ -1,0 +1,60 @@
+<interface>
+	<name>collectd - Interface</name>
+	<description>The Interface that a collectd stream reports</description>
+	<stream>
+		<provider>collectd</provider>
+		<catalogue>collectd</catalogue>
+		<class>interface</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>plugin_instance</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<plugin_instance>
+			<name>Interface</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</plugin_instance>
+		<if_octets_rx>
+			<name>if_octets rx</name>
+			<direction>output</direction>
+			<query_name>if_octets_rx</query_name>
+		</if_octets_rx>
+		<if_octets_tx>
+			<name>if_octets tx</name>
+			<direction>output</direction>
+			<query_name>if_octets_tx</query_name>
+		</if_octets_tx>
+		<if_packets_rx>
+			<name>if_packets rx</name>
+			<direction>output</direction>
+			<query_name>if_packets_rx</query_name>
+		</if_packets_rx>
+		<if_packets_tx>
+			<name>if_packets tx</name>
+			<direction>output</direction>
+			<query_name>if_packets_tx</query_name>
+		</if_packets_tx>
+		<if_errors_rx>
+			<name>if_errors rx</name>
+			<direction>output</direction>
+			<query_name>if_errors_rx</query_name>
+		</if_errors_rx>
+		<if_errors_tx>
+			<name>if_errors tx</name>
+			<direction>output</direction>
+			<query_name>if_errors_tx</query_name>
+		</if_errors_tx>
+		<if_dropped_rx>
+			<name>if_dropped rx</name>
+			<direction>output</direction>
+			<query_name>if_dropped_rx</query_name>
+		</if_dropped_rx>
+		<if_dropped_tx>
+			<name>if_dropped tx</name>
+			<direction>output</direction>
+			<query_name>if_dropped_tx</query_name>
+		</if_dropped_tx>
+	</fields>
+</interface>

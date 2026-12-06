@@ -1,0 +1,55 @@
+<interface>
+	<name>Telegraf - Disk Space</name>
+	<description>The Disk Space that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>disk</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>path</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<path>
+			<name>Mount Point</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</path>
+		<used>
+			<name>used</name>
+			<direction>output</direction>
+			<query_name>used</query_name>
+		</used>
+		<free>
+			<name>free</name>
+			<direction>output</direction>
+			<query_name>free</query_name>
+		</free>
+		<total>
+			<name>total</name>
+			<direction>output</direction>
+			<query_name>total</query_name>
+		</total>
+		<used_percent>
+			<name>used_percent</name>
+			<direction>output</direction>
+			<query_name>used_percent</query_name>
+		</used_percent>
+		<inodes_used>
+			<name>inodes_used</name>
+			<direction>output</direction>
+			<query_name>inodes_used</query_name>
+		</inodes_used>
+		<inodes_free>
+			<name>inodes_free</name>
+			<direction>output</direction>
+			<query_name>inodes_free</query_name>
+		</inodes_free>
+		<inodes_total>
+			<name>inodes_total</name>
+			<direction>output</direction>
+			<query_name>inodes_total</query_name>
+		</inodes_total>
+	</fields>
+</interface>

@@ -358,6 +358,15 @@ function stream_setup_table() {
 		'update_rra'    => 'on'
 	);
 
+	$hashes['01a0c1355832025db582d4d096bbd4e0'] = array(
+		'data_input_id' => $data_input_id,
+		'name'          => 'The Stream Provider',
+		'data_name'     => 'provider',
+		'input_output'  => 'in',
+		'type_code'     => '',
+		'update_rra'    => ''
+	);
+
 	$hashes['1d85beeb34e5329ca28ce150666e72ad'] = array(
 		'data_input_id' => $data_input_id,
 		'name'          => 'The Data Class',
@@ -421,7 +430,7 @@ function stream_setup_table() {
 				VALUES (?, ?, ?, ?, ?, ?, ?)",
 				array(
 					$hash,
-					$data_input_id,
+					$data['data_input_id'],
 					$data['name'],
 					$data['data_name'],
 					$data['input_output'],
@@ -435,7 +444,7 @@ function stream_setup_table() {
 				input_output = ?, update_rra = ?, type_code = ?
 				WHERE hash = ?",
 				array(
-					$data_input_id,
+					$data['data_input_id'],
 					$data['name'],
 					$data['data_name'],
 					$data['input_output'],

@@ -1,0 +1,25 @@
+<interface>
+	<name>StatsD - Gauges</name>
+	<description>The Gauges that a StatsD stream reports</description>
+	<stream>
+		<provider>statsd</provider>
+		<catalogue>statsd</catalogue>
+		<class>statsd_gauge</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>metric</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<metric>
+			<name>Metric</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</metric>
+		<value>
+			<name>Last value set, adjusted by later +/- relative updates; re-sent every flush until deleteGauges expires it (graphite stats.gauges.&lt;name&gt;)</name>
+			<direction>output</direction>
+			<query_name>value</query_name>
+		</value>
+	</fields>
+</interface>

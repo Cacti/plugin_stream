@@ -2,7 +2,8 @@
     "tombstones": [
         "composer.json",
         "composer.lock",
-        "vendor/"
+        "vendor/",
+        "templates/resource/"
     ],
     "expected": [
         "catalogue/",
@@ -18,6 +19,7 @@
         "manifest.json",
         "poller_stream.php",
         "README.md",
+        "resource/",
         "service/",
         "setup.php",
         "stream.php",

@@ -1,0 +1,45 @@
+<interface>
+	<name>collectd - Filesystem</name>
+	<description>The Filesystem that a collectd stream reports</description>
+	<stream>
+		<provider>collectd</provider>
+		<catalogue>collectd</catalogue>
+		<class>df</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>plugin_instance</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<plugin_instance>
+			<name>Filesystem</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</plugin_instance>
+		<df_complex_used>
+			<name>df_complex used</name>
+			<direction>output</direction>
+			<query_name>df_complex_used</query_name>
+		</df_complex_used>
+		<df_complex_reserved>
+			<name>df_complex reserved</name>
+			<direction>output</direction>
+			<query_name>df_complex_reserved</query_name>
+		</df_complex_reserved>
+		<df_complex_free>
+			<name>df_complex free</name>
+			<direction>output</direction>
+			<query_name>df_complex_free</query_name>
+		</df_complex_free>
+		<df_inodes_used>
+			<name>df_inodes used (ReportInodes true)</name>
+			<direction>output</direction>
+			<query_name>df_inodes_used</query_name>
+		</df_inodes_used>
+		<df_inodes_free>
+			<name>df_inodes free (ReportInodes true)</name>
+			<direction>output</direction>
+			<query_name>df_inodes_free</query_name>
+		</df_inodes_free>
+	</fields>
+</interface>

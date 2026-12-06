@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add Device Templates for Telegraf and collectd Linux hosts and for StatsD applications (native and through Telegraf) in `templates/stream_device_templates.xml`, with 44 Graph Templates and 16 Stream Data Queries whose files are in `resource/stream_queries`; Devices created by automation get their template and Device Class.
+- Answer Stream Data Queries through Cacti's `run_data_query` hook, keep their re-index method at None and re-run them from the Stream poller when a Device's instances change.
+- Fix the Stream Data input fields, which were attached to the Stream Data (Indexed) input method, and add its provider field.
 - Add a data source catalogue (`catalogue/`) of the names, RRD types and units that popular Stream providers publish, with `tests/bin/validate-catalogue.php` to check it.
 - Use the MQTT client from Cacti's own Composer dependencies (Cacti 1.2.32 and later) and stop shipping a plugin `composer.json`, `composer.lock` and `vendor/` directory; upgrades remove them. Raise the minimum Cacti version to 1.2.32.
 - dev: Batch permission changes in plugin CI and fail the log check when the Cacti log is missing or unreadable.

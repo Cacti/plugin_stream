@@ -1,0 +1,29 @@
+<interface>
+	<name>Telegraf StatsD - Gauges</name>
+	<description>The Gauges that a Telegraf StatsD stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf_statsd</catalogue>
+		<catalogue_class>telegraf_statsd_gauge</catalogue_class>
+		<index_source>class</index_source>
+		<filter>
+			<tag>metric_type</tag>
+			<value>gauge</value>
+		</filter>
+	</stream>
+	<index_order>measurement</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<measurement>
+			<name>Metric</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</measurement>
+		<value>
+			<name>Last value, adjusted by +/- updates received since the gauge was last deleted</name>
+			<direction>output</direction>
+			<query_name>value</query_name>
+		</value>
+	</fields>
+</interface>

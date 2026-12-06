@@ -1,0 +1,60 @@
+<interface>
+	<name>collectd - CPU</name>
+	<description>The CPU that a collectd stream reports</description>
+	<stream>
+		<provider>collectd</provider>
+		<catalogue>collectd</catalogue>
+		<class>cpu</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>plugin_instance</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<plugin_instance>
+			<name>CPU</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</plugin_instance>
+		<user>
+			<name>cpu user</name>
+			<direction>output</direction>
+			<query_name>user</query_name>
+		</user>
+		<system>
+			<name>cpu system</name>
+			<direction>output</direction>
+			<query_name>system</query_name>
+		</system>
+		<wait>
+			<name>cpu wait</name>
+			<direction>output</direction>
+			<query_name>wait</query_name>
+		</wait>
+		<nice>
+			<name>cpu nice</name>
+			<direction>output</direction>
+			<query_name>nice</query_name>
+		</nice>
+		<interrupt>
+			<name>cpu interrupt</name>
+			<direction>output</direction>
+			<query_name>interrupt</query_name>
+		</interrupt>
+		<softirq>
+			<name>cpu softirq</name>
+			<direction>output</direction>
+			<query_name>softirq</query_name>
+		</softirq>
+		<steal>
+			<name>cpu steal</name>
+			<direction>output</direction>
+			<query_name>steal</query_name>
+		</steal>
+		<idle>
+			<name>cpu idle</name>
+			<direction>output</direction>
+			<query_name>idle</query_name>
+		</idle>
+	</fields>
+</interface>

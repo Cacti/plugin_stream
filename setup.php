@@ -54,14 +54,25 @@ function plugin_stream_install() {
 
 	require_once($config['base_path'] . '/plugins/stream/includes/database.php');
 
-	api_plugin_register_hook('stream', 'config_arrays',         'stream_config_arrays',        'setup.php');
-	api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigation_text', 'setup.php');
-	api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
-	api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
+	stream_setup_hooks();
 
 	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
 
 	stream_setup_table();
+}
+
+/**
+ * Registers the Cacti hooks the plugin implements.  Registration skips hooks
+ * that already exist, so it also runs on upgrade to add new hooks.
+ *
+ * @return void
+ */
+function stream_setup_hooks() {
+	api_plugin_register_hook('stream', 'config_arrays',         'stream_config_arrays',        'setup.php');
+	api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigation_text', 'setup.php');
+	api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
+	api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
+	api_plugin_register_hook('stream', 'run_data_query',        'stream_run_data_query',       'includes/data_query.php');
 }
 
 /**
@@ -143,6 +154,13 @@ function plugin_stream_check_upgrade() {
 		);
 
 		stream_setup_table();
+
+		stream_setup_hooks();
+
+		// Hooks added by an upgrade start disabled
+		if (api_plugin_is_enabled('stream')) {
+			api_plugin_enable_hooks('stream');
+		}
 
 		// Remove files tombstoned in manifest.json plus the dev-only tests/ tree.
 		stream_prune_files();
