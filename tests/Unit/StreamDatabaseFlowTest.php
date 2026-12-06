@@ -263,6 +263,7 @@ function stream_flow_new_sender_routes(array $extra = array()): array {
 		array('/SELECT provider\s+FROM stream_providers/', 'telegraf'),
 		array('/SELECT \* FROM stream_device_rules/', array()),
 		array('/SELECT h\.poller_id, h\.disabled/', array('poller_id' => 1, 'disabled' => '', 'availability_method' => 7, 'state' => 'ok')),
+		array('/SELECT GET_LOCK/', 1),
 	));
 }
 
@@ -316,6 +317,28 @@ it('uses the Device another receiver created for the same sender while it waited
 	expect($saves[0]['host_id'])->toBe(834);
 	expect($GLOBALS['__flow_calls']['api_device_save'] ?? array())->toBeEmpty();
 	expect(array_column($GLOBALS['__test_db_calls'], 'sql'))->toContain('SELECT RELEASE_LOCK(?)');
+});
+
+it('creates no Device for a new sender when it cannot take the creation lock', function () {
+	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on');
+	$GLOBALS['__flow_returns']['api_device_save'] = 835;
+
+	// Another worker still holds the lock after 10 seconds, so GET_LOCK returns 0
+	$GLOBALS['__test_db_routes'] = array_merge(array(array('/SELECT GET_LOCK/', 0)), stream_flow_new_sender_routes(array(
+		array('/FROM stream_host_links\s+WHERE host = \?/', array()),
+		array('/SELECT h\.id\s+FROM host AS h/', array()),
+	)));
+
+	$saves = array(stream_flow_save('flow-locked-1'));
+
+	stream_detect_templates_and_store($saves);
+
+	expect($saves[0]['host_id'])->toBe(0);
+	expect($GLOBALS['__flow_calls']['api_device_save'] ?? array())->toBeEmpty();
+	expect(array_column($GLOBALS['__test_db_calls'], 'sql'))->not->toContain('SELECT RELEASE_LOCK(?)');
+	// Nothing is remembered, so the next batch tries again
+	stream_cache_fetch('added', 'flow-locked-1', $found);
+	expect($found)->toBeFalse();
 });
 
 it('leaves a new sender without a Device while Device Automation is off', function () {

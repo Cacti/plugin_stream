@@ -22,6 +22,8 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/constants.php');
+
 /*
  * Up/down status of Stream Devices.  Cacti does not poll them, so a Stream
  * Device is up while its senders keep reporting and down once nothing has

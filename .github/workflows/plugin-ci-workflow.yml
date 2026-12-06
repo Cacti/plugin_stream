@@ -295,6 +295,18 @@ jobs:
           exit 1
         fi
 
+        # poller_stream.php runs in the background; wait for it to finish its cycle
+        for i in $(seq 1 30); do
+          grep -q "STREAM STATS" log/cacti.log && break
+          sleep 2
+        done
+
+        if ! grep -q "STREAM STATS" log/cacti.log; then
+          echo "The Stream poller did not finish its cycle"
+          cat log/cacti.log
+          exit 1
+        fi
+
     - name: View Cacti Logs
       if: always()
       run: |
@@ -312,7 +324,7 @@ jobs:
           exit 1
         fi
         status=0
-        sudo grep -E 'FATAL:|ERROR:|WARNING:' "$log" || status=$?
+        sudo grep -E 'FATAL:|ERROR:|WARNING:|PHP ERROR|DISABLING PLUGIN' "$log" || status=$?
         case "$status" in
           0) echo "Found FATAL/ERROR/WARNING entries in Cacti log" >&2; exit 1 ;;
           1) exit 0 ;;

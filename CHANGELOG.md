@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Keep the plugin working on Cacti releases without the core Stream changes: `includes/constants.php` defines the core constants it relies on when core does not, so the Stream poller no longer stops on `DATA_INPUT_TYPE_STREAM_QUERY` and gets the plugin disabled.
+- Create no Device when the creation lock cannot be taken within 10 seconds; the sender is retried in a later batch instead of getting a second Device.
+- CI waits for the Stream poller to finish and fails on `PHP ERROR` and `DISABLING PLUGIN` log lines.
 - Fix the Device and class filters on Data Streams > Metrics and Data Streams > Devices, which compared a hostname or class name with a number and so were ignored, and encode the filter values in their URLs.
 - Add a Roadmap section to the README.
 - Make Data Streams > Templates decide which Graph Templates get graphs: it lists each provider with the Graph Templates of its Stream Data templates and Stream Data Queries, and the Stream poller only creates graphs of the associated ones, so a template still being built makes none. The plugin's own templates, recognized by the hashes in `templates/*.xml`, are associated when imported; anything else starts Not Associated. The page used to list every provider against every Stream Data template, recorded nothing, and its Delete, Associate and Disassociate actions deleted, disabled and enabled Stream Providers instead.

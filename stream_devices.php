@@ -22,6 +22,8 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/includes/constants.php');
+
 chdir('../../');
 require('./include/auth.php');
 require_once($config['base_path'] . '/plugins/stream/includes/functions.php');

@@ -50,10 +50,7 @@ require_once(__DIR__ . '/graphs.php');
  * changing its own Device Template.
  */
 
-// Cacti 1.2.32 and develop define the Stream Device availability method
-if (!defined('AVAIL_STREAM')) {
-	define('AVAIL_STREAM', 7);
-}
+require_once(__DIR__ . '/constants.php');
 
 /**
  * How senders find existing Devices that are not Stream Devices.

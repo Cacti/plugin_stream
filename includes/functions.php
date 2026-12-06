@@ -34,10 +34,7 @@ require_once(__DIR__ . '/rules.php');
 require_once(__DIR__ . '/statsd.php');
 require_once(__DIR__ . '/status.php');
 
-// Cacti 1.2.32 and develop define the Stream Device availability method
-if (!defined('AVAIL_STREAM')) {
-	define('AVAIL_STREAM', 7);
-}
+require_once(__DIR__ . '/constants.php');
 
 /**
  * Parses a collectd write_http payload in the JSON format, turns every value
@@ -711,7 +708,10 @@ function stream_detect_templates_and_store(&$saves) {
 			$lock = $create ? 'cacti_stream_device_' . md5((string) $s['host']) : '';
 
 			if ($create) {
-				db_fetch_cell_prepared('SELECT GET_LOCK(?, 10)', array($lock));
+				// 0 is a timeout while another worker is still creating it, NULL an error; a later batch retries the sender
+				if ((int) db_fetch_cell_prepared('SELECT GET_LOCK(?, 10)', array($lock)) !== 1) {
+					continue;
+				}
 
 				stream_cache_delete('host', (string) $s['host']);
 
