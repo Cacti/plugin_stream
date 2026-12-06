@@ -358,6 +358,17 @@ function stream_setup_table() {
 	api_plugin_db_table_create ('stream', 'stream_classes_detected', stream_create_definition($data));
 
 	$data = array();
+	$data['columns'][] = array('name' => 'local_data_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_received', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['columns'][] = array('name' => 'last_sample', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['local_data_id'];
+	$data['keys'][] = array('name' => 'last_received', 'columns' => 'last_received');
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'When each Stream data source last received a value, for silent data source detection';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_data_source_status', stream_create_definition($data));
+
+	$data = array();
 	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'state', 'type' => 'mediumtext', 'NULL' => true);

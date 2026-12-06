@@ -144,3 +144,12 @@ it('hands values to poller_output plugins one sample time at a time, as Cacti\'s
 		),
 	));
 });
+
+it('finds the data sources silent for longer than their Device timeout', function () {
+	expect(stream_silent_data_sources(array(
+		array('local_data_id' => 1, 'age' => '300', 'stream_timeout' => 0),
+		array('local_data_id' => 2, 'age' => '301', 'stream_timeout' => 0),
+		array('local_data_id' => 3, 'age' => '600', 'stream_timeout' => 900),
+		array('local_data_id' => 4, 'age' => '61',  'stream_timeout' => 60),
+	), 300))->toBe(array(2, 4));
+});

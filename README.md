@@ -43,11 +43,20 @@ plugin would conflict with the copy Cacti loads.
 
 ## Device Templates
 
-`templates/stream_device_templates.xml` holds five Device Templates, with
-their Graph Templates, Data Templates, Stream Data Queries and the two Stream
-data input methods, in one Cacti 1.2.32 template file. Import it from
-**Import/Export > Import Templates**, or with
-`php cli/import_template.php --profile-id=N --filename=plugins/stream/templates/stream_device_templates.xml`.
+`templates/` holds one file per Device Template, as Cacti's **Export
+Templates** writes them: `cacti_host_template_<name>.xml`, each with its
+Graph Templates, Data Templates, Stream Data Queries, the Stream data input
+methods and everything else it needs, in Cacti 1.2.32 format. Import the
+ones you want from **Import/Export > Import Templates**, or all of them with
+
+```shell
+for file in plugins/stream/templates/cacti_host_template_*.xml; do
+  php cli/import_template.php --profile-id=N --filename=$file
+done
+```
+
+Objects that several Device Templates share, such as the application data
+queries, are in each of their files and import as the same object.
 
 Cacti gives imported Data Templates the Data Source Profile chosen at import
 time, not the one in the file. Choose **1 Minute Collection** (`--profile-id`

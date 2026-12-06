@@ -68,7 +68,7 @@ function plugin_stream_install() {
  * @return void
  */
 function stream_setup_realm() {
-	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_rules.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
+	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
 }
 
 /**
@@ -240,6 +240,7 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_providers.php'] = __('Providers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_receivers.php'] = __('Receivers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_devices.php']   = __('Devices', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_data_sources.php'] = __('Data Sources', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_rules.php']     = __('Device Rules', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_templates.php'] = __('Templates', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Metrics', 'stream');
@@ -248,7 +249,7 @@ function stream_config_arrays() {
 	$menu = $menu2;
 
 	if (function_exists('auth_augment_roles')) {
-		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_rules.php', 'stream_metrics.php'));
+		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_data_sources.php', 'stream_rules.php', 'stream_metrics.php'));
 	}
 
 	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';
@@ -294,6 +295,13 @@ function stream_draw_navigation_text($nav) {
 		'mapping' => 'stream_providers.php:',
 		'url' => 'stream_providers.php',
 		'level' => '1'
+	);
+
+	$nav['stream_data_sources.php:'] = array(
+		'title' => __('Stream Data Sources', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_data_sources.php',
+		'level' => '0'
 	);
 
 	$nav['stream_rules.php:'] = array(

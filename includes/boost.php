@@ -253,6 +253,8 @@ function stream_write_boost(array $saves): int {
 		return 0;
 	}
 
+	stream_record_received($rows);
+
 	if (read_config_option('stream_poller_output') == 'on') {
 		stream_poller_output($rows);
 	}
@@ -355,4 +357,115 @@ function stream_poller_output(array $rows): int {
 	}
 
 	return cacti_sizeof($arrays);
+}
+
+/**
+ * Records when each data source of a batch received a value and the time of
+ * its newest sample, for the Data Sources page and silent data source checks.
+ *
+ * @param array $rows Boost rows: local_data_id, rrd_name, time, output.
+ *
+ * @return void
+ */
+function stream_record_received(array $rows): void {
+	$newest = array();
+
+	foreach ($rows as $row) {
+		$newest[$row['local_data_id']] = max($newest[$row['local_data_id']] ?? 0, (int) $row['time']);
+	}
+
+	$sql    = array();
+	$params = array();
+
+	foreach ($newest as $local_data_id => $time) {
+		$sql[] = '(?, NOW(), FROM_UNIXTIME(?))';
+
+		array_push($params, $local_data_id, $time);
+	}
+
+	if (cacti_sizeof($sql)) {
+		db_execute_prepared('INSERT INTO stream_data_source_status
+			(local_data_id, last_received, last_sample)
+			VALUES ' . implode(', ', $sql) . '
+			ON DUPLICATE KEY UPDATE
+				last_received = VALUES(last_received),
+				last_sample = GREATEST(last_sample, VALUES(last_sample))',
+			$params);
+	}
+}
+
+/**
+ * Picks the data sources that have gone silent: no value for longer than
+ * their Device's Stream Device Down Timeout.
+ *
+ * @param array $data_sources    Rows of local_data_id, age (seconds since the
+ *                               last value) and stream_timeout (0 for the
+ *                               Stream setting).
+ * @param int   $default_timeout The Stream setting, in seconds.
+ *
+ * @return array The silent local_data_ids.
+ */
+function stream_silent_data_sources(array $data_sources, int $default_timeout): array {
+	$silent = array();
+
+	foreach ($data_sources as $ds) {
+		$timeout = (int) $ds['stream_timeout'] > 0 ? (int) $ds['stream_timeout'] : $default_timeout;
+
+		if ((int) $ds['age'] > $timeout) {
+			$silent[] = (int) $ds['local_data_id'];
+		}
+	}
+
+	return $silent;
+}
+
+/**
+ * Hands thold and the other poller_output plugins an unknown value ('U') for
+ * every silent data source of a Data Collector's Stream Devices that are up,
+ * so their thresholds show the value as unavailable instead of keeping the
+ * last one.  A Device that is down is left to Cacti's Device status.  Run
+ * once per polling cycle.
+ *
+ * @param int $poller_id The Data Collector.
+ *
+ * @return int The number of silent data sources.
+ */
+function stream_poller_output_silent(int $poller_id): int {
+	if (read_config_option('stream_poller_output') != 'on') {
+		return 0;
+	}
+
+	$data_sources = db_fetch_assoc_prepared('SELECT s.local_data_id, h.stream_timeout,
+		TIMESTAMPDIFF(SECOND, s.last_received, NOW()) AS age
+		FROM stream_data_source_status AS s
+		INNER JOIN data_local AS dl
+		ON dl.id = s.local_data_id
+		INNER JOIN host AS h
+		ON h.id = dl.host_id
+		WHERE h.poller_id = ?
+		AND h.availability_method = ?
+		AND h.status = ?
+		AND h.disabled = ""
+		AND h.deleted = ""',
+		array($poller_id, AVAIL_STREAM, HOST_UP));
+
+	$default = (int) read_config_option('stream_down_timeout');
+	$silent  = stream_silent_data_sources($data_sources, $default > 0 ? $default : 300);
+
+	if (!cacti_sizeof($silent)) {
+		return 0;
+	}
+
+	$rows = array();
+	$now  = time();
+
+	foreach (db_fetch_assoc('SELECT local_data_id, data_source_name
+		FROM data_template_rrd
+		WHERE local_data_id IN (' . implode(', ', array_map('intval', $silent)) . ')') as $rrd) {
+		$rows[] = array('local_data_id' => (int) $rrd['local_data_id'], 'rrd_name' => $rrd['data_source_name'], 'time' => $now, 'output' => 'U');
+	}
+
+	stream_poller_output($rows);
+
+	return cacti_sizeof($silent);
 }

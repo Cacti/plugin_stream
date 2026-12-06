@@ -3,7 +3,8 @@
         "composer.json",
         "composer.lock",
         "vendor/",
-        "templates/resource/"
+        "templates/resource/",
+        "templates/stream_device_templates.xml"
     ],
     "expected": [
         "catalogue/",
@@ -23,6 +24,7 @@
         "service/",
         "setup.php",
         "stream.php",
+        "stream_data_sources.php",
         "stream_devices.php",
         "stream_metrics.php",
         "stream_providers.php",

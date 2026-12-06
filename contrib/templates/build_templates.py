@@ -21,8 +21,9 @@ Writes, from the specification in this file and the catalogue documents:
   BUILD_DIR/stream_device_templates.import.xml               Cacti template XML
 
 build_templates.sh imports the template XML into a scratch Cacti 1.2.32
-database and exports it again, so the shipped
-templates/stream_device_templates.xml is genuine Cacti 1.2.32 export output.
+database and exports each Device Template again, so the shipped
+templates/cacti_host_template_<name>.xml files are genuine Cacti 1.2.32 export
+output, one per Device Template with its dependencies.
 Every object's hash is derived from a stable key, so rebuilding never changes
 a hash and an updated package imports over the previous one.
 

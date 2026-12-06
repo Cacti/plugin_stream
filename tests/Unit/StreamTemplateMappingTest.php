@@ -23,7 +23,7 @@
 */
 
 /*
- * The Stream Device Templates in templates/stream_device_templates.xml, their
+ * The Stream Device Templates in templates/cacti_host_template_*.xml, their
  * Stream data query files in resource/stream_queries, the catalogue and the
  * example payloads in tests/fixtures must agree: every data source a template
  * stores is catalogued, the example data of each provider fills every one of
@@ -46,21 +46,37 @@ const STREAM_TEST_FIELD_CLASS    = '1d85beeb34e5329ca28ce150666e72ad';
 const STREAM_TEST_STREAM_DATA    = '7ed649bfa9cd627d7482b7700e88db53';
 
 /**
- * The objects of the template file, keyed by type code and hash.
+ * The Device Template files, one per Device Template as Cacti exports them.
+ */
+function stream_test_template_files(): array {
+	return glob(__DIR__ . '/../../templates/cacti_host_template_*.xml');
+}
+
+/**
+ * The objects of the template files, keyed by type code and hash.  Objects
+ * that several Device Templates share appear in each of their files.
  */
 function stream_test_templates(): array {
 	static $objects = null;
 
 	if ($objects === null) {
 		$objects = array();
-		$xml     = simplexml_load_file(__DIR__ . '/../../templates/stream_device_templates.xml');
 
-		foreach ($xml->children() as $tag => $node) {
-			$objects[substr($tag, 5, 2)][substr($tag, 11)] = $node;
+		foreach (stream_test_template_files() as $file) {
+			foreach (simplexml_load_file($file)->children() as $tag => $node) {
+				$objects[substr($tag, 5, 2)][substr($tag, 11)] = $node;
+			}
 		}
 	}
 
 	return $objects;
+}
+
+/**
+ * All the template files as one string.
+ */
+function stream_test_template_xml(): string {
+	return implode("\n", array_map('file_get_contents', stream_test_template_files()));
 }
 
 /**
@@ -180,7 +196,9 @@ it('ships five Device Templates with Device Classes and the 1.2.32 hash version'
 		$devices[(string) $node->name] = (string) $node->class;
 	}
 
-	expect($devices)->toBe(array(
+	ksort($devices);
+
+	expect($devices)->toEqualCanonicalizing(array(
 		'Telegraf Linux Host'         => 'linux',
 		'collectd Linux Host'         => 'linux',
 		'Telegraf Windows Host'       => 'windows',
@@ -188,11 +206,52 @@ it('ships five Device Templates with Device Classes and the 1.2.32 hash version'
 		'Telegraf StatsD Application' => 'application',
 	));
 
-	$xml = file_get_contents(__DIR__ . '/../../templates/stream_device_templates.xml');
+	$xml = stream_test_template_xml();
 
 	preg_match_all('/<hash_[0-9]{2}([0-9]{4})[0-9a-f]{32}>/', $xml, $versions);
 
 	expect(array_unique($versions[1]))->toBe(array('0103'));
+});
+
+it('ships one file per Device Template, named and self contained as Cacti exports it', function () {
+	$files = array();
+
+	foreach (stream_test_template_files() as $file) {
+		$xml   = simplexml_load_file($file);
+		$hosts = array();
+		$have  = array();
+
+		foreach ($xml->children() as $tag => $node) {
+			$have[substr($tag, 5)] = true;
+
+			if (substr($tag, 5, 2) == '02') {
+				$hosts[] = (string) $node->name;
+			}
+		}
+
+		expect($hosts)->toHaveCount(1);
+
+		$files[basename($file)] = $hosts[0];
+
+		// Every hash the file refers to is defined in the same file, at the top or inside an object
+		preg_match_all('/<hash_([0-9]{2}[0-9]{4}[0-9a-f]{32})>/', file_get_contents($file), $defined);
+
+		$have += array_fill_keys($defined[1], true);
+
+		preg_match_all('/>hash_([0-9]{2}[0-9]{4}[0-9a-f]{32})</', file_get_contents($file), $refs);
+
+		foreach (array_unique($refs[1]) as $ref) {
+			expect($have)->toHaveKey($ref, basename($file) . " refers to hash_$ref without defining it");
+		}
+	}
+
+	expect($files)->toBe(array(
+		'cacti_host_template_collectd_linux_host.xml'          => 'collectd Linux Host',
+		'cacti_host_template_statsd_application.xml'           => 'StatsD Application',
+		'cacti_host_template_telegraf_linux_host.xml'          => 'Telegraf Linux Host',
+		'cacti_host_template_telegraf_statsd_application.xml'  => 'Telegraf StatsD Application',
+		'cacti_host_template_telegraf_windows_host.xml'        => 'Telegraf Windows Host',
+	));
 });
 
 it('stores only catalogued data sources in every Stream Data template', function () {
@@ -271,7 +330,9 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 		}), $query['stream']);
 	}
 
-	expect($indexes)->toBe(array(
+	ksort($indexes);
+
+	expect($indexes)->toEqualCanonicalizing(array(
 		'Telegraf - CPU'                       => array('cpu-total', 'cpu0', 'cpu1', 'cpu2', 'cpu3'),
 		'Telegraf - Disk Space'                => array('/', '/dev', '/home', '/mnt', '/net'),
 		'Telegraf - Disk I/O'                  => array('centos/var_log', 'sda', 'sda1'),
@@ -386,7 +447,7 @@ it('finds each Telegraf statsd metric with the data query of its type', function
 });
 
 it('picks the Device Template of new Devices by provider and the metric that found them', function () {
-	$xml = file_get_contents(__DIR__ . '/../../templates/stream_device_templates.xml');
+	$xml = stream_test_template_xml();
 
 	$cases = array(
 		array('telegraf', array('class' => 'cpu', 'tags' => '{}'), 'telegraf_linux', 'Telegraf Linux Host'),

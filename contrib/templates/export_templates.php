@@ -23,16 +23,17 @@
 */
 
 /*
- * Exports the Stream Device Templates from the Cacti database it runs in
- * into a single template XML file, using Cacti's own export code so the
- * file has exactly the layout and hashes of that Cacti version.  Graph
- * template classes, which Cacti 1.2.x cannot store, are copied in from the
- * import file so Cacti 1.3 and later keep them.
+ * Exports each Stream Device Template from the Cacti database it runs in
+ * into its own template file with all its dependencies, using Cacti's own
+ * export code, so every file is exactly what Import/Export > Export
+ * Templates would produce, named cacti_host_template_<name>.xml as Cacti
+ * names it.  Graph template classes, which Cacti 1.2.x cannot store, are
+ * copied in from the import file so Cacti 1.3 and later keep them.
  *
  * Run from a Cacti 1.2.32 directory after importing the build output of
  * build_templates.py:
  *
- *   php export_templates.php IMPORT_XML OUTPUT_XML
+ *   php export_templates.php IMPORT_XML OUTPUT_DIR
  */
 
 if ($argc == 3 && $argv[1] == '--verify') {
@@ -42,8 +43,8 @@ if ($argc == 3 && $argv[1] == '--verify') {
 	exit(stream_verify_device_templates($argv[2]) ? 0 : 1);
 }
 
-if ($argc != 3) {
-	fwrite(STDERR, "usage: export_templates.php IMPORT_XML OUTPUT_XML | --verify EXPORTED_XML\n");
+if ($argc != 3 || !is_dir($argv[2])) {
+	fwrite(STDERR, "usage: export_templates.php IMPORT_XML OUTPUT_DIR | --verify EXPORTED_XML\n");
 	exit(1);
 }
 
@@ -58,46 +59,35 @@ if ($import === false) {
 	exit(1);
 }
 
+// The graph template classes of the import file
+preg_match_all('/<(hash_00[0-9]{4}[0-9a-f]{32})>\s*<name>[^<]*<\/name>\s*<class>([^<]*)<\/class>/', $import, $classes, PREG_SET_ORDER);
+
 // The device templates in the order the import file defines them
 preg_match_all('/<hash_02[0-9]{4}([0-9a-f]{32})>/', $import, $matches);
 
-$objects = array();
-
 foreach ($matches[1] as $hash) {
-	$id = db_fetch_cell_prepared('SELECT id FROM host_template WHERE hash = ?', array($hash));
+	$template = db_fetch_row_prepared('SELECT id, name FROM host_template WHERE hash = ?', array($hash));
 
-	if (empty($id)) {
+	if (!cacti_sizeof($template)) {
 		fwrite(STDERR, "Device Template $hash is not in the database\n");
 		exit(1);
 	}
 
-	$xml = get_item_xml('host_template', $id, true);
+	$xml = get_item_xml('host_template', $template['id'], true);
 
-	// Keep the first copy of every object; the device templates share their dependencies
-	preg_match_all('/\n\t<(hash_[0-9a-f]{38})>.*?\n\t<\/\1>/s', $xml, $blocks, PREG_SET_ORDER);
-
-	foreach ($blocks as $block) {
-		if (!isset($objects[$block[1]])) {
-			$objects[$block[1]] = $block[0];
-		}
+	foreach ($classes as $class) {
+		$xml = preg_replace('/(\n\t<' . $class[1] . '>\n\t\t<name>[^<]*<\/name>\n)(?!\t\t<class>)/', '$1' . "\t\t<class>" . $class[2] . "</class>\n", $xml, 1);
 	}
-}
 
-// Copy the graph template classes from the import file
-preg_match_all('/<(hash_00[0-9]{4}[0-9a-f]{32})>\s*<name>[^<]*<\/name>\s*<class>([^<]*)<\/class>/', $import, $classes, PREG_SET_ORDER);
+	$file = $argv[2] . '/cacti_host_template_' . strtolower(clean_up_file_name($template['name'])) . '.xml';
 
-foreach ($classes as $class) {
-	if (isset($objects[$class[1]]) && strpos($objects[$class[1]], '<class>') === false) {
-		$objects[$class[1]] = preg_replace('/(<\/name>\n)/', '$1' . "\t\t<class>" . $class[2] . "</class>\n", $objects[$class[1]], 1);
+	if (file_put_contents($file, $xml) === false) {
+		fwrite(STDERR, "Unable to write $file\n");
+		exit(1);
 	}
-}
 
-if (file_put_contents($argv[2], "<cacti>" . implode('', $objects) . "\n</cacti>\n") === false) {
-	fwrite(STDERR, "Unable to write {$argv[2]}\n");
-	exit(1);
+	printf("%s: %d objects\n", basename($file), preg_match_all('/\n\t<hash_[0-9a-f]{38}>/', $xml));
 }
-
-printf("%d objects exported to %s\n", cacti_sizeof($objects), $argv[2]);
 
 /**
  * Checks that every Device Template in an exported file is associated in the

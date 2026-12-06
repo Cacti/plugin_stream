@@ -777,7 +777,7 @@ function stream_rrd_value(string $value, string $dstype, float $scale = 1.0): st
 }
 
 /**
- * Names the Stream Device Template (templates/stream_device_templates.xml)
+ * Names the Stream Device Template (templates/cacti_host_template_*.xml)
  * suited to a new Device, from the provider and the first metric it sent.
  *
  * @param string $provider The provider name.

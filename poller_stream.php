@@ -118,6 +118,7 @@ if ($config['poller_id'] == 1) {
 
 $reindexed = 0;
 $statsd    = 0;
+$silent    = 0;
 $status    = array('up' => 0, 'down' => 0);
 
 if (stream_use_main_database()) {
@@ -131,13 +132,16 @@ if (stream_use_main_database()) {
 	$status = stream_update_device_status((int) $config['poller_id']);
 
 	stream_mirror_device_status((int) $config['poller_id']);
+
+	/* thresholds of data sources that stopped receiving values show them as unknown */
+	$silent = stream_poller_output_silent((int) $config['poller_id']);
 } else {
 	cacti_log(sprintf('NOTE: Data Collector %d is %s, so Stream Device status and data queries wait until it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
 }
 
 $end = microtime(true);
 
-cacti_log(sprintf('STREAM STATS: Time:%0.2f StatsD:%d Reindexed:%d DevicesUp:%d DevicesDown:%d', $end - $start, $statsd, $reindexed, $status['up'], $status['down']), false, 'SYSTEM');
+cacti_log(sprintf('STREAM STATS: Time:%0.2f StatsD:%d Reindexed:%d DevicesUp:%d DevicesDown:%d SilentDataSources:%d', $end - $start, $statsd, $reindexed, $status['up'], $status['down'], $silent), false, 'SYSTEM');
 
 if (!$force) {
 	unregister_process('stream', 'poller', $config['poller_id']);
@@ -151,6 +155,12 @@ if (!$force) {
  * @return void
  */
 function stream_maintenance() {
+	db_execute('DELETE s
+		FROM stream_data_source_status AS s
+		LEFT JOIN data_local AS dl
+		ON dl.id = s.local_data_id
+		WHERE dl.id IS NULL');
+
 	db_execute('OPTIMIZE TABLE stream_metrics_last');
 }
 

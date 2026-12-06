@@ -8,14 +8,15 @@
 # | of the License, or (at your option) any later version.                  |
 # +-------------------------------------------------------------------------+
 #
-# Rebuilds templates/stream_device_templates.xml and the Stream data query
-# files in templates/resource/stream_queries/.
+# Rebuilds the Device Template files templates/cacti_host_template_*.xml, one
+# per Device Template with all its dependencies as Cacti exports them, and the
+# Stream data query files in resource/stream_queries/.
 #
 # CACTI_DIR must be a Cacti 1.2.32 installation with a scratch database (the
 # templates are imported into it), whose plugins/stream directory holds a copy
 # of this plugin so the data query paths resolve.  The device templates are
-# imported, exported with Cacti's own export code, and imported once more to
-# prove the exported file is stable.
+# imported, exported with Cacti's own export code, and each exported file is
+# imported once more on its own to prove it is complete and stable.
 #
 # Usage: contrib/templates/build_templates.sh CACTI_DIR
 
@@ -45,6 +46,13 @@ if [ -z "$PROFILE_ID" ]; then
 	exit 1
 fi
 
+# Cacti 1.2.x's cacti.sql ships data_input_data rows of data templates it does not ship.  New data
+# templates that reuse those ids would inherit them and export a reference to the SNMP IP Address field.
+# A row whose field belongs to another data input method than its data template's is such a leftover.
+php -r 'chdir($argv[1]); include("include/cli_check.php");
+	db_execute("DELETE did FROM data_input_data AS did LEFT JOIN data_template_data AS dtd ON dtd.id = did.data_template_data_id WHERE dtd.id IS NULL");
+	db_execute("DELETE did FROM data_input_data AS did INNER JOIN data_template_data AS dtd ON dtd.id = did.data_template_data_id INNER JOIN data_input_fields AS dif ON dif.id = did.data_input_field_id WHERE dif.data_input_id != dtd.data_input_id");' "$CACTI_DIR"
+
 php cli/import_template.php --profile-id="$PROFILE_ID" --filename="$BUILD_DIR/stream_device_templates.import.xml" > "$BUILD_DIR/import.log"
 
 if grep -q '\[fail\]' "$BUILD_DIR/import.log"; then
@@ -52,22 +60,24 @@ if grep -q '\[fail\]' "$BUILD_DIR/import.log"; then
 	exit 1
 fi
 
-php "$PLUGIN_DIR/contrib/templates/export_templates.php" "$BUILD_DIR/stream_device_templates.import.xml" "$BUILD_DIR/stream_device_templates.xml"
+mkdir -p "$BUILD_DIR/templates"
 
-# Importing the exported file twice must leave every object unchanged the second time.  Cacti
-# 1.2.x compares a Device Template with every Graph Template and Data Query in the file, so
-# with several Device Templates in one file they always report "updated"; their associations
-# are checked in the database instead.
-php cli/import_template.php --profile-id="$PROFILE_ID" --filename="$BUILD_DIR/stream_device_templates.xml" > /dev/null
-php cli/import_template.php --profile-id="$PROFILE_ID" --filename="$BUILD_DIR/stream_device_templates.xml" > "$BUILD_DIR/reimport.log"
+php "$PLUGIN_DIR/contrib/templates/export_templates.php" "$BUILD_DIR/stream_device_templates.import.xml" "$BUILD_DIR/templates"
 
-if awk '/^Device Template/ { device = 1; next } /^[A-Z][A-Za-z ]+$/ { device = 0 } /\[(new|updated|fail)\]/ && !(device && /\[updated\]/) { print; bad = 1 } END { exit !bad }' "$BUILD_DIR/reimport.log" >&2; then
-	echo "build_templates.sh: the exported templates do not import unchanged" >&2
-	exit 1
-fi
+# Importing an exported file twice must leave every object unchanged the second time
+for file in "$BUILD_DIR"/templates/*.xml; do
+	php cli/import_template.php --profile-id="$PROFILE_ID" --filename="$file" > /dev/null
+	php cli/import_template.php --profile-id="$PROFILE_ID" --filename="$file" > "$BUILD_DIR/reimport.log"
 
-php "$PLUGIN_DIR/contrib/templates/export_templates.php" --verify "$BUILD_DIR/stream_device_templates.xml"
+	if grep -E '\[(new|updated|fail)\]' "$BUILD_DIR/reimport.log" >&2; then
+		echo "build_templates.sh: $(basename "$file") does not import unchanged" >&2
+		exit 1
+	fi
 
-cp "$BUILD_DIR/stream_device_templates.xml" "$PLUGIN_DIR/templates/stream_device_templates.xml"
+	php "$PLUGIN_DIR/contrib/templates/export_templates.php" --verify "$file"
+done
 
-echo "templates/stream_device_templates.xml rebuilt"
+rm -f "$PLUGIN_DIR"/templates/*.xml
+cp "$BUILD_DIR"/templates/*.xml "$PLUGIN_DIR/templates/"
+
+echo "templates/cacti_host_template_*.xml rebuilt"
