@@ -881,6 +881,30 @@ sudo systemctl restart stream-receiver
 
 (or the equivalent `service`/`init.d` command on non-systemd systems). See the README in the `service` folder for the initial service setup.
 
+## Roadmap
+
+Planned after the first release:
+
+* **Thresholds:** thold templates for the shipped Device Templates, so stream
+  Devices get alerts as they get graphs.
+* **gNMI / OpenConfig:** Device Templates for the OpenConfig paths the
+  catalogue already lists.
+* **Cisco QoS:** templates for `Cisco-IOS-XE-qos-oper` and
+  `Cisco-IOS-XR-qos-ma-oper`, indexed by interface, policy and class rather
+  than by class name alone.
+* **Stream Data Queries:** move `resource/stream_queries` into Cacti core or
+  into Device Packages, so the XML files travel with their templates.
+* **Remote Data Collectors:** test and support Devices that are attached to a
+  sender on a remote Data Collector.
+* **Shipped template edits:** notice when a shipped Graph Template has been
+  changed locally and return it to Not Associated until it is associated
+  again.
+* **Code quality:** clear the php-cs-fixer and PHPStan backlog and turn both
+  checks back on in CI.
+* **Translations:** native-speaker review of the machine translated
+  catalogues, starting with the less common languages such as Kinyarwanda
+  (rw-RW).
+
 ## Possible Bugs and Feature Enhancements
 
 Current limitations:

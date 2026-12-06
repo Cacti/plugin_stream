@@ -457,7 +457,7 @@ function providers() {
 
 			function applyFilter() {
 				strURL  = 'stream_providers.php?header=false';
-				strURL += '&filter='+$('#filter').val();
+				strURL += '&filter='+encodeURIComponent($('#filter').val());
 				strURL += '&rows='+$('#rows').val();
 				strURL += '&inuse='+$('#inuse').is(':checked');
 

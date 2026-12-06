@@ -157,7 +157,7 @@ function stream_metrics() {
 
 							if (cacti_sizeof($hosts)) {
 								foreach ($hosts as $h) {
-									print "<option value='" . $h['host'] . "'"; if (get_request_var('host') == $h['host']) { print ' selected'; } print '>' . html_escape($h['host']) . '</option>';
+									print "<option value='" . html_escape($h['host']) . "'"; if (get_request_var('host') == $h['host']) { print ' selected'; } print '>' . html_escape($h['host']) . '</option>';
 								}
 							}
 							?>
@@ -198,7 +198,7 @@ function stream_metrics() {
 
 							if (cacti_sizeof($classes)) {
 								foreach ($classes as $c) {
-									print "<option value='" . $c['class'] . "'"; if (get_request_var('class') == $c['class']) { print ' selected'; } print '>' . html_escape($c['class']) . '</option>';
+									print "<option value='" . html_escape($c['class']) . "'"; if (get_request_var('class') == $c['class']) { print ' selected'; } print '>' . html_escape($c['class']) . '</option>';
 								}
 							}
 							?>
@@ -247,11 +247,11 @@ function stream_metrics() {
 
 			function applyFilter() {
 				strURL  = 'stream_metrics.php?header=false';
-				strURL += '&host='+$('#host').val();
+				strURL += '&host='+encodeURIComponent($('#host').val());
 				strURL += '&receiver='+$('#receiver').val();
-				strURL += '&class='+$('#class').val();
+				strURL += '&class='+encodeURIComponent($('#class').val());
 				strURL += '&template='+$('#template').val();
-				strURL += '&filter='+$('#filter').val();
+				strURL += '&filter='+encodeURIComponent($('#filter').val());
 				strURL += '&rows='+$('#rows').val();
 
 				loadIt(strURL);
@@ -323,12 +323,12 @@ function stream_metrics() {
 		$sql_params[] = get_request_var('receiver');
 	}
 
-	if (get_request_var('host') > 0) {
+	if (get_request_var('host') != '-1' && get_request_var('host') != '') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' smu.host = ?';
 		$sql_params[] = get_request_var('host');
 	}
 
-	if (get_request_var('class') > 0) {
+	if (get_request_var('class') != '-1' && get_request_var('class') != '') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' smu.class = ?';
 		$sql_params[] = get_request_var('class');
 	}

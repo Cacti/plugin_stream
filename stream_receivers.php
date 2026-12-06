@@ -581,7 +581,7 @@ function receivers() {
 
 			function applyFilter() {
 				strURL  = 'stream_receivers.php?header=false';
-				strURL += '&filter='+$('#filter').val();
+				strURL += '&filter='+encodeURIComponent($('#filter').val());
 				strURL += '&rows='+$('#rows').val();
 				strURL += '&inuse='+$('#inuse').is(':checked');
 
