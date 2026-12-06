@@ -104,7 +104,7 @@ Every inbound metric is stored as `class`, `class_index` and `field`:
 | Key | Required | Meaning |
 |-----|----------|---------|
 | `field` | yes | The field name as it arrives, unique within the class |
-| `ds_name` | yes | The Cacti data source name: 1 to 19 of `A-Z a-z 0-9 _`, unique within the class |
+| `ds_name` | yes | The Cacti data source name: 1 to 19 of `A-Z a-z 0-9 _`, unique within the class without regard to case |
 | `type` | yes | `GAUGE`, `COUNTER`, `DERIVE` or `ABSOLUTE` |
 | `unit` | no | Unit of the stored value, for example `bytes`, `percent`, `seconds`, `celsius`, `watts` |
 | `min` / `max` | no | Number, or `null` for unknown (`U`), in the stored unit |

@@ -258,10 +258,11 @@ function stream_catalogue_validate(array $document, string $provider): array {
 
 			if (!is_string($ds_name) || !preg_match('/^[A-Za-z0-9_]{1,19}$/', $ds_name)) {
 				$errors[] = "$flabel has an invalid ds_name";
-			} elseif (isset($ds_names[$ds_name])) {
+			} elseif (isset($ds_names[strtolower($ds_name)])) {
+				// Names that differ only in case are easy to confuse in the user interface
 				$errors[] = "$flabel ds_name '$ds_name' is duplicated";
 			} else {
-				$ds_names[$ds_name] = true;
+				$ds_names[strtolower($ds_name)] = true;
 			}
 
 			if (!in_array($field['type'] ?? null, STREAM_CATALOGUE_TYPES, true)) {

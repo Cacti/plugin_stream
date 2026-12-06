@@ -1524,7 +1524,7 @@
         },
         {
           "field": "CronBatchWorker_batch_locked_events_per_sec",
-          "ds_name": "CrBtWrbtlcevpese",
+          "ds_name": "CrnBtcWrkBtLk_ev_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1534,7 +1534,7 @@
         },
         {
           "field": "CronBatchWorker_batch_locked_nanos_per_event",
-          "ds_name": "CrBtWrbtlcnnpeev",
+          "ds_name": "CrnBtcWrkBtLk_ns_pe",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -1552,7 +1552,7 @@
         },
         {
           "field": "CronBatchWorker_batch_locked_nanos_total_per_sec",
-          "ds_name": "CrBtWrbtlcnntopese",
+          "ds_name": "CrnBtcWrkBtLkNsToPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1571,7 +1571,7 @@
         },
         {
           "field": "CronBatchWorker_batch_unlocked_events_per_sec",
-          "ds_name": "CrBtWrbtunevpese",
+          "ds_name": "CrnBtcWrkBtUnlEv_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1581,7 +1581,7 @@
         },
         {
           "field": "CronBatchWorker_batch_unlocked_nanos_per_event",
-          "ds_name": "CrBtWrbtunnnpeev",
+          "ds_name": "CrnBtcWrkBtUnlNs_pe",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -1599,7 +1599,7 @@
         },
         {
           "field": "CronBatchWorker_batch_unlocked_nanos_total_per_sec",
-          "ds_name": "CrBtWrbtunnntopese",
+          "ds_name": "CrnBtcWrkBtUnNsToPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1654,7 +1654,7 @@
         },
         {
           "field": "TaskEventBatchWorker_batch_locked_events_per_sec",
-          "ds_name": "TsEvBtWrbtlcevpese",
+          "ds_name": "TskEvnBtcWrBtLkEvPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1664,7 +1664,7 @@
         },
         {
           "field": "TaskEventBatchWorker_batch_locked_nanos_per_event",
-          "ds_name": "TsEvBtWrbtlcnnpeev",
+          "ds_name": "TskEvnBtcWrBtLkNsPe",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -1673,7 +1673,7 @@
         },
         {
           "field": "TaskEventBatchWorker_batch_locked_nanos_total",
-          "ds_name": "TsEvBtWrbtlcnnto",
+          "ds_name": "TskEvnBtcWrBtLkNsTo",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -1682,7 +1682,7 @@
         },
         {
           "field": "TaskEventBatchWorker_batch_locked_nanos_total_per_sec",
-          "ds_name": "TsEvBtWrbtlcnnt_615",
+          "ds_name": "TskEvBtWrBtLkNsToPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1701,7 +1701,7 @@
         },
         {
           "field": "TaskEventBatchWorker_batch_unlocked_events_per_sec",
-          "ds_name": "TsEvBtWrbtunevpese",
+          "ds_name": "TskEvnBtcWrBtUnEvPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1711,7 +1711,7 @@
         },
         {
           "field": "TaskEventBatchWorker_batch_unlocked_nanos_per_event",
-          "ds_name": "TsEvBtWrbtunnnpeev",
+          "ds_name": "TskEvnBtcWrBtUnNsPe",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -1720,7 +1720,7 @@
         },
         {
           "field": "TaskEventBatchWorker_batch_unlocked_nanos_total",
-          "ds_name": "TsEvBtWrbtunnnto",
+          "ds_name": "TskEvnBtcWrBtUnNsTo",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -1729,7 +1729,7 @@
         },
         {
           "field": "TaskEventBatchWorker_batch_unlocked_nanos_total_per_sec",
-          "ds_name": "TsEvBtWrbtunnnt_b06",
+          "ds_name": "TskEvBtWrBtUnNsToPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1757,7 +1757,7 @@
         },
         {
           "field": "TaskEventBatchWorker_last_processed_batch_size",
-          "ds_name": "TsEvBtWrlsprbtsz",
+          "ds_name": "TskEvnBtcWrLsPrBtSz",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -1784,7 +1784,7 @@
         },
         {
           "field": "TaskGroupBatchWorker_batch_locked_events_per_sec",
-          "ds_name": "TsGrBtWrbtlcevpese",
+          "ds_name": "TskGrpBtcWrBtLkEvPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1794,7 +1794,7 @@
         },
         {
           "field": "TaskGroupBatchWorker_batch_locked_nanos_per_event",
-          "ds_name": "TsGrBtWrbtlcnnpeev",
+          "ds_name": "TskGrpBtcWrBtLkNsPe",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -1803,7 +1803,7 @@
         },
         {
           "field": "TaskGroupBatchWorker_batch_locked_nanos_total",
-          "ds_name": "TsGrBtWrbtlcnnto",
+          "ds_name": "TskGrpBtcWrBtLkNsTo",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -1812,7 +1812,7 @@
         },
         {
           "field": "TaskGroupBatchWorker_batch_locked_nanos_total_per_sec",
-          "ds_name": "TsGrBtWrbtlcnnt_c90",
+          "ds_name": "TskGrBtWrBtLkNsToPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1831,7 +1831,7 @@
         },
         {
           "field": "TaskGroupBatchWorker_batch_unlocked_events_per_sec",
-          "ds_name": "TsGrBtWrbtunevpese",
+          "ds_name": "TskGrpBtcWrBtUnEvPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1841,7 +1841,7 @@
         },
         {
           "field": "TaskGroupBatchWorker_batch_unlocked_nanos_per_event",
-          "ds_name": "TsGrBtWrbtunnnpeev",
+          "ds_name": "TskGrpBtcWrBtUnNsPe",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -1850,7 +1850,7 @@
         },
         {
           "field": "TaskGroupBatchWorker_batch_unlocked_nanos_total",
-          "ds_name": "TsGrBtWrbtunnnto",
+          "ds_name": "TskGrpBtcWrBtUnNsTo",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -1859,7 +1859,7 @@
         },
         {
           "field": "TaskGroupBatchWorker_batch_unlocked_nanos_total_per_sec",
-          "ds_name": "TsGrBtWrbtunnnt_3f2",
+          "ds_name": "TskGrBtWrBtUnNsToPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -1887,7 +1887,7 @@
         },
         {
           "field": "TaskGroupBatchWorker_last_processed_batch_size",
-          "ds_name": "TsGrBtWrlsprbtsz",
+          "ds_name": "TskGrpBtcWrLsPrBtSz",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -2212,7 +2212,7 @@
         },
         {
           "field": "http_200_responses_nanos_total_per_sec",
-          "ds_name": "ht20rsnntopese",
+          "ds_name": "htt200Rsp_ns_tot_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -2258,7 +2258,7 @@
         },
         {
           "field": "job_update_store_delete_all_events_per_sec",
-          "ds_name": "joupstdealevpese",
+          "ds_name": "jobUpdStDelAllEv_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -2268,7 +2268,7 @@
         },
         {
           "field": "job_update_store_delete_all_nanos_per_event",
-          "ds_name": "joupstdealnnpeev",
+          "ds_name": "jobUpdStDelAllNs_pe",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -2277,7 +2277,7 @@
         },
         {
           "field": "job_update_store_delete_all_nanos_total",
-          "ds_name": "joupstdealnnto",
+          "ds_name": "jobUpdStDelAllNsTot",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -2286,7 +2286,7 @@
         },
         {
           "field": "job_update_store_delete_all_nanos_total_per_sec",
-          "ds_name": "joupstdealnntopese",
+          "ds_name": "jobUpdStDelAlNsToPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -2296,7 +2296,7 @@
         },
         {
           "field": "job_update_store_fetch_details_query_events",
-          "ds_name": "joupstftdtqrev",
+          "ds_name": "jobUpdStFtcDtlQryEv",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -2305,7 +2305,7 @@
         },
         {
           "field": "job_update_store_fetch_details_query_events_per_sec",
-          "ds_name": "joupstftdtqrevpese",
+          "ds_name": "jobUpdStFtcDtQrEvPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -2315,7 +2315,7 @@
         },
         {
           "field": "job_update_store_fetch_details_query_nanos_per_event",
-          "ds_name": "joupstftdtqrnnpeev",
+          "ds_name": "jobUpdStFtcDtQrNsPe",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -2324,7 +2324,7 @@
         },
         {
           "field": "job_update_store_fetch_details_query_nanos_total",
-          "ds_name": "joupstftdtqrnnto",
+          "ds_name": "jobUpdStFtcDtQrNsTo",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -2333,7 +2333,7 @@
         },
         {
           "field": "job_update_store_fetch_details_query_nanos_total_per_sec",
-          "ds_name": "joupstftdtqrnnt_a0c",
+          "ds_name": "jobUpStFtDtQrNsToPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -2352,7 +2352,7 @@
         },
         {
           "field": "job_update_store_prune_history_events_per_sec",
-          "ds_name": "joupstprhsevpese",
+          "ds_name": "jobUpdStPrnHstEv_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -2362,7 +2362,7 @@
         },
         {
           "field": "job_update_store_prune_history_nanos_per_event",
-          "ds_name": "joupstprhsnnpeev",
+          "ds_name": "jobUpdStPrnHstNs_pe",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -2371,7 +2371,7 @@
         },
         {
           "field": "job_update_store_prune_history_nanos_total",
-          "ds_name": "joupstprhsnnto",
+          "ds_name": "jobUpdStPrnHstNsTot",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -2380,7 +2380,7 @@
         },
         {
           "field": "job_update_store_prune_history_nanos_total_per_sec",
-          "ds_name": "joupstprhsnntopese",
+          "ds_name": "jobUpdStPrnHsNsToPs",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -2444,7 +2444,7 @@
         },
         {
           "field": "jvm_gc_PS_MarkSweep_collection_time_ms",
-          "ds_name": "jvgcPSMrSwcltms",
+          "ds_name": "jvmGcPSMrkSwpCllTMs",
           "type": "GAUGE",
           "unit": "milliseconds",
           "value_type": "integer",
@@ -2668,7 +2668,7 @@
         },
         {
           "field": "log_entry_serialize_nanos_total_per_sec",
-          "ds_name": "loensrnntopese",
+          "ds_name": "logEntSrl_ns_tot_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -2715,7 +2715,7 @@
         },
         {
           "field": "log_manager_append_nanos_total_per_sec",
-          "ds_name": "lomnapnntopese",
+          "ds_name": "logMngApp_ns_tot_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -2762,7 +2762,7 @@
         },
         {
           "field": "log_manager_deflate_nanos_total_per_sec",
-          "ds_name": "lomndfnntopese",
+          "ds_name": "logMngDfl_ns_tot_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -7201,7 +7201,7 @@
         },
         {
           "field": "cap+",
-          "ds_name": "cap_525",
+          "ds_name": "cap_plus",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -7210,7 +7210,7 @@
         },
         {
           "field": "cap-",
-          "ds_name": "cap_33f",
+          "ds_name": "cap_minus",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -7723,7 +7723,7 @@
         },
         {
           "field": "dir+",
-          "ds_name": "dir_a5c",
+          "ds_name": "dir_plus",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -7732,7 +7732,7 @@
         },
         {
           "field": "dir-",
-          "ds_name": "dir_f4f",
+          "ds_name": "dir_minus",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -7804,7 +7804,7 @@
         },
         {
           "field": "dn+",
-          "ds_name": "dn_a4f",
+          "ds_name": "dn_plus",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -7813,7 +7813,7 @@
         },
         {
           "field": "dn-",
-          "ds_name": "dn_290",
+          "ds_name": "dn_minus",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -8342,7 +8342,7 @@
         },
         {
           "field": "ino+",
-          "ds_name": "ino_aa5",
+          "ds_name": "ino_plus",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -8351,7 +8351,7 @@
         },
         {
           "field": "ino-",
-          "ds_name": "ino_e24",
+          "ds_name": "ino_minus",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -15563,7 +15563,7 @@
         },
         {
           "field": "merge_tree_data_writer_blocks_already_sorted",
-          "ds_name": "mrtrdtwrblalsr",
+          "ds_name": "mrgTrDtWrtBlkAlrSrt",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -24452,7 +24452,7 @@
         },
         {
           "field": "cgroup_cpu_stat_number_of_elapsed_periods",
-          "ds_name": "cgcpstnuofelpr",
+          "ds_name": "cgrCpuSttNumElp_prd",
           "type": "DERIVE",
           "value_type": "float",
           "min": 0,
@@ -24461,7 +24461,7 @@
         },
         {
           "field": "cgroup_cpu_stat_number_of_times_throttled",
-          "ds_name": "cgcpstnuoftmth",
+          "ds_name": "cgrCpuSttNumTms_thr",
           "type": "DERIVE",
           "value_type": "float",
           "min": 0,
@@ -32300,26 +32300,6 @@
       ],
       "fields": [
         {
-          "field": "Jitter",
-          "ds_name": "Jitter",
-          "type": "GAUGE",
-          "unit": "milliseconds",
-          "value_type": "float",
-          "min": null,
-          "max": null,
-          "inferred": false
-        },
-        {
-          "field": "Latency",
-          "ds_name": "Latency",
-          "type": "GAUGE",
-          "unit": "milliseconds",
-          "value_type": "float",
-          "min": null,
-          "max": null,
-          "inferred": false
-        },
-        {
           "field": "Source",
           "ds_name": "Source",
           "type": "GAUGE",
@@ -32361,9 +32341,10 @@
           "field": "packet_loss",
           "ds_name": "packet_loss",
           "type": "GAUGE",
+          "unit": "percent",
           "value_type": "float",
-          "min": null,
-          "max": null,
+          "min": 0,
+          "max": 100,
           "inferred": false
         },
         {
@@ -36162,7 +36143,7 @@
         },
         {
           "field": "mq_mdcr_num_of_msg_req_comp_metadata",
-          "ds_name": "mqmdnuofmsrecmmt",
+          "ds_name": "mqMdcNumMsgReqCmpMt",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -36171,7 +36152,7 @@
         },
         {
           "field": "mq_mdcr_num_of_msg_req_sync_obj",
-          "ds_name": "mqmdnuofmsresyob",
+          "ds_name": "mqMdcNumMsgReqSynOb",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -36180,7 +36161,7 @@
         },
         {
           "field": "mq_num_of_msg_async_deletion_dir",
-          "ds_name": "mqnuofmsasdldi",
+          "ds_name": "mqNumMsgAsy_dlt_dir",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -36207,7 +36188,7 @@
         },
         {
           "field": "mq_num_of_msg_req_deletion_dir",
-          "ds_name": "mqnuofmsredldi",
+          "ds_name": "mqNumMsgReq_dlt_dir",
           "type": "GAUGE",
           "value_type": "float",
           "min": null,
@@ -41728,7 +41709,7 @@
         },
         {
           "field": "allocator/quota/roles/resources/offered_or_allocated",
-          "ds_name": "alqtrlrsoforal",
+          "ds_name": "allQtRlsRsrOffOrAll",
           "type": "GAUGE",
           "min": null,
           "max": null,
@@ -42456,7 +42437,7 @@
         },
         {
           "field": "master/task_lost/source_master/reason_invalid_offers",
-          "ds_name": "mstslssrmsrsinof",
+          "ds_name": "mstTskLstSrMsRsInOf",
           "type": "DERIVE",
           "min": 0,
           "max": null,
@@ -42464,7 +42445,7 @@
         },
         {
           "field": "master/task_lost/source_master/reason_slave_removed",
-          "ds_name": "mstslssrmsrsslrm",
+          "ds_name": "mstTskLstSrMsRsSlRm",
           "type": "GAUGE",
           "min": null,
           "max": null,
@@ -42472,7 +42453,7 @@
         },
         {
           "field": "master/task_lost/source_slave/reason_executor_terminated",
-          "ds_name": "mstslssrslrsextr",
+          "ds_name": "mstTskLstSrSlRsExTr",
           "type": "GAUGE",
           "min": null,
           "max": null,
@@ -42864,7 +42845,7 @@
         },
         {
           "field": "slave/executor_directory_max_allowed_age_secs",
-          "ds_name": "slexdrmaalagsc",
+          "ds_name": "slvExcDrcMaxAllAgSc",
           "type": "GAUGE",
           "unit": "seconds",
           "min": null,
@@ -58208,7 +58189,7 @@
         },
         {
           "field": "clocks_event_reason_hw_power_brake_slowdown",
-          "ds_name": "clevrshwpwbrsl",
+          "ds_name": "clcEvRsnHwPwrBrkSlw",
           "type": "GAUGE",
           "unit": "megahertz",
           "value_type": "integer",
@@ -58268,7 +58249,7 @@
         },
         {
           "field": "clocks_event_reasons_counters_hw_power_brake",
-          "ds_name": "clevrscnhwpwbr",
+          "ds_name": "clcEvRsnCtrHwPwrBrk",
           "type": "GAUGE",
           "unit": "megahertz",
           "value_type": "integer",
@@ -58278,7 +58259,7 @@
         },
         {
           "field": "clocks_event_reasons_counters_hw_therm_slowdown",
-          "ds_name": "clevrscnhwthsl",
+          "ds_name": "clcEvRsnCtrHwThrSlw",
           "type": "GAUGE",
           "unit": "megahertz",
           "value_type": "integer",
@@ -58288,7 +58269,7 @@
         },
         {
           "field": "clocks_event_reasons_counters_sw_power_cap",
-          "ds_name": "clevrscnswpwca",
+          "ds_name": "clcEvRsnCtrSwPwrCap",
           "type": "GAUGE",
           "unit": "megahertz",
           "value_type": "integer",
@@ -58298,7 +58279,7 @@
         },
         {
           "field": "clocks_event_reasons_counters_sw_therm_slowdown",
-          "ds_name": "clevrscnswthsl",
+          "ds_name": "clcEvRsnCtrSwThrSlw",
           "type": "GAUGE",
           "unit": "megahertz",
           "value_type": "integer",
@@ -68012,7 +67993,7 @@
         },
         {
           "field": "statistics_map_reduce_index_mapped_per_sec",
-          "ds_name": "stmardidmppese",
+          "ds_name": "sttMapRdcIdx_mpp_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -68022,7 +68003,7 @@
         },
         {
           "field": "statistics_map_reduce_index_reduced_per_sec",
-          "ds_name": "stmardidrdpese",
+          "ds_name": "sttMapRdcIdx_rdc_ps",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -68061,7 +68042,7 @@
         },
         {
           "field": "storage_documents_allocated_data_file_in_mb",
-          "ds_name": "stdcaldtflinmb",
+          "ds_name": "strDcs_all_dt_fl_mb",
           "type": "GAUGE",
           "unit": "megabytes",
           "value_type": "integer",
@@ -68071,7 +68052,7 @@
         },
         {
           "field": "storage_documents_used_data_file_in_mb",
-          "ds_name": "stdcusdtflinmb",
+          "ds_name": "strDcs_usd_dt_fl_mb",
           "type": "GAUGE",
           "unit": "megabytes",
           "value_type": "integer",
@@ -68081,7 +68062,7 @@
         },
         {
           "field": "storage_indexes_allocated_data_file_in_mb",
-          "ds_name": "stinaldtflinmb",
+          "ds_name": "strInd_all_dt_fl_mb",
           "type": "GAUGE",
           "unit": "megabytes",
           "value_type": "integer",
@@ -68091,7 +68072,7 @@
         },
         {
           "field": "storage_indexes_used_data_file_in_mb",
-          "ds_name": "stinusdtflinmb",
+          "ds_name": "strInd_usd_dt_fl_mb",
           "type": "GAUGE",
           "unit": "megabytes",
           "value_type": "integer",
@@ -68134,7 +68115,7 @@
         },
         {
           "field": "storage_total_allocated_storage_file_in_mb",
-          "ds_name": "sttoalstflinmb",
+          "ds_name": "strTotAll_str_fl_mb",
           "type": "GAUGE",
           "unit": "megabytes",
           "value_type": "integer",
@@ -68449,7 +68430,7 @@
         },
         {
           "field": "certificate_server_certificate_expiration_left_in_sec",
-          "ds_name": "crsrcrexlfinse",
+          "ds_name": "crtSrvCrtExpLft_sec",
           "type": "GAUGE",
           "unit": "seconds",
           "value_type": "float",
@@ -68538,7 +68519,7 @@
         },
         {
           "field": "cpu_thread_pool_available_completion_port_threads",
-          "ds_name": "cpthplavcmprth",
+          "ds_name": "cpuThrPlAvlCmpPrtTh",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -68584,7 +68565,7 @@
         },
         {
           "field": "disk_system_store_total_data_file_size_in_mb",
-          "ds_name": "dssysttodtflszinmb",
+          "ds_name": "dskSysStTotDtFlSzMb",
           "type": "GAUGE",
           "unit": "megabytes",
           "value_type": "integer",
@@ -68594,7 +68575,7 @@
         },
         {
           "field": "disk_system_store_used_data_file_size_in_mb",
-          "ds_name": "dssystusdtflszinmb",
+          "ds_name": "dskSysStUsdDtFlSzMb",
           "type": "GAUGE",
           "unit": "megabytes",
           "value_type": "integer",
@@ -68711,7 +68692,7 @@
         },
         {
           "field": "memory_working_set_swap_usage_in_mb",
-          "ds_name": "mewrseswusinmb",
+          "ds_name": "memWrkSetSwp_usg_mb",
           "type": "GAUGE",
           "unit": "megabytes",
           "value_type": "integer",
@@ -68730,7 +68711,7 @@
         },
         {
           "field": "network_last_authorized_non_cluster_admin_request_time_in_sec",
-          "ds_name": "nelsatnocladretinse",
+          "ds_name": "netLstAtNoClAdReTSe",
           "type": "GAUGE",
           "unit": "seconds",
           "min": null,
@@ -71449,7 +71430,7 @@
         },
         {
           "field": "daily_durable_generic_streaming_api_events_max",
-          "ds_name": "dldrgnstapevma",
+          "ds_name": "dayDurGenStrApiEvMa",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -71458,7 +71439,7 @@
         },
         {
           "field": "daily_durable_generic_streaming_api_events_remaining",
-          "ds_name": "dldrgnstapevrm",
+          "ds_name": "dayDurGenStrApiEvRe",
           "type": "GAUGE",
           "value_type": "integer",
           "min": null,
@@ -82961,7 +82942,7 @@
         },
         {
           "field": "arcstats_l2_write_buffer_list_null_iter",
-          "ds_name": "arl2wrbulsnlit",
+          "ds_name": "arcL2WrBufLstNllItr",
           "type": "COUNTER",
           "value_type": "integer",
           "min": 0,

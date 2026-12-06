@@ -257,6 +257,28 @@ ABBREVIATIONS = [
     ('updated', 'upd'), ('update', 'upd'), ('time', 't'), ('size', 'sz'),
 ]
 
+# Used only for names that do not fit in 19 characters with a separator between
+# every word; ABBREVIATIONS alone decides every other name.
+COMPACT_ABBREVIATIONS = [
+    ('per sec', 'ps'), ('per second', 'ps'), ('per event', 'pe'), ('per min', 'pm'),
+    ('remaining', 'rem'), ('nanos', 'ns'), ('millis', 'ms'), ('micros', 'us'),
+    ('collection', 'coll'), ('collectors', 'coll'), ('aggregate', 'agg'),
+    ('uncorrectable', 'unc'), ('correctable', 'cor'), ('microcontroller', 'mcu'),
+    ('certificate', 'cert'), ('expiration', 'exp'), ('concurrent', 'conc'),
+    ('streaming', 'strm'), ('generic', 'gen'), ('durable', 'dur'), ('daily', 'day'),
+    ('unlocked', 'unlk'), ('locked', 'lk'), ('processed', 'proc'), ('processing', 'proc'),
+    ('authorized', 'auth'), ('acknowledgements', 'acks'), ('acknowledgement', 'ack'),
+    ('invalid', 'inv'), ('valid', 'vld'), ('events', 'ev'), ('event', 'ev'),
+    ('reasons', 'rsn'), ('reason', 'rsn'), ('source', 'src'), ('slave', 'slv'),
+    ('master', 'mst'), ('settings', 'set'), ('setting', 'set'), ('counters', 'ctr'),
+    ('counter', 'ctr'), ('applications', 'app'), ('application', 'app'),
+    ('descriptor', 'fd'), ('background', 'bg'), ('tracking', 'trk'), ('worker', 'wkr'),
+    ('batches', 'bt'), ('batch', 'bt'), ('history', 'hist'), ('details', 'dtl'),
+    ('query', 'qry'), ('store', 'st'), ('young', 'yng'),
+]
+
+STOP_WORDS = {'a', 'an', 'and', 'at', 'by', 'for', 'in', 'is', 'of', 'on', 'the', 'to'}
+
 LINE_PROTOCOL_MEASUREMENT = re.compile(r'^[A-Za-z0-9_][A-Za-z0-9_.\-]*$')
 
 # RRDtool only stores integers in COUNTER and DERIVE data sources, so float
@@ -448,7 +470,8 @@ def parse_tables(lines, plugin):
             continue
         if all(re.match(r'^:?-+:?$', cell) for cell in cells if cell):
             continue
-        name_column = next((i for i, h in enumerate(header) if h in ('field', 'fields', 'name', 'field name', 'metric')), None)
+        # A "Field Name" column wins over a "Name" column that only holds a display label
+        name_column = next((header.index(h) for h in ('field name', 'field', 'fields', 'metric', 'name') if h in header), None)
         if name_column is None or name_column >= len(cells):
             continue
         type_column = next((i for i, h in enumerate(header) if h in ('type', 'data type', 'value type')), None)
@@ -755,12 +778,56 @@ def shorten(base):
             break
         parts[longest] = parts[longest][:-1]
     if length() > 19:
-        parts = [part for part in parts if part != '_']
+        return compact(base)
     return ''.join(parts)
 
 
+def compact(base):
+    """Shorten an identifier with too many words to keep a separator between each.
+
+    The leading words, which usually name the subsystem, are joined in camel
+    case and the trailing words that tell sibling fields apart keep their
+    separators, so the result stays readable instead of a run of letters.
+    """
+    text = base.replace('_', ' ')
+    for long, short in ABBREVIATIONS + COMPACT_ABBREVIATIONS:
+        text = re.sub(r'(?<![A-Za-z0-9])' + long + r'(?![A-Za-z0-9])', short, text, flags=re.I)
+    words = re.findall(r'[A-Z][a-z]+|[a-z]+|[A-Z]+(?![a-z])|\d+', text)
+    groups = [[word] for word in words if word.lower() not in STOP_WORDS] or [[word] for word in words]
+
+    def render():
+        return '_'.join(group[0] + ''.join(word[:1].upper() + word[1:] for word in group[1:]) for group in groups)
+
+    def trim(minimum):
+        while len(render()) > 19:
+            longest = [(len(word), g, i) for g, group in enumerate(groups) for i, word in enumerate(group) if len(word) > minimum]
+            if not longest:
+                return
+            _, g, i = max(longest)
+            groups[g][i] = groups[g][i][:-1]
+
+    for group in reversed(groups):
+        for i in reversed(range(len(group))):
+            if len(render()) <= 19:
+                break
+            if len(group[i]) > 3:
+                group[i] = group[i][0] + re.sub(r'[aeiouAEIOU]', '', group[i][1:])
+    trim(3)
+    while len(render()) > 19 and len(groups) > 1:
+        groups[0:2] = [groups[0] + groups[1]]
+    trim(2)
+    return render()
+
+
 def abbreviate(name, used):
-    """Return a unique ds_name of at most 19 characters for a field."""
+    """Return a unique ds_name of at most 19 characters for a field.
+
+    Names are compared without regard to case, since names that differ only
+    in case are easy to confuse in the user interface.
+    """
+    # Ceph sends pairs such as cap+ and cap-, which would otherwise both become cap
+    name = re.sub(r'\+$', '_plus', re.sub(r'-$', '_minus', name))
+    used_lower = {item.lower() for item in used}
     base = re.sub(r'[^A-Za-z0-9_]', '_', name)
     base = re.sub(r'_+', '_', base).strip('_') or 'value'
     if len(base) > 19:
@@ -775,11 +842,11 @@ def abbreviate(name, used):
         digest = hashlib.md5(name.encode('utf-8')).hexdigest()[:3]
         base = base[:15] + '_' + digest
     candidate = base
-    if candidate in used:
+    if candidate.lower() in used_lower:
         digest = hashlib.md5(name.encode('utf-8')).hexdigest()
         candidate = base[:15] + '_' + digest[:3]
         position = 3
-        while candidate in used:
+        while candidate.lower() in used_lower:
             position += 1
             candidate = base[:15] + '_' + digest[position:position + 3]
     used.add(candidate)
@@ -835,7 +902,7 @@ def merge_fields(target, other):
         if field['field'] in known:
             continue
         field = dict(field)
-        if field['ds_name'] in used:
+        if field['ds_name'].lower() in {name.lower() for name in used}:
             field['ds_name'] = abbreviate(field['field'] + '_' + other['plugin'], used)
         else:
             used.add(field['ds_name'])

@@ -74,12 +74,14 @@ it('rejects data source names Cacti cannot store and unknown types', function ()
 	$document['classes'][0]['fields'][] = array('field' => 'too_long', 'ds_name' => 'a_data_source_name_of_20', 'type' => 'GAUGE');
 	$document['classes'][0]['fields'][] = array('field' => 'bad_type', 'ds_name' => 'bad_type', 'type' => 'gauge');
 	$document['classes'][0]['fields'][] = array('field' => 'dup', 'ds_name' => 'bytes_recv', 'type' => 'GAUGE');
+	$document['classes'][0]['fields'][] = array('field' => 'dup_case', 'ds_name' => 'Bytes_Recv', 'type' => 'GAUGE');
 	$document['classes'][0]['fields'][] = array('field' => 'energy', 'ds_name' => 'energy', 'type' => 'DERIVE', 'scale' => 0);
 
 	expect(stream_catalogue_validate($document, 'example'))->toBe(array(
 		"class 'net' field 'too_long' has an invalid ds_name",
 		"class 'net' field 'bad_type' has an invalid type",
 		"class 'net' field 'dup' ds_name 'bytes_recv' is duplicated",
+		"class 'net' field 'dup_case' ds_name 'Bytes_Recv' is duplicated",
 		"class 'net' field 'energy' scale must be a positive number",
 	));
 });
