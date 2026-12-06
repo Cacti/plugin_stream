@@ -1,11 +1,5 @@
 {
-    "tombstones": [
-        "composer.json",
-        "composer.lock",
-        "vendor/",
-        "templates/resource/",
-        "templates/stream_device_templates.xml"
-    ],
+    "tombstones": [],
     "expected": [
         "catalogue/",
         "CHANGELOG.md",
