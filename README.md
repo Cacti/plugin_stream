@@ -217,7 +217,9 @@ graphs of what it reports. The `<stream>` block can also index:
   ESPHome sensors and Sparkplug B metrics, which their users name, with an
   input field `tag:unit` that labels each graph with its unit;
 * only instances that report a `<requires>` field, so a Zigbee2MQTT sensor
-  without a battery gets no Battery graph.
+  without a battery gets no Battery graph.  Alternatives are separated by
+  `|`: NX-OS reports a BGP peer's message counters and its prefix counts on
+  different objects, so its query requires `msgRcvd|acceptedPaths`.
 
 Interface queries carry `<overlaps>snmp_interface</overlaps>`: on a Device
 that is also polled and already has an SNMP interface query, graph creation

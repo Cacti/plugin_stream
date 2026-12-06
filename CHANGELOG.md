@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Let `<requires>` in a Stream Data Query list alternatives separated by `|`. The NX-OS BGP Peers query requires `msgRcvd|acceptedPaths`, because NX-OS reports message counters and prefix counts on different objects, and requiring `msgRcvd` alone left the BGP Prefixes graphs without data.
+- Offer UDP and AMQP in the Provider Method dropdown; saving a UDP or AMQP provider used to switch it to HTTP.
 - Keep the plugin working on Cacti releases without the core Stream changes: `includes/constants.php` defines the core constants it relies on when core does not, so the Stream poller no longer stops on `DATA_INPUT_TYPE_STREAM_QUERY` and gets the plugin disabled.
 - Create no Device when the creation lock cannot be taken within 10 seconds; the sender is retried in a later batch instead of getting a second Device.
 - CI waits for the Stream poller to finish and fails on `PHP ERROR` and `DISABLING PLUGIN` log lines.

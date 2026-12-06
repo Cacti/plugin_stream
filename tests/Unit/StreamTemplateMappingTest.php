@@ -438,6 +438,28 @@ it('fills every collectd Linux Host data source from the collectd example', func
 	));
 });
 
+it('lists NX-OS BGP peer statistics and address families, which report different fields, as BGP Peer indexes', function () {
+	$query = stream_test_data_queries()['Cisco NX-OS - BGP Peers'];
+	$peer  = 'sys/bgp/inst/dom-default/peer-[10.0.0.5]/ent-[10.0.0.5]';
+	$rows  = array();
+
+	// NX-OS DME reports each object with its own dn: the peer statistics and each address family
+	foreach (array(
+		array($peer . '/peerstats', 'msgRcvd'),
+		array($peer . '/peerstats', 'updateRcvd'),
+		array($peer . '/af-[ipv4-ucast]', 'acceptedPaths'),
+		array($peer . '/af-[ipv4-ucast]', 'pfxSent'),
+		array('sys/bgp/inst/dom-default', 'routerId'),
+	) as $row) {
+		$rows[] = array('class' => 'sys/bgp', 'class_index' => $row[0], 'field' => $row[1], 'tags' => '{}');
+	}
+
+	expect(stream_select_data_query_indexes($rows, $query['stream']))->toBe(array(
+		$peer . '/af-[ipv4-ucast]',
+		$peer . '/peerstats',
+	));
+});
+
 it('finds each Telegraf statsd metric with the data query of its type', function () {
 	$payload = file_get_contents(__DIR__ . '/../fixtures/telegraf_statsd.json');
 

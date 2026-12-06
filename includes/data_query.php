@@ -149,7 +149,9 @@ function stream_data_query_rows(int $host_id, array $stream): array {
  *                             whose metric names are chosen by their users
  *
  * A <requires> field keeps only the indexes that report that field, so a
- * graph is made only where its data exists.
+ * graph is made only where its data exists.  Alternatives are separated by
+ * |, for queries whose indexes are different objects reporting different
+ * fields, such as the NX-OS BGP peer statistics and address families.
  *
  * @param array $rows   Rows with class, class_index, field and tags.
  * @param array $stream The <stream> block of the data query XML file.
@@ -173,7 +175,7 @@ function stream_select_data_query_index_tags(array $rows, array $stream): array 
 	$source   = (string) ($stream['index_source'] ?? 'class_index');
 	$filter   = isset($stream['filter']) && is_array($stream['filter']) ? $stream['filter'] : array();
 	$match    = (string) ($stream['class_match'] ?? '');
-	$requires = (string) ($stream['requires'] ?? '');
+	$requires = array_filter(array_map('trim', explode('|', (string) ($stream['requires'] ?? ''))), 'strlen');
 	$indexes  = array();
 	$present  = array();
 
@@ -201,7 +203,7 @@ function stream_select_data_query_index_tags(array $rows, array $stream): array 
 			continue;
 		}
 
-		if ($requires == '' || (string) ($row['field'] ?? '') === $requires) {
+		if (!cacti_sizeof($requires) || in_array((string) ($row['field'] ?? ''), $requires, true)) {
 			$present[$index] = true;
 		}
 

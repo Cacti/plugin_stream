@@ -6,7 +6,7 @@
 		<catalogue>cisco_mdt</catalogue>
 		<class>sys/bgp</class>
 		<index_source>class_index</index_source>
-		<requires>msgRcvd</requires>
+		<requires>msgRcvd|acceptedPaths</requires>
 	</stream>
 	<index_order>dn</index_order>
 	<index_order_type>alphabetic</index_order_type>
