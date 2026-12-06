@@ -1,0 +1,35 @@
+<interface>
+	<name>Telegraf - Container Memory</name>
+	<description>The Container Memory that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>docker_container_mem</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>container_name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<container_name>
+			<name>Container</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</container_name>
+		<usage>
+			<name>usage</name>
+			<direction>output</direction>
+			<query_name>usage</query_name>
+		</usage>
+		<limit>
+			<name>limit</name>
+			<direction>output</direction>
+			<query_name>limit</query_name>
+		</limit>
+		<usage_percent>
+			<name>usage_percent</name>
+			<direction>output</direction>
+			<query_name>usage_percent</query_name>
+		</usage_percent>
+	</fields>
+</interface>

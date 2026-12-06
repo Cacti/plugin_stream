@@ -1,0 +1,180 @@
+{
+ "metrics": [
+  {
+   "name": "win_cpu",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "_Total",
+    "objectname": "Processor"
+   },
+   "fields": {
+    "Percent_DPC_Time": 0.4,
+    "Percent_Idle_Time": 81.2,
+    "Percent_Interrupt_Time": 0.6,
+    "Percent_Privileged_Time": 6.1,
+    "Percent_Processor_Time": 18.8,
+    "Percent_User_Time": 11.9
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "win_cpu",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "0",
+    "objectname": "Processor"
+   },
+   "fields": {
+    "Percent_DPC_Time": 0.8,
+    "Percent_Idle_Time": 74.0,
+    "Percent_Interrupt_Time": 1.1,
+    "Percent_Privileged_Time": 8.2,
+    "Percent_Processor_Time": 26.0,
+    "Percent_User_Time": 16.3
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "win_cpu",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "1",
+    "objectname": "Processor"
+   },
+   "fields": {
+    "Percent_DPC_Time": 0.0,
+    "Percent_Idle_Time": 88.4,
+    "Percent_Interrupt_Time": 0.1,
+    "Percent_Privileged_Time": 4.0,
+    "Percent_Processor_Time": 11.6,
+    "Percent_User_Time": 7.5
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "win_disk",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "C:",
+    "objectname": "LogicalDisk"
+   },
+   "fields": {
+    "Current_Disk_Queue_Length": 0,
+    "Free_Megabytes": 81233,
+    "Percent_Disk_Read_Time": 1.2,
+    "Percent_Disk_Time": 3.5,
+    "Percent_Disk_Write_Time": 2.3,
+    "Percent_Free_Space": 63.4,
+    "Percent_Idle_Time": 96.5,
+    "Percent_User_Time": 0.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "win_disk",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "_Total",
+    "objectname": "LogicalDisk"
+   },
+   "fields": {
+    "Current_Disk_Queue_Length": 0,
+    "Free_Megabytes": 81233,
+    "Percent_Disk_Read_Time": 1.2,
+    "Percent_Disk_Time": 3.5,
+    "Percent_Disk_Write_Time": 2.3,
+    "Percent_Free_Space": 63.4,
+    "Percent_Idle_Time": 96.5,
+    "Percent_User_Time": 0.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "win_diskio",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "0 C:",
+    "objectname": "PhysicalDisk"
+   },
+   "fields": {
+    "Current_Disk_Queue_Length": 0,
+    "Disk_Read_Bytes_persec": 182044.0,
+    "Disk_Reads_persec": 12.0,
+    "Disk_Write_Bytes_persec": 912311.0,
+    "Disk_Writes_persec": 48.0,
+    "Percent_Disk_Read_Time": 1.2,
+    "Percent_Disk_Time": 3.5,
+    "Percent_Disk_Write_Time": 2.3
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "win_net",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "Intel[R] Ethernet Connection I219-LM",
+    "objectname": "Network Interface"
+   },
+   "fields": {
+    "Bytes_Received_persec": 48211.0,
+    "Bytes_Sent_persec": 12933.0,
+    "Packets_Outbound_Discarded": 0,
+    "Packets_Outbound_Errors": 0,
+    "Packets_Received_Discarded": 3,
+    "Packets_Received_Errors": 0,
+    "Packets_Received_persec": 61.0,
+    "Packets_Sent_persec": 44.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "win_system",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "------",
+    "objectname": "System"
+   },
+   "fields": {
+    "Context_Switches_persec": 6123.0,
+    "Processor_Queue_Length": 1,
+    "System_Calls_persec": 41022.0,
+    "System_Up_Time": 523311.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "win_mem",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "------",
+    "objectname": "Memory"
+   },
+   "fields": {
+    "Available_Bytes": 9321001984,
+    "Cache_Faults_persec": 120.0,
+    "Demand_Zero_Faults_persec": 410.0,
+    "Page_Faults_persec": 1922.0,
+    "Pages_persec": 4.0,
+    "Pool_Nonpaged_Bytes": 512229376,
+    "Pool_Paged_Bytes": 811622400,
+    "Standby_Cache_Core_Bytes": 112459776,
+    "Standby_Cache_Normal_Priority_Bytes": 3221225472,
+    "Standby_Cache_Reserve_Bytes": 1610612736,
+    "Transition_Faults_persec": 233.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "win_swap",
+   "tags": {
+    "host": "192.0.2.90",
+    "instance": "_Total",
+    "objectname": "Paging File"
+   },
+   "fields": {
+    "Percent_Usage": 4.2
+   },
+   "timestamp": 1796500000
+  }
+ ]
+}

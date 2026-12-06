@@ -173,7 +173,7 @@ function stream_test_stored_fields(array $rows): array {
 	return $fields;
 }
 
-it('ships four Device Templates with Device Classes and the 1.2.32 hash version', function () {
+it('ships five Device Templates with Device Classes and the 1.2.32 hash version', function () {
 	$devices = array();
 
 	foreach (stream_test_templates()['02'] as $hash => $node) {
@@ -183,6 +183,7 @@ it('ships four Device Templates with Device Classes and the 1.2.32 hash version'
 	expect($devices)->toBe(array(
 		'Telegraf Linux Host'         => 'linux',
 		'collectd Linux Host'         => 'linux',
+		'Telegraf Windows Host'       => 'windows',
 		'StatsD Application'          => 'application',
 		'Telegraf StatsD Application' => 'application',
 	));
@@ -210,7 +211,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(16);
+	expect($queries)->toHaveCount(29);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['class'] ?? $query['stream']['catalogue_class'];
@@ -228,10 +229,12 @@ it('names a resource file with catalogued fields for every Stream data query', f
 	}
 });
 
-it('fills every Telegraf Linux Host data source from the Telegraf README examples', function () {
-	$payload = file_get_contents(__DIR__ . '/../fixtures/telegraf_linux_host.json');
+it('fills every Telegraf data source from the Telegraf examples', function () {
+	foreach (array('telegraf_linux_host.json', 'telegraf_windows_host.json', 'telegraf_apps.json') as $fixture) {
+		$payload = file_get_contents(__DIR__ . '/../fixtures/' . $fixture);
 
-	process_telegraf($payload, '198.51.100.1', 2, 1);
+		process_telegraf($payload, '198.51.100.1', 2, 1);
+	}
 
 	$rows   = stream_test_mapping_rows();
 	$stored = stream_test_stored_fields($rows);
@@ -269,11 +272,34 @@ it('fills every Telegraf Linux Host data source from the Telegraf README example
 	}
 
 	expect($indexes)->toBe(array(
-		'Telegraf - CPU'        => array('cpu-total', 'cpu0', 'cpu1', 'cpu2', 'cpu3'),
-		'Telegraf - Disk Space' => array('/', '/dev', '/home', '/mnt', '/net'),
-		'Telegraf - Disk I/O'   => array('centos/var_log', 'sda', 'sda1'),
-		'Telegraf - Interface'  => array('eth0'),
+		'Telegraf - CPU'                       => array('cpu-total', 'cpu0', 'cpu1', 'cpu2', 'cpu3'),
+		'Telegraf - Disk Space'                => array('/', '/dev', '/home', '/mnt', '/net'),
+		'Telegraf - Disk I/O'                  => array('centos/var_log', 'sda', 'sda1'),
+		'Telegraf - Interface'                 => array('eth0'),
+		'Telegraf - Nginx'                     => array('localhost'),
+		'Telegraf - MySQL'                     => array('127.0.0.1:3306'),
+		'Telegraf - Redis'                     => array('localhost'),
+		'Telegraf - Redis Keyspace'            => array('db1'),
+		'Telegraf - Container CPU'             => array('zen_ritchie'),
+		'Telegraf - Container Memory'          => array('zen_ritchie'),
+		'Telegraf - Container Network'         => array('zen_ritchie'),
+		'Telegraf - Container Block I/O'       => array('zen_ritchie'),
+		'Telegraf Windows - CPU'               => array('0', '1', '_Total'),
+		'Telegraf Windows - Logical Disk'      => array('C:', '_Total'),
+		'Telegraf Windows - Physical Disk'     => array('0 C:'),
+		'Telegraf Windows - Interface'         => array('Intel[R] Ethernet Connection I219-LM'),
+		'Telegraf Windows - Paging File'       => array('_Total'),
 	));
+
+	// Docker's per CPU and per device rows share the container index; only the totals are kept
+	$docker = array_filter($rows, function ($row) {
+		return $row['class'] == 'docker_container_cpu' && $row['field'] == 'usage_total';
+	});
+
+	expect(array_column($docker, 'value'))->toBe(array('117319068'));
+	expect(array_unique(array_column(array_filter($rows, function ($row) {
+		return $row['class'] == 'docker_container_net';
+	}), 'tags')))->toHaveCount(1);
 });
 
 it('fills every collectd Linux Host data source from the collectd example', function () {
@@ -364,6 +390,7 @@ it('picks the Device Template of new Devices by provider and the metric that fou
 
 	$cases = array(
 		array('telegraf', array('class' => 'cpu', 'tags' => '{}'), 'telegraf_linux', 'Telegraf Linux Host'),
+		array('telegraf', array('class' => 'win_cpu', 'tags' => '{}'), 'telegraf_windows', 'Telegraf Windows Host'),
 		array('telegraf', array('class' => 'api_requests', 'tags' => '{"metric_type":"counter"}'), 'telegraf_statsd_application', 'Telegraf StatsD Application'),
 		array('collectd', array('class' => 'cpu', 'tags' => ''), 'collectd_linux', 'collectd Linux Host'),
 		array('statsd', array('class' => 'statsd_counter', 'tags' => ''), 'statsd_application', 'StatsD Application'),
@@ -374,6 +401,7 @@ it('picks the Device Template of new Devices by provider and the metric that fou
 			->and($xml)->toMatch('/<hash_020103' . md5('plugin_stream:host_template:' . $key) . '>\s*<name>' . preg_quote($name, '/') . '<\/name>/');
 	}
 
-	expect(stream_device_template_key('telegraf', array('class' => 'win_cpu', 'tags' => '{}')))->toBe('')
+	// A Windows agent may send the cpu input before its win_* measurements in the same batch
+	expect(stream_device_template_key('telegraf', array('class' => 'cpu', 'tags' => '{}'), array('cpu', 'win_mem')))->toBe('telegraf_windows')
 		->and(stream_device_template_key('unknown', array('class' => 'cpu', 'tags' => '')))->toBe('');
 });

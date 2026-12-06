@@ -153,6 +153,7 @@ CDEF_MS_PERCENT = 'ms_percent'   # milliseconds busy per second as a percent
 DEVICES = [
 	{
 		'key': 'telegraf_linux', 'name': 'Telegraf Linux Host', 'class': 'linux', 'provider': 'telegraf', 'prefix': 'Telegraf',
+		'apps': True,
 		'data': [
 			{'key': 'mem', 'name': 'Memory', 'class': 'mem', 'fields': ['used', 'buffered', 'cached', 'free', 'total', 'available'],
 				'graphs': [{'key': 'mem', 'name': 'Memory Usage', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
@@ -292,6 +293,69 @@ DEVICES = [
 		],
 	},
 	{
+		'key': 'telegraf_windows', 'name': 'Telegraf Windows Host', 'class': 'windows', 'provider': 'telegraf', 'prefix': 'Telegraf Windows',
+		'apps': True,
+		'data': [
+			{'key': 'win_mem', 'name': 'Memory', 'class': 'win_mem',
+				'fields': ['Available_Bytes', 'Pool_Paged_Bytes', 'Pool_Nonpaged_Bytes', 'Standby_Cache_Core_Bytes', 'Standby_Cache_Normal_Priority_Bytes',
+					'Standby_Cache_Reserve_Bytes', 'Pages_persec', 'Page_Faults_persec', 'Cache_Faults_persec', 'Transition_Faults_persec'],
+				'graphs': [
+					{'key': 'win_mem', 'name': 'Memory', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+						area('Available_Bytes', C['green'], 'Available'), line1('Standby_Cache_Core_Bytes', C['teal'], 'Standby Core'),
+						line1('Standby_Cache_Normal_Priority_Bytes', C['blue'], 'Standby Normal'), line1('Standby_Cache_Reserve_Bytes', C['purple'], 'Standby Reserve'),
+						line2('Pool_Paged_Bytes', C['yellow'], 'Paged Pool'), line2('Pool_Nonpaged_Bytes', C['red'], 'Nonpaged Pool')]},
+					{'key': 'win_paging', 'name': 'Paging Activity', 'gclass': 'mem', 'label': 'per second', 'items': [
+						area('Page_Faults_persec', C['yellow'], 'Page Faults'), line1('Cache_Faults_persec', C['blue'], 'Cache Faults'),
+						line1('Transition_Faults_persec', C['purple'], 'Transition Faults'), line2('Pages_persec', C['red'], 'Pages')]}]},
+			{'key': 'win_system', 'name': 'System', 'class': 'win_system',
+				'fields': ['Context_Switches_persec', 'System_Calls_persec', 'Processor_Queue_Length', 'System_Up_Time'],
+				'graphs': [
+					{'key': 'win_kernel', 'name': 'Context Switches and System Calls', 'gclass': 'kernel', 'label': 'per second', 'items': [
+						area('System_Calls_persec', C['blue'], 'System Calls'), line2('Context_Switches_persec', C['dorange'], 'Context Switches')]},
+					{'key': 'win_queue', 'name': 'Processor Queue Length', 'gclass': 'system', 'label': 'threads', 'items': [
+						area('Processor_Queue_Length', C['yellow'], 'Queued Threads')]}]},
+		],
+		'queries': [
+			{'key': 'win_cpu', 'name': 'CPU', 'class': 'win_cpu', 'index': 'instance', 'index_title': 'Processor',
+				'fields': ['Percent_User_Time', 'Percent_Privileged_Time', 'Percent_Interrupt_Time', 'Percent_DPC_Time', 'Percent_Processor_Time', 'Percent_Idle_Time'],
+				'graphs': [{'key': 'win_cpu', 'name': 'CPU Utilization', 'gclass': 'cpu', 'label': 'percent', 'upper': 100, 'rigid': True, 'items': [
+					area('Percent_User_Time', C['blue'], 'User'), stack('Percent_Privileged_Time', C['red'], 'Privileged'),
+					stack('Percent_Interrupt_Time', C['purple'], 'Interrupt'), stack('Percent_DPC_Time', C['orange'], 'DPC'),
+					line1('Percent_Processor_Time', C['slate'], 'Processor Time')]}]},
+			{'key': 'win_disk', 'name': 'Logical Disk', 'class': 'win_disk', 'index': 'instance', 'index_title': 'Volume',
+				'fields': ['Free_Megabytes', 'Percent_Free_Space', 'Percent_Disk_Read_Time', 'Percent_Disk_Write_Time', 'Current_Disk_Queue_Length'],
+				'graphs': [
+					{'key': 'win_disk_free', 'name': 'Volume Free Space', 'gclass': 'disk', 'label': 'megabytes', 'base': 1024, 'items': [
+						area('Free_Megabytes', C['green'], 'Free')]},
+					{'key': 'win_disk_busy', 'name': 'Volume Busy Time', 'gclass': 'disk', 'label': 'percent', 'items': [
+						area('Percent_Disk_Read_Time', C['in'], 'Read'), stack('Percent_Disk_Write_Time', C['out'], 'Write')]}]},
+			{'key': 'win_diskio', 'name': 'Physical Disk', 'class': 'win_diskio', 'index': 'instance', 'index_title': 'Disk',
+				'fields': ['Disk_Read_Bytes_persec', 'Disk_Write_Bytes_persec', 'Disk_Reads_persec', 'Disk_Writes_persec', 'Current_Disk_Queue_Length'],
+				'graphs': [
+					{'key': 'win_diskio_bytes', 'name': 'Disk Throughput', 'gclass': 'diskio', 'label': 'bytes per second', 'base': 1024, 'items': [
+						area('Disk_Read_Bytes_persec', C['in'], 'Read'), line2('Disk_Write_Bytes_persec', C['out'], 'Write')]},
+					{'key': 'win_diskio_ops', 'name': 'Disk Operations', 'gclass': 'diskio', 'label': 'operations per second', 'items': [
+						area('Disk_Reads_persec', C['in'], 'Reads'), line2('Disk_Writes_persec', C['out'], 'Writes')]},
+					{'key': 'win_diskio_queue', 'name': 'Disk Queue Length', 'gclass': 'diskio', 'label': 'requests', 'items': [
+						area('Current_Disk_Queue_Length', C['yellow'], 'Queued Requests')]}]},
+			{'key': 'win_net', 'name': 'Interface', 'class': 'win_net', 'index': 'instance', 'index_title': 'Adapter',
+				'fields': ['Bytes_Received_persec', 'Bytes_Sent_persec', 'Packets_Received_persec', 'Packets_Sent_persec',
+					'Packets_Received_Errors', 'Packets_Outbound_Errors', 'Packets_Received_Discarded', 'Packets_Outbound_Discarded'],
+				'graphs': [
+					{'key': 'win_net_traffic', 'name': 'Interface Traffic', 'gclass': 'net', 'label': 'bits per second', 'items': [
+						area('Bytes_Received_persec', C['in'], 'Inbound', CDEF_BITS), line1('Bytes_Sent_persec', C['out'], 'Outbound', CDEF_BITS)]},
+					{'key': 'win_net_packets', 'name': 'Interface Packets', 'gclass': 'net', 'label': 'packets per second', 'items': [
+						area('Packets_Received_persec', C['in'], 'Inbound'), line1('Packets_Sent_persec', C['out'], 'Outbound')]},
+					{'key': 'win_net_errors', 'name': 'Interface Errors and Discards', 'gclass': 'net', 'label': 'per second', 'items': [
+						line2('Packets_Received_Errors', C['red'], 'Errors In'), line2('Packets_Outbound_Errors', C['dorange'], 'Errors Out'),
+						line1('Packets_Received_Discarded', C['purple'], 'Discards In'), line1('Packets_Outbound_Discarded', C['pink'], 'Discards Out')]}]},
+			{'key': 'win_swap', 'name': 'Paging File', 'class': 'win_swap', 'index': 'instance', 'index_title': 'Paging File',
+				'fields': ['Percent_Usage'],
+				'graphs': [{'key': 'win_swap', 'name': 'Paging File Usage', 'gclass': 'swap', 'label': 'percent', 'upper': 100, 'items': [
+					area('Percent_Usage', C['red'], 'Used')]}]},
+		],
+	},
+	{
 		'key': 'statsd_application', 'name': 'StatsD Application', 'class': 'application', 'provider': 'statsd', 'prefix': 'StatsD',
 		'data': [],
 		'queries': [
@@ -342,6 +406,86 @@ DEVICES = [
 		],
 	},
 ]
+
+
+# Application data queries that both Telegraf Device Templates carry.  A query
+# whose application does not report finds no instances and makes no graphs.
+APPS = {
+	'key': 'telegraf_apps', 'provider': 'telegraf', 'prefix': 'Telegraf',
+	'data': [],
+	'queries': [
+		{'key': 'nginx', 'name': 'Nginx', 'class': 'nginx', 'index': 'server', 'index_title': 'Server',
+			'fields': ['requests', 'accepts', 'handled', 'active', 'reading', 'writing', 'waiting'],
+			'graphs': [
+				{'key': 'nginx_requests', 'name': 'Nginx Requests', 'gclass': 'http', 'label': 'per second', 'items': [
+					area('requests', C['blue'], 'Requests'), line2('accepts', C['green'], 'Accepted Connections'), line1('handled', C['slate'], 'Handled Connections')]},
+				{'key': 'nginx_connections', 'name': 'Nginx Connections', 'gclass': 'http', 'label': 'connections', 'items': [
+					area('reading', C['in'], 'Reading'), stack('writing', C['out'], 'Writing'), stack('waiting', C['gray'], 'Waiting'),
+					line1('active', C['slate'], 'Active')]}]},
+		{'key': 'mysql', 'name': 'MySQL', 'class': 'mysql', 'index': 'server', 'index_title': 'Server',
+			'fields': ['com_select', 'com_insert', 'com_update', 'com_delete', 'questions', 'slow_queries', 'threads_connected', 'threads_running',
+				'bytes_received', 'bytes_sent', 'innodb_buffer_pool_pages_data', 'innodb_buffer_pool_pages_free', 'innodb_buffer_pool_read_requests',
+				'innodb_buffer_pool_reads', 'aborted_connects'],
+			'graphs': [
+				{'key': 'mysql_commands', 'name': 'MySQL Commands', 'gclass': 'mysql', 'label': 'per second', 'items': [
+					area('com_select', C['blue'], 'Select'), stack('com_insert', C['green'], 'Insert'), stack('com_update', C['yellow'], 'Update'),
+					stack('com_delete', C['red'], 'Delete'), line1('questions', C['slate'], 'Questions')]},
+				{'key': 'mysql_threads', 'name': 'MySQL Threads', 'gclass': 'mysql', 'label': 'threads', 'items': [
+					area('threads_running', C['dorange'], 'Running'), line2('threads_connected', C['blue'], 'Connected')]},
+				{'key': 'mysql_traffic', 'name': 'MySQL Traffic', 'gclass': 'mysql', 'label': 'bits per second', 'items': [
+					area('bytes_received', C['in'], 'Received', CDEF_BITS), line1('bytes_sent', C['out'], 'Sent', CDEF_BITS)]},
+				{'key': 'mysql_buffer_pool', 'name': 'MySQL InnoDB Buffer Pool', 'gclass': 'mysql', 'label': 'pages', 'items': [
+					area('innodb_buffer_pool_pages_data', C['blue'], 'Data'), stack('innodb_buffer_pool_pages_free', C['gray'], 'Free')]},
+				{'key': 'mysql_buffer_reads', 'name': 'MySQL InnoDB Buffer Pool Reads', 'gclass': 'mysql', 'label': 'per second', 'items': [
+					area('innodb_buffer_pool_read_requests', C['green'], 'Logical Reads'), line2('innodb_buffer_pool_reads', C['red'], 'Disk Reads')]},
+				{'key': 'mysql_problems', 'name': 'MySQL Slow Queries and Aborted Connects', 'gclass': 'mysql', 'label': 'per second', 'items': [
+					line2('slow_queries', C['dorange'], 'Slow Queries'), line2('aborted_connects', C['red'], 'Aborted Connects')]}]},
+		{'key': 'redis', 'name': 'Redis', 'class': 'redis', 'index': 'server', 'index_title': 'Server',
+			'fields': ['clients', 'blocked_clients', 'used_memory', 'used_memory_rss', 'instantaneous_ops_per_sec', 'keyspace_hits', 'keyspace_misses',
+				'evicted_keys', 'expired_keys', 'total_net_input_bytes', 'total_net_output_bytes'],
+			'graphs': [
+				{'key': 'redis_clients', 'name': 'Redis Clients', 'gclass': 'unspecified', 'label': 'clients', 'items': [
+					area('clients', C['blue'], 'Connected'), line2('blocked_clients', C['red'], 'Blocked')]},
+				{'key': 'redis_memory', 'name': 'Redis Memory', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+					area('used_memory', C['blue'], 'Used'), line2('used_memory_rss', C['dorange'], 'Resident')]},
+				{'key': 'redis_ops', 'name': 'Redis Operations', 'gclass': 'unspecified', 'label': 'operations per second', 'items': [
+					area('instantaneous_ops_per_sec', C['green'], 'Operations')]},
+				{'key': 'redis_hits', 'name': 'Redis Keyspace Hits and Misses', 'gclass': 'unspecified', 'label': 'lookups per second', 'items': [
+					area('keyspace_hits', C['green'], 'Hits'), stack('keyspace_misses', C['red'], 'Misses')]},
+				{'key': 'redis_keys_gone', 'name': 'Redis Evictions and Expirations', 'gclass': 'unspecified', 'label': 'keys per second', 'items': [
+					line2('evicted_keys', C['red'], 'Evicted'), line2('expired_keys', C['yellow'], 'Expired')]},
+				{'key': 'redis_traffic', 'name': 'Redis Traffic', 'gclass': 'net', 'label': 'bits per second', 'items': [
+					area('total_net_input_bytes', C['in'], 'Input', CDEF_BITS), line1('total_net_output_bytes', C['out'], 'Output', CDEF_BITS)]}]},
+		{'key': 'redis_keyspace', 'name': 'Redis Keyspace', 'class': 'redis_keyspace', 'index': 'database', 'index_title': 'Database',
+			'fields': ['keys', 'expires'],
+			'graphs': [{'key': 'redis_keys', 'name': 'Redis Keys', 'gclass': 'unspecified', 'label': 'keys', 'items': [
+				area('keys', C['blue'], 'Keys'), line2('expires', C['yellow'], 'With Expiry')]}]},
+		{'key': 'docker_cpu', 'name': 'Container CPU', 'class': 'docker_container_cpu', 'index': 'container_name', 'index_title': 'Container',
+			'fields': ['usage_percent'],
+			'graphs': [{'key': 'docker_cpu', 'name': 'Container CPU', 'gclass': 'cpu', 'label': 'percent of one CPU', 'items': [
+				area('usage_percent', C['blue'], 'CPU')]}]},
+		{'key': 'docker_mem', 'name': 'Container Memory', 'class': 'docker_container_mem', 'index': 'container_name', 'index_title': 'Container',
+			'fields': ['usage', 'limit', 'usage_percent'],
+			'graphs': [{'key': 'docker_mem', 'name': 'Container Memory', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+				area('usage', C['blue'], 'Used'), line1('limit', C['slate'], 'Limit')]}]},
+		{'key': 'docker_net', 'name': 'Container Network', 'class': 'docker_container_net', 'index': 'container_name', 'index_title': 'Container',
+			'fields': ['rx_bytes', 'tx_bytes', 'rx_packets', 'tx_packets', 'rx_errors', 'tx_errors', 'rx_dropped', 'tx_dropped'],
+			'graphs': [
+				{'key': 'docker_net_traffic', 'name': 'Container Traffic', 'gclass': 'net', 'label': 'bits per second', 'items': [
+					area('rx_bytes', C['in'], 'Inbound', CDEF_BITS), line1('tx_bytes', C['out'], 'Outbound', CDEF_BITS)]},
+				{'key': 'docker_net_packets', 'name': 'Container Packets', 'gclass': 'net', 'label': 'packets per second', 'items': [
+					area('rx_packets', C['in'], 'Inbound'), line1('tx_packets', C['out'], 'Outbound'),
+					line2('rx_errors', C['red'], 'Errors In'), line2('tx_errors', C['dorange'], 'Errors Out'),
+					line1('rx_dropped', C['purple'], 'Drops In'), line1('tx_dropped', C['pink'], 'Drops Out')]}]},
+		{'key': 'docker_blkio', 'name': 'Container Block I/O', 'class': 'docker_container_blkio', 'index': 'container_name', 'index_title': 'Container',
+			'fields': ['io_service_bytes_recursive_read', 'io_service_bytes_recursive_write', 'io_serviced_recursive_read', 'io_serviced_recursive_write'],
+			'graphs': [
+				{'key': 'docker_blkio_bytes', 'name': 'Container Disk Throughput', 'gclass': 'diskio', 'label': 'bytes per second', 'base': 1024, 'items': [
+					area('io_service_bytes_recursive_read', C['in'], 'Read'), line2('io_service_bytes_recursive_write', C['out'], 'Write')]},
+				{'key': 'docker_blkio_ops', 'name': 'Container Disk Operations', 'gclass': 'diskio', 'label': 'operations per second', 'items': [
+					area('io_serviced_recursive_read', C['in'], 'Reads'), line2('io_serviced_recursive_write', C['out'], 'Writes')]}]},
+	],
+}
 
 
 # --------------------------------------------------------------------------
@@ -616,6 +760,9 @@ def host_template(dev):
 	graphs  = [ref('graph_template', h('graph_template', '%s:%s:%s' % (dev['key'], dt['key'], g['key']))) for dt in dev['data'] for g in dt['graphs']]
 	queries = [ref('data_query', h('data_query', '%s:%s' % (dev['key'], q['key']))) for q in dev['queries']]
 
+	if dev.get('apps'):
+		queries += [ref('data_query', h('data_query', '%s:%s' % (APPS['key'], q['key']))) for q in APPS['queries']]
+
 	out  = '\t<%s>\n' % ref('host_template', hash32) + x('name', dev['name'], 2) + x('class', dev['class'], 2)
 	out += x('graph_templates', '|'.join(graphs), 2) + x('data_queries', '|'.join(queries), 2)
 
@@ -632,7 +779,8 @@ def main():
 
 	body = data_input_methods() + cdef_ms_percent()
 
-	for dev in DEVICES:
+	# The shared application queries come before the Device Templates that use them
+	for dev in [APPS] + DEVICES:
 		for dt in dev['data']:
 			body += data_template(dev, dt, False)
 
@@ -650,14 +798,15 @@ def main():
 			with open(os.path.join(QUERY_DIR, '%s_%s.xml' % (dev['provider'], q['key'])), 'w') as fh:
 				fh.write(resource_xml(dev, q))
 
-		body += host_template(dev)
+		if dev is not APPS:
+			body += host_template(dev)
 
 	with open(os.path.join(build, 'stream_device_templates.import.xml'), 'w') as fh:
 		fh.write('<cacti>\n' + body + '</cacti>\n')
 
-	graphs = sum(len(d['graphs']) for dev in DEVICES for d in dev['data'] + dev['queries'])
+	graphs = sum(len(d['graphs']) for dev in [APPS] + DEVICES for d in dev['data'] + dev['queries'])
 
-	print('%d device templates, %d graph templates, %d data queries' % (len(DEVICES), graphs, sum(len(d['queries']) for d in DEVICES)), file=sys.stderr)
+	print('%d device templates, %d graph templates, %d data queries' % (len(DEVICES), graphs, sum(len(d['queries']) for d in [APPS] + DEVICES)), file=sys.stderr)
 
 
 if __name__ == '__main__':

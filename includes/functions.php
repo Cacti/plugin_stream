@@ -367,6 +367,13 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 		$class = (string) $json['name'];
 		$tags  = isset($json['tags']) && is_array($json['tags']) ? $json['tags'] : array();
 
+		// Keep only the row the catalogue names when per CPU or per device rows would share the index
+		$filter = stream_catalogue_class('telegraf', $class)['filter'] ?? null;
+
+		if (is_array($filter) && (string) ($tags[$filter['tag']] ?? '') !== (string) $filter['value']) {
+			continue;
+		}
+
 		$metric_host = (string) ($tags['agent_host'] ?? ($tags['host'] ?? ($tags['hostname'] ?? $host)));
 
 		unset($tags['agent_host'], $tags['host'], $tags['hostname']);
@@ -590,6 +597,13 @@ function stream_detect_templates_and_store(&$saves) {
 			array('8489967af7ec4addacc6a67ca4e36c16'));
 	}
 
+	// The classes each sender reports in this batch, which tell a Windows agent apart
+	$batch_classes = array();
+
+	foreach ($saves as $s) {
+		$batch_classes[$s['host']][$s['class']] = $s['class'];
+	}
+
 	foreach ($saves as &$s) {
 		$s['class_index'] = (string) ($s['class_index'] ?? '');
 
@@ -621,7 +635,7 @@ function stream_detect_templates_and_store(&$saves) {
 
 				stream_require_device_libraries();
 
-				$template_id = $device['host_template_id'] > 0 ? $device['host_template_id'] : stream_device_template_id($sender['provider'], $s);
+				$template_id = $device['host_template_id'] > 0 ? $device['host_template_id'] : stream_device_template_id($sender['provider'], $s, $batch_classes[$s['host']] ?? array());
 				$hostname    = filter_var($s['host'], FILTER_VALIDATE_IP) ? $s['host'] : gethostbyname($s['host']);
 
 				$host_id = (int) api_device_save(
@@ -768,10 +782,13 @@ function stream_rrd_value(string $value, string $dstype, float $scale = 1.0): st
  *
  * @param string $provider The provider name.
  * @param array  $s        The metric row that found the new Device.
+ * @param array  $classes  The classes the Device sent in the same batch.
+ *                         A Windows Telegraf agent can send cpu or mem before
+ *                         its win_* measurements.
  *
  * @return string The template key, or '' when no template fits.
  */
-function stream_device_template_key(string $provider, array $s): string {
+function stream_device_template_key(string $provider, array $s, array $classes = array()): string {
 	$tags = json_decode((string) ($s['tags'] ?? ''), true);
 
 	switch ($provider) {
@@ -780,8 +797,13 @@ function stream_device_template_key(string $provider, array $s): string {
 				return 'telegraf_statsd_application';
 			}
 
-			// Windows inputs need a Windows template, which there is not yet
-			return strpos((string) $s['class'], 'win_') === 0 ? '' : 'telegraf_linux';
+			foreach (array_merge(array((string) $s['class']), $classes) as $class) {
+				if (strpos((string) $class, 'win_') === 0) {
+					return 'telegraf_windows';
+				}
+			}
+
+			return 'telegraf_linux';
 		case 'collectd':
 			return 'collectd_linux';
 		case 'statsd':
@@ -798,13 +820,14 @@ function stream_device_template_key(string $provider, array $s): string {
  *
  * @param string $provider The provider name.
  * @param array  $s        The metric row that found the new Device.
+ * @param array  $classes  The classes the Device sent in the same batch.
  *
  * @return int The host_template.id, or 0 when no template fits or it is not imported.
  */
-function stream_device_template_id(string $provider, array $s): int {
+function stream_device_template_id(string $provider, array $s, array $classes = array()): int {
 	static $ids = array();
 
-	$key = stream_device_template_key($provider, $s);
+	$key = stream_device_template_key($provider, $s, $classes);
 
 	if ($key === '') {
 		return 0;

@@ -94,6 +94,7 @@ Every inbound metric is stored as `class`, `class_index` and `field`:
 | `description` | yes | Short description |
 | `index` | yes | The tag or key that distinguishes instances, `""` for a single instance |
 | `tags` | no | Other tags that identify the series |
+| `filter` | no | `{"tag": ..., "value": ...}`: only rows whose tag has this value are stored, for providers that also send per CPU or per device rows that would share the index, such as Docker's `cpu=cpu-total` row |
 | `popular` | no | `true` for commonly deployed classes, used to order suggestions |
 | `references` | no | Class specific documentation |
 | `fields` | yes | The numeric fields; text fields are left out because they cannot be graphed |

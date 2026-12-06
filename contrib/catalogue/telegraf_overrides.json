@@ -1,8 +1,8 @@
 {
   "_comment": [
     "Curated corrections applied by contrib/catalogue/build_telegraf.py.",
-    "plugins.<plugin>: category, popular, counter_type (the type used for cumulative fields: COUNTER for kernel/hardware totals, DERIVE for application totals), rename_measurements, skip_measurements, merge_into (fold every parsed measurement into one), strip_field_prefix (regex removed from field names).",
-    "plugins.<plugin>.measurements.<measurement or *>: index, tags, description, drop_fields, patterns (ordered list of {match, type, unit, min, max, drop}; the first match wins) and fields.<field> {type, unit, min, max, ds_name, value_type, description, scale, drop}. Fields named here that the README does not list are added. Float COUNTER/DERIVE fields get scale and the stored unit from SCALES in the builder; an explicit scale (in a field or pattern) wins and keeps the given unit, scale 1 marks floats that are always whole numbers.",
+    "plugins.<plugin>: category, popular, counter_type (the type used for cumulative fields: COUNTER for kernel/hardware totals, DERIVE for application totals), rename_measurements, skip_measurements, merge_into (fold every parsed measurement into one), strip_field_prefix (regex removed from field names), curated (catalogue a plugin the builder otherwise skips because its fields come from configuration, such as win_perf_counters, from the measurements listed here).",
+    "plugins.<plugin>.measurements.<measurement or *>: index, tags, description, filter ({tag, value}: keep only the rows whose tag has that value, such as Docker's cpu-total row), drop_fields, patterns (ordered list of {match, type, unit, min, max, drop}; the first match wins) and fields.<field> {type, unit, min, max, ds_name, value_type, description, scale, drop}. Fields named here that the README does not list are added. Float COUNTER/DERIVE fields get scale and the stored unit from SCALES in the builder; an explicit scale (in a field or pattern) wins and keeps the given unit, scale 1 marks floats that are always whole numbers.",
     "Types were checked against the README and the plugin source (plugins/inputs/<name>/*.go) of the catalogued release: system wide values read from /proc, sysfs or hardware registers that only grow are COUNTER; totals kept by an application, process, container or guest that restart at zero are DERIVE with min 0; everything Telegraf computes per interval (rates, percentages, per-second averages) is GAUGE."
   ],
   "notes": [
@@ -323,6 +323,7 @@
         },
         "docker_container_cpu": {
           "index": "container_name",
+          "filter": {"tag": "cpu", "value": "cpu-total"},
           "description": "Container CPU from the Docker stats API; usage_* and throttling_throttled_time are cumulative nanoseconds",
           "patterns": [
             {"match": "^usage_percent$", "type": "GAUGE", "unit": "percent", "min": 0},
@@ -334,10 +335,12 @@
         },
         "docker_container_net": {
           "index": "container_name",
+          "filter": {"tag": "network", "value": "total"},
           "patterns": [{"match": "_bytes$", "type": "DERIVE", "unit": "bytes"}, {"match": ".", "type": "DERIVE"}]
         },
         "docker_container_blkio": {
           "index": "container_name",
+          "filter": {"tag": "device", "value": "total"},
           "patterns": [{"match": "^io_service_bytes", "type": "DERIVE", "unit": "bytes"}, {"match": ".", "type": "DERIVE"}]
         },
         "docker_container_health": {"index": "container_name", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]},
@@ -1786,6 +1789,115 @@
     },
     "fireboard": {
       "measurements": {"fireboard": {"index": "channel", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "win_perf_counters": {
+      "curated": true,
+      "category": "System",
+      "popular": true,
+      "measurements": {
+        "win_cpu": {
+          "category": "CPU",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows Processor object per processor and _Total (formatted values, as in the Telegraf sample configuration)",
+          "fields": {
+            "Percent_Idle_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "idle", "description": "% Idle Time"},
+            "Percent_Interrupt_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "interrupt", "description": "% Interrupt Time"},
+            "Percent_Privileged_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "privileged", "description": "% Privileged Time"},
+            "Percent_User_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "user", "description": "% User Time"},
+            "Percent_Processor_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "processor", "description": "% Processor Time"},
+            "Percent_DPC_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "dpc", "description": "% DPC Time"}
+          }
+        },
+        "win_disk": {
+          "category": "Storage",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows LogicalDisk object per volume and _Total",
+          "fields": {
+            "Percent_Idle_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "idle", "description": "% Idle Time"},
+            "Percent_Disk_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "disk_time", "description": "% Disk Time"},
+            "Percent_Disk_Read_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "read_time", "description": "% Disk Read Time"},
+            "Percent_Disk_Write_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "write_time", "description": "% Disk Write Time"},
+            "Percent_User_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "user_time", "description": "% User Time"},
+            "Percent_Free_Space": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "free_pct", "description": "% Free Space"},
+            "Current_Disk_Queue_Length": {"type": "GAUGE", "value_type": "float", "unit": "requests", "min": 0, "ds_name": "queue", "description": "Current Disk Queue Length"},
+            "Free_Megabytes": {"type": "GAUGE", "value_type": "float", "unit": "megabytes", "min": 0, "ds_name": "free_mb", "description": "Free Megabytes"}
+          }
+        },
+        "win_diskio": {
+          "category": "Storage",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows PhysicalDisk object per disk and _Total; the /sec counters are already rates",
+          "fields": {
+            "Disk_Read_Bytes_persec": {"type": "GAUGE", "value_type": "float", "unit": "bytes/s", "min": 0, "ds_name": "read_bytes", "description": "Disk Read Bytes/sec"},
+            "Disk_Write_Bytes_persec": {"type": "GAUGE", "value_type": "float", "unit": "bytes/s", "min": 0, "ds_name": "write_bytes", "description": "Disk Write Bytes/sec"},
+            "Disk_Reads_persec": {"type": "GAUGE", "value_type": "float", "unit": "operations/s", "min": 0, "ds_name": "reads", "description": "Disk Reads/sec"},
+            "Disk_Writes_persec": {"type": "GAUGE", "value_type": "float", "unit": "operations/s", "min": 0, "ds_name": "writes", "description": "Disk Writes/sec"},
+            "Current_Disk_Queue_Length": {"type": "GAUGE", "value_type": "float", "unit": "requests", "min": 0, "ds_name": "queue", "description": "Current Disk Queue Length"},
+            "Percent_Disk_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "ds_name": "disk_time", "description": "% Disk Time; can exceed 100 on disks that serve requests in parallel"},
+            "Percent_Disk_Read_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "ds_name": "read_time", "description": "% Disk Read Time"},
+            "Percent_Disk_Write_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "ds_name": "write_time", "description": "% Disk Write Time"}
+          }
+        },
+        "win_net": {
+          "category": "Network",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows Network Interface object per adapter; the /sec counters are rates, the discard and error counters are totals",
+          "fields": {
+            "Bytes_Received_persec": {"type": "GAUGE", "value_type": "float", "unit": "bytes/s", "min": 0, "ds_name": "bytes_recv", "description": "Bytes Received/sec"},
+            "Bytes_Sent_persec": {"type": "GAUGE", "value_type": "float", "unit": "bytes/s", "min": 0, "ds_name": "bytes_sent", "description": "Bytes Sent/sec"},
+            "Packets_Received_persec": {"type": "GAUGE", "value_type": "float", "unit": "packets/s", "min": 0, "ds_name": "packets_recv", "description": "Packets Received/sec"},
+            "Packets_Sent_persec": {"type": "GAUGE", "value_type": "float", "unit": "packets/s", "min": 0, "ds_name": "packets_sent", "description": "Packets Sent/sec"},
+            "Packets_Received_Discarded": {"type": "COUNTER", "value_type": "float", "unit": "packets", "ds_name": "drop_in", "description": "Packets Received Discarded since the adapter started"},
+            "Packets_Outbound_Discarded": {"type": "COUNTER", "value_type": "float", "unit": "packets", "ds_name": "drop_out", "description": "Packets Outbound Discarded since the adapter started"},
+            "Packets_Received_Errors": {"type": "COUNTER", "value_type": "float", "unit": "packets", "ds_name": "err_in", "description": "Packets Received Errors since the adapter started"},
+            "Packets_Outbound_Errors": {"type": "COUNTER", "value_type": "float", "unit": "packets", "ds_name": "err_out", "description": "Packets Outbound Errors since the adapter started"}
+          }
+        },
+        "win_system": {
+          "category": "System",
+          "index": "",
+          "tags": ["objectname"],
+          "description": "Windows System object",
+          "fields": {
+            "Context_Switches_persec": {"type": "GAUGE", "value_type": "float", "unit": "switches/s", "min": 0, "ds_name": "context_switches", "description": "Context Switches/sec"},
+            "System_Calls_persec": {"type": "GAUGE", "value_type": "float", "unit": "calls/s", "min": 0, "ds_name": "system_calls", "description": "System Calls/sec"},
+            "Processor_Queue_Length": {"type": "GAUGE", "value_type": "float", "unit": "threads", "min": 0, "ds_name": "proc_queue", "description": "Processor Queue Length"},
+            "System_Up_Time": {"type": "GAUGE", "value_type": "float", "unit": "seconds", "min": 0, "ds_name": "uptime", "description": "System Up Time"}
+          }
+        },
+        "win_mem": {
+          "category": "Memory",
+          "index": "",
+          "tags": ["objectname"],
+          "description": "Windows Memory object",
+          "fields": {
+            "Available_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "available", "description": "Available Bytes"},
+            "Cache_Faults_persec": {"type": "GAUGE", "value_type": "float", "unit": "faults/s", "min": 0, "ds_name": "cache_faults", "description": "Cache Faults/sec"},
+            "Demand_Zero_Faults_persec": {"type": "GAUGE", "value_type": "float", "unit": "faults/s", "min": 0, "ds_name": "demand_zero", "description": "Demand Zero Faults/sec"},
+            "Page_Faults_persec": {"type": "GAUGE", "value_type": "float", "unit": "faults/s", "min": 0, "ds_name": "page_faults", "description": "Page Faults/sec"},
+            "Pages_persec": {"type": "GAUGE", "value_type": "float", "unit": "pages/s", "min": 0, "ds_name": "pages", "description": "Pages/sec"},
+            "Transition_Faults_persec": {"type": "GAUGE", "value_type": "float", "unit": "faults/s", "min": 0, "ds_name": "transition", "description": "Transition Faults/sec"},
+            "Pool_Nonpaged_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "pool_nonpaged", "description": "Pool Nonpaged Bytes"},
+            "Pool_Paged_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "pool_paged", "description": "Pool Paged Bytes"},
+            "Standby_Cache_Reserve_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "standby_reserve", "description": "Standby Cache Reserve Bytes"},
+            "Standby_Cache_Normal_Priority_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "standby_normal", "description": "Standby Cache Normal Priority Bytes"},
+            "Standby_Cache_Core_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "standby_core", "description": "Standby Cache Core Bytes"}
+          }
+        },
+        "win_swap": {
+          "category": "Memory",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows Paging File object per paging file and _Total",
+          "fields": {
+            "Percent_Usage": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "usage", "description": "% Usage"}
+          }
+        }
+      }
     }
   }
 }

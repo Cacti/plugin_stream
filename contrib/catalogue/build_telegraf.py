@@ -859,7 +859,8 @@ def build(checkout, version, overrides):
         readme = os.path.join(inputs, plugin, 'README.md')
         if not os.path.isfile(readme):
             continue
-        if plugin in SKIP:
+        # A skipped plugin can still be catalogued from measurements curated in the overrides
+        if plugin in SKIP and not plugin_overrides.get(plugin, {}).get('curated'):
             stats['skipped'].append(plugin)
             continue
         stats['parsed'] += 1
@@ -1037,6 +1038,9 @@ def build(checkout, version, overrides):
                 'references': [reference],
                 'fields': fields,
             }
+            if 'filter' in extra:
+                # Rows whose tag has another value (per CPU, per device) would share the index; keep only this one
+                entry_class['filter'] = extra['filter']
             if name in classes:
                 # Several plugins can emit the same measurement; the class
                 # belongs to the plugin of the same name, otherwise to the

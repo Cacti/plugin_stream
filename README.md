@@ -43,7 +43,7 @@ plugin would conflict with the copy Cacti loads.
 
 ## Device Templates
 
-`templates/stream_device_templates.xml` holds four Device Templates, with
+`templates/stream_device_templates.xml` holds five Device Templates, with
 their Graph Templates, Data Templates, Stream Data Queries and the two Stream
 data input methods, in one Cacti 1.2.32 template file. Import it from
 **Import/Export > Import Templates**, or with
@@ -59,15 +59,36 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 | Device Template | Device Class | Graphs |
 |-----------------|--------------|--------|
 | Telegraf Linux Host | Linux Related | Memory, Swap, Load Average, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections; per CPU, mount point, disk and interface: CPU Utilization, Disk Space, Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
+| Telegraf Windows Host | Windows Related | Memory, Paging Activity, Context Switches and System Calls, Processor Queue Length; per processor, volume, disk, adapter and paging file: CPU Utilization, Volume Free Space, Volume Busy Time, Disk Throughput, Disk Operations, Disk Queue Length, Interface Traffic, Packets, Errors and Discards, Paging File Usage |
 | collectd Linux Host | Linux Related | Load Average, Memory, Swap, Swap I/O, Processes, Process Forks, Logged in Users, Available Entropy, Context Switches; per CPU, filesystem, disk and interface: CPU Usage, Filesystem Usage, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
 | StatsD Application | Application Related | per metric: Counter, Gauge, Timer Latency, Timer Rate, Set Size |
 | Telegraf StatsD Application | Application Related | per metric: Counter, Gauge, Timing Latency, Timing Rate, Set Size |
 
+Both Telegraf host templates also carry application data queries. A query
+whose application does not report on the host finds nothing and creates no
+graphs, so the graphs appear on the hosts that run the application:
+
+| Telegraf input | Indexed by | Graphs |
+|----------------|------------|--------|
+| nginx | server | Nginx Requests, Nginx Connections |
+| mysql | server | MySQL Commands, Threads, Traffic, InnoDB Buffer Pool, InnoDB Buffer Pool Reads, Slow Queries and Aborted Connects |
+| redis | server, and database for the keyspace | Redis Clients, Memory, Operations, Keyspace Hits and Misses, Evictions and Expirations, Traffic, Keys |
+| docker | container name | Container CPU, Memory, Traffic, Packets, Disk Throughput, Disk Operations |
+
+Docker sends a row per CPU, network and block device as well as a total; the
+catalogue's `filter` keeps only the `cpu-total` and `total` rows, which the
+graphs use. The Windows template expects `inputs.win_perf_counters` with the
+objects and counters of Telegraf's sample configuration (Processor as
+`win_cpu`, LogicalDisk as `win_disk`, PhysicalDisk as `win_diskio`, Network
+Interface as `win_net`, System as `win_system`, Memory as `win_mem` and Paging
+File as `win_swap`), with formatted values.
+
 When **Enable Device Automation** creates a Device, it gets the template of
 its provider: collectd Linux Host for collectd, Telegraf StatsD Application
 when the first Telegraf metric carries a statsd `metric_type` tag, and
-Telegraf Linux Host for other Telegraf metrics (Windows `win_*` inputs get no
-template yet). Cacti's automation then creates the template's graphs.
+Telegraf Windows Host when the first batch includes a Windows `win_*`
+measurement, and Telegraf Linux Host for other Telegraf metrics. Cacti's
+automation then creates the template's graphs.
 
 Graph Templates carry a class (cpu, mem, net, disk, diskio, ...) that Cacti
 1.3 and later store; Cacti 1.2.x ignores it.

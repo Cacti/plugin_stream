@@ -18937,7 +18937,11 @@
           "max": null,
           "inferred": false
         }
-      ]
+      ],
+      "filter": {
+        "tag": "device",
+        "value": "total"
+      }
     },
     {
       "class": "docker_container_cpu",
@@ -19037,7 +19041,11 @@
           "max": null,
           "inferred": false
         }
-      ]
+      ],
+      "filter": {
+        "tag": "cpu",
+        "value": "cpu-total"
+      }
     },
     {
       "class": "docker_container_health",
@@ -19514,7 +19522,11 @@
           "max": null,
           "inferred": false
         }
-      ]
+      ],
+      "filter": {
+        "tag": "network",
+        "value": "total"
+      }
     },
     {
       "class": "docker_container_status",
@@ -81063,6 +81075,541 @@
       ]
     },
     {
+      "class": "win_cpu",
+      "plugin": "win_perf_counters",
+      "category": "CPU",
+      "description": "Windows Processor object per processor and _Total (formatted values, as in the Telegraf sample configuration)",
+      "index": "instance",
+      "tags": [
+        "instance",
+        "objectname"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/win_perf_counters/README.md"
+      ],
+      "fields": [
+        {
+          "field": "Percent_DPC_Time",
+          "ds_name": "dpc",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% DPC Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Idle_Time",
+          "ds_name": "idle",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Idle Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Interrupt_Time",
+          "ds_name": "interrupt",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Interrupt Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Privileged_Time",
+          "ds_name": "privileged",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Privileged Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Processor_Time",
+          "ds_name": "processor",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Processor Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_User_Time",
+          "ds_name": "user",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% User Time",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "win_disk",
+      "plugin": "win_perf_counters",
+      "category": "Storage",
+      "description": "Windows LogicalDisk object per volume and _Total",
+      "index": "instance",
+      "tags": [
+        "instance",
+        "objectname"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/win_perf_counters/README.md"
+      ],
+      "fields": [
+        {
+          "field": "Current_Disk_Queue_Length",
+          "ds_name": "queue",
+          "type": "GAUGE",
+          "unit": "requests",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Current Disk Queue Length",
+          "inferred": false
+        },
+        {
+          "field": "Free_Megabytes",
+          "ds_name": "free_mb",
+          "type": "GAUGE",
+          "unit": "megabytes",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Free Megabytes",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Disk_Read_Time",
+          "ds_name": "read_time",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Disk Read Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Disk_Time",
+          "ds_name": "disk_time",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Disk Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Disk_Write_Time",
+          "ds_name": "write_time",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Disk Write Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Free_Space",
+          "ds_name": "free_pct",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Free Space",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Idle_Time",
+          "ds_name": "idle",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Idle Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_User_Time",
+          "ds_name": "user_time",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% User Time",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "win_diskio",
+      "plugin": "win_perf_counters",
+      "category": "Storage",
+      "description": "Windows PhysicalDisk object per disk and _Total; the /sec counters are already rates",
+      "index": "instance",
+      "tags": [
+        "instance",
+        "objectname"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/win_perf_counters/README.md"
+      ],
+      "fields": [
+        {
+          "field": "Current_Disk_Queue_Length",
+          "ds_name": "queue",
+          "type": "GAUGE",
+          "unit": "requests",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Current Disk Queue Length",
+          "inferred": false
+        },
+        {
+          "field": "Disk_Read_Bytes_persec",
+          "ds_name": "read_bytes",
+          "type": "GAUGE",
+          "unit": "bytes/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Disk Read Bytes/sec",
+          "inferred": false
+        },
+        {
+          "field": "Disk_Reads_persec",
+          "ds_name": "reads",
+          "type": "GAUGE",
+          "unit": "operations/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Disk Reads/sec",
+          "inferred": false
+        },
+        {
+          "field": "Disk_Write_Bytes_persec",
+          "ds_name": "write_bytes",
+          "type": "GAUGE",
+          "unit": "bytes/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Disk Write Bytes/sec",
+          "inferred": false
+        },
+        {
+          "field": "Disk_Writes_persec",
+          "ds_name": "writes",
+          "type": "GAUGE",
+          "unit": "operations/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Disk Writes/sec",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Disk_Read_Time",
+          "ds_name": "read_time",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Disk Read Time",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Disk_Time",
+          "ds_name": "disk_time",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Disk Time; can exceed 100 on disks that serve requests in parallel",
+          "inferred": false
+        },
+        {
+          "field": "Percent_Disk_Write_Time",
+          "ds_name": "write_time",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Disk Write Time",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "win_mem",
+      "plugin": "win_perf_counters",
+      "category": "Memory",
+      "description": "Windows Memory object",
+      "index": "",
+      "tags": [
+        "objectname"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/win_perf_counters/README.md"
+      ],
+      "fields": [
+        {
+          "field": "Available_Bytes",
+          "ds_name": "available",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Available Bytes",
+          "inferred": false
+        },
+        {
+          "field": "Cache_Faults_persec",
+          "ds_name": "cache_faults",
+          "type": "GAUGE",
+          "unit": "faults/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Cache Faults/sec",
+          "inferred": false
+        },
+        {
+          "field": "Demand_Zero_Faults_persec",
+          "ds_name": "demand_zero",
+          "type": "GAUGE",
+          "unit": "faults/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Demand Zero Faults/sec",
+          "inferred": false
+        },
+        {
+          "field": "Page_Faults_persec",
+          "ds_name": "page_faults",
+          "type": "GAUGE",
+          "unit": "faults/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Page Faults/sec",
+          "inferred": false
+        },
+        {
+          "field": "Pages_persec",
+          "ds_name": "pages",
+          "type": "GAUGE",
+          "unit": "pages/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Pages/sec",
+          "inferred": false
+        },
+        {
+          "field": "Pool_Nonpaged_Bytes",
+          "ds_name": "pool_nonpaged",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Pool Nonpaged Bytes",
+          "inferred": false
+        },
+        {
+          "field": "Pool_Paged_Bytes",
+          "ds_name": "pool_paged",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Pool Paged Bytes",
+          "inferred": false
+        },
+        {
+          "field": "Standby_Cache_Core_Bytes",
+          "ds_name": "standby_core",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Standby Cache Core Bytes",
+          "inferred": false
+        },
+        {
+          "field": "Standby_Cache_Normal_Priority_Bytes",
+          "ds_name": "standby_normal",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Standby Cache Normal Priority Bytes",
+          "inferred": false
+        },
+        {
+          "field": "Standby_Cache_Reserve_Bytes",
+          "ds_name": "standby_reserve",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Standby Cache Reserve Bytes",
+          "inferred": false
+        },
+        {
+          "field": "Transition_Faults_persec",
+          "ds_name": "transition",
+          "type": "GAUGE",
+          "unit": "faults/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Transition Faults/sec",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "win_net",
+      "plugin": "win_perf_counters",
+      "category": "Network",
+      "description": "Windows Network Interface object per adapter; the /sec counters are rates, the discard and error counters are totals",
+      "index": "instance",
+      "tags": [
+        "instance",
+        "objectname"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/win_perf_counters/README.md"
+      ],
+      "fields": [
+        {
+          "field": "Bytes_Received_persec",
+          "ds_name": "bytes_recv",
+          "type": "GAUGE",
+          "unit": "bytes/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Bytes Received/sec",
+          "inferred": false
+        },
+        {
+          "field": "Bytes_Sent_persec",
+          "ds_name": "bytes_sent",
+          "type": "GAUGE",
+          "unit": "bytes/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Bytes Sent/sec",
+          "inferred": false
+        },
+        {
+          "field": "Packets_Outbound_Discarded",
+          "ds_name": "drop_out",
+          "type": "COUNTER",
+          "unit": "packets",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Packets Outbound Discarded since the adapter started",
+          "inferred": false
+        },
+        {
+          "field": "Packets_Outbound_Errors",
+          "ds_name": "err_out",
+          "type": "COUNTER",
+          "unit": "packets",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Packets Outbound Errors since the adapter started",
+          "inferred": false
+        },
+        {
+          "field": "Packets_Received_Discarded",
+          "ds_name": "drop_in",
+          "type": "COUNTER",
+          "unit": "packets",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Packets Received Discarded since the adapter started",
+          "inferred": false
+        },
+        {
+          "field": "Packets_Received_Errors",
+          "ds_name": "err_in",
+          "type": "COUNTER",
+          "unit": "packets",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Packets Received Errors since the adapter started",
+          "inferred": false
+        },
+        {
+          "field": "Packets_Received_persec",
+          "ds_name": "packets_recv",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Packets Received/sec",
+          "inferred": false
+        },
+        {
+          "field": "Packets_Sent_persec",
+          "ds_name": "packets_sent",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Packets Sent/sec",
+          "inferred": false
+        }
+      ]
+    },
+    {
       "class": "win_services",
       "plugin": "win_services",
       "category": "System",
@@ -81093,6 +81640,94 @@
           "value_type": "integer",
           "min": null,
           "max": null,
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "win_swap",
+      "plugin": "win_perf_counters",
+      "category": "Memory",
+      "description": "Windows Paging File object per paging file and _Total",
+      "index": "instance",
+      "tags": [
+        "instance",
+        "objectname"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/win_perf_counters/README.md"
+      ],
+      "fields": [
+        {
+          "field": "Percent_Usage",
+          "ds_name": "usage",
+          "type": "GAUGE",
+          "unit": "percent",
+          "value_type": "float",
+          "min": 0,
+          "max": 100,
+          "description": "% Usage",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "win_system",
+      "plugin": "win_perf_counters",
+      "category": "System",
+      "description": "Windows System object",
+      "index": "",
+      "tags": [
+        "objectname"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/win_perf_counters/README.md"
+      ],
+      "fields": [
+        {
+          "field": "Context_Switches_persec",
+          "ds_name": "context_switches",
+          "type": "GAUGE",
+          "unit": "switches/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Context Switches/sec",
+          "inferred": false
+        },
+        {
+          "field": "Processor_Queue_Length",
+          "ds_name": "proc_queue",
+          "type": "GAUGE",
+          "unit": "threads",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Processor Queue Length",
+          "inferred": false
+        },
+        {
+          "field": "System_Calls_persec",
+          "ds_name": "system_calls",
+          "type": "GAUGE",
+          "unit": "calls/s",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "System Calls/sec",
+          "inferred": false
+        },
+        {
+          "field": "System_Up_Time",
+          "ds_name": "uptime",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "System Up Time",
           "inferred": false
         }
       ]
