@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-10-07 16:17-0400\n"
+"POT-Creation-Date: 2026-12-06 09:22-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Latvian <https://translate.cacti.net/projects/cacti/core/lv/>\n"
@@ -17,22 +17,183 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n % 10 == 0 || n % 100 >= 11 && n % 100 <= 19) ? 0 : ((n % 10 == 1 && n % 100 != 11) ? 1 : 2);\n"
 
-#: includes/functions.php
+#: includes/collectors.php
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Šīs ierīces automātiska pārvietošana uz citu datu apkopotāju ir apturēta, līdz problēma tiks novērsta.  Skatiet Datu plūsmas > Ierīces."
+
+#: includes/collectors.php
 #, php-format
-msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
-msgstr "Konstatēta collectd plūsma no resursdatora %s ar aģentu %s, taču formāts ir iestatīts uz Collectd. Nomainiet uz 'Format \"JSON\"' failā collectd.conf un restartējiet!"
+msgid "Cacti Stream Device %s needs attention: %s"
+msgstr "Cacti plūsmas ierīcei %s nepieciešama uzmanība: %s"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "Pārbauda divus apkopotājus"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "Apkopotājs atspējots"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Apkopotājs nedarbojas"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Nepieciešama pārvietošana"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Pārvieto"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Pārvieto pārāk bieži"
+
+#: includes/collectors.php
+msgid "OK"
+msgstr "Labi"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "Ziņo diviem apkopotājiem"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Kopīga brokera tēma"
+
+#: includes/collectors.php
+#, php-format
+msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
+msgstr "Plūsmas ierīcei %s (ierīces ID %d, datu apkopotājs %d) nepieciešama uzmanība."
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "Divi sūtītāji, viens nosaukums"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Nezināms apkopotājs"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Gaida apkopotāju"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "%d stunda"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "%d stundas"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr "%d minūte"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d minūtes"
 
 #: setup.php
-msgid "Data Stream Administration"
-msgstr "Datu plūsmu administrēšana"
+msgid "(edit)"
+msgstr "(rediģēt)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(saglabāt)"
+
+#: setup.php
+msgid "(view)"
+msgstr "(skatīt)"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Ierīce, kas dienā tiek pārvietota tik reižu, vairs netiek pārvietota un prasa uzmanību, jo tās sūtītājs nemitīgi maina datu apkopotājus."
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Plūsmas ierīce pieder datu apkopotājam, kura plūsmas uztvērējs saņem tās datus, un to nevar pārvietot manuāli.  Kad tās sūtītājs sāk ziņot citam datu apkopotājam, ierīce tiek pārvietota uz to.  Noņemiet atzīmi, lai šādas ierīces tā vietā tiktu atzīmētas sadaļā Datu plūsmas > Ierīces."
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long."
+msgstr "Plūsmas ierīce ir neaktīva, ja no tās tik ilgi nav saņemti dati."
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "Plūsmas ierīce ir neaktīva, ja no tās tik ilgi nav saņemti dati.  Katra ierīce var to ignorēt ar savu vērtību.  Tāpat kā aptaujātām ierīcēm, pēc tam tiek piemēroti ping kļūmju un atkopšanās skaiti no Iestatījumi > Aptaujātajs, viena pārbaude katrā aptaujas ciklā."
+
+#: setup.php
+msgid "Actions"
+msgstr "Darbības"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Ar komatiem atdalītas e-pasta adreses, kuras tiek informētas, kad plūsmas ierīcei nepieciešama uzmanība, piemēram, ja sūtītājs vienlaikus ziņo diviem datu apkopotājiem.  Atstājiet tukšu, lai to tikai reģistrētu žurnālā."
 
 #: setup.php
 msgid "Data Collection"
 msgstr "Datu apkopošana"
 
 #: setup.php
+msgid "Data Collectors"
+msgstr "Datu apkopotāji"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Datu avoti"
+
+#: setup.php
+msgid "Data Stream Administration"
+msgstr "Datu plūsmu administrēšana"
+
+#: setup.php
 msgid "Data Streams"
 msgstr "Datu plūsmas"
+
+#: setup.php
+msgid "Device Rules"
+msgstr "Ierīču kārtulas"
+
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "Ierīces"
+
+#: setup.php
+msgid "Enable Device Automation"
+msgstr "Iespējot ierīču automatizāciju"
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "Eskalācijas e-pasts"
+
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Nodot katru plūsmas datu avotā ierakstīto vērtību spraudņiem, kas lasa aptaujātās vērtības, piemēram, thold, tāpat kā to dara Cacti aptaujātājs.  Noņemiet atzīmi, lai ietaupītu darbu noslogotās sistēmās bez šādiem spraudņiem."
+
+#: setup.php
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Ja vēlaties, lai plūsmas ierīces tiktu pievienotas Cacti, atzīmējiet šo izvēles rūtiņu.  Kārtulas sadaļā Datu plūsmas > Ierīču kārtulas nosaka jauno ierīču ierīces veidni, objektu, atrašanās vietu un citas vērtības vai ignorē sūtītājus."
+
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Metrics"
+msgstr "Metrikas"
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Automātiski pārvietot plūsmas ierīces"
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "Pārvietošanas dienā"
+
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "Nodot plūsmas vērtības sliekšņu spraudņiem"
 
 #: setup.php stream_providers.php stream_templates.php
 msgid "Providers"
@@ -42,105 +203,46 @@ msgstr "Piegādātāji"
 msgid "Receivers"
 msgstr "Uztvērēji"
 
-#: setup.php stream_devices.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "Ierīces"
-
 #: setup.php
-msgid "Templates"
-msgstr "Veidnes"
+msgid "Stream"
+msgstr "Plūsma"
 
-#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Metrics"
-msgstr "Metrikas"
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "Plūsmas datu avoti"
 
-#: setup.php
-msgid "System Administration"
-msgstr "Sistēmas pārvaldīšana"
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Plūsmas ierīces neaktivitātes noildze"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "Plūsmas ierīču kārtulas"
 
 #: setup.php stream_providers.php stream_receivers.php
 msgid "Stream Providers"
 msgstr "Plūsmu piegādātāji"
-
-#: setup.php
-msgid "(view)"
-msgstr "(skatīt)"
-
-#: setup.php
-msgid "(save)"
-msgstr "(saglabāt)"
 
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
 msgstr "Plūsmu uztvērēji"
 
 #: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "Plūsmas iestatījums (%s)"
+
+#: setup.php
 msgid "Stream Settings"
 msgstr "Plūsmu iestatījumi"
 
 #: setup.php
-msgid "Enable Device Automation"
-msgstr "Iespējot ierīču automatizāciju"
+msgid "System Administration"
+msgstr "Sistēmas pārvaldīšana"
 
 #: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
-msgstr "Ja vēlaties, lai plūsmas ierīces tiktu pievienotas Cacti, atzīmējiet šo izvēles rūtiņu."
-
-#: setup.php
-msgid "Stream Device Automation Tag Mapping"
-msgstr "Plūsmas ierīču automatizācijas iezīmju kartēšana"
-
-#: setup.php
-msgid "Enable Device Tag Detection"
-msgstr "Iespējot ierīču iezīmju noteikšanu"
-
-#: setup.php
-msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
-msgstr "Ja vēlaties, lai plūsmu pakalpojums iestatītu galvenos Cacti ierīces metadatus, atzīmējiet šo rūtiņu un tālāk norādiet iezīmju nosaukumus."
-
-#: setup.php
-msgid "Site Tag Name"
-msgstr "Vietnes iezīmes nosaukums"
-
-#: setup.php
-msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
-msgstr "Ja vēlaties automātiski iestatīt Cacti vietni, šīs iezīmes nosaukums tiks izmantots vietnes izveides un kartēšanas automatizācijai."
-
-#: setup.php
-msgid "Location Tag Name"
-msgstr "Atrašanās vietas iezīmes nosaukums"
-
-#: setup.php
-msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
-msgstr "Ja vēlaties automātiski iestatīt Cacti atrašanās vietu, šīs iezīmes nosaukums tiks izmantots atrašanās vietas izveides un kartēšanas automatizācijai."
-
-#: setup.php
-msgid "External ID Tag Name"
-msgstr "Ārējā ID iezīmes nosaukums"
-
-#: setup.php
-msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
-msgstr "Ja vēlaties automātiski iestatīt Cacti ārējo ID, šīs iezīmes nosaukums tiks izmantots ārējā ID izveides un kartēšanas automatizācijai."
-
-#: setup.php
-msgid "Stream"
-msgstr "Plūsma"
-
-#: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "Neatbalstīta plūsmas padeve"
-
-#: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Cacti plūsmu uztvērējs"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Plūsmu spraudnis nav iespējots"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "Lai turpinātu, iespējojiet spraudni Stream Cacti spraudņu pārvaldības saskarnē!"
+msgid "Templates"
+msgstr "Veidnes"
 
 #: stream.php
 #, php-format
@@ -148,99 +250,234 @@ msgid "Agent not Supported: '%s'"
 msgstr "Neatbalstīts aģents: '%s'"
 
 #: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "Šis galapunkts ir paredzēts uz HTTP[S] balstītiem plūsmas datu avotiem. Konfigurējiet savu plūsmas piegādātāju no tālāk esošā HTTP[S] saraksta, lai tas norādītu uz šo adresi un izmantotu JSON izvades formātu."
-
-#: stream.php
-msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "Tādējādi Cacti spraudnis Stream noteiks plūsmas datu tipu un no šīm plūsmām izveidos Cacti ierīces, grafikus un datu avotus."
-
-#: stream.php
-msgid "The following Stream Protocols are currently Supported:"
-msgstr "Pašlaik tiek atbalstīti šādi plūsmu protokoli:"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php
-msgid "The following Stream Protocols are currently under Development:"
-msgstr "Pašlaik izstrādē ir šādi plūsmu protokoli:"
-
-#: stream.php
-msgid "Collectd MQTT"
-msgstr "Collectd MQTT"
+msgid "Cacti Stream Receiver"
+msgstr "Cacti plūsmu uztvērējs"
 
 #: stream.php
 msgid "Collectd HTTP"
 msgstr "Collectd HTTP"
 
 #: stream.php
-msgid "Statsd MQTT"
-msgstr "Statsd MQTT"
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Lai turpinātu, iespējojiet spraudni Stream Cacti spraudņu pārvaldības saskarnē!"
 
 #: stream.php
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
-#: stream_devices.php stream_metrics.php
-#, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "Iztīrīti %s novecojuši nepārvaldīto plūsmas metriku ieraksti. Novecojuši nozīmē, ka tie nav straumējuši datus ilgāk par vienu dienu."
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
 
-#: stream_devices.php
-msgid "Stream Devices"
-msgstr "Plūsmas ierīces"
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Plūsmu spraudnis nav iespējots"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Search"
-msgstr "Meklēt"
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
 
-#: stream_devices.php stream_metrics.php
-msgid "Device"
-msgstr "Ierīce"
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
 
-#: stream_devices.php stream_metrics.php stream_templates.php
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "Pašlaik tiek atbalstīti šādi plūsmu protokoli:"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Pašlaik izstrādē ir šādi plūsmu protokoli:"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Šis galapunkts ir paredzēts uz HTTP[S] balstītiem plūsmas datu avotiem. Konfigurējiet savu plūsmas piegādātāju no tālāk esošā HTTP[S] saraksta, lai tas norādītu uz šo adresi un izmantotu JSON izvades formātu."
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Neatbalstīta plūsmas padeve"
+
+#: stream.php
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "Tādējādi Cacti spraudnis Stream noteiks plūsmas datu tipu un no šīm plūsmām izveidos Cacti ierīces, grafikus un datu avotus."
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_templates.php
 msgid "All"
 msgstr "Visi"
 
-#: stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "Uztvērējs"
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Clear"
+msgstr "Notīrīt"
+
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "Datu avots"
+
+#: stream_data_sources.php stream_templates.php
+msgid "Data Template"
+msgstr "Datu veidne"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php
+msgid "Default"
+msgstr "Noklusējuma"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "Ierīce"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Ierīce atspējota"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "Ierīce neaktīva"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "Doties"
+
+#: stream_data_sources.php
+msgid "Last Received"
+msgstr "Pēdējoreiz saņemts"
+
+#: stream_data_sources.php
+msgid "Last Sample"
+msgstr "Pēdējais paraugs"
+
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Nekad"
+
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "Nekad nav saņemts"
+
+#: stream_data_sources.php
+msgid "No Stream Data Sources"
+msgstr "Nav plūsmas datu avotu"
+
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "Saņem"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Saņem: %s, kluss: %s, nekad nav saņemts: %s, ierīce neaktīva: %s, ierīce atspējota: %s.  Datu avots ir kluss, ja tas nav saņēmis nevienu vērtību ilgāk par tā ierīces plūsmas ierīces neaktivitātes noildzi (pēc noklusējuma %s).  Atspējoto ierīču vērtības tiek atmestas; Datu plūsmas > Ierīces parāda, vai to sūtītāji joprojām ziņo."
+
+#: stream_data_sources.php
+msgid "Rows"
+msgstr "Rindas"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "Meklēt"
+
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "Kluss"
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr "Kluss jau"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "Stāvoklis"
+
+#: stream_data_sources.php
+msgid "The time the sender gave its newest value."
+msgstr "Laiks, ko sūtītājs norādīja savai jaunākajai vērtībai."
+
+#: stream_data_sources.php
+msgid "Timeout"
+msgstr "Noildze"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Kad šis datu apkopotājs pēdējoreiz saņēma vērtību šim datu avotam."
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "Atmestas vērtības: %s, pēdējā pirms %s"
 
 #: stream_devices.php stream_metrics.php
 msgid "Class"
 msgstr "Klase"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
-msgid "Default"
-msgstr "Noklusējuma"
+#: stream_devices.php
+msgid "Class Names"
+msgstr "Klašu nosaukumi"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Go"
-msgstr "Doties"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Set/Refresh Filters"
-msgstr "Atlasīt/Atjaunināt filtrus"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Clear"
-msgstr "Notīrīt"
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Klases"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
 #: stream_receivers.php stream_templates.php
 msgid "Clear Filters"
 msgstr "Notīrīt filtrus"
+
+#: stream_devices.php
+msgid "Collector State"
+msgstr "Apkopotāja stāvoklis"
+
+#: stream_devices.php
+msgid "Data Collector"
+msgstr "Datu apkopotājs"
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Ierīce (resursdatora nosaukums)"
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "Ierīces iezīmes"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Ierīce jau ir Cacti sistēmā"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Ierīce vēl nav Cacti sistēmā"
+
+#: stream_devices.php
+msgid "Disabled"
+msgstr "Atspējots"
+
+#: stream_devices.php
+msgid "Disabled, Still Receiving"
+msgstr "Atspējots, joprojām saņem"
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Last Observed"
+msgstr "Pēdējoreiz novērots"
+
+#: stream_devices.php
+msgid "Needs Attention"
+msgstr "Nepieciešama uzmanība"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "Plūsmas ierīces nav atrastas"
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -250,49 +487,68 @@ msgstr "Iztīrīt"
 msgid "Purge Filters"
 msgstr "Iztīrīšanas filtri"
 
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "Iztīrīti %s novecojuši nepārvaldīto plūsmas metriku ieraksti. Novecojuši nozīmē, ka tie nav straumējuši datus ilgāk par vienu dienu."
+
+#: stream_devices.php
+msgid "Received By"
+msgstr "Saņēma"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Uztvērējs"
+
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
 msgstr "Uztvērēja nosaukums"
 
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "Šī plūsmas uztvērēja nosaukums."
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "Ieraksti"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Set/Refresh Filters"
+msgstr "Atlasīt/Atjaunināt filtrus"
 
 #: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Ierīce (resursdatora nosaukums)"
+msgid "Stream Devices"
+msgstr "Plūsmas ierīces"
 
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Šīs ierīces resursdatora nosaukums."
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "ID"
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_templates.php
+msgid "Streams"
+msgstr "Plūsmas"
 
 #: stream_devices.php stream_metrics.php
 msgid "The Cacti Device ID of this Device."
 msgstr "Šīs ierīces Cacti ierīces ID."
 
 #: stream_devices.php
-msgid "Device Tags"
-msgstr "Ierīces iezīmes"
+msgid "The Class Names being fed to the Receiver."
+msgstr "Uztvērējam padoto klašu nosaukumi."
 
 #: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "Konstatētās lietotāja definētās ierīces iezīmes."
-
-#: stream_devices.php stream_providers.php
-msgid "Records"
-msgstr "Piezīmes"
+msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgstr "Cacti ierīces datu apkopotājs.  Plūsmas ierīce pati pārvietojas uz datu apkopotāju, kas saņem tās datus."
 
 #: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "Vienā intervālā saglabāto ierakstu skaits."
+msgid "The Data Collector that last received data from this sender."
+msgstr "Datu apkopotājs, kas pēdējais saņēma datus no šī sūtītāja."
 
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "Klases"
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Šīs ierīces resursdatora nosaukums."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Pēdējā reize, kad šis plūsmas piegādātājs ievietoja ierakstus Cacti."
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Šī plūsmas uztvērēja nosaukums."
 
 #: stream_devices.php
 msgid "The number of current classes stored per interval."
@@ -303,42 +559,20 @@ msgid "The number of current metrics stored per interval."
 msgstr "Pašreizējo metriku skaits, kas tiek saglabāts vienā intervālā."
 
 #: stream_devices.php
-msgid "Class Names"
-msgstr "Klašu nosaukumi"
+msgid "The number of records stored per interval."
+msgstr "Vienā intervālā saglabāto ierakstu skaits."
 
 #: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "Uztvērējam padoto klašu nosaukumi."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
-msgid "Last Observed"
-msgstr "Pēdējoreiz novērots"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Pēdējā reize, kad šis plūsmas piegādātājs ievietoja ierakstus Cacti."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
-msgid "Streams"
-msgstr "Plūsmas"
+msgid "The user defined Device Tags detected."
+msgstr "Konstatētās lietotāja definētās ierīces iezīmes."
 
 #: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "Ierīce vēl nav Cacti sistēmā"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "Ierīce jau ir Cacti sistēmā"
-
-#: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "Plūsmas ierīces nav atrastas"
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "Vai ierīce tiek pārvietota uz citu datu apkopotāju vai tai nepieciešama uzmanība, jo datu apkopotāji, kas to saņem, nav vienisprātis.  Novietojiet kursoru, lai skatītu detaļas."
 
 #: stream_metrics.php
-msgid "Stream Metrics"
-msgstr "Plūsmas metrikas"
+msgid "Data Source Type"
+msgstr "Datu avota veids"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -349,72 +583,73 @@ msgid "Device ID"
 msgstr "Ierīces ID"
 
 #: stream_metrics.php
-msgid "Interval"
-msgstr "Intervāls"
-
-#: stream_metrics.php
-msgid "The stream interval provided by the stream provider."
-msgstr "Plūsmas piegādātāja norādītais plūsmas intervāls."
-
-#: stream_metrics.php
-msgid "Data Source Type"
-msgstr "Datu avota veids"
-
-#: stream_metrics.php
-msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "Plūsmas piegādātāja norādītais datu avota glabāšanas veids."
-
-#: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "Metrikas datu klase."
+msgid "Field Name"
+msgstr "Lauka nosaukums"
 
 #: stream_metrics.php
 msgid "Index"
 msgstr "Indekss"
 
 #: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "Šīs metrikas klases indekss."
+msgid "Interval"
+msgstr "Intervāls"
 
 #: stream_metrics.php
-msgid "Field Name"
-msgstr "Lauka nosaukums"
+msgid "No Stream Metrics Found"
+msgstr "Plūsmas metrikas nav atrastas"
 
 #: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "Šīs metrikas lauka nosaukums."
+msgid "Stream Metrics"
+msgstr "Plūsmas metrikas"
 
 #: stream_metrics.php
 msgid "Tags"
 msgstr "Iezīmes"
 
 #: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "Šīs metrikas nodrošinātās iezīmes."
+msgid "The Class Index of this Metric."
+msgstr "Šīs metrikas klases indekss."
 
 #: stream_metrics.php
-msgid "Value"
-msgstr "Vērtība"
+msgid "The Data Class for the Metric."
+msgstr "Metrikas datu klase."
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "Šīs metrikas lauka nosaukums."
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "Šīs metrikas nodrošinātās iezīmes."
 
 #: stream_metrics.php
 msgid "The Value that was stored for the Metric."
 msgstr "Metrikai saglabātā vērtība."
 
 #: stream_metrics.php
-msgid "No Stream Metrics Found"
-msgstr "Plūsmas metrikas nav atrastas"
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "Plūsmas piegādātāja norādītais datu avota glabāšanas veids."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Delete"
-msgstr "Dzēst"
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "Plūsmas piegādātāja norādītais plūsmas intervāls."
+
+#: stream_metrics.php
+msgid "Value"
+msgstr "Vērtība"
 
 #: stream_providers.php stream_receivers.php
-msgid "Disable"
-msgstr "Atspējot"
+msgid "Built-in"
+msgstr "Iebūvēts"
 
-#: stream_providers.php stream_receivers.php
-msgid "Enable"
-msgstr "Iespējot"
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "Iebūvētos piegādātājus nevar dzēst."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Cancel"
+msgstr "Atcelt"
 
 #: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
@@ -422,21 +657,6 @@ msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu piegādātājus."
 msgstr[1] "Noklikšķiniet uz 'Turpināt', lai dzēstu šo plūsmas piegādātāju."
 msgstr[2] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu piegādātājus."
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Cancel"
-msgstr "Atcelt"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Continue"
-msgstr "Turpināt"
-
-#: stream_providers.php stream_templates.php
-msgid "Delete Stream Provider"
-msgid_plural "Delete Stream Providers"
-msgstr[0] "Dzēst plūsmu piegādātājus"
-msgstr[1] "Dzēst plūsmas piegādātāju"
-msgstr[2] "Dzēst plūsmu piegādātājus"
 
 #: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
@@ -446,18 +666,55 @@ msgstr[1] "Noklikšķiniet uz 'Turpināt', lai atspējotu šo plūsmas piegādā
 msgstr[2] "Noklikšķiniet uz 'Turpināt', lai atspējotu visus šos plūsmu piegādātājus."
 
 #: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Noklikšķiniet uz 'Turpināt', lai iespējotu visus šos plūsmu piegādātājus."
+msgstr[1] "Noklikšķiniet uz 'Turpināt', lai iespējotu šo plūsmas piegādātāju."
+msgstr[2] "Noklikšķiniet uz 'Turpināt', lai iespējotu visus šos plūsmu piegādātājus."
+
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Continue"
+msgstr "Turpināt"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "Dzēšams"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Delete"
+msgstr "Dzēst"
+
+#: stream_providers.php stream_templates.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Dzēst plūsmu piegādātājus"
+msgstr[1] "Dzēst plūsmas piegādātāju"
+msgstr[2] "Dzēst plūsmu piegādātājus"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Atspējot"
+
+#: stream_providers.php stream_templates.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Atspējot plūsmu piegādātājus"
 msgstr[1] "Atspējot plūsmas piegādātāju"
 msgstr[2] "Atspējot plūsmu piegādātājus"
 
-#: stream_providers.php stream_templates.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "Noklikšķiniet uz 'Turpināt', lai iespējotu visus šos plūsmu piegādātājus."
-msgstr[1] "Noklikšķiniet uz 'Turpināt', lai iespējotu šo plūsmas piegādātāju."
-msgstr[2] "Noklikšķiniet uz 'Turpināt', lai iespējotu visus šos plūsmu piegādātājus."
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Iespējot"
 
 #: stream_providers.php stream_templates.php
 msgid "Enable Stream Provider"
@@ -466,89 +723,90 @@ msgstr[0] "Iespējot plūsmu piegādātājus"
 msgstr[1] "Iespējot plūsmas piegādātāju"
 msgstr[2] "Iespējot plūsmu piegādātājus"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Provider Name"
-msgstr "Piegādātāja nosaukums"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The Name for this Provider."
-msgstr "Šī piegādātāja nosaukums."
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "New Stream Provider"
-msgstr "Jauns plūsmas piegādātājs"
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Enabled"
+msgstr "Iespējots"
 
 #: stream_providers.php
-msgid "Provider"
-msgstr "Piegādātājs"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "Piegādātāja spraudnis ienākošo datu apstrādei."
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "Metode"
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "Metode, ko šis uztvērējs izmanto datu saņemšanai."
+msgid "Feeds"
+msgstr "Padeves"
 
 #: stream_providers.php
 msgid "HTTP/HTTPS"
 msgstr "HTTP/HTTPS"
-
-#: stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Enabled"
-msgstr "Iespējots"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "Ja vēlaties īslaicīgi atspējot visas plūsmas no šī piegādātāja, noņemiet atzīmi no šīs izvēles rūtiņas."
 
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Classes Observed"
-msgstr "Novēroto klašu skaits"
+msgid "In Use"
+msgstr "Tiek izmantots"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "No šī plūsmas piegādātāja novēroto klašu skaits."
-
-#: stream_providers.php stream_templates.php
-msgid "Number of Feeds Observed"
-msgstr "Novēroto padevju skaits"
-
-#: stream_providers.php stream_templates.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Padevju skaits, kas pašlaik pienāk šim plūsmas piegādātājam."
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Data Sources Created"
-msgstr "Izveidoto datu avotu skaits"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "Šim plūsmas piegādātājam piesaistīto datu avotu skaits."
+#: stream_providers.php
+msgid "Is this Stream Provider Enabled?"
+msgstr "Vai šis plūsmas piegādātājs ir iespējots?"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Last Observed Active"
 msgstr "Pēdējoreiz aktīvs"
 
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: stream_providers.php
+msgid "Method"
+msgstr "Metode"
+
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "Pēdējā reize, kad šis plūsmas piegādātājs saņēma datus."
+msgid "New Stream Provider"
+msgstr "Jauns plūsmas piegādātājs"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "Nē"
+
+#: stream_providers.php
+msgid "No Stream Providers Found"
+msgstr "Plūsmas piegādātāji nav atrasti"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Classes Observed"
+msgstr "Novēroto klašu skaits"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Data Sources Created"
+msgstr "Izveidoto datu avotu skaits"
+
+#: stream_providers.php stream_templates.php
+msgid "Number of Feeds Observed"
+msgstr "Novēroto padevju skaits"
+
+#: stream_providers.php stream_rules.php
+msgid "Provider"
+msgstr "Piegādātājs"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Provider Name"
+msgstr "Piegādātāja nosaukums"
+
+#: stream_providers.php
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Piegādātājus, kas tiek izmantoti, nevar dzēst. Izmantotos piegādātājus nevar noņemt. Pirms piegādātāja noņemšanas dzēsiet plūsmas grafikus."
+
+#: stream_providers.php
+msgid "Shelly"
+msgstr "Shelly"
+
+#: stream_providers.php
+msgid "Sparkplug B"
+msgstr "Sparkplug B"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
 
 #: stream_providers.php
 #, php-format
@@ -559,91 +817,86 @@ msgstr "Plūsmas piegādātājs [rediģēšana: %s]"
 msgid "Stream Provider [new]"
 msgstr "Plūsmas piegādātājs [jauns]"
 
-#: stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Nekad"
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
+
+#: stream_providers.php
+msgid "Telegraf"
+msgstr "Telegraf"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "In Use"
-msgstr "Tiek izmantots"
-
-#: stream_providers.php stream_templates.php
-msgid "The name of this Stream Provider."
-msgstr "Šī plūsmas piegādātāja nosaukums."
+msgid "The Name for this Provider."
+msgstr "Šī piegādātāja nosaukums."
 
 #: stream_providers.php
 msgid "The Provider id"
 msgstr "Piegādātāja ID"
 
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "Dzēšams"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "Piegādātāja spraudnis ienākošo datu apstrādei."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "Pēdējā reize, kad šis plūsmas piegādātājs saņēma datus."
 
 #: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "Piegādātājus, kas tiek izmantoti, nevar dzēst. Izmantotos piegādātājus nevar noņemt. Pirms piegādātāja noņemšanas dzēsiet plūsmas grafikus."
+msgid "The method used to receive data by this receiver."
+msgstr "Metode, ko šis uztvērējs izmanto datu saņemšanai."
 
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "Vai šis plūsmas piegādātājs ir iespējots?"
+#: stream_providers.php stream_templates.php
+msgid "The name of this Stream Provider."
+msgstr "Šī plūsmas piegādātāja nosaukums."
 
-#: stream_providers.php stream_receivers.php
-msgid "Built-in"
-msgstr "Iebūvēts"
-
-#: stream_providers.php
-msgid "Built-in Providers can not be Deleted."
-msgstr "Iebūvētos piegādātājus nevar dzēst."
-
-#: stream_providers.php
-msgid "Feeds"
-msgstr "Padeves"
-
-#: stream_providers.php
-msgid "The number of feeds that are leverating this Stream Provider."
-msgstr "Padevju skaits, kas izmanto šo plūsmas piegādātāju."
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Šim plūsmas piegādātājam piesaistīto datu avotu skaits."
 
 #: stream_providers.php
 msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
 msgstr "Ierīču skaits, kas pēdējā minūtē tika pievienots šim plūsmas piegādātājam."
 
 #: stream_providers.php
-msgid "The number of records that were inserted in the last minute for this Stream Provider."
-msgstr "Ierakstu skaits, kas pēdējā minūtē tika ievietots šim plūsmas piegādātājam."
-
-#: stream_providers.php
-msgid "Data Sources"
-msgstr "Datu avoti"
-
-#: stream_providers.php
 msgid "The number of Graphs Templates using this Provider."
 msgstr "Grafiku veidņu skaits, kas izmanto šo piegādātāju."
 
-#: stream_providers.php stream_receivers.php
-msgid "No"
-msgstr "Nē"
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "No šī plūsmas piegādātāja novēroto klašu skaits."
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_templates.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Padevju skaits, kas pašlaik pienāk šim plūsmas piegādātājam."
+
+#: stream_providers.php
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "Padevju skaits, kas izmanto šo plūsmas piegādātāju."
+
+#: stream_providers.php
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "Ierakstu skaits, kas pēdējā minūtē tika ievietots šim plūsmas piegādātājam."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Jā"
 
 #: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "Plūsmas piegādātāji nav atrasti"
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
 
 #: stream_receivers.php
-msgid "Click 'Continue' to delete the following Stream Receiver."
-msgid_plural "Click 'Continue' to delete all following Stream Receivers."
-msgstr[0] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu uztvērējus."
-msgstr[1] "Noklikšķiniet uz 'Turpināt', lai dzēstu šo plūsmas uztvērēju."
-msgstr[2] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu uztvērējus."
+#, php-format
+msgid "%d Seconds"
+msgstr "%d sekundes"
 
 #: stream_receivers.php
-msgid "Delete Stream Receiver"
-msgid_plural "Delete Stream Receiver"
-msgstr[0] "Dzēst plūsmu uztvērējus"
-msgstr[1] "Dzēst plūsmas uztvērēju"
-msgstr[2] "Dzēst plūsmu uztvērējus"
+msgid "Bearer Token"
+msgstr "Bearer marķieris"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "Atzīmējiet, ja collectd opcija StoreRates šim uztvērējam ir true, lai skaitītāji tiktu saņemti kā ātrumi sekundē.  collectd noklusējums ir false priekš write_http un AMQP un true priekš MQTT."
 
 #: stream_receivers.php
 msgid "Click 'Continue' to Disable the following Stream Receiver."
@@ -653,18 +906,36 @@ msgstr[1] "Noklikšķiniet uz 'Turpināt', lai atspējotu šo plūsmas uztvērē
 msgstr[2] "Noklikšķiniet uz 'Turpināt', lai atspējotu visus šos plūsmu uztvērējus."
 
 #: stream_receivers.php
-msgid "Disable Stream Receiver"
-msgid_plural "Disable Stream Receiver"
-msgstr[0] "Atspējot plūsmu uztvērējus"
-msgstr[1] "Atspējot plūsmas uztvērēju"
-msgstr[2] "Atspējot plūsmu uztvērējus"
-
-#: stream_receivers.php
 msgid "Click 'Continue' to Enable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
 msgstr[0] "Noklikšķiniet uz 'Turpināt', lai iespējotu visus šos plūsmu uztvērējus."
 msgstr[1] "Noklikšķiniet uz 'Turpināt', lai iespējotu šo plūsmas uztvērēju."
 msgstr[2] "Noklikšķiniet uz 'Turpināt', lai iespējotu visus šos plūsmu uztvērējus."
+
+#: stream_receivers.php
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu uztvērējus."
+msgstr[1] "Noklikšķiniet uz 'Turpināt', lai dzēstu šo plūsmas uztvērēju."
+msgstr[2] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu uztvērējus."
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "Savienojuma tēma"
+
+#: stream_receivers.php
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "Dzēst plūsmu uztvērējus"
+msgstr[1] "Dzēst plūsmas uztvērēju"
+msgstr[2] "Dzēst plūsmu uztvērējus"
+
+#: stream_receivers.php
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "Atspējot plūsmu uztvērējus"
+msgstr[1] "Atspējot plūsmas uztvērēju"
+msgstr[2] "Atspējot plūsmu uztvērējus"
 
 #: stream_receivers.php
 msgid "Enable Stream Receiver"
@@ -674,72 +945,68 @@ msgstr[1] "Iespējot plūsmas uztvērēju"
 msgstr[2] "Iespējot plūsmu uztvērējus"
 
 #: stream_receivers.php
-msgid "Poller Name"
-msgstr "Aptaujātāja nosaukums"
+msgid "Flush Interval"
+msgstr "Izvadīšanas intervāls"
 
 #: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Cacti aptaujātājs, kurā darbosies plūsmas uztvērēja pakalpojums."
+msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+msgstr "HTTP/HTTPS piegādātājiem neobligāts marķieris, kas katram pieprasījumam jāuzrāda galvenē 'Authorization: Bearer <token>'.  Atstājiet tukšu, lai pieņemtu pieprasījumus bez marķiera."
 
 #: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Plūsmas piegādātājs, kas sūta datus uz Cacti"
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "MQTT gadījumā tēma; uztvērējs abonē <topic>/#.  AMQP gadījumā exchange; uztvērējs piesaista tam savu rindu ar #."
 
 #: stream_receivers.php
-msgid "Server Name"
-msgstr "Servera nosaukums"
+msgid "Graph Templates"
+msgstr "Grafiku veidnes"
 
 #: stream_receivers.php
-msgid "The server hostname to connect to."
-msgstr "Servera resursdatora nosaukums, ar kuru izveidot savienojumu."
+msgid "Graphs Using"
+msgstr "Grafiki izmanto"
 
 #: stream_receivers.php
-msgid "Port Number"
-msgstr "Porta numurs"
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "Cik bieži statsd vērtības tiek apkopotas un saglabātas, līdzīgi kā statsd dēmona flushInterval.  Saskaņojiet to ar datu avota profilu, 1 minūte plūsmas ierīču veidnēm.  HTTP/HTTPS uztvērēji tā vietā izvada datus katrā aptaujas ciklā."
 
 #: stream_receivers.php
-msgid "The server port to connect to."
-msgstr "Servera ports, ar kuru izveidot savienojumu."
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Ja uztvērējs ir iebūvēts, to nevar dzēst. To var rediģēt, bet ne dzēst."
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "Lietotājvārds"
+msgid "Is this Stream Receiver Enabled?"
+msgstr "Vai šis plūsmas uztvērējs ir iespējots?"
 
 #: stream_receivers.php
-msgid "The user name for the connection if any."
-msgstr "Lietotājvārds savienojumam, ja nepieciešams."
+msgid "Mapped Metrics"
+msgstr "Kartētās metrikas"
 
 #: stream_receivers.php
-msgid "User Password"
-msgstr "Lietotāja parole"
-
-#: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "Lietotāja parole savienojumam, ja nepieciešama."
-
-#: stream_receivers.php
-msgid "Connection Topic"
-msgstr "Savienojuma tēma"
-
-#: stream_receivers.php
-msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
-msgstr "AMQP tipa avotiem, piemēram, MQTT, Redis, Kafka u.c., tēmas (Topic) nosaukums."
-
-#: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "Novēroto metriku skaits"
-
-#: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "No šī plūsmas piegādātāja novēroto metriku skaits."
+msgid "No Stream Receivers"
+msgstr "Nav plūsmas uztvērēju"
 
 #: stream_receivers.php
 msgid "Number of Devices Observed"
 msgstr "Novēroto ierīču skaits"
 
 #: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "Ierīču skaits, kas pašlaik pienāk šim plūsmas piegādātājam."
+msgid "Number of Metrics Observed"
+msgstr "Novēroto metriku skaits"
+
+#: stream_receivers.php
+msgid "Poller Name"
+msgstr "Aptaujātāja nosaukums"
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "Porta numurs"
+
+#: stream_receivers.php
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Piegādātājus, kas tiek izmantoti, nevar dzēst. Par izmantotu tiek uzskatīts piegādātājs, uz kuru atsaucas grafiks vai grafika veidne."
+
+#: stream_receivers.php
+msgid "Server Name"
+msgstr "Servera nosaukums"
 
 #: stream_receivers.php
 #, php-format
@@ -751,60 +1018,408 @@ msgid "Stream Receiver [new]"
 msgstr "Plūsmas uztvērējs [jauns]"
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "Piegādātājus, kas tiek izmantoti, nevar dzēst. Par izmantotu tiek uzskatīts piegādātājs, uz kuru atsaucas grafiks vai grafika veidne."
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Cacti aptaujātājs, kurā darbosies plūsmas uztvērēja pakalpojums."
 
 #: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "Vai šis plūsmas uztvērējs ir iespējots?"
-
-#: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "Ja uztvērējs ir iebūvēts, to nevar dzēst. To var rediģēt, bet ne dzēst."
-
-#: stream_receivers.php
-msgid "The number of Graphs using this Provider."
-msgstr "Grafiku skaits, kas izmanto šo piegādātāju."
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "Klašu skaits, ko saņem šis uztvērējs."
-
-#: stream_receivers.php
-msgid "The number of Metrics being received by this Receiver."
-msgstr "Metriku skaits, ko saņem šis uztvērējs."
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "Grafiki izmanto"
-
-#: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "Kartētās metrikas"
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Plūsmas piegādātājs, kas sūta datus uz Cacti"
 
 #: stream_receivers.php
 msgid "The number of Class Metrics Mapped to a Cacti Data Source."
 msgstr "Cacti datu avotam piesaistīto klases metriku skaits."
 
 #: stream_receivers.php
-msgid "Graph Templates"
-msgstr "Grafiku veidnes"
+msgid "The number of Classes being received by this Receiver."
+msgstr "Klašu skaits, ko saņem šis uztvērējs."
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Ierīču skaits, kas pašlaik pienāk šim plūsmas piegādātājam."
 
 #: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "Grafiku veidņu skaits, kas izmanto šo uztvērēju."
 
 #: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "Nav plūsmas uztvērēju"
+msgid "The number of Graphs using this Provider."
+msgstr "Grafiku skaits, kas izmanto šo piegādātāju."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Metriku skaits, ko saņem šis uztvērējs."
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "No šī plūsmas piegādātāja novēroto metriku skaits."
+
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "Servera resursdatora nosaukums, ar kuru izveidot savienojumu.  UDP uztvērējam vietējā adrese, kurā klausīties; 0.0.0.0 klausās visās IPv4 adresēs un :: visās adresēs."
+
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "Servera ports, ar kuru izveidot savienojumu.  UDP uztvērējam ports, kurā klausīties; statsd izmanto 8125."
+
+#: stream_receivers.php
+msgid "The user name for the connection if any."
+msgstr "Lietotājvārds savienojumam, ja nepieciešams."
+
+#: stream_receivers.php
+msgid "The users password for the connection if any."
+msgstr "Lietotāja parole savienojumam, ja nepieciešama."
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "Lietotājvārds"
+
+#: stream_receivers.php
+msgid "User Password"
+msgstr "Lietotāja parole"
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd sūta ātrumus"
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "Atjauninātas %d plūsmas ierīces."
+msgstr[1] "Atjaunināta %d plūsmas ierīce."
+msgstr[2] "Atjauninātas %d plūsmas ierīces."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "Atbilst vēl %d sūtītāji, taču tiem vispirms atbilst kāda agrāka kārtula."
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (kopija)"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Reģistrnejutīga regulārā izteiksme, kurai jāatbilst iezīmes vērtībai.  Atstājiet tukšu, lai pieprasītu tikai iezīmi."
+
+#: stream_rules.php
+msgid "A name for this rule."
+msgstr "Šīs kārtulas nosaukums."
+
+#: stream_rules.php
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Iezīme, kurai jābūt sūtītājam, piemēram, datacenter."
+
+#: stream_rules.php
+msgid "Address"
+msgstr "Adrese"
+
+#: stream_rules.php
+msgid "Address Networks"
+msgstr "Adrešu tīkli"
+
+#: stream_rules.php
+msgid "Addresses and CIDR networks, separated by commas or spaces, that the sender must be in.  For HTTPS this is the address the data came from; MQTT and AMQP only reveal their broker, so their hostname is resolved instead."
+msgstr "Adreses un CIDR tīkli, atdalīti ar komatiem vai atstarpēm, kuros jāatrodas sūtītājam.  HTTPS gadījumā tā ir adrese, no kuras dati tika saņemti; MQTT un AMQP atklāj tikai savu brokeri, tāpēc tā vietā tiek atrisināts to resursdatora nosaukums."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "Jebkurš"
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "Jebkurš resursdatora nosaukums"
+
+#: stream_rules.php
+msgid "Apply to Existing Stream Devices"
+msgstr "Lietot esošajām plūsmas ierīcēm"
+
+#: stream_rules.php
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Noklikšķiniet uz 'Turpināt', lai lietotu šīs kārtulas esošajām plūsmas ierīcēm, kurām tās ir pirmā atbilstošā kārtula.  Kārtulu iestatītās vērtības pārraksta ierīču pašreizējās vērtības, arī manuāli rediģētās.  Ignorēšanas kārtulas esošās ierīces nemaina."
+
+#: stream_rules.php
+msgid "Click 'Continue' to delete the following Stream Device Rule."
+msgid_plural "Click 'Continue' to delete the following Stream Device Rules."
+msgstr[0] "Noklikšķiniet uz 'Turpināt', lai dzēstu šīs plūsmas ierīču kārtulas."
+msgstr[1] "Noklikšķiniet uz 'Turpināt', lai dzēstu šo plūsmas ierīces kārtulu."
+msgstr[2] "Noklikšķiniet uz 'Turpināt', lai dzēstu šīs plūsmas ierīču kārtulas."
+
+#: stream_rules.php
+msgid "Click 'Continue' to disable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
+msgstr[0] "Noklikšķiniet uz 'Turpināt', lai atspējotu šīs plūsmas ierīču kārtulas."
+msgstr[1] "Noklikšķiniet uz 'Turpināt', lai atspējotu šo plūsmas ierīces kārtulu."
+msgstr[2] "Noklikšķiniet uz 'Turpināt', lai atspējotu šīs plūsmas ierīču kārtulas."
+
+#: stream_rules.php
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "Noklikšķiniet uz 'Turpināt', lai dublētu šīs plūsmas ierīču kārtulas.  Kopijas ir atspējotas."
+msgstr[1] "Noklikšķiniet uz 'Turpināt', lai dublētu šo plūsmas ierīces kārtulu.  Kopija ir atspējota."
+msgstr[2] "Noklikšķiniet uz 'Turpināt', lai dublētu šīs plūsmas ierīču kārtulas.  Kopijas ir atspējotas."
+
+#: stream_rules.php
+msgid "Click 'Continue' to enable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
+msgstr[0] "Noklikšķiniet uz 'Turpināt', lai iespējotu šīs plūsmas ierīču kārtulas."
+msgstr[1] "Noklikšķiniet uz 'Turpināt', lai iespējotu šo plūsmas ierīces kārtulu."
+msgstr[2] "Noklikšķiniet uz 'Turpināt', lai iespējotu šīs plūsmas ierīču kārtulas."
+
+#: stream_rules.php
+msgid "Description"
+msgstr "Apraksts"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Ierīces veidne"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Neveidot ierīces atbilstošajiem sūtītājiem.  Viņu dati joprojām tiek saņemti un parādīti sadaļā Datu plūsmas."
+
+#: stream_rules.php
+msgid "Duplicate"
+msgstr "Dublēt"
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "Ārējais ID"
+
+#: stream_rules.php
+msgid "Hostname"
+msgstr "Resursdatora nosaukums"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Resursdatora nosaukuma atbilstība"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Resursdatora nosaukuma šablons"
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Cik ilgi ierīce var būt bez datiem, pirms tā kļūst neaktīva."
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Kā tiek interpretēts resursdatora nosaukuma šablons.  Aizstājējzīmes šablons izmanto * un ?, no kurām katru var izmantot kā |host:N|.  Regulārā izteiksme ir reģistrnejutīga un nav piesaistīta, ja vien tā neizmanto ^ un $."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Ignorēt sūtītāju"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "Ignorēts"
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Atrašanās vieta"
+
+#: stream_rules.php
+msgid "Match"
+msgstr "Atbilstība"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "Pārvietot lejup"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "Pārvietot augšup"
+
+#: stream_rules.php
+msgid "Name"
+msgstr "Nosaukums"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Tīkli"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Jauns"
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Jauna ierīce"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "Nav plūsmas ierīču kārtulu"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Šai kārtulai neatbilst neviens ziņojošs sūtītājs."
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "Atbilst tikai šī piegādātāja sūtītāji."
+
+#: stream_rules.php
+msgid "Order"
+msgstr "Secība"
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Piegādātāja noklusējums"
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Reg. izteiksme"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Regulārā izteiksme"
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "Kārtula"
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Kārtulas nosaukums"
+
+#: stream_rules.php
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "Kārtulas tiek pārbaudītas secīgi, un pirmā iespējotā kārtula, kas atbilst jaunam sūtītājam, nosaka tā ierīci."
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Kārtulas nosaka, kā jauni sūtītāji kļūst par Cacti ierīcēm, ja sadaļā Iestatījumi > Plūsma ir iespējota ierīču automatizācija.  Tās tiek pārbaudītas secīgi, un noteicošā ir pirmā iespējotā atbilstošā kārtula.  Sūtītāji, kuriem neatbilst neviena kārtula, saņem sava piegādātāja noklusējuma vērtības."
+
+#: stream_rules.php
+msgid "Sender"
+msgstr "Sūtītājs"
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "Sūtītāji, kuriem atbilst šī kārtula"
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Objekts"
+
+#: stream_rules.php
+#, php-format
+msgid "Stream Device Rule [edit: %s]"
+msgstr "Plūsmas ierīces kārtula [rediģēt: %s]"
+
+#: stream_rules.php
+msgid "Stream Device Rule [new]"
+msgstr "Plūsmas ierīces kārtula [jauna]"
+
+#: stream_rules.php
+msgid "Stream Setting"
+msgstr "Plūsmas iestatījums"
+
+#: stream_rules.php
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Aizstājumi: |host|, |host:N| (resursdatora nosaukuma šablona N-tā tveršana), |address|, |provider| un |tag:name|.  Atstājiet tukšu, lai izmantotu Cacti noklusējumu."
+
+#: stream_rules.php
+msgid "Tag"
+msgstr "Iezīme"
+
+#: stream_rules.php
+msgid "Tag Name"
+msgstr "Iezīmes nosaukums"
+
+#: stream_rules.php
+msgid "Tag Value Pattern"
+msgstr "Iezīmes vērtības šablons"
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "Adrešu tīkliem jābūt IP adresēm vai CIDR tīkliem."
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "Ierīces ārējais ID."
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Jauno ierīču ierīces veidne un līdz ar to arī ierīces klase."
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "Ierīces apraksts."
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "Ierīces atrašanās vieta."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Resursdatora nosaukuma šablons nav derīgs šablons."
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "Objekta nosaukums.  Jauns nosaukums izveido objektu."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Iezīmes vērtības šablons nav derīga regulārā izteiksme."
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Šablons, kuram jāatbilst paziņotajam resursdatora nosaukumam, piemēram, web-* vai ^(nyc|lon)-r(\\d+)-."
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Aizstājējzīme"
+
+#: stream_templates.php
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (saderīga)"
 
 #: stream_templates.php
 msgid "Associate"
 msgstr "Piesaistīt"
 
 #: stream_templates.php
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "Balstoties uz ienākošajām datu plūsmām, kura klase atbilst šai grafika veidnei."
+
+#: stream_templates.php
+msgid "Data Source Names"
+msgstr "Datu avotu nosaukumi"
+
+#: stream_templates.php
+msgid "Detected Class"
+msgstr "Noteiktā klase"
+
+#: stream_templates.php
 msgid "Disassociate"
 msgstr "Atvienot"
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Grafika veidne"
+
+#: stream_templates.php
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "Ja šī grafika un datu veidne ir piesaistīta šim plūsmas piegādātājam, šī veidne tiks rādīta kā piesaistīta."
+
+#: stream_templates.php
+msgid "No Data"
+msgstr "Nav datu"
+
+#: stream_templates.php
+msgid "No Stream Provider Templates Found"
+msgstr "Plūsmas piegādātāja veidnes nav atrastas"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "Nav piesaistīta"
+
+#: stream_templates.php
+msgid "Stream Provider Templates"
+msgstr "Plūsmas piegādātāja veidnes"
 
 #: stream_templates.php
 #, php-format
@@ -816,66 +1431,49 @@ msgid "Stream Template [new]"
 msgstr "Plūsmas veidne [jauna]"
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Plūsmas piegādātāja veidnes"
-
-#: stream_templates.php
 msgid "Template Association"
 msgstr "Veidnes piesaiste"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "Ja šī grafika un datu veidne ir piesaistīta šim plūsmas piegādātājam, šī veidne tiks rādīta kā piesaistīta."
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Noteiktā klase"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "Balstoties uz ienākošajām datu plūsmām, kura klase atbilst šai grafika veidnei."
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "Grafika veidne"
-
-#: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Šim plūsmas piegādātājam piesaistītās grafika veidnes nosaukums."
-
-#: stream_templates.php
-msgid "Data Template"
-msgstr "Datu veidne"
-
-#: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Šim plūsmas piegādātājam piesaistītās datu veidnes nosaukums."
-
-#: stream_templates.php
-msgid "Data Source Names"
-msgstr "Datu avotu nosaukumi"
 
 #: stream_templates.php
 msgid "The Data Sources/Fields that are includes from this Stream Class"
 msgstr "Datu avoti/lauki, kas iekļauti no šīs plūsmas klases"
 
 #: stream_templates.php
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "Šim plūsmas piegādātājam piesaistītās datu veidnes nosaukums."
+
+#: stream_templates.php
+msgid "The name of the Graph Template that is mapped to this Stream Provider."
+msgstr "Šim plūsmas piegādātājam piesaistītās grafika veidnes nosaukums."
+
+#: stream_templates.php
 msgid "Unmapped"
 msgstr "Nepiesaistīta"
 
-#: stream_templates.php
-msgid "Not Associated"
-msgstr "Nav piesaistīta"
-
-#: stream_templates.php
-msgid "No Data"
-msgstr "Nav datu"
-
-#: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "Plūsmas piegādātāja veidnes nav atrastas"
-
-#: stream_templates.php
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (saderīga)"
+#~ msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+#~ msgstr "Konstatēta collectd plūsma no resursdatora %s ar aģentu %s, taču formāts ir iestatīts uz Collectd. Nomainiet uz 'Format \"JSON\"' failā collectd.conf un restartējiet!"
+
+#~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+#~ msgstr "AMQP tipa avotiem, piemēram, MQTT, Redis, Kafka u.c., tēmas (Topic) nosaukums."
+
+#~ msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
+#~ msgstr "Ja vēlaties, lai plūsmas ierīces tiktu pievienotas Cacti, atzīmējiet šo izvēles rūtiņu."
+
+#~ msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
+#~ msgstr "Ja vēlaties, lai plūsmu pakalpojums iestatītu galvenos Cacti ierīces metadatus, atzīmējiet šo rūtiņu un tālāk norādiet iezīmju nosaukumus."
+
+#~ msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
+#~ msgstr "Ja vēlaties automātiski iestatīt Cacti ārējo ID, šīs iezīmes nosaukums tiks izmantots ārējā ID izveides un kartēšanas automatizācijai."
+
+#~ msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
+#~ msgstr "Ja vēlaties automātiski iestatīt Cacti atrašanās vietu, šīs iezīmes nosaukums tiks izmantots atrašanās vietas izveides un kartēšanas automatizācijai."
+
+#~ msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
+#~ msgstr "Ja vēlaties automātiski iestatīt Cacti vietni, šīs iezīmes nosaukums tiks izmantots vietnes izveides un kartēšanas automatizācijai."
+
+#~ msgid "The server hostname to connect to."
+#~ msgstr "Servera resursdatora nosaukums, ar kuru izveidot savienojumu."
+
+#~ msgid "The server port to connect to."
+#~ msgstr "Servera ports, ar kuru izveidot savienojumu."

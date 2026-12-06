@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2025-01-18 20:53-0500\n"
+"POT-Creation-Date: 2026-12-06 09:22-0500\n"
 "PO-Revision-Date: 2024-11-12 14:49-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,924 +18,1410 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 3.4.4\n"
 
-#: functions.php:28
+#: includes/collectors.php
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "이 문제가 해결될 때까지 이 장치의 데이터 수집기 자동 이동이 중지됩니다.  데이터 스트림 > 장치를 참조하십시오."
+
+#: includes/collectors.php
 #, php-format
-msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
-msgstr ""
+msgid "Cacti Stream Device %s needs attention: %s"
+msgstr "Cacti 스트림 장치 %s에 조치가 필요합니다: %s"
 
-#: setup.php:31
-msgid "Data Stream Administration"
-msgstr "데이터 스트림 관리"
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "두 수집기 확인 중"
 
-#: setup.php:94
-msgid "Data Collection"
-msgstr "데이터 수집"
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "수집기 비활성화됨"
 
-#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
-#: setup.php:108
-msgid "Data Streams"
-msgstr "데이터 스트림"
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "수집기 작동 안 함"
 
-#: setup.php:95 stream_providers.php:371 stream_templates.php:339
-msgid "Providers"
-msgstr "제공 업체"
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "이동 필요"
 
-#: setup.php:96 stream_receivers.php:455
-msgid "Receivers"
-msgstr "수신자 "
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "이동 중"
 
-#: setup.php:97 stream_devices.php:183 stream_providers.php:506
-#: stream_receivers.php:584
-msgid "Devices"
-msgstr "장치"
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "너무 자주 이동함"
 
-#: setup.php:98
-msgid "Templates"
-msgstr "템플릿"
+#: includes/collectors.php
+msgid "OK"
+msgstr "정상"
 
-#: setup.php:99 stream_devices.php:352 stream_metrics.php:183
-#: stream_receivers.php:594
-msgid "Metrics"
-msgstr "메트릭스"
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "두 수집기에 보고 중"
 
-#: setup.php:105
-msgid "System Administration"
-msgstr "시스템 관리"
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "공유 브로커 토픽"
 
-#: setup.php:124 stream_providers.php:356 stream_receivers.php:440
-msgid "Stream Providers"
-msgstr "스트림 공급자"
+#: includes/collectors.php
+#, php-format
+msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
+msgstr "스트림 장치 %s(장치 ID %d, 데이터 수집기 %d)에 조치가 필요합니다."
 
-#: setup.php:131 setup.php:152
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "두 송신자, 동일한 이름"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "알 수 없는 수집기"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "수집기 대기 중"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "%d시간"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "%d시간"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr "%d분"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d분"
+
+#: setup.php
+msgid "(edit)"
+msgstr "(편집)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(저장)"
+
+#: setup.php
 msgid "(view)"
 msgstr "(보기)"
 
-#: setup.php:138 setup.php:159
-#, fuzzy
-msgid "(save)"
-msgstr "저장"
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "하루에 이 횟수만큼 이동한 장치는 송신자가 데이터 수집기를 계속 바꾸고 있으므로 이동을 멈추고 조치가 필요한 상태가 됩니다."
 
-#: setup.php:145 stream_receivers.php:623
-msgid "Stream Receivers"
-msgstr "스트림 수신기"
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "스트림 장치는 해당 데이터를 받는 스트림 수신기의 데이터 수집기에 속하며 수동으로 이동할 수 없습니다.  송신자가 다른 데이터 수집기로 보고하기 시작하면 장치를 그곳으로 이동합니다.  선택을 해제하면 대신 이러한 장치가 데이터 스트림 > 장치에 표시됩니다."
 
-#: setup.php:174
-#, fuzzy
-msgid "Stream Settings"
-msgstr "감사 로그 설정"
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long."
+msgstr "이 시간 동안 데이터가 도착하지 않으면 스트림 장치는 다운 상태가 됩니다."
 
-#: setup.php:178
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "이 시간 동안 데이터가 도착하지 않으면 스트림 장치는 다운 상태가 됩니다.  각 장치에서 재정의할 수 있습니다.  폴링되는 장치와 마찬가지로 그 후에는 설정 > 폴러의 Ping 실패 횟수와 복구 횟수가 폴링 주기당 한 번의 확인으로 적용됩니다."
+
+#: setup.php
+msgid "Actions"
+msgstr "작업"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "스트림 장치에 조치가 필요할 때(예: 송신자가 동시에 두 데이터 수집기에 보고하는 경우) 알림을 받을 쉼표로 구분된 이메일 주소입니다.  비워 두면 로그에만 기록합니다."
+
+#: setup.php
+msgid "Data Collection"
+msgstr "데이터 수집"
+
+#: setup.php
+msgid "Data Collectors"
+msgstr "데이터 수집기"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "데이터 원본"
+
+#: setup.php
+msgid "Data Stream Administration"
+msgstr "데이터 스트림 관리"
+
+#: setup.php
+msgid "Data Streams"
+msgstr "데이터 스트림"
+
+#: setup.php
+msgid "Device Rules"
+msgstr "장치 규칙"
+
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "장치"
+
+#: setup.php
 msgid "Enable Device Automation"
-msgstr ""
+msgstr "장치 자동화 활성화"
 
-#: setup.php:179
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
-msgstr ""
+#: setup.php
+msgid "Escalation Email"
+msgstr "에스컬레이션 이메일"
 
-#: setup.php:184
-msgid "Stream Device Automation Tag Mapping"
-msgstr ""
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Cacti 폴러와 마찬가지로 스트림 데이터 원본에 기록된 모든 값을 thold 등 폴링된 값을 읽는 플러그인에 전달합니다.  이러한 플러그인이 없는 부하가 큰 시스템에서는 선택을 해제하여 작업을 줄일 수 있습니다."
 
-#: setup.php:188
-msgid "Enable Device Tag Detection"
-msgstr ""
+#: setup.php
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "스트림 장치를 Cacti에 추가하려면 이 확인란을 선택하십시오.  데이터 스트림 > 장치 규칙에서 새 장치의 장치 템플릿, 사이트, 위치 및 기타 값을 결정하거나 송신자를 무시합니다."
 
-#: setup.php:189
-msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
-msgstr ""
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Metrics"
+msgstr "메트릭스"
 
-#: setup.php:194
-#, fuzzy
-msgid "Site Tag Name"
-msgstr "페이지 이름"
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "스트림 장치 자동 이동"
 
-#: setup.php:195
-msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
-msgstr ""
+#: setup.php
+msgid "Moves per Day"
+msgstr "하루 이동 횟수"
 
-#: setup.php:202
-msgid "Location Tag Name"
-msgstr ""
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "스트림 값을 임계값 플러그인에 전달"
 
-#: setup.php:203
-msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
-msgstr ""
+#: setup.php stream_providers.php stream_templates.php
+msgid "Providers"
+msgstr "공급자"
 
-#: setup.php:210
-msgid "External ID Tag Name"
-msgstr ""
+#: setup.php stream_receivers.php
+msgid "Receivers"
+msgstr "수신기"
 
-#: setup.php:211
-msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
-msgstr ""
-
-#: setup.php:218
+#: setup.php
 msgid "Stream"
 msgstr "스트림"
 
-#: stream.php:75
-msgid "Unsupported Stream Feed"
-msgstr ""
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "스트림 데이터 원본"
 
-#: stream.php:84 stream.php:92
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "스트림 장치 다운 타임아웃"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "스트림 장치 규칙"
+
+#: setup.php stream_providers.php stream_receivers.php
+msgid "Stream Providers"
+msgstr "스트림 공급자"
+
+#: setup.php stream_receivers.php
+msgid "Stream Receivers"
+msgstr "스트림 수신기"
+
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "스트림 설정(%s)"
+
+#: setup.php
+msgid "Stream Settings"
+msgstr "스트림 설정"
+
+#: setup.php
+msgid "System Administration"
+msgstr "시스템 관리"
+
+#: setup.php
+msgid "Templates"
+msgstr "템플릿"
+
+#: stream.php
+#, php-format
+msgid "Agent not Supported: '%s'"
+msgstr "지원되지 않는 에이전트: '%s'"
+
+#: stream.php
 msgid "Cacti Stream Receiver"
 msgstr "Cacti 스트림 수신기"
 
-#: stream.php:96
-msgid "Stream Plugin is Not Enabled"
-msgstr ""
-
-#: stream.php:97
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr ""
-
-#: stream.php:99
-#, php-format
-msgid "Agent not Supported: '%s'"
-msgstr ""
-
-#: stream.php:100
-#, fuzzy
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "이 엔드포인트는 스트림 데이터 원본용으로 설계되었습니다.  이 위치를 가리키도록 스트림 공급자를 구성하고 JSON 출력 형식을 사용합니다."
-
-#: stream.php:101
-#, fuzzy
-msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "이렇게 하면 Cacti Stream 플러그인이 데이터 유형을 감지한 다음 스트림 데이터 입력 방법을 활용하는 데이터 소스 및 그래프를 생성할 수 있습니다."
-
-#: stream.php:104
-msgid "The following Stream Protocols are currently Supported:"
-msgstr ""
-
-#: stream.php:106
-msgid "Telegraf MQTT"
-msgstr ""
-
-#: stream.php:107
-msgid "Telegraf HTTP"
-msgstr ""
-
-#: stream.php:110
-msgid "The following Stream Protocols are currently under Development:"
-msgstr ""
-
-#: stream.php:112
-msgid "Collectd MQTT"
-msgstr ""
-
-#: stream.php:113
+#: stream.php
 msgid "Collectd HTTP"
-msgstr ""
+msgstr "Collectd HTTP"
 
-#: stream.php:114
-msgid "Statsd MQTT"
-msgstr ""
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
 
-#: stream.php:115
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "계속하려면 Cacti의 플러그인 관리 화면에서 Stream 플러그인을 활성화하십시오!"
+
+#: stream.php
 msgid "Statsd HTTP"
-msgstr ""
+msgstr "Statsd HTTP"
 
-#: stream_devices.php:52 stream_metrics.php:52
-#, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr ""
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
 
-#: stream_devices.php:110
-#, fuzzy
-msgid "Stream Devices"
-msgstr "스트림 공급자"
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Stream 플러그인이 활성화되지 않았습니다"
 
-#: stream_devices.php:119 stream_metrics.php:119 stream_providers.php:365
-#: stream_receivers.php:449 stream_templates.php:333
-msgid "Search"
-msgstr "검색"
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
 
-#: stream_devices.php:125 stream_metrics.php:125
-#, fuzzy
-msgid "Device"
-msgstr "장치"
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
 
-#: stream_devices.php:129 stream_devices.php:146 stream_devices.php:170
-#: stream_metrics.php:129 stream_metrics.php:146 stream_metrics.php:170
-#: stream_templates.php:343
-#, fuzzy
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "현재 지원되는 스트림 프로토콜은 다음과 같습니다:"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "현재 개발 중인 스트림 프로토콜은 다음과 같습니다:"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "이 엔드포인트는 HTTP[S] 기반 스트림 데이터 원본용입니다.  아래 HTTP[S] 목록의 스트림 공급자가 이 위치를 가리키고 JSON 출력 형식을 사용하도록 구성하십시오."
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "지원되지 않는 스트림 피드"
+
+#: stream.php
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "그러면 Cacti Stream 플러그인이 스트림 데이터 유형을 감지한 다음 이 스트림에서 Cacti 장치, 그래프 및 데이터 원본을 생성합니다."
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_templates.php
 msgid "All"
 msgstr "모두"
 
-#: stream_devices.php:142 stream_metrics.php:142
-#, fuzzy
-msgid "Receiver"
-msgstr "수신자 "
-
-#: stream_devices.php:166 stream_metrics.php:166 stream_metrics.php:356
-msgid "Class"
-msgstr ""
-
-#: stream_devices.php:187 stream_metrics.php:187 stream_providers.php:375
-#: stream_receivers.php:459
-msgid "Default"
-msgstr "기본값"
-
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
-#: stream_receivers.php:477 stream_templates.php:361
-msgid "Go"
-msgstr "가기"
-
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
-#: stream_receivers.php:477 stream_templates.php:361
-#, fuzzy
-msgid "Set/Refresh Filters"
-msgstr "필터 설정 / 새로 고침"
-
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
-#: stream_receivers.php:478 stream_templates.php:362
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Clear"
 msgstr "지우기"
 
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
-#: stream_receivers.php:478 stream_templates.php:362
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "데이터 원본"
+
+#: stream_data_sources.php stream_templates.php
+msgid "Data Template"
+msgstr "데이터 템플릿"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php
+msgid "Default"
+msgstr "기본값"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "장치"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "장치 비활성화됨"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "장치 다운"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "가기"
+
+#: stream_data_sources.php
+msgid "Last Received"
+msgstr "마지막 수신"
+
+#: stream_data_sources.php
+msgid "Last Sample"
+msgstr "마지막 샘플"
+
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "없음"
+
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "수신 안 됨"
+
+#: stream_data_sources.php
+msgid "No Stream Data Sources"
+msgstr "스트림 데이터 원본 없음"
+
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "수신 중"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "수신 중: %s, 무응답: %s, 수신 안 됨: %s, 장치 다운: %s, 장치 비활성화됨: %s.  데이터 원본이 해당 장치의 스트림 장치 다운 타임아웃(기본값 %s)보다 오래 값을 받지 못하면 무응답 상태가 됩니다.  비활성화된 장치의 값은 폐기되며, 송신자가 계속 보고하는지는 데이터 스트림 > 장치에서 확인할 수 있습니다."
+
+#: stream_data_sources.php
+msgid "Rows"
+msgstr "행"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "검색"
+
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "무응답"
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr "무응답 시간"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "상태"
+
+#: stream_data_sources.php
+msgid "The time the sender gave its newest value."
+msgstr "송신자가 최신 값에 지정한 시간입니다."
+
+#: stream_data_sources.php
+msgid "Timeout"
+msgstr "타임아웃"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "이 데이터 수집기가 데이터 원본의 값을 마지막으로 받은 시간입니다."
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "값 %s개 폐기됨, 마지막은 %s 전"
+
+#: stream_devices.php stream_metrics.php
+msgid "Class"
+msgstr "클래스"
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "클래스 이름"
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "클래스"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
 msgid "Clear Filters"
 msgstr "필터 지우기"
 
-#: stream_devices.php:201 stream_metrics.php:201
-#, fuzzy
-msgid "Purge"
-msgstr "숙청"
+#: stream_devices.php
+msgid "Collector State"
+msgstr "수집기 상태"
 
-#: stream_devices.php:201 stream_metrics.php:201
-#, fuzzy
-msgid "Purge Filters"
-msgstr "필터 지우기"
+#: stream_devices.php
+msgid "Data Collector"
+msgstr "데이터 수집기"
 
-#: stream_devices.php:316 stream_metrics.php:326 stream_receivers.php:205
-#: stream_receivers.php:564
-#, fuzzy
-msgid "Receiver Name"
-msgstr "사용자 이름"
-
-#: stream_devices.php:319 stream_metrics.php:329 stream_receivers.php:567
-msgid "The name of this Stream Receiver."
-msgstr "이 스트림 수신기의 이름입니다."
-
-#: stream_devices.php:322
+#: stream_devices.php
 msgid "Device (hostname)"
-msgstr ""
+msgstr "장치(호스트명)"
 
-#: stream_devices.php:325 stream_metrics.php:335
-#, fuzzy
-msgid "The hostname of this Device."
-msgstr "이 스트림 공급자의 이름입니다."
-
-#: stream_devices.php:328 stream_providers.php:481
-msgid "ID"
-msgstr ""
-
-#: stream_devices.php:331 stream_metrics.php:341
-msgid "The Cacti Device ID of this Device."
-msgstr ""
-
-#: stream_devices.php:334
-#, fuzzy
+#: stream_devices.php
 msgid "Device Tags"
-msgstr "장치"
+msgstr "장치 태그"
 
-#: stream_devices.php:337
-msgid "The user defined Device Tags detected."
-msgstr ""
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "장치가 이미 Cacti에 있습니다"
 
-#: stream_devices.php:340 stream_providers.php:516
-msgid "Records"
-msgstr ""
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "장치가 아직 Cacti에 없습니다"
 
-#: stream_devices.php:343
-#, fuzzy
-msgid "The number of records stored per interval."
-msgstr "이 공급자를 사용하는 그래프의 수입니다."
+#: stream_devices.php
+msgid "Disabled"
+msgstr "비활성화"
 
-#: stream_devices.php:346 stream_providers.php:511 stream_receivers.php:589
-#, fuzzy
-msgid "Classes"
-msgstr "데이터 클래스"
+#: stream_devices.php
+msgid "Disabled, Still Receiving"
+msgstr "비활성화됨, 계속 수신 중"
 
-#: stream_devices.php:349
-#, fuzzy
-msgid "The number of current classes stored per interval."
-msgstr "이 Stream 공급자의 관찰된 클래스 수입니다."
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
 
-#: stream_devices.php:355
-#, fuzzy
-msgid "The number of current metrics stored per interval."
-msgstr "이 Stream Provider로 들어오는 현재 피드 수입니다."
-
-#: stream_devices.php:358
-#, fuzzy
-msgid "Class Names"
-msgstr "데이터 클래스"
-
-#: stream_devices.php:361
-#, fuzzy
-msgid "The Class Names being fed to the Receiver."
-msgstr "이 수신기에서 받는 데이터 클래스의 수입니다."
-
-#: stream_devices.php:364 stream_metrics.php:386 stream_providers.php:526
-#: stream_receivers.php:614
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
 msgid "Last Observed"
 msgstr "마지막으로 관찰된 날짜"
 
-#: stream_devices.php:367 stream_metrics.php:389 stream_providers.php:529
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "이 스트림 공급자가 Cacti에 레코드를 마지막으로 삽입한 시간입니다."
+#: stream_devices.php
+msgid "Needs Attention"
+msgstr "조치 필요"
 
-#: stream_devices.php:373 stream_metrics.php:395 stream_providers.php:535
-#: stream_templates.php:526
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "스트림 장치를 찾을 수 없습니다"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge"
+msgstr "제거"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge Filters"
+msgstr "필터 조건으로 제거"
+
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "만료된 비관리 스트림 메트릭 레코드 %s개를 제거했습니다.  만료란 하루 넘게 데이터를 스트리밍하지 않았음을 의미합니다."
+
+#: stream_devices.php
+msgid "Received By"
+msgstr "수신처"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "수신기"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "수신기 이름"
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "레코드"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Set/Refresh Filters"
+msgstr "필터 설정/새로 고침"
+
+#: stream_devices.php
+msgid "Stream Devices"
+msgstr "스트림 장치"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_templates.php
 msgid "Streams"
 msgstr "스트림"
 
-#: stream_devices.php:391
-msgid "Device is not already in Cacti"
-msgstr ""
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "이 장치의 Cacti 장치 ID입니다."
 
-#: stream_devices.php:394
-msgid "Device is already in Cacti"
-msgstr ""
+#: stream_devices.php
+msgid "The Class Names being fed to the Receiver."
+msgstr "수신기로 전달되는 클래스 이름입니다."
 
-#: stream_devices.php:412
-#, fuzzy
-msgid "No Stream Devices Found"
-msgstr "감사 로그 이벤트 없음"
+#: stream_devices.php
+msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgstr "Cacti 장치의 데이터 수집기입니다.  스트림 장치는 해당 데이터를 받는 데이터 수집기로 스스로 이동합니다."
 
-#: stream_metrics.php:110
-#, fuzzy
-msgid "Stream Metrics"
-msgstr "데이터 메트릭"
+#: stream_devices.php
+msgid "The Data Collector that last received data from this sender."
+msgstr "이 송신자로부터 마지막으로 데이터를 받은 데이터 수집기입니다."
 
-#: stream_metrics.php:332
-#, fuzzy
-msgid "Device Hostname"
-msgstr "장치"
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "이 장치의 호스트명입니다."
 
-#: stream_metrics.php:338
-#, fuzzy
-msgid "Device ID"
-msgstr "장치"
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "이 스트림 공급자가 Cacti에 레코드를 마지막으로 삽입한 시간입니다."
 
-#: stream_metrics.php:344
-msgid "Interval"
-msgstr ""
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "이 스트림 수신기의 이름입니다."
 
-#: stream_metrics.php:347
-#, fuzzy
-msgid "The stream interval provided by the stream provider."
-msgstr "이 Stream 공급자가 해당 데이터를 마지막으로 받은 시간입니다."
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "간격당 저장된 현재 클래스 수입니다."
 
-#: stream_metrics.php:350
-#, fuzzy
+#: stream_devices.php
+msgid "The number of current metrics stored per interval."
+msgstr "간격당 저장된 현재 메트릭 수입니다."
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "간격당 저장된 레코드 수입니다."
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "감지된 사용자 정의 장치 태그입니다."
+
+#: stream_devices.php
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "장치가 다른 데이터 수집기로 이동 중인지, 또는 이를 수신하는 데이터 수집기들이 일치하지 않아 조치가 필요한지를 나타냅니다.  자세한 내용은 마우스를 올려 확인하십시오."
+
+#: stream_metrics.php
 msgid "Data Source Type"
-msgstr "활성 데이터 원본"
+msgstr "데이터 원본 유형"
 
-#: stream_metrics.php:353
-#, fuzzy
-msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "이 Stream 공급자가 해당 데이터를 마지막으로 받은 시간입니다."
+#: stream_metrics.php
+msgid "Device Hostname"
+msgstr "장치 호스트명"
 
-#: stream_metrics.php:359
-msgid "The Data Class for the Metric."
-msgstr ""
+#: stream_metrics.php
+msgid "Device ID"
+msgstr "장치 ID"
 
-#: stream_metrics.php:362
-msgid "Index"
-msgstr ""
-
-#: stream_metrics.php:365
-msgid "The Class Index of this Metric."
-msgstr ""
-
-#: stream_metrics.php:368
-#, fuzzy
+#: stream_metrics.php
 msgid "Field Name"
-msgstr "사용자 이름"
+msgstr "필드 이름"
 
-#: stream_metrics.php:371
-#, fuzzy
-msgid "The Field Name for this Metric."
-msgstr "이 공급자의 이름입니다."
+#: stream_metrics.php
+msgid "Index"
+msgstr "인덱스"
 
-#: stream_metrics.php:374
+#: stream_metrics.php
+msgid "Interval"
+msgstr "간격"
+
+#: stream_metrics.php
+msgid "No Stream Metrics Found"
+msgstr "스트림 메트릭을 찾을 수 없습니다"
+
+#: stream_metrics.php
+msgid "Stream Metrics"
+msgstr "스트림 메트릭"
+
+#: stream_metrics.php
 msgid "Tags"
-msgstr ""
+msgstr "태그"
 
-#: stream_metrics.php:377
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "이 메트릭의 클래스 인덱스입니다."
+
+#: stream_metrics.php
+msgid "The Data Class for the Metric."
+msgstr "메트릭의 데이터 클래스입니다."
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "이 메트릭의 필드 이름입니다."
+
+#: stream_metrics.php
 msgid "The Tags being provided by this Metric."
-msgstr ""
+msgstr "이 메트릭이 제공하는 태그입니다."
 
-#: stream_metrics.php:380
-#, fuzzy
+#: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "메트릭에 저장된 값입니다."
+
+#: stream_metrics.php
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "스트림 공급자가 제공한 데이터 원본의 저장 유형입니다."
+
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "스트림 공급자가 제공한 스트림 간격입니다."
+
+#: stream_metrics.php
 msgid "Value"
 msgstr "값"
 
-#: stream_metrics.php:383
-#, fuzzy
-msgid "The Value that was stored for the Metric."
-msgstr "연결에 대한 사용자 암호(있는 경우)입니다."
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "기본 제공"
 
-#: stream_metrics.php:431
-#, fuzzy
-msgid "No Stream Metrics Found"
-msgstr "감사 로그 이벤트 없음"
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "기본 제공 공급자는 삭제할 수 없습니다."
 
-#: stream_providers.php:29 stream_receivers.php:29 stream_templates.php:29
-msgid "Delete"
-msgstr "삭제"
-
-#: stream_providers.php:30 stream_receivers.php:30
-msgid "Disable"
-msgstr "비활성화"
-
-#: stream_providers.php:31 stream_receivers.php:31
-msgid "Enable"
-msgstr "활성화"
-
-#: stream_providers.php:152 stream_templates.php:148
-msgid "Click 'Continue' to Delete the following Stream Provider."
-msgid_plural "Click 'Continue' to Delete all following Stream Providers."
-msgstr[0] "'계속'을 클릭하여 다음 스트림 제공자를 삭제합니다."
-
-#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
-#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
-#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Cancel"
 msgstr "취소"
 
-#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
-#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
-#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
-msgid "Continue"
-msgstr "계속"
+#: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "'계속'을 클릭하여 다음 스트림 공급자를 삭제합니다."
 
-#: stream_providers.php:157 stream_templates.php:153
-msgid "Delete Stream Provider"
-msgid_plural "Delete Stream Providers"
-msgstr[0] "스트림 공급자 삭제"
-
-#: stream_providers.php:161 stream_templates.php:157
+#: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "'계속'을 클릭하여 다음 스트림 공급자를 비활성화합니다."
 
-#: stream_providers.php:166 stream_templates.php:162
-msgid "Disable Stream Provider"
-msgid_plural "Disable Stream Providers"
-msgstr[0] "스트림 공급자 사용 안 함"
-
-#: stream_providers.php:170 stream_templates.php:166
+#: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "'계속'을 클릭하여 다음 스트림 공급자를 활성화합니다."
 
-#: stream_providers.php:175 stream_templates.php:171
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Continue"
+msgstr "계속"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "삭제 가능"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Delete"
+msgstr "삭제"
+
+#: stream_providers.php stream_templates.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "스트림 공급자 삭제"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "비활성화"
+
+#: stream_providers.php stream_templates.php
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "스트림 공급자 사용 안 함"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "활성화"
+
+#: stream_providers.php stream_templates.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "스트림 공급자 사용"
 
-#: stream_providers.php:207 stream_providers.php:476 stream_receivers.php:221
-#: stream_templates.php:203 stream_templates.php:492
-#, fuzzy
-msgid "Provider Name"
-msgstr "사용자 이름"
-
-#: stream_providers.php:208 stream_receivers.php:206 stream_templates.php:204
-msgid "The Name for this Provider."
-msgstr "이 공급자의 이름입니다."
-
-#: stream_providers.php:212 stream_receivers.php:210 stream_templates.php:208
-msgid "New Stream Provider"
-msgstr "새 스트림 공급자"
-
-#: stream_providers.php:216
-#, fuzzy
-msgid "Provider"
-msgstr "제공 업체"
-
-#: stream_providers.php:217
-msgid "The Provider plugin to use to process incoming data."
-msgstr ""
-
-#: stream_providers.php:219
-#, fuzzy
-msgid "Collectd"
-msgstr "데이터 수집"
-
-#: stream_providers.php:219
-msgid "Telegraf"
-msgstr ""
-
-#: stream_providers.php:224
-msgid "Method"
-msgstr ""
-
-#: stream_providers.php:225
-#, fuzzy
-msgid "The method used to receive data by this receiver."
-msgstr "이 수신기에서 받는 데이터 클래스의 수입니다."
-
-#: stream_providers.php:227
-msgid "HTTP/HTTPS"
-msgstr ""
-
-#: stream_providers.php:227
-msgid "MQTT"
-msgstr ""
-
-#: stream_providers.php:232 stream_providers.php:491 stream_receivers.php:228
-#: stream_receivers.php:574 stream_templates.php:212
-#, fuzzy
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Enabled"
 msgstr "활성화"
 
-#: stream_providers.php:233 stream_receivers.php:229 stream_templates.php:213
-#, fuzzy
+#: stream_providers.php
+msgid "Feeds"
+msgstr "피드"
+
+#: stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "이 공급자의 모든 스트림 공급을 일시적으로 비활성화하려면 이 확인란을 선택합니다."
+msgstr "이 공급자에서 들어오는 모든 스트림을 일시적으로 비활성화하려면 이 확인란의 선택을 해제하십시오."
 
-#: stream_providers.php:239 stream_receivers.php:275 stream_templates.php:219
-msgid "Number of Classes Observed"
-msgstr "관찰된 클래스 수"
-
-#: stream_providers.php:240 stream_receivers.php:276 stream_templates.php:220
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "이 Stream 공급자의 관찰된 클래스 수입니다."
-
-#: stream_providers.php:245 stream_templates.php:225
-msgid "Number of Feeds Observed"
-msgstr "관찰된 피드 수"
-
-#: stream_providers.php:246 stream_templates.php:226
-#, fuzzy
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "이 Stream Provider로 들어오는 현재 피드 수입니다."
-
-#: stream_providers.php:251 stream_receivers.php:293 stream_templates.php:231
-msgid "Number of Data Sources Created"
-msgstr "생성된 데이터 소스의 수"
-
-#: stream_providers.php:252 stream_receivers.php:294 stream_templates.php:232
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "이 스트림 공급자에 매핑된 데이터 소스의 수입니다."
-
-#: stream_providers.php:257 stream_receivers.php:299 stream_templates.php:237
-msgid "Last Observed Active"
-msgstr "마지막으로 관찰된 활성"
-
-#: stream_providers.php:258 stream_receivers.php:300 stream_templates.php:238
-msgid "The last time that data was received by this Stream provider."
-msgstr "이 Stream 공급자가 해당 데이터를 마지막으로 받은 시간입니다."
-
-#: stream_providers.php:281
-#, php-format
-msgid "Stream Provider [edit: %s]"
-msgstr "스트림 공급자[%s]"
-
-#: stream_providers.php:283
-msgid "Stream Provider [new]"
-msgstr "스트림 공급자[신규]"
-
-#: stream_providers.php:287 stream_providers.php:556 stream_receivers.php:642
-msgid "Never"
-msgstr "안함"
-
-#: stream_providers.php:388 stream_receivers.php:472 stream_templates.php:356
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "In Use"
 msgstr "사용중"
 
-#: stream_providers.php:479 stream_templates.php:495
-msgid "The name of this Stream Provider."
-msgstr "이 스트림 공급자의 이름입니다."
-
-#: stream_providers.php:484
-#, fuzzy
-msgid "The Provider id"
-msgstr "제공 업체"
-
-#: stream_providers.php:487 stream_receivers.php:570
-msgid "Deletable"
-msgstr "삭제 가능"
-
-#: stream_providers.php:489
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "사용 중인 공급자는 삭제할 수 없습니다.  사용 중인 공급자는 제거할 수 없습니다.  공급자를 제거하기 전에 스트림 그래프를 삭제합니다."
-
-#: stream_providers.php:494
-#, fuzzy
+#: stream_providers.php
 msgid "Is this Stream Provider Enabled?"
-msgstr "이 스트림 공급자가 비활성화되어 있습니까?"
+msgstr "이 스트림 공급자를 활성화하시겠습니까?"
 
-#: stream_providers.php:496 stream_receivers.php:580
-msgid "Built-in"
-msgstr "Built-in"
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Last Observed Active"
+msgstr "마지막으로 관찰된 활성"
 
-#: stream_providers.php:499
-msgid "Built-in Providers can not be Deleted."
-msgstr "기본 제공 공급자는 삭제할 수 없습니다."
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
 
-#: stream_providers.php:501
-msgid "Feeds"
-msgstr ""
+#: stream_providers.php
+msgid "Method"
+msgstr "방식"
 
-#: stream_providers.php:504 stream_providers.php:514
-msgid "The number of feeds that are leverating this Stream Provider."
-msgstr "이 스트림 공급자를 활용하는 피드 수입니다."
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "New Stream Provider"
+msgstr "새 스트림 공급자"
 
-#: stream_providers.php:509
-#, fuzzy
-msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "이 스트림 공급자로 들어오는 장치 수의 수입니다."
-
-#: stream_providers.php:519
-#, fuzzy
-msgid "The number of records that were inserted in the last minute for this Stream Provider."
-msgstr "이 스트림 공급자를 활용하는 피드 수입니다."
-
-#: stream_providers.php:521
-#, fuzzy
-msgid "Data Sources"
-msgstr "활성 데이터 원본"
-
-#: stream_providers.php:524
-msgid "The number of Graphs Templates using this Provider."
-msgstr "이 공급자를 사용하는 그래프 템플릿의 수입니다."
-
-#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
-#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "No"
 msgstr "아니오"
 
-#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
-#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
+#: stream_providers.php
+msgid "No Stream Providers Found"
+msgstr "스트림 공급자를 찾을 수 없습니다"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Classes Observed"
+msgstr "관찰된 클래스 수"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Data Sources Created"
+msgstr "생성된 데이터 원본 수"
+
+#: stream_providers.php stream_templates.php
+msgid "Number of Feeds Observed"
+msgstr "관찰된 피드 수"
+
+#: stream_providers.php stream_rules.php
+msgid "Provider"
+msgstr "공급자"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Provider Name"
+msgstr "공급자 이름"
+
+#: stream_providers.php
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "사용 중인 공급자는 삭제할 수 없습니다.  사용 중인 공급자는 제거할 수 없습니다.  공급자를 제거하기 전에 스트림 그래프를 삭제합니다."
+
+#: stream_providers.php
+msgid "Shelly"
+msgstr "Shelly"
+
+#: stream_providers.php
+msgid "Sparkplug B"
+msgstr "Sparkplug B"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
+
+#: stream_providers.php
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "스트림 공급자 [편집: %s]"
+
+#: stream_providers.php
+msgid "Stream Provider [new]"
+msgstr "스트림 공급자[신규]"
+
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
+
+#: stream_providers.php
+msgid "Telegraf"
+msgstr "Telegraf"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The Name for this Provider."
+msgstr "이 공급자의 이름입니다."
+
+#: stream_providers.php
+msgid "The Provider id"
+msgstr "공급자 ID"
+
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "들어오는 데이터를 처리하는 데 사용할 공급자 플러그인입니다."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "이 Stream 공급자가 해당 데이터를 마지막으로 받은 시간입니다."
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "이 수신기가 데이터를 수신하는 데 사용하는 방식입니다."
+
+#: stream_providers.php stream_templates.php
+msgid "The name of this Stream Provider."
+msgstr "이 스트림 공급자의 이름입니다."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "이 스트림 공급자에 매핑된 데이터 원본 수입니다."
+
+#: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "이 스트림 공급자에 대해 최근 1분 동안 추가된 장치 수입니다."
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "이 공급자를 사용하는 그래프 템플릿의 수입니다."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "이 Stream 공급자의 관찰된 클래스 수입니다."
+
+#: stream_providers.php stream_templates.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "현재 이 스트림 공급자로 들어오는 피드 수입니다."
+
+#: stream_providers.php
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "이 스트림 공급자를 활용하는 피드 수입니다."
+
+#: stream_providers.php
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "이 스트림 공급자에 대해 최근 1분 동안 추가된 레코드 수입니다."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "예"
 
-#: stream_providers.php:575
-#, fuzzy
-msgid "No Stream Providers Found"
-msgstr "감사 로그 이벤트 없음"
+#: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
 
-#: stream_receivers.php:148
-#, fuzzy
-msgid "Click 'Continue' to delete the following Stream Receiver."
-msgid_plural "Click 'Continue' to delete all following Stream Receivers."
-msgstr[0] "'계속'을 클릭하여 다음 스트림 공급자를 삭제합니다."
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d초"
 
-#: stream_receivers.php:153
-#, fuzzy
-msgid "Delete Stream Receiver"
-msgid_plural "Delete Stream Receiver"
-msgstr[0] "Cacti 스트림 수신기"
+#: stream_receivers.php
+msgid "Bearer Token"
+msgstr "Bearer 토큰"
 
-#: stream_receivers.php:157
-#, fuzzy
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "이 수신기에 대해 collectd의 StoreRates 옵션이 true여서 카운터가 초당 비율로 도착하는 경우 선택하십시오.  collectd의 기본값은 write_http 및 AMQP의 경우 false, MQTT의 경우 true입니다."
+
+#: stream_receivers.php
 msgid "Click 'Continue' to Disable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "'계속'을 클릭하여 다음 스트림 공급자를 비활성화합니다."
+msgstr[0] "'계속'을 클릭하여 다음 스트림 수신기를 비활성화합니다."
 
-#: stream_receivers.php:162
-#, fuzzy
-msgid "Disable Stream Receiver"
-msgid_plural "Disable Stream Receiver"
-msgstr[0] "스트림 공급자 사용 안 함"
-
-#: stream_receivers.php:166
-#, fuzzy
+#: stream_receivers.php
 msgid "Click 'Continue' to Enable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "'계속'을 클릭하여 다음 스트림 공급자를 활성화합니다."
+msgstr[0] "'계속'을 클릭하여 다음 스트림 수신기를 활성화합니다."
 
-#: stream_receivers.php:171
-#, fuzzy
+#: stream_receivers.php
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "'계속'을 클릭하여 다음 스트림 수신기를 삭제합니다."
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "연결 토픽"
+
+#: stream_receivers.php
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "스트림 수신기 삭제"
+
+#: stream_receivers.php
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "스트림 수신기 비활성화"
+
+#: stream_receivers.php
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
-msgstr[0] "Cacti 스트림 수신기"
+msgstr[0] "스트림 수신기 활성화"
 
-#: stream_receivers.php:214
-#, fuzzy
-msgid "Poller Name"
-msgstr "사용자 이름"
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "플러시 간격"
 
-#: stream_receivers.php:215
-#, fuzzy
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "이 스트림 수신기의 이름입니다."
+#: stream_receivers.php
+msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+msgstr "HTTP/HTTPS 공급자의 경우 모든 요청이 'Authorization: Bearer <token>' 헤더로 제시해야 하는 선택적 토큰입니다.  비워 두면 토큰 없는 요청을 허용합니다."
 
-#: stream_receivers.php:222
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Cacti에 데이터를 보내는 스트림 공급자"
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "MQTT의 경우 토픽이며 수신기는 <topic>/#을 구독합니다.  AMQP의 경우 익스체인지이며 수신기는 #으로 큐를 바인딩합니다."
 
-#: stream_receivers.php:235
-msgid "Server Name"
-msgstr "서버 이름"
-
-#: stream_receivers.php:236
-msgid "The server hostname to connect to."
-msgstr "연결할 서버 호스트 이름입니다."
-
-#: stream_receivers.php:243
-msgid "Port Number"
-msgstr "포트 번호"
-
-#: stream_receivers.php:244
-msgid "The server port to connect to."
-msgstr "연결할 서버 포트입니다."
-
-#: stream_receivers.php:251
-msgid "User Name"
-msgstr "사용자 이름"
-
-#: stream_receivers.php:252
-msgid "The user name for the connection if any."
-msgstr "연결의 사용자 이름(있는 경우)입니다."
-
-#: stream_receivers.php:259
-msgid "User Password"
-msgstr "사용자 암호"
-
-#: stream_receivers.php:260
-msgid "The users password for the connection if any."
-msgstr "연결에 대한 사용자 암호(있는 경우)입니다."
-
-#: stream_receivers.php:267
-msgid "Connection Topic"
-msgstr "연결 주제"
-
-#: stream_receivers.php:268
-msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
-msgstr "MQTT, Reddis, Kafka 등과 같은 AMQP 유형 소스의 경우 주제 이름입니다."
-
-#: stream_receivers.php:281
-msgid "Number of Metrics Observed"
-msgstr "관찰된 지표 수"
-
-#: stream_receivers.php:282
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "이 스트림 공급자에서 관찰된 메트릭의 수입니다."
-
-#: stream_receivers.php:287
-msgid "Number of Devices Observed"
-msgstr "관찰된 장치 수"
-
-#: stream_receivers.php:288
-#, fuzzy
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "이 스트림 공급자로 들어오는 장치 수의 수입니다."
-
-#: stream_receivers.php:319
-#, php-format
-msgid "Stream Receiver [edit: %s]"
-msgstr "스트림 수신기 [%s]"
-
-#: stream_receivers.php:321
-msgid "Stream Receiver [new]"
-msgstr "스트림 수신기[신규]"
-
-#: stream_receivers.php:572
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "사용 중인 공급자는 삭제할 수 없습니다.  사용 중은 그래프 또는 그래프 템플릿에 의해 참조되는 것으로 정의됩니다."
-
-#: stream_receivers.php:577
-#, fuzzy
-msgid "Is this Stream Receiver Enabled?"
-msgstr "이 스트림 공급자가 비활성화되어 있습니까?"
-
-#: stream_receivers.php:582
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "수신기가 내장되어 있으면 삭제할 수 없습니다.  편집할 수 있지만 삭제할 수는 없습니다."
-
-#: stream_receivers.php:587 stream_receivers.php:602
-msgid "The number of Graphs using this Provider."
-msgstr "이 공급자를 사용하는 그래프의 수입니다."
-
-#: stream_receivers.php:592
-#, fuzzy
-msgid "The number of Classes being received by this Receiver."
-msgstr "이 수신기에서 받는 데이터 클래스의 수입니다."
-
-#: stream_receivers.php:597
-#, fuzzy
-msgid "The number of Metrics being received by this Receiver."
-msgstr "이 수신기에서 수신하는 데이터 메트릭의 수입니다."
-
-#: stream_receivers.php:599
-msgid "Graphs Using"
-msgstr "그래프 사용"
-
-#: stream_receivers.php:604
-msgid "Mapped Metrics"
-msgstr "매핑된 메트릭"
-
-#: stream_receivers.php:607
-msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "Cacti 데이터 소스에 매핑된 클래스 메트릭의 수입니다."
-
-#: stream_receivers.php:609
+#: stream_receivers.php
 msgid "Graph Templates"
 msgstr "그래프 템플릿"
 
-#: stream_receivers.php:612 stream_receivers.php:617
-msgid "The number of Graphs Templates using this Receiver."
-msgstr "이 수신기를 사용하는 그래프 템플릿의 수입니다."
+#: stream_receivers.php
+msgid "Graphs Using"
+msgstr "그래프 사용"
 
-#: stream_receivers.php:661
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "statsd 데몬의 flushInterval처럼 statsd 값을 집계하고 저장하는 주기입니다.  데이터 원본 프로필에 맞추십시오(스트림 장치 템플릿의 경우 1분).  HTTP/HTTPS 수신기는 대신 폴링 주기마다 플러시합니다."
+
+#: stream_receivers.php
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "수신기가 내장되어 있으면 삭제할 수 없습니다.  편집할 수 있지만 삭제할 수는 없습니다."
+
+#: stream_receivers.php
+msgid "Is this Stream Receiver Enabled?"
+msgstr "이 스트림 수신기를 활성화하시겠습니까?"
+
+#: stream_receivers.php
+msgid "Mapped Metrics"
+msgstr "매핑된 메트릭"
+
+#: stream_receivers.php
 msgid "No Stream Receivers"
 msgstr "스트림 수신기 없음"
 
-#: stream_templates.php:30
-msgid "Associate"
-msgstr ""
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "관찰된 장치 수"
 
-#: stream_templates.php:31
-msgid "Disassociate"
-msgstr ""
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "관찰된 지표 수"
 
-#: stream_templates.php:257
-#, fuzzy, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "스트림 수신기 [%s]"
+#: stream_receivers.php
+msgid "Poller Name"
+msgstr "폴러 이름"
 
-#: stream_templates.php:259
-#, fuzzy
-msgid "Stream Template [new]"
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "포트 번호"
+
+#: stream_receivers.php
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "사용 중인 공급자는 삭제할 수 없습니다.  사용 중은 그래프 또는 그래프 템플릿에 의해 참조되는 것으로 정의됩니다."
+
+#: stream_receivers.php
+msgid "Server Name"
+msgstr "서버 이름"
+
+#: stream_receivers.php
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "스트림 수신기 [편집: %s]"
+
+#: stream_receivers.php
+msgid "Stream Receiver [new]"
 msgstr "스트림 수신기[신규]"
 
-#: stream_templates.php:324
-#, fuzzy
-msgid "Stream Provider Templates"
-msgstr "스트림 공급자"
+#: stream_receivers.php
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "스트림 수신기 서비스를 실행할 Cacti 폴러입니다."
 
-#: stream_templates.php:498
-#, fuzzy
-msgid "Template Association"
-msgstr "템플릿"
+#: stream_receivers.php
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Cacti에 데이터를 보내는 스트림 공급자"
 
-#: stream_templates.php:500
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr ""
+#: stream_receivers.php
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Cacti 데이터 원본에 매핑된 클래스 메트릭 수입니다."
 
-#: stream_templates.php:503
-#, fuzzy
-msgid "Detected Class"
-msgstr "데이터 클래스"
+#: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "이 수신기가 수신하는 클래스 수입니다."
 
-#: stream_templates.php:505
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "현재 이 스트림 공급자로 들어오는 장치 수입니다."
+
+#: stream_receivers.php
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "이 수신기를 사용하는 그래프 템플릿의 수입니다."
+
+#: stream_receivers.php
+msgid "The number of Graphs using this Provider."
+msgstr "이 공급자를 사용하는 그래프의 수입니다."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "이 수신기가 수신하는 메트릭 수입니다."
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "이 스트림 공급자에서 관찰된 메트릭의 수입니다."
+
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "연결할 서버 호스트명입니다.  UDP 수신기의 경우 수신 대기할 로컬 주소이며, 0.0.0.0은 모든 IPv4 주소에서, ::은 모든 주소에서 수신 대기합니다."
+
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "연결할 서버 포트입니다.  UDP 수신기의 경우 수신 대기할 포트이며, statsd는 8125를 사용합니다."
+
+#: stream_receivers.php
+msgid "The user name for the connection if any."
+msgstr "연결의 사용자 이름(있는 경우)입니다."
+
+#: stream_receivers.php
+msgid "The users password for the connection if any."
+msgstr "연결에 대한 사용자 암호(있는 경우)입니다."
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "사용자 이름"
+
+#: stream_receivers.php
+msgid "User Password"
+msgstr "사용자 암호"
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd가 비율 전송"
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "스트림 장치 %d개가 업데이트되었습니다."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "송신자 %d개가 더 일치하지만 앞선 규칙이 먼저 일치합니다."
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (복사본)"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "태그 값이 일치해야 하는 대소문자를 구분하지 않는 정규식입니다.  비워 두면 태그만 있으면 됩니다."
+
+#: stream_rules.php
+msgid "A name for this rule."
+msgstr "이 규칙의 이름입니다."
+
+#: stream_rules.php
+msgid "A tag the sender must have, such as datacenter."
+msgstr "송신자가 가져야 하는 태그입니다(예: datacenter)."
+
+#: stream_rules.php
+msgid "Address"
+msgstr "주소"
+
+#: stream_rules.php
+msgid "Address Networks"
+msgstr "주소 네트워크"
+
+#: stream_rules.php
+msgid "Addresses and CIDR networks, separated by commas or spaces, that the sender must be in.  For HTTPS this is the address the data came from; MQTT and AMQP only reveal their broker, so their hostname is resolved instead."
+msgstr "송신자가 속해야 하는 주소 및 CIDR 네트워크로, 쉼표나 공백으로 구분합니다.  HTTPS의 경우 데이터가 온 주소이며, MQTT와 AMQP는 브로커만 드러나므로 대신 호스트명을 조회합니다."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "전체"
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "모든 호스트명"
+
+#: stream_rules.php
+msgid "Apply to Existing Stream Devices"
+msgstr "기존 스트림 장치에 적용"
+
+#: stream_rules.php
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "'계속'을 클릭하여 다음 규칙을 해당 규칙이 첫 번째로 일치하는 규칙인 기존 스트림 장치에 적용합니다.  규칙이 설정하는 값은 수동으로 편집한 값을 포함하여 장치의 현재 값을 덮어씁니다.  무시 규칙은 기존 장치를 변경하지 않습니다."
+
+#: stream_rules.php
+msgid "Click 'Continue' to delete the following Stream Device Rule."
+msgid_plural "Click 'Continue' to delete the following Stream Device Rules."
+msgstr[0] "'계속'을 클릭하여 다음 스트림 장치 규칙을 삭제합니다."
+
+#: stream_rules.php
+msgid "Click 'Continue' to disable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
+msgstr[0] "'계속'을 클릭하여 다음 스트림 장치 규칙을 비활성화합니다."
+
+#: stream_rules.php
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "'계속'을 클릭하여 다음 스트림 장치 규칙을 복제합니다.  복사본은 비활성화됩니다."
+
+#: stream_rules.php
+msgid "Click 'Continue' to enable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
+msgstr[0] "'계속'을 클릭하여 다음 스트림 장치 규칙을 활성화합니다."
+
+#: stream_rules.php
+msgid "Description"
+msgstr "설명"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "장치 템플릿"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "일치하는 송신자에 대해 장치를 생성하지 않습니다.  해당 데이터는 계속 수신되며 데이터 스트림 아래에 표시됩니다."
+
+#: stream_rules.php
+msgid "Duplicate"
+msgstr "복제"
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "외부 ID"
+
+#: stream_rules.php
+msgid "Hostname"
+msgstr "호스트명"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "호스트명 일치 방식"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "호스트명 패턴"
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "장치가 다운 상태가 되기 전까지 데이터 없이 지날 수 있는 시간입니다."
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "호스트명 패턴을 해석하는 방식입니다.  와일드카드는 * 및 ?를 사용하며 각각 |host:N|으로 사용할 수 있습니다.  정규식은 대소문자를 구분하지 않으며 ^ 및 $를 사용하지 않는 한 고정(앵커)되지 않습니다."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "송신자 무시"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "무시됨"
+
+#: stream_rules.php
+msgid "Location"
+msgstr "위치"
+
+#: stream_rules.php
+msgid "Match"
+msgstr "일치"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "아래로 이동"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "위로 이동"
+
+#: stream_rules.php
+msgid "Name"
+msgstr "이름"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "네트워크"
+
+#: stream_rules.php
+msgid "New"
+msgstr "신규"
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "새 장치"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "스트림 장치 규칙 없음"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "이 규칙과 일치하는 보고 중인 송신자가 없습니다."
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "이 공급자의 송신자만 일치시킵니다."
+
+#: stream_rules.php
+msgid "Order"
+msgstr "순서"
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "공급자 기본값"
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "정규식"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "정규식"
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "규칙"
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "규칙 이름"
+
+#: stream_rules.php
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "규칙은 순서대로 확인되며, 새 송신자와 일치하는 첫 번째 활성화된 규칙이 해당 장치를 결정합니다."
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "설정 > 스트림에서 장치 자동화가 활성화된 경우 규칙은 새 송신자가 Cacti 장치가 되는 방식을 결정합니다.  규칙은 순서대로 확인되며 처음 일치하는 활성화된 규칙이 적용됩니다.  어떤 규칙과도 일치하지 않는 송신자에게는 해당 공급자의 기본값이 적용됩니다."
+
+#: stream_rules.php
+msgid "Sender"
+msgstr "송신자"
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "이 규칙과 일치하는 송신자"
+
+#: stream_rules.php
+msgid "Site"
+msgstr "사이트"
+
+#: stream_rules.php
+#, php-format
+msgid "Stream Device Rule [edit: %s]"
+msgstr "스트림 장치 규칙 [편집: %s]"
+
+#: stream_rules.php
+msgid "Stream Device Rule [new]"
+msgstr "스트림 장치 규칙 [신규]"
+
+#: stream_rules.php
+msgid "Stream Setting"
+msgstr "스트림 설정"
+
+#: stream_rules.php
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "치환: |host|, |host:N|(호스트명 패턴의 N번째 캡처), |address|, |provider| 및 |tag:name|.  비워 두면 Cacti 기본값을 사용합니다."
+
+#: stream_rules.php
+msgid "Tag"
+msgstr "태그"
+
+#: stream_rules.php
+msgid "Tag Name"
+msgstr "태그 이름"
+
+#: stream_rules.php
+msgid "Tag Value Pattern"
+msgstr "태그 값 패턴"
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "주소 네트워크는 IP 주소 또는 CIDR 네트워크여야 합니다."
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "장치 외부 ID입니다."
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "새 장치의 장치 템플릿 및 그에 따른 장치 클래스입니다."
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "장치 설명입니다."
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "장치 위치입니다."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "호스트명 패턴이 올바른 패턴이 아닙니다."
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "사이트 이름입니다.  새 이름을 지정하면 사이트가 생성됩니다."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "태그 값 패턴이 올바른 정규식이 아닙니다."
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "보고된 호스트명이 일치해야 하는 패턴입니다(예: web-* 또는 ^(nyc|lon)-r(\\d+)-)."
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "와일드카드"
+
+#: stream_templates.php
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (호환)"
+
+#: stream_templates.php
+msgid "Associate"
+msgstr "연결"
+
+#: stream_templates.php
 msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr ""
+msgstr "수신 데이터 스트림을 기반으로 이 그래프 템플릿에 맞는 클래스입니다."
 
-#: stream_templates.php:507
-#, fuzzy
+#: stream_templates.php
+msgid "Data Source Names"
+msgstr "데이터 원본 이름"
+
+#: stream_templates.php
+msgid "Detected Class"
+msgstr "감지된 클래스"
+
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "연결 해제"
+
+#: stream_templates.php
 msgid "Graph Template"
 msgstr "그래프 템플릿"
 
-#: stream_templates.php:510
-#, fuzzy
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "이 스트림 공급자에 매핑된 데이터 소스의 수입니다."
+#: stream_templates.php
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "이 그래프 및 데이터 템플릿이 이 스트림 공급자와 연결되어 있으면 이 템플릿은 연결됨으로 표시됩니다."
 
-#: stream_templates.php:512
-#, fuzzy
-msgid "Data Template"
-msgstr "템플릿"
-
-#: stream_templates.php:515
-#, fuzzy
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "이 스트림 공급자에 매핑된 데이터 소스의 수입니다."
-
-#: stream_templates.php:517
-#, fuzzy
-msgid "Data Source Names"
-msgstr "데이터 스트림"
-
-#: stream_templates.php:520
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr ""
-
-#: stream_templates.php:546
-msgid "Unmapped"
-msgstr ""
-
-#: stream_templates.php:551
-msgid "Not Associated"
-msgstr ""
-
-#: stream_templates.php:568
+#: stream_templates.php
 msgid "No Data"
-msgstr ""
+msgstr "데이터 없음"
 
-#: stream_templates.php:583
-#, fuzzy
+#: stream_templates.php
 msgid "No Stream Provider Templates Found"
-msgstr "감사 로그 이벤트 없음"
+msgstr "스트림 공급자 템플릿을 찾을 수 없습니다"
 
-#: stream_templates.php:648
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "연결되지 않음"
+
+#: stream_templates.php
+msgid "Stream Provider Templates"
+msgstr "스트림 공급자 템플릿"
+
+#: stream_templates.php
 #, php-format
-msgid "%s (Compatible)"
-msgstr ""
+msgid "Stream Template [edit: %s]"
+msgstr "스트림 템플릿 [편집: %s]"
 
+#: stream_templates.php
+msgid "Stream Template [new]"
+msgstr "스트림 템플릿 [신규]"
+
+#: stream_templates.php
+msgid "Template Association"
+msgstr "템플릿 연결"
+
+#: stream_templates.php
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "이 스트림 클래스에 포함된 데이터 원본/필드"
+
+#: stream_templates.php
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "이 스트림 공급자에 매핑된 데이터 템플릿의 이름입니다."
+
+#: stream_templates.php
+msgid "The name of the Graph Template that is mapped to this Stream Provider."
+msgstr "이 스트림 공급자에 매핑된 그래프 템플릿의 이름입니다."
+
+#: stream_templates.php
+msgid "Unmapped"
+msgstr "매핑되지 않음"
+
+#~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+#~ msgstr "MQTT, Reddis, Kafka 등과 같은 AMQP 유형 소스의 경우 토픽 이름입니다."
+
+#~ msgid "The server hostname to connect to."
+#~ msgstr "연결할 서버 호스트 이름입니다."
+
+#~ msgid "The server port to connect to."
+#~ msgstr "연결할 서버 포트입니다."

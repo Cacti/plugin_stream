@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2025-01-18 20:53-0500\n"
+"POT-Creation-Date: 2026-12-06 09:22-0500\n"
 "PO-Revision-Date: 2024-11-12 14:43-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,937 +18,1427 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.4.4\n"
 
-#: functions.php:28
+#: includes/collectors.php
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Η αυτόματη μετακίνηση αυτής της συσκευής σε άλλον συλλέκτη δεδομένων σταματά μέχρι να επιλυθεί το πρόβλημα.  Δείτε Ροές δεδομένων > Συσκευές."
+
+#: includes/collectors.php
 #, php-format
-msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
-msgstr ""
+msgid "Cacti Stream Device %s needs attention: %s"
+msgstr "Η συσκευή ροής Cacti %s χρειάζεται προσοχή: %s"
 
-#: setup.php:31
-msgid "Data Stream Administration"
-msgstr "Διαχείριση ροής δεδομένων"
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "Έλεγχος δύο συλλεκτών"
 
-#: setup.php:94
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "Συλλέκτης απενεργοποιημένος"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Ο συλλέκτης δεν λειτουργεί"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Απαιτείται μετακίνηση"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Μετακίνηση"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Πολύ συχνή μετακίνηση"
+
+#: includes/collectors.php
+msgid "OK"
+msgstr "Εντάξει"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "Αναφέρει σε δύο συλλέκτες"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Κοινόχρηστο θέμα broker"
+
+#: includes/collectors.php
+#, php-format
+msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
+msgstr "Η συσκευή ροής %s (ID συσκευής %d, συλλέκτης δεδομένων %d) χρειάζεται προσοχή."
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "Δύο αποστολείς, ένα όνομα"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Άγνωστος συλλέκτης"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Αναμονή για συλλέκτη"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "%d ώρα"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "%d ώρες"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr "%d λεπτό"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d λεπτά"
+
+#: setup.php
+msgid "(edit)"
+msgstr "(επεξεργασία)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(αποθήκευση)"
+
+#: setup.php
+msgid "(view)"
+msgstr "(προβολή)"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Μια συσκευή που μετακινείται τόσες φορές μέσα σε μία ημέρα σταματά να μετακινείται και χρειάζεται προσοχή, καθώς ο αποστολέας της αλλάζει συνεχώς συλλέκτες δεδομένων."
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Μια συσκευή ροής ανήκει στον συλλέκτη δεδομένων του οποίου ο δέκτης ροής λαμβάνει τα δεδομένα της και δεν μπορεί να μετακινηθεί χειροκίνητα.  Όταν ο αποστολέας της αρχίσει να αναφέρει σε άλλον συλλέκτη δεδομένων, η συσκευή μετακινείται εκεί.  Αποεπιλέξτε για να επισημαίνονται αντί αυτού τέτοιες συσκευές στις Ροές δεδομένων > Συσκευές."
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long."
+msgstr "Μια συσκευή ροής είναι εκτός λειτουργίας όταν δεν έχουν φτάσει δεδομένα από αυτήν για τόσο διάστημα."
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "Μια συσκευή ροής είναι εκτός λειτουργίας όταν δεν έχουν φτάσει δεδομένα από αυτήν για τόσο διάστημα.  Κάθε συσκευή μπορεί να την παρακάμψει.  Όπως και για τις συσκευές που ερωτώνται, εφαρμόζονται στη συνέχεια οι μετρητές αποτυχίας και ανάκτησης ping από τις Ρυθμίσεις > Poller, ένας έλεγχος ανά κύκλο ερώτησης."
+
+#: setup.php
+msgid "Actions"
+msgstr "Ενέργειες"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Διευθύνσεις email διαχωρισμένες με κόμμα που ειδοποιούνται όταν μια συσκευή ροής χρειάζεται προσοχή, για παράδειγμα όταν ένας αποστολέας αναφέρει ταυτόχρονα σε δύο συλλέκτες δεδομένων.  Αφήστε κενό για απλή καταγραφή στο αρχείο καταγραφής."
+
+#: setup.php
 msgid "Data Collection"
 msgstr "Συλλογή δεδομένων"
 
-#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
-#: setup.php:108
+#: setup.php
+msgid "Data Collectors"
+msgstr "Συλλέκτες δεδομένων"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Πηγές δεδομένων"
+
+#: setup.php
+msgid "Data Stream Administration"
+msgstr "Διαχείριση ροών δεδομένων"
+
+#: setup.php
 msgid "Data Streams"
 msgstr "Ροές δεδομένων"
 
-#: setup.php:95 stream_providers.php:371 stream_templates.php:339
-msgid "Providers"
-msgstr "Επαγγελματίες"
+#: setup.php
+msgid "Device Rules"
+msgstr "Κανόνες συσκευών"
 
-#: setup.php:96 stream_receivers.php:455
-msgid "Receivers"
-msgstr "Παραλήπτες"
-
-#: setup.php:97 stream_devices.php:183 stream_providers.php:506
-#: stream_receivers.php:584
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
 msgid "Devices"
-msgstr "Τύπος Συσκευής"
+msgstr "Συσκευές"
 
-#: setup.php:98
-msgid "Templates"
-msgstr "Πρότυπα"
+#: setup.php
+msgid "Enable Device Automation"
+msgstr "Ενεργοποίηση αυτοματισμού συσκευών"
 
-#: setup.php:99 stream_devices.php:352 stream_metrics.php:183
-#: stream_receivers.php:594
+#: setup.php
+msgid "Escalation Email"
+msgstr "Email κλιμάκωσης"
+
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Παράδοση κάθε τιμής που εγγράφεται σε πηγή δεδομένων ροής στα πρόσθετα που διαβάζουν τις τιμές ερώτησης, όπως το thold, όπως κάνει ο poller του Cacti.  Αποεπιλέξτε για εξοικονόμηση φόρτου σε φορτωμένα συστήματα χωρίς τέτοια πρόσθετα."
+
+#: setup.php
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Αν θέλετε οι συσκευές ροής να προστίθενται στο Cacti, επιλέξτε αυτό το πλαίσιο.  Οι κανόνες στις Ροές δεδομένων > Κανόνες συσκευών καθορίζουν το πρότυπο συσκευής, την εγκατάσταση, την τοποθεσία και άλλες τιμές των νέων συσκευών ή αγνοούν αποστολείς."
+
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Metrics"
-msgstr "Αναλυτικά"
+msgstr "Μετρικές"
 
-#: setup.php:105
-msgid "System Administration"
-msgstr "Διαχείριση συστήματος"
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Αυτόματη μετακίνηση συσκευών ροής"
 
-#: setup.php:124 stream_providers.php:356 stream_receivers.php:440
+#: setup.php
+msgid "Moves per Day"
+msgstr "Μετακινήσεις ανά ημέρα"
+
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "Παράδοση τιμών ροής στα πρόσθετα ορίων"
+
+#: setup.php stream_providers.php stream_templates.php
+msgid "Providers"
+msgstr "Πάροχοι"
+
+#: setup.php stream_receivers.php
+msgid "Receivers"
+msgstr "Δέκτες"
+
+#: setup.php
+msgid "Stream"
+msgstr "Ροή"
+
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "Πηγές δεδομένων ροής"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Τέλος χρόνου εκτός λειτουργίας συσκευής ροής"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "Κανόνες συσκευών ροής"
+
+#: setup.php stream_providers.php stream_receivers.php
 msgid "Stream Providers"
 msgstr "Πάροχοι ροής"
 
-#: setup.php:131 setup.php:152
-#, fuzzy
-msgid "(view)"
-msgstr "Προβολή"
-
-#: setup.php:138 setup.php:159
-#, fuzzy
-msgid "(save)"
-msgstr "Αποθήκευση"
-
-#: setup.php:145 stream_receivers.php:623
+#: setup.php stream_receivers.php
 msgid "Stream Receivers"
 msgstr "Δέκτες ροής"
 
-#: setup.php:174
-#, fuzzy
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "Ρύθμιση ροής (%s)"
+
+#: setup.php
 msgid "Stream Settings"
-msgstr "Ρυθμίσεις καταγραφής ελέγχου"
+msgstr "Ρυθμίσεις ροής"
 
-#: setup.php:178
-msgid "Enable Device Automation"
-msgstr ""
+#: setup.php
+msgid "System Administration"
+msgstr "Διαχείριση συστήματος"
 
-#: setup.php:179
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
-msgstr ""
+#: setup.php
+msgid "Templates"
+msgstr "Πρότυπα"
 
-#: setup.php:184
-msgid "Stream Device Automation Tag Mapping"
-msgstr ""
-
-#: setup.php:188
-msgid "Enable Device Tag Detection"
-msgstr ""
-
-#: setup.php:189
-msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
-msgstr ""
-
-#: setup.php:194
-#, fuzzy
-msgid "Site Tag Name"
-msgstr "Όνομα σελίδας"
-
-#: setup.php:195
-msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
-msgstr ""
-
-#: setup.php:202
-msgid "Location Tag Name"
-msgstr ""
-
-#: setup.php:203
-msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
-msgstr ""
-
-#: setup.php:210
-msgid "External ID Tag Name"
-msgstr ""
-
-#: setup.php:211
-msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
-msgstr ""
-
-#: setup.php:218
-msgid "Stream"
-msgstr "Κανάλι"
-
-#: stream.php:75
-msgid "Unsupported Stream Feed"
-msgstr ""
-
-#: stream.php:84 stream.php:92
-msgid "Cacti Stream Receiver"
-msgstr "Δέκτης ροής κάκτων"
-
-#: stream.php:96
-msgid "Stream Plugin is Not Enabled"
-msgstr ""
-
-#: stream.php:97
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr ""
-
-#: stream.php:99
+#: stream.php
 #, php-format
 msgid "Agent not Supported: '%s'"
-msgstr ""
+msgstr "Ο πράκτορας δεν υποστηρίζεται: '%s'"
 
-#: stream.php:100
-#, fuzzy
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "Αυτό το τελικό σημείο έχει σχεδιαστεί για προελεύσεις δεδομένων ροής.  Ρυθμίστε τις παραμέτρους του παρόχου ροής ώστε να οδηγεί σε αυτήν την τοποθεσία και χρησιμοποιήστε τη μορφή εξόδου JSON."
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Δέκτης ροής Cacti"
 
-#: stream.php:101
-#, fuzzy
-msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "Όταν το κάνετε αυτό, η προσθήκη Cacti Stream μπορεί να ανιχνεύσει τον τύπο δεδομένων και, στη συνέχεια, να δημιουργήσει πηγές δεδομένων και γραφήματα που χρησιμοποιούν τη μέθοδο εισαγωγής δεδομένων ροής."
-
-#: stream.php:104
-msgid "The following Stream Protocols are currently Supported:"
-msgstr ""
-
-#: stream.php:106
-msgid "Telegraf MQTT"
-msgstr ""
-
-#: stream.php:107
-msgid "Telegraf HTTP"
-msgstr ""
-
-#: stream.php:110
-msgid "The following Stream Protocols are currently under Development:"
-msgstr ""
-
-#: stream.php:112
-msgid "Collectd MQTT"
-msgstr ""
-
-#: stream.php:113
+#: stream.php
 msgid "Collectd HTTP"
-msgstr ""
+msgstr "Collectd HTTP"
 
-#: stream.php:114
-msgid "Statsd MQTT"
-msgstr ""
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
 
-#: stream.php:115
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Ενεργοποιήστε το πρόσθετο Stream από τη διεπαφή διαχείρισης πρόσθετων του Cacti για να συνεχίσετε!"
+
+#: stream.php
 msgid "Statsd HTTP"
-msgstr ""
+msgstr "Statsd HTTP"
 
-#: stream_devices.php:52 stream_metrics.php:52
-#, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr ""
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
 
-#: stream_devices.php:110
-#, fuzzy
-msgid "Stream Devices"
-msgstr "Πάροχοι ροής"
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Το πρόσθετο Stream δεν είναι ενεργοποιημένο"
 
-#: stream_devices.php:119 stream_metrics.php:119 stream_providers.php:365
-#: stream_receivers.php:449 stream_templates.php:333
-msgid "Search"
-msgstr "Αναζήτηση"
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
 
-#: stream_devices.php:125 stream_metrics.php:125
-#, fuzzy
-msgid "Device"
-msgstr "Τύπος Συσκευής"
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
 
-#: stream_devices.php:129 stream_devices.php:146 stream_devices.php:170
-#: stream_metrics.php:129 stream_metrics.php:146 stream_metrics.php:170
-#: stream_templates.php:343
-#, fuzzy
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "Τα ακόλουθα πρωτόκολλα ροής υποστηρίζονται αυτή τη στιγμή:"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Τα ακόλουθα πρωτόκολλα ροής βρίσκονται αυτή τη στιγμή υπό ανάπτυξη:"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Αυτό το τελικό σημείο έχει σχεδιαστεί για πηγές δεδομένων ροής που βασίζονται σε HTTP[S].  Ρυθμίστε τον πάροχο ροής σας από την παρακάτω λίστα HTTP[S] ώστε να δείχνει σε αυτή τη θέση και να χρησιμοποιεί τη μορφή εξόδου JSON."
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Μη υποστηριζόμενη τροφοδοσία ροής"
+
+#: stream.php
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "Με αυτόν τον τρόπο, το πρόσθετο Stream του Cacti θα εντοπίσει τον τύπο δεδομένων ροής και στη συνέχεια θα δημιουργήσει συσκευές, γραφήματα και πηγές δεδομένων Cacti από αυτές τις ροές."
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_templates.php
 msgid "All"
 msgstr "Όλα"
 
-#: stream_devices.php:142 stream_metrics.php:142
-#, fuzzy
-msgid "Receiver"
-msgstr "Παραλήπτες"
-
-#: stream_devices.php:166 stream_metrics.php:166 stream_metrics.php:356
-msgid "Class"
-msgstr ""
-
-#: stream_devices.php:187 stream_metrics.php:187 stream_providers.php:375
-#: stream_receivers.php:459
-msgid "Default"
-msgstr "Προεπιλογή"
-
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
-#: stream_receivers.php:477 stream_templates.php:361
-msgid "Go"
-msgstr "Πήγαινε"
-
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
-#: stream_receivers.php:477 stream_templates.php:361
-#, fuzzy
-msgid "Set/Refresh Filters"
-msgstr "Ρύθμιση / Ανανέωση φίλτρων"
-
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
-#: stream_receivers.php:478 stream_templates.php:362
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Clear"
 msgstr "Καθαρισμός"
 
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
-#: stream_receivers.php:478 stream_templates.php:362
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "Πηγή δεδομένων"
+
+#: stream_data_sources.php stream_templates.php
+msgid "Data Template"
+msgstr "Πρότυπο δεδομένων"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php
+msgid "Default"
+msgstr "Προεπιλογή"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "Συσκευή"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Συσκευή απενεργοποιημένη"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "Συσκευή εκτός λειτουργίας"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "Πήγαινε"
+
+#: stream_data_sources.php
+msgid "Last Received"
+msgstr "Τελευταία λήψη"
+
+#: stream_data_sources.php
+msgid "Last Sample"
+msgstr "Τελευταίο δείγμα"
+
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Ποτέ"
+
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "Δεν λήφθηκε ποτέ"
+
+#: stream_data_sources.php
+msgid "No Stream Data Sources"
+msgstr "Δεν υπάρχουν πηγές δεδομένων ροής"
+
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "Λήψη σε εξέλιξη"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Λήψη σε εξέλιξη: %s, σιωπηλές: %s, δεν λήφθηκαν ποτέ: %s, συσκευή εκτός λειτουργίας: %s, συσκευή απενεργοποιημένη: %s.  Μια πηγή δεδομένων είναι σιωπηλή όταν δεν έχει λάβει καμία τιμή για περισσότερο από το τέλος χρόνου εκτός λειτουργίας συσκευής ροής της συσκευής της (%s από προεπιλογή).  Οι τιμές των απενεργοποιημένων συσκευών απορρίπτονται· οι Ροές δεδομένων > Συσκευές δείχνουν αν οι αποστολείς τους εξακολουθούν να αναφέρουν."
+
+#: stream_data_sources.php
+msgid "Rows"
+msgstr "Σειρές"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "Αναζήτηση"
+
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "Σιωπηλή"
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr "Σιωπηλή για"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "Κατάσταση"
+
+#: stream_data_sources.php
+msgid "The time the sender gave its newest value."
+msgstr "Η χρονική σήμανση που έδωσε ο αποστολέας στη νεότερη τιμή του."
+
+#: stream_data_sources.php
+msgid "Timeout"
+msgstr "Τέλος χρόνου"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Πότε έλαβε τελευταία φορά αυτός ο συλλέκτης δεδομένων τιμή για την πηγή δεδομένων."
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "Απορρίφθηκαν %s τιμές, η τελευταία πριν από %s"
+
+#: stream_devices.php stream_metrics.php
+msgid "Class"
+msgstr "Κλάση"
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "Ονόματα κλάσεων"
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Κλάσεις"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
 msgid "Clear Filters"
 msgstr "Καθαρισμός Φίλτρων"
 
-#: stream_devices.php:201 stream_metrics.php:201
-#, fuzzy
-msgid "Purge"
-msgstr "Διαγραφή"
+#: stream_devices.php
+msgid "Collector State"
+msgstr "Κατάσταση συλλέκτη"
 
-#: stream_devices.php:201 stream_metrics.php:201
-#, fuzzy
-msgid "Purge Filters"
-msgstr "Καθαρισμός Φίλτρων"
+#: stream_devices.php
+msgid "Data Collector"
+msgstr "Συλλέκτης δεδομένων"
 
-#: stream_devices.php:316 stream_metrics.php:326 stream_receivers.php:205
-#: stream_receivers.php:564
-#, fuzzy
-msgid "Receiver Name"
-msgstr "Όνομα Χρήστη"
-
-#: stream_devices.php:319 stream_metrics.php:329 stream_receivers.php:567
-msgid "The name of this Stream Receiver."
-msgstr "Το όνομα αυτού του δέκτη ροής."
-
-#: stream_devices.php:322
+#: stream_devices.php
 msgid "Device (hostname)"
-msgstr ""
+msgstr "Συσκευή (όνομα κεντρικού υπολογιστή)"
 
-#: stream_devices.php:325 stream_metrics.php:335
-#, fuzzy
-msgid "The hostname of this Device."
-msgstr "Το όνομα αυτής της υπηρεσίας παροχής ροής."
-
-#: stream_devices.php:328 stream_providers.php:481
-msgid "ID"
-msgstr ""
-
-#: stream_devices.php:331 stream_metrics.php:341
-msgid "The Cacti Device ID of this Device."
-msgstr ""
-
-#: stream_devices.php:334
-#, fuzzy
+#: stream_devices.php
 msgid "Device Tags"
-msgstr "Τύπος Συσκευής"
+msgstr "Ετικέτες συσκευής"
 
-#: stream_devices.php:337
-msgid "The user defined Device Tags detected."
-msgstr ""
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Η συσκευή υπάρχει ήδη στο Cacti"
 
-#: stream_devices.php:340 stream_providers.php:516
-msgid "Records"
-msgstr ""
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Η συσκευή δεν υπάρχει ακόμα στο Cacti"
 
-#: stream_devices.php:343
-#, fuzzy
-msgid "The number of records stored per interval."
-msgstr "Ο αριθμός των γραφημάτων που χρησιμοποιούν αυτόν τον πάροχο."
+#: stream_devices.php
+msgid "Disabled"
+msgstr "Απενεργοποιημένο"
 
-#: stream_devices.php:346 stream_providers.php:511 stream_receivers.php:589
-#, fuzzy
-msgid "Classes"
-msgstr "δεδομένων"
+#: stream_devices.php
+msgid "Disabled, Still Receiving"
+msgstr "Απενεργοποιημένο, λαμβάνει ακόμα"
 
-#: stream_devices.php:349
-#, fuzzy
-msgid "The number of current classes stored per interval."
-msgstr "Ο αριθμός των παρατηρούμενων κλάσεων από αυτόν τον πάροχο ροής."
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
 
-#: stream_devices.php:355
-#, fuzzy
-msgid "The number of current metrics stored per interval."
-msgstr "Ο αριθμός των ροών που εισέρχονται επί του παρόντος σε αυτόν τον πάροχο ροής."
-
-#: stream_devices.php:358
-#, fuzzy
-msgid "Class Names"
-msgstr "δεδομένων"
-
-#: stream_devices.php:361
-#, fuzzy
-msgid "The Class Names being fed to the Receiver."
-msgstr "Ο αριθμός των κατηγοριών δεδομένων που λαμβάνονται από αυτόν τον δέκτη."
-
-#: stream_devices.php:364 stream_metrics.php:386 stream_providers.php:526
-#: stream_receivers.php:614
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
 msgid "Last Observed"
 msgstr "Τελευταία παρατήρηση"
 
-#: stream_devices.php:367 stream_metrics.php:389 stream_providers.php:529
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Την τελευταία φορά που αυτή η υπηρεσία παροχής ροής εισήγαγε εγγραφές στο Cacti."
+#: stream_devices.php
+msgid "Needs Attention"
+msgstr "Χρειάζεται προσοχή"
 
-#: stream_devices.php:373 stream_metrics.php:395 stream_providers.php:535
-#: stream_templates.php:526
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "Δεν βρέθηκαν συσκευές ροής"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge"
+msgstr "Εκκαθάριση"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge Filters"
+msgstr "Εκκαθάριση φίλτρων"
+
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "Εκκαθαρίστηκαν %s παλαιωμένες εγγραφές μη διαχειριζόμενων μετρικών ροής.  Παλαιωμένες σημαίνει ότι δεν έχουν στείλει δεδομένα ροής για περισσότερο από μία ημέρα."
+
+#: stream_devices.php
+msgid "Received By"
+msgstr "Λήφθηκε από"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Δέκτης"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "Όνομα δέκτη"
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "Εγγραφές"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Set/Refresh Filters"
+msgstr "Ορισμός/ανανέωση φίλτρων"
+
+#: stream_devices.php
+msgid "Stream Devices"
+msgstr "Συσκευές ροής"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_templates.php
 msgid "Streams"
 msgstr "Ροές"
 
-#: stream_devices.php:391
-msgid "Device is not already in Cacti"
-msgstr ""
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "Το ID συσκευής Cacti αυτής της συσκευής."
 
-#: stream_devices.php:394
-msgid "Device is already in Cacti"
-msgstr ""
+#: stream_devices.php
+msgid "The Class Names being fed to the Receiver."
+msgstr "Τα ονόματα κλάσεων που τροφοδοτούνται στον δέκτη."
 
-#: stream_devices.php:412
-#, fuzzy
-msgid "No Stream Devices Found"
-msgstr "Δεν βρέθηκαν συμβάντα αρχείων καταγραφής ελέγχου"
+#: stream_devices.php
+msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgstr "Ο συλλέκτης δεδομένων της συσκευής Cacti.  Μια συσκευή ροής μετακινείται μόνη της στον συλλέκτη δεδομένων που λαμβάνει τα δεδομένα της."
 
-#: stream_metrics.php:110
-#, fuzzy
-msgid "Stream Metrics"
-msgstr "Μετρήσεις δεδομένων"
+#: stream_devices.php
+msgid "The Data Collector that last received data from this sender."
+msgstr "Ο συλλέκτης δεδομένων που έλαβε τελευταίος δεδομένα από αυτόν τον αποστολέα."
 
-#: stream_metrics.php:332
-#, fuzzy
-msgid "Device Hostname"
-msgstr "Τύπος Συσκευής"
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Το όνομα κεντρικού υπολογιστή αυτής της συσκευής."
 
-#: stream_metrics.php:338
-#, fuzzy
-msgid "Device ID"
-msgstr "Τύπος Συσκευής"
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Η τελευταία φορά που αυτός ο πάροχος ροής εισήγαγε εγγραφές στο Cacti."
 
-#: stream_metrics.php:344
-msgid "Interval"
-msgstr ""
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Το όνομα αυτού του δέκτη ροής."
 
-#: stream_metrics.php:347
-#, fuzzy
-msgid "The stream interval provided by the stream provider."
-msgstr "Την τελευταία φορά που ελήφθησαν αυτά τα δεδομένα από αυτόν τον πάροχο ροής."
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "Ο αριθμός των τρεχουσών κλάσεων που αποθηκεύονται ανά διάστημα."
 
-#: stream_metrics.php:350
-#, fuzzy
+#: stream_devices.php
+msgid "The number of current metrics stored per interval."
+msgstr "Ο αριθμός των τρεχουσών μετρικών που αποθηκεύονται ανά διάστημα."
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "Ο αριθμός των εγγραφών που αποθηκεύονται ανά διάστημα."
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "Οι ετικέτες συσκευής που ορίζονται από τον χρήστη και εντοπίστηκαν."
+
+#: stream_devices.php
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "Αν η συσκευή μετακινείται σε άλλον συλλέκτη δεδομένων ή χρειάζεται προσοχή επειδή οι συλλέκτες δεδομένων που τη λαμβάνουν διαφωνούν.  Τοποθετήστε τον δείκτη για λεπτομέρειες."
+
+#: stream_metrics.php
 msgid "Data Source Type"
-msgstr "Ενεργές προελεύσεις δεδομένων"
+msgstr "Τύπος πηγής δεδομένων"
 
-#: stream_metrics.php:353
-#, fuzzy
-msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "Την τελευταία φορά που ελήφθησαν αυτά τα δεδομένα από αυτόν τον πάροχο ροής."
+#: stream_metrics.php
+msgid "Device Hostname"
+msgstr "Όνομα κεντρικού υπολογιστή συσκευής"
 
-#: stream_metrics.php:359
-msgid "The Data Class for the Metric."
-msgstr ""
+#: stream_metrics.php
+msgid "Device ID"
+msgstr "ID συσκευής"
 
-#: stream_metrics.php:362
-msgid "Index"
-msgstr ""
-
-#: stream_metrics.php:365
-msgid "The Class Index of this Metric."
-msgstr ""
-
-#: stream_metrics.php:368
-#, fuzzy
+#: stream_metrics.php
 msgid "Field Name"
-msgstr "Όνομα Χρήστη"
+msgstr "Όνομα πεδίου"
 
-#: stream_metrics.php:371
-#, fuzzy
-msgid "The Field Name for this Metric."
-msgstr "Το όνομα αυτού του παρόχου."
+#: stream_metrics.php
+msgid "Index"
+msgstr "Ευρετήριο"
 
-#: stream_metrics.php:374
-msgid "Tags"
-msgstr ""
+#: stream_metrics.php
+msgid "Interval"
+msgstr "Διάστημα"
 
-#: stream_metrics.php:377
-msgid "The Tags being provided by this Metric."
-msgstr ""
-
-#: stream_metrics.php:380
-#, fuzzy
-msgid "Value"
-msgstr "Αξία"
-
-#: stream_metrics.php:383
-#, fuzzy
-msgid "The Value that was stored for the Metric."
-msgstr "Ο κωδικός πρόσβασης χρήστη για τη σύνδεση, εάν υπάρχει."
-
-#: stream_metrics.php:431
-#, fuzzy
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
-msgstr "Δεν βρέθηκαν συμβάντα αρχείων καταγραφής ελέγχου"
+msgstr "Δεν βρέθηκαν μετρικές ροής"
 
-#: stream_providers.php:29 stream_receivers.php:29 stream_templates.php:29
-msgid "Delete"
-msgstr "Διαγραφή"
+#: stream_metrics.php
+msgid "Stream Metrics"
+msgstr "Μετρικές ροής"
 
-#: stream_providers.php:30 stream_receivers.php:30
-msgid "Disable"
-msgstr "Απενεργοποίηση"
+#: stream_metrics.php
+msgid "Tags"
+msgstr "Ετικέτες"
 
-#: stream_providers.php:31 stream_receivers.php:31
-msgid "Enable"
-msgstr "Ενεργοποίηση"
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "Το ευρετήριο κλάσης αυτής της μετρικής."
 
-#: stream_providers.php:152 stream_templates.php:148
+#: stream_metrics.php
+msgid "The Data Class for the Metric."
+msgstr "Η κλάση δεδομένων της μετρικής."
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "Το όνομα πεδίου αυτής της μετρικής."
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "Οι ετικέτες που παρέχει αυτή η μετρική."
+
+#: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "Η τιμή που αποθηκεύτηκε για τη μετρική."
+
+#: stream_metrics.php
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "Ο τύπος αποθήκευσης της πηγής δεδομένων που παρέχεται από τον πάροχο ροής."
+
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "Το διάστημα ροής που παρέχεται από τον πάροχο ροής."
+
+#: stream_metrics.php
+msgid "Value"
+msgstr "Τιμή"
+
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "Ενσωματωμένο"
+
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "Οι ενσωματωμένοι πάροχοι δεν μπορούν να διαγραφούν."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+#: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε τον ακόλουθο πάροχο ροής."
 msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε όλους τους ακόλουθους παρόχους ροής."
 
-#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
-#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
-#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
-msgid "Cancel"
-msgstr "Ακύρωση"
-
-#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
-#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
-#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
-msgid "Continue"
-msgstr "Συνέχεια"
-
-#: stream_providers.php:157 stream_templates.php:153
-msgid "Delete Stream Provider"
-msgid_plural "Delete Stream Providers"
-msgstr[0] "Διαγραφή παρόχου ροής"
-msgstr[1] "Διαγραφή παρόχων ροής"
-
-#: stream_providers.php:161 stream_templates.php:157
+#: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε τον ακόλουθο πάροχο ροής."
 msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε όλους τους ακόλουθους παρόχους ροής."
 
-#: stream_providers.php:166 stream_templates.php:162
-msgid "Disable Stream Provider"
-msgid_plural "Disable Stream Providers"
-msgstr[0] "Απενεργοποίηση παρόχου ροής"
-msgstr[1] "Απενεργοποίηση υπηρεσιών παροχής ροής"
-
-#: stream_providers.php:170 stream_templates.php:166
+#: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε τον ακόλουθο πάροχο ροής."
 msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε όλους τους ακόλουθους παρόχους ροής."
 
-#: stream_providers.php:175 stream_templates.php:171
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Continue"
+msgstr "Συνέχεια"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "Δυνατότητα διαγραφής"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Delete"
+msgstr "Διαγραφή"
+
+#: stream_providers.php stream_templates.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Διαγραφή παρόχου ροής"
+msgstr[1] "Διαγραφή παρόχων ροής"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Απενεργοποίηση"
+
+#: stream_providers.php stream_templates.php
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "Απενεργοποίηση παρόχου ροής"
+msgstr[1] "Απενεργοποίηση παρόχων ροής"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Ενεργοποίηση"
+
+#: stream_providers.php stream_templates.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Ενεργοποίηση παρόχου ροής"
 msgstr[1] "Ενεργοποίηση παρόχων ροής"
 
-#: stream_providers.php:207 stream_providers.php:476 stream_receivers.php:221
-#: stream_templates.php:203 stream_templates.php:492
-msgid "Provider Name"
-msgstr "Όνομα Πάροχου"
-
-#: stream_providers.php:208 stream_receivers.php:206 stream_templates.php:204
-msgid "The Name for this Provider."
-msgstr "Το όνομα αυτού του παρόχου."
-
-#: stream_providers.php:212 stream_receivers.php:210 stream_templates.php:208
-msgid "New Stream Provider"
-msgstr "Νέος πάροχος ροής"
-
-#: stream_providers.php:216
-#, fuzzy
-msgid "Provider"
-msgstr "Επαγγελματίες"
-
-#: stream_providers.php:217
-msgid "The Provider plugin to use to process incoming data."
-msgstr ""
-
-#: stream_providers.php:219
-#, fuzzy
-msgid "Collectd"
-msgstr "Συλλογή δεδομένων"
-
-#: stream_providers.php:219
-msgid "Telegraf"
-msgstr ""
-
-#: stream_providers.php:224
-msgid "Method"
-msgstr ""
-
-#: stream_providers.php:225
-#, fuzzy
-msgid "The method used to receive data by this receiver."
-msgstr "Ο αριθμός των κατηγοριών δεδομένων που λαμβάνονται από αυτόν τον δέκτη."
-
-#: stream_providers.php:227
-msgid "HTTP/HTTPS"
-msgstr ""
-
-#: stream_providers.php:227
-msgid "MQTT"
-msgstr ""
-
-#: stream_providers.php:232 stream_providers.php:491 stream_receivers.php:228
-#: stream_receivers.php:574 stream_templates.php:212
-#, fuzzy
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Enabled"
-msgstr "Ενεργοποίηση"
+msgstr "Ενεργοποιημένο"
 
-#: stream_providers.php:233 stream_receivers.php:229 stream_templates.php:213
-#, fuzzy
+#: stream_providers.php
+msgid "Feeds"
+msgstr "Τροφοδοσίες"
+
+#: stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "Αν θέλετε προσωρινά να απενεργοποιήσετε όλες τις ροές τροφοδοσίας από αυτόν τον πάροχο, επιλέξτε αυτό το πλαίσιο ελέγχου."
+msgstr "Αν θέλετε να απενεργοποιήσετε προσωρινά όλες τις ροές που τροφοδοτούνται από αυτόν τον πάροχο, αποεπιλέξτε αυτό το πλαίσιο."
 
-#: stream_providers.php:239 stream_receivers.php:275 stream_templates.php:219
-msgid "Number of Classes Observed"
-msgstr "Αριθμός κατηγοριών που παρατηρήθηκαν"
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "In Use"
+msgstr "Σε χρήση"
 
-#: stream_providers.php:240 stream_receivers.php:276 stream_templates.php:220
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "Ο αριθμός των παρατηρούμενων κλάσεων από αυτόν τον πάροχο ροής."
+#: stream_providers.php
+msgid "Is this Stream Provider Enabled?"
+msgstr "Είναι ενεργοποιημένος αυτός ο πάροχος ροής;"
 
-#: stream_providers.php:245 stream_templates.php:225
-msgid "Number of Feeds Observed"
-msgstr "Αριθμός τροφοδοσιών που παρατηρήθηκαν"
-
-#: stream_providers.php:246 stream_templates.php:226
-#, fuzzy
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Ο αριθμός των ροών που εισέρχονται επί του παρόντος σε αυτόν τον πάροχο ροής."
-
-#: stream_providers.php:251 stream_receivers.php:293 stream_templates.php:231
-msgid "Number of Data Sources Created"
-msgstr "Αριθμός προελεύσεων δεδομένων που δημιουργήθηκαν"
-
-#: stream_providers.php:252 stream_receivers.php:294 stream_templates.php:232
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "Ο αριθμός των προελεύσεων δεδομένων που έχουν αντιστοιχιστεί σε αυτήν την υπηρεσία παροχής ροής."
-
-#: stream_providers.php:257 stream_receivers.php:299 stream_templates.php:237
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Last Observed Active"
 msgstr "Τελευταία παρατηρήθηκε ενεργό"
 
-#: stream_providers.php:258 stream_receivers.php:300 stream_templates.php:238
-msgid "The last time that data was received by this Stream provider."
-msgstr "Την τελευταία φορά που ελήφθησαν αυτά τα δεδομένα από αυτόν τον πάροχο ροής."
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
 
-#: stream_providers.php:281
+#: stream_providers.php
+msgid "Method"
+msgstr "Μέθοδος"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "New Stream Provider"
+msgstr "Νέος πάροχος ροής"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "Όχι"
+
+#: stream_providers.php
+msgid "No Stream Providers Found"
+msgstr "Δεν βρέθηκαν πάροχοι ροής"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Classes Observed"
+msgstr "Αριθμός κλάσεων που παρατηρήθηκαν"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Data Sources Created"
+msgstr "Αριθμός πηγών δεδομένων που δημιουργήθηκαν"
+
+#: stream_providers.php stream_templates.php
+msgid "Number of Feeds Observed"
+msgstr "Αριθμός τροφοδοσιών που παρατηρήθηκαν"
+
+#: stream_providers.php stream_rules.php
+msgid "Provider"
+msgstr "Πάροχος"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Provider Name"
+msgstr "Όνομα παρόχου"
+
+#: stream_providers.php
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Οι πάροχοι που χρησιμοποιούνται δεν μπορούν να διαγραφούν.  Οι πάροχοι σε χρήση δεν μπορούν να αφαιρεθούν.  Διαγράψτε τα γραφήματα ροής πριν καταργήσετε τον πάροχο."
+
+#: stream_providers.php
+msgid "Shelly"
+msgstr "Shelly"
+
+#: stream_providers.php
+msgid "Sparkplug B"
+msgstr "Sparkplug B"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
+
+#: stream_providers.php
 #, php-format
 msgid "Stream Provider [edit: %s]"
 msgstr "Πάροχος ροής [επεξεργασία: %s]"
 
-#: stream_providers.php:283
+#: stream_providers.php
 msgid "Stream Provider [new]"
 msgstr "Πάροχος ροής [νέο]"
 
-#: stream_providers.php:287 stream_providers.php:556 stream_receivers.php:642
-msgid "Never"
-msgstr "Ποτέ"
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
 
-#: stream_providers.php:388 stream_receivers.php:472 stream_templates.php:356
-msgid "In Use"
-msgstr "Σε χρήση"
+#: stream_providers.php
+msgid "Telegraf"
+msgstr "Telegraf"
 
-#: stream_providers.php:479 stream_templates.php:495
-msgid "The name of this Stream Provider."
-msgstr "Το όνομα αυτής της υπηρεσίας παροχής ροής."
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The Name for this Provider."
+msgstr "Το όνομα αυτού του παρόχου."
 
-#: stream_providers.php:484
-#, fuzzy
+#: stream_providers.php
 msgid "The Provider id"
-msgstr "Επαγγελματίες"
+msgstr "Το ID του παρόχου"
 
-#: stream_providers.php:487 stream_receivers.php:570
-msgid "Deletable"
-msgstr "Δυνατότητα διαγραφής"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "Το πρόσθετο παρόχου που θα χρησιμοποιηθεί για την επεξεργασία των εισερχόμενων δεδομένων."
 
-#: stream_providers.php:489
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "Οι υπηρεσίες παροχής που χρησιμοποιούνται δεν μπορούν να διαγραφούν.  Οι πάροχοι που χρησιμοποιούνται δεν μπορούν να αφαιρεθούν.  Διαγράψτε τα γραφήματα ροής πριν καταργήσετε τον πάροχο."
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "Η τελευταία φορά που ελήφθησαν δεδομένα από αυτόν τον πάροχο ροής."
 
-#: stream_providers.php:494
-#, fuzzy
-msgid "Is this Stream Provider Enabled?"
-msgstr "Είναι απενεργοποιημένος αυτός ο πάροχος ροής;"
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "Η μέθοδος που χρησιμοποιεί αυτός ο δέκτης για τη λήψη δεδομένων."
 
-#: stream_providers.php:496 stream_receivers.php:580
-msgid "Built-in"
-msgstr "Ενσωματωμένο"
+#: stream_providers.php stream_templates.php
+msgid "The name of this Stream Provider."
+msgstr "Το όνομα αυτού του παρόχου ροής."
 
-#: stream_providers.php:499
-msgid "Built-in Providers can not be Deleted."
-msgstr "Οι ενσωματωμένοι πάροχοι δεν μπορούν να διαγραφούν."
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Ο αριθμός των πηγών δεδομένων που έχουν αντιστοιχιστεί σε αυτόν τον πάροχο ροής."
 
-#: stream_providers.php:501
-msgid "Feeds"
-msgstr ""
-
-#: stream_providers.php:504 stream_providers.php:514
-msgid "The number of feeds that are leverating this Stream Provider."
-msgstr "Ο αριθμός των ροών που αξιοποιούν αυτόν τον πάροχο ροής."
-
-#: stream_providers.php:509
-#, fuzzy
+#: stream_providers.php
 msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "Ο αριθμός των συσκευών που εισέρχονται αυτήν τη στιγμή σε αυτόν τον πάροχο ροής."
+msgstr "Ο αριθμός των συσκευών που εισήχθησαν το τελευταίο λεπτό για αυτόν τον πάροχο ροής."
 
-#: stream_providers.php:519
-#, fuzzy
-msgid "The number of records that were inserted in the last minute for this Stream Provider."
-msgstr "Ο αριθμός των ροών που αξιοποιούν αυτόν τον πάροχο ροής."
-
-#: stream_providers.php:521
-#, fuzzy
-msgid "Data Sources"
-msgstr "Ενεργές προελεύσεις δεδομένων"
-
-#: stream_providers.php:524
+#: stream_providers.php
 msgid "The number of Graphs Templates using this Provider."
 msgstr "Ο αριθμός των προτύπων γραφημάτων που χρησιμοποιούν αυτόν τον πάροχο."
 
-#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
-#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
-msgid "No"
-msgstr "Όχι"
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Ο αριθμός των παρατηρούμενων κλάσεων από αυτόν τον πάροχο ροής."
 
-#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
-#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
+#: stream_providers.php stream_templates.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Ο αριθμός των τροφοδοσιών που εισέρχονται αυτή τη στιγμή σε αυτόν τον πάροχο ροής."
+
+#: stream_providers.php
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "Ο αριθμός των τροφοδοσιών που αξιοποιούν αυτόν τον πάροχο ροής."
+
+#: stream_providers.php
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "Ο αριθμός των εγγραφών που εισήχθησαν το τελευταίο λεπτό για αυτόν τον πάροχο ροής."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Ναι"
 
-#: stream_providers.php:575
-#, fuzzy
-msgid "No Stream Providers Found"
-msgstr "Δεν βρέθηκαν συμβάντα αρχείων καταγραφής ελέγχου"
+#: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
 
-#: stream_receivers.php:148
-#, fuzzy
-msgid "Click 'Continue' to delete the following Stream Receiver."
-msgid_plural "Click 'Continue' to delete all following Stream Receivers."
-msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε τον ακόλουθο πάροχο ροής."
-msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε όλους τους ακόλουθους παρόχους ροής."
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d δευτερόλεπτα"
 
-#: stream_receivers.php:153
-#, fuzzy
-msgid "Delete Stream Receiver"
-msgid_plural "Delete Stream Receiver"
-msgstr[0] "Δέκτης ροής κάκτων"
-msgstr[1] "Δέκτης ροής κάκτων"
+#: stream_receivers.php
+msgid "Bearer Token"
+msgstr "Διακριτικό Bearer"
 
-#: stream_receivers.php:157
-#, fuzzy
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "Επιλέξτε όταν η επιλογή StoreRates του collectd είναι true για αυτόν τον δέκτη, ώστε οι μετρητές να φτάνουν ως ρυθμοί ανά δευτερόλεπτο.  Η προεπιλογή του collectd είναι false για write_http και AMQP, και true για MQTT."
+
+#: stream_receivers.php
 msgid "Click 'Continue' to Disable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε τον ακόλουθο πάροχο ροής."
-msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε όλους τους ακόλουθους παρόχους ροής."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε τον παρακάτω δέκτη ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε όλους τους παρακάτω δέκτες ροής."
 
-#: stream_receivers.php:162
-#, fuzzy
-msgid "Disable Stream Receiver"
-msgid_plural "Disable Stream Receiver"
-msgstr[0] "Απενεργοποίηση παρόχου ροής"
-msgstr[1] "Απενεργοποίηση υπηρεσιών παροχής ροής"
-
-#: stream_receivers.php:166
-#, fuzzy
+#: stream_receivers.php
 msgid "Click 'Continue' to Enable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε τον ακόλουθο πάροχο ροής."
-msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε όλους τους ακόλουθους παρόχους ροής."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε τον παρακάτω δέκτη ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε όλους τους παρακάτω δέκτες ροής."
 
-#: stream_receivers.php:171
-#, fuzzy
-msgid "Enable Stream Receiver"
-msgid_plural "Enable Stream Receivers"
-msgstr[0] "Δέκτης ροής κάκτων"
-msgstr[1] "Δέκτης ροής κάκτων"
+#: stream_receivers.php
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε τον παρακάτω δέκτη ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε όλους τους παρακάτω δέκτες ροής."
 
-#: stream_receivers.php:214
-#, fuzzy
-msgid "Poller Name"
-msgstr "Όνομα Πάροχου"
-
-#: stream_receivers.php:215
-#, fuzzy
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Το όνομα αυτού του δέκτη ροής."
-
-#: stream_receivers.php:222
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Ο πάροχος ροής στέλνει δεδομένα στην Cacti"
-
-#: stream_receivers.php:235
-#, fuzzy
-msgid "Server Name"
-msgstr "Όνομα Χρήστη"
-
-#: stream_receivers.php:236
-msgid "The server hostname to connect to."
-msgstr "Το όνομα κεντρικού υπολογιστή διακομιστή στον οποίο θα συνδεθείτε."
-
-#: stream_receivers.php:243
-msgid "Port Number"
-msgstr "Αριθμός θύρας"
-
-#: stream_receivers.php:244
-msgid "The server port to connect to."
-msgstr "Η θύρα διακομιστή στην οποία θα συνδεθείτε."
-
-#: stream_receivers.php:251
-msgid "User Name"
-msgstr "Όνομα Χρήστη"
-
-#: stream_receivers.php:252
-msgid "The user name for the connection if any."
-msgstr "Το όνομα χρήστη για τη σύνδεση, εάν υπάρχει."
-
-#: stream_receivers.php:259
-msgid "User Password"
-msgstr "Κωδικός Χρήστη"
-
-#: stream_receivers.php:260
-msgid "The users password for the connection if any."
-msgstr "Ο κωδικός πρόσβασης χρήστη για τη σύνδεση, εάν υπάρχει."
-
-#: stream_receivers.php:267
+#: stream_receivers.php
 msgid "Connection Topic"
 msgstr "Θέμα σύνδεσης"
 
-#: stream_receivers.php:268
-msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
-msgstr "Για πηγές τύπου AMQP όπως MQTT, Reddis, Kafka κ.λπ., το όνομα θέματος."
+#: stream_receivers.php
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "Διαγραφή δέκτη ροής"
+msgstr[1] "Διαγραφή δεκτών ροής"
 
-#: stream_receivers.php:281
-msgid "Number of Metrics Observed"
-msgstr "Αριθμός μετρήσεων που παρατηρήθηκαν"
+#: stream_receivers.php
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "Απενεργοποίηση δέκτη ροής"
+msgstr[1] "Απενεργοποίηση δεκτών ροής"
 
-#: stream_receivers.php:282
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "Ο αριθμός των παρατηρούμενων μετρήσεων από αυτόν τον πάροχο ροής."
+#: stream_receivers.php
+msgid "Enable Stream Receiver"
+msgid_plural "Enable Stream Receivers"
+msgstr[0] "Ενεργοποίηση δέκτη ροής"
+msgstr[1] "Ενεργοποίηση δεκτών ροής"
 
-#: stream_receivers.php:287
-msgid "Number of Devices Observed"
-msgstr "Αριθμός συσκευών που παρατηρήθηκαν"
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "Διάστημα εκκένωσης"
 
-#: stream_receivers.php:288
-#, fuzzy
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "Ο αριθμός των συσκευών που εισέρχονται αυτήν τη στιγμή σε αυτόν τον πάροχο ροής."
+#: stream_receivers.php
+msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+msgstr "Για παρόχους HTTP/HTTPS, ένα προαιρετικό διακριτικό που πρέπει να παρουσιάζει κάθε αίτημα σε κεφαλίδα 'Authorization: Bearer <token>'.  Αφήστε κενό για αποδοχή αιτημάτων χωρίς διακριτικό."
 
-#: stream_receivers.php:319
-#, php-format
-msgid "Stream Receiver [edit: %s]"
-msgstr "Stream Receiver [επεξεργασία: %s]"
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "Για MQTT, το θέμα· ο δέκτης εγγράφεται στο <topic>/#.  Για AMQP, το exchange· ο δέκτης συνδέει την ουρά του σε αυτό με #."
 
-#: stream_receivers.php:321
-msgid "Stream Receiver [new]"
-msgstr "Δέκτης ροής [νέο]"
-
-#: stream_receivers.php:572
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "Οι πάροχοι που χρησιμοποιούνται δεν μπορούν να διαγραφούν.  Σε χρήση ορίζεται ότι αναφέρεται από ένα γράφημα ή ένα πρότυπο γραφήματος."
-
-#: stream_receivers.php:577
-#, fuzzy
-msgid "Is this Stream Receiver Enabled?"
-msgstr "Είναι απενεργοποιημένος αυτός ο πάροχος ροής;"
-
-#: stream_receivers.php:582
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "Εάν ένας δέκτης είναι ενσωματωμένος, δεν μπορεί να διαγραφεί.  Μπορεί να επεξεργαστεί, αλλά όχι να διαγραφεί."
-
-#: stream_receivers.php:587 stream_receivers.php:602
-msgid "The number of Graphs using this Provider."
-msgstr "Ο αριθμός των γραφημάτων που χρησιμοποιούν αυτόν τον πάροχο."
-
-#: stream_receivers.php:592
-#, fuzzy
-msgid "The number of Classes being received by this Receiver."
-msgstr "Ο αριθμός των κατηγοριών δεδομένων που λαμβάνονται από αυτόν τον δέκτη."
-
-#: stream_receivers.php:597
-#, fuzzy
-msgid "The number of Metrics being received by this Receiver."
-msgstr "Ο αριθμός των μετρήσεων δεδομένων που λαμβάνονται από αυτόν τον δέκτη."
-
-#: stream_receivers.php:599
-msgid "Graphs Using"
-msgstr "Γραφήματα που χρησιμοποιούν"
-
-#: stream_receivers.php:604
-msgid "Mapped Metrics"
-msgstr "Αντιστοιχισμένες μετρήσεις"
-
-#: stream_receivers.php:607
-msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "Ο αριθμός των μετρήσεων κλάσης που έχουν αντιστοιχιστεί σε μια πηγή δεδομένων κάκτων."
-
-#: stream_receivers.php:609
+#: stream_receivers.php
 msgid "Graph Templates"
 msgstr "Πρότυπα γραφημάτων"
 
-#: stream_receivers.php:612 stream_receivers.php:617
-msgid "The number of Graphs Templates using this Receiver."
-msgstr "Ο αριθμός των προτύπων γραφημάτων που χρησιμοποιούν αυτόν τον δέκτη."
+#: stream_receivers.php
+msgid "Graphs Using"
+msgstr "Γραφήματα που χρησιμοποιούν"
 
-#: stream_receivers.php:661
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "Πόσο συχνά συναθροίζονται και αποθηκεύονται οι τιμές statsd, όπως το flushInterval του δαίμονα statsd.  Ταιριάξτε το με το προφίλ πηγής δεδομένων, 1 λεπτό για τα πρότυπα συσκευών ροής.  Οι δέκτες HTTP/HTTPS εκκενώνουν αντί αυτού σε κάθε κύκλο ερώτησης."
+
+#: stream_receivers.php
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Εάν ένας δέκτης είναι ενσωματωμένος, δεν μπορεί να διαγραφεί.  Μπορεί να επεξεργαστεί, αλλά όχι να διαγραφεί."
+
+#: stream_receivers.php
+msgid "Is this Stream Receiver Enabled?"
+msgstr "Είναι ενεργοποιημένος αυτός ο δέκτης ροής;"
+
+#: stream_receivers.php
+msgid "Mapped Metrics"
+msgstr "Αντιστοιχισμένες μετρικές"
+
+#: stream_receivers.php
 msgid "No Stream Receivers"
 msgstr "Χωρίς δέκτες ροής"
 
-#: stream_templates.php:30
-msgid "Associate"
-msgstr ""
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "Αριθμός συσκευών που παρατηρήθηκαν"
 
-#: stream_templates.php:31
-msgid "Disassociate"
-msgstr ""
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "Αριθμός μετρικών που παρατηρήθηκαν"
 
-#: stream_templates.php:257
-#, fuzzy, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "Stream Receiver [επεξεργασία: %s]"
+#: stream_receivers.php
+msgid "Poller Name"
+msgstr "Όνομα poller"
 
-#: stream_templates.php:259
-#, fuzzy
-msgid "Stream Template [new]"
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "Αριθμός θύρας"
+
+#: stream_receivers.php
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Οι πάροχοι που χρησιμοποιούνται δεν μπορούν να διαγραφούν.  Σε χρήση ορίζεται ότι αναφέρεται από ένα γράφημα ή ένα πρότυπο γραφήματος."
+
+#: stream_receivers.php
+msgid "Server Name"
+msgstr "Όνομα διακομιστή"
+
+#: stream_receivers.php
+#, php-format
+msgid "Stream Receiver [edit: %s]"
+msgstr "Δέκτης ροής [επεξεργασία: %s]"
+
+#: stream_receivers.php
+msgid "Stream Receiver [new]"
 msgstr "Δέκτης ροής [νέο]"
 
-#: stream_templates.php:324
-#, fuzzy
-msgid "Stream Provider Templates"
-msgstr "Πάροχοι ροής"
+#: stream_receivers.php
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Ο poller του Cacti που θα εκτελεί την υπηρεσία δέκτη ροής."
 
-#: stream_templates.php:498
-#, fuzzy
-msgid "Template Association"
-msgstr "Πρότυπα"
+#: stream_receivers.php
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Ο πάροχος ροής που στέλνει δεδομένα στο Cacti"
 
-#: stream_templates.php:500
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr ""
+#: stream_receivers.php
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Ο αριθμός των μετρικών κλάσης που έχουν αντιστοιχιστεί σε μια πηγή δεδομένων του Cacti."
 
-#: stream_templates.php:503
-#, fuzzy
-msgid "Detected Class"
-msgstr "δεδομένων"
+#: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "Ο αριθμός των κλάσεων που λαμβάνει αυτός ο δέκτης."
 
-#: stream_templates.php:505
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr ""
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Ο αριθμός των συσκευών που εισέρχονται αυτή τη στιγμή σε αυτόν τον πάροχο ροής."
 
-#: stream_templates.php:507
-#, fuzzy
-msgid "Graph Template"
-msgstr "Πρότυπα γραφημάτων"
+#: stream_receivers.php
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "Ο αριθμός των προτύπων γραφημάτων που χρησιμοποιούν αυτόν τον δέκτη."
 
-#: stream_templates.php:510
-#, fuzzy
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Ο αριθμός των προελεύσεων δεδομένων που έχουν αντιστοιχιστεί σε αυτήν την υπηρεσία παροχής ροής."
+#: stream_receivers.php
+msgid "The number of Graphs using this Provider."
+msgstr "Ο αριθμός των γραφημάτων που χρησιμοποιούν αυτόν τον πάροχο."
 
-#: stream_templates.php:512
-#, fuzzy
-msgid "Data Template"
-msgstr "Πρότυπα"
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Ο αριθμός των μετρικών που λαμβάνει αυτός ο δέκτης."
 
-#: stream_templates.php:515
-#, fuzzy
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Ο αριθμός των προελεύσεων δεδομένων που έχουν αντιστοιχιστεί σε αυτήν την υπηρεσία παροχής ροής."
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Ο αριθμός των παρατηρούμενων μετρικών από αυτόν τον πάροχο ροής."
 
-#: stream_templates.php:517
-#, fuzzy
-msgid "Data Source Names"
-msgstr "Ροές δεδομένων"
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "Το όνομα κεντρικού υπολογιστή του διακομιστή για σύνδεση.  Για δέκτη UDP, η τοπική διεύθυνση ακρόασης· το 0.0.0.0 ακούει σε κάθε διεύθυνση IPv4 και το :: σε κάθε διεύθυνση."
 
-#: stream_templates.php:520
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr ""
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "Η θύρα του διακομιστή για σύνδεση.  Για δέκτη UDP, η θύρα ακρόασης· το statsd χρησιμοποιεί την 8125."
 
-#: stream_templates.php:546
-msgid "Unmapped"
-msgstr ""
+#: stream_receivers.php
+msgid "The user name for the connection if any."
+msgstr "Το όνομα χρήστη για τη σύνδεση, εάν υπάρχει."
 
-#: stream_templates.php:551
-msgid "Not Associated"
-msgstr ""
+#: stream_receivers.php
+msgid "The users password for the connection if any."
+msgstr "Ο κωδικός πρόσβασης χρήστη για τη σύνδεση, εάν υπάρχει."
 
-#: stream_templates.php:568
-msgid "No Data"
-msgstr ""
+#: stream_receivers.php
+msgid "User Name"
+msgstr "Όνομα Χρήστη"
 
-#: stream_templates.php:583
-#, fuzzy
-msgid "No Stream Provider Templates Found"
-msgstr "Δεν βρέθηκαν συμβάντα αρχείων καταγραφής ελέγχου"
+#: stream_receivers.php
+msgid "User Password"
+msgstr "Κωδικός Χρήστη"
 
-#: stream_templates.php:648
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "Το collectd στέλνει ρυθμούς"
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "Ενημερώθηκε %d συσκευή ροής."
+msgstr[1] "Ενημερώθηκαν %d συσκευές ροής."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "Ταιριάζουν ακόμη %d αποστολείς, αλλά ένας προηγούμενος κανόνας τούς ταιριάζει πρώτος."
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (αντίγραφο)"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Μια κανονική έκφραση χωρίς διάκριση πεζών-κεφαλαίων με την οποία πρέπει να ταιριάζει η τιμή της ετικέτας.  Αφήστε κενό για να απαιτείται μόνο η ετικέτα."
+
+#: stream_rules.php
+msgid "A name for this rule."
+msgstr "Ένα όνομα για αυτόν τον κανόνα."
+
+#: stream_rules.php
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Μια ετικέτα που πρέπει να έχει ο αποστολέας, όπως datacenter."
+
+#: stream_rules.php
+msgid "Address"
+msgstr "Διεύθυνση"
+
+#: stream_rules.php
+msgid "Address Networks"
+msgstr "Δίκτυα διευθύνσεων"
+
+#: stream_rules.php
+msgid "Addresses and CIDR networks, separated by commas or spaces, that the sender must be in.  For HTTPS this is the address the data came from; MQTT and AMQP only reveal their broker, so their hostname is resolved instead."
+msgstr "Διευθύνσεις και δίκτυα CIDR, διαχωρισμένα με κόμματα ή κενά, στα οποία πρέπει να ανήκει ο αποστολέας.  Για HTTPS είναι η διεύθυνση από την οποία ήρθαν τα δεδομένα· τα MQTT και AMQP αποκαλύπτουν μόνο τον broker τους, οπότε επιλύεται αντί αυτού το όνομα κεντρικού υπολογιστή τους."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "Οποιοδήποτε"
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "Οποιοδήποτε όνομα κεντρικού υπολογιστή"
+
+#: stream_rules.php
+msgid "Apply to Existing Stream Devices"
+msgstr "Εφαρμογή σε υπάρχουσες συσκευές ροής"
+
+#: stream_rules.php
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Κάντε κλικ στο «Συνέχεια» για να εφαρμόσετε τους παρακάτω κανόνες στις υπάρχουσες συσκευές ροής για τις οποίες είναι ο πρώτος κανόνας που ταιριάζει.  Οι τιμές που ορίζουν οι κανόνες αντικαθιστούν τις τρέχουσες τιμές των συσκευών, ακόμη και όσες έχουν επεξεργαστεί χειροκίνητα.  Οι κανόνες παράβλεψης δεν αλλάζουν τις υπάρχουσες συσκευές."
+
+#: stream_rules.php
+msgid "Click 'Continue' to delete the following Stream Device Rule."
+msgid_plural "Click 'Continue' to delete the following Stream Device Rules."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε τον παρακάτω κανόνα συσκευών ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να διαγράψετε τους παρακάτω κανόνες συσκευών ροής."
+
+#: stream_rules.php
+msgid "Click 'Continue' to disable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε τον παρακάτω κανόνα συσκευών ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να απενεργοποιήσετε τους παρακάτω κανόνες συσκευών ροής."
+
+#: stream_rules.php
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να αντιγράψετε τον παρακάτω κανόνα συσκευών ροής.  Το αντίγραφο είναι απενεργοποιημένο."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να αντιγράψετε τους παρακάτω κανόνες συσκευών ροής.  Τα αντίγραφα είναι απενεργοποιημένα."
+
+#: stream_rules.php
+msgid "Click 'Continue' to enable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
+msgstr[0] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε τον παρακάτω κανόνα συσκευών ροής."
+msgstr[1] "Κάντε κλικ στο «Συνέχεια» για να ενεργοποιήσετε τους παρακάτω κανόνες συσκευών ροής."
+
+#: stream_rules.php
+msgid "Description"
+msgstr "Περιγραφή"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Πρότυπο συσκευής"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Να μη δημιουργούνται συσκευές για τους αποστολείς που ταιριάζουν.  Τα δεδομένα τους εξακολουθούν να λαμβάνονται και να εμφανίζονται στις Ροές δεδομένων."
+
+#: stream_rules.php
+msgid "Duplicate"
+msgstr "Αντιγραφή"
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "Εξωτερικό αναγνωριστικό (ID)"
+
+#: stream_rules.php
+msgid "Hostname"
+msgstr "Όνομα κεντρικού υπολογιστή"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Αντιστοίχιση ονόματος κεντρικού υπολογιστή"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Μοτίβο ονόματος κεντρικού υπολογιστή"
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Πόσο διάστημα μπορεί η συσκευή να μείνει χωρίς δεδομένα πριν θεωρηθεί εκτός λειτουργίας."
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Πώς ερμηνεύεται το μοτίβο ονόματος κεντρικού υπολογιστή.  Ένας χαρακτήρας μπαλαντέρ χρησιμοποιεί * και ?, καθένα από τα οποία μπορεί να χρησιμοποιηθεί ως |host:N|.  Μια κανονική έκφραση δεν κάνει διάκριση πεζών-κεφαλαίων και δεν είναι αγκυρωμένη, εκτός αν χρησιμοποιεί ^ και $."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Παράβλεψη αποστολέα"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "Παραβλέπεται"
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Τοποθεσία"
+
+#: stream_rules.php
+msgid "Match"
+msgstr "Αντιστοίχιση"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "Προς τα κάτω"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "Προς τα πάνω"
+
+#: stream_rules.php
+msgid "Name"
+msgstr "Όνομα"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Δίκτυα"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Νέο"
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Νέα συσκευή"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "Δεν υπάρχουν κανόνες συσκευών ροής"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Κανένας αποστολέας που αναφέρει δεν ταιριάζει με αυτόν τον κανόνα."
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "Ταιριάζουν μόνο αποστολείς αυτού του παρόχου."
+
+#: stream_rules.php
+msgid "Order"
+msgstr "Σειρά"
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Προεπιλογή παρόχου"
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Κανονική έκφραση"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Κανονική έκφραση"
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "Κανόνας"
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Όνομα Κανόνα"
+
+#: stream_rules.php
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "Οι κανόνες ελέγχονται με τη σειρά και ο πρώτος ενεργοποιημένος κανόνας που ταιριάζει με έναν νέο αποστολέα καθορίζει τη συσκευή του."
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Οι κανόνες καθορίζουν πώς οι νέοι αποστολείς γίνονται συσκευές Cacti όταν ο αυτοματισμός συσκευών είναι ενεργοποιημένος στις Ρυθμίσεις > Ροή.  Ελέγχονται με τη σειρά και επικρατεί ο πρώτος ενεργοποιημένος κανόνας που ταιριάζει.  Οι αποστολείς που δεν ταιριάζουν με κανέναν κανόνα λαμβάνουν τις προεπιλογές του παρόχου τους."
+
+#: stream_rules.php
+msgid "Sender"
+msgstr "Αποστολέας"
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "Αποστολείς που ταιριάζουν με αυτόν τον κανόνα"
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Εγκατάσταση"
+
+#: stream_rules.php
+#, php-format
+msgid "Stream Device Rule [edit: %s]"
+msgstr "Κανόνας συσκευών ροής [επεξεργασία: %s]"
+
+#: stream_rules.php
+msgid "Stream Device Rule [new]"
+msgstr "Κανόνας συσκευών ροής [νέος]"
+
+#: stream_rules.php
+msgid "Stream Setting"
+msgstr "Ρύθμιση ροής"
+
+#: stream_rules.php
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Αντικαταστάσεις: |host|, |host:N| (η N-οστή ομάδα σύλληψης του μοτίβου ονόματος κεντρικού υπολογιστή), |address|, |provider| και |tag:name|.  Αφήστε κενό για την προεπιλογή του Cacti."
+
+#: stream_rules.php
+msgid "Tag"
+msgstr "Ετικέτα"
+
+#: stream_rules.php
+msgid "Tag Name"
+msgstr "Όνομα ετικέτας"
+
+#: stream_rules.php
+msgid "Tag Value Pattern"
+msgstr "Μοτίβο τιμής ετικέτας"
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "Τα δίκτυα διευθύνσεων πρέπει να είναι διευθύνσεις IP ή δίκτυα CIDR."
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "Το εξωτερικό αναγνωριστικό (ID) της συσκευής."
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Το πρότυπο συσκευής, και μαζί του η κλάση συσκευής, των νέων συσκευών."
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "Η περιγραφή της συσκευής."
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "Η τοποθεσία της συσκευής."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Το μοτίβο ονόματος κεντρικού υπολογιστή δεν είναι έγκυρο μοτίβο."
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "Το όνομα της εγκατάστασης.  Ένα νέο όνομα δημιουργεί την εγκατάσταση."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Το μοτίβο τιμής ετικέτας δεν είναι έγκυρη κανονική έκφραση."
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Το μοτίβο με το οποίο πρέπει να ταιριάζει το αναφερόμενο όνομα κεντρικού υπολογιστή, για παράδειγμα web-* ή ^(nyc|lon)-r(\\d+)-."
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Μπαλαντέρ"
+
+#: stream_templates.php
 #, php-format
 msgid "%s (Compatible)"
-msgstr ""
+msgstr "%s (Συμβατό)"
 
+#: stream_templates.php
+msgid "Associate"
+msgstr "Συσχέτιση"
+
+#: stream_templates.php
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "Ποια κλάση ταιριάζει σε αυτό το πρότυπο γραφήματος, με βάση τις εισερχόμενες ροές δεδομένων."
+
+#: stream_templates.php
+msgid "Data Source Names"
+msgstr "Ονόματα πηγών δεδομένων"
+
+#: stream_templates.php
+msgid "Detected Class"
+msgstr "Εντοπισμένη κλάση"
+
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "Κατάργηση συσχέτισης"
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Πρότυπο γραφήματος"
+
+#: stream_templates.php
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "Αν αυτό το πρότυπο γραφήματος και δεδομένων είναι συσχετισμένο με αυτόν τον πάροχο ροής, το πρότυπο θα εμφανίζεται ως συσχετισμένο."
+
+#: stream_templates.php
+msgid "No Data"
+msgstr "Χωρίς δεδομένα"
+
+#: stream_templates.php
+msgid "No Stream Provider Templates Found"
+msgstr "Δεν βρέθηκαν πρότυπα παρόχων ροής"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "Μη συσχετισμένο"
+
+#: stream_templates.php
+msgid "Stream Provider Templates"
+msgstr "Πρότυπα παρόχων ροής"
+
+#: stream_templates.php
+#, php-format
+msgid "Stream Template [edit: %s]"
+msgstr "Πρότυπο ροής [επεξεργασία: %s]"
+
+#: stream_templates.php
+msgid "Stream Template [new]"
+msgstr "Πρότυπο ροής [νέο]"
+
+#: stream_templates.php
+msgid "Template Association"
+msgstr "Συσχέτιση προτύπου"
+
+#: stream_templates.php
+msgid "The Data Sources/Fields that are includes from this Stream Class"
+msgstr "Οι πηγές δεδομένων/πεδία που περιλαμβάνονται από αυτήν την κλάση ροής"
+
+#: stream_templates.php
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "Το όνομα του προτύπου δεδομένων που αντιστοιχίζεται σε αυτόν τον πάροχο ροής."
+
+#: stream_templates.php
+msgid "The name of the Graph Template that is mapped to this Stream Provider."
+msgstr "Το όνομα του προτύπου γραφήματος που αντιστοιχίζεται σε αυτόν τον πάροχο ροής."
+
+#: stream_templates.php
+msgid "Unmapped"
+msgstr "Χωρίς αντιστοίχιση"
+
+#~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+#~ msgstr "Για πηγές τύπου AMQP όπως MQTT, Reddis, Kafka κ.λπ., το όνομα θέματος."
+
+#~ msgid "The server hostname to connect to."
+#~ msgstr "Το όνομα κεντρικού υπολογιστή διακομιστή στον οποίο θα συνδεθείτε."
+
+#~ msgid "The server port to connect to."
+#~ msgstr "Η θύρα διακομιστή στην οποία θα συνδεθείτε."

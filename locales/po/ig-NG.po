@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-10-07 16:17-0400\n"
+"POT-Creation-Date: 2026-12-06 09:22-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Igbo <developers@cacti.net>\n"
@@ -17,22 +17,183 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: includes/functions.php
+#: includes/collectors.php
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Mbugharị akpaaka nke Ngwaọrụ a n'etiti Ngwa Nchịkọta Data ga-akwụsị ruo mgbe edoziri nke a.  Lee Mgbasa Data > Ngwaọrụ."
+
+#: includes/collectors.php
 #, php-format
-msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
-msgstr "Achọpụtara nri collectd site n'onye nnabata %s nwere ajentị %s, mana etọrọ Format na Collectd.  Gbanwee 'Format \"JSON\"' na faịlụ collectd.conf gị ma maliteghachi!"
+msgid "Cacti Stream Device %s needs attention: %s"
+msgstr "Ngwaọrụ Stream Cacti %s chọrọ nlebara anya: %s"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "Na-enyocha Ngwa Nchịkọta Data Abụọ"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "Ngwa Nchịkọta Data Gbanyụrụ"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Ngwa Nchịkọta Data Anaghị Arụ Ọrụ"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Achọrọ Mbugharị"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Na-ebugharị"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Na-ebugharị Ugboro Ugboro Nke Ukwuu"
+
+#: includes/collectors.php
+msgid "OK"
+msgstr "Ọ Dị Mma"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "Na-eziga na Ngwa Nchịkọta Data Abụọ"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Isiokwu Broker A Na-ekerịta"
+
+#: includes/collectors.php
+#, php-format
+msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
+msgstr "Ngwaọrụ Stream %s (NJ Ngwaọrụ %d, Ngwa Nchịkọta Data %d) chọrọ nlebara anya."
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "Ngwa Nziga Abụọ, Otu Aha"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Ngwa Nchịkọta Data A Na-amaghị"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Na-echere Ngwa Nchịkọta Data"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "Elekere %d"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "Elekere %d"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr "Nkeji %d"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "Nkeji %d"
 
 #: setup.php
-msgid "Data Stream Administration"
-msgstr "Nchịkwa Mgbasa Data (Stream)"
+msgid "(edit)"
+msgstr "(dezie)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(chekwaa)"
+
+#: setup.php
+msgid "(view)"
+msgstr "(lee)"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Ngwaọrụ na-ebugharị ọtụtụ ugboro a n'otu ụbọchị ga-akwụsị ibugharị ma chọọ nlebara anya, n'ihi na ngwa nziga ya na-agbanwe Ngwa Nchịkọta Data mgbe niile."
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Ngwaọrụ Stream bụ nke Ngwa Nchịkọta Data nke Ngwa Nnata Stream ya na-anata data ya, a pụghịkwa iji aka bugharịa ya.  Mgbe ngwa nziga ya malitere iziga na Ngwa Nchịkọta Data ọzọ, bugharịa Ngwaọrụ ahụ ebe ahụ.  Wepụ akara ka e gosipụta Ngwaọrụ ndị dị otú ahụ na Mgbasa Data > Ngwaọrụ kama."
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long."
+msgstr "Ngwaọrụ Stream dara ada mgbe data ọ bụla esiteghị na ya bịa ruo ogologo oge a."
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "Ngwaọrụ Stream dara ada mgbe data ọ bụla esiteghị na ya bịa ruo ogologo oge a.  Ngwaọrụ ọ bụla nwere ike ịgbanwe ya.  Dị ka ọ dị maka Ngwaọrụ a na-enyocha, Ọnụọgụgụ Ọdịda Ping na Mgbake n'okpuru Ntọala > Poller ga-emetụta, otu nyocha n'otu okirikiri nyocha."
+
+#: setup.php
+msgid "Actions"
+msgstr "Omume"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Adreesị ozi-e ejiri rikoma kewaa, nke a ga-agwa mgbe Ngwaọrụ Stream chọrọ nlebara anya, dị ka ngwa nziga na-eziga na Ngwa Nchịkọta Data abụọ n'otu oge.  Hapụ ya efu ka e dekọọ ya naanị na log."
 
 #: setup.php
 msgid "Data Collection"
 msgstr "Nchịkọta Data"
 
 #: setup.php
+msgid "Data Collectors"
+msgstr "Ngwa Nchịkọta Data"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Isi Iyi Data Gasị"
+
+#: setup.php
+msgid "Data Stream Administration"
+msgstr "Nchịkwa Mgbasa Data (Stream)"
+
+#: setup.php
 msgid "Data Streams"
 msgstr "Mgbasa Data (Streams)"
+
+#: setup.php
+msgid "Device Rules"
+msgstr "Iwu Ngwaọrụ"
+
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "Ngwaọrụ"
+
+#: setup.php
+msgid "Enable Device Automation"
+msgstr "Gbanye Nchịkwa Akpaaka Ngwaọrụ"
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "Ozi-e Mbuli Nsogbu"
+
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Nyefee uru ọ bụla edere n'isi iyi data Stream na mgbakwunye ndị na-agụ uru a nyochara, dị ka thold, dị ka poller Cacti na-eme.  Wepụ akara iji chekwaa ọrụ na sistemụ ndị na-arụsi ọrụ ike na-enweghị mgbakwunye ndị dị otú ahụ."
+
+#: setup.php
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Ọ bụrụ na ịchọrọ ka etinye Ngwaọrụ Stream na Cacti, kaa igbe nhọrọ a akara.  Mgbasa Data > Iwu Ngwaọrụ na-ekpebi Ụkpụrụ Ngwaọrụ, Saịtị, Ebe Ọ Nọ na uru ndị ọzọ nke Ngwaọrụ ọhụrụ, ma ọ bụ ileghara ngwa nziga anya."
+
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Metrics"
+msgstr "Metrik Gasị"
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Bugharịa Ngwaọrụ Stream n'Akpaaka"
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "Mbugharị kwa Ụbọchị"
+
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "Nyefee Uru Stream na Mgbakwunye Ọnụ ụzọ (Threshold)"
 
 #: setup.php stream_providers.php stream_templates.php
 msgid "Providers"
@@ -40,107 +201,48 @@ msgstr "Ndị na-enye ọrụ"
 
 #: setup.php stream_receivers.php
 msgid "Receivers"
-msgstr "Ndị nnata"
-
-#: setup.php stream_devices.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "Ngwaọrụ"
+msgstr "Ngwa Nnata"
 
 #: setup.php
-msgid "Templates"
-msgstr "Nlereanya Gasị"
+msgid "Stream"
+msgstr "Mgbasa (Stream)"
 
-#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Metrics"
-msgstr "Metrik Gasị"
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "Isi Iyi Data Stream"
 
-#: setup.php
-msgid "System Administration"
-msgstr "Nchịkwa Sistemụ"
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Oge njedebe Ngwaọrụ Stream Dara Ada"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "Iwu Ngwaọrụ Stream"
 
 #: setup.php stream_providers.php stream_receivers.php
 msgid "Stream Providers"
 msgstr "Ndị na-enye Stream"
 
-#: setup.php
-msgid "(view)"
-msgstr "(lee)"
-
-#: setup.php
-msgid "(save)"
-msgstr "(chekwaa)"
-
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
-msgstr "Ndị nnata Stream"
+msgstr "Ngwa Nnata Stream"
+
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "Ntọala Stream (%s)"
 
 #: setup.php
 msgid "Stream Settings"
 msgstr "Ntọala Stream"
 
 #: setup.php
-msgid "Enable Device Automation"
-msgstr "Gbanye Nchịkwa Akpaaka Ngwaọrụ"
+msgid "System Administration"
+msgstr "Nchịkwa Sistemụ"
 
 #: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
-msgstr "Ọ bụrụ na ị chọrọ ka etinye Ngwaọrụ Stream na Cacti, kaa igbe nhọrọ a."
-
-#: setup.php
-msgid "Stream Device Automation Tag Mapping"
-msgstr "Nhazi Mkpado Nchịkwa Akpaaka Ngwaọrụ Stream"
-
-#: setup.php
-msgid "Enable Device Tag Detection"
-msgstr "Gbanye Nchọpụta Mkpado Ngwaọrụ"
-
-#: setup.php
-msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
-msgstr "Ọ bụrụ na ị chọrọ ka ọrụ Stream tọọ metadata dị mkpa nke Ngwaọrụ Cacti, kaa igbe a ma tọọ aha mkpado ndị dị n'okpuru."
-
-#: setup.php
-msgid "Site Tag Name"
-msgstr "Aha Mkpado Saịtị"
-
-#: setup.php
-msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
-msgstr "Ọ bụrụ na ị chọrọ ịtọ Saịtị Cacti n'akpaaka, a ga-eji aha mkpado a mee ka mmepụta na nhazi Saịtị rụọ ọrụ n'akpaaka."
-
-#: setup.php
-msgid "Location Tag Name"
-msgstr "Aha Mkpado Ebe"
-
-#: setup.php
-msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
-msgstr "Ọ bụrụ na ị chọrọ ịtọ Ebe Cacti n'akpaaka, a ga-eji aha mkpado a mee ka mmepụta na nhazi Ebe rụọ ọrụ n'akpaaka."
-
-#: setup.php
-msgid "External ID Tag Name"
-msgstr "Aha Mkpado NJ Mpụga"
-
-#: setup.php
-msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
-msgstr "Ọ bụrụ na ị chọrọ ịtọ NJ Mpụga Cacti n'akpaaka, a ga-eji aha mkpado a mee ka mmepụta na nhazi NJ Mpụga rụọ ọrụ n'akpaaka."
-
-#: setup.php
-msgid "Stream"
-msgstr "Stream"
-
-#: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "Nri Stream A Na-akwadoghị"
-
-#: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Ngwa Nnata Stream Cacti"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Agbanyeghị Mgbakwunye Stream"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "Gbanye Mgbakwunye Stream site na Njikwa Mgbakwunye Cacti iji gaa n'ihu!"
+msgid "Templates"
+msgstr "Nlereanya Gasị"
 
 #: stream.php
 #, php-format
@@ -148,99 +250,234 @@ msgid "Agent not Supported: '%s'"
 msgstr "Akwadoghị Ajentị: '%s'"
 
 #: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "E mere ebe njedebe a maka Isi Iyi Data Stream Dabere na HTTP[S].  Hazie Onye na-enye Stream gị site na ndepụta HTTP[S] dị n'okpuru ka ọ rụtụ aka n'ebe a ma jiri ụdị nsonaazụ JSON."
-
-#: stream.php
-msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "Mgbe ị na-eme nke a, mgbakwunye Cacti Stream ga-achọpụta Ụdị Data Stream ma mepụta Ngwaọrụ Cacti, Eserese, na Isi Iyi Data site na Stream ndị a."
-
-#: stream.php
-msgid "The following Stream Protocols are currently Supported:"
-msgstr "A na-akwado Ụkpụrụ Stream ndị a ugbu a:"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php
-msgid "The following Stream Protocols are currently under Development:"
-msgstr "Ụkpụrụ Stream ndị a nọ na Mmepe ugbu a:"
-
-#: stream.php
-msgid "Collectd MQTT"
-msgstr "Collectd MQTT"
+msgid "Cacti Stream Receiver"
+msgstr "Ngwa Nnata Stream Cacti"
 
 #: stream.php
 msgid "Collectd HTTP"
 msgstr "Collectd HTTP"
 
 #: stream.php
-msgid "Statsd MQTT"
-msgstr "Statsd MQTT"
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Gbanye Mgbakwunye Stream site na Njikwa Mgbakwunye Cacti iji gaa n'ihu!"
 
 #: stream.php
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
-#: stream_devices.php stream_metrics.php
-#, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "Ekpochapụla ndekọ Metrik Stream %s meworo agadi nke a na-ejikwaghị.  Meworo agadi pụtara na ha ezitebeghị data karịa otu ụbọchị."
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
 
-#: stream_devices.php
-msgid "Stream Devices"
-msgstr "Ngwaọrụ Stream"
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Agbanyeghị Mgbakwunye Stream"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Search"
-msgstr "Chọọ"
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
 
-#: stream_devices.php stream_metrics.php
-msgid "Device"
-msgstr "Ngwaọrụ"
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
 
-#: stream_devices.php stream_metrics.php stream_templates.php
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "A na-akwado Ụkpụrụ Stream ndị a ugbu a:"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Ụkpụrụ Stream ndị a nọ na Mmepe ugbu a:"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "E mere ebe njedebe a maka Isi Iyi Data Stream Dabere na HTTP[S].  Hazie Onye na-enye Stream gị site na ndepụta HTTP[S] dị n'okpuru ka ọ rụtụ aka n'ebe a ma jiri ụdị nsonaazụ JSON."
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Nnyefe Data Stream A Na-akwadoghị"
+
+#: stream.php
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "Mgbe ị na-eme nke a, mgbakwunye Cacti Stream ga-achọpụta Ụdị Data Stream ma mepụta Ngwaọrụ Cacti, Eserese, na Isi Iyi Data site na Stream ndị a."
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_templates.php
 msgid "All"
 msgstr "Niile"
 
-#: stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "Ngwa Nnata"
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Clear"
+msgstr "Kpochapụ"
+
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "Isi Iyi Data"
+
+#: stream_data_sources.php stream_templates.php
+msgid "Data Template"
+msgstr "Ndebiri Data"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php
+msgid "Default"
+msgstr "Nke Ndabere"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "Ngwaọrụ"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Ngwaọrụ Gbanyụrụ"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "Ngwaọrụ Dara Ada"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "Gaa"
+
+#: stream_data_sources.php
+msgid "Last Received"
+msgstr "Nnata Ikpeazụ"
+
+#: stream_data_sources.php
+msgid "Last Sample"
+msgstr "Uru Ikpeazụ"
+
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Ọ dịtụbeghị"
+
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "Anatabeghị Ya"
+
+#: stream_data_sources.php
+msgid "No Stream Data Sources"
+msgstr "Enweghị Isi Iyi Data Stream"
+
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "Na-anata"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Na-anata: %s, Dị Jụụ: %s, Anatabeghị: %s, Ngwaọrụ Dara Ada: %s, Ngwaọrụ Gbanyụrụ: %s.  Isi iyi data dị jụụ mgbe ọ natabeghị uru ọ bụla karịa Oge njedebe Ngwaọrụ Stream Dara Ada nke Ngwaọrụ ya (%s na ndabere).  A na-atụfu uru nke Ngwaọrụ gbanyụrụ; Mgbasa Data > Ngwaọrụ na-egosi ma ngwa nziga ha ka na-eziga."
+
+#: stream_data_sources.php
+msgid "Rows"
+msgstr "Ahịrị"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "Chọọ"
+
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "Dị Jụụ"
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr "Oge Ọ Dị Jụụ"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "Ọnọdụ"
+
+#: stream_data_sources.php
+msgid "The time the sender gave its newest value."
+msgstr "Oge ngwa nziga nyere uru ya kachasị ọhụrụ."
+
+#: stream_data_sources.php
+msgid "Timeout"
+msgstr "Oge njedebe"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Oge ikpeazụ Ngwa Nchịkọta Data a natara uru maka isi iyi data ahụ."
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "Atụfuru uru %s, nke ikpeazụ %s gara aga"
 
 #: stream_devices.php stream_metrics.php
 msgid "Class"
 msgstr "Klaasị"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
-msgid "Default"
-msgstr "Nke Ndabere"
+#: stream_devices.php
+msgid "Class Names"
+msgstr "Aha Klaasị Gasị"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Go"
-msgstr "Gaa"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Set/Refresh Filters"
-msgstr "Tọọ/Megharịa Ihe nzacha"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Clear"
-msgstr "Kpochapụ"
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Klaasị Gasị"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
 #: stream_receivers.php stream_templates.php
 msgid "Clear Filters"
 msgstr "Kpochapụ Ihe nzacha"
+
+#: stream_devices.php
+msgid "Collector State"
+msgstr "Ọnọdụ Ngwa Nchịkọta Data"
+
+#: stream_devices.php
+msgid "Data Collector"
+msgstr "Ngwa Nchịkọta Data"
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Ngwaọrụ (aha host)"
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "Mkpado Ngwaọrụ"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Ngwaọrụ dịlarị na Cacti"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Ngwaọrụ adịghị na Cacti"
+
+#: stream_devices.php
+msgid "Disabled"
+msgstr "Gbanyụrụ"
+
+#: stream_devices.php
+msgid "Disabled, Still Receiving"
+msgstr "Gbanyụrụ, Ka Na-anata"
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "Njirimara"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Last Observed"
+msgstr "Mgbe Ikpeazụ A Hụrụ"
+
+#: stream_devices.php
+msgid "Needs Attention"
+msgstr "Chọrọ Nlebara Anya"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "Ahụghị Ngwaọrụ Stream Ọ Bụla"
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -250,49 +487,68 @@ msgstr "Kpochapụ"
 msgid "Purge Filters"
 msgstr "Kpochapụ Ihe Nzacha"
 
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+msgstr "Ekpochapụla ndekọ Metrik Stream %s meworo agadi nke a na-ejikwaghị.  Meworo agadi pụtara na ha ezitebeghị data karịa otu ụbọchị."
+
+#: stream_devices.php
+msgid "Received By"
+msgstr "Ngwa Natara Ya"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Ngwa Nnata"
+
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
 msgstr "Aha Ngwa Nnata"
 
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "Aha nke Ngwa Nnata Stream a."
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "Ndekọ"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php stream_templates.php
+msgid "Set/Refresh Filters"
+msgstr "Tọọ/Megharịa Ihe nzacha"
 
 #: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Ngwaọrụ (aha onye nnabata)"
+msgid "Stream Devices"
+msgstr "Ngwaọrụ Stream"
 
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Aha onye nnabata nke Ngwaọrụ a."
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "Njirimara"
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_templates.php
+msgid "Streams"
+msgstr "Stream Gasị"
 
 #: stream_devices.php stream_metrics.php
 msgid "The Cacti Device ID of this Device."
 msgstr "NJ Ngwaọrụ Cacti nke Ngwaọrụ a."
 
 #: stream_devices.php
-msgid "Device Tags"
-msgstr "Mkpado Ngwaọrụ"
+msgid "The Class Names being fed to the Receiver."
+msgstr "Aha Klaasị ndị a na-enye Ngwa Nnata."
 
 #: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "Mkpado Ngwaọrụ nke onye ọrụ kọwara achọpụtara."
-
-#: stream_devices.php stream_providers.php
-msgid "Records"
-msgstr "Ndekọ"
+msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgstr "Ngwa Nchịkọta Data nke Ngwaọrụ Cacti.  Ngwaọrụ Stream na-ebugharị onwe ya gaa na Ngwa Nchịkọta Data na-anata data ya."
 
 #: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "Ọnụọgụgụ ndekọ echekwara n'otu oge etiti."
+msgid "The Data Collector that last received data from this sender."
+msgstr "Ngwa Nchịkọta Data natara data ikpeazụ site na ngwa nziga a."
 
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "Klaasị Gasị"
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Aha host nke Ngwaọrụ a."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Oge ikpeazụ Onye na-enye Stream a tinyere ndekọ na Cacti."
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Aha nke Ngwa Nnata Stream a."
 
 #: stream_devices.php
 msgid "The number of current classes stored per interval."
@@ -303,136 +559,102 @@ msgid "The number of current metrics stored per interval."
 msgstr "Ọnụọgụgụ metrik dị ugbu a echekwara n'otu oge etiti."
 
 #: stream_devices.php
-msgid "Class Names"
-msgstr "Aha Klaasị Gasị"
+msgid "The number of records stored per interval."
+msgstr "Ọnụọgụgụ ndekọ echekwara n'otu oge etiti."
 
 #: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "Aha Klaasị ndị a na-enye Ngwa Nnata."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
-msgid "Last Observed"
-msgstr "Mgbe Ikpeazụ A Hụrụ"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Oge ikpeazụ Onye na-enye Stream a tinyere ndekọ na Cacti."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
-msgid "Streams"
-msgstr "Stream Gasị"
+msgid "The user defined Device Tags detected."
+msgstr "Mkpado Ngwaọrụ nke onye ọrụ kọwara achọpụtara."
 
 #: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "Ngwaọrụ adịghị na Cacti"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "Ngwaọrụ dịlarị na Cacti"
-
-#: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "Ahụghị Ngwaọrụ Stream Ọ Bụla"
-
-#: stream_metrics.php
-msgid "Stream Metrics"
-msgstr "Metrik Stream"
-
-#: stream_metrics.php
-msgid "Device Hostname"
-msgstr "Aha Onye Nnabata Ngwaọrụ"
-
-#: stream_metrics.php
-msgid "Device ID"
-msgstr "NJ Ngwaọrụ"
-
-#: stream_metrics.php
-msgid "Interval"
-msgstr "Oge etiti"
-
-#: stream_metrics.php
-msgid "The stream interval provided by the stream provider."
-msgstr "Oge etiti stream nke onye na-enye stream nyere."
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "Ma Ngwaọrụ ahụ na-ebugharị gaa na Ngwa Nchịkọta Data ọzọ, ma ọ bụ chọrọ nlebara anya n'ihi na Ngwa Nchịkọta Data na-anata ya ekwekọrịtaghị.  Bugharịa òké n'elu ya maka nkọwa."
 
 #: stream_metrics.php
 msgid "Data Source Type"
 msgstr "Ụdị Isi Mmalite Data"
 
 #: stream_metrics.php
-msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "Ụdị nchekwa maka Isi Mmalite Data nke onye na-enye stream nyere."
+msgid "Device Hostname"
+msgstr "Aha Host Ngwaọrụ"
 
 #: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "Klaasị Data maka Metrik ahụ."
-
-#: stream_metrics.php
-msgid "Index"
-msgstr "Ndepụta"
-
-#: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "Ndepụta Klaasị nke Metrik a."
+msgid "Device ID"
+msgstr "NJ Ngwaọrụ"
 
 #: stream_metrics.php
 msgid "Field Name"
 msgstr "Aha Ogige"
 
 #: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "Aha Ogige maka Metrik a."
+msgid "Index"
+msgstr "Ndepụta"
+
+#: stream_metrics.php
+msgid "Interval"
+msgstr "Oge etiti"
+
+#: stream_metrics.php
+msgid "No Stream Metrics Found"
+msgstr "Ahụghị Metrik Stream Ọ Bụla"
+
+#: stream_metrics.php
+msgid "Stream Metrics"
+msgstr "Metrik Stream"
 
 #: stream_metrics.php
 msgid "Tags"
 msgstr "Mkpado"
 
 #: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "Mkpado ndị Metrik a na-enye."
+msgid "The Class Index of this Metric."
+msgstr "Ndepụta Klaasị nke Metrik a."
 
 #: stream_metrics.php
-msgid "Value"
-msgstr "Uru"
+msgid "The Data Class for the Metric."
+msgstr "Klaasị Data maka Metrik ahụ."
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "Aha Ogige maka Metrik a."
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "Mkpado ndị Metrik a na-enye."
 
 #: stream_metrics.php
 msgid "The Value that was stored for the Metric."
 msgstr "Uru echekwara maka Metrik ahụ."
 
 #: stream_metrics.php
-msgid "No Stream Metrics Found"
-msgstr "Ahụghị Metrik Stream Ọ Bụla"
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "Ụdị nchekwa maka Isi Mmalite Data nke onye na-enye stream nyere."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Delete"
-msgstr "Hichapụ"
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "Oge etiti stream nke onye na-enye stream nyere."
+
+#: stream_metrics.php
+msgid "Value"
+msgstr "Uru"
 
 #: stream_providers.php stream_receivers.php
-msgid "Disable"
-msgstr "Gbanyụọ"
+msgid "Built-in"
+msgstr "Ewunyere n'ime ya"
 
-#: stream_providers.php stream_receivers.php
-msgid "Enable"
-msgstr "Gbanye"
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "Enweghị ike ihichapụ Ndị na-enye Ọrụ ewunyere n'ime ya."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Cancel"
+msgstr "Kagbuo"
 
 #: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Pịa 'Gaa n'ihu' iji hichapụ Onye na-enye Stream ndị a."
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Cancel"
-msgstr "Kagbuo"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Continue"
-msgstr "Gaa n'ihu"
-
-#: stream_providers.php stream_templates.php
-msgid "Delete Stream Provider"
-msgid_plural "Delete Stream Providers"
-msgstr[0] "Hichapụ Onye na-enye Stream"
 
 #: stream_providers.php stream_templates.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
@@ -440,103 +662,139 @@ msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Pịa 'Gaa n'ihu' iji gbanyụọ Onye na-enye Stream ndị a."
 
 #: stream_providers.php stream_templates.php
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Pịa 'Gaa n'ihu' iji gbanye Onye na-enye Stream ndị a."
+
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Continue"
+msgstr "Gaa n'ihu"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "Enwere Ike Ihichapụ"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Delete"
+msgstr "Hichapụ"
+
+#: stream_providers.php stream_templates.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Hichapụ Onye na-enye Stream"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Gbanyụọ"
+
+#: stream_providers.php stream_templates.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Gbanyụọ Onye na-enye Stream"
 
-#: stream_providers.php stream_templates.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "Pịa 'Gaa n'ihu' iji gbanye Onye na-enye Stream ndị a."
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Gbanye"
 
 #: stream_providers.php stream_templates.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Gbanye Onye na-enye Stream"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Provider Name"
-msgstr "Aha Onye na-enye Ọrụ"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The Name for this Provider."
-msgstr "Aha maka Onye na-enye Ọrụ a."
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "New Stream Provider"
-msgstr "Onye na-enye Stream Ọhụrụ"
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Enabled"
+msgstr "Gbanyere"
 
 #: stream_providers.php
-msgid "Provider"
-msgstr "Onye na-enye Ọrụ"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "Mgbakwunye Onye na-enye Ọrụ a ga-eji hazie data na-abata."
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "Ụzọ"
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "Ụzọ ngwa nnata a ji anata data."
+msgid "Feeds"
+msgstr "Nnyefe Data"
 
 #: stream_providers.php
 msgid "HTTP/HTTPS"
 msgstr "HTTP/HTTPS"
-
-#: stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Enabled"
-msgstr "Gbanyere"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "Ọ bụrụ na ị chọrọ ịgbanyụ Stream niile na-abata site n'onye na-enye ọrụ a nwa oge, wepụ akara n'igbe nhọrọ a."
 
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Classes Observed"
-msgstr "Ọnụọgụgụ Klaasị A Hụrụ"
+msgid "In Use"
+msgstr "A Na-eji Ya"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "Ọnụọgụgụ Klaasị A Hụrụ site n'Onye na-enye Stream a."
-
-#: stream_providers.php stream_templates.php
-msgid "Number of Feeds Observed"
-msgstr "Ọnụọgụgụ Nri A Hụrụ"
-
-#: stream_providers.php stream_templates.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Ọnụọgụgụ nri na-abata ugbu a n'Onye na-enye Stream a."
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Number of Data Sources Created"
-msgstr "Ọnụọgụgụ Isi Iyi Data E Mepụtara"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "Ọnụọgụgụ Isi Iyi Data ejikọtara na Onye na-enye Stream a."
+#: stream_providers.php
+msgid "Is this Stream Provider Enabled?"
+msgstr "Agbanyere Onye na-enye Stream a?"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Last Observed Active"
 msgstr "Mgbe Ikpeazụ A Hụrụ Ka Ọ Na-arụ Ọrụ"
 
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: stream_providers.php
+msgid "Method"
+msgstr "Ụzọ"
+
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "Oge ikpeazụ onye na-enye Stream a natara data."
+msgid "New Stream Provider"
+msgstr "Onye na-enye Stream Ọhụrụ"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "Mba"
+
+#: stream_providers.php
+msgid "No Stream Providers Found"
+msgstr "Ahụghị Onye na-enye Stream Ọ Bụla"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Classes Observed"
+msgstr "Ọnụọgụgụ Klaasị A Hụrụ"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Number of Data Sources Created"
+msgstr "Ọnụọgụgụ Isi Iyi Data E Mepụtara"
+
+#: stream_providers.php stream_templates.php
+msgid "Number of Feeds Observed"
+msgstr "Ọnụọgụgụ Nnyefe Data A Hụrụ"
+
+#: stream_providers.php stream_rules.php
+msgid "Provider"
+msgstr "Onye na-enye Ọrụ"
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Provider Name"
+msgstr "Aha Onye na-enye Ọrụ"
+
+#: stream_providers.php
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Enweghị ike ihichapụ ndị na-enye ọrụ a na-eji eme ihe.  Enweghị ike iwepụ ndị na-enye ọrụ a na-eji.  Hichapụ Eserese Stream tupu iwepụ Onye na-enye Ọrụ ahụ."
+
+#: stream_providers.php
+msgid "Shelly"
+msgstr "Shelly"
+
+#: stream_providers.php
+msgid "Sparkplug B"
+msgstr "Sparkplug B"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
 
 #: stream_providers.php
 #, php-format
@@ -547,87 +805,86 @@ msgstr "Onye na-enye Stream [dezie: %s]"
 msgid "Stream Provider [new]"
 msgstr "Onye na-enye Stream [ọhụrụ]"
 
-#: stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Ọ dịtụbeghị"
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
+
+#: stream_providers.php
+msgid "Telegraf"
+msgstr "Telegraf"
 
 #: stream_providers.php stream_receivers.php stream_templates.php
-msgid "In Use"
-msgstr "A Na-eji Ya"
-
-#: stream_providers.php stream_templates.php
-msgid "The name of this Stream Provider."
-msgstr "Aha nke Onye na-enye Stream a."
+msgid "The Name for this Provider."
+msgstr "Aha maka Onye na-enye Ọrụ a."
 
 #: stream_providers.php
 msgid "The Provider id"
 msgstr "NJ Onye na-enye Ọrụ"
 
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "Enwere Ike Ihichapụ"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "Mgbakwunye Onye na-enye Ọrụ a ga-eji hazie data na-abata."
+
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "Oge ikpeazụ onye na-enye Stream a natara data."
 
 #: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "Enweghị ike ihichapụ ndị na-enye ọrụ a na-eji eme ihe.  Enweghị ike iwepụ ndị na-enye ọrụ a na-eji.  Hichapụ Eserese Stream tupu iwepụ Onye na-enye Ọrụ ahụ."
+msgid "The method used to receive data by this receiver."
+msgstr "Ụzọ ngwa nnata a ji anata data."
 
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "Agbanyere Onye na-enye Stream a?"
+#: stream_providers.php stream_templates.php
+msgid "The name of this Stream Provider."
+msgstr "Aha nke Onye na-enye Stream a."
 
-#: stream_providers.php stream_receivers.php
-msgid "Built-in"
-msgstr "Ewunyere n'ime ya"
-
-#: stream_providers.php
-msgid "Built-in Providers can not be Deleted."
-msgstr "Enweghị ike ihichapụ Ndị na-enye Ọrụ ewunyere n'ime ya."
-
-#: stream_providers.php
-msgid "Feeds"
-msgstr "Nri Data"
-
-#: stream_providers.php
-msgid "The number of feeds that are leverating this Stream Provider."
-msgstr "Ọnụọgụgụ nri data na-eji Onye na-enye Stream a."
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Ọnụọgụgụ Isi Iyi Data ejikọtara na Onye na-enye Stream a."
 
 #: stream_providers.php
 msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
 msgstr "Ọnụọgụgụ Ngwaọrụ etinyere na nkeji ikpeazụ maka Onye na-enye Stream a."
 
 #: stream_providers.php
-msgid "The number of records that were inserted in the last minute for this Stream Provider."
-msgstr "Ọnụọgụgụ ndekọ etinyere na nkeji ikpeazụ maka Onye na-enye Stream a."
-
-#: stream_providers.php
-msgid "Data Sources"
-msgstr "Isi Iyi Data Gasị"
-
-#: stream_providers.php
 msgid "The number of Graphs Templates using this Provider."
 msgstr "Ọnụọgụgụ Nlereanya Eserese na-eji Onye na-enye Ọrụ a."
 
-#: stream_providers.php stream_receivers.php
-msgid "No"
-msgstr "Mba"
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Ọnụọgụgụ Klaasị A Hụrụ site n'Onye na-enye Stream a."
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_templates.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Ọnụọgụgụ nnyefe data na-abata ugbu a n'Onye na-enye Stream a."
+
+#: stream_providers.php
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "Ọnụọgụgụ nnyefe data na-eji Onye na-enye Stream a."
+
+#: stream_providers.php
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "Ọnụọgụgụ ndekọ etinyere na nkeji ikpeazụ maka Onye na-enye Stream a."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Ee"
 
 #: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "Ahụghị Onye na-enye Stream Ọ Bụla"
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
 
 #: stream_receivers.php
-msgid "Click 'Continue' to delete the following Stream Receiver."
-msgid_plural "Click 'Continue' to delete all following Stream Receivers."
-msgstr[0] "Pịa 'Gaa n'ihu' iji hichapụ Ngwa Nnata Stream ndị a."
+#, php-format
+msgid "%d Seconds"
+msgstr "Sekọnd %d"
 
 #: stream_receivers.php
-msgid "Delete Stream Receiver"
-msgid_plural "Delete Stream Receiver"
-msgstr[0] "Hichapụ Ngwa Nnata Stream"
+msgid "Bearer Token"
+msgstr "Token Bearer"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "Kaa akara mgbe nhọrọ StoreRates nke collectd bụ true maka ngwa nnata a, ka counters wee bịa dị ka ọnụego kwa sekọnd.  Ndabere collectd bụ false maka write_http na AMQP, na true maka MQTT."
 
 #: stream_receivers.php
 msgid "Click 'Continue' to Disable the following Stream Receiver."
@@ -635,14 +892,28 @@ msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
 msgstr[0] "Pịa 'Gaa n'ihu' iji gbanyụọ Ngwa Nnata Stream ndị a."
 
 #: stream_receivers.php
-msgid "Disable Stream Receiver"
-msgid_plural "Disable Stream Receiver"
-msgstr[0] "Gbanyụọ Ngwa Nnata Stream"
-
-#: stream_receivers.php
 msgid "Click 'Continue' to Enable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
 msgstr[0] "Pịa 'Gaa n'ihu' iji gbanye Ngwa Nnata Stream ndị a."
+
+#: stream_receivers.php
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "Pịa 'Gaa n'ihu' iji hichapụ Ngwa Nnata Stream ndị a."
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "Isiokwu Njikọ (Topic)"
+
+#: stream_receivers.php
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "Hichapụ Ngwa Nnata Stream"
+
+#: stream_receivers.php
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "Gbanyụọ Ngwa Nnata Stream"
 
 #: stream_receivers.php
 msgid "Enable Stream Receiver"
@@ -650,72 +921,68 @@ msgid_plural "Enable Stream Receivers"
 msgstr[0] "Gbanye Ngwa Nnata Stream"
 
 #: stream_receivers.php
-msgid "Poller Name"
-msgstr "Aha Poller"
+msgid "Flush Interval"
+msgstr "Oge Etiti Flush"
 
 #: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Cacti Poller nke ga-agba ọrụ Ngwa Nnata Stream."
+msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+msgstr "Maka ndị na-enye ọrụ HTTP/HTTPS, token nhọrọ nke arịrịọ ọ bụla ga-egosi n'isi 'Authorization: Bearer <token>'.  Hapụ ya efu iji nabata arịrịọ na-enweghị token."
 
 #: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Onye na-enye Stream na-eziga data na Cacti"
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "Maka MQTT, isiokwu (topic); ngwa nnata na-edebanye aha na <topic>/#.  Maka AMQP, exchange; ngwa nnata na-ejikọ queue ya na ya site na #."
 
 #: stream_receivers.php
-msgid "Server Name"
-msgstr "Aha Sava"
+msgid "Graph Templates"
+msgstr "Nlereanya Eserese"
 
 #: stream_receivers.php
-msgid "The server hostname to connect to."
-msgstr "Aha onye nnabata sava a ga-ejikọta na ya."
+msgid "Graphs Using"
+msgstr "Eserese Na-eji Ya"
 
 #: stream_receivers.php
-msgid "Port Number"
-msgstr "Nọmba Port"
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "Ugboro ole a na-achịkọta ma chekwaa uru statsd, dị ka flushInterval nke statsd daemon.  Mee ka ọ dabara na Profaịlụ Isi Iyi Data, nkeji 1 maka Ụkpụrụ Ngwaọrụ Stream.  Ngwa nnata HTTP/HTTPS na-eme flush n'okirikiri nyocha ọ bụla kama."
 
 #: stream_receivers.php
-msgid "The server port to connect to."
-msgstr "Port sava a ga-ejikọta na ya."
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Ọ bụrụ na Ngwa Nnata bụ nke Ewunyere n'ime ya, enweghị ike ihichapụ ya.  Enwere ike idezi ya, mana enweghị ike ihichapụ ya."
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "Aha Onye Ọrụ"
+msgid "Is this Stream Receiver Enabled?"
+msgstr "Agbanyere Ngwa Nnata Stream a?"
 
 #: stream_receivers.php
-msgid "The user name for the connection if any."
-msgstr "Aha onye ọrụ maka njikọ ahụ ma ọ bụrụ na ọ dị."
+msgid "Mapped Metrics"
+msgstr "Metrik Ejikọtara"
 
 #: stream_receivers.php
-msgid "User Password"
-msgstr "Okwuntughe Onye Ọrụ"
-
-#: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "Okwuntughe onye ọrụ maka njikọ ahụ ma ọ bụrụ na ọ dị."
-
-#: stream_receivers.php
-msgid "Connection Topic"
-msgstr "Isiokwu Njikọ (Topic)"
-
-#: stream_receivers.php
-msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
-msgstr "Maka isi iyi ụdị AMQP dị ka MQTT, Redis, Kafka, wdg., aha Isiokwu ahụ."
-
-#: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "Ọnụọgụgụ Metrik A Hụrụ"
-
-#: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "Ọnụọgụgụ Metrik A Hụrụ site n'Onye na-enye Stream a."
+msgid "No Stream Receivers"
+msgstr "Enweghị Ngwa Nnata Stream"
 
 #: stream_receivers.php
 msgid "Number of Devices Observed"
 msgstr "Ọnụọgụgụ Ngwaọrụ A Hụrụ"
 
 #: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "Ọnụọgụgụ Ngwaọrụ na-abata ugbu a n'Onye na-enye Stream a."
+msgid "Number of Metrics Observed"
+msgstr "Ọnụọgụgụ Metrik A Hụrụ"
+
+#: stream_receivers.php
+msgid "Poller Name"
+msgstr "Aha Poller"
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "Nọmba Port"
+
+#: stream_receivers.php
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Enweghị ike ihichapụ ndị na-enye ọrụ a na-eji eme ihe.  A na-akọwa a na-eji ya dị ka nke Eserese ma ọ bụ Nlereanya Eserese na-ezo aka na ya."
+
+#: stream_receivers.php
+msgid "Server Name"
+msgstr "Aha Sava"
 
 #: stream_receivers.php
 #, php-format
@@ -727,60 +994,398 @@ msgid "Stream Receiver [new]"
 msgstr "Ngwa Nnata Stream [ọhụrụ]"
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "Enweghị ike ihichapụ ndị na-enye ọrụ a na-eji eme ihe.  A na-akọwa a na-eji ya dị ka nke Eserese ma ọ bụ Nlereanya Eserese na-ezo aka na ya."
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Cacti Poller nke ga-agba ọrụ Ngwa Nnata Stream."
 
 #: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "Agbanyere Ngwa Nnata Stream a?"
-
-#: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "Ọ bụrụ na Ngwa Nnata bụ nke Ewunyere n'ime ya, enweghị ike ihichapụ ya.  Enwere ike idezi ya, mana enweghị ike ihichapụ ya."
-
-#: stream_receivers.php
-msgid "The number of Graphs using this Provider."
-msgstr "Ọnụọgụgụ Eserese na-eji Onye na-enye Ọrụ a."
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "Ọnụọgụgụ Klaasị Ngwa Nnata a na-anata."
-
-#: stream_receivers.php
-msgid "The number of Metrics being received by this Receiver."
-msgstr "Ọnụọgụgụ Metrik Ngwa Nnata a na-anata."
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "Eserese Na-eji Ya"
-
-#: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "Metrik Ejikọtara"
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Onye na-enye Stream na-eziga data na Cacti"
 
 #: stream_receivers.php
 msgid "The number of Class Metrics Mapped to a Cacti Data Source."
 msgstr "Ọnụọgụgụ Metrik Klaasị ejikọtara na Isi Mmalite Data Cacti."
 
 #: stream_receivers.php
-msgid "Graph Templates"
-msgstr "Nlereanya Eserese"
+msgid "The number of Classes being received by this Receiver."
+msgstr "Ọnụọgụgụ Klaasị Ngwa Nnata a na-anata."
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Ọnụọgụgụ Ngwaọrụ na-abata ugbu a n'Onye na-enye Stream a."
 
 #: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "Ọnụọgụgụ Nlereanya Eserese na-eji Ngwa Nnata a."
 
 #: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "Enweghị Ngwa Nnata Stream"
+msgid "The number of Graphs using this Provider."
+msgstr "Ọnụọgụgụ Eserese na-eji Onye na-enye Ọrụ a."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Ọnụọgụgụ Metrik Ngwa Nnata a na-anata."
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Ọnụọgụgụ Metrik A Hụrụ site n'Onye na-enye Stream a."
+
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "Aha host nke sava a ga-ejikọ na ya.  Maka ngwa nnata UDP, adreesị mpaghara a ga-ege ntị na ya; 0.0.0.0 na-ege ntị n'adreesị IPv4 ọ bụla, :: n'adreesị ọ bụla."
+
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "Port sava a ga-ejikọ na ya.  Maka ngwa nnata UDP, port a ga-ege ntị na ya; statsd na-eji 8125."
+
+#: stream_receivers.php
+msgid "The user name for the connection if any."
+msgstr "Aha onye ọrụ maka njikọ ahụ ma ọ bụrụ na ọ dị."
+
+#: stream_receivers.php
+msgid "The users password for the connection if any."
+msgstr "Okwuntughe onye ọrụ maka njikọ ahụ ma ọ bụrụ na ọ dị."
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "Aha Onye Ọrụ"
+
+#: stream_receivers.php
+msgid "User Password"
+msgstr "Okwuntughe Onye Ọrụ"
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd Na-eziga Ọnụego"
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "Emelitere Ngwaọrụ Stream %d."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "Ngwa nziga %d ọzọ dabara, mana iwu bu ụzọ dabara na ha mbụ."
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (oyiri)"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Regex na-adịghị elele mkpụrụedemede ukwu na nta nke uru mkpado ga-adaba na ya.  Hapụ ya efu iji chọọ naanị mkpado ahụ."
+
+#: stream_rules.php
+msgid "A name for this rule."
+msgstr "Aha maka iwu a."
+
+#: stream_rules.php
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Mkpado ngwa nziga ga-enwerịrị, dị ka datacenter."
+
+#: stream_rules.php
+msgid "Address"
+msgstr "Adreesị"
+
+#: stream_rules.php
+msgid "Address Networks"
+msgstr "Netwọk Adreesị"
+
+#: stream_rules.php
+msgid "Addresses and CIDR networks, separated by commas or spaces, that the sender must be in.  For HTTPS this is the address the data came from; MQTT and AMQP only reveal their broker, so their hostname is resolved instead."
+msgstr "Adreesị na netwọk CIDR, ejiri rikoma ma ọ bụ oghere kewaa, nke ngwa nziga ga-adị n'ime ha.  Maka HTTPS nke a bụ adreesị data si bịa; MQTT na AMQP na-ekpughe naanị broker ha, ya mere a na-achọpụta aha host ha kama."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "Ọ Bụla"
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "Aha Host Ọ Bụla"
+
+#: stream_rules.php
+msgid "Apply to Existing Stream Devices"
+msgstr "Tinye n'Ọrụ na Ngwaọrụ Stream Dị Adị"
+
+#: stream_rules.php
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Pịa 'Gaa n'ihu' iji tinye iwu ndị a n'ọrụ na Ngwaọrụ Stream dị adị nke iwu ndị a bụ iwu mbụ dabara na ha.  Uru iwu ndị a setịpụrụ ga-edochi uru Ngwaọrụ ndị ahụ nwere ugbu a, gụnyere ndị ejiri aka dezie.  Iwu ileghara anya anaghị agbanwe Ngwaọrụ dị adị."
+
+#: stream_rules.php
+msgid "Click 'Continue' to delete the following Stream Device Rule."
+msgid_plural "Click 'Continue' to delete the following Stream Device Rules."
+msgstr[0] "Pịa 'Gaa n'ihu' iji hichapụ Iwu Ngwaọrụ Stream ndị a."
+
+#: stream_rules.php
+msgid "Click 'Continue' to disable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
+msgstr[0] "Pịa 'Gaa n'ihu' iji gbanyụọ Iwu Ngwaọrụ Stream ndị a."
+
+#: stream_rules.php
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "Pịa 'Gaa n'ihu' iji mepụta oyiri Iwu Ngwaọrụ Stream ndị a.  A ga-agbanyụ oyiri ahụ."
+
+#: stream_rules.php
+msgid "Click 'Continue' to enable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
+msgstr[0] "Pịa 'Gaa n'ihu' iji gbanye Iwu Ngwaọrụ Stream ndị a."
+
+#: stream_rules.php
+msgid "Description"
+msgstr "Nkọwa"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Ụkpụrụ Ngwaọrụ"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Emela Ngwaọrụ maka ngwa nziga dabara.  A ka na-anata data ha ma gosi ya n'okpuru Mgbasa Data."
+
+#: stream_rules.php
+msgid "Duplicate"
+msgstr "Oyiri"
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "ID Mpụga"
+
+#: stream_rules.php
+msgid "Hostname"
+msgstr "Aha Host"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Ndakọ Aha Host"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Ụkpụrụ Aha Host"
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Ogologo oge Ngwaọrụ ahụ nwere ike ịnọ na-enweghị data tupu ọ daa ada."
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Otú e si agụ ụkpụrụ aha host.  Wildcard na-eji * na ?, nke ọ bụla n'ime ha enwere ike iji ya dị ka |host:N|.  Regex anaghị elele mkpụrụedemede ukwu na nta, anaghịkwa ejikọ ya na mmalite ma ọ bụ njedebe ọ gwụla ma o jiri ^ na $."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Leghara Ngwa Nziga Anya"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "Eleghara Anya"
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Ebe Ọ Nọ"
+
+#: stream_rules.php
+msgid "Match"
+msgstr "Ndakọ"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "Gaa n'Ala"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "Gaa n'Elu"
+
+#: stream_rules.php
+msgid "Name"
+msgstr "Aha"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Netwọk"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Ọhụrụ"
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Ngwaọrụ Ọhụrụ"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "Enweghị Iwu Ngwaọrụ Stream"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Ọ dịghị ngwa nziga na-eziga dabara na iwu a."
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "Daba naanị na ngwa nziga nke onye na-enye ọrụ a."
+
+#: stream_rules.php
+msgid "Order"
+msgstr "Usoro"
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Ndabere Onye na-enye Ọrụ"
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Ụkpụrụ Regex"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Nkwupụta Ụkpụrụ (Regex)"
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "Iwu"
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Aha Iwu"
+
+#: stream_rules.php
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "A na-enyocha iwu n'usoro, iwu mbụ agbanyere dabara na ngwa nziga ọhụrụ na-ekpebi Ngwaọrụ ya."
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Iwu na-ekpebi otú ngwa nziga ọhụrụ si aghọ Ngwaọrụ Cacti mgbe agbanyere Nchịkwa Akpaaka Ngwaọrụ n'okpuru Ntọala > Mgbasa (Stream).  A na-enyocha ha n'usoro, iwu mbụ agbanyere dabara na-emeri.  Ngwa nziga na-adabaghị na iwu ọ bụla na-enweta ndabere nke onye na-enye ọrụ ha."
+
+#: stream_rules.php
+msgid "Sender"
+msgstr "Ngwa Nziga"
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "Ngwa Nziga Iwu A Dabara Na Ha"
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Saịtị"
+
+#: stream_rules.php
+#, php-format
+msgid "Stream Device Rule [edit: %s]"
+msgstr "Iwu Ngwaọrụ Stream [dezie: %s]"
+
+#: stream_rules.php
+msgid "Stream Device Rule [new]"
+msgstr "Iwu Ngwaọrụ Stream [ọhụrụ]"
+
+#: stream_rules.php
+msgid "Stream Setting"
+msgstr "Ntọala Stream"
+
+#: stream_rules.php
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Ndochi: |host|, |host:N| (njide nke N nke ụkpụrụ aha host), |address|, |provider| na |tag:name|.  Hapụ ya efu maka ndabere Cacti."
+
+#: stream_rules.php
+msgid "Tag"
+msgstr "Mkpado"
+
+#: stream_rules.php
+msgid "Tag Name"
+msgstr "Aha Mkpado"
+
+#: stream_rules.php
+msgid "Tag Value Pattern"
+msgstr "Ụkpụrụ Uru Mkpado"
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "Netwọk Adreesị ga-abụrịrị adreesị IP ma ọ bụ netwọk CIDR."
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "ID Mpụga Ngwaọrụ."
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Ụkpụrụ Ngwaọrụ, na ya Klasị Ngwaọrụ, nke Ngwaọrụ ọhụrụ."
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "Nkọwa Ngwaọrụ."
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "Ebe Ngwaọrụ Nọ."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Ụkpụrụ Aha Host abụghị ụkpụrụ ziri ezi."
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "Aha Saịtị.  Aha ọhụrụ na-emepụta Saịtị ahụ."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Ụkpụrụ Uru Mkpado abụghị regex ziri ezi."
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Ụkpụrụ aha host e zigara ga-adaba na ya, dịka ọmụmaatụ web-* ma ọ bụ ^(nyc|lon)-r(\\d+)-."
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Kaadị Nnọchi (Wildcard)"
+
+#: stream_templates.php
+#, php-format
+msgid "%s (Compatible)"
+msgstr "%s (Dabara)"
 
 #: stream_templates.php
 msgid "Associate"
 msgstr "Jikọọ"
 
 #: stream_templates.php
+msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+msgstr "Dabere na Mgbasa Data na-abata, klaasị dị aṅaa dabara na Nlereanya Eserese a."
+
+#: stream_templates.php
+msgid "Data Source Names"
+msgstr "Aha Isi Iyi Data Gasị"
+
+#: stream_templates.php
+msgid "Detected Class"
+msgstr "Klaasị Achọpụtara"
+
+#: stream_templates.php
 msgid "Disassociate"
 msgstr "Kewapụ"
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Nlereanya Eserese"
+
+#: stream_templates.php
+msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+msgstr "Ọ bụrụ na Nlereanya Eserese na Ndebiri Data a jikọtara na Onye na-enye Stream a, Nlereanya a ga-apụta dị ka Ejikọtara."
+
+#: stream_templates.php
+msgid "No Data"
+msgstr "Enweghị Data"
+
+#: stream_templates.php
+msgid "No Stream Provider Templates Found"
+msgstr "Ahụghị Nlereanya Onye na-enye Stream Ọ Bụla"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "Ejikọtaghị Ya"
+
+#: stream_templates.php
+msgid "Stream Provider Templates"
+msgstr "Nlereanya Onye na-enye Stream"
 
 #: stream_templates.php
 #, php-format
@@ -792,66 +1397,49 @@ msgid "Stream Template [new]"
 msgstr "Nlereanya Stream [ọhụrụ]"
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Nlereanya Onye na-enye Stream"
-
-#: stream_templates.php
 msgid "Template Association"
 msgstr "Njikọ Nlereanya"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "Ọ bụrụ na Nlereanya Eserese na Ndebiri Data a jikọtara na Onye na-enye Stream a, Nlereanya a ga-apụta dị ka Ejikọtara."
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Klaasị Achọpụtara"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "Dabere na Mgbasa Data na-abata, klaasị dị aṅaa dabara na Nlereanya Eserese a."
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "Nlereanya Eserese"
-
-#: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Aha nke Nlereanya Eserese ejikọtara na Onye na-enye Stream a."
-
-#: stream_templates.php
-msgid "Data Template"
-msgstr "Ndebiri Data"
-
-#: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Aha nke Ndebiri Data ejikọtara na Onye na-enye Stream a."
-
-#: stream_templates.php
-msgid "Data Source Names"
-msgstr "Aha Isi Iyi Data Gasị"
 
 #: stream_templates.php
 msgid "The Data Sources/Fields that are includes from this Stream Class"
 msgstr "Isi Iyi Data/Ogige ndị etinyere site na Klaasị Stream a"
 
 #: stream_templates.php
+msgid "The name of the Data Template that is mapped to this Stream Provider."
+msgstr "Aha nke Ndebiri Data ejikọtara na Onye na-enye Stream a."
+
+#: stream_templates.php
+msgid "The name of the Graph Template that is mapped to this Stream Provider."
+msgstr "Aha nke Nlereanya Eserese ejikọtara na Onye na-enye Stream a."
+
+#: stream_templates.php
 msgid "Unmapped"
 msgstr "Ejikọtaghị"
 
-#: stream_templates.php
-msgid "Not Associated"
-msgstr "Ejikọtaghị Ya"
-
-#: stream_templates.php
-msgid "No Data"
-msgstr "Enweghị Data"
-
-#: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "Ahụghị Nlereanya Onye na-enye Stream Ọ Bụla"
-
-#: stream_templates.php
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (Dabara)"
+#~ msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+#~ msgstr "Achọpụtara nri collectd site n'onye nnabata %s nwere ajentị %s, mana etọrọ Format na Collectd.  Gbanwee 'Format \"JSON\"' na faịlụ collectd.conf gị ma maliteghachi!"
+
+#~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+#~ msgstr "Maka isi iyi ụdị AMQP dị ka MQTT, Redis, Kafka, wdg., aha Isiokwu ahụ."
+
+#~ msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
+#~ msgstr "Ọ bụrụ na ị chọrọ ka etinye Ngwaọrụ Stream na Cacti, kaa igbe nhọrọ a."
+
+#~ msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
+#~ msgstr "Ọ bụrụ na ị chọrọ ka ọrụ Stream tọọ metadata dị mkpa nke Ngwaọrụ Cacti, kaa igbe a ma tọọ aha mkpado ndị dị n'okpuru."
+
+#~ msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
+#~ msgstr "Ọ bụrụ na ị chọrọ ịtọ NJ Mpụga Cacti n'akpaaka, a ga-eji aha mkpado a mee ka mmepụta na nhazi NJ Mpụga rụọ ọrụ n'akpaaka."
+
+#~ msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
+#~ msgstr "Ọ bụrụ na ị chọrọ ịtọ Ebe Cacti n'akpaaka, a ga-eji aha mkpado a mee ka mmepụta na nhazi Ebe rụọ ọrụ n'akpaaka."
+
+#~ msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
+#~ msgstr "Ọ bụrụ na ị chọrọ ịtọ Saịtị Cacti n'akpaaka, a ga-eji aha mkpado a mee ka mmepụta na nhazi Saịtị rụọ ọrụ n'akpaaka."
+
+#~ msgid "The server hostname to connect to."
+#~ msgstr "Aha onye nnabata sava a ga-ejikọta na ya."
+
+#~ msgid "The server port to connect to."
+#~ msgstr "Port sava a ga-ejikọta na ya."
