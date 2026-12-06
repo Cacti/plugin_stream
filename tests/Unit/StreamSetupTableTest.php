@@ -115,6 +115,9 @@ it('creates every table with the expected primary key', function () {
 	foreach ($GLOBALS['__test_db_calls'] as $call) {
 		if ($call['fn'] === 'api_plugin_db_table_create') {
 			$primaries[$call['table']] = $call['data']['primary'];
+
+			// Cacti puts the comment into CREATE TABLE unescaped, so a quote breaks the install
+			expect((string) ($call['data']['comment'] ?? ''))->not->toMatch("/['\"\\\\]/");
 		}
 	}
 
