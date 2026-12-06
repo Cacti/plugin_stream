@@ -378,44 +378,127 @@ its telemetry attaches to it, as the next section describes.
 A router or switch is often polled over SNMP and streams telemetry too, as
 Cisco's telemetry guides deploy it. Its telemetry then belongs on the polled
 Device, not on a Stream Device of its own. Such a sender **attaches** to the
-existing Device:
+existing Device, and the Device gets the telemetry graphs next to its SNMP
+graphs.
 
-* The Device keeps its Device Template, availability method and Data
-  Collector. Cacti's poller, spine or cmd.php, keeps polling its SNMP data
-  and deciding whether it is up; the plugin never changes its status.
-* It gets the data queries and Graph Templates of the Device Template the
-  sender would have had, such as Cisco IOS XR Telemetry Router. As for a new
-  Device, Cacti's automation creates the template's graphs and those of its
-  enabled Graph Rules; the rest are on the Create Graphs page. Interface graphs that
-  repeat the Device's SNMP interface graphs are left out unless **Create
-  Duplicate Interface Graphs** is on; their data queries are still added, so
-  they can be created on the Create Graphs page.
-* Its Stream data sources have no poller items, so the poller never sees
-  them. The receivers write them to Boost, as for a Stream Device.
-* When the telemetry stops, its data sources are handed to thold as
-  unavailable after the Device's **Stream Device Down Timeout**, which the
-  Device form shows for such Devices, and Data Streams > Devices shows
-  **Telemetry Silent**.
+### What stays the same
 
-A new sender attaches by the **Attach to Existing Devices** setting:
+* **Polling.** The Device keeps its Device Template, availability method
+  and Data Collector. Cacti's poller, spine or cmd.php, keeps polling its
+  SNMP data exactly as before. Neither needs any change: the telemetry data
+  sources use the Stream data input methods, which never get poller items,
+  so the poller never sees them.
+* **Status.** The poller alone decides whether the Device is up. The plugin
+  never changes the status of a polled Device, even when its telemetry
+  stops.
+* **Data Collector.** An administrator chooses it, as for any polled
+  Device. Unlike a Stream Device, an attached Device is never moved or
+  locked by the plugin.
+* **Storage.** The receivers write telemetry values to Boost
+  (`poller_output_boost`) and hand them to thold, as for a Stream Device.
 
-| Setting | A sender attaches to a polled Device whose |
-|---------|---------------------------------------------|
-| Never, Only Stream Devices | (never; senders only find Stream Devices) |
-| By Hostname or Address | hostname is the sender's name or address |
-| By Hostname, Address, Description or SNMP System Name (default) | hostname, description or SNMP system name is the sender's name; a hostname or system name also matches as the first part of a fully qualified name, so `asr9k-pe1` finds `asr9k-pe1.example.com` |
+### How a sender finds its Device
 
-A Device Rule can attach senders by another name with **Attach To Existing
-Device**, such as `|host:1|.example.com`. When several Devices match, none is
-chosen: the sender's data is not stored, it shows **Several Devices Match**
-under Needs Attention on Data Streams > Devices, and it is logged and
-emailed to the Escalation Email addresses.
+For every batch, a sender is matched to a Device in this order:
 
-On **Data Streams > Devices**, the link icon of a sender links it to a polled
-Device by hand, and the unlink icon detaches it. A detached sender is never
-attached again; with Device Automation on, its next data makes a Stream
-Device of its own. The Device keeps the graphs the sender fed. Receivers
-take up to five minutes to notice a change.
+1. **Its link.** A sender attached before, by name, by a rule or by hand,
+   uses the Device in its link (`stream_host_links`).
+2. **Its hostname.** A Device whose hostname is the sender's name or its
+   resolved address. A Stream Device is preferred over a polled one. Polled
+   Devices are skipped when **Attach to Existing Devices** is Never, or when
+   the sender was detached by hand.
+3. **A Device Rule.** With Device Automation on, the first matching rule
+   applies. A rule that ignores the sender ends the search. A rule with
+   **Attach To Existing Device** looks for a polled Device by the column it
+   names (Hostname, Description, SNMP System Name, or any of them) and the
+   name it gives, which can use substitutions such as `|host:1|.example.com`.
+4. **The setting.** With **Attach to Existing Devices** set to the default,
+   By Hostname, Address, Description or SNMP System Name, a polled Device
+   whose description is the sender's name, or whose hostname or SNMP system
+   name is the sender's name or starts with it followed by a dot, so
+   `asr9k-pe1` finds `asr9k-pe1.example.com`. This step works whether or not
+   Device Automation is on.
+5. **A new Stream Device**, when Device Automation is on and nothing
+   matched.
+
+| Attach to Existing Devices | Polled Devices a new sender finds |
+|----------------------------|-----------------------------------|
+| Never, Only Stream Devices | none; senders only find Stream Devices |
+| By Hostname or Address | hostname is the sender's name or address (step 2) |
+| By Hostname, Address, Description or SNMP System Name (default) | as above, plus description, SNMP system name and fully qualified names (step 4) |
+
+Only the main Cacti server attaches senders. A sender that reaches only a
+Data Collector that cannot reach the main server is attached once it can.
+
+### When several Devices match
+
+The plugin never guesses. When steps 3 or 4 find more than one Device, the
+sender attaches to none and its data is not stored. It is shown as **Several
+Devices Match**, listing the Device IDs, under **Needs Attention** on Data
+Streams > Devices, logged, and emailed to the Escalation Email addresses
+once a day. Link it by hand, or make the names unique; it is looked at again
+with every batch, so renaming a Device resolves it.
+
+### What the Device gets
+
+With the sender's first data, the Device gets the data queries and Graph
+Templates of the Device Template a new Stream Device of that sender would
+get from its provider, such as Cisco IOS XR Telemetry Router. A Device
+Rule's Device Template is not used for this. The Device's own Device
+Template does not change.
+
+* The data queries are added with the re-index method None; the Stream
+  poller re-runs them when the instances the sender reports change.
+* As for a new Device, Cacti's automation creates the Graph Templates'
+  graphs, and the graphs of the enabled Graph Rules of each data query. The
+  other graphs are on the Create Graphs page.
+* Interface queries carry `<overlaps>snmp_interface</overlaps>`. On a Device
+  that already has an SNMP interface data query, automation leaves out
+  their graphs, which would repeat the SNMP ones; the data queries are still
+  added, so those graphs can be created by hand. Check **Create Duplicate
+  Interface Graphs** to have automation create them too.
+* On a remote Data Collector, the Device is copied to the collector again.
+* This happens once per Device Template. Linking the sender to another
+  Device gives that Device the data queries too.
+
+### Linking and detaching by hand
+
+On **Data Streams > Devices**, the link icon of a sender links it to a
+polled Device chosen by name, and the unlink icon detaches it. The **Attached
+to Polled Devices** filter lists the attached senders.
+
+* **Link.** The sender's data goes to the chosen Device from its next batch.
+  A Stream Device it fed before stops receiving and can be deleted. A link
+  made by hand or by a rule is never replaced by a name match.
+* **Detach.** The sender is never attached again, by name or by the
+  setting. With Device Automation on, its next data makes a Stream Device of
+  its own. The Device keeps the data queries and graphs the sender fed,
+  which stop receiving; delete them if they are no longer wanted.
+* Receivers take up to five minutes to notice either change.
+
+### Telemetry that goes silent
+
+The Device's **Stream Device Down Timeout**, which the Device form shows for
+Devices with attached senders, decides when the telemetry is silent. After
+that long without data:
+
+* its data sources are handed to thold as unavailable (`U`), so thresholds
+  show the reading as unknown instead of the last value;
+* Data Streams > Devices shows **Telemetry Silent**, and Data Streams > Data
+  Sources shows the data sources as Silent;
+* the Device stays up as long as the poller reaches it.
+
+### States on Data Streams > Devices
+
+| State | Meaning |
+|-------|---------|
+| Attached | The sender's data is stored on this polled Device. |
+| Attached, Received Elsewhere | The sender reports to a Data Collector other than the one that polls its Device. Its data is stored all the same; see below. |
+| Telemetry Silent | Nothing has arrived for longer than the Device's timeout. The poller still decides whether the Device is up. |
+| Several Devices Match | More than one Device matches the sender, so its data is not stored. |
+| Detached | The sender was detached by hand and has no Device yet; with Device Automation on, its next data makes a Stream Device of its own, which then shows its usual state. |
+
+### Data Collectors
 
 A polled Device's Data Collector is chosen by an administrator, so a sender
 can report to a different collector than the one that polls its Device. Its
@@ -424,6 +507,30 @@ Received Elsewhere**. If that collector cannot reach the main server, the
 sender's data is lost until it can, because only the main server knows the
 Device. Point the sender at its Device's own Data Collector to avoid that.
 
+### Example
+
+A Cisco ASR 9000 is a Cacti Device `Core Router PE1`, hostname `10.0.0.1`,
+polled over SNMP with the Cisco Router Device Template. Its SNMP system name
+is `asr9k-pe1.example.com`. It streams telemetry through Telegraf, whose
+`source` tag is the router's hostname, `asr9k-pe1`.
+
+1. The first telemetry batch finds no Device by the name `asr9k-pe1`, so
+   step 4 looks further and finds `Core Router PE1` by its SNMP system name.
+2. The sender attaches to it, and the Device gets the eight data queries of
+   Cisco IOS XR Telemetry Router. Automation creates the CPU, memory, BGP,
+   optics and sensor graphs, and leaves out the telemetry interface graphs,
+   as the Device already has SNMP interface graphs.
+3. spine keeps polling the router's SNMP items and deciding whether it is
+   up; the receivers write the telemetry values to Boost.
+4. When the telemetry stops for longer than the Device's timeout, its data
+   sources show as unavailable in thold, and the router stays up.
+
+### Moving from a Stream Device
+
+A Stream Device cannot become a polled Device, as Cacti keeps its
+availability method. To poll a router that already has a Stream Device, add
+it as an SNMP Device, link its sender to that Device on Data Streams >
+Devices, and delete the Stream Device.
 ## Permissions and settings
 
 Grant the **Data Stream Administration** realm to users who need to manage
@@ -634,6 +741,11 @@ Current limitations:
 * A sender attached to a polled Device that reports to another Data
   Collector loses its data while that collector cannot reach the main
   server.
+* The data queries an attached Device gets come from its provider's default
+  Device Template; a Device Rule's Device Template is not used for them.
+* Detaching a sender leaves its data queries and graphs on the Device.
+* Attached Devices on remote Data Collectors have been tested on the main
+  server only.
 * Cisco QoS paths (`Cisco-IOS-XE-qos-oper`, `Cisco-IOS-XR-qos-ma-oper`) have no
   templates: their instances are class names, which repeat across interfaces
   and policies.
