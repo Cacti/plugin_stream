@@ -631,7 +631,7 @@ it('stores Cisco telemetry by the router or switch Telegraf decoded it for, and 
 					}
 				}
 
-				expect($names)->toHaveKey(substr($field['query_name'], 0, 40), "$name stores {$field['query_name']}");
+				expect($names)->toHaveKey($field['query_name'], "$name stores {$field['query_name']}");
 			}
 		}
 	}

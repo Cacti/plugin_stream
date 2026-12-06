@@ -85,6 +85,27 @@ it('seeds the built-in stream providers and their default receivers', function (
 	expect($receiverSeeds)->toHaveCount(4);
 });
 
+it('widens the field columns that older installs created 40 characters wide', function () {
+	stream_test_set_db_fetch_cell_prepared_return(40);
+
+	try {
+		stream_setup_table();
+	} finally {
+		stream_test_set_db_fetch_cell_prepared_return(null);
+	}
+
+	$alters = array_values(array_map(function ($call) {
+		return $call['sql'];
+	}, array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] === 'db_execute' && strpos($call['sql'], 'MODIFY `field`') !== false;
+	})));
+
+	expect($alters)->toBe(array(
+		"ALTER TABLE `stream_metrics` MODIFY `field` varchar(191) DEFAULT ''",
+		"ALTER TABLE `stream_metrics_last` MODIFY `field` varchar(191) NOT NULL DEFAULT ''",
+	));
+});
+
 it('creates every table with the expected primary key', function () {
 	stream_setup_table();
 

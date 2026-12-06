@@ -851,7 +851,7 @@ function stream_detect_templates_and_store(&$saves) {
 		$sql_params[] = (int) $s['host_id'];
 		$sql_params[] = max(0, min(255, (int) round((float) ($s['interval'] ?? 0))));
 		$sql_params[] = substr((string) ($s['dstype'] ?? 'gauge'), 0, 10);
-		$sql_params[] = substr((string) $s['field'], 0, 40);
+		$sql_params[] = substr((string) $s['field'], 0, 191);
 		$sql_params[] = substr((string) $s['class'], 0, 191);
 		$sql_params[] = substr($s['class_index'], 0, 191);
 		$sql_params[] = substr(stream_rrd_value((string) $s['value'], (string) ($s['dstype'] ?? 'gauge'), (float) ($s['scale'] ?? 1)), 0, 40);

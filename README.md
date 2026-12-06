@@ -353,9 +353,11 @@ Each router or switch becomes its own Cacti Device, named after the `source`
 tag the input sets, the hostname the device sends. Telegraf's own `host` tag,
 the Telegraf box, is not used for telemetry, so one Telegraf can decode for
 any number of devices. The measurement is the YANG encoding path, which can
-be up to about 120 characters; the class columns of the Stream tables are
-191 characters wide for it. Aliases set with the input's `aliases` option
-are recognized through the `path` tag, which keeps the full encoding path.
+be up to about 120 characters; the class, instance and field columns of the
+Stream tables are 191 characters wide for it and for long leaf names such as
+`class_stats/general_stats/pre_policy_matched_packets`. Aliases set with the
+input's `aliases` option are recognized through the `path` tag, which keeps
+the full encoding path.
 
 The templates cover these subscriptions, which are the ones Cisco's
 configuration guides use as examples:

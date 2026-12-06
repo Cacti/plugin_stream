@@ -308,7 +308,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
+	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(191)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'local_data_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -328,6 +328,9 @@ function stream_setup_table() {
 	stream_widen_column('stream_metrics', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
 	stream_widen_column('stream_metrics', 'class_index', 191, "varchar(191) NOT NULL DEFAULT ''");
 
+	// Telemetry leaves such as Cisco class_stats/general_stats/pre_policy_matched_packets run past 40 characters
+	stream_widen_column('stream_metrics', 'field', 191, "varchar(191) DEFAULT ''");
+
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -335,7 +338,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
+	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(191)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
@@ -350,6 +353,9 @@ function stream_setup_table() {
 	// Telemetry measurements are YANG encoding paths of up to about 120 characters, and NX-OS DME instances long dn paths
 	stream_widen_column('stream_metrics_last', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
 	stream_widen_column('stream_metrics_last', 'class_index', 191, "varchar(191) NOT NULL DEFAULT ''");
+
+	// field is part of the primary key, so fields cut to a common prefix would overwrite each other's row
+	stream_widen_column('stream_metrics_last', 'field', 191, "varchar(191) NOT NULL DEFAULT ''");
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');

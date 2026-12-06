@@ -34,8 +34,8 @@
  * metrics carry UTC timestamps, which are used.
  */
 
-/** The longest class_index and field that stream_metrics_last stores. */
-const STREAM_IOT_NAME_LENGTH = 40;
+/** The longest class, class_index and field that stream_metrics_last stores. */
+const STREAM_IOT_NAME_LENGTH = 191;
 
 /**
  * Turns an IoT value into a number: numbers as they are, booleans and the
