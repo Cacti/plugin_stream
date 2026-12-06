@@ -115,6 +115,28 @@ it('stores Sparkplug B metrics by the names their births gave the aliases', func
 	expect($node)->not->toHaveKey('Node Control/Rebirth');
 });
 
+it('converts Tasmota temperatures in F and pressures in mmHg or inHg to the C and hPa its graphs show', function () {
+	process_tasmota('tele/weather/SENSOR', '{"BME280":{"Temperature":77.0,"DewPoint":50,"Pressure":29.92,"Humidity":40},"TempUnit":"F","PressureUnit":"inHg"}', 9, 22);
+	process_tasmota('tele/garden/SENSOR', '{"BMP280":{"Temperature":21.5,"Pressure":760},"TempUnit":"C","PressureUnit":"mmHg"}', 9, 22);
+
+	$stored = stream_iot_stored();
+
+	expect($stored['weather']['BME280']['']['Temperature']['value'])->toBe('25')
+		->and($stored['weather']['BME280']['']['DewPoint']['value'])->toBe('10')
+		->and($stored['weather']['BME280']['']['Pressure']['value'])->toBe('1013.21')
+		->and($stored['weather']['BME280']['']['Humidity']['value'])->toBe('40')
+		->and($stored['garden']['BMP280']['']['Temperature']['value'])->toBe('21.5')
+		->and($stored['garden']['BMP280']['']['Pressure']['value'])->toBe('1013.25');
+});
+
+it('offers each provider only the transports a receiver parses it from', function () {
+	expect(stream_provider_methods('telegraf'))->toBe(array('http', 'mqtt', 'amqp'))
+		->and(stream_provider_methods('statsd'))->toContain('udp')
+		->and(stream_provider_methods('tasmota'))->toBe(array('mqtt'))
+		->and(stream_provider_methods('sparkplug'))->toBe(array('mqtt'))
+		->and(stream_provider_methods('unknown'))->toBe(array());
+});
+
 it('stores Tasmota sensors and state by device topic', function () {
 	foreach (stream_iot_fixture('tasmota.json') as $message) {
 		process_tasmota($message['topic'], $message['payload'], 9, 22);

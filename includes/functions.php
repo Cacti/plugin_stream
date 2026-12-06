@@ -1320,6 +1320,34 @@ function stream_amqp_dispatch(array $receiver, string $body, string $routing_key
 }
 
 /**
+ * The transports a provider can be received over: the HTTPS endpoint
+ * parses Telegraf, collectd and StatsD, the UDP receiver only StatsD, the
+ * AMQP receiver the three of them, and the IoT providers' native parsers
+ * run only in the MQTT receiver.
+ *
+ * @param string $provider The provider name.
+ *
+ * @return array The methods: http, mqtt, udp and amqp.
+ */
+function stream_provider_methods(string $provider): array {
+	switch ($provider) {
+		case 'telegraf':
+		case 'collectd':
+			return array('http', 'mqtt', 'amqp');
+		case 'statsd':
+			return array('http', 'mqtt', 'udp', 'amqp');
+		case 'tasmota':
+		case 'shelly':
+		case 'zigbee2mqtt':
+		case 'esphome':
+		case 'sparkplug':
+			return array('mqtt');
+	}
+
+	return array();
+}
+
+/**
  * Determines whether a stream receiver (and its associated provider) is
  * currently enabled, caching the result per-receiver for up to one
  * minute to avoid repeated database lookups on high-frequency streams.

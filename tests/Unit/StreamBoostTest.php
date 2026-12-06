@@ -106,6 +106,15 @@ it('writes each value to the Stream data source that stores its field', function
 	));
 });
 
+it('keeps the sample scale of user named metrics whose name matches a catalogue entry', function () {
+	// ESPHome's catalogue scales energy (kWh) by 1000, but a sensor its user named energy may report Wh
+	$map = stream_build_data_source_map(7, array(),
+		array(array('local_data_id' => 61, 'snmp_query_id' => 5, 'snmp_index' => 'energy', 'data_source_name' => 'value', 'data_source_type_id' => 3)),
+		array(5 => array('provider' => 'esphome', 'catalogue' => 'esphome', 'class' => 'sensor', 'index_source' => 'field')));
+
+	expect(array_column(array_merge(...array_values($map)), 'scale', 'local_data_id'))->toBe(array(61 => null));
+});
+
 it('leaves out collectd rates meant for counting data sources', function () {
 	$map   = stream_test_boost_map();
 	$saves = array(stream_test_save(902, 'interface', 'eth0', 'if_octets_rx', 812.4, 'gauge'));

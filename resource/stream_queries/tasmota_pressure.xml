@@ -19,7 +19,7 @@
 			<query_name>index</query_name>
 		</sensor>
 		<Pressure>
-			<name>Air pressure in PressureUnit (hPa by default, mmHg/inHg with SetOption24)</name>
+			<name>Air pressure in hPa (mmHg and inHg are converted)</name>
 			<direction>output</direction>
 			<query_name>Pressure</query_name>
 		</Pressure>

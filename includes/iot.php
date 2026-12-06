@@ -237,6 +237,10 @@ function process_tasmota(string $topic, string $payload, int $receiver_id, int $
 
 	$summed = array('Power', 'ApparentPower', 'ReactivePower', 'Current', 'Total', 'Today', 'Yesterday', 'Period', 'ExportActive');
 
+	// The graphs show hPa and degrees C, Tasmota's defaults; SetOption8 and SetOption24 change the units of the whole message
+	$temp_unit     = strtoupper((string) ($json['TempUnit'] ?? 'C'));
+	$pressure_unit = strtolower((string) ($json['PressureUnit'] ?? 'hPa'));
+
 	foreach ($json as $class => $object) {
 		if (!is_array($object) || array_is_list($object)) {
 			continue;
@@ -274,11 +278,40 @@ function process_tasmota(string $topic, string $payload, int $receiver_id, int $
 				$value = in_array($field, $summed, true) ? (string) array_sum($numbers) : $numbers[0];
 			}
 
-			$rows[] = stream_iot_row($row_base, $catalogue, (string) $field, $value);
+			$rows[] = stream_iot_row($row_base, $catalogue, (string) $field, stream_tasmota_unit_value((string) $field, $value, $temp_unit, $pressure_unit));
 		}
 	}
 
 	return stream_iot_store($rows, $provider_id);
+}
+
+/**
+ * Converts a Tasmota temperature to degrees C and a pressure to hPa, the
+ * units its graphs show, from the TempUnit and PressureUnit of its message.
+ *
+ * @param string $field         The field name.
+ * @param mixed  $value         The value as received.
+ * @param string $temp_unit     TempUnit, upper case: C or F.
+ * @param string $pressure_unit PressureUnit, lower case: hpa, mmhg or inhg.
+ *
+ * @return mixed The converted value, or the value unchanged.
+ */
+function stream_tasmota_unit_value(string $field, $value, string $temp_unit, string $pressure_unit) {
+	if (!is_numeric($value)) {
+		return $value;
+	}
+
+	if ($temp_unit == 'F' && in_array($field, array('Temperature', 'DewPoint'), true)) {
+		return round(((float) $value - 32) * 5 / 9, 2);
+	}
+
+	$to_hpa = array('mmhg' => 1.333224, 'inhg' => 33.863886, 'kpa' => 10);
+
+	if (isset($to_hpa[$pressure_unit]) && in_array($field, array('Pressure', 'SeaPressure'), true)) {
+		return round((float) $value * $to_hpa[$pressure_unit], 2);
+	}
+
+	return $value;
 }
 
 /**

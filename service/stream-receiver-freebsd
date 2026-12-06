@@ -50,7 +50,16 @@ global $global, $cacti_base;
 
 print 'NOTE: Starting Stream Collection' . PHP_EOL;
 
-$streams = db_fetch_assoc('SELECT * FROM stream_receivers');
+// only the enabled daemon receivers of this Data Collector, as the Linux service starts
+$streams = db_fetch_assoc_prepared('SELECT sr.*
+	FROM stream_receivers AS sr
+	INNER JOIN stream_providers AS sp
+	ON sp.id = sr.provider_id
+	WHERE sr.enabled = "on"
+	AND sp.enabled = "on"
+	AND sp.method IN ("mqtt", "udp", "amqp")
+	AND sr.poller_id = ?',
+	array($config['poller_id']));
 
 if (!empty($streams)) {
 	foreach ($streams as $stream) {

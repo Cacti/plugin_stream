@@ -195,6 +195,26 @@ function check_processes() {
 
 	$php_binary = read_config_option('path_php_binary');
 
+	// Stop the children of receivers that were disabled or removed, so an AMQP consumer or a UDP port is released
+	$enabled = array_column($streams, 'id', 'id');
+
+	$running = db_fetch_assoc_prepared('SELECT pid, taskname
+		FROM processes
+		WHERE tasktype = ?
+		AND taskname LIKE ?
+		AND taskid = ?',
+		array('stream', 'child:%', $config['poller_id']));
+
+	foreach($running as $task) {
+		$id = (int) substr($task['taskname'], 6);
+
+		if (!isset($enabled[$id]) && $task['pid'] > 0 && posix_kill($task['pid'], 0)) {
+			cacti_log(sprintf('Stopping the Stream Receiver with the id:%s, which is disabled or removed.', $id), false, 'STREAM');
+
+			posix_kill($task['pid'], SIGINT);
+		}
+	}
+
 	foreach($streams as $stream) {
 		$start = false;
 

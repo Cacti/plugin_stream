@@ -98,9 +98,10 @@ function stream_build_data_source_map(int $host_id, array $plain, array $indexed
 		if (($stream['index_source'] ?? 'class_index') == 'class') {
 			$key = stream_data_source_key($host_id, $provider, (string) $row['snmp_index'], '*', $name);
 		} elseif (($stream['index_source'] ?? '') == 'field') {
-			// One data source per user named metric: the index is the field, catalogued under the catalogue class if at all
+			// One data source per user named metric.  A user chosen name that happens to match a catalogue entry
+			// says nothing about its unit, so each sample keeps the scale its parser set from discovery
 			$key   = stream_data_source_key($host_id, $provider, $class, '', (string) $row['snmp_index']);
-			$field = stream_catalogue_field($catalogue, (string) ($stream['catalogue_class'] ?? $class), (string) $row['snmp_index']);
+			$field = array();
 		} else {
 			$key = stream_data_source_key($host_id, $provider, $class, (string) $row['snmp_index'], $name);
 		}

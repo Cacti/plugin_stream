@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Keep the discovery scale of user named ESPHome and Sparkplug B metrics whose name matches a catalogue entry, instead of applying the catalogue scale.
+- Convert Tasmota temperatures in F to degrees C and pressures in mmHg, inHg or kPa to hPa, the units their graphs show.
+- The receiver service stops the children of disabled or removed receivers, a disabled AMQP receiver leaves its messages queued instead of discarding them, and the FreeBSD service starts only enabled daemon receivers of its Data Collector.
+- Offer each Provider only the methods its receivers parse, and refuse to save another pair, such as an IoT provider over HTTP.
 - Let `<requires>` in a Stream Data Query list alternatives separated by `|`. The NX-OS BGP Peers query requires `msgRcvd|acceptedPaths`, because NX-OS reports message counters and prefix counts on different objects, and requiring `msgRcvd` alone left the BGP Prefixes graphs without data.
 - Offer UDP and AMQP in the Provider Method dropdown; saving a UDP or AMQP provider used to switch it to HTTP.
 - Keep the plugin working on Cacti releases without the core Stream changes: `includes/constants.php` defines the core constants it relies on when core does not, so the Stream poller no longer stops on `DATA_INPUT_TYPE_STREAM_QUERY` and gets the plugin disabled.

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 17:52-0500\n"
+"POT-Creation-Date: 2026-12-06 18:11-0500\n"
 "PO-Revision-Date: 2024-11-12 14:53-0500\n"
 "Last-Translator: whsir <wh@whsir.com>\n"
 "Language-Team: Chinese (Simplified) <http://translate.cacti.net/projects/cacti/audit/zh-CN/>\n"
@@ -871,6 +871,11 @@ msgstr "禁用"
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enable"
 msgstr "启用"
+
+#: stream_providers.php
+#, php-format
+msgid "The %s Provider cannot receive data over %s."
+msgstr "%s 提供程序无法通过 %s 接收数据。"
 
 #: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."

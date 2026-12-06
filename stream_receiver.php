@@ -469,12 +469,20 @@ function start_amqp_receiver($receiver) {
 
 		debug("Consuming exchange $exchange on $server:$port through queue $queue");
 
-		$channel->basic_consume($queue, 'cacti-' . $config['poller_id'] . '-' . $receiver['id'], false, false, false, false, function ($message) use (&$receiver) {
+		$consumer = 'cacti-' . $config['poller_id'] . '-' . $receiver['id'];
+
+		$channel->basic_consume($queue, $consumer, false, false, false, false, function ($message) use (&$receiver, $channel, $consumer) {
 			global $statsd_states;
 
-			if (is_receiver_enabled($receiver['id'])) {
-				stream_amqp_dispatch($receiver, (string) $message->getBody(), (string) $message->getRoutingKey(), $statsd_states);
+			// A disabled receiver leaves its messages queued and stops consuming, rather than discarding them
+			if (!is_receiver_enabled($receiver['id'])) {
+				$message->nack(true);
+				$channel->basic_cancel($consumer);
+
+				return;
 			}
+
+			stream_amqp_dispatch($receiver, (string) $message->getBody(), (string) $message->getRoutingKey(), $statsd_states);
 
 			$message->ack();
 		});

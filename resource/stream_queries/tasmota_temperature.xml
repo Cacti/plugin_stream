@@ -19,7 +19,7 @@
 			<query_name>index</query_name>
 		</sensor>
 		<Temperature>
-			<name>Temperature in TempUnit (C by default, F with SetOption8 1)</name>
+			<name>Temperature in degrees C (F is converted)</name>
 			<direction>output</direction>
 			<query_name>Temperature</query_name>
 		</Temperature>

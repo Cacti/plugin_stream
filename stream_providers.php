@@ -24,6 +24,7 @@
 
 chdir('../../');
 require('./include/auth.php');
+require_once('./plugins/stream/includes/functions.php');
 
 $stream_actions = array(
 	1 => __('Delete', 'streams'),
@@ -84,6 +85,12 @@ function form_save() {
 		$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^(telegraf|collectd|statsd|tasmota|shelly|zigbee2mqtt|esphome|sparkplug)$', false, 3);
 		$save['method']   = form_input_validate(get_nfilter_request_var('method'), 'method', '^(http|mqtt|udp|amqp)$', false, 3);
 		$save['enabled']  = isset_request_var('enabled') ? 'on':'';
+
+		// A provider can only be reached through the transports its receivers parse
+		if (!is_error_message() && !in_array($save['method'], stream_provider_methods($save['provider']), true)) {
+			raise_message('stream_method', __('The %s Provider cannot receive data over %s.', $save['provider'], strtoupper($save['method']), 'stream'), MESSAGE_LEVEL_ERROR);
+			$_SESSION['sess_error_fields']['method'] = 'method';
+		}
 
 		if (!is_error_message()) {
 			$id = sql_save($save, 'stream_providers');
@@ -351,6 +358,40 @@ function provider_edit() {
 	html_end_box(true, true);
 
 	form_save_button('stream_providers.php', 'return');
+
+	$methods = array();
+
+	foreach (array_keys($fields_provider_edit['provider']['array']) as $name) {
+		$methods[$name] = stream_provider_methods($name);
+	}
+
+	?>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
+	var providerMethods = <?php print json_encode($methods); ?>;
+
+	// Offer only the transports the selected Provider can be reached through
+	function setProviderMethods() {
+		var allowed = providerMethods[$('#provider').val()] || [];
+
+		$('#method option').each(function() {
+			$(this).prop('disabled', allowed.indexOf($(this).val()) < 0);
+		});
+
+		if (allowed.length && allowed.indexOf($('#method').val()) < 0) {
+			$('#method').val(allowed[0]);
+		}
+
+		if ($('#method').selectmenu('instance')) {
+			$('#method').selectmenu('refresh');
+		}
+	}
+
+	$(function() {
+		setProviderMethods();
+		$('#provider').change(setProviderMethods);
+	});
+	</script>
+	<?php
 }
 
 /**
