@@ -8,6 +8,7 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 * Seamless integration with Cacti 1.2.32 and above
 * Telegraf and collectd over HTTPS, MQTT and AMQP, and statsd (with its own aggregation, like the statsd daemon) over UDP, HTTPS, MQTT and AMQP
 * Tasmota, Shelly (Gen1 and Gen2+), Zigbee2MQTT, ESPHome and Sparkplug B devices over MQTT, each physical device a Cacti Device
+* Cisco IOS XE, IOS XR and NX-OS model-driven telemetry through Telegraf's `cisco_telemetry_mdt` input, each router or switch a Cacti Device
 * Leverages Cacti Graph and Data Templating engines
 * Discovers Devices from Stream data and automatically creates Cacti Devices and Graphs
 * Marks Stream Devices up or down by how long ago their data last arrived
@@ -79,6 +80,9 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 | Zigbee2MQTT Device | Facilities Related | when reported: Link Quality, Battery, Temperature, Humidity, Air Pressure, Illuminance, Carbon Dioxide, Volatile Organic Compounds, Particulate Matter, Power, Current, Energy Use, Occupancy, Contact, Thermostat, Heating Demand |
 | ESPHome Node | Facilities Related | per sensor, total, binary sensor and switch, labelled with its unit |
 | Sparkplug B Device | Generic Device | per edge node or device metric, labelled with its engineering unit |
+| Cisco IOS XE Telemetry Device | Network Switch | CPU Utilization; per interface: Interface Traffic, Packets, Errors and Drops; per memory pool, sensor, transceiver, BGP neighbor and PoE port: Memory Pool, Environment Sensor, Optical Power, Transceiver Temperature, BGP Prefixes, BGP Messages, PoE Power |
+| Cisco IOS XR Telemetry Router | Network Router | per interface: Interface Traffic, Packets, Errors and Drops, Interface Data Rate; per node: CPU Utilization, Memory; per BGP neighbor, optics port and sensor: BGP Prefixes, BGP Messages, Optical Power, Optics Temperature, Environment Sensor |
+| Cisco NX-OS Telemetry Switch | Network Switch | CPU Utilization, Memory, Load Average; per interface direction: Interface Traffic, Packets; per sensor, fan, power supply and BGP peer: Temperature, Fan Speed, Power Supply, BGP Prefixes, BGP Messages |
 
 Both Telegraf host templates also carry application data queries. A query
 whose application does not report on the host finds nothing and creates no
@@ -103,7 +107,9 @@ When **Enable Device Automation** creates a Device, it gets the template of
 its provider: collectd Linux Host for collectd, Telegraf StatsD Application
 when the first Telegraf metric carries a statsd `metric_type` tag, and
 Telegraf Windows Host when the first batch includes a Windows `win_*`
-measurement, and Telegraf Linux Host for other Telegraf metrics. IoT
+measurement, a Cisco telemetry template when the batch includes a Cisco
+encoding path (`Cisco-IOS-XE-...` for IOS XE, `Cisco-IOS-XR-...` for IOS XR,
+other catalogued paths for NX-OS), and Telegraf Linux Host for other Telegraf metrics. IoT
 providers get their own template, Shelly by the generation of its topics.
 Cacti's automation then creates the template's graphs.
 
@@ -323,6 +329,43 @@ Tasmota, Shelly, Zigbee2MQTT and ESPHome send no time zone with their data,
 so values are stored at the time they arrive; Sparkplug B's UTC timestamps
 are used as sent.
 
+### Cisco model-driven telemetry
+
+Routers and switches stream to Telegraf's `cisco_telemetry_mdt` input (gRPC
+dial-out or TCP), and Telegraf sends the decoded metrics on to a Telegraf
+receiver over HTTPS, MQTT or AMQP, as for any other Telegraf metrics:
+
+```toml
+[[inputs.cisco_telemetry_mdt]]
+  transport = "grpc"
+  service_address = ":57000"
+
+[[outputs.http]]
+  url = "https://cacti.example.com/cacti/plugins/stream/stream.php"
+  data_format = "json"
+```
+
+Each router or switch becomes its own Cacti Device, named after the `source`
+tag the input sets, the hostname the device sends. Telegraf's own `host` tag,
+the Telegraf box, is not used for telemetry, so one Telegraf can decode for
+any number of devices. The measurement is the YANG encoding path, which can
+be up to about 120 characters; the class columns of the Stream tables are
+191 characters wide for it. Aliases set with the input's `aliases` option
+are recognized through the `path` tag, which keeps the full encoding path.
+
+The templates cover these subscriptions, which are the ones Cisco's
+configuration guides use as examples:
+
+| Platform | Encoding paths |
+|----------|----------------|
+| IOS XE | `Cisco-IOS-XE-interfaces-oper:interfaces/interface` and `.../interface/statistics`, `Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization`, `Cisco-IOS-XE-memory-oper:memory-statistics/memory-statistic`, `Cisco-IOS-XE-environment-oper:environment-sensors/environment-sensor`, `Cisco-IOS-XE-transceiver-oper:transceiver-oper-data/transceiver`, `Cisco-IOS-XE-bgp-oper:bgp-state-data/neighbors/neighbor`, `Cisco-IOS-XE-poe-oper:poe-oper-data/poe-port-detail` |
+| IOS XR | `Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/generic-counters` (or the cumulative `.../interface/generic-counters`), `.../latest/data-rate`, `Cisco-IOS-XR-wdsysmon-fd-oper:system-monitoring/cpu-utilization`, `Cisco-IOS-XR-nto-misc-oper:memory-summary/nodes/node/summary`, `Cisco-IOS-XR-ipv4-bgp-oper:bgp/instances/instance/instance-active/default-vrf/neighbors/neighbor`, `Cisco-IOS-XR-controller-optics-oper:optics-oper/optics-ports/optics-port/optics-info`, `Cisco-IOS-XR-envmon-oper:environmental-monitoring/rack/nodes/node/sensor-types/sensor-type/sensor-names/sensor-name` |
+| NX-OS | DME paths `sys/intf`, `sys/procsys`, `sys/ch`, `sys/bgp`, and the NX-API path `show system resources` |
+
+IOS XR reports optical power and temperature in hundredths, which the graphs
+divide back. NX-OS DME instances are their `dn`, so interface input and output
+counters (`.../dbgIfIn` and `.../dbgIfOut`) are separate instances.
+
 ## Permissions and settings
 
 Grant the **Data Stream Administration** realm to users who need to manage
@@ -519,7 +562,16 @@ sudo systemctl restart stream-receiver
 
 ## Possible Bugs and Feature Enhancements
 
-The Telegraf and collectd Stream Providers are supported. A statsd Stream Provider is not available.
+Current limitations:
+
+* A Cisco router or switch that streams telemetry and is also polled over
+  SNMP, as Cisco's documentation commonly deploys them, is not supported yet.
+  A Stream Device's availability is locked to Stream, and the Device would be
+  both polled and streamed. Until that is supported, keep the SNMP Device and
+  the telemetry Device separate.
+* Cisco QoS paths (`Cisco-IOS-XE-qos-oper`, `Cisco-IOS-XR-qos-ma-oper`) have no
+  templates: their instances are class names, which repeat across interfaces
+  and policies.
 
 Bug and feature enhancements for the stream plugin are handled in GitHub. If you find a first search the Cacti forums for a solution before creating an issue in GitHub.
 

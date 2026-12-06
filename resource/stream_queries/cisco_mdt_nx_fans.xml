@@ -1,0 +1,26 @@
+<interface>
+	<name>Cisco NX-OS - Fans</name>
+	<description>The Fans that a Cisco NX-OS stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>sys/ch</class>
+		<index_source>class_index</index_source>
+		<requires>speedInRpm</requires>
+	</stream>
+	<index_order>dn</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<dn>
+			<name>Fan</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</dn>
+		<speedInRpm>
+			<name>Fan speed (eqptFan)</name>
+			<direction>output</direction>
+			<query_name>speedInRpm</query_name>
+		</speedInRpm>
+	</fields>
+</interface>

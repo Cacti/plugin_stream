@@ -105,7 +105,7 @@ def load_catalogue(provider):
 	return {c['class']: c for c in doc['classes']}
 
 
-CATALOGUES = {p: load_catalogue(p) for p in ('telegraf', 'collectd', 'statsd', 'telegraf_statsd', 'tasmota', 'shelly', 'zigbee2mqtt', 'esphome', 'sparkplug')}
+CATALOGUES = {p: load_catalogue(p) for p in ('telegraf', 'collectd', 'statsd', 'telegraf_statsd', 'tasmota', 'shelly', 'zigbee2mqtt', 'esphome', 'sparkplug', 'cisco_mdt')}
 
 
 def cat_field(provider, cls, field):
@@ -162,6 +162,7 @@ CDEF_MS_PERCENT = 'ms_percent'   # milliseconds busy per second as a percent
 CDEF_WH_WATTS   = 'wh_watts'     # watt hours per second as watts
 CDEF_MWH_WATTS  = 'mwh_watts'    # milliwatt hours per second as watts
 CDEF_WMIN_WATTS = 'wmin_watts'   # watt minutes per second as watts
+CDEF_HUNDREDTHS = 'hundredths'   # IOS XR optics report hundredths of dBm, degrees, volts and mA
 
 # Stream CDEFs: name and items (type, value); type 4 is a special data source, 6 a number, 2 an operator (3 *, 4 /)
 CDEFS = {
@@ -169,6 +170,7 @@ CDEFS = {
 	CDEF_WH_WATTS:   ('Stream - Watt Hours per Second to Watts', [(4, 'CURRENT_DATA_SOURCE'), (6, '3600'), (2, '3')]),
 	CDEF_MWH_WATTS:  ('Stream - Milliwatt Hours per Second to Watts', [(4, 'CURRENT_DATA_SOURCE'), (6, '3.6'), (2, '3')]),
 	CDEF_WMIN_WATTS: ('Stream - Watt Minutes per Second to Watts', [(4, 'CURRENT_DATA_SOURCE'), (6, '60'), (2, '3')]),
+	CDEF_HUNDREDTHS: ('Stream - Hundredths to Units', [(4, 'CURRENT_DATA_SOURCE'), (6, '100'), (2, '4')]),
 }
 
 # A single value for metrics that their users name: ESPHome sensors and Sparkplug B metrics
@@ -694,6 +696,189 @@ DEVICES += [
 		'queries': [
 			user_metrics('node', 'Edge Node Metrics', 'node', DS_VALUE_GAUGE, 'Metric', '|query_unit|', line2, C['blue']),
 			user_metrics('device', 'Device Metrics', 'device', DS_VALUE_GAUGE, 'Metric', '|query_unit|', line2, C['green']),
+		],
+	},
+]
+
+
+# --------------------------------------------------------------------------
+# Cisco model-driven telemetry, decoded by Telegraf's cisco_telemetry_mdt
+# input.  The measurement is the YANG encoding path (IOS XE, IOS XR) or the
+# NX-OS DME or NX-API path, and the router or switch is the source tag.  What
+# a device sends depends on its subscriptions, so everything is a data query
+# that only lists what the device reports.
+# --------------------------------------------------------------------------
+
+XE_IF_STATS = 'Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics'
+XE_IF       = 'Cisco-IOS-XE-interfaces-oper:interfaces/interface'
+XE_CPU      = 'Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization'
+XE_MEMORY   = 'Cisco-IOS-XE-memory-oper:memory-statistics/memory-statistic'
+XE_ENV      = 'Cisco-IOS-XE-environment-oper:environment-sensors/environment-sensor'
+XE_BGP      = 'Cisco-IOS-XE-bgp-oper:bgp-state-data/neighbors/neighbor'
+XE_XCVR     = 'Cisco-IOS-XE-transceiver-oper:transceiver-oper-data/transceiver'
+XE_POE      = 'Cisco-IOS-XE-poe-oper:poe-oper-data/poe-port-detail'
+XR_COUNTERS = 'Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/generic-counters'
+XR_CUMULATE = 'Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/generic-counters'
+XR_RATE     = 'Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/data-rate'
+XR_CPU      = 'Cisco-IOS-XR-wdsysmon-fd-oper:system-monitoring/cpu-utilization'
+XR_MEMORY   = 'Cisco-IOS-XR-nto-misc-oper:memory-summary/nodes/node/summary'
+XR_BGP      = 'Cisco-IOS-XR-ipv4-bgp-oper:bgp/instances/instance/instance-active/default-vrf/neighbors/neighbor'
+XR_OPTICS   = 'Cisco-IOS-XR-controller-optics-oper:optics-oper/optics-ports/optics-port/optics-info'
+XR_ENV      = 'Cisco-IOS-XR-envmon-oper:environmental-monitoring/rack/nodes/node/sensor-types/sensor-type/sensor-names/sensor-name'
+
+
+def indexed(key, name, cls, index, index_title, fields, graphs, requires=None):
+	"""A query over the instances of a telemetry path, by the key tag the catalogue names."""
+	q = {'key': key, 'name': name, 'class': cls, 'index': index, 'index_title': index_title, 'fields': fields, 'graphs': graphs}
+
+	if requires:
+		q['requires'] = requires
+
+	return q
+
+
+def traffic_graphs(prefix, rx_bytes, tx_bytes, rx_pkts=None, tx_pkts=None, errors=()):
+	"""Traffic in bits, packets and errors of an interface counter path."""
+	graphs = [{'key': prefix + '_traffic', 'name': 'Interface Traffic', 'gclass': 'net', 'label': 'bits per second', 'items': [
+		area(rx_bytes, C['in'], 'Inbound', CDEF_BITS), line1(tx_bytes, C['out'], 'Outbound', CDEF_BITS)]}]
+
+	if rx_pkts:
+		graphs.append({'key': prefix + '_packets', 'name': 'Interface Packets', 'gclass': 'net', 'label': 'packets per second', 'items': [
+			area(rx_pkts, C['in'], 'Inbound'), line1(tx_pkts, C['out'], 'Outbound')]})
+
+	if errors:
+		colors = [C['red'], C['dorange'], C['purple'], C['pink'], C['yellow']]
+		graphs.append({'key': prefix + '_errors', 'name': 'Interface Errors and Drops', 'gclass': 'net', 'label': 'per second', 'items': [
+			line2(field, colors[n % len(colors)], label) if n < 2 else line1(field, colors[n % len(colors)], label) for n, (field, label) in enumerate(errors)]})
+
+	return graphs
+
+
+def bgp_graphs(prefix, prefixes, messages):
+	return [
+		{'key': prefix + '_prefixes', 'name': 'BGP Prefixes', 'gclass': 'net', 'label': 'prefixes', 'items': [
+			line2(field, color, label) for (field, label), color in zip(prefixes, [C['green'], C['blue'], C['orange']])]},
+		{'key': prefix + '_messages', 'name': 'BGP Messages', 'gclass': 'net', 'label': 'messages per second', 'items': [
+			area(messages[0][0], C['in'], messages[0][1])] + [line1(field, color, label) for (field, label), color in zip(messages[1:], [C['out'], C['teal'], C['purple']])]},
+	]
+
+
+DEVICES += [
+	{
+		'key': 'cisco_iosxe', 'name': 'Cisco IOS XE Telemetry Device', 'class': 'switch', 'provider': 'cisco_mdt', 'stream_provider': 'telegraf',
+		'prefix': 'Cisco IOS XE', 'min_default': 'U',
+		'data': [],
+		'queries': [
+			indexed('xe_if_stats', 'Interface Statistics', XE_IF_STATS, 'name', 'Interface',
+				['in_octets', 'out_octets', 'in_unicast_pkts', 'out_unicast_pkts', 'in_errors', 'out_errors', 'in_discards', 'out_discards', 'in_crc_errors'],
+				traffic_graphs('xe_if_stats', 'in_octets', 'out_octets', 'in_unicast_pkts', 'out_unicast_pkts',
+					[('in_errors', 'Errors In'), ('out_errors', 'Errors Out'), ('in_discards', 'Discards In'), ('out_discards', 'Discards Out'), ('in_crc_errors', 'CRC Errors')])),
+			indexed('xe_if', 'Interfaces', XE_IF, 'name', 'Interface',
+				['statistics/in_octets', 'statistics/out_octets_64', 'statistics/in_unicast_pkts', 'statistics/out_unicast_pkts', 'statistics/out_errors',
+					'statistics/out_discards', 'statistics/in_crc_errors'],
+				traffic_graphs('xe_if', 'statistics/in_octets', 'statistics/out_octets_64', 'statistics/in_unicast_pkts', 'statistics/out_unicast_pkts',
+					[('statistics/out_errors', 'Errors Out'), ('statistics/out_discards', 'Discards Out'), ('statistics/in_crc_errors', 'CRC Errors')]),
+				'statistics/in_octets'),
+			single('xe_cpu', 'CPU', XE_CPU, ['five_seconds', 'one_minute', 'five_minutes'],
+				[{'key': 'xe_cpu', 'name': 'CPU Utilization', 'gclass': 'cpu', 'label': 'percent', 'upper': 100, 'items': [
+					area('five_seconds', C['blue'], '5 Seconds'), line2('one_minute', C['dorange'], '1 Minute'), line2('five_minutes', C['red'], '5 Minutes')]}]),
+			indexed('xe_memory', 'Memory Pools', XE_MEMORY, 'name', 'Memory Pool', ['used_memory', 'free_memory', 'total_memory'],
+				[{'key': 'xe_memory', 'name': 'Memory Pool', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+					area('used_memory', C['blue'], 'Used'), stack('free_memory', C['green'], 'Free'), line1('total_memory', C['slate'], 'Total')]}]),
+			indexed('xe_env', 'Environment Sensors', XE_ENV, 'name', 'Sensor', ['current_reading', 'high_normal_threshold', 'high_critical_threshold'],
+				[{'key': 'xe_env', 'name': 'Environment Sensor', 'gclass': 'health', 'label': 'reading', 'autoscale': 1, 'items': [
+					line2('current_reading', C['blue'], 'Reading'), line1('high_normal_threshold', C['orange'], 'High Normal'),
+					line1('high_critical_threshold', C['red'], 'High Critical')]}]),
+			indexed('xe_transceiver', 'Transceivers', XE_XCVR, 'name', 'Transceiver', ['input_power/instant', 'output_power/instant', 'internal_temp', 'laser_bias_current/instant'],
+				[{'key': 'xe_optical_power', 'name': 'Optical Power', 'gclass': 'net', 'label': 'dBm', 'autoscale': 1, 'items': [
+					line2('input_power/instant', C['in'], 'Receive'), line2('output_power/instant', C['out'], 'Transmit')]},
+				temperature_graph('xe_transceiver_temp', 'internal_temp', 'Transceiver Temperature')]),
+			indexed('xe_bgp', 'BGP Neighbors', XE_BGP, 'neighbor_id', 'Neighbor',
+				['installed_prefixes', 'prefix_activity/received/current_prefixes', 'prefix_activity/sent/current_prefixes',
+					'bgp_neighbor_counters/received/updates', 'bgp_neighbor_counters/sent/updates', 'bgp_neighbor_counters/received/keepalives'],
+				bgp_graphs('xe_bgp', [('installed_prefixes', 'Installed'), ('prefix_activity/received/current_prefixes', 'Received'), ('prefix_activity/sent/current_prefixes', 'Sent')],
+					[('bgp_neighbor_counters/received/updates', 'Updates Received'), ('bgp_neighbor_counters/sent/updates', 'Updates Sent'),
+						('bgp_neighbor_counters/received/keepalives', 'Keepalives Received')])),
+			indexed('xe_poe', 'PoE Ports', XE_POE, 'intf_name', 'Port', ['power_used', 'power_admin_max'],
+				[{'key': 'xe_poe', 'name': 'PoE Power', 'gclass': 'health', 'label': 'watts', 'items': [
+					area('power_used', C['green'], 'Used'), line1('power_admin_max', C['slate'], 'Maximum')]}]),
+		],
+	},
+	{
+		'key': 'cisco_iosxr', 'name': 'Cisco IOS XR Telemetry Router', 'class': 'router', 'provider': 'cisco_mdt', 'stream_provider': 'telegraf',
+		'prefix': 'Cisco IOS XR', 'min_default': 'U',
+		'data': [],
+		'queries': [
+			indexed('xr_counters', 'Interface Counters', XR_COUNTERS, 'interface_name', 'Interface',
+				['bytes_received', 'bytes_sent', 'packets_received', 'packets_sent', 'input_errors', 'output_errors', 'input_drops', 'output_drops', 'crc_errors'],
+				traffic_graphs('xr_counters', 'bytes_received', 'bytes_sent', 'packets_received', 'packets_sent',
+					[('input_errors', 'Errors In'), ('output_errors', 'Errors Out'), ('input_drops', 'Drops In'), ('output_drops', 'Drops Out'), ('crc_errors', 'CRC Errors')])),
+			indexed('xr_counters_all', 'Interface Counters (Cumulative)', XR_CUMULATE, 'interface_name', 'Interface',
+				['bytes_received', 'bytes_sent', 'packets_received', 'packets_sent', 'input_errors', 'output_errors', 'input_drops', 'output_drops', 'crc_errors'],
+				traffic_graphs('xr_counters_all', 'bytes_received', 'bytes_sent', 'packets_received', 'packets_sent',
+					[('input_errors', 'Errors In'), ('output_errors', 'Errors Out'), ('input_drops', 'Drops In'), ('output_drops', 'Drops Out'), ('crc_errors', 'CRC Errors')])),
+			indexed('xr_rate', 'Interface Data Rates', XR_RATE, 'interface_name', 'Interface', ['input_data_rate', 'output_data_rate', 'bandwidth'],
+				[{'key': 'xr_rate', 'name': 'Interface Data Rate', 'gclass': 'net', 'label': 'kbit/s', 'items': [
+					area('input_data_rate', C['in'], 'Inbound'), line1('output_data_rate', C['out'], 'Outbound'), line1('bandwidth', C['slate'], 'Bandwidth')]}]),
+			indexed('xr_cpu', 'CPU', XR_CPU, 'node_name', 'Node', ['total_cpu_one_minute', 'total_cpu_five_minute', 'total_cpu_fifteen_minute'],
+				[{'key': 'xr_cpu', 'name': 'CPU Utilization', 'gclass': 'cpu', 'label': 'percent', 'upper': 100, 'items': [
+					area('total_cpu_one_minute', C['blue'], '1 Minute'), line2('total_cpu_five_minute', C['dorange'], '5 Minutes'),
+					line2('total_cpu_fifteen_minute', C['red'], '15 Minutes')]}]),
+			indexed('xr_memory', 'Memory', XR_MEMORY, 'node_name', 'Node', ['ram_memory', 'free_physical_memory', 'free_application_memory'],
+				[{'key': 'xr_memory', 'name': 'Memory', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+					area('free_physical_memory', C['green'], 'Free Physical'), line2('free_application_memory', C['teal'], 'Free Application'),
+					line1('ram_memory', C['slate'], 'Total')]}]),
+			indexed('xr_bgp', 'BGP Neighbors', XR_BGP, 'neighbor_address', 'Neighbor',
+				['af_data/prefixes_accepted', 'af_data/prefixes_advertised', 'update_messages_in', 'update_messages_out', 'messages_received'],
+				bgp_graphs('xr_bgp', [('af_data/prefixes_accepted', 'Accepted'), ('af_data/prefixes_advertised', 'Advertised')],
+					[('update_messages_in', 'Updates Received'), ('update_messages_out', 'Updates Sent'), ('messages_received', 'All Messages Received')])),
+			indexed('xr_optics', 'Optics', XR_OPTICS, 'name', 'Optics Port', ['total_rx_power', 'total_tx_power', 'temperature'],
+				[{'key': 'xr_optical_power', 'name': 'Optical Power', 'gclass': 'net', 'label': 'dBm', 'autoscale': 1, 'items': [
+					line2('total_rx_power', C['in'], 'Receive', CDEF_HUNDREDTHS), line2('total_tx_power', C['out'], 'Transmit', CDEF_HUNDREDTHS)]},
+				{'key': 'xr_optics_temp', 'name': 'Optics Temperature', 'gclass': 'health', 'label': 'degrees', 'autoscale': 1, 'items': [
+					line2('temperature', C['red'], 'Temperature', CDEF_HUNDREDTHS)]}]),
+			indexed('xr_env', 'Environment Sensors', XR_ENV, 'name', 'Sensor', ['sensor_value', 'major_high_threshold', 'critical_high_threshold'],
+				[{'key': 'xr_env', 'name': 'Environment Sensor', 'gclass': 'health', 'label': 'reading', 'autoscale': 1, 'items': [
+					line2('sensor_value', C['blue'], 'Reading'), line1('major_high_threshold', C['orange'], 'Major High'),
+					line1('critical_high_threshold', C['red'], 'Critical High')]}]),
+		],
+	},
+	{
+		'key': 'cisco_nxos', 'name': 'Cisco NX-OS Telemetry Switch', 'class': 'switch', 'provider': 'cisco_mdt', 'stream_provider': 'telegraf',
+		'prefix': 'Cisco NX-OS', 'min_default': 'U',
+		'data': [],
+		'queries': [
+			indexed('nx_intf', 'Interface Counters', 'sys/intf', 'dn', 'Counter Object', ['octets', 'ucastPkts', 'errors', 'discards'],
+				[{'key': 'nx_intf_traffic', 'name': 'Interface Traffic', 'gclass': 'net', 'label': 'bits per second', 'items': [area('octets', C['in'], 'Traffic', CDEF_BITS)]},
+				{'key': 'nx_intf_packets', 'name': 'Interface Packets', 'gclass': 'net', 'label': 'packets per second', 'items': [
+					area('ucastPkts', C['in'], 'Unicast'), line2('errors', C['red'], 'Errors'), line1('discards', C['purple'], 'Discards')]}],
+				'octets'),
+			indexed('nx_cpu', 'CPU', 'sys/procsys', 'dn', 'Object', ['user', 'kernel', 'idle'],
+				[{'key': 'nx_cpu', 'name': 'CPU Utilization', 'gclass': 'cpu', 'label': 'percent', 'upper': 100, 'rigid': True, 'items': [
+					area('user', C['blue'], 'User'), stack('kernel', C['red'], 'Kernel'), stack('idle', C['gray'], 'Idle')]}], 'user'),
+			indexed('nx_memory', 'Memory', 'sys/procsys', 'dn', 'Object', ['curr', 'total'],
+				[{'key': 'nx_memory', 'name': 'Memory', 'gclass': 'mem', 'label': 'kilobytes', 'base': 1024, 'items': [
+					area('curr', C['blue'], 'Current'), line1('total', C['slate'], 'Total')]}], 'curr'),
+			indexed('nx_temperature', 'Temperature Sensors', 'sys/ch', 'dn', 'Sensor', ['tempValue', 'majorThresh', 'minorThresh'],
+				[{'key': 'nx_temperature', 'name': 'Temperature', 'gclass': 'health', 'label': 'degrees', 'autoscale': 1, 'items': [
+					line2('tempValue', C['red'], 'Temperature'), line1('minorThresh', C['orange'], 'Minor'), line1('majorThresh', C['purple'], 'Major')]}],
+				'tempValue'),
+			indexed('nx_fans', 'Fans', 'sys/ch', 'dn', 'Fan', ['speedInRpm'],
+				[{'key': 'nx_fans', 'name': 'Fan Speed', 'gclass': 'health', 'label': 'rpm', 'items': [area('speedInRpm', C['teal'], 'Speed')]}], 'speedInRpm'),
+			indexed('nx_power', 'Power Supplies', 'sys/ch', 'dn', 'Power Supply', ['pIn', 'pOut'],
+				[{'key': 'nx_power', 'name': 'Power Supply', 'gclass': 'health', 'label': 'watts', 'items': [
+					area('pOut', C['green'], 'Output'), line2('pIn', C['orange'], 'Input')]}], 'pOut'),
+			indexed('nx_bgp', 'BGP Peers', 'sys/bgp', 'dn', 'Peer', ['acceptedPaths', 'pfxSent', 'updateRcvd', 'updateSent', 'msgRcvd'],
+				bgp_graphs('nx_bgp', [('acceptedPaths', 'Accepted'), ('pfxSent', 'Sent')],
+					[('updateRcvd', 'Updates Received'), ('updateSent', 'Updates Sent'), ('msgRcvd', 'All Messages Received')]), 'msgRcvd'),
+			single('nx_resources', 'System Resources', 'show system resources',
+				['cpu_state_user', 'cpu_state_kernel', 'memory_usage_used', 'memory_usage_free', 'load_avg_1min', 'load_avg_5min', 'load_avg_15min'],
+				[{'key': 'nx_resources_cpu', 'name': 'CPU Utilization', 'gclass': 'cpu', 'label': 'percent', 'upper': 100, 'items': [
+					area('cpu_state_user', C['blue'], 'User'), stack('cpu_state_kernel', C['red'], 'Kernel')]},
+				{'key': 'nx_resources_memory', 'name': 'Memory', 'gclass': 'mem', 'label': 'kilobytes', 'base': 1024, 'items': [
+					area('memory_usage_used', C['blue'], 'Used'), stack('memory_usage_free', C['green'], 'Free')]},
+				{'key': 'nx_resources_load', 'name': 'Load Average', 'gclass': 'system', 'label': 'processes in the run queue', 'items': [
+					area('load_avg_1min', C['yellow'], '1 Minute'), line2('load_avg_5min', C['dorange'], '5 Minute'), line2('load_avg_15min', C['red'], '15 Minute')]}]),
 		],
 	},
 ]

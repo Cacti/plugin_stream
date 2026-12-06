@@ -44,6 +44,30 @@ function stream_create_definition($data) {
 }
 
 /**
+ * Widens a varchar column of an existing table, which
+ * api_plugin_db_table_create() leaves as it was created.
+ *
+ * @param string $table      The table.
+ * @param string $column     The column.
+ * @param int    $length     The length it needs.
+ * @param string $definition The column definition to give it.
+ *
+ * @return void
+ */
+function stream_widen_column(string $table, string $column, int $length, string $definition): void {
+	$current = (int) db_fetch_cell_prepared('SELECT CHARACTER_MAXIMUM_LENGTH
+		FROM information_schema.COLUMNS
+		WHERE TABLE_SCHEMA = DATABASE()
+		AND TABLE_NAME = ?
+		AND COLUMN_NAME = ?',
+		array($table, $column));
+
+	if ($current > 0 && $current < $length) {
+		db_execute("ALTER TABLE `$table` MODIFY `$column` $definition");
+	}
+}
+
+/**
  * Creates/upgrades this plugin's database tables (stream_providers,
  * stream_receivers, stream_metrics_last, stream_hosts,
  * stream_providers_templates, stream_classes_detected, etc.). Called
@@ -81,15 +105,7 @@ function stream_setup_table() {
 	api_plugin_db_table_create ('stream', 'stream_providers', stream_create_definition($data));
 
 	// zigbee2mqtt is longer than the 10 characters provider names used to have
-	$length = (int) db_fetch_cell("SELECT CHARACTER_MAXIMUM_LENGTH
-		FROM information_schema.COLUMNS
-		WHERE TABLE_SCHEMA = DATABASE()
-		AND TABLE_NAME = 'stream_providers'
-		AND COLUMN_NAME = 'provider'");
-
-	if ($length > 0 && $length < 20) {
-		db_execute("ALTER TABLE stream_providers MODIFY provider varchar(20) NOT NULL DEFAULT ''");
-	}
+	stream_widen_column('stream_providers', 'provider', 20, "varchar(20) NOT NULL DEFAULT ''");
 
 	/**
 	 * Built-in providers.  Upsert them so an upgrade corrects their definition
@@ -269,7 +285,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'provider_hash', 'type' => 'varchar(32)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'fields', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'data_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'graph_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -279,6 +295,9 @@ function stream_setup_table() {
 	$data['comment'] = 'Handles Mapped Data Templates to A stream provider';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_providers_templates', stream_create_definition($data));
+
+	// Telemetry measurements are YANG encoding paths of up to about 120 characters
+	stream_widen_column('stream_providers_templates', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
 
 	$data = array();
 	$data['columns'][] = array('name' => 'sequence', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'auto_increment' => true);
@@ -290,8 +309,8 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'local_data_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'rrd_name', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
@@ -305,6 +324,10 @@ function stream_setup_table() {
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_metrics', stream_create_definition($data));
 
+	// Telemetry measurements are YANG encoding paths of up to about 120 characters, and NX-OS DME instances long dn paths
+	stream_widen_column('stream_metrics', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
+	stream_widen_column('stream_metrics', 'class_index', 191, "varchar(191) NOT NULL DEFAULT ''");
+
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -313,8 +336,8 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
@@ -323,6 +346,10 @@ function stream_setup_table() {
 	$data['comment'] = 'Holds metrics coming in from a stream or topic without a Data Template association';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_metrics_last', stream_create_definition($data));
+
+	// Telemetry measurements are YANG encoding paths of up to about 120 characters, and NX-OS DME instances long dn paths
+	stream_widen_column('stream_metrics_last', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
+	stream_widen_column('stream_metrics_last', 'class_index', 191, "varchar(191) NOT NULL DEFAULT ''");
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -369,7 +396,7 @@ function stream_setup_table() {
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'fields', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['primary'] = ['provider_id', 'class'];
@@ -378,6 +405,9 @@ function stream_setup_table() {
 	$data['comment'] = 'Holds the sum of all classes and fields that have been detected since installation or when they were cleared';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_classes_detected', stream_create_definition($data));
+
+	// Telemetry measurements are YANG encoding paths of up to about 120 characters
+	stream_widen_column('stream_classes_detected', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
 
 	$data = array();
 	$data['columns'][] = array('name' => 'local_data_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');

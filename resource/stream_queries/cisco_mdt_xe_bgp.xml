@@ -1,0 +1,50 @@
+<interface>
+	<name>Cisco IOS XE - BGP Neighbors</name>
+	<description>The BGP Neighbors that a Cisco IOS XE stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XE-bgp-oper:bgp-state-data/neighbors/neighbor</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>neighbor_id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<neighbor_id>
+			<name>Neighbor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</neighbor_id>
+		<installed_prefixes>
+			<name>Prefixes installed from the neighbor</name>
+			<direction>output</direction>
+			<query_name>installed_prefixes</query_name>
+		</installed_prefixes>
+		<prefix_activity_received_current_prefixes>
+			<name>Current prefixes received</name>
+			<direction>output</direction>
+			<query_name>prefix_activity/received/current_prefixes</query_name>
+		</prefix_activity_received_current_prefixes>
+		<prefix_activity_sent_current_prefixes>
+			<name>Current prefixes sent</name>
+			<direction>output</direction>
+			<query_name>prefix_activity/sent/current_prefixes</query_name>
+		</prefix_activity_sent_current_prefixes>
+		<bgp_neighbor_counters_received_updates>
+			<name>BGP updates messages received</name>
+			<direction>output</direction>
+			<query_name>bgp_neighbor_counters/received/updates</query_name>
+		</bgp_neighbor_counters_received_updates>
+		<bgp_neighbor_counters_sent_updates>
+			<name>BGP updates messages sent</name>
+			<direction>output</direction>
+			<query_name>bgp_neighbor_counters/sent/updates</query_name>
+		</bgp_neighbor_counters_sent_updates>
+		<bgp_neighbor_counters_received_keepalives>
+			<name>BGP keepalives messages received</name>
+			<direction>output</direction>
+			<query_name>bgp_neighbor_counters/received/keepalives</query_name>
+		</bgp_neighbor_counters_received_keepalives>
+	</fields>
+</interface>

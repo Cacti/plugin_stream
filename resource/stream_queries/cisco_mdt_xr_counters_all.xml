@@ -1,0 +1,65 @@
+<interface>
+	<name>Cisco IOS XR - Interface Counters (Cumulative)</name>
+	<description>The Interface Counters (Cumulative) that a Cisco IOS XR stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/generic-counters</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>interface_name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<interface_name>
+			<name>Interface</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</interface_name>
+		<bytes_received>
+			<name>Bytes received</name>
+			<direction>output</direction>
+			<query_name>bytes_received</query_name>
+		</bytes_received>
+		<bytes_sent>
+			<name>Bytes sent</name>
+			<direction>output</direction>
+			<query_name>bytes_sent</query_name>
+		</bytes_sent>
+		<packets_received>
+			<name>Packets received</name>
+			<direction>output</direction>
+			<query_name>packets_received</query_name>
+		</packets_received>
+		<packets_sent>
+			<name>Packets sent</name>
+			<direction>output</direction>
+			<query_name>packets_sent</query_name>
+		</packets_sent>
+		<input_errors>
+			<name>Input errors</name>
+			<direction>output</direction>
+			<query_name>input_errors</query_name>
+		</input_errors>
+		<output_errors>
+			<name>Output errors</name>
+			<direction>output</direction>
+			<query_name>output_errors</query_name>
+		</output_errors>
+		<input_drops>
+			<name>Input drops (32 bit)</name>
+			<direction>output</direction>
+			<query_name>input_drops</query_name>
+		</input_drops>
+		<output_drops>
+			<name>Output drops (32 bit)</name>
+			<direction>output</direction>
+			<query_name>output_drops</query_name>
+		</output_drops>
+		<crc_errors>
+			<name>CRC errors</name>
+			<direction>output</direction>
+			<query_name>crc_errors</query_name>
+		</crc_errors>
+	</fields>
+</interface>

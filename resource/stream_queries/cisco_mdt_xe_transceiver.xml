@@ -1,0 +1,40 @@
+<interface>
+	<name>Cisco IOS XE - Transceivers</name>
+	<description>The Transceivers that a Cisco IOS XE stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XE-transceiver-oper:transceiver-oper-data/transceiver</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Transceiver</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<input_power_instant>
+			<name>Input power, instant value</name>
+			<direction>output</direction>
+			<query_name>input_power/instant</query_name>
+		</input_power_instant>
+		<output_power_instant>
+			<name>Output power, instant value</name>
+			<direction>output</direction>
+			<query_name>output_power/instant</query_name>
+		</output_power_instant>
+		<internal_temp>
+			<name>Transceiver internal temperature</name>
+			<direction>output</direction>
+			<query_name>internal_temp</query_name>
+		</internal_temp>
+		<laser_bias_current_instant>
+			<name>Laser bias current, instant value</name>
+			<direction>output</direction>
+			<query_name>laser_bias_current/instant</query_name>
+		</laser_bias_current_instant>
+	</fields>
+</interface>

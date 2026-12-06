@@ -329,7 +329,9 @@ function stream_receiver_store_rates(int $receiver_id): bool {
  * for Telegraf providers.
  *
  * The Device is taken from the agent_host tag (the target of SNMP and other
- * remote inputs), then the host or hostname tag, then the sender.  The
+ * remote inputs), then the host or hostname tag, then the sender.  Telemetry
+ * inputs (Cisco model-driven telemetry, gNMI) name the router or switch in
+ * their source tag instead, as host is the Telegraf that decoded them.  The
  * class_index is the tag the catalogue names for the measurement.  Telegraf
  * does not send data source types, so they come from the catalogue too.
  *
@@ -366,21 +368,29 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 			continue;
 		}
 
-		$class = (string) $json['name'];
-		$tags  = isset($json['tags']) && is_array($json['tags']) ? $json['tags'] : array();
+		$tags = isset($json['tags']) && is_array($json['tags']) ? $json['tags'] : array();
+
+		list($catalogue, $class) = stream_telegraf_catalogue_class((string) $json['name'], $tags);
 
 		// Keep only the row the catalogue names when per CPU or per device rows would share the index
-		$filter = stream_catalogue_class('telegraf', $class)['filter'] ?? null;
+		$filter = stream_catalogue_class($catalogue, $class)['filter'] ?? null;
 
 		if (is_array($filter) && (string) ($tags[$filter['tag']] ?? '') !== (string) $filter['value']) {
 			continue;
 		}
 
-		$metric_host = (string) ($tags['agent_host'] ?? ($tags['host'] ?? ($tags['hostname'] ?? $host)));
+		if (isset($tags['source']) && (isset($tags['path']) || isset($tags['subscription']))) {
+			// Telemetry inputs name the router or switch in source; host is the Telegraf that decoded it
+			$metric_host = (string) $tags['source'];
+
+			unset($tags['source'], $tags['subscription']);
+		} else {
+			$metric_host = (string) ($tags['agent_host'] ?? ($tags['host'] ?? ($tags['hostname'] ?? $host)));
+		}
 
 		unset($tags['agent_host'], $tags['host'], $tags['hostname']);
 
-		$index_tag   = stream_telegraf_index_tag($class, $tags);
+		$index_tag   = stream_telegraf_index_tag($class, $tags, $catalogue);
 		$class_index = $index_tag !== '' ? (string) $tags[$index_tag] : '';
 
 		unset($tags[$index_tag]);
@@ -404,7 +414,7 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 				continue;
 			}
 
-			$entry = stream_catalogue_field('telegraf', $class, (string) $name);
+			$entry = stream_catalogue_field($catalogue, $class, (string) $name);
 
 			$save['field']  = (string) $name;
 			$save['value']  = $value;
@@ -428,20 +438,59 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 }
 
 /**
+ * Finds the catalogue that describes a Telegraf measurement: Telegraf's own
+ * inputs, or the telemetry inputs whose measurements are YANG encoding paths
+ * (Cisco model-driven telemetry, OpenConfig gNMI).  A telemetry measurement
+ * renamed by an alias is found by its path tag, which always carries the
+ * encoding path, and is stored under that path.
+ *
+ * @param string $measurement The measurement name.
+ * @param array  $tags        The metric's tags.
+ *
+ * @return array The catalogue and the class.
+ */
+function stream_telegraf_catalogue_class(string $measurement, array $tags): array {
+	foreach (array('telegraf', 'cisco_mdt', 'openconfig_gnmi') as $catalogue) {
+		if (cacti_sizeof(stream_catalogue_class($catalogue, $measurement))) {
+			return array($catalogue, $measurement);
+		}
+	}
+
+	$path = (string) ($tags['path'] ?? '');
+
+	if ($path !== '') {
+		foreach (array('cisco_mdt', 'openconfig_gnmi') as $catalogue) {
+			if (cacti_sizeof(stream_catalogue_class($catalogue, $path))) {
+				return array($catalogue, $path);
+			}
+		}
+	}
+
+	return array('telegraf', $measurement);
+}
+
+/**
  * Chooses the tag that distinguishes the instances of a Telegraf measurement:
  * the index the catalogue names for the measurement, otherwise the first of
  * the tags Telegraf commonly uses for that purpose.
  *
- * @param string $class The measurement name.
- * @param array  $tags  The metric's tags, without the Device tags.
+ * @param string $class     The measurement name.
+ * @param array  $tags      The metric's tags, without the Device tags.
+ * @param string $catalogue The catalogue of the measurement.
  *
  * @return string The tag name, or '' when the measurement has a single instance.
  */
-function stream_telegraf_index_tag(string $class, array $tags): string {
-	$index = (string) (stream_catalogue_class('telegraf', $class)['index'] ?? '');
+function stream_telegraf_index_tag(string $class, array $tags, string $catalogue = 'telegraf'): string {
+	$entry = stream_catalogue_class($catalogue, $class);
+	$index = (string) ($entry['index'] ?? '');
 
 	if ($index !== '' && isset($tags[$index])) {
 		return $index;
+	}
+
+	// A catalogued measurement without an index has one instance per Device
+	if ($catalogue != 'telegraf' && cacti_sizeof($entry) && $index === '') {
+		return '';
 	}
 
 	foreach (array('cpu', 'interface', 'ifDescr', 'device', 'name', 'path', 'container_name', 'db', 'server', 'instance') as $candidate) {
@@ -738,8 +787,8 @@ function stream_detect_templates_and_store(&$saves) {
 		$sql_params[] = max(0, min(255, (int) round((float) ($s['interval'] ?? 0))));
 		$sql_params[] = substr((string) ($s['dstype'] ?? 'gauge'), 0, 10);
 		$sql_params[] = substr((string) $s['field'], 0, 40);
-		$sql_params[] = substr((string) $s['class'], 0, 40);
-		$sql_params[] = substr($s['class_index'], 0, 40);
+		$sql_params[] = substr((string) $s['class'], 0, 191);
+		$sql_params[] = substr($s['class_index'], 0, 191);
 		$sql_params[] = substr(stream_rrd_value((string) $s['value'], (string) ($s['dstype'] ?? 'gauge'), (float) ($s['scale'] ?? 1)), 0, 40);
 		$sql_params[] = substr((string) ($s['tags'] ?? ''), 0, 255);
 		$sql_params[] = $s['date_observed'];
@@ -802,6 +851,17 @@ function stream_device_template_key(string $provider, array $s, array $classes =
 		case 'telegraf':
 			if (is_array($tags) && isset($tags['metric_type'])) {
 				return 'telegraf_statsd_application';
+			}
+
+			// Telemetry encoding paths name the operating system of the router or switch
+			foreach (array_merge(array((string) $s['class']), $classes) as $class) {
+				if (strpos((string) $class, 'Cisco-IOS-XE-') === 0) {
+					return 'cisco_iosxe';
+				} elseif (strpos((string) $class, 'Cisco-IOS-XR-') === 0) {
+					return 'cisco_iosxr';
+				} elseif (cacti_sizeof(stream_catalogue_class('cisco_mdt', (string) $class))) {
+					return 'cisco_nxos';
+				}
 			}
 
 			foreach (array_merge(array((string) $s['class']), $classes) as $class) {

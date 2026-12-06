@@ -1,0 +1,65 @@
+<interface>
+	<name>Cisco IOS XE - Interface Statistics</name>
+	<description>The Interface Statistics that a Cisco IOS XE stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Interface</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<in_octets>
+			<name>Octets received</name>
+			<direction>output</direction>
+			<query_name>in_octets</query_name>
+		</in_octets>
+		<out_octets>
+			<name>Octets sent, 32 bit leaf in the model, prefer out_octets_64</name>
+			<direction>output</direction>
+			<query_name>out_octets</query_name>
+		</out_octets>
+		<in_unicast_pkts>
+			<name>Unicast packets received</name>
+			<direction>output</direction>
+			<query_name>in_unicast_pkts</query_name>
+		</in_unicast_pkts>
+		<out_unicast_pkts>
+			<name>Unicast packets sent</name>
+			<direction>output</direction>
+			<query_name>out_unicast_pkts</query_name>
+		</out_unicast_pkts>
+		<in_errors>
+			<name>Inbound packets with errors (32 bit)</name>
+			<direction>output</direction>
+			<query_name>in_errors</query_name>
+		</in_errors>
+		<out_errors>
+			<name>Outbound packets with errors</name>
+			<direction>output</direction>
+			<query_name>out_errors</query_name>
+		</out_errors>
+		<in_discards>
+			<name>Inbound packets discarded (32 bit)</name>
+			<direction>output</direction>
+			<query_name>in_discards</query_name>
+		</in_discards>
+		<out_discards>
+			<name>Outbound packets discarded</name>
+			<direction>output</direction>
+			<query_name>out_discards</query_name>
+		</out_discards>
+		<in_crc_errors>
+			<name>Inbound frames with CRC errors</name>
+			<direction>output</direction>
+			<query_name>in_crc_errors</query_name>
+		</in_crc_errors>
+	</fields>
+</interface>

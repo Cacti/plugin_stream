@@ -1,0 +1,35 @@
+<interface>
+	<name>Cisco IOS XR - Optics</name>
+	<description>The Optics that a Cisco IOS XR stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XR-controller-optics-oper:optics-oper/optics-ports/optics-port/optics-info</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Optics Port</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<total_rx_power>
+			<name>Total receive power in 0.01 dBm</name>
+			<direction>output</direction>
+			<query_name>total_rx_power</query_name>
+		</total_rx_power>
+		<total_tx_power>
+			<name>Total transmit power in 0.01 dBm</name>
+			<direction>output</direction>
+			<query_name>total_tx_power</query_name>
+		</total_tx_power>
+		<temperature>
+			<name>Module temperature in 0.01 C</name>
+			<direction>output</direction>
+			<query_name>temperature</query_name>
+		</temperature>
+	</fields>
+</interface>

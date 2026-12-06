@@ -1,0 +1,41 @@
+<interface>
+	<name>Cisco NX-OS - Interface Counters</name>
+	<description>The Interface Counters that a Cisco NX-OS stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>sys/intf</class>
+		<index_source>class_index</index_source>
+		<requires>octets</requires>
+	</stream>
+	<index_order>dn</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<dn>
+			<name>Counter Object</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</dn>
+		<octets>
+			<name>Octets (direction comes from the dn: dbgIfIn/dbgIfHCIn or dbgIfOut/dbgIfHCOut)</name>
+			<direction>output</direction>
+			<query_name>octets</query_name>
+		</octets>
+		<ucastPkts>
+			<name>Unicast packets</name>
+			<direction>output</direction>
+			<query_name>ucastPkts</query_name>
+		</ucastPkts>
+		<errors>
+			<name>Errored packets (rmonIfIn/rmonIfOut only)</name>
+			<direction>output</direction>
+			<query_name>errors</query_name>
+		</errors>
+		<discards>
+			<name>Discarded packets (rmonIfIn/rmonIfOut only)</name>
+			<direction>output</direction>
+			<query_name>discards</query_name>
+		</discards>
+	</fields>
+</interface>

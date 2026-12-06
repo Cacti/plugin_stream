@@ -189,7 +189,7 @@ function stream_test_stored_fields(array $rows): array {
 	return $fields;
 }
 
-it('ships eleven Device Templates with Device Classes and the 1.2.32 hash version', function () {
+it('ships fourteen Device Templates with Device Classes and the 1.2.32 hash version', function () {
 	$devices = array();
 
 	foreach (stream_test_templates()['02'] as $hash => $node) {
@@ -210,6 +210,9 @@ it('ships eleven Device Templates with Device Classes and the 1.2.32 hash versio
 		'Zigbee2MQTT Device'          => 'facilities',
 		'ESPHome Node'                => 'facilities',
 		'Sparkplug B Device'          => 'general',
+		'Cisco IOS XE Telemetry Device' => 'switch',
+		'Cisco IOS XR Telemetry Router' => 'router',
+		'Cisco NX-OS Telemetry Switch'  => 'switch',
 	));
 
 	$xml = stream_test_template_xml();
@@ -252,6 +255,9 @@ it('ships one file per Device Template, named and self contained as Cacti export
 	}
 
 	expect($files)->toBe(array(
+		'cacti_host_template_cisco_ios_xe_telemetry_device.xml' => 'Cisco IOS XE Telemetry Device',
+		'cacti_host_template_cisco_ios_xr_telemetry_router.xml' => 'Cisco IOS XR Telemetry Router',
+		'cacti_host_template_cisco_nx-os_telemetry_switch.xml'  => 'Cisco NX-OS Telemetry Switch',
 		'cacti_host_template_collectd_linux_host.xml'          => 'collectd Linux Host',
 		'cacti_host_template_esphome_node.xml'                 => 'ESPHome Node',
 		'cacti_host_template_shelly_gen1_device.xml'           => 'Shelly Gen1 Device',
@@ -282,7 +288,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(80);
+	expect($queries)->toHaveCount(104);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
@@ -566,4 +572,108 @@ it('lists for each IoT device only the instances of the readings it sends', func
 			expect($stored[$template['class']] ?? array())->toHaveKey(stream_test_field_by_ds_name($template['provider'], $template['class'], $ds_name)['field']);
 		}
 	}
+});
+it('stores Cisco telemetry by the router or switch Telegraf decoded it for, and lists the instances of each path', function () {
+	$payload = file_get_contents(__DIR__ . '/../fixtures/telegraf_cisco_mdt.json');
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	$rows   = stream_test_mapping_rows();
+	$hosts  = array_values(array_unique(array_column($rows, 'host')));
+	$stored = array();
+
+	foreach ($rows as $row) {
+		$stored[$row['host']][$row['class']][$row['class_index']][$row['field']] = $row;
+	}
+
+	expect($hosts)->toBe(array('cat9300-access-1', 'asr9k-pe1', 'n9k-leaf1'));
+
+	// Aliased measurements are stored under the encoding path of their path tag
+	expect($stored['cat9300-access-1'])->toHaveKey('Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization');
+	expect($stored['cat9300-access-1'])->not->toHaveKey('xe_cpu');
+	expect($stored['n9k-leaf1']['sys/intf'])->toHaveKey('sys/intf/phys-[eth1/1]/dbgIfOut');
+
+	$xe = $stored['cat9300-access-1']['Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics']['GigabitEthernet1/0/1'];
+
+	expect($xe['in_octets']['dstype'])->toBe('counter');
+	expect($xe['rx_kbps']['dstype'])->toBe('gauge');
+	expect(json_decode($xe['in_octets']['tags'], true))->toBe(array('path' => 'Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics'));
+	expect($stored['asr9k-pe1']['Cisco-IOS-XR-ipv4-bgp-oper:bgp/instances/instance/instance-active/default-vrf/neighbors/neighbor']['192.0.2.2']['update_messages_in']['dstype'])->toBe('derive');
+
+	$found = array();
+
+	foreach (stream_test_data_queries() as $name => $query) {
+		if (($query['stream']['catalogue'] ?? '') != 'cisco_mdt') {
+			continue;
+		}
+
+		foreach ($hosts as $host) {
+			$host_rows = array_filter($rows, function ($row) use ($host, $query) {
+				return $row['host'] == $host && (($query['stream']['index_source'] ?? '') == 'class' || $row['class'] == $query['stream']['class']);
+			});
+
+			$indexes = stream_select_data_query_indexes($host_rows, $query['stream']);
+
+			if (cacti_sizeof($indexes)) {
+				$found[$name][$host] = implode(',', $indexes);
+			}
+		}
+
+		// Every value a query graphs is stored for the instances the example reports
+		foreach ($query['fields'] as $field) {
+			if ($field['direction'] == 'output' && isset($found[$name])) {
+				$class = $query['stream']['class'] ?? $query['stream']['catalogue_class'];
+				$names = array();
+
+				foreach ($rows as $row) {
+					if ($row['class'] == $class) {
+						$names[$row['field']] = true;
+					}
+				}
+
+				expect($names)->toHaveKey(substr($field['query_name'], 0, 40), "$name stores {$field['query_name']}");
+			}
+		}
+	}
+
+	expect($found)->toBe(array(
+		'Cisco IOS XE - Interface Statistics'           => array('cat9300-access-1' => 'GigabitEthernet1/0/1,TenGigabitEthernet1/1/1'),
+		'Cisco IOS XE - Interfaces'                     => array('cat9300-access-1' => 'Vlan10'),
+		'Cisco IOS XE - CPU'                            => array('cat9300-access-1' => 'Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization'),
+		'Cisco IOS XE - Memory Pools'                   => array('cat9300-access-1' => 'Processor,lsmpi_io'),
+		'Cisco IOS XE - Environment Sensors'            => array('cat9300-access-1' => 'Temp: Coretemp,V1: 12v'),
+		'Cisco IOS XE - Transceivers'                   => array('cat9300-access-1' => 'TenGigabitEthernet1/1/1'),
+		'Cisco IOS XE - BGP Neighbors'                  => array('cat9300-access-1' => '10.0.0.2'),
+		'Cisco IOS XE - PoE Ports'                      => array('cat9300-access-1' => 'GigabitEthernet1/0/5'),
+		'Cisco IOS XR - Interface Counters'             => array('asr9k-pe1' => 'Bundle-Ether1,HundredGigE0/0/0/0'),
+		'Cisco IOS XR - Interface Data Rates'           => array('asr9k-pe1' => 'HundredGigE0/0/0/0'),
+		'Cisco IOS XR - CPU'                            => array('asr9k-pe1' => '0/RSP0/CPU0'),
+		'Cisco IOS XR - Memory'                         => array('asr9k-pe1' => '0/RSP0/CPU0'),
+		'Cisco IOS XR - BGP Neighbors'                  => array('asr9k-pe1' => '192.0.2.2'),
+		'Cisco IOS XR - Optics'                         => array('asr9k-pe1' => 'Optics0/0/0/0'),
+		'Cisco IOS XR - Environment Sensors'            => array('asr9k-pe1' => 'Inlet0'),
+		'Cisco NX-OS - Interface Counters'              => array('n9k-leaf1' => 'sys/intf/phys-[eth1/1]/dbgIfIn,sys/intf/phys-[eth1/1]/dbgIfOut'),
+		'Cisco NX-OS - CPU'                             => array('n9k-leaf1' => 'sys/procsys/syscpusummary'),
+		'Cisco NX-OS - Memory'                          => array('n9k-leaf1' => 'sys/procsys/sysmem'),
+		'Cisco NX-OS - Temperature Sensors'             => array('n9k-leaf1' => 'sys/ch/supslot-1/sup/sensor-1'),
+		'Cisco NX-OS - Fans'                            => array('n9k-leaf1' => 'sys/ch/ftslot-1/ft/fan-1'),
+		'Cisco NX-OS - Power Supplies'                  => array('n9k-leaf1' => 'sys/ch/psuslot-1/psu'),
+		'Cisco NX-OS - BGP Peers'                       => array('n9k-leaf1' => 'sys/bgp/inst/dom-default/peer-[10.0.0.5]/ent-[10.0.0.5]'),
+		'Cisco NX-OS - System Resources'                => array('n9k-leaf1' => 'show system resources'),
+	));
+
+	// Each operating system gets its Device Template
+	$keys = array();
+
+	foreach ($hosts as $host) {
+		$first = array_values(array_filter($rows, function ($row) use ($host) {
+			return $row['host'] == $host;
+		}))[0];
+
+		$keys[$host] = stream_device_template_key('telegraf', $first, array_column(array_filter($rows, function ($row) use ($host) {
+			return $row['host'] == $host;
+		}), 'class'));
+	}
+
+	expect($keys)->toBe(array('cat9300-access-1' => 'cisco_iosxe', 'asr9k-pe1' => 'cisco_iosxr', 'n9k-leaf1' => 'cisco_nxos'));
 });
