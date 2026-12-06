@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 14:05-0500\n"
+"POT-Creation-Date: 2026-12-06 14:40-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Ukrainian <https://translate.cacti.net/projects/cacti/core/uk/>\n"
@@ -149,7 +149,7 @@ msgstr "Збір даних"
 msgid "Data Streams"
 msgstr "Потоки даних"
 
-#: setup.php stream_providers.php stream_templates.php
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "Постачальники"
 
@@ -169,7 +169,7 @@ msgstr "Джерела даних"
 msgid "Device Rules"
 msgstr "Правила пристроїв"
 
-#: setup.php
+#: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Шаблони"
 
@@ -430,12 +430,12 @@ msgstr "Пристрій"
 msgid "State"
 msgstr "Стан"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Rows"
 msgstr "Рядки"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Default"
 msgstr "За замовчуванням"
 
@@ -458,7 +458,7 @@ msgstr "Отримання: %s, мовчать: %s, ніколи не отрим
 msgid "Data Source"
 msgstr "Джерело даних"
 
-#: stream_data_sources.php stream_templates.php
+#: stream_data_sources.php
 msgid "Data Template"
 msgstr "Шаблон даних"
 
@@ -568,12 +568,12 @@ msgid "Attached to Polled Devices"
 msgstr "Прив'язані до пристроїв, що опитуються"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Set/Refresh Filters"
 msgstr "Встановити/оновити фільтри"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Clear Filters"
 msgstr "Очистити фільтри"
 
@@ -654,8 +654,8 @@ msgid "The number of current classes stored per interval."
 msgstr "Кількість поточних класів, збережених за інтервал."
 
 #: stream_devices.php
-msgid "The number of current metrics stored per interval."
-msgstr "Кількість поточних метрик, збережених за інтервал."
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "Кількість поточних метрик, що зберігаються за інтервал, і скільки з них не використовує жоден шаблон графіка; їх перелічує розділ Потоки даних > Метрики."
 
 #: stream_devices.php
 msgid "Class Names"
@@ -683,7 +683,6 @@ msgid "Link the sender to an existing Device, such as an SNMP polled router that
 msgstr "Прив'язати відправника до наявного пристрою, наприклад маршрутизатора, який опитується через SNMP і також передає телеметрію, або відв'язати його."
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
 msgid "Streams"
 msgstr "Потоки"
 
@@ -744,6 +743,15 @@ msgid "Disabled"
 msgstr "Вимкнено"
 
 #: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "%d без шаблону"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Метрики, які не використовує жоден шаблон графіка"
+
+#: stream_devices.php
 msgid "Detach from its Device"
 msgstr "Відв'язати від пристрою"
 
@@ -758,6 +766,10 @@ msgstr "Пристроїв потоків не знайдено"
 #: stream_metrics.php
 msgid "Stream Metrics"
 msgstr "Метрики потоків"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Шаблон"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -820,11 +832,34 @@ msgid "The Value that was stored for the Metric."
 msgstr "Значення, збережене для цієї метрики."
 
 #: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "Чи зберігає цю метрику шаблон графіка і чи пов'язаний він із постачальником у розділі Потоки даних > Шаблони.  Опитувач потоків перевіряє нові метрики раз за цикл опитування."
+
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
 msgstr "Метрик потоків не знайдено"
 
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "Немає шаблону графіка"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "Шаблон не пов'язано"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "Є графік"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "Немає пристрою"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "Ще не перевірено"
+
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Delete"
 msgstr "Видалити"
 
@@ -836,7 +871,7 @@ msgstr "Вимкнути"
 msgid "Enable"
 msgstr "Увімкнути"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Натисніть «Продовжити», щоб видалити такого постачальника потоків."
@@ -853,54 +888,54 @@ msgstr "Скасувати"
 msgid "Continue"
 msgstr "Продовжити"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Видалити постачальника потоків"
 msgstr[1] "Видалити постачальників потоків"
 msgstr[2] "Видалити постачальників потоків"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Натисніть «Продовжити», щоб вимкнути такого постачальника потоків."
 msgstr[1] "Натисніть «Продовжити», щоб вимкнути всіх таких постачальників потоків."
 msgstr[2] "Натисніть «Продовжити», щоб вимкнути всіх таких постачальників потоків."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Вимкнути постачальника потоків"
 msgstr[1] "Вимкнути постачальників потоків"
 msgstr[2] "Вимкнути постачальників потоків"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Натисніть «Продовжити», щоб увімкнути такого постачальника потоків."
 msgstr[1] "Натисніть «Продовжити», щоб увімкнути всіх таких постачальників потоків."
 msgstr[2] "Натисніть «Продовжити», щоб увімкнути всіх таких постачальників потоків."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Увімкнути постачальника потоків"
 msgstr[1] "Увімкнути постачальників потоків"
 msgstr[2] "Увімкнути постачальників потоків"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Provider Name"
 msgstr "Назва постачальника"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The Name for this Provider."
 msgstr "Назва для цього постачальника."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Новий постачальник потоків"
 
-#: stream_providers.php stream_rules.php
+#: stream_providers.php stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "Постачальник"
 
@@ -957,43 +992,42 @@ msgid "MQTT"
 msgstr "MQTT"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Enabled"
 msgstr "Увімкнено"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "Якщо ви хочете тимчасово вимкнути всі потоки від цього постачальника, зніміть цей прапорець."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Classes Observed"
 msgstr "Кількість виявлених класів"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Кількість класів, виявлених від цього постачальника потоків."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Number of Feeds Observed"
 msgstr "Кількість виявлених каналів"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The number of feeds currently coming into this Stream Provider."
 msgstr "Кількість каналів даних, які наразі надходять до цього постачальника потоків."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Data Sources Created"
 msgstr "Кількість створених джерел даних"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Кількість джерел даних, зіставлених із цим постачальником потоків."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed Active"
 msgstr "Остання активність"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The last time that data was received by this Stream provider."
 msgstr "Останній час, коли цей постачальник потоків отримував дані."
 
@@ -1006,11 +1040,11 @@ msgstr "Постачальник потоків [редагування: %s]"
 msgid "Stream Provider [new]"
 msgstr "Постачальник потоків [новий]"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "Використовується"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Назва цього постачальника потоків."
 
@@ -1594,73 +1628,131 @@ msgstr "Відв'язати"
 
 #: stream_templates.php
 #, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "Шаблон потоку [редагування: %s]"
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "Пов'язано шаблонів графіків: %d.  Опитувач потоків створює їхні графіки там, де надійшли їхні дані."
 
 #: stream_templates.php
-msgid "Stream Template [new]"
-msgstr "Шаблон потоку [новий]"
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "Відв'язано шаблонів графіків: %d.  Нові графіки з них не створюються; наявні графіки зберігаються."
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Шаблони постачальника потоків"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Натисніть 'Продовжити', щоб пов'язати наведені нижче шаблони графіків з їхніми постачальниками.  Після цього опитувач потоків створить їхні графіки на кожному пристрої, дані якого для них надійшли."
 
 #: stream_templates.php
-msgid "Template Association"
-msgstr "Пов'язання шаблону"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "Якщо цей шаблон графіка та шаблон даних пов'язані з цим постачальником потоків, шаблон відображатиметься як пов'язаний."
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Виявлений клас"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "Який клас відповідає цьому шаблону графіка на основі вхідних потоків даних."
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Натисніть 'Продовжити', щоб відв'язати наведені нижче шаблони графіків від їхніх постачальників.  Нові графіки з них не створюються; наявні графіки зберігаються."
 
 #: stream_templates.php
 msgid "Graph Template"
 msgstr "Шаблон графіка"
 
 #: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Назва шаблону графіка, зіставленого з цим постачальником потоків."
+msgid "Data Template or Data Query"
+msgstr "Шаблон даних або запит даних"
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Назва шаблону даних, зіставленого з цим постачальником потоків."
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "Пов'язані шаблони графіків отримують графіки на кожному пристрої, дані якого для них надійшли.  Шаблон графіка, який ще створюється, має залишатися не пов'язаним."
 
 #: stream_templates.php
-msgid "Data Source Names"
-msgstr "Назви джерел даних"
+msgid "Association"
+msgstr "Зв'язок"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "Джерела даних або поля, включені з цього класу потоків"
+msgid "Set By"
+msgstr "Ким встановлено"
 
 #: stream_templates.php
-msgid "Unmapped"
-msgstr "Не зіставлено"
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "Постачається: шаблон графіка з власних шаблонів пристроїв плагіна, пов'язаний під час імпорту.  Вручну: встановлено на цій сторінці."
+
+#: stream_templates.php
+msgid "Graphs"
+msgstr "Графіки"
+
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Графіки цього шаблону графіка в Cacti."
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "Шаблони потоків"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "Пов'язано"
 
 #: stream_templates.php
 msgid "Not Associated"
 msgstr "Не пов'язано"
 
 #: stream_templates.php
-msgid "No Data"
-msgstr "Немає даних"
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "Опитувач потоків створює графіки пристрою, щойно надходять їхні дані, але лише з шаблонів графіків, пов'язаних тут із постачальником.  Залишайте шаблон графіка, який ви ще створюєте, не пов'язаним, а потім пов'яжіть його, коли він буде готовий.  Шаблони графіків із власних шаблонів пристроїв плагіна пов'язуються під час їх імпорту.  Розділ Потоки даних > Метрики перелічує дані, які не використовує жоден шаблон графіка."
 
 #: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "Шаблонів постачальника потоків не знайдено"
+msgid "Manual"
+msgstr "Вручну"
 
 #: stream_templates.php
+msgid "Shipped"
+msgstr "Постачається"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Немає шаблонів графіків для шаблонів даних потоків або запитів даних потоків"
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Кількість поточних метрик, збережених за інтервал."
+
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (сумісний)"
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Шаблон потоку [редагування: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Шаблон потоку [новий]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Шаблони постачальника потоків"
+
+#~ msgid "Template Association"
+#~ msgstr "Пов'язання шаблону"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Якщо цей шаблон графіка та шаблон даних пов'язані з цим постачальником потоків, шаблон відображатиметься як пов'язаний."
+
+#~ msgid "Detected Class"
+#~ msgstr "Виявлений клас"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Який клас відповідає цьому шаблону графіка на основі вхідних потоків даних."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Назва шаблону графіка, зіставленого з цим постачальником потоків."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Назва шаблону даних, зіставленого з цим постачальником потоків."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Назви джерел даних"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "Джерела даних або поля, включені з цього класу потоків"
+
+#~ msgid "Unmapped"
+#~ msgstr "Не зіставлено"
+
+#~ msgid "No Data"
+#~ msgstr "Немає даних"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Шаблонів постачальника потоків не знайдено"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (сумісний)"
 
 #, php-format
 #~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."

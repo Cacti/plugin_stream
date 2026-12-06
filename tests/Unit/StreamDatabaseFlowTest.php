@@ -569,11 +569,12 @@ function stream_flow_graph_routes(array $extra = array()): array {
 		array('/FROM graph_templates\) AS graph_templates/', array('graph_templates' => '5:45', 'data_templates' => '4:34', 'query_graphs' => '2:6')),
 		array('/SELECT DISTINCT sml\.host_id/', array(array('host_id' => 910))),
 		array('/SELECT id, poller_id, availability_method/', array('id' => 910, 'poller_id' => 2, 'availability_method' => 7)),
-		array('/SELECT sp\.provider, sml\.class, sml\.class_index, sml\.field, sml\.tags/', array(
-			array('provider' => 'gprov', 'class' => 'mem', 'class_index' => '', 'field' => 'used', 'tags' => ''),
-			array('provider' => 'gprov', 'class' => 'net', 'class_index' => 'eth0', 'field' => 'rx', 'tags' => ''),
-			array('provider' => 'gprov', 'class' => 'net', 'class_index' => 'eth1', 'field' => 'rx', 'tags' => ''),
-			array('provider' => 'other', 'class' => 'net', 'class_index' => 'eth9', 'field' => 'rx', 'tags' => ''),
+		array('/SELECT sp\.provider, sml\.provider_id/', array(
+			array('provider' => 'gprov', 'provider_id' => 1, 'receiver_id' => 1, 'host' => 'g1', 'class' => 'mem', 'class_index' => '', 'field' => 'used', 'tags' => ''),
+			array('provider' => 'gprov', 'provider_id' => 1, 'receiver_id' => 1, 'host' => 'g1', 'class' => 'net', 'class_index' => 'eth0', 'field' => 'rx', 'tags' => ''),
+			array('provider' => 'gprov', 'provider_id' => 1, 'receiver_id' => 1, 'host' => 'g1', 'class' => 'net', 'class_index' => 'eth1', 'field' => 'rx', 'tags' => ''),
+			array('provider' => 'gprov', 'provider_id' => 1, 'receiver_id' => 1, 'host' => 'g1', 'class' => 'disk', 'class_index' => 'sda', 'field' => 'reads', 'tags' => ''),
+			array('provider' => 'other', 'provider_id' => 2, 'receiver_id' => 1, 'host' => 'g1', 'class' => 'net', 'class_index' => 'eth9', 'field' => 'rx', 'tags' => ''),
 		)),
 		array("/MAX\(CASE WHEN dif\.data_name = 'provider'/", array(
 			array('data_template_id' => 31, 'data_source_name' => 'used', 'data_source_type_id' => 1, 'provider' => 'gprov', 'class' => 'mem'),
@@ -590,7 +591,30 @@ function stream_flow_graph_routes(array $extra = array()): array {
 		array('/FROM snmp_query_graph/', array(array('id' => 5, 'graph_template_id' => 44), array('id' => 6, 'graph_template_id' => 45))),
 		array('/FROM stream_graphs/', 0),
 		array('/FROM graph_local/', 0),
+		array('/FROM stream_template_associations/', array(
+			array('provider' => 'gprov', 'graph_template_id' => 41),
+			array('provider' => 'gprov', 'graph_template_id' => 44),
+		)),
+		array('/SELECT id, hash FROM graph_templates/', array(
+			array('id' => 41, 'hash' => array_key_first(stream_graph_shipped_hashes())),
+			array('id' => 44, 'hash' => 'locally0built0template0000000000'),
+		)),
 	));
+}
+
+/**
+ * The template_state updates written: state => list of [host, class, class_index, field].
+ */
+function stream_flow_states(): array {
+	$states = array();
+
+	foreach (stream_flow_writes('/SET template_state = \?/') as $call) {
+		foreach (array_chunk(array_slice($call['params'], 2), 6) as $row) {
+			$states[$call['params'][0]][] = array($row[2], $row[3], $row[4], $row[5]);
+		}
+	}
+
+	return $states;
 }
 
 it('creates the graphs whose data has arrived, and only those', function () {
@@ -624,6 +648,58 @@ it('creates the graphs whose data has arrived, and only those', function () {
 	expect(stream_flow_writes('/INSERT IGNORE INTO stream_graphs/'))->toHaveCount(3);
 	expect($GLOBALS['__flow_calls']['api_device_replicate_out'])->toBe(array(array(910, 2)));
 	expect(stream_flow_logged('/Stream created 3 graphs for Device\[910\]/'))->toBe(1);
+
+	// The shipped Graph Template is associated on import, the locally built one is not
+	expect(stream_flow_writes('/INSERT IGNORE INTO stream_template_associations/')[0]['params'])->toBe(array('gprov', 41));
+
+	// Each metric records whether a Graph Template uses it: no template reads disk or the other provider's data
+	expect(stream_flow_states())->toBe(array(
+		STREAM_TEMPLATE_ASSOCIATED => array(array('g1', 'mem', '', 'used'), array('g1', 'net', 'eth0', 'rx'), array('g1', 'net', 'eth1', 'rx')),
+		STREAM_TEMPLATE_NONE       => array(array('g1', 'disk', 'sda', 'reads'), array('g1', 'net', 'eth9', 'rx')),
+	));
+});
+
+it('creates no graphs of a Graph Template that is not associated, and says its metrics wait for it', function () {
+	$GLOBALS['__test_config'] = array('stream_graph_automation' => 'on');
+
+	$GLOBALS['__test_db_routes'] = stream_flow_graph_routes(array(array('/FROM stream_template_associations/', array())));
+
+	$GLOBALS['__flow_returns'] = array(
+		'get_data_query_array'                => array('stream' => array('provider' => 'gprov', 'class' => 'net')),
+		'create_complete_graph_from_template' => array('local_graph_id' => 702),
+	);
+
+	expect(stream_create_graphs())->toBe(array('hosts' => 1, 'graphs' => 0));
+	expect($GLOBALS['__flow_calls']['create_complete_graph_from_template'] ?? array())->toBeEmpty();
+
+	// The data query is still added, so its graphs can be made by hand
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_snmp_query/'))->toHaveCount(1);
+	expect(array_map('count', stream_flow_states()))->toBe(array(STREAM_TEMPLATE_UNASSOCIATED => 3, STREAM_TEMPLATE_NONE => 2));
+});
+
+it('associates and disassociates Graph Templates, and looks at every Device again', function () {
+	stream_graph_set_associations(array(array('provider' => 'gprov', 'graph_template_id' => 45)), true);
+	stream_graph_set_associations(array(), false);
+	stream_graph_set_associations(array(array('provider' => 'gprov', 'graph_template_id' => 44)), false);
+
+	$writes = stream_flow_writes('/INTO stream_template_associations/');
+
+	expect($writes)->toHaveCount(2);
+	expect($writes[0]['params'])->toBe(array('gprov', 45, 'on'));
+	expect($writes[1]['params'])->toBe(array('gprov', 44, ''));
+	expect(stream_flow_writes('/SET graphed = 0 WHERE host_id > 0/'))->toHaveCount(2);
+
+	// Candidates list each provider's Graph Templates once, Stream Data first
+	$GLOBALS['__test_db_routes'] = stream_flow_graph_routes();
+	$GLOBALS['__flow_returns']['get_data_query_array'] = array('stream' => array('provider' => 'gprov', 'class' => 'net'));
+
+	expect(stream_graph_candidates())->toBe(array(
+		array('provider' => 'gprov', 'graph_template_id' => 41, 'snmp_query_id' => 0),
+		array('provider' => 'gprov', 'graph_template_id' => 42, 'snmp_query_id' => 0),
+		array('provider' => 'gprov', 'graph_template_id' => 44, 'snmp_query_id' => 71),
+		array('provider' => 'gprov', 'graph_template_id' => 45, 'snmp_query_id' => 71),
+	));
+	expect(count(stream_graph_shipped_hashes()))->toBeGreaterThan(100);
 });
 
 it('does not create graphs again, nor while automation is off, and reports a graph Cacti could not create', function () {

@@ -76,7 +76,7 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 	expect($createdTables)->toEqualCanonicalizing(array(
 		'stream_providers',
 		'stream_receivers',
-		'stream_providers_templates',
+		'stream_template_associations',
 		'stream_metrics',
 		'stream_metrics_last',
 		'stream_graphs',

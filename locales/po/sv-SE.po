@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 14:05-0500\n"
+"POT-Creation-Date: 2026-12-06 14:40-0500\n"
 "PO-Revision-Date: 2024-11-12 14:52-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -150,7 +150,7 @@ msgstr "Datainsamling"
 msgid "Data Streams"
 msgstr "Dataströmmar"
 
-#: setup.php stream_providers.php stream_templates.php
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "Leverantörer"
 
@@ -170,7 +170,7 @@ msgstr "Datakällor"
 msgid "Device Rules"
 msgstr "Enhetsregler"
 
-#: setup.php
+#: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Mallar"
 
@@ -431,12 +431,12 @@ msgstr "Enhet"
 msgid "State"
 msgstr "Status"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Rows"
 msgstr "Rader"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Default"
 msgstr "Standard"
 
@@ -459,7 +459,7 @@ msgstr "Tar emot: %s, Tysta: %s, Aldrig mottagna: %s, Enhet nere: %s, Enhet inak
 msgid "Data Source"
 msgstr "Datakälla"
 
-#: stream_data_sources.php stream_templates.php
+#: stream_data_sources.php
 msgid "Data Template"
 msgstr "Datamall"
 
@@ -569,12 +569,12 @@ msgid "Attached to Polled Devices"
 msgstr "Kopplade till pollade enheter"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Set/Refresh Filters"
 msgstr "Ange/uppdatera filter"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Clear Filters"
 msgstr "Rensa filter"
 
@@ -655,8 +655,8 @@ msgid "The number of current classes stored per interval."
 msgstr "Antalet aktuella klasser som lagras per intervall."
 
 #: stream_devices.php
-msgid "The number of current metrics stored per interval."
-msgstr "Antalet aktuella mätvärden som lagras per intervall."
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "Antalet aktuella mätvärden som lagras per intervall, och hur många som ingen grafmall använder, vilka Dataströmmar > Mätvärden listar."
 
 #: stream_devices.php
 msgid "Class Names"
@@ -684,7 +684,6 @@ msgid "Link the sender to an existing Device, such as an SNMP polled router that
 msgstr "Koppla avsändaren till en befintlig enhet, till exempel en SNMP-pollad router som även strömmar telemetri, eller koppla från den."
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
 msgid "Streams"
 msgstr "Strömmar"
 
@@ -745,6 +744,15 @@ msgid "Disabled"
 msgstr "Inaktiverad"
 
 #: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "%d utan mall"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Mätvärden som ingen grafmall använder"
+
+#: stream_devices.php
 msgid "Detach from its Device"
 msgstr "Koppla från dess enhet"
 
@@ -759,6 +767,10 @@ msgstr "Inga strömenheter hittades"
 #: stream_metrics.php
 msgid "Stream Metrics"
 msgstr "Strömmätvärden"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Mall"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -821,11 +833,34 @@ msgid "The Value that was stored for the Metric."
 msgstr "Värdet som lagrades för mätvärdet."
 
 #: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "Om en grafmall lagrar detta mätvärde, och om den är associerad med leverantören under Dataströmmar > Mallar.  Strömpollern kontrollerar nya mätvärden en gång per pollningscykel."
+
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
 msgstr "Inga strömmätvärden hittades"
 
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "Ingen grafmall"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "Mallen inte associerad"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "Har graf"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "Ingen enhet"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "Inte kontrollerad än"
+
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Delete"
 msgstr "Ta bort"
 
@@ -837,7 +872,7 @@ msgstr "Inaktivera"
 msgid "Enable"
 msgstr "Aktivera"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Klicka på 'Fortsätt' för att ta bort följande strömleverantör."
@@ -853,49 +888,49 @@ msgstr "Avbryt"
 msgid "Continue"
 msgstr "Fortsätt"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Ta bort strömleverantör"
 msgstr[1] "Ta bort strömleverantörer"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Klicka på 'Fortsätt' för att inaktivera följande strömleverantör."
 msgstr[1] "Klicka på 'Fortsätt' för att inaktivera alla följande strömleverantörer."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Inaktivera strömleverantör"
 msgstr[1] "Inaktivera strömleverantörer"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Klicka på 'Fortsätt' för att aktivera följande strömleverantör."
 msgstr[1] "Klicka på 'Fortsätt' för att aktivera alla följande strömleverantörer."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Aktivera strömleverantör"
 msgstr[1] "Aktivera strömleverantörer"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Provider Name"
 msgstr "Leverantörens namn"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The Name for this Provider."
 msgstr "Namnet på den här leverantören."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Ny strömleverantör"
 
-#: stream_providers.php stream_rules.php
+#: stream_providers.php stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "Leverantör"
 
@@ -952,43 +987,42 @@ msgid "MQTT"
 msgstr "MQTT"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Enabled"
 msgstr "Aktiverad"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "Avmarkera den här kryssrutan om du tillfälligt vill inaktivera alla strömmar från den här leverantören."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Classes Observed"
 msgstr "Antal observerade klasser"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Antalet observerade klasser från den här strömleverantören."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Number of Feeds Observed"
 msgstr "Antal observerade flöden"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The number of feeds currently coming into this Stream Provider."
 msgstr "Antalet flöden som för närvarande kommer in till den här strömleverantören."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Data Sources Created"
 msgstr "Antal datakällor som skapats"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Antalet datakällor som är mappade till den här strömleverantören."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed Active"
 msgstr "Senast observerad aktiv"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The last time that data was received by this Stream provider."
 msgstr "Senaste gången data togs emot av den här strömleverantören."
 
@@ -1001,11 +1035,11 @@ msgstr "Strömleverantör [redigera: %s]"
 msgid "Stream Provider [new]"
 msgstr "Strömleverantör [ny]"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "I bruk"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Namnet på den här strömleverantören."
 
@@ -1578,73 +1612,131 @@ msgstr "Ta bort association"
 
 #: stream_templates.php
 #, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "Strömmall [redigera: %s]"
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "%d grafmallar associerade.  Strömpollern skapar deras grafer där deras data har kommit in."
 
 #: stream_templates.php
-msgid "Stream Template [new]"
-msgstr "Strömmall [ny]"
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "Associationen borttagen för %d grafmallar.  Inga nya grafer skapas från dem; befintliga grafer behålls."
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Strömleverantörsmallar"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Klicka på 'Fortsätt' för att associera följande grafmallar med deras leverantörer.  Strömpollern skapar sedan deras grafer på varje enhet vars data har kommit in för dem."
 
 #: stream_templates.php
-msgid "Template Association"
-msgstr "Mallassociation"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "Om den här graf- och datamallen är associerad med den här strömleverantören visas mallen som associerad."
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Identifierad klass"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "Vilken klass som passar den här grafmallen, baserat på inkommande dataströmmar."
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Klicka på 'Fortsätt' för att ta bort associationen mellan följande grafmallar och deras leverantörer.  Inga nya grafer skapas från dem; befintliga grafer behålls."
 
 #: stream_templates.php
 msgid "Graph Template"
 msgstr "Grafmall"
 
 #: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Namnet på den grafmall som är mappad till den här strömleverantören."
+msgid "Data Template or Data Query"
+msgstr "Datamall eller datafråga"
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Namnet på den datamall som är mappad till den här strömleverantören."
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "Associerade grafmallar får grafer på varje enhet vars data har kommit in för dem.  En grafmall som fortfarande håller på att byggas bör förbli inte associerad."
 
 #: stream_templates.php
-msgid "Data Source Names"
-msgstr "Datakällnamn"
+msgid "Association"
+msgstr "Association"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "De datakällor/fält som ingår från den här strömklassen"
+msgid "Set By"
+msgstr "Angiven av"
 
 #: stream_templates.php
-msgid "Unmapped"
-msgstr "Omappad"
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "Levererad: en grafmall från pluginets egna enhetsmallar, associerad vid import.  Manuell: angiven på den här sidan."
+
+#: stream_templates.php
+msgid "Graphs"
+msgstr "Grafer"
+
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Grafer från den här grafmallen i Cacti."
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "Strömmallar"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "Associerad"
 
 #: stream_templates.php
 msgid "Not Associated"
 msgstr "Inte associerad"
 
 #: stream_templates.php
-msgid "No Data"
-msgstr "Inga data"
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "Strömpollern skapar en enhets grafer när deras data kommer in, men endast från de grafmallar som är associerade med leverantören här.  Låt en grafmall som du fortfarande bygger förbli inte associerad, och associera den sedan när den är klar.  Grafmallar från pluginets egna enhetsmallar associeras när de importeras.  Dataströmmar > Mätvärden listar de data som ingen grafmall använder."
 
 #: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "Inga strömleverantörsmallar hittades"
+msgid "Manual"
+msgstr "Manuell"
 
 #: stream_templates.php
+msgid "Shipped"
+msgstr "Levererad"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Inga grafmallar från strömdatamallar eller strömdatafrågor"
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Antalet aktuella mätvärden som lagras per intervall."
+
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (kompatibel)"
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Strömmall [redigera: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Strömmall [ny]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Strömleverantörsmallar"
+
+#~ msgid "Template Association"
+#~ msgstr "Mallassociation"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Om den här graf- och datamallen är associerad med den här strömleverantören visas mallen som associerad."
+
+#~ msgid "Detected Class"
+#~ msgstr "Identifierad klass"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Vilken klass som passar den här grafmallen, baserat på inkommande dataströmmar."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Namnet på den grafmall som är mappad till den här strömleverantören."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Namnet på den datamall som är mappad till den här strömleverantören."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Datakällnamn"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "De datakällor/fält som ingår från den här strömklassen"
+
+#~ msgid "Unmapped"
+#~ msgstr "Omappad"
+
+#~ msgid "No Data"
+#~ msgstr "Inga data"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Inga strömleverantörsmallar hittades"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (kompatibel)"
 
 #, php-format
 #~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."

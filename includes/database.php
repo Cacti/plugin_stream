@@ -70,7 +70,7 @@ function stream_widen_column(string $table, string $column, int $length, string 
 /**
  * Creates/upgrades this plugin's database tables (stream_providers,
  * stream_receivers, stream_metrics_last, stream_hosts,
- * stream_providers_templates, stream_classes_detected, etc.). Called
+ * stream_template_associations, stream_classes_detected, etc.). Called
  * from plugin_stream_install() during installation and
  * plugin_stream_check_upgrade() during upgrades.
  *
@@ -281,23 +281,20 @@ function stream_setup_table() {
 		}
 	}
 
-	$data = array();
-	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
-	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'provider_hash', 'type' => 'varchar(32)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'fields', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'data_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'graph_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['primary'] = ['id'];
-	$data['unique_key'] = 'provider_id`,`class`,`data_template_id`,`graph_template_id';
-	$data['type'] = 'InnoDB';
-	$data['comment'] = 'Handles Mapped Data Templates to A stream provider';
-	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_providers_templates', stream_create_definition($data));
+	// The first, never finished provider to template mapping; nothing wrote it but its page, which wrote providers instead
+	db_execute('DROP TABLE IF EXISTS stream_providers_templates');
 
-	// Telemetry measurements are YANG encoding paths of up to about 120 characters
-	stream_widen_column('stream_providers_templates', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
+	$data = array();
+	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'graph_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'associated', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'source', 'type' => 'varchar(10)', 'NULL' => false, 'default' => 'manual');
+	$data['columns'][] = array('name' => 'changed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['provider', 'graph_template_id'];
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'Graph Templates whose graphs the Stream poller creates for a provider\'s data';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_template_associations', stream_create_definition($data));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'sequence', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'auto_increment' => true);
@@ -345,6 +342,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['columns'][] = array('name' => 'graphed', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'template_state', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['primary'] = ['provider_id', 'receiver_id', 'host', 'class', 'class_index', 'field'];
 	$data['keys'][] = array('name' => 'graphed_host_id', 'columns' => array('graphed', 'host_id'));
 	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
@@ -364,6 +362,11 @@ function stream_setup_table() {
 	// Metrics not yet looked at for graphs; a Device's graphs are created once its data arrives
 	if (!db_column_exists('stream_metrics_last', 'graphed')) {
 		api_plugin_db_add_column('stream', 'stream_metrics_last', array('name' => 'graphed', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0', 'after' => 'last_observed'));
+	}
+
+	// Whether a Graph Template uses the metric, and whether it is associated with the provider (includes/graphs.php)
+	if (!db_column_exists('stream_metrics_last', 'template_state')) {
+		api_plugin_db_add_column('stream', 'stream_metrics_last', array('name' => 'template_state', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0', 'after' => 'graphed'));
 	}
 
 	// Graph creation, purging and the statistics read the table by these, not by its primary key

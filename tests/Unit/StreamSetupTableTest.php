@@ -47,7 +47,7 @@ it('creates every stream table via the plugin table-creation API', function () {
 	expect($createdTables)->toEqualCanonicalizing(array(
 		'stream_providers',
 		'stream_receivers',
-		'stream_providers_templates',
+		'stream_template_associations',
 		'stream_metrics',
 		'stream_metrics_last',
 		'stream_graphs',
@@ -124,7 +124,7 @@ it('creates every table with the expected primary key', function () {
 	expect($primaries)->toBe(array(
 		'stream_providers'            => 'id',
 		'stream_receivers'            => 'id',
-		'stream_providers_templates'  => 'id',
+		'stream_template_associations' => 'provider`,`graph_template_id',
 		'stream_metrics'              => 'sequence',
 		'stream_metrics_last'         => 'provider_id`,`receiver_id`,`host`,`class`,`class_index`,`field',
 		'stream_graphs'               => 'host_id`,`graph_template_id`,`snmp_query_id`,`snmp_index',

@@ -100,6 +100,12 @@ function stream_metrics() {
 			'default' => '-1',
 			'options' => array('options' => 'sanitize_search_string')
 		),
+		'template' => array(
+			'filter' => FILTER_VALIDATE_REGEXP,
+			'options' => array('options' => array('regexp' => '/^(all|no_device|no_template|not_associated|associated|unchecked)$/')),
+			'pageset' => true,
+			'default' => 'all'
+		),
 		'filter' => array(
 			'filter' => FILTER_DEFAULT,
 			'pageset' => true,
@@ -199,6 +205,20 @@ function stream_metrics() {
 						</select>
 					</td>
 					<td>
+						<?php print __('Template', 'stream');?>
+					</td>
+					<td>
+						<select id='template' name='template'>
+							<?php
+							$template_counts = stream_metrics_template_counts();
+
+							foreach (stream_metrics_template_states() as $key => $label) {
+								print "<option value='" . $key . "'" . (get_request_var('template') == $key ? ' selected' : '') . '>' . html_escape($label) . ($key != 'all' ? ' (' . number_format_i18n($template_counts[$key] ?? 0) . ')' : '') . '</option>';
+							}
+							?>
+						</select>
+					</td>
+					<td>
 						<?php print __('Metrics', 'stream');?>
 					</td>
 					<td>
@@ -230,6 +250,7 @@ function stream_metrics() {
 				strURL += '&host='+$('#host').val();
 				strURL += '&receiver='+$('#receiver').val();
 				strURL += '&class='+$('#class').val();
+				strURL += '&template='+$('#template').val();
 				strURL += '&filter='+$('#filter').val();
 				strURL += '&rows='+$('#rows').val();
 
@@ -261,7 +282,7 @@ function stream_metrics() {
 					applyFilter();
 				});
 
-				$('#host, #receiver, #rows, #class').change(function() {
+				$('#host, #receiver, #rows, #class, #template').change(function() {
 					applyFilter();
 				});
 
@@ -312,6 +333,11 @@ function stream_metrics() {
 		$sql_params[] = get_request_var('class');
 	}
 
+	if (get_request_var('template') != 'all') {
+		$sql_where .= ($sql_where != '' ? ' AND ' : 'WHERE ') . stream_metrics_template_sql() . ' = ?';
+		$sql_params[] = get_request_var('template');
+	}
+
 	$total_rows = db_fetch_cell_prepared("SELECT COUNT(*)
 		FROM stream_metrics_last AS smu
 		LEFT JOIN stream_providers AS sp
@@ -329,7 +355,7 @@ function stream_metrics() {
 
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$metrics = db_fetch_assoc_prepared("SELECT smu.*, sp.name AS provider_name, sr.name AS receiver_name
+	$metrics = db_fetch_assoc_prepared("SELECT smu.*, sp.name AS provider_name, sr.name AS receiver_name, " . stream_metrics_template_sql() . " AS template
 		FROM stream_metrics_last smu
 		LEFT JOIN stream_providers AS sp
 		ON sp.id = smu.provider_id
@@ -401,6 +427,12 @@ function stream_metrics() {
 			'sort'    => 'DESC',
 			'tip'     => __('The Value that was stored for the Metric.', 'stream')
 		),
+		'template_state' => array(
+			'display' => __('Template', 'stream'),
+			'align'   => 'left',
+			'sort'    => 'ASC',
+			'tip'     => __('Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle.', 'stream')
+		),
 		'last_observed' => array(
 			'display' => __('Last Observed', 'stream'),
 			'align'   => 'right',
@@ -440,6 +472,9 @@ function stream_metrics() {
 				form_selectable_cell($m['value'], $id, '', 'right');
 			}
 
+			$template_classes = array('no_device' => 'deviceUnknown', 'no_template' => 'deviceDown', 'not_associated' => 'deviceRecovering', 'associated' => 'deviceUp', 'unchecked' => 'deviceUnknown');
+
+			form_selectable_cell(html_escape(stream_metrics_template_states()[$m['template']] ?? ''), $id, '', $template_classes[$m['template']] ?? '');
 			form_selectable_cell($m['last_observed'], $id, '', 'right');
 
 			form_end_row();
@@ -457,3 +492,44 @@ function stream_metrics() {
 	}
 }
 
+/**
+ * The template states Data Streams > Metrics filters by.
+ *
+ * @return array State => label.
+ */
+function stream_metrics_template_states(): array {
+	return array(
+		'all'            => __('All', 'stream'),
+		'no_template'    => __('No Graph Template', 'stream'),
+		'not_associated' => __('Template Not Associated', 'stream'),
+		'associated'     => __('Graphed', 'stream'),
+		'no_device'      => __('No Device', 'stream'),
+		'unchecked'      => __('Not Checked Yet', 'stream'),
+	);
+}
+
+/**
+ * The SQL expression of a metric's template state.
+ *
+ * @return string The expression, on stream_metrics_last AS smu.
+ */
+function stream_metrics_template_sql(): string {
+	return 'CASE
+		WHEN smu.host_id = 0 THEN "no_device"
+		WHEN smu.template_state = ' . STREAM_TEMPLATE_NONE . ' THEN "no_template"
+		WHEN smu.template_state = ' . STREAM_TEMPLATE_UNASSOCIATED . ' THEN "not_associated"
+		WHEN smu.template_state = ' . STREAM_TEMPLATE_ASSOCIATED . ' THEN "associated"
+		ELSE "unchecked"
+		END';
+}
+
+/**
+ * How many metrics are in each template state.
+ *
+ * @return array State => count.
+ */
+function stream_metrics_template_counts(): array {
+	return array_rekey(db_fetch_assoc('SELECT ' . stream_metrics_template_sql() . ' AS state, COUNT(*) AS total
+		FROM stream_metrics_last AS smu
+		GROUP BY 1'), 'state', 'total');
+}

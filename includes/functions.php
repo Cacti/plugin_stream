@@ -617,7 +617,7 @@ function is_json($string) {
  * Processes a batch of normalized metric cache rows from a Stream
  * receiver: auto-creates approved-but-unknown devices (when host
  * automation is enabled), resolves each metric's mapped graph/data
- * templates via stream_providers_templates, and upserts each metric's
+ * templates (no longer: graphs follow the data, see includes/graphs.php), and upserts each metric's
  * latest value into stream_metrics_last. Called from
  * process_collectd()/process_telegraf() (and other provider parsers)
  * after building a batch of parsed metrics.

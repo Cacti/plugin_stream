@@ -139,6 +139,41 @@ Whether a field belongs to a data source is decided exactly as Boost decides
 where to write it, so a graph is only made where values will be stored, from
 any provider whose Stream Data Templates or Data Queries match the data.
 
+Only Graph Templates **associated** with the provider on **Data Streams >
+Templates** get graphs, so a template still being built does not spray
+half-finished graphs over every Device sending its data:
+
+* The page lists each provider with the Graph Templates that can show its
+  data: those of Stream Data templates whose `provider` input names it, and
+  those of the Stream Data Queries reading it. **Associate** and
+  **Disassociate** act on the selected rows, and the Stream poller looks at
+  every Device again on its next cycle. Disassociating keeps the graphs that
+  exist; it only stops new ones.
+* **Shipped** templates, the Graph Templates of the plugin's own Device
+  Templates, are associated when they are imported. They are recognized by
+  the hashes in `templates/*.xml`, so a template built locally, or imported
+  from elsewhere, starts **Not Associated**. A shipped template that was
+  disassociated stays that way, even when it is imported again. Editing a
+  shipped template does not disassociate it; do that by hand while you work
+  on it.
+* Associations are per provider (Telegraf, collectd, StatsD, Tasmota, ...),
+  whatever transport the data came in on.
+
+**Data Streams > Metrics** shows what the received data is used for. Its
+**Template** filter and column put every metric in one of these states,
+which the Stream poller records each time it looks at the Device:
+
+| Template | Meaning |
+|----------|---------|
+| Graphed | An associated Graph Template stores the metric. |
+| Template Not Associated | A Graph Template would store it, but is not associated yet. |
+| No Graph Template | No Graph Template stores it: data that a new template could graph. |
+| No Device | The sender has no Device. |
+| Not Checked Yet | The Stream poller has not looked at the Device since the metric arrived. |
+
+Data Streams > Devices shows, next to each sender's metric count, how many
+no Graph Template uses, linked to that list.
+
 * **Timing.** A Device's graphs appear within a polling cycle of its data.
   Values that arrive before their data source exists are not stored, so
   each graph starts with the next sample after it is created.
@@ -797,10 +832,22 @@ Where the work is done, and how it is kept bounded:
   answers are shared by every web server worker; without APCu each HTTPS
   POST looks them up again. **Install APCu** (`php-pecl-apcu`) on Data
   Collectors that receive over HTTPS. Long running receivers keep their
-  cache in memory either way. A change made elsewhere is seen when its entry
-  expires: a CLI process, such as the Stream poller, has APCu memory of its
-  own, so new graphs start receiving within a minute and a sender linked or
-  detached by hand within five.
+  cache in memory either way.
+* **When changes are seen.** A change is seen at once only by the processes
+  whose entries it clears, and otherwise when the entries expire:
+
+  | Change | Made by | Seen by HTTPS receivers | Seen by long running receivers |
+  |--------|---------|-------------------------|--------------------------------|
+  | Link or detach a sender | Data Streams > Devices (web) | at once with APCu, else within 5 minutes | within 5 minutes |
+  | New sender's Device | the receiver that created it | at once with APCu (web), else within 5 minutes | within 5 minutes |
+  | New graphs and data sources | Stream poller (CLI) | within 1 minute | within 1 minute |
+  | Data Collector move, Device disabled | Stream poller, Device page | within 1 minute | within 1 minute |
+  | Device Rules | Data Streams > Device Rules | within 1 minute | within 1 minute |
+
+  A CLI process has APCu memory of its own, and a long running receiver
+  reads its own memory before APCu, so neither clears what web workers hold.
+  Values that arrive for a new data source before the receivers see it are
+  not stored.
 * **Large batches.** Multi-row writes are split into statements of 1,000
   rows, as MySQL and MariaDB refuse a statement with more than 65,535 bound
   values: a Telegraf batch of 1,000 metrics with ten fields each would
@@ -858,9 +905,11 @@ Current limitations:
   entry expires.
 * Values that arrive before a Device's graphs exist are not stored; graphs
   start with the first sample after the Stream poller creates them.
-* Data Streams > Templates, which maps Data Templates to providers, is not
-  used: a Data Template's own `provider` and `class` input fields decide
-  which data it stores and when its graphs are created.
+* Editing a shipped Graph Template does not disassociate it; disassociate it
+  by hand while it is being changed.
+* Metric template states are recorded when the Stream poller looks at a
+  Device, so a template imported or associated since shows on Data Streams
+  > Metrics after the next polling cycle.
 
 Bug and feature enhancements for the stream plugin are handled in GitHub. If you find a first search the Cacti forums for a solution before creating an issue in GitHub.
 

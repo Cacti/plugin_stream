@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 14:05-0500\n"
+"POT-Creation-Date: 2026-12-06 14:40-0500\n"
 "PO-Revision-Date: 2024-11-12 14:46-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -150,7 +150,7 @@ msgstr "データ収集"
 msgid "Data Streams"
 msgstr "データストリーム"
 
-#: setup.php stream_providers.php stream_templates.php
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "プロバイダ"
 
@@ -170,7 +170,7 @@ msgstr "データソース"
 msgid "Device Rules"
 msgstr "デバイスルール"
 
-#: setup.php
+#: setup.php stream_templates.php
 msgid "Templates"
 msgstr "テンプレート"
 
@@ -431,12 +431,12 @@ msgstr "デバイス"
 msgid "State"
 msgstr "状態"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Rows"
 msgstr "行"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Default"
 msgstr "デフォルト"
 
@@ -459,7 +459,7 @@ msgstr "受信中: %s、無応答: %s、未受信: %s、デバイスダウン: %
 msgid "Data Source"
 msgstr "データソース"
 
-#: stream_data_sources.php stream_templates.php
+#: stream_data_sources.php
 msgid "Data Template"
 msgstr "データテンプレート"
 
@@ -569,12 +569,12 @@ msgid "Attached to Polled Devices"
 msgstr "ポーリング対象のデバイスに関連付け済み"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Set/Refresh Filters"
 msgstr "フィルターを設定/更新"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Clear Filters"
 msgstr "絞り込み条件を解除する"
 
@@ -655,8 +655,8 @@ msgid "The number of current classes stored per interval."
 msgstr "間隔ごとに保存されている現在のクラス数。"
 
 #: stream_devices.php
-msgid "The number of current metrics stored per interval."
-msgstr "間隔ごとに保存されている現在のメトリクス数。"
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "間隔ごとに保存されている現在のメトリクス数と、そのうちどのグラフテンプレートにも使用されていない数（データストリーム > メトリクス に一覧表示されます）。"
 
 #: stream_devices.php
 msgid "Class Names"
@@ -684,7 +684,6 @@ msgid "Link the sender to an existing Device, such as an SNMP polled router that
 msgstr "送信元を既存のデバイス (テレメトリもストリーミングする SNMP ポーリング対象のルーターなど) に関連付けるか、関連付けを解除します。"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
 msgid "Streams"
 msgstr "ストリーム"
 
@@ -745,6 +744,15 @@ msgid "Disabled"
 msgstr "無効"
 
 #: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "テンプレートなし %d 件"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "どのグラフテンプレートにも使用されていないメトリクス"
+
+#: stream_devices.php
 msgid "Detach from its Device"
 msgstr "デバイスとの関連付けを解除"
 
@@ -759,6 +767,10 @@ msgstr "ストリームデバイスが見つかりません"
 #: stream_metrics.php
 msgid "Stream Metrics"
 msgstr "ストリームメトリクス"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "テンプレート"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -821,11 +833,34 @@ msgid "The Value that was stored for the Metric."
 msgstr "メトリクスに保存された値。"
 
 #: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "このメトリクスを保存するグラフテンプレートがあるかどうか、およびそれが データストリーム > テンプレート でプロバイダーに関連付けられているかどうか。ストリームポーラーはポーリングサイクルごとに 1 回、新しいメトリクスを確認します。"
+
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
 msgstr "ストリームメトリクスが見つかりません"
 
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "グラフテンプレートなし"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "テンプレート未関連付け"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "グラフ作成済み"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "デバイスなし"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "未確認"
+
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Delete"
 msgstr "削除"
 
@@ -837,7 +872,7 @@ msgstr "無効"
 msgid "Enable"
 msgstr "有効"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "[続行]をクリックして、次のストリームプロバイダーを削除します。"
@@ -852,44 +887,44 @@ msgstr "取り消し"
 msgid "Continue"
 msgstr "続ける"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "ストリーム プロバイダーの削除"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "[続行]をクリックして、次のストリームプロバイダーを無効にします。"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "ストリームプロバイダーの無効化"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "[続行]をクリックして、次のストリームプロバイダーを有効にします。"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "ストリームプロバイダーを有効にする"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Provider Name"
 msgstr "プロバイダ名"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The Name for this Provider."
 msgstr "このプロバイダの名前。"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "新しいストリームプロバイダー"
 
-#: stream_providers.php stream_rules.php
+#: stream_providers.php stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "プロバイダー"
 
@@ -946,43 +981,42 @@ msgid "MQTT"
 msgstr "MQTT"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Enabled"
 msgstr "有効"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "このプロバイダーからのすべてのストリームを一時的に無効にする場合は、このチェックボックスをオフにします。"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Classes Observed"
 msgstr "観測されたクラスの数"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "このストリーム プロバイダからの観測クラスの数。"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Number of Feeds Observed"
 msgstr "観測されたフィードの数"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The number of feeds currently coming into this Stream Provider."
 msgstr "このストリームプロバイダーに現在流入しているフィードの数。"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Data Sources Created"
 msgstr "作成されたデータソースの数"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "このストリーム プロバイダにマップされているデータ ソースの数。"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed Active"
 msgstr "最後に観測されたアクティブ"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The last time that data was received by this Stream provider."
 msgstr "このストリーム プロバイダーが最後にデータを受信した時刻。"
 
@@ -995,11 +1029,11 @@ msgstr "ストリームプロバイダー[編集:%s]"
 msgid "Stream Provider [new]"
 msgstr "ストリームプロバイダー [新規]"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "使用中"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "このストリーム プロバイダの名前。"
 
@@ -1561,73 +1595,131 @@ msgstr "関連付け解除"
 
 #: stream_templates.php
 #, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "ストリームテンプレート [編集: %s]"
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "%d 件のグラフテンプレートを関連付けました。ストリームポーラーは、データが到着した場所でそれらのグラフを作成します。"
 
 #: stream_templates.php
-msgid "Stream Template [new]"
-msgstr "ストリームテンプレート [新規]"
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "%d 件のグラフテンプレートの関連付けを解除しました。それらから新しいグラフは作成されません。既存のグラフは保持されます。"
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "ストリームプロバイダーテンプレート"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "「続ける」をクリックすると、次のグラフテンプレートがそれぞれのプロバイダーに関連付けられます。その後、ストリームポーラーは、それらのデータが到着したすべてのデバイスでグラフを作成します。"
 
 #: stream_templates.php
-msgid "Template Association"
-msgstr "テンプレートの関連付け"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "このグラフテンプレートとデータテンプレートがこのストリームプロバイダーに関連付けられている場合、このテンプレートは関連付け済みとして表示されます。"
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "検出されたクラス"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "受信データストリームに基づき、このグラフテンプレートに適合するクラス。"
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "「続ける」をクリックすると、次のグラフテンプレートとそれぞれのプロバイダーとの関連付けが解除されます。それらから新しいグラフは作成されません。既存のグラフは保持されます。"
 
 #: stream_templates.php
 msgid "Graph Template"
 msgstr "グラフテンプレート"
 
 #: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "このストリームプロバイダーにマッピングされているグラフテンプレートの名前。"
+msgid "Data Template or Data Query"
+msgstr "データテンプレートまたはデータクエリ"
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "このストリームプロバイダーにマッピングされているデータテンプレートの名前。"
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "関連付けられたグラフテンプレートは、そのデータが到着したすべてのデバイスでグラフが作成されます。作成中のグラフテンプレートは未関連付けのままにしてください。"
 
 #: stream_templates.php
-msgid "Data Source Names"
-msgstr "データソース名"
+msgid "Association"
+msgstr "関連付け状態"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "このストリームクラスに含まれるデータソース/フィールド"
+msgid "Set By"
+msgstr "設定元"
 
 #: stream_templates.php
-msgid "Unmapped"
-msgstr "未マッピング"
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "同梱: プラグイン独自のデバイステンプレートに含まれるグラフテンプレートで、インポート時に関連付けられます。手動: このページで設定されたもの。"
+
+#: stream_templates.php
+msgid "Graphs"
+msgstr "グラフ"
+
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Cacti 内のこのグラフテンプレートのグラフ。"
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "ストリームテンプレート"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "関連付け済み"
 
 #: stream_templates.php
 msgid "Not Associated"
 msgstr "未関連付け"
 
 #: stream_templates.php
-msgid "No Data"
-msgstr "データなし"
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "ストリームポーラーはデータが到着するとデバイスのグラフを作成しますが、対象はここでプロバイダーに関連付けられたグラフテンプレートのみです。作成中のグラフテンプレートは未関連付けのままにし、準備ができたら関連付けてください。プラグイン独自のデバイステンプレートのグラフテンプレートは、インポート時に関連付けられます。データストリーム > メトリクス には、どのグラフテンプレートにも使用されていないデータが一覧表示されます。"
 
 #: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "ストリームプロバイダーテンプレートが見つかりません"
+msgid "Manual"
+msgstr "手動"
 
 #: stream_templates.php
+msgid "Shipped"
+msgstr "同梱"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "ストリームデータテンプレートまたはストリームデータクエリのグラフテンプレートはありません"
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "間隔ごとに保存されている現在のメトリクス数。"
+
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (互換)"
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "ストリームテンプレート [編集: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "ストリームテンプレート [新規]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "ストリームプロバイダーテンプレート"
+
+#~ msgid "Template Association"
+#~ msgstr "テンプレートの関連付け"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "このグラフテンプレートとデータテンプレートがこのストリームプロバイダーに関連付けられている場合、このテンプレートは関連付け済みとして表示されます。"
+
+#~ msgid "Detected Class"
+#~ msgstr "検出されたクラス"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "受信データストリームに基づき、このグラフテンプレートに適合するクラス。"
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "このストリームプロバイダーにマッピングされているグラフテンプレートの名前。"
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "このストリームプロバイダーにマッピングされているデータテンプレートの名前。"
+
+#~ msgid "Data Source Names"
+#~ msgstr "データソース名"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "このストリームクラスに含まれるデータソース/フィールド"
+
+#~ msgid "Unmapped"
+#~ msgstr "未マッピング"
+
+#~ msgid "No Data"
+#~ msgstr "データなし"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "ストリームプロバイダーテンプレートが見つかりません"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (互換)"
 
 #, php-format
 #~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."

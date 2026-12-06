@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 14:05-0500\n"
+"POT-Creation-Date: 2026-12-06 14:40-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Afrikaans <developers@cacti.net>\n"
@@ -149,7 +149,7 @@ msgstr "Dataversameling"
 msgid "Data Streams"
 msgstr "Datastrome"
 
-#: setup.php stream_providers.php stream_templates.php
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "Verskaffers"
 
@@ -169,7 +169,7 @@ msgstr "Databronne"
 msgid "Device Rules"
 msgstr "Toestelreëls"
 
-#: setup.php
+#: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Sjablone"
 
@@ -430,12 +430,12 @@ msgstr "Toestel"
 msgid "State"
 msgstr "Toestand"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Rows"
 msgstr "Rye"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Default"
 msgstr "Verstek"
 
@@ -458,7 +458,7 @@ msgstr "Ontvang: %s, Stil: %s, Nooit ontvang nie: %s, Toestel af: %s, Toestel ge
 msgid "Data Source"
 msgstr "Databron"
 
-#: stream_data_sources.php stream_templates.php
+#: stream_data_sources.php
 msgid "Data Template"
 msgstr "Datasjabloon"
 
@@ -568,12 +568,12 @@ msgid "Attached to Polled Devices"
 msgstr "Gekoppel aan gepeilde toestelle"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Set/Refresh Filters"
 msgstr "Stel/verfris filters"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Clear Filters"
 msgstr "Maak filters skoon"
 
@@ -654,8 +654,8 @@ msgid "The number of current classes stored per interval."
 msgstr "Die aantal huidige klasse wat per interval gestoor word."
 
 #: stream_devices.php
-msgid "The number of current metrics stored per interval."
-msgstr "Die aantal huidige metrieke wat per interval gestoor word."
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "Die aantal huidige metrieke wat per interval gestoor word, en hoeveel daarvan geen grafieksjabloon gebruik nie, wat Datastrome > Metrieke lys."
 
 #: stream_devices.php
 msgid "Class Names"
@@ -683,7 +683,6 @@ msgid "Link the sender to an existing Device, such as an SNMP polled router that
 msgstr "Koppel die afsender aan 'n bestaande toestel, soos 'n roeteerder wat oor SNMP gepeil word en ook telemetrie stroom, of ontkoppel dit."
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
 msgid "Streams"
 msgstr "Strome"
 
@@ -744,6 +743,15 @@ msgid "Disabled"
 msgstr "Gedeaktiveer"
 
 #: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "%d sonder 'n sjabloon"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Metrieke wat geen grafieksjabloon gebruik nie"
+
+#: stream_devices.php
 msgid "Detach from its Device"
 msgstr "Ontkoppel van sy toestel"
 
@@ -758,6 +766,10 @@ msgstr "Geen stroomtoestelle gevind nie"
 #: stream_metrics.php
 msgid "Stream Metrics"
 msgstr "Stroommetrieke"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Sjabloon"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -820,11 +832,34 @@ msgid "The Value that was stored for the Metric."
 msgstr "Die waarde wat vir die metriek gestoor is."
 
 #: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "Of 'n grafieksjabloon hierdie metriek stoor, en of dit op Datastrome > Sjablone met die verskaffer geassosieer is.  Die stroompeiler gaan nuwe metrieke een keer per peilsiklus na."
+
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
 msgstr "Geen stroommetrieke gevind nie"
 
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "Geen grafieksjabloon"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "Sjabloon nie geassosieer nie"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "Gegrafeer"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "Geen toestel"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "Nog nie nagegaan nie"
+
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Delete"
 msgstr "Skrap"
 
@@ -836,7 +871,7 @@ msgstr "Deaktiveer"
 msgid "Enable"
 msgstr "Aktiveer"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Klik op 'Gaan voort' om die volgende stroomverskaffer te skrap."
@@ -852,49 +887,49 @@ msgstr "Kanselleer"
 msgid "Continue"
 msgstr "Gaan voort"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Skrap stroomverskaffer"
 msgstr[1] "Skrap stroomverskaffers"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Klik op 'Gaan voort' om die volgende stroomverskaffer te deaktiveer."
 msgstr[1] "Klik op 'Gaan voort' om al die volgende stroomverskaffers te deaktiveer."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Deaktiveer stroomverskaffer"
 msgstr[1] "Deaktiveer stroomverskaffers"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Klik op 'Gaan voort' om die volgende stroomverskaffer te aktiveer."
 msgstr[1] "Klik op 'Gaan voort' om al die volgende stroomverskaffers te aktiveer."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Aktiveer stroomverskaffer"
 msgstr[1] "Aktiveer stroomverskaffers"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Provider Name"
 msgstr "Verskaffernaam"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The Name for this Provider."
 msgstr "Die naam vir hierdie verskaffer."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Nuwe stroomverskaffer"
 
-#: stream_providers.php stream_rules.php
+#: stream_providers.php stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "Verskaffer"
 
@@ -951,43 +986,42 @@ msgid "MQTT"
 msgstr "MQTT"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Enabled"
 msgstr "Geaktiveer"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "As jy tydelik alle strome vanaf hierdie verskaffer wil deaktiveer, ontmerk hierdie merkblokkie."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Classes Observed"
 msgstr "Aantal klasse waargeneem"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Die aantal waargenome klasse vanaf hierdie stroomverskaffer."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Number of Feeds Observed"
 msgstr "Aantal voere waargeneem"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The number of feeds currently coming into this Stream Provider."
 msgstr "Die aantal voere wat tans na hierdie stroomverskaffer inkom."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Data Sources Created"
 msgstr "Aantal databronne geskep"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Die aantal databronne wat aan hierdie stroomverskaffer gekoppel is."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed Active"
 msgstr "Laas aktief waargeneem"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The last time that data was received by this Stream provider."
 msgstr "Die laaste keer dat data deur hierdie stroomverskaffer ontvang is."
 
@@ -1000,11 +1034,11 @@ msgstr "Stroomverskaffer [wysig: %s]"
 msgid "Stream Provider [new]"
 msgstr "Stroomverskaffer [nuut]"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "In gebruik"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Die naam van hierdie stroomverskaffer."
 
@@ -1577,73 +1611,131 @@ msgstr "Ontkoppel"
 
 #: stream_templates.php
 #, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "Stroomsjabloon [wysig: %s]"
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "%d grafieksjablone geassosieer.  Die stroompeiler skep hul grafieke waar hul data aangekom het."
 
 #: stream_templates.php
-msgid "Stream Template [new]"
-msgstr "Stroomsjabloon [nuut]"
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "%d grafieksjablone ontkoppel.  Geen nuwe grafieke word daarvan geskep nie; bestaande grafieke word behou."
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Stroomverskaffer-sjablone"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Klik op 'Gaan voort' om die volgende grafieksjablone met hul verskaffers te assosieer.  Die stroompeiler skep dan hul grafieke op elke toestel waarvan die data vir hulle aangekom het."
 
 #: stream_templates.php
-msgid "Template Association"
-msgstr "Sjabloonassosiasie"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "As hierdie grafiek- en datasjabloon met hierdie stroomverskaffer geassosieer is, sal hierdie sjabloon as geassosieer vertoon word."
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Bespeurde klas"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "Gebaseer op inkomende datastrome, watter klas pas by hierdie grafieksjabloon."
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Klik op 'Gaan voort' om die volgende grafieksjablone van hul verskaffers te ontkoppel.  Geen nuwe grafieke word daarvan geskep nie; grafieke wat bestaan, word behou."
 
 #: stream_templates.php
 msgid "Graph Template"
 msgstr "Grafieksjabloon"
 
 #: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Die naam van die grafieksjabloon wat aan hierdie stroomverskaffer gekoppel is."
+msgid "Data Template or Data Query"
+msgstr "Datasjabloon of datanavraag"
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Die naam van die datasjabloon wat aan hierdie stroomverskaffer gekoppel is."
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "Geassosieerde grafieksjablone kry grafieke op elke toestel waarvan die data vir hulle aangekom het.  'n Grafieksjabloon wat nog gebou word, moet ongeassosieer bly."
 
 #: stream_templates.php
-msgid "Data Source Names"
-msgstr "Databronname"
+msgid "Association"
+msgstr "Assosiasie"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "Die databronne/velde wat uit hierdie stroomklas ingesluit is"
+msgid "Set By"
+msgstr "Gestel deur"
 
 #: stream_templates.php
-msgid "Unmapped"
-msgstr "Ongekarteer"
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "Saamgelewer: 'n grafieksjabloon van die inprop se eie toestelsjablone, geassosieer wanneer dit ingevoer word.  Handmatig: op hierdie bladsy gestel."
+
+#: stream_templates.php
+msgid "Graphs"
+msgstr "Grafieke"
+
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Grafieke van hierdie grafieksjabloon in Cacti."
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "Stroomsjablone"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "Geassosieer"
 
 #: stream_templates.php
 msgid "Not Associated"
 msgstr "Nie geassosieer nie"
 
 #: stream_templates.php
-msgid "No Data"
-msgstr "Geen data"
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "Die stroompeiler skep 'n toestel se grafieke sodra hul data aankom, maar slegs van die grafieksjablone wat hier met die verskaffer geassosieer is.  Hou 'n grafieksjabloon wat jy nog bou ongeassosieer, en assosieer dit wanneer dit gereed is.  Grafieksjablone van die inprop se eie toestelsjablone word geassosieer wanneer hulle ingevoer word.  Datastrome > Metrieke lys die data wat geen grafieksjabloon gebruik nie."
 
 #: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "Geen stroomverskaffer-sjablone gevind nie"
+msgid "Manual"
+msgstr "Handmatig"
 
 #: stream_templates.php
+msgid "Shipped"
+msgstr "Saamgelewer"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Geen grafieksjablone van stroomdatasjablone of stroomdatanavrae nie"
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Die aantal huidige metrieke wat per interval gestoor word."
+
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (Versoenbaar)"
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Stroomsjabloon [wysig: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Stroomsjabloon [nuut]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Stroomverskaffer-sjablone"
+
+#~ msgid "Template Association"
+#~ msgstr "Sjabloonassosiasie"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "As hierdie grafiek- en datasjabloon met hierdie stroomverskaffer geassosieer is, sal hierdie sjabloon as geassosieer vertoon word."
+
+#~ msgid "Detected Class"
+#~ msgstr "Bespeurde klas"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Gebaseer op inkomende datastrome, watter klas pas by hierdie grafieksjabloon."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Die naam van die grafieksjabloon wat aan hierdie stroomverskaffer gekoppel is."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Die naam van die datasjabloon wat aan hierdie stroomverskaffer gekoppel is."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Databronname"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "Die databronne/velde wat uit hierdie stroomklas ingesluit is"
+
+#~ msgid "Unmapped"
+#~ msgstr "Ongekarteer"
+
+#~ msgid "No Data"
+#~ msgstr "Geen data"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Geen stroomverskaffer-sjablone gevind nie"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (Versoenbaar)"
 
 #, php-format
 #~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 14:05-0500\n"
+"POT-Creation-Date: 2026-12-06 14:40-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Yoruba <developers@cacti.net>\n"
@@ -149,7 +149,7 @@ msgstr "Ìkójọpọ̀ Dátà"
 msgid "Data Streams"
 msgstr "Àwọn Ìṣàn Dátà"
 
-#: setup.php stream_providers.php stream_templates.php
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "Àwọn Olùpèsè"
 
@@ -169,7 +169,7 @@ msgstr "Àwọn Orísun Dátà"
 msgid "Device Rules"
 msgstr "Àwọn Òfin Ẹ̀rọ"
 
-#: setup.php
+#: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Àwọn Àdàkọ"
 
@@ -430,12 +430,12 @@ msgstr "Ẹ̀rọ"
 msgid "State"
 msgstr "Ipò"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Rows"
 msgstr "Àwọn Ìlà"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Default"
 msgstr "Àìyípadà"
 
@@ -458,7 +458,7 @@ msgstr "Ń Gbà: %s, Ó Dákẹ́: %s, A Kò Gbà Rí: %s, Ẹ̀rọ Kò Ṣiṣ
 msgid "Data Source"
 msgstr "Orísun Dátà"
 
-#: stream_data_sources.php stream_templates.php
+#: stream_data_sources.php
 msgid "Data Template"
 msgstr "Àdàkọ Dátà"
 
@@ -568,12 +568,12 @@ msgid "Attached to Polled Devices"
 msgstr "Tí A So Mọ́ Àwọn Ẹ̀rọ Tí A Ń Ṣàyẹ̀wò"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Set/Refresh Filters"
 msgstr "Ṣètò/Sọ Àwọn Àlẹ̀mọ́ Dọ̀tun"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Clear Filters"
 msgstr "Pa Àwọn Àlẹ̀mọ́ Rẹ́"
 
@@ -654,8 +654,8 @@ msgid "The number of current classes stored per interval."
 msgstr "Iye àwọn ìpínsísọ̀rí lọ́wọ́lọ́wọ́ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
 
 #: stream_devices.php
-msgid "The number of current metrics stored per interval."
-msgstr "Iye àwọn ìwọ̀n lọ́wọ́lọ́wọ́ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "Iye àwọn ìwọ̀n lọ́wọ́lọ́wọ́ tí a ń tọ́jú fún àlàfo kọ̀ọ̀kan, àti iye tí Àdàkọ Gíráàfù kankan kò lò, èyí tí Àwọn Ìṣàn Dátà > Àwọn Ìwọ̀n ṣe àkójọ wọn."
 
 #: stream_devices.php
 msgid "Class Names"
@@ -683,7 +683,6 @@ msgid "Link the sender to an existing Device, such as an SNMP polled router that
 msgstr "So olùfiránṣẹ́ náà mọ́ Ẹ̀rọ tó wà tẹ́lẹ̀, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry, tàbí tú u kúrò."
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
 msgid "Streams"
 msgstr "Àwọn Ìṣàn"
 
@@ -744,6 +743,15 @@ msgid "Disabled"
 msgstr "Àìṣiṣẹ́"
 
 #: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "%d láìsí àdàkọ"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Àwọn ìwọ̀n tí Àdàkọ Gíráàfù kankan kò lò"
+
+#: stream_devices.php
 msgid "Detach from its Device"
 msgstr "Tú kúrò lára Ẹ̀rọ rẹ̀"
 
@@ -758,6 +766,10 @@ msgstr "A Kò Rí Ẹ̀rọ Ìṣàn Kankan"
 #: stream_metrics.php
 msgid "Stream Metrics"
 msgstr "Àwọn Ìwọ̀n Ìṣàn"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Àdàkọ"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -820,11 +832,34 @@ msgid "The Value that was stored for the Metric."
 msgstr "Iye tí a tọ́jú fún Ìwọ̀n náà."
 
 #: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "Bóyá Àdàkọ Gíráàfù kan ń tọ́jú ìwọ̀n yìí, àti bóyá ó so pọ̀ mọ́ olùpèsè lórí Àwọn Ìṣàn Dátà > Àwọn Àdàkọ.  Olùṣàyẹ̀wò Ìṣàn ń ṣàyẹ̀wò àwọn ìwọ̀n tuntun lẹ́ẹ̀kan ní àyíká ìṣàyẹ̀wò kọ̀ọ̀kan."
+
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
 msgstr "A Kò Rí Ìwọ̀n Ìṣàn Kankan"
 
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "Kò Sí Àdàkọ Gíráàfù"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "Àdàkọ Kò So Pọ̀"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "Ti Ní Gíráàfù"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "Kò Sí Ẹ̀rọ"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "A Kò Tíì Ṣàyẹ̀wò Rẹ̀"
+
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Delete"
 msgstr "Pa rẹ́"
 
@@ -836,7 +871,7 @@ msgstr "Dá Dúró"
 msgid "Enable"
 msgstr "Mú Ṣiṣẹ́"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Pa gbogbo Àwọn Olùpèsè Ìṣàn wọ̀nyí Rẹ́."
@@ -851,44 +886,44 @@ msgstr "Fagilé"
 msgid "Continue"
 msgstr "Tẹ̀síwájú"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Pa Àwọn Olùpèsè Ìṣàn Rẹ́"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Dá gbogbo Àwọn Olùpèsè Ìṣàn wọ̀nyí Dúró."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Dá Àwọn Olùpèsè Ìṣàn Dúró"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Mú gbogbo Àwọn Olùpèsè Ìṣàn wọ̀nyí Ṣiṣẹ́."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Mú Àwọn Olùpèsè Ìṣàn Ṣiṣẹ́"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Provider Name"
 msgstr "Orúkọ Olùpèsè"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The Name for this Provider."
 msgstr "Orúkọ fún Olùpèsè yìí."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Olùpèsè Ìṣàn Tuntun"
 
-#: stream_providers.php stream_rules.php
+#: stream_providers.php stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "Olùpèsè"
 
@@ -945,43 +980,42 @@ msgid "MQTT"
 msgstr "MQTT"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Enabled"
 msgstr "Ṣiṣẹ́"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "Tí o bá fẹ́ Dá gbogbo Àwọn Ìṣàn tó ń wá láti ọ̀dọ̀ olùpèsè yìí Dúró fún ìgbà díẹ̀, yọ àmì kúrò nínú àpótí ìṣàmì yìí."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Classes Observed"
 msgstr "Iye Àwọn Ìpínsísọ̀rí Tí A Rí"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Iye Àwọn Ìpínsísọ̀rí Tí A Rí láti ọ̀dọ̀ Olùpèsè Ìṣàn yìí."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Number of Feeds Observed"
 msgstr "Iye Àwọn Ìfúnni Tí A Rí"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The number of feeds currently coming into this Stream Provider."
 msgstr "Iye àwọn ìfúnni tó ń wọlé sí Olùpèsè Ìṣàn yìí lọ́wọ́lọ́wọ́."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Data Sources Created"
 msgstr "Iye Àwọn Orísun Dátà Tí A Ṣẹ̀dá"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Iye Àwọn Orísun Dátà tí a so mọ́ Olùpèsè Ìṣàn yìí."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed Active"
 msgstr "Ìṣiṣẹ́ Tó Kẹ́yìn Tí A Rí"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The last time that data was received by this Stream provider."
 msgstr "Ìgbà tó kẹ́yìn tí olùpèsè Ìṣàn yìí gba dátà."
 
@@ -994,11 +1028,11 @@ msgstr "Olùpèsè Ìṣàn [ṣàtúnṣe: %s]"
 msgid "Stream Provider [new]"
 msgstr "Olùpèsè Ìṣàn [tuntun]"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "Ní Lílò"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Orúkọ Olùpèsè Ìṣàn yìí."
 
@@ -1560,73 +1594,131 @@ msgstr "Tú Ìsopọ̀"
 
 #: stream_templates.php
 #, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "Àdàkọ Ìṣàn [ṣàtúnṣe: %s]"
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "Àwọn Àdàkọ Gíráàfù %d ti so pọ̀.  Olùṣàyẹ̀wò Ìṣàn ń ṣẹ̀dá àwọn gíráàfù wọn níbi tí dátà wọn ti dé."
 
 #: stream_templates.php
-msgid "Stream Template [new]"
-msgstr "Àdàkọ Ìṣàn [tuntun]"
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "Àwọn Àdàkọ Gíráàfù %d ti tú ìsopọ̀.  A kò ní ṣẹ̀dá gíráàfù tuntun láti ọ̀dọ̀ wọn; àwọn gíráàfù tó wà ni a ó pa mọ́."
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Àwọn Àdàkọ Olùpèsè Ìṣàn"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Tẹ 'Tẹ̀síwájú' láti So àwọn Àdàkọ Gíráàfù wọ̀nyí Pọ̀ mọ́ àwọn olùpèsè wọn.  Lẹ́yìn náà Olùṣàyẹ̀wò Ìṣàn yóò ṣẹ̀dá àwọn gíráàfù wọn lórí gbogbo Ẹ̀rọ tí dátà rẹ̀ ti dé fún wọn."
 
 #: stream_templates.php
-msgid "Template Association"
-msgstr "Ìsopọ̀ Àdàkọ"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "Tí Àdàkọ Gíráàfù àti Dátà yìí bá Ti So Pọ̀ mọ́ Olùpèsè Ìṣàn yìí, Àdàkọ yìí yóò hàn gẹ́gẹ́ bí Tí A So Pọ̀."
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Ìpínsísọ̀rí Tí A Ṣàwárí"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "Ní ìbámu pẹ̀lú Àwọn Ìṣàn Dátà tó ń wọlé, ìpínsísọ̀rí wo ló bá Àdàkọ Gíráàfù yìí mu."
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Tẹ 'Tẹ̀síwájú' láti Tú Ìsopọ̀ àwọn Àdàkọ Gíráàfù wọ̀nyí kúrò lára àwọn olùpèsè wọn.  A kò ní ṣẹ̀dá gíráàfù tuntun láti ọ̀dọ̀ wọn; àwọn gíráàfù tó wà ni a ó pa mọ́."
 
 #: stream_templates.php
 msgid "Graph Template"
 msgstr "Àdàkọ Gíráàfù"
 
 #: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Orúkọ Àdàkọ Gíráàfù tí a so mọ́ Olùpèsè Ìṣàn yìí."
+msgid "Data Template or Data Query"
+msgstr "Àdàkọ Dátà tàbí Ìbéèrè Dátà"
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Orúkọ Àdàkọ Dátà tí a so mọ́ Olùpèsè Ìṣàn yìí."
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "Àwọn Àdàkọ Gíráàfù tó so pọ̀ ń gba gíráàfù lórí gbogbo Ẹ̀rọ tí dátà rẹ̀ ti dé fún wọn.  Àdàkọ Gíráàfù tí a ṣì ń kọ́ yẹ kí ó wà ní Kò So Pọ̀."
 
 #: stream_templates.php
-msgid "Data Source Names"
-msgstr "Àwọn Orúkọ Orísun Dátà"
+msgid "Association"
+msgstr "Ìsopọ̀"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "Àwọn Orísun Dátà/Pápá tí a fi kún un láti inú Ìpínsísọ̀rí Ìṣàn yìí"
+msgid "Set By"
+msgstr "Ẹni Tó Ṣètò"
 
 #: stream_templates.php
-msgid "Unmapped"
-msgstr "Kò So Mọ́"
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "Àtilẹ̀wá: Àdàkọ Gíráàfù kan láti inú àwọn Àwòkọ Ẹ̀rọ ti àfikún náà fúnra rẹ̀, tí a so pọ̀ nígbà tí a gbé e wọlé.  Ọwọ́: tí a ṣètò lórí ojú-ìwé yìí."
+
+#: stream_templates.php
+msgid "Graphs"
+msgstr "Àwọn Gíráàfù"
+
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Àwọn gíráàfù ti Àdàkọ Gíráàfù yìí nínú Cacti."
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "Àwọn Àdàkọ Ìṣàn"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "Ti So Pọ̀"
 
 #: stream_templates.php
 msgid "Not Associated"
 msgstr "Kò So Pọ̀"
 
 #: stream_templates.php
-msgid "No Data"
-msgstr "Kò Sí Dátà"
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "Olùṣàyẹ̀wò Ìṣàn ń ṣẹ̀dá àwọn gíráàfù Ẹ̀rọ kan nígbà tí dátà wọn bá dé, ṣùgbọ́n láti inú àwọn Àdàkọ Gíráàfù tí a so pọ̀ mọ́ olùpèsè níbí nìkan.  Fi Àdàkọ Gíráàfù tí o ṣì ń kọ́ sílẹ̀ ní Kò So Pọ̀, lẹ́yìn náà So ó Pọ̀ nígbà tí ó bá ti ṣetán.  Àwọn Àdàkọ Gíráàfù ti àwọn Àwòkọ Ẹ̀rọ àfikún náà fúnra rẹ̀ ni a ń so pọ̀ nígbà tí a bá gbé wọn wọlé.  Àwọn Ìṣàn Dátà > Àwọn Ìwọ̀n ṣe àkójọ dátà tí Àdàkọ Gíráàfù kankan kò lò."
 
 #: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "A Kò Rí Àdàkọ Olùpèsè Ìṣàn Kankan"
+msgid "Manual"
+msgstr "Ọwọ́"
 
 #: stream_templates.php
+msgid "Shipped"
+msgstr "Àtilẹ̀wá"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Kò Sí Àwọn Àdàkọ Gíráàfù ti Àwọn Àdàkọ Dátà Ìṣàn tàbí Àwọn Ìbéèrè Dátà Ìṣàn"
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Iye àwọn ìwọ̀n lọ́wọ́lọ́wọ́ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
+
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (Bá Mu)"
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Àdàkọ Ìṣàn [ṣàtúnṣe: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Àdàkọ Ìṣàn [tuntun]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Àwọn Àdàkọ Olùpèsè Ìṣàn"
+
+#~ msgid "Template Association"
+#~ msgstr "Ìsopọ̀ Àdàkọ"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Tí Àdàkọ Gíráàfù àti Dátà yìí bá Ti So Pọ̀ mọ́ Olùpèsè Ìṣàn yìí, Àdàkọ yìí yóò hàn gẹ́gẹ́ bí Tí A So Pọ̀."
+
+#~ msgid "Detected Class"
+#~ msgstr "Ìpínsísọ̀rí Tí A Ṣàwárí"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Ní ìbámu pẹ̀lú Àwọn Ìṣàn Dátà tó ń wọlé, ìpínsísọ̀rí wo ló bá Àdàkọ Gíráàfù yìí mu."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Orúkọ Àdàkọ Gíráàfù tí a so mọ́ Olùpèsè Ìṣàn yìí."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Orúkọ Àdàkọ Dátà tí a so mọ́ Olùpèsè Ìṣàn yìí."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Àwọn Orúkọ Orísun Dátà"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "Àwọn Orísun Dátà/Pápá tí a fi kún un láti inú Ìpínsísọ̀rí Ìṣàn yìí"
+
+#~ msgid "Unmapped"
+#~ msgstr "Kò So Mọ́"
+
+#~ msgid "No Data"
+#~ msgstr "Kò Sí Dátà"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "A Kò Rí Àdàkọ Olùpèsè Ìṣàn Kankan"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (Bá Mu)"
 
 #, php-format
 #~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."

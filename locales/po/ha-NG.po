@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 14:05-0500\n"
+"POT-Creation-Date: 2026-12-06 14:40-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Hausa <developers@cacti.net>\n"
@@ -149,7 +149,7 @@ msgstr "Tattara Bayanai"
 msgid "Data Streams"
 msgstr "Rafukan Bayanai"
 
-#: setup.php stream_providers.php stream_templates.php
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "Masu Ba da Sabis"
 
@@ -169,7 +169,7 @@ msgstr "Tusoshin Bayanai"
 msgid "Device Rules"
 msgstr "Ƙa'idojin Na'ura"
 
-#: setup.php
+#: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Samfura"
 
@@ -430,12 +430,12 @@ msgstr "Na'ura"
 msgid "State"
 msgstr "Yanayi"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Rows"
 msgstr "Layuka"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Default"
 msgstr "Na Asali"
 
@@ -458,7 +458,7 @@ msgstr "Ana Karɓa: %s, Shiru: %s, Ba a Taɓa Karɓa Ba: %s, Na'ura Ba Ta Aiki: 
 msgid "Data Source"
 msgstr "Tushen Bayanai"
 
-#: stream_data_sources.php stream_templates.php
+#: stream_data_sources.php
 msgid "Data Template"
 msgstr "Samfurin Bayanai"
 
@@ -568,12 +568,12 @@ msgid "Attached to Polled Devices"
 msgstr "An Haɗa da Na'urorin da Ake Tattarawa"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Set/Refresh Filters"
 msgstr "Saita/Sabunta Matatu"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Clear Filters"
 msgstr "Share Matatu"
 
@@ -654,8 +654,8 @@ msgid "The number of current classes stored per interval."
 msgstr "Adadin ajujuwa na yanzu da aka adana a kowace tazara."
 
 #: stream_devices.php
-msgid "The number of current metrics stored per interval."
-msgstr "Adadin ma'aunai na yanzu da aka adana a kowace tazara."
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "Adadin ma'aunai na yanzu da ake adanawa a kowace tazara, da nawa ne babu Samfurin Jadawali da ke amfani da su, waɗanda Rafukan Bayanai > Ma'aunai ke jerawa."
 
 #: stream_devices.php
 msgid "Class Names"
@@ -683,7 +683,6 @@ msgid "Link the sender to an existing Device, such as an SNMP polled router that
 msgstr "Haɗa mai aikawa da Na'urar da ke akwai, kamar router da ake tattarawa ta SNMP wadda kuma ke tura telemetry, ko ka raba shi."
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
 msgid "Streams"
 msgstr "Rafuka"
 
@@ -744,6 +743,15 @@ msgid "Disabled"
 msgstr "An kashe"
 
 #: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "%d ba tare da samfuri ba"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Ma'aunai da babu Samfurin Jadawali da ke amfani da su"
+
+#: stream_devices.php
 msgid "Detach from its Device"
 msgstr "Raba daga Na'urarsa"
 
@@ -758,6 +766,10 @@ msgstr "Ba a Samu Na'urorin Rafi Ba"
 #: stream_metrics.php
 msgid "Stream Metrics"
 msgstr "Ma'aunan Rafi"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Samfuri"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -820,11 +832,34 @@ msgid "The Value that was stored for the Metric."
 msgstr "Ƙimar da aka adana don wannan Ma'auni."
 
 #: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "Ko akwai Samfurin Jadawali da ke adana wannan ma'auni, da ko an haɗa shi da mai ba da sabis a Rafukan Bayanai > Samfura.  Mai tattarawa na Rafi yana duba sababbin ma'aunai sau ɗaya a kowane zagayen tattarawa."
+
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
 msgstr "Ba a Samu Ma'aunan Rafi Ba"
 
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "Babu Samfurin Jadawali"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "Ba a Haɗa Samfuri Ba"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "An Yi Jadawali"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "Babu Na'ura"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "Ba a Duba Ba Tukuna"
+
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Delete"
 msgstr "Share"
 
@@ -836,7 +871,7 @@ msgstr "Kashe"
 msgid "Enable"
 msgstr "Kunna"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Danna 'Ci gaba' don Share wannan Mai Ba da Sabis na Rafi da ke ƙasa."
@@ -852,49 +887,49 @@ msgstr "Soke"
 msgid "Continue"
 msgstr "Ci gaba"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Share Mai Ba da Sabis na Rafi"
 msgstr[1] "Share Masu Ba da Sabis na Rafi"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Danna 'Ci gaba' don Kashe wannan Mai Ba da Sabis na Rafi da ke ƙasa."
 msgstr[1] "Danna 'Ci gaba' don Kashe duka waɗannan Masu Ba da Sabis na Rafi da ke ƙasa."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Kashe Mai Ba da Sabis na Rafi"
 msgstr[1] "Kashe Masu Ba da Sabis na Rafi"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Danna 'Ci gaba' don Kunna wannan Mai Ba da Sabis na Rafi da ke ƙasa."
 msgstr[1] "Danna 'Ci gaba' don Kunna duka waɗannan Masu Ba da Sabis na Rafi da ke ƙasa."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Kunna Mai Ba da Sabis na Rafi"
 msgstr[1] "Kunna Masu Ba da Sabis na Rafi"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Provider Name"
 msgstr "Sunan Mai Ba da Sabis"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The Name for this Provider."
 msgstr "Sunan wannan Mai Ba da Sabis."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Sabon Mai Ba da Sabis na Rafi"
 
-#: stream_providers.php stream_rules.php
+#: stream_providers.php stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "Mai Ba da Sabis"
 
@@ -951,43 +986,42 @@ msgid "MQTT"
 msgstr "MQTT"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Enabled"
 msgstr "An kunna"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "Idan kuna son Kashe duka Rafukan da ke fitowa daga wannan mai ba da sabis na ɗan lokaci, cire alamar wannan akwatin zaɓi."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Classes Observed"
 msgstr "Adadin Ajujuwan da Aka Lura da Su"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Adadin Ajujuwan da Aka Lura da Su daga wannan Mai Ba da Sabis na Rafi."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Number of Feeds Observed"
 msgstr "Adadin Ciyarwar Bayanai da Aka Lura da Su"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The number of feeds currently coming into this Stream Provider."
 msgstr "Adadin ciyarwar bayanai da ke shigowa cikin wannan Mai Ba da Sabis na Rafi a halin yanzu."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Data Sources Created"
 msgstr "Adadin Tusoshin Bayanai da Aka Ƙirƙira"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Adadin Tusoshin Bayanai da aka haɗa da wannan Mai Ba da Sabis na Rafi."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed Active"
 msgstr "Aiki na Ƙarshe da Aka Lura"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The last time that data was received by this Stream provider."
 msgstr "Lokaci na ƙarshe da wannan Mai Ba da Sabis na Rafi ya karɓi bayanai."
 
@@ -1000,11 +1034,11 @@ msgstr "Mai Ba da Sabis na Rafi [gyara: %s]"
 msgid "Stream Provider [new]"
 msgstr "Mai Ba da Sabis na Rafi [sabo]"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "Ana Amfani da Shi"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Sunan wannan Mai Ba da Sabis na Rafi."
 
@@ -1577,73 +1611,131 @@ msgstr "Raba Haɗi"
 
 #: stream_templates.php
 #, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "Samfurin Rafi [gyara: %s]"
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "An haɗa Samfuran Jadawalai %d.  Mai tattarawa na Rafi yana ƙirƙirar jadawalansu inda bayanansu suka iso."
 
 #: stream_templates.php
-msgid "Stream Template [new]"
-msgstr "Samfurin Rafi [sabo]"
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "An raba haɗin Samfuran Jadawalai %d.  Ba a ƙirƙirar sababbin jadawalai daga gare su; ana adana jadawalan da ke akwai."
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Samfuran Mai Ba da Sabis na Rafi"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Danna 'Ci gaba' don Haɗa waɗannan Samfuran Jadawalai da masu ba da sabis ɗinsu.  Daga nan Mai tattarawa na Rafi zai ƙirƙiri jadawalansu a kowace Na'ura da bayananta suka iso musu."
 
 #: stream_templates.php
-msgid "Template Association"
-msgstr "Haɗin Samfuri"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "Idan wannan Samfurin Jadawali da Samfurin Bayanai suna Haɗe da wannan Mai Ba da Sabis na Rafi, wannan Samfurin zai bayyana a matsayin An Haɗa."
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Ajin da Aka Gano"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "Dangane da Rafukan Bayanai masu shigowa, wane aji ya dace da wannan Samfurin Jadawali."
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Danna 'Ci gaba' don Raba Haɗin waɗannan Samfuran Jadawalai da masu ba da sabis ɗinsu.  Ba a ƙirƙirar sababbin jadawalai daga gare su; ana adana jadawalan da ke akwai."
 
 #: stream_templates.php
 msgid "Graph Template"
 msgstr "Samfurin Jadawali"
 
 #: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Sunan Samfurin Jadawali da aka taswira zuwa wannan Mai Ba da Sabis na Rafi."
+msgid "Data Template or Data Query"
+msgstr "Samfurin Bayanai ko Tambayar Bayanai"
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Sunan Samfurin Bayanai da aka taswira zuwa wannan Mai Ba da Sabis na Rafi."
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "Samfuran Jadawalai da aka haɗa suna samun jadawalai a kowace Na'ura da bayananta suka iso musu.  Samfurin Jadawali da ake ci gaba da ginawa ya kamata ya kasance Ba a Haɗa Ba."
 
 #: stream_templates.php
-msgid "Data Source Names"
-msgstr "Sunayen Tushen Bayanai"
+msgid "Association"
+msgstr "Haɗi"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "Tusoshin Bayanai/Filayen da aka haɗa daga wannan Ajin Rafi"
+msgid "Set By"
+msgstr "Wanda Ya Saita"
 
 #: stream_templates.php
-msgid "Unmapped"
-msgstr "Ba a Taswira Ba"
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "Na Asali: Samfurin Jadawali na Samfuran Na'ura na ƙarin manhajar kanta, wanda ake haɗawa lokacin da aka shigo da shi.  Da Hannu: an saita a wannan shafin."
+
+#: stream_templates.php
+msgid "Graphs"
+msgstr "Jadawalai"
+
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Jadawalai na wannan Samfurin Jadawali a cikin Cacti."
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "Samfuran Rafi"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "An Haɗa"
 
 #: stream_templates.php
 msgid "Not Associated"
 msgstr "Ba a Haɗa Ba"
 
 #: stream_templates.php
-msgid "No Data"
-msgstr "Babu Bayanai"
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "Mai tattarawa na Rafi yana ƙirƙirar jadawalan Na'ura da zarar bayanansu sun iso, amma sai na Samfuran Jadawalai da aka haɗa da mai ba da sabis a nan kawai.  Bar Samfurin Jadawali da kake ci gaba da ginawa a matsayin Ba a Haɗa Ba, sannan ka Haɗa shi idan ya shirya.  Ana haɗa Samfuran Jadawalai na Samfuran Na'ura na ƙarin manhajar kanta lokacin da aka shigo da su.  Rafukan Bayanai > Ma'aunai yana jera bayanan da babu Samfurin Jadawali da ke amfani da su."
 
 #: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "Ba a Samu Samfuran Mai Ba da Sabis na Rafi Ba"
+msgid "Manual"
+msgstr "Da Hannu"
 
 #: stream_templates.php
+msgid "Shipped"
+msgstr "Na Asali"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Babu Samfuran Jadawalai na Samfuran Bayanan Rafi ko Tambayoyin Bayanan Rafi"
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Adadin ma'aunai na yanzu da aka adana a kowace tazara."
+
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (Ya Dace)"
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Samfurin Rafi [gyara: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Samfurin Rafi [sabo]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Samfuran Mai Ba da Sabis na Rafi"
+
+#~ msgid "Template Association"
+#~ msgstr "Haɗin Samfuri"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Idan wannan Samfurin Jadawali da Samfurin Bayanai suna Haɗe da wannan Mai Ba da Sabis na Rafi, wannan Samfurin zai bayyana a matsayin An Haɗa."
+
+#~ msgid "Detected Class"
+#~ msgstr "Ajin da Aka Gano"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Dangane da Rafukan Bayanai masu shigowa, wane aji ya dace da wannan Samfurin Jadawali."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Sunan Samfurin Jadawali da aka taswira zuwa wannan Mai Ba da Sabis na Rafi."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Sunan Samfurin Bayanai da aka taswira zuwa wannan Mai Ba da Sabis na Rafi."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Sunayen Tushen Bayanai"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "Tusoshin Bayanai/Filayen da aka haɗa daga wannan Ajin Rafi"
+
+#~ msgid "Unmapped"
+#~ msgstr "Ba a Taswira Ba"
+
+#~ msgid "No Data"
+#~ msgstr "Babu Bayanai"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Ba a Samu Samfuran Mai Ba da Sabis na Rafi Ba"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (Ya Dace)"
 
 #, php-format
 #~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."

@@ -23,6 +23,7 @@
 */
 
 require_once(__DIR__ . '/cache.php');
+require_once(__DIR__ . '/sql.php');
 
 /**
  * Graphs from received data.  A Device gets a graph because the data the
@@ -41,7 +42,21 @@ require_once(__DIR__ . '/cache.php');
  * in stream_graphs and not created again after an administrator deletes it.
  * Interface graphs that repeat a polled Device's SNMP ones are left out
  * unless Create Duplicate Interface Graphs is on.
+ *
+ * Only Graph Templates associated with the provider on Data Streams >
+ * Templates are created, so a template still being built makes no graphs.
+ * The Graph Templates of the plugin's own Device Templates, recognized by
+ * the hashes in templates/*.xml, are associated when they are imported;
+ * anything else starts not associated.  Every metric of a Device looked at
+ * records whether a Graph Template uses it (template_state), which Data
+ * Streams > Metrics shows to find data no template uses.
  */
+
+/** stream_metrics_last.template_state: not looked at yet, no Graph Template uses the metric, one does but is not associated, one is associated. */
+const STREAM_TEMPLATE_UNCHECKED  = 0;
+const STREAM_TEMPLATE_NONE       = 1;
+const STREAM_TEMPLATE_UNASSOCIATED = 2;
+const STREAM_TEMPLATE_ASSOCIATED = 3;
 
 /** Devices looked at per Stream poller run; the rest wait for the next run. */
 const STREAM_GRAPH_HOSTS_PER_RUN = 200;
@@ -111,6 +126,9 @@ function stream_graph_check_templates(): bool {
 
 	set_config_option('stream_graph_templates', $signature);
 
+	// Templates of the plugin's own Device Templates are associated as they are imported
+	stream_graph_associate_shipped();
+
 	if ($previous == '') {
 		return false;
 	}
@@ -138,7 +156,7 @@ function stream_create_device_graphs(int $host_id): int {
 		return 0;
 	}
 
-	$rows = db_fetch_assoc_prepared('SELECT sp.provider, sml.class, sml.class_index, sml.field, sml.tags
+	$rows = db_fetch_assoc_prepared('SELECT sp.provider, sml.provider_id, sml.receiver_id, sml.host, sml.class, sml.class_index, sml.field, sml.tags
 		FROM stream_metrics_last AS sml
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sml.provider_id
@@ -153,16 +171,21 @@ function stream_create_device_graphs(int $host_id): int {
 
 	stream_require_device_libraries();
 
-	$received = stream_graph_keys($host_id, $rows);
-	$created  = 0;
+	$received  = stream_graph_keys($host_id, $rows);
+	$created   = 0;
+	$consumers = array();
 
 	$plain = stream_graph_plain_templates();
 
-	foreach (stream_graph_ready_plain($host_id, $plain['data_sources'], $plain['graphs'], $received) as $graph_template_id) {
-		$created += stream_graph_create($host_id, $graph_template_id);
+	foreach (stream_graph_ready_plain($host_id, $plain['data_sources'], $plain['graphs'], $received, $consumers) as $graph_template_id) {
+		if (stream_graph_associated((string) ($plain['providers'][$graph_template_id] ?? ''), $graph_template_id)) {
+			$created += stream_graph_create($host_id, $graph_template_id);
+		}
 	}
 
-	$created += stream_graph_query_graphs($host_id, $rows, $received, (int) $host['availability_method'] != AVAIL_STREAM);
+	$created += stream_graph_query_graphs($host_id, $rows, $received, (int) $host['availability_method'] != AVAIL_STREAM, $consumers);
+
+	stream_graph_store_states($host_id, $rows, stream_graph_metric_states($host_id, $rows, $consumers));
 
 	if ($created) {
 		// New data sources take Boost writes once the receivers reload the Device's map, within a minute
@@ -214,7 +237,8 @@ function stream_graph_keys(int $host_id, array $rows): array {
  *
  * @return array 'data_sources': rows of data_template_id, data_source_name,
  *               data_source_type_id, provider and class; 'graphs':
- *               graph_template_id => list of data_template_ids.
+ *               graph_template_id => list of data_template_ids; 'providers':
+ *               graph_template_id => the provider of its Stream Data templates.
  */
 function stream_graph_plain_templates(): array {
 	return stream_cache_get('graph_templates', 'plain', 300, function () {
@@ -236,15 +260,34 @@ function stream_graph_plain_templates(): array {
 			GROUP BY dtd.data_template_id, dtr.data_source_name, dtr.data_source_type_id",
 			array(DATA_INPUT_TYPE_STREAM));
 
-		$graphs = array();
+		$data_sources = is_array($data_sources) ? $data_sources : array();
+		$graphs       = array();
+		$template_of  = array();
+		$providers    = array();
+
+		foreach ($data_sources as $row) {
+			$template_of[(int) $row['data_template_id']] = (string) $row['provider'];
+		}
 
 		foreach (stream_graph_template_data_sources() as $row) {
 			$graphs[(int) $row['graph_template_id']][(int) $row['data_template_id']] = (int) $row['data_template_id'];
 		}
 
+		// The provider whose data a Stream Data graph shows, which it is associated with
+		foreach ($graphs as $graph_template_id => $data_template_ids) {
+			foreach ($data_template_ids as $data_template_id) {
+				if (isset($template_of[$data_template_id])) {
+					$providers[$graph_template_id] = $template_of[$data_template_id];
+
+					break;
+				}
+			}
+		}
+
 		return array(
-			'data_sources' => is_array($data_sources) ? $data_sources : array(),
+			'data_sources' => $data_sources,
 			'graphs'       => array_map('array_values', $graphs),
+			'providers'    => $providers,
 		);
 	});
 }
@@ -276,20 +319,36 @@ function stream_graph_template_data_sources(): array {
  *                            stream_graph_plain_templates().
  * @param array $graphs       graph_template_id => data_template_ids.
  * @param array $received     The Device's keys, see stream_graph_keys().
+ * @param array $consumers    Filled with key => graph_template_id =>
+ *                            provider, the Graph Templates that would store
+ *                            each key.
  *
  * @return array The ready graph_template_ids.
  */
-function stream_graph_ready_plain(int $host_id, array $data_sources, array $graphs, array $received): array {
+function stream_graph_ready_plain(int $host_id, array $data_sources, array $graphs, array $received, array &$consumers = array()): array {
 	$stream = array();
 	$ready  = array();
+	$users  = array();
+
+	foreach ($graphs as $graph_template_id => $data_template_ids) {
+		foreach ($data_template_ids as $data_template_id) {
+			$users[$data_template_id][] = (int) $graph_template_id;
+		}
+	}
 
 	foreach ($data_sources as $row) {
 		$data_template_id = (int) $row['data_template_id'];
 
 		$stream[$data_template_id] = true;
 
-		if (!isset($ready[$data_template_id]) && stream_graph_row_received($host_id, $row + array('local_data_id' => $data_template_id), null, $received)) {
-			$ready[$data_template_id] = true;
+		foreach (stream_graph_row_keys($host_id, $row + array('local_data_id' => $data_template_id), null) as $key) {
+			foreach ($users[$data_template_id] ?? array() as $graph_template_id) {
+				$consumers[$key][$graph_template_id] = (string) $row['provider'];
+			}
+
+			if (isset($received[$key])) {
+				$ready[$data_template_id] = true;
+			}
 		}
 	}
 
@@ -325,19 +384,32 @@ function stream_graph_ready_plain(int $host_id, array $data_sources, array $grap
  * @return bool True when one of its keys was received.
  */
 function stream_graph_row_received(int $host_id, array $row, ?array $stream, array $received): bool {
-	if ($stream === null) {
-		$map = stream_build_data_source_map($host_id, array($row), array(), array());
-	} else {
-		$map = stream_build_data_source_map($host_id, array(), array($row), array((int) $row['snmp_query_id'] => $stream));
-	}
-
-	foreach (array_keys($map) as $key) {
+	foreach (stream_graph_row_keys($host_id, $row, $stream) as $key) {
 		if (isset($received[$key])) {
 			return true;
 		}
 	}
 
 	return false;
+}
+
+/**
+ * The keys of the metrics a data source would store, as Boost maps them.
+ *
+ * @param int        $host_id The Device.
+ * @param array      $row     See stream_graph_row_received().
+ * @param array|null $stream  The data query's <stream> block, for a query row.
+ *
+ * @return array The keys.
+ */
+function stream_graph_row_keys(int $host_id, array $row, ?array $stream): array {
+	if ($stream === null) {
+		$map = stream_build_data_source_map($host_id, array($row), array(), array());
+	} else {
+		$map = stream_build_data_source_map($host_id, array(), array($row), array((int) $row['snmp_query_id'] => $stream));
+	}
+
+	return array_map('strval', array_keys($map));
 }
 
 /**
@@ -353,26 +425,33 @@ function stream_graph_row_received(int $host_id, array $row, ?array $stream, arr
  *                              data_template_id, data_source_name and
  *                              data_source_type_id.
  * @param array  $received      The Device's keys, see stream_graph_keys().
+ * @param array  $consumers     Filled as in stream_graph_ready_plain().
  *
  * @return bool True when the graph's data has arrived.
  */
-function stream_graph_index_ready(int $host_id, int $snmp_query_id, array $stream, string $index, array $data_sources, array $received): bool {
+function stream_graph_index_ready(int $host_id, int $snmp_query_id, array $stream, string $index, array $data_sources, array $received, array &$consumers = array()): bool {
 	$templates = array();
 
 	foreach ($data_sources as $row) {
 		$data_template_id = (int) $row['data_template_id'];
 
-		if (!empty($templates[$data_template_id])) {
-			continue;
-		}
+		$templates[$data_template_id] = $templates[$data_template_id] ?? false;
 
-		$templates[$data_template_id] = stream_graph_row_received($host_id, array(
+		foreach (stream_graph_row_keys($host_id, array(
 			'local_data_id'       => 0,
 			'snmp_query_id'       => $snmp_query_id,
 			'snmp_index'          => $index,
 			'data_source_name'    => (string) $row['data_source_name'],
 			'data_source_type_id' => (int) $row['data_source_type_id'],
-		), $stream, $received);
+		), $stream) as $key) {
+			if (isset($row['graph_template_id'])) {
+				$consumers[$key][(int) $row['graph_template_id']] = (string) ($stream['provider'] ?? '');
+			}
+
+			if (isset($received[$key])) {
+				$templates[$data_template_id] = true;
+			}
+		}
 	}
 
 	return cacti_sizeof($templates) > 0 && !in_array(false, $templates, true);
@@ -415,11 +494,12 @@ function stream_graph_queries(): array {
  * @param int   $host_id  The Device.
  * @param array $rows     The Device's metrics: provider, class, class_index, field and tags.
  * @param array $received The Device's keys, see stream_graph_keys().
- * @param bool  $polled   True for a Device that Cacti also polls.
+ * @param bool  $polled    True for a Device that Cacti also polls.
+ * @param array $consumers Filled as in stream_graph_ready_plain().
  *
  * @return int The number of graphs created.
  */
-function stream_graph_query_graphs(int $host_id, array $rows, array $received, bool $polled): int {
+function stream_graph_query_graphs(int $host_id, array $rows, array $received, bool $polled, array &$consumers = array()): int {
 	$providers = array_flip(array_column($rows, 'provider'));
 	$created   = 0;
 	$own       = array();
@@ -452,9 +532,8 @@ function stream_graph_query_graphs(int $host_id, array $rows, array $received, b
 
 		stream_graph_add_query($host_id, $snmp_query_id, $indexes);
 
-		if ($polled && read_config_option('stream_attach_duplicates') != 'on' && stream_query_overlaps($stream, $own)) {
-			continue;
-		}
+		// Their data is still used, so the metrics count as having a template
+		$overlaps = $polled && read_config_option('stream_attach_duplicates') != 'on' && stream_query_overlaps($stream, $own);
 
 		$query_graphs = db_fetch_assoc_prepared('SELECT id, graph_template_id
 			FROM snmp_query_graph
@@ -473,8 +552,12 @@ function stream_graph_query_graphs(int $host_id, array $rows, array $received, b
 				return (int) $row['graph_template_id'] == (int) $query_graph['graph_template_id'];
 			}));
 
+			$associated = stream_graph_associated((string) $stream['provider'], (int) $query_graph['graph_template_id']);
+
 			foreach ($indexes as $index) {
-				if (stream_graph_index_ready($host_id, $snmp_query_id, $stream, (string) $index, $data_sources, $received)) {
+				$ready = stream_graph_index_ready($host_id, $snmp_query_id, $stream, (string) $index, $data_sources, $received, $consumers);
+
+				if ($ready && $associated && !$overlaps) {
 					$created += stream_graph_create($host_id, (int) $query_graph['graph_template_id'], $snmp_query_id, (string) $index, (int) $query_graph['id'], $index_on);
 				}
 			}
@@ -719,4 +802,242 @@ function stream_graph_create(int $host_id, int $graph_template_id, int $snmp_que
 		array($host_id, $graph_template_id, $snmp_query_id, $snmp_index, $local_graph_id));
 
 	return $created;
+}
+
+/**
+ * The Graph Templates associated with each provider, read once a minute.
+ *
+ * @return array 'provider|graph_template_id' => true.
+ */
+function stream_graph_associations(): array {
+	return stream_cache_get('graph_templates', 'associations', 60, function () {
+		$rows = db_fetch_assoc('SELECT provider, graph_template_id
+			FROM stream_template_associations
+			WHERE associated = "on"');
+
+		$associated = array();
+
+		foreach (is_array($rows) ? $rows : array() as $row) {
+			$associated[$row['provider'] . '|' . $row['graph_template_id']] = true;
+		}
+
+		return $associated;
+	});
+}
+
+/**
+ * Tells whether the graphs of a Graph Template are created from a
+ * provider's data.
+ *
+ * @param string $provider          The provider name, such as telegraf.
+ * @param int    $graph_template_id The Graph Template.
+ *
+ * @return bool True when it is associated.
+ */
+function stream_graph_associated(string $provider, int $graph_template_id): bool {
+	return isset(stream_graph_associations()[$provider . '|' . $graph_template_id]);
+}
+
+/**
+ * Works out, for each of a Device's metrics, whether a Graph Template would
+ * store it, and whether that template is associated with the provider.
+ *
+ * @param int   $host_id   The Device.
+ * @param array $rows      The Device's metrics.
+ * @param array $consumers key => graph_template_id => provider.
+ *
+ * @return array Row number => STREAM_TEMPLATE_NONE, _UNASSOCIATED or _ASSOCIATED.
+ */
+function stream_graph_metric_states(int $host_id, array $rows, array $consumers): array {
+	$states = array();
+
+	foreach ($rows as $i => $row) {
+		$users = array();
+
+		foreach (array((string) $row['class_index'], '*') as $index) {
+			$users += $consumers[stream_data_source_key($host_id, (string) $row['provider'], (string) $row['class'], $index, (string) $row['field'])] ?? array();
+		}
+
+		$state = cacti_sizeof($users) ? STREAM_TEMPLATE_UNASSOCIATED : STREAM_TEMPLATE_NONE;
+
+		foreach ($users as $graph_template_id => $provider) {
+			if (stream_graph_associated($provider, (int) $graph_template_id)) {
+				$state = STREAM_TEMPLATE_ASSOCIATED;
+
+				break;
+			}
+		}
+
+		$states[$i] = $state;
+	}
+
+	return $states;
+}
+
+/**
+ * Records the template state of a Device's metrics for Data Streams >
+ * Metrics, a few hundred rows per statement.
+ *
+ * @param int   $host_id The Device.
+ * @param array $rows    The Device's metrics, with provider_id, receiver_id,
+ *                       host, class, class_index and field.
+ * @param array $states  Row number => state.
+ *
+ * @return void
+ */
+function stream_graph_store_states(int $host_id, array $rows, array $states): void {
+	$by_state = array();
+
+	foreach ($states as $i => $state) {
+		$by_state[$state][] = $rows[$i];
+	}
+
+	foreach ($by_state as $state => $members) {
+		foreach (array_chunk($members, 500) as $chunk) {
+			$params = array($state, $host_id);
+
+			foreach ($chunk as $row) {
+				array_push($params, $row['provider_id'], $row['receiver_id'], $row['host'], $row['class'], $row['class_index'], $row['field']);
+			}
+
+			db_execute_prepared('UPDATE stream_metrics_last
+				SET template_state = ?
+				WHERE host_id = ?
+				AND (provider_id, receiver_id, host, class, class_index, field) IN (' . implode(', ', array_fill(0, count($chunk), '(?, ?, ?, ?, ?, ?)')) . ')',
+				$params);
+		}
+	}
+}
+
+/**
+ * The hashes of the Graph Templates the plugin ships in templates/*.xml,
+ * as Cacti stores them once imported.
+ *
+ * @return array Hash => true.
+ */
+function stream_graph_shipped_hashes(): array {
+	static $hashes = null;
+
+	if ($hashes === null) {
+		$hashes = array();
+
+		foreach (glob(dirname(__DIR__) . '/templates/*.xml') ?: array() as $file) {
+			if (preg_match_all('/<hash_00[0-9]{4}([0-9a-f]{32})>/', (string) file_get_contents($file), $matches)) {
+				$hashes += array_fill_keys($matches[1], true);
+			}
+		}
+	}
+
+	return $hashes;
+}
+
+/**
+ * Lists the Graph Templates that can show each provider's data: those of
+ * Stream Data templates naming the provider, and those of the Stream Data
+ * Queries reading it.
+ *
+ * @return array Rows of provider, graph_template_id and snmp_query_id (0 for
+ *               a Stream Data graph), one per provider and Graph Template.
+ */
+function stream_graph_candidates(): array {
+	$plain      = stream_graph_plain_templates();
+	$stream     = array_flip(array_map('intval', array_column($plain['data_sources'], 'data_template_id')));
+	$candidates = array();
+
+	foreach ($plain['graphs'] as $graph_template_id => $data_template_ids) {
+		// Every Data Template of the graph must be a Stream Data template
+		if (!cacti_sizeof($data_template_ids) || cacti_sizeof(array_diff_key(array_flip($data_template_ids), $stream)) || !isset($plain['providers'][$graph_template_id])) {
+			continue;
+		}
+
+		$provider = $plain['providers'][$graph_template_id];
+
+		$candidates[$provider . '|' . $graph_template_id] = array('provider' => $provider, 'graph_template_id' => (int) $graph_template_id, 'snmp_query_id' => 0);
+	}
+
+	foreach (stream_graph_queries() as $snmp_query_id => $query) {
+		$graphs = db_fetch_assoc_prepared('SELECT graph_template_id
+			FROM snmp_query_graph
+			WHERE snmp_query_id = ?',
+			array($snmp_query_id));
+
+		foreach (is_array($graphs) ? $graphs : array() as $graph) {
+			$key = $query['provider'] . '|' . $graph['graph_template_id'];
+
+			if (!isset($candidates[$key])) {
+				$candidates[$key] = array('provider' => (string) $query['provider'], 'graph_template_id' => (int) $graph['graph_template_id'], 'snmp_query_id' => (int) $snmp_query_id);
+			}
+		}
+	}
+
+	return array_values($candidates);
+}
+
+/**
+ * Associates the Graph Templates of the plugin's own Device Templates with
+ * their providers, once: a template an administrator disassociated, or one
+ * built or imported from elsewhere, is left alone.
+ *
+ * @return int The number of associations added.
+ */
+function stream_graph_associate_shipped(): int {
+	$shipped = stream_graph_shipped_hashes();
+
+	if (!cacti_sizeof($shipped)) {
+		return 0;
+	}
+
+	$hashes = array_rekey(db_fetch_assoc('SELECT id, hash FROM graph_templates'), 'id', 'hash');
+	$rows   = array();
+
+	foreach (stream_graph_candidates() as $candidate) {
+		if (isset($shipped[$hashes[$candidate['graph_template_id']] ?? ''])) {
+			$rows[] = array($candidate['provider'], $candidate['graph_template_id']);
+		}
+	}
+
+	if (!cacti_sizeof($rows)) {
+		return 0;
+	}
+
+	stream_execute_rows('INSERT IGNORE INTO stream_template_associations
+		(provider, graph_template_id, associated, source)
+		VALUES ', '(?, ?, "on", "shipped")', $rows);
+
+	stream_cache_delete('graph_templates', 'associations');
+
+	return cacti_sizeof($rows);
+}
+
+/**
+ * Associates or disassociates Graph Templates with providers, as Data
+ * Streams > Templates does, and has the Stream poller look at every
+ * Device again, so newly associated templates get their graphs.
+ *
+ * @param array $pairs      Rows of provider and graph_template_id.
+ * @param bool  $associated True to associate.
+ *
+ * @return void
+ */
+function stream_graph_set_associations(array $pairs, bool $associated): void {
+	$rows = array();
+
+	foreach ($pairs as $pair) {
+		$rows[] = array(substr((string) $pair['provider'], 0, 40), (int) $pair['graph_template_id'], $associated ? 'on' : '');
+	}
+
+	if (!cacti_sizeof($rows)) {
+		return;
+	}
+
+	stream_execute_rows('INSERT INTO stream_template_associations
+		(provider, graph_template_id, associated, source)
+		VALUES ', '(?, ?, ?, "manual")', $rows, ' ON DUPLICATE KEY UPDATE
+			associated = VALUES(associated),
+			source = VALUES(source),
+			changed = NOW()');
+
+	stream_cache_delete('graph_templates', 'associations');
+
+	db_execute('UPDATE stream_metrics_last SET graphed = 0 WHERE host_id > 0');
 }

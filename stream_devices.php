@@ -502,7 +502,7 @@ function stream_metrics() {
 		IFNULL(h.disabled, '') AS device_disabled, d.discarded, UNIX_TIMESTAMP() - d.last_discarded AS discarded_age,
 		IFNULL(h.availability_method, 0) AS availability_method, IFNULL(h.stream_timeout, 0) AS device_timeout,
 		IFNULL(h.poller_id, 0) AS device_poller_id, TIMESTAMPDIFF(SECOND, sh.last_received, NOW()) AS received_age,
-		IFNULL(l.source, '') AS link_source, IFNULL(l.detail, '') AS link_detail
+		IFNULL(l.source, '') AS link_source, IFNULL(l.detail, '') AS link_detail, IFNULL(nt.no_template, 0) AS no_template
 		FROM stream_hosts sh
 		LEFT JOIN stream_receivers AS sr
 		ON sr.id = sh.receiver_id
@@ -523,6 +523,15 @@ function stream_metrics() {
 		ON d.host_id = sh.host_id
 		LEFT JOIN stream_host_links AS l
 		ON l.host = sh.host
+		LEFT JOIN (
+			SELECT provider_id, host, COUNT(*) AS no_template
+			FROM stream_metrics_last
+			WHERE host_id > 0
+			AND template_state = " . STREAM_TEMPLATE_NONE . "
+			GROUP BY provider_id, host
+		) AS nt
+		ON nt.provider_id = sh.provider_id
+		AND nt.host = sh.host
 		$sql_where
 		$sql_order
 		$sql_limit",
@@ -590,7 +599,7 @@ function stream_metrics() {
 			'display' => __('Metrics', 'stream'),
 			'align'   => 'right',
 			'sort'    => 'DESC',
-			'tip'     => __('The number of current metrics stored per interval.', 'stream')
+			'tip'     => __('The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists.', 'stream')
 		),
 		'class_names' => array(
 			'display' => __('Class Names', 'stream'),
@@ -693,7 +702,11 @@ function stream_metrics() {
 			form_selectable_cell($h['host_tags'], $id);
 			form_selectable_cell($h['records'], $id, '', 'right');
 			form_selectable_cell($h['classes'], $id, '', 'right');
-			form_selectable_cell($h['metrics'], $id, '', 'right');
+			if ($h['no_template'] > 0) {
+				form_selectable_cell($h['metrics'] . " <a class='linkEditMain' href='" . html_escape('stream_metrics.php?header=false&host=' . urlencode($h['host']) . '&template=no_template') . "' title='" . __esc('Metrics no Graph Template uses', 'stream') . "'>(" . __('%d without a template', $h['no_template'], 'stream') . ')</a>', $id, '', 'right');
+			} else {
+				form_selectable_cell($h['metrics'], $id, '', 'right');
+			}
 			form_selectable_cell($h['class_names'], $id, '', 'white-space:pre-wrap;text-align:right');
 			form_selectable_cell($h['last_observed'], $id, '', 'right');
 

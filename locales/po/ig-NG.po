@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 14:05-0500\n"
+"POT-Creation-Date: 2026-12-06 14:40-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Igbo <developers@cacti.net>\n"
@@ -149,7 +149,7 @@ msgstr "Nchịkọta Data"
 msgid "Data Streams"
 msgstr "Mgbasa Data (Streams)"
 
-#: setup.php stream_providers.php stream_templates.php
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "Ndị na-enye ọrụ"
 
@@ -169,7 +169,7 @@ msgstr "Isi Iyi Data Gasị"
 msgid "Device Rules"
 msgstr "Iwu Ngwaọrụ"
 
-#: setup.php
+#: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Nlereanya Gasị"
 
@@ -430,12 +430,12 @@ msgstr "Ngwaọrụ"
 msgid "State"
 msgstr "Ọnọdụ"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Rows"
 msgstr "Ahịrị"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Default"
 msgstr "Nke Ndabere"
 
@@ -458,7 +458,7 @@ msgstr "Na-anata: %s, Dị Jụụ: %s, Anatabeghị: %s, Ngwaọrụ Dara Ada: 
 msgid "Data Source"
 msgstr "Isi Iyi Data"
 
-#: stream_data_sources.php stream_templates.php
+#: stream_data_sources.php
 msgid "Data Template"
 msgstr "Ndebiri Data"
 
@@ -568,12 +568,12 @@ msgid "Attached to Polled Devices"
 msgstr "Ejikọtara na Ngwaọrụ A Na-enyocha"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Set/Refresh Filters"
 msgstr "Tọọ/Megharịa Ihe nzacha"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Clear Filters"
 msgstr "Kpochapụ Ihe nzacha"
 
@@ -654,8 +654,8 @@ msgid "The number of current classes stored per interval."
 msgstr "Ọnụọgụgụ klaasị dị ugbu a echekwara n'otu oge etiti."
 
 #: stream_devices.php
-msgid "The number of current metrics stored per interval."
-msgstr "Ọnụọgụgụ metrik dị ugbu a echekwara n'otu oge etiti."
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "Ọnụọgụ metrik ndị dị ugbu a echekwara n'oge etiti ọ bụla, na ole n'ime ha ọ dịghị Nlereanya Eserese na-eji, nke Mgbasa Data > Metrik Gasị na-edepụta."
 
 #: stream_devices.php
 msgid "Class Names"
@@ -683,7 +683,6 @@ msgid "Link the sender to an existing Device, such as an SNMP polled router that
 msgstr "Jikọọ ngwa nziga ahụ na Ngwaọrụ dị adị, dị ka router a na-enyocha site na SNMP nke na-ezipụkwa telemetry, ma ọ bụ kewapụ ya."
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
 msgid "Streams"
 msgstr "Stream Gasị"
 
@@ -744,6 +743,15 @@ msgid "Disabled"
 msgstr "Gbanyụrụ"
 
 #: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "%d na-enweghị nlereanya"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Metrik ndị ọ dịghị Nlereanya Eserese na-eji"
+
+#: stream_devices.php
 msgid "Detach from its Device"
 msgstr "Kewapụ na Ngwaọrụ ya"
 
@@ -758,6 +766,10 @@ msgstr "Ahụghị Ngwaọrụ Stream Ọ Bụla"
 #: stream_metrics.php
 msgid "Stream Metrics"
 msgstr "Metrik Stream"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Nlereanya"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -820,11 +832,34 @@ msgid "The Value that was stored for the Metric."
 msgstr "Uru echekwara maka Metrik ahụ."
 
 #: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "Ma Nlereanya Eserese ọ na-echekwa metrik a, na ma ejikọtara ya na onye na-enye ọrụ na Mgbasa Data > Nlereanya Gasị.  Poller Stream na-elele metrik ọhụrụ otu ugboro n'usoro nchịkọta ọ bụla."
+
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
 msgstr "Ahụghị Metrik Stream Ọ Bụla"
 
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "Enweghị Nlereanya Eserese"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "Ejikọtaghị Nlereanya"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "E Sereela Ya"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "Enweghị Ngwaọrụ"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "Elebeghị Ya Anya"
+
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Delete"
 msgstr "Hichapụ"
 
@@ -836,7 +871,7 @@ msgstr "Gbanyụọ"
 msgid "Enable"
 msgstr "Gbanye"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Pịa 'Gaa n'ihu' iji hichapụ Onye na-enye Stream ndị a."
@@ -851,44 +886,44 @@ msgstr "Kagbuo"
 msgid "Continue"
 msgstr "Gaa n'ihu"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Hichapụ Onye na-enye Stream"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Pịa 'Gaa n'ihu' iji gbanyụọ Onye na-enye Stream ndị a."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Gbanyụọ Onye na-enye Stream"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Pịa 'Gaa n'ihu' iji gbanye Onye na-enye Stream ndị a."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Gbanye Onye na-enye Stream"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Provider Name"
 msgstr "Aha Onye na-enye Ọrụ"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The Name for this Provider."
 msgstr "Aha maka Onye na-enye Ọrụ a."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Onye na-enye Stream Ọhụrụ"
 
-#: stream_providers.php stream_rules.php
+#: stream_providers.php stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "Onye na-enye Ọrụ"
 
@@ -945,43 +980,42 @@ msgid "MQTT"
 msgstr "MQTT"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
 msgid "Enabled"
 msgstr "Gbanyere"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "Ọ bụrụ na ị chọrọ ịgbanyụ Stream niile na-abata site n'onye na-enye ọrụ a nwa oge, wepụ akara n'igbe nhọrọ a."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Classes Observed"
 msgstr "Ọnụọgụgụ Klaasị A Hụrụ"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Ọnụọgụgụ Klaasị A Hụrụ site n'Onye na-enye Stream a."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Number of Feeds Observed"
 msgstr "Ọnụọgụgụ Nnyefe Data A Hụrụ"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The number of feeds currently coming into this Stream Provider."
 msgstr "Ọnụọgụgụ nnyefe data na-abata ugbu a n'Onye na-enye Stream a."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Data Sources Created"
 msgstr "Ọnụọgụgụ Isi Iyi Data E Mepụtara"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Ọnụọgụgụ Isi Iyi Data ejikọtara na Onye na-enye Stream a."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed Active"
 msgstr "Mgbe Ikpeazụ A Hụrụ Ka Ọ Na-arụ Ọrụ"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The last time that data was received by this Stream provider."
 msgstr "Oge ikpeazụ onye na-enye Stream a natara data."
 
@@ -994,11 +1028,11 @@ msgstr "Onye na-enye Stream [dezie: %s]"
 msgid "Stream Provider [new]"
 msgstr "Onye na-enye Stream [ọhụrụ]"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "A Na-eji Ya"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Aha nke Onye na-enye Stream a."
 
@@ -1560,73 +1594,131 @@ msgstr "Kewapụ"
 
 #: stream_templates.php
 #, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "Nlereanya Stream [dezie: %s]"
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "Ejikọtala Nlereanya Eserese %d.  Poller Stream na-emepụta eserese ha ebe data ha rutere."
 
 #: stream_templates.php
-msgid "Stream Template [new]"
-msgstr "Nlereanya Stream [ọhụrụ]"
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "Ekewapụla Nlereanya Eserese %d.  A naghị emepụta eserese ọhụrụ site na ha; a na-edobe eserese ndị dị adị."
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Nlereanya Onye na-enye Stream"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Pịa 'Gaa n'ihu' iji Jikọọ Nlereanya Eserese ndị a na ndị na-enye ha ọrụ.  Mgbe ahụ Poller Stream ga-emepụta eserese ha na Ngwaọrụ ọ bụla data ya rutere maka ha."
 
 #: stream_templates.php
-msgid "Template Association"
-msgstr "Njikọ Nlereanya"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "Ọ bụrụ na Nlereanya Eserese na Ndebiri Data a jikọtara na Onye na-enye Stream a, Nlereanya a ga-apụta dị ka Ejikọtara."
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Klaasị Achọpụtara"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "Dabere na Mgbasa Data na-abata, klaasị dị aṅaa dabara na Nlereanya Eserese a."
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Pịa 'Gaa n'ihu' iji Kewapụ Nlereanya Eserese ndị a na ndị na-enye ha ọrụ.  A naghị emepụta eserese ọhụrụ site na ha; a na-edobe eserese ndị dị adị."
 
 #: stream_templates.php
 msgid "Graph Template"
 msgstr "Nlereanya Eserese"
 
 #: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Aha nke Nlereanya Eserese ejikọtara na Onye na-enye Stream a."
+msgid "Data Template or Data Query"
+msgstr "Ndebiri Data ma ọ bụ Ajụjụ Data"
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Aha nke Ndebiri Data ejikọtara na Onye na-enye Stream a."
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "Nlereanya Eserese ejikọtara na-enweta eserese na Ngwaọrụ ọ bụla data ya rutere maka ha.  Nlereanya Eserese a ka na-ewu kwesịrị ịnọgide Ejikọtaghị Ya."
 
 #: stream_templates.php
-msgid "Data Source Names"
-msgstr "Aha Isi Iyi Data Gasị"
+msgid "Association"
+msgstr "Njikọ"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "Isi Iyi Data/Ogige ndị etinyere site na Klaasị Stream a"
+msgid "Set By"
+msgstr "Onye Setịrị Ya"
 
 #: stream_templates.php
-msgid "Unmapped"
-msgstr "Ejikọtaghị"
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "Nke Ngwa Wetara: Nlereanya Eserese sitere na Ụkpụrụ Ngwaọrụ nke ngwa mgbakwunye ahụ n'onwe ya, nke ejikọtara mgbe ebubatara ya.  Site n'Aka: e setịrị ya na peeji a."
+
+#: stream_templates.php
+msgid "Graphs"
+msgstr "Eserese"
+
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Eserese nke Nlereanya Eserese a na Cacti."
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "Nlereanya Stream"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "Ejikọtara"
 
 #: stream_templates.php
 msgid "Not Associated"
 msgstr "Ejikọtaghị Ya"
 
 #: stream_templates.php
-msgid "No Data"
-msgstr "Enweghị Data"
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "Poller Stream na-emepụta eserese Ngwaọrụ ozugbo data ha rutere, mana naanị site na Nlereanya Eserese ejikọtara na onye na-enye ọrụ ebe a.  Hapụ Nlereanya Eserese ị ka na-ewu ka ọ bụrụ Ejikọtaghị Ya, wee Jikọọ ya mgbe ọ dị njikere.  A na-ejikọ Nlereanya Eserese nke Ụkpụrụ Ngwaọrụ ngwa mgbakwunye ahụ n'onwe ya mgbe ebubatara ha.  Mgbasa Data > Metrik Gasị na-edepụta data nke ọ dịghị Nlereanya Eserese na-eji."
 
 #: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "Ahụghị Nlereanya Onye na-enye Stream Ọ Bụla"
+msgid "Manual"
+msgstr "Site n'Aka"
 
 #: stream_templates.php
+msgid "Shipped"
+msgstr "Nke Ngwa Wetara"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Enweghị Nlereanya Eserese nke Ndebiri Data Stream ma ọ bụ Ajụjụ Data Stream"
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Ọnụọgụgụ metrik dị ugbu a echekwara n'otu oge etiti."
+
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (Dabara)"
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Nlereanya Stream [dezie: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Nlereanya Stream [ọhụrụ]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Nlereanya Onye na-enye Stream"
+
+#~ msgid "Template Association"
+#~ msgstr "Njikọ Nlereanya"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Ọ bụrụ na Nlereanya Eserese na Ndebiri Data a jikọtara na Onye na-enye Stream a, Nlereanya a ga-apụta dị ka Ejikọtara."
+
+#~ msgid "Detected Class"
+#~ msgstr "Klaasị Achọpụtara"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Dabere na Mgbasa Data na-abata, klaasị dị aṅaa dabara na Nlereanya Eserese a."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Aha nke Nlereanya Eserese ejikọtara na Onye na-enye Stream a."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Aha nke Ndebiri Data ejikọtara na Onye na-enye Stream a."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Aha Isi Iyi Data Gasị"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "Isi Iyi Data/Ogige ndị etinyere site na Klaasị Stream a"
+
+#~ msgid "Unmapped"
+#~ msgstr "Ejikọtaghị"
+
+#~ msgid "No Data"
+#~ msgstr "Enweghị Data"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Ahụghị Nlereanya Onye na-enye Stream Ọ Bụla"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (Dabara)"
 
 #, php-format
 #~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
