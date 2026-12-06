@@ -344,7 +344,11 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['columns'][] = array('name' => 'graphed', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['primary'] = ['provider_id', 'receiver_id', 'host', 'class', 'class_index', 'field'];
+	$data['keys'][] = array('name' => 'graphed_host_id', 'columns' => array('graphed', 'host_id'));
+	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
+	$data['keys'][] = array('name' => 'last_observed', 'columns' => 'last_observed');
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Holds metrics coming in from a stream or topic without a Data Template association';
 	$data['row_format'] = 'Dynamic';
@@ -356,6 +360,32 @@ function stream_setup_table() {
 
 	// field is part of the primary key, so fields cut to a common prefix would overwrite each other's row
 	stream_widen_column('stream_metrics_last', 'field', 191, "varchar(191) NOT NULL DEFAULT ''");
+
+	// Metrics not yet looked at for graphs; a Device's graphs are created once its data arrives
+	if (!db_column_exists('stream_metrics_last', 'graphed')) {
+		api_plugin_db_add_column('stream', 'stream_metrics_last', array('name' => 'graphed', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0', 'after' => 'last_observed'));
+	}
+
+	// Graph creation, purging and the statistics read the table by these, not by its primary key
+	foreach (array('graphed_host_id' => 'graphed, host_id', 'host_id' => 'host_id', 'last_observed' => 'last_observed') as $index => $columns) {
+		if (!db_index_exists('stream_metrics_last', $index)) {
+			db_execute("ALTER TABLE stream_metrics_last ADD INDEX $index ($columns)");
+		}
+	}
+
+	$data = array();
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'graph_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'snmp_query_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'snmp_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'local_graph_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['host_id', 'graph_template_id', 'snmp_query_id', 'snmp_index'];
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'Graphs created from received Stream data, which are not created again once deleted';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_graphs', stream_create_definition($data));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');

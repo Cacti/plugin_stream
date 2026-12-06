@@ -22,6 +22,9 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/cache.php');
+require_once(__DIR__ . '/sql.php');
+require_once(__DIR__ . '/graphs.php');
 require_once(__DIR__ . '/attach.php');
 require_once(__DIR__ . '/catalogue.php');
 require_once(__DIR__ . '/boost.php');
@@ -29,6 +32,7 @@ require_once(__DIR__ . '/collectors.php');
 require_once(__DIR__ . '/iot.php');
 require_once(__DIR__ . '/rules.php');
 require_once(__DIR__ . '/statsd.php');
+require_once(__DIR__ . '/status.php');
 
 // Cacti 1.2.32 and develop define the Stream Device availability method
 if (!defined('AVAIL_STREAM')) {
@@ -308,19 +312,12 @@ function stream_collectd_types(): array {
  * @return bool True when the receiver's "collectd Sends Rates" option is on.
  */
 function stream_receiver_store_rates(int $receiver_id): bool {
-	static $cache = array();
-
-	if (!isset($cache[$receiver_id]) || time() - $cache[$receiver_id]['time'] >= 60) {
-		$cache[$receiver_id] = array(
-			'rates' => db_fetch_cell_prepared('SELECT store_rates
-				FROM stream_receivers
-				WHERE id = ?',
-				array($receiver_id)) == 'on',
-			'time'  => time(),
-		);
-	}
-
-	return $cache[$receiver_id]['rates'];
+	return (bool) stream_cache_get('rates', (string) $receiver_id, 60, function () use ($receiver_id) {
+		return db_fetch_cell_prepared('SELECT store_rates
+			FROM stream_receivers
+			WHERE id = ?',
+			array($receiver_id)) == 'on';
+	});
 }
 
 /**
@@ -495,7 +492,8 @@ function stream_telegraf_index_tag(string $class, array $tags, string $catalogue
 	}
 
 	foreach (array('cpu', 'interface', 'ifDescr', 'device', 'name', 'path', 'container_name', 'db', 'server', 'instance') as $candidate) {
-		if (isset($tags[$candidate])) {
+		// win_perf_counters names the one instance of objects such as Memory and System '------'
+		if (isset($tags[$candidate]) && !($candidate == 'instance' && $tags[$candidate] === '------')) {
 			return $candidate;
 		}
 	}
@@ -518,52 +516,40 @@ function stream_telegraf_index_tag(string $class, array $tags, string $catalogue
  * @return int The host.id, or 0 when no Device matches.
  */
 function stream_lookup_host_id(string $host, ?int $remember = null): int {
-	static $cache = array();
-
-	$now = time();
-
 	if ($remember !== null) {
-		$cache[$host] = array('id' => $remember, 'time' => $now);
+		stream_cache_set('host', $host, $remember, 300);
 
 		return $remember;
 	}
 
-	if (isset($cache[$host]) && $now - $cache[$host]['time'] < 300) {
-		return $cache[$host]['id'];
-	}
+	return (int) stream_cache_get('host', $host, 300, function () use ($host) {
+		// A sender attached to an existing Device, such as an SNMP polled router streaming telemetry
+		$link = db_fetch_row_prepared('SELECT l.source, h.id AS host_id
+			FROM stream_host_links AS l
+			LEFT JOIN host AS h
+			ON h.id = l.host_id
+			AND h.deleted = ""
+			WHERE l.host = ?',
+			array($host));
 
-	// A sender attached to an existing Device, such as an SNMP polled router streaming telemetry
-	$link = db_fetch_row_prepared('SELECT l.source, h.id AS host_id
-		FROM stream_host_links AS l
-		LEFT JOIN host AS h
-		ON h.id = l.host_id
-		AND h.deleted = ""
-		WHERE l.host = ?',
-		array($host));
+		if (!empty($link['host_id'])) {
+			return (int) $link['host_id'];
+		}
 
-	if (!empty($link['host_id'])) {
-		$cache[$host] = array('id' => (int) $link['host_id'], 'time' => $now);
+		$ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : gethostbyname($host);
 
-		return (int) $link['host_id'];
-	}
+		// With attaching off, or for a sender detached by hand, polled Devices of the same name are left alone
+		$stream_only = stream_attach_mode() == 'off' || ($link['source'] ?? '') == 'detached';
 
-	$ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : gethostbyname($host);
-
-	// With attaching off, or for a sender detached by hand, polled Devices of the same name are left alone
-	$stream_only = stream_attach_mode() == 'off' || ($link['source'] ?? '') == 'detached';
-
-	$id = (int) db_fetch_cell_prepared('SELECT id
-		FROM host
-		WHERE hostname IN (?, ?)
-		AND deleted = ""
-		' . ($stream_only ? 'AND availability_method = ' . AVAIL_STREAM : '') . '
-		ORDER BY availability_method = ' . AVAIL_STREAM . ' DESC, id
-		LIMIT 1',
-		array($host, $ip));
-
-	$cache[$host] = array('id' => $id, 'time' => $now);
-
-	return $id;
+		return (int) db_fetch_cell_prepared('SELECT id
+			FROM host
+			WHERE hostname IN (?, ?)
+			AND deleted = ""
+			' . ($stream_only ? 'AND availability_method = ' . AVAIL_STREAM : '') . '
+			ORDER BY availability_method = ' . AVAIL_STREAM . ' DESC, id
+			LIMIT 1',
+			array($host, $ip));
+	});
 }
 
 /**
@@ -647,28 +633,8 @@ function is_json($string) {
 function stream_detect_templates_and_store(&$saves) {
 	global $config;
 
-	static $mapped_templates = array();
-	static $added_devices    = array();
-
-	static $data_input_id = false;
-	static $data_query_id = false;
-
 	if (!cacti_sizeof($saves)) {
 		return true;
-	}
-
-	if ($data_input_id === false) {
-		$data_input_id = db_fetch_cell_prepared('SELECT id
-			FROM data_input
-			WHERE hash = ?',
-			array('7ed649bfa9cd627d7482b7700e88db53'));
-	}
-
-	if ($data_query_id === false) {
-		$data_query_id = db_fetch_cell_prepared('SELECT id
-			FROM data_input
-			WHERE hash = ?',
-			array('8489967af7ec4addacc6a67ca4e36c16'));
 	}
 
 	// The classes each sender reports in this batch, which tell a Windows agent apart
@@ -679,7 +645,6 @@ function stream_detect_templates_and_store(&$saves) {
 	}
 
 	$ensured = array();
-	$now     = time();
 
 	foreach ($saves as &$s) {
 		$s['class_index'] = (string) ($s['class_index'] ?? '');
@@ -690,15 +655,17 @@ function stream_detect_templates_and_store(&$saves) {
 			$create     = false;
 
 			// Like the lookup cache, so a sender detached or relinked by hand is seen again
-			if (isset($added_devices[$s['host']]) && $now - $added_devices[$s['host']]['time'] < 300) {
-				$s['host_id'] = $added_devices[$s['host']]['id'];
+			$added = stream_cache_fetch('added', (string) $s['host'], $found);
+
+			if ($found) {
+				$s['host_id'] = (int) $added;
 			} elseif (!stream_use_main_database()) {
 				// Devices live on the main server; a collector that cannot reach it creates them once it is back online
 				if ($automation && debounce_run_notification('stream_offline_' . $config['poller_id'], 3600)) {
 					cacti_log(sprintf('NOTE: Data Collector %d is %s, so new Stream senders become Devices once it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM');
 				}
 
-				$added_devices[$s['host']] = array('id' => 0, 'time' => $now);
+				stream_cache_set('added', (string) $s['host'], 0, 300);
 			} else {
 				$sender = stream_rule_sender($s, stream_sender_address());
 				$device = stream_rule_device($automation ? stream_rule_find(stream_device_rules(), $sender) : null, $sender);
@@ -708,7 +675,7 @@ function stream_detect_templates_and_store(&$saves) {
 						cacti_log(sprintf('NOTE: Stream Device Rule %d ignores the sender %s', $device['rule_id'], $s['host']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
 					}
 
-					$added_devices[$s['host']] = array('id' => 0, 'time' => $now);
+					stream_cache_set('added', (string) $s['host'], 0, 300);
 					$s['host_id']              = 0;
 
 					continue;
@@ -722,21 +689,41 @@ function stream_detect_templates_and_store(&$saves) {
 					stream_attach_link((string) $s['host'], $attach['host_id'], $attach['rule'] ? 'rule' : 'match', $attach['rule'] ? $device['rule_id'] : 0);
 					stream_lookup_host_id((string) $s['host'], $attach['host_id']);
 
-					$added_devices[$s['host']] = array('id' => $attach['host_id'], 'time' => $now);
+					stream_cache_set('added', (string) $s['host'], $attach['host_id'], 300);
 					$s['host_id']              = $attach['host_id'];
 				} elseif ($attach['ambiguous']) {
 					stream_attach_ambiguous((string) $s['host'], $attach['ids'], $attach['rule'] ? $device['rule_id'] : 0);
 
-					$added_devices[$s['host']] = array('id' => 0, 'time' => $now);
+					stream_cache_set('added', (string) $s['host'], 0, 300);
 					$s['host_id']              = 0;
 
 					continue;
 				} elseif (!$automation) {
-					$added_devices[$s['host']] = array('id' => 0, 'time' => $now);
+					stream_cache_set('added', (string) $s['host'], 0, 300);
 
 					continue;
 				} else {
 					$create = true;
+				}
+			}
+
+			// Workers receiving the same new sender at once must not each create a Device for it
+			$lock = $create ? 'cacti_stream_device_' . md5((string) $s['host']) : '';
+
+			if ($create) {
+				db_fetch_cell_prepared('SELECT GET_LOCK(?, 10)', array($lock));
+
+				stream_cache_delete('host', (string) $s['host']);
+
+				$existing = stream_lookup_host_id((string) $s['host']);
+
+				if ($existing > 0) {
+					db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array($lock));
+
+					stream_cache_set('added', (string) $s['host'], $existing, 300);
+
+					$s['host_id'] = $existing;
+					$create       = false;
 				}
 			}
 
@@ -746,8 +733,11 @@ function stream_detect_templates_and_store(&$saves) {
 				$template_id = $device['host_template_id'] > 0 ? $device['host_template_id'] : stream_device_template_id($sender['provider'], $s, $batch_classes[$s['host']] ?? array());
 				$hostname    = filter_var($s['host'], FILTER_VALIDATE_IP) ? $s['host'] : gethostbyname($s['host']);
 
+				// The template is set by stream_api_device_save(), so Cacti's automation does not create its graphs; data does
+				stream_device_template_pending($template_id);
+
 				$host_id = (int) api_device_save(
-					0, $template_id,                   // Host ID, Host Template ID
+					0, 0,                              // Host ID, Host Template ID
 					$device['description'] != '' ? $device['description'] : $s['host'], $hostname, // Description, Hostname
 					'', 0, '', '', 0, 0,               // SNMP Base Info
 					'', AVAIL_STREAM,                  // Disabled, Availability
@@ -761,10 +751,18 @@ function stream_detect_templates_and_store(&$saves) {
 					0                                  // Bulk Walk Size
 				);
 
+				stream_device_template_pending(0);
+
 				// Remember failures too, so a rejected host is not retried for every metric
-				$added_devices[$s['host']] = array('id' => $host_id, 'time' => $now);
+				stream_cache_set('added', (string) $s['host'], $host_id, 300);
 
 				if ($host_id > 0) {
+					if ($template_id > 0) {
+						stream_associate_template($host_id, $template_id);
+
+						api_plugin_hook_function('device_template_change', array('device_id' => $host_id, 'device_template_id' => $template_id));
+					}
+
 					api_plugin_hook_function('host_save', array('host_id' => $host_id));
 
 					db_execute_prepared('UPDATE host
@@ -774,6 +772,8 @@ function stream_detect_templates_and_store(&$saves) {
 
 					stream_lookup_host_id($s['host'], $host_id);
 				}
+
+				db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array($lock));
 
 				$s['host_id'] = $host_id;
 			}
@@ -790,76 +790,11 @@ function stream_detect_templates_and_store(&$saves) {
 				stream_attach_ensure((int) $s['host_id'], (string) $s['host'], stream_device_template_id(stream_provider_name((int) $s['provider_id']), $s, $batch_classes[$s['host']] ?? array()));
 			}
 		}
-
-		// Find the Stream Data Templates mapped to this provider for the field
-		$key = "{$s['provider_id']}||{$s['class']}||{$s['field']}";
-
-		if (!isset($mapped_templates[$key])) {
-			$input_id = $s['class_index'] == '' ? $data_input_id : $data_query_id;
-			$ds_name  = stream_catalogue_field(stream_provider_name((int) $s['provider_id']), $s['class'], $s['field'])['ds_name'] ?? $s['field'];
-
-			$data_template_id = db_fetch_cell_prepared('SELECT dtd.data_template_id
-				FROM data_template_data AS dtd
-				INNER JOIN data_template_rrd AS dtr
-				ON dtr.data_template_id = dtd.data_template_id
-				AND dtr.local_data_id = 0
-				INNER JOIN stream_providers_templates AS spt
-				ON spt.data_template_id = dtd.data_template_id
-				WHERE dtr.data_source_name IN (?, ?)
-				AND dtd.local_data_id = 0
-				AND dtd.data_input_id = ?
-				AND spt.provider_id = ?
-				LIMIT 1',
-				array($ds_name, $s['field'], $input_id, $s['provider_id']));
-
-			$mapped_templates[$key] = array();
-
-			if (!empty($data_template_id)) {
-				$mapped_templates[$key] = array_rekey(
-					db_fetch_assoc_prepared('SELECT DISTINCT gti.graph_template_id
-						FROM graph_templates_item AS gti
-						INNER JOIN data_template_rrd AS dtr
-						ON dtr.id = gti.task_item_id
-						WHERE dtr.data_template_id = ?
-						AND gti.local_graph_id = 0',
-						array($data_template_id)),
-					'graph_template_id', 'graph_template_id'
-				);
-			}
-		}
-
-		/**
-		 * Graph creation from the mapped Graph Templates through
-		 * create_complete_graph_from_template() is not implemented yet.
-		 */
 	}
 
 	unset($s);
 
-	$sql_prefix = 'INSERT INTO stream_metrics_last (provider_id, receiver_id, host, host_id, interval_time, dstype, field, class, class_index, value, tags, last_observed) VALUES ';
-	$sql_suffix = ' ON DUPLICATE KEY UPDATE host_id=VALUES(host_id), interval_time=VALUES(interval_time), dstype=VALUES(dstype), last_observed=VALUES(last_observed), value=VALUES(value), tags=VALUES(tags)';
-	$sql_params = array();
-	$sql        = array();
-
-	foreach ($saves as $s) {
-		$sql[] = '(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
-
-		// Values are cut to their column sizes, which strict SQL modes would otherwise reject
-		$sql_params[] = $s['provider_id'];
-		$sql_params[] = $s['receiver_id'];
-		$sql_params[] = substr((string) $s['host'], 0, 64);
-		$sql_params[] = (int) $s['host_id'];
-		$sql_params[] = max(0, min(255, (int) round((float) ($s['interval'] ?? 0))));
-		$sql_params[] = substr((string) ($s['dstype'] ?? 'gauge'), 0, 10);
-		$sql_params[] = substr((string) $s['field'], 0, 191);
-		$sql_params[] = substr((string) $s['class'], 0, 191);
-		$sql_params[] = substr($s['class_index'], 0, 191);
-		$sql_params[] = substr(stream_rrd_value((string) $s['value'], (string) ($s['dstype'] ?? 'gauge'), (float) ($s['scale'] ?? 1)), 0, 40);
-		$sql_params[] = substr((string) ($s['tags'] ?? ''), 0, 255);
-		$sql_params[] = $s['date_observed'];
-	}
-
-	db_execute_prepared($sql_prefix . implode(', ', $sql) . $sql_suffix, $sql_params);
+	stream_store_metrics_last($saves);
 
 	// Record which Data Collector heard from each Device; a Device reporting to two of them is stored by its own
 	$store = stream_collector_admit($saves);
@@ -869,6 +804,109 @@ function stream_detect_templates_and_store(&$saves) {
 	}
 
 	return true;
+}
+
+/**
+ * Holds the Device Template of the Stream Device being created, which
+ * stream_api_device_save() writes into the new Device.  api_device_save()
+ * is given no template, so Cacti does not run its graph automation for the
+ * template's Graph Templates: a Stream Device's graphs are created once
+ * their data arrives (includes/graphs.php).
+ *
+ * @param int|null $template_id The template to hold, 0 to clear, or null to read.
+ *
+ * @return int The held template, or 0.
+ */
+function stream_device_template_pending(?int $template_id = null): int {
+	static $pending = 0;
+
+	if ($template_id !== null) {
+		$pending = $template_id;
+	}
+
+	return $pending;
+}
+
+/**
+ * Upserts the latest value of every metric of a batch into
+ * stream_metrics_last, in chunks and in primary key order, so a large batch
+ * stays under MySQL's limit of 65,535 bound values per statement and
+ * concurrent receivers lock rows in the same order.  A metric whose Device
+ * changes is marked for graph creation again (see includes/graphs.php);
+ * graphed is assigned before host_id, as MySQL assigns left to right.
+ *
+ * @param array $saves The normalized metric rows.
+ *
+ * @return bool True when every chunk was written.
+ */
+function stream_store_metrics_last(array $saves): bool {
+	$rows = array();
+
+	foreach ($saves as $s) {
+		$row = array(
+			(int) $s['provider_id'],
+			(int) $s['receiver_id'],
+			substr((string) $s['host'], 0, 64),
+			(int) $s['host_id'],
+			max(0, min(255, (int) round((float) ($s['interval'] ?? 0)))),
+			substr((string) ($s['dstype'] ?? 'gauge'), 0, 10),
+			substr((string) $s['field'], 0, 191),
+			substr((string) $s['class'], 0, 191),
+			substr((string) ($s['class_index'] ?? ''), 0, 191),
+			// Values are cut to their column sizes, which strict SQL modes would otherwise reject
+			substr(stream_rrd_value((string) $s['value'], (string) ($s['dstype'] ?? 'gauge'), (float) ($s['scale'] ?? 1)), 0, 40),
+			substr((string) ($s['tags'] ?? ''), 0, 255),
+			$s['date_observed'],
+		);
+
+		// The last value of a metric repeated in the batch wins, as it did in one statement
+		$rows[implode("\x1f", array($row[0], $row[1], $row[2], $row[7], $row[8], $row[6]))] = $row;
+	}
+
+	ksort($rows, SORT_STRING);
+
+	return stream_execute_rows('INSERT INTO stream_metrics_last
+		(provider_id, receiver_id, host, host_id, interval_time, dstype, field, class, class_index, value, tags, last_observed)
+		VALUES ',
+		'(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+		array_values($rows),
+		' ON DUPLICATE KEY UPDATE
+			graphed = IF(host_id = VALUES(host_id), graphed, 0),
+			host_id = VALUES(host_id),
+			interval_time = VALUES(interval_time),
+			dstype = VALUES(dstype),
+			last_observed = VALUES(last_observed),
+			value = VALUES(value),
+			tags = VALUES(tags)');
+}
+
+/**
+ * Deletes the latest values of metrics that have not arrived for longer than
+ * the retention, a few thousand rows at a time so receivers writing the
+ * table are not held up.  Stream Data Query indexes come from these values,
+ * so an instance that stops reporting loses its index once purged, and its
+ * graphs become orphans, as an SNMP index that disappears does.
+ *
+ * @param int|null $retention Seconds, or null for the Stream setting.
+ * @param int      $chunk     Rows per statement.
+ *
+ * @return int The number of rows deleted.
+ */
+function stream_metrics_last_purge(?int $retention = null, int $chunk = 5000): int {
+	$retention = $retention ?? stream_metrics_retention();
+	$deleted   = 0;
+
+	do {
+		db_execute_prepared('DELETE FROM stream_metrics_last
+			WHERE last_observed < NOW() - INTERVAL ? SECOND
+			LIMIT ' . max(1, $chunk),
+			array($retention));
+
+		$rows     = (int) db_affected_rows();
+		$deleted += $rows;
+	} while ($rows >= $chunk);
+
+	return $deleted;
 }
 
 /**
@@ -1001,16 +1039,12 @@ function stream_device_template_id(string $provider, array $s, array $classes = 
  * @return string The provider name, or '' for an unknown provider.
  */
 function stream_provider_name(int $provider_id): string {
-	static $names = array();
-
-	if (!isset($names[$provider_id])) {
-		$names[$provider_id] = (string) db_fetch_cell_prepared('SELECT provider
+	return (string) stream_cache_get('provider', (string) $provider_id, 600, function () use ($provider_id) {
+		return (string) db_fetch_cell_prepared('SELECT provider
 			FROM stream_providers
 			WHERE id = ?',
 			array($provider_id));
-	}
-
-	return $names[$provider_id];
+	});
 }
 
 /**
@@ -1080,11 +1114,8 @@ function stream_sender_address(?string $address = null): string {
 function stream_track_device_status($host, $provider_id = 0) {
 	global $config;
 
-	static $device_last_update = array();
-
-	$key = $provider_id . '|' . $host;
-
-	if (isset($device_last_update[$key]) && time() - $device_last_update[$key] < 60) {
+	// Once a minute per sender, however many workers receive it
+	if (!stream_cache_once('status', $provider_id . '|' . $host, 60)) {
 		return true;
 	}
 
@@ -1149,8 +1180,6 @@ function stream_track_device_status($host, $provider_id = 0) {
 		);
 	}
 
-	$device_last_update[$key] = time();
-
 	return true;
 }
 
@@ -1164,6 +1193,21 @@ function stream_track_device_status($host, $provider_id = 0) {
  *               the provider has no enabled HTTP/HTTPS receiver there.
  */
 function stream_http_receiver(string $provider, int $poller_id): array {
+	return stream_cache_get('receiver', $provider . '|' . $poller_id, 60, function () use ($provider, $poller_id) {
+		return stream_http_receiver_row($provider, $poller_id);
+	});
+}
+
+/**
+ * Reads the enabled HTTP/HTTPS receiver of a provider on a data collector.
+ * See stream_http_receiver(), which caches it for a minute.
+ *
+ * @param string $provider  The provider name.
+ * @param int    $poller_id The data collector.
+ *
+ * @return array The receiver row, or an empty array.
+ */
+function stream_http_receiver_row(string $provider, int $poller_id): array {
 	$receiver = db_fetch_row_prepared('SELECT sr.id, sr.provider_id, sr.token
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
@@ -1287,19 +1331,8 @@ function stream_amqp_dispatch(array $receiver, string $body, string $routing_key
  * @return bool True when both the receiver and its provider are enabled.
  */
 function is_receiver_enabled($id) {
-	static $last_checked = array();
-	static $last_status  = array();
-
-	$check = true;
-
-	if (!isset($last_checked[$id])) {
-		$last_checked[$id] = time();
-	} elseif (time() - $last_checked[$id] < 60) {
-		$check = false;
-	}
-
-	if ($check) {
-		$enabled = db_fetch_cell_prepared('SELECT COUNT(*)
+	$enabled = stream_cache_get('receiver_enabled', (string) $id, 60, function () use ($id) {
+		return (int) db_fetch_cell_prepared('SELECT COUNT(*)
 			FROM stream_providers AS sp
 			INNER JOIN stream_receivers AS sr
 			ON sr.provider_id = sp.id
@@ -1307,12 +1340,7 @@ function is_receiver_enabled($id) {
 			AND sp.enabled = "on"
 			AND sr.enabled = "on"',
 			array($id));
-
-		$last_status[$id] = $enabled;
-		$last_checked[$id] = time();
-	} else {
-		$enabled = $last_status[$id];
-	}
+	});
 
 	if ($enabled && api_plugin_is_enabled('stream')) {
 		return true;

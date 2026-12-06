@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 11:04-0500\n"
+"POT-Creation-Date: 2026-12-06 14:05-0500\n"
 "PO-Revision-Date: 2024-11-12 14:52-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -121,6 +121,23 @@ msgstr "%d Saat"
 msgid "%d Hours"
 msgstr "%d Saat"
 
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 Saat"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 Gün"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d Gün"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 Hafta"
+
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "Veri Akışı Yönetimi"
@@ -208,6 +225,22 @@ msgstr "Cihaz Otomasyonunu Etkinleştir"
 #: setup.php
 msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
 msgstr "Akış Cihazlarının Cacti'ye eklenmesini istiyorsanız bu onay kutusunu işaretleyin.  Veri Akışları > Cihaz Kuralları, yeni Cihazların Cihaz Şablonunu, Sitesini, Konumunu ve diğer değerlerini belirler ya da göndericileri yok sayar."
+
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "Akış Verilerinden Grafik Oluştur"
+
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "Bir Cihazın grafiklerini, gösterdikleri veriler gelir gelmez, Cihaz Şablonunda ne listelenmiş olursa olsun oluşturur: veri kaynaklarının her birinden bir alan alındığında bir Akış Verisi grafiği ve rapor veren her örnek için bir Akış Veri Sorgusunun grafikleri.  Silinen bir grafik yeniden oluşturulmaz.  Akış poller'ı bunları ana sunucuda, her yoklama döngüsünde birkaç yüz Cihaz için oluşturur."
+
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "En Son Ölçüm Değerlerini Sakla"
+
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "Her ölçümün en son değeri Cihazlar, Ölçümler ve veri sorgusu sayfaları için saklanır.  Gelmeyi bırakan değerler bu süreden sonra kaldırılır.  Rapor vermeyi bırakan bir Akış Veri Sorgusu örneği o zaman dizinini kaybeder ve grafikleri, kaybolan bir SNMP dizininde olduğu gibi sahipsiz kalır."
 
 #: setup.php
 msgid "Pass Stream Values to Threshold Plugins"
@@ -468,8 +501,8 @@ msgstr "Gönderici artık raporlamıyor."
 
 #: stream_devices.php stream_metrics.php
 #, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "Süresi dolmuş %s yönetilmeyen Akış Metriği kaydı temizlendi.  Süresi dolmuş, bir günden uzun süredir veri akışı göndermedikleri anlamına gelir."
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "%s Akış Ölçümü kaydı temizlendi; bu kayıtlar %s süresinden daha uzun süredir alınmamıştı."
 
 #: stream_devices.php
 #, php-format
@@ -1612,6 +1645,10 @@ msgstr "Akış Sağlayıcı Şablonu Bulunamadı"
 #, php-format
 msgid "%s (Compatible)"
 msgstr "%s (Uyumlu)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "Süresi dolmuş %s yönetilmeyen Akış Metriği kaydı temizlendi.  Süresi dolmuş, bir günden uzun süredir veri akışı göndermedikleri anlamına gelir."
 
 #~ msgid "A Stream Device is down when no data has arrived from it for this long."
 #~ msgstr "Bu süre boyunca kendisinden hiç veri gelmeyen bir Akış Cihazı kapalı sayılır."

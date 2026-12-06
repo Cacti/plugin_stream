@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 11:04-0500\n"
+"POT-Creation-Date: 2026-12-06 14:05-0500\n"
 "PO-Revision-Date: 2024-11-12 14:49-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -121,6 +121,23 @@ msgstr "%d시간"
 msgid "%d Hours"
 msgstr "%d시간"
 
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1시간"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1일"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d일"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1주"
+
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "데이터 스트림 관리"
@@ -208,6 +225,22 @@ msgstr "장치 자동화 활성화"
 #: setup.php
 msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
 msgstr "스트림 장치를 Cacti에 추가하려면 이 확인란을 선택하십시오.  데이터 스트림 > 장치 규칙에서 새 장치의 장치 템플릿, 사이트, 위치 및 기타 값을 결정하거나 송신자를 무시합니다."
+
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "스트림 데이터에서 그래프 생성"
+
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "장치 템플릿에 나열된 내용과 관계없이, 표시할 데이터가 도착하면 장치의 그래프를 생성합니다. 각 데이터 원본의 필드 하나가 수신되면 스트림 데이터 그래프를, 보고하는 각 인스턴스에 대해서는 스트림 데이터 쿼리의 그래프를 생성합니다.  삭제된 그래프는 다시 생성되지 않습니다.  스트림 폴러가 메인 서버에서 폴링 주기당 수백 개의 장치에 대해 그래프를 생성합니다."
+
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "최신 메트릭 값 유지"
+
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "모든 메트릭의 최신 값은 장치, 메트릭스 및 데이터 쿼리 페이지를 위해 유지됩니다.  수신이 중단된 값은 이 기간이 지나면 제거됩니다.  보고를 중단한 스트림 데이터 쿼리 인스턴스는 그때 인덱스를 잃고, 사라진 SNMP 인덱스와 마찬가지로 해당 그래프는 고아 그래프가 됩니다."
 
 #: setup.php
 msgid "Pass Stream Values to Threshold Plugins"
@@ -468,8 +501,8 @@ msgstr "송신자가 더 이상 보고하지 않습니다."
 
 #: stream_devices.php stream_metrics.php
 #, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "만료된 비관리 스트림 메트릭 레코드 %s개를 제거했습니다.  만료란 하루 넘게 데이터를 스트리밍하지 않았음을 의미합니다."
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "%s 이상 수신되지 않은 스트림 메트릭 레코드 %s개를 제거했습니다."
 
 #: stream_devices.php
 #, php-format
@@ -1595,6 +1628,10 @@ msgstr "스트림 공급자 템플릿을 찾을 수 없습니다"
 #, php-format
 msgid "%s (Compatible)"
 msgstr "%s (호환)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "만료된 비관리 스트림 메트릭 레코드 %s개를 제거했습니다.  만료란 하루 넘게 데이터를 스트리밍하지 않았음을 의미합니다."
 
 #~ msgid "A Stream Device is down when no data has arrived from it for this long."
 #~ msgstr "이 시간 동안 데이터가 도착하지 않으면 스트림 장치는 다운 상태가 됩니다."

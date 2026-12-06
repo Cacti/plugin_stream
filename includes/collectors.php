@@ -22,6 +22,8 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/cache.php');
+
 /*
  * Data Collector ownership of Stream Devices.  Cacti does not let anyone
  * move a Stream Device to another Data Collector; the Device moves itself
@@ -207,18 +209,11 @@ function stream_collector_admit(array $saves): array {
  * @return int Seconds.
  */
 function stream_collector_device_timeout(int $host_id): int {
-	static $cache = array();
+	$timeout = (int) stream_cache_get('timeout', (string) $host_id, 300, function () use ($host_id) {
+		return (int) db_fetch_cell_prepared('SELECT stream_timeout FROM host WHERE id = ?', array($host_id));
+	});
 
-	$now = time();
-
-	if (!isset($cache[$host_id]) || $now - $cache[$host_id]['time'] >= 300) {
-		$cache[$host_id] = array(
-			'timeout' => (int) db_fetch_cell_prepared('SELECT stream_timeout FROM host WHERE id = ?', array($host_id)),
-			'time'    => $now,
-		);
-	}
-
-	return $cache[$host_id]['timeout'] > 0 ? $cache[$host_id]['timeout'] : stream_collector_default_timeout();
+	return $timeout > 0 ? $timeout : stream_collector_default_timeout();
 }
 
 /**
@@ -280,11 +275,7 @@ function stream_collector_record(int $host_id, int $poller_id, int $receiver_id,
  * @return string 'store', 'disabled' or 'exclusive'.
  */
 function stream_collector_accepts(int $host_id, int $poller_id): string {
-	static $cache = array();
-
-	$now = time();
-
-	if (!isset($cache[$host_id]) || $now - $cache[$host_id]['time'] >= 60) {
+	$device = stream_cache_get('accepts', (string) $host_id, 60, function () use ($host_id) {
 		$row = db_fetch_row_prepared('SELECT h.poller_id, h.disabled, h.availability_method, IFNULL(scs.state, "ok") AS state
 			FROM host AS h
 			LEFT JOIN stream_collector_state AS scs
@@ -292,20 +283,19 @@ function stream_collector_accepts(int $host_id, int $poller_id): string {
 			WHERE h.id = ?',
 			array($host_id));
 
-		$cache[$host_id] = array(
+		return array(
 			'poller_id' => (int) ($row['poller_id'] ?? 0),
 			'disabled'  => ($row['disabled'] ?? '') == 'on',
 			'state'     => (string) ($row['state'] ?? 'ok'),
 			'polled'    => (int) ($row['availability_method'] ?? AVAIL_STREAM) != AVAIL_STREAM,
-			'time'      => $now,
 		);
-	}
+	});
 
-	if ($cache[$host_id]['disabled']) {
+	if ($device['disabled']) {
 		return 'disabled';
 	}
 
-	if (!$cache[$host_id]['polled'] && $cache[$host_id]['poller_id'] != $poller_id && in_array($cache[$host_id]['state'], stream_collector_exclusive_states(), true)) {
+	if (!$device['polled'] && $device['poller_id'] != $poller_id && in_array($device['state'], stream_collector_exclusive_states(), true)) {
 		return 'exclusive';
 	}
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 11:04-0500\n"
+"POT-Creation-Date: 2026-12-06 14:05-0500\n"
 "PO-Revision-Date: 2024-11-12 14:54-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -121,6 +121,23 @@ msgstr "%d 小時"
 msgid "%d Hours"
 msgstr "%d 小時"
 
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 小時"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 天"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d 天"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 週"
+
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "資料串流管理"
@@ -208,6 +225,22 @@ msgstr "啟用裝置自動化"
 #: setup.php
 msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
 msgstr "若希望將串流裝置新增至 Cacti，請勾選此核取方塊。「資料串流 > 裝置規則」會決定新裝置的裝置範本、站台、位置及其他值，或忽略傳送端。"
+
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "從串流資料建立圖形"
+
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "一旦裝置圖形所顯示的資料到達即建立這些圖形，無論其裝置範本中列出了什麼：當其每個資料來源的某個欄位都已接收到時，建立串流資料圖形；並為每個回報的執行個體建立串流資料查詢的圖形。已刪除的圖形不會再次建立。串流輪詢器在主伺服器上建立這些圖形，每個輪詢週期處理數百台裝置。"
+
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "保留最新指標值"
+
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "每個指標的最新值都會被保留，供裝置、指標和資料查詢頁面使用。停止到達的值會在此時長後被移除。停止回報的串流資料查詢執行個體屆時會失去其索引，其圖形將成為孤立圖形，就像 SNMP 索引消失時一樣。"
 
 #: setup.php
 msgid "Pass Stream Values to Threshold Plugins"
@@ -468,8 +501,8 @@ msgstr "此傳送端已不再回報。"
 
 #: stream_devices.php stream_metrics.php
 #, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "已清除 %s 筆過期的未受管串流指標記錄。過期是指超過一天未傳送串流資料。"
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "已清除 %s 筆超過 %s 未接收到的串流指標記錄。"
 
 #: stream_devices.php
 #, php-format
@@ -1595,6 +1628,10 @@ msgstr "找不到串流提供者範本"
 #, php-format
 msgid "%s (Compatible)"
 msgstr "%s（相容）"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "已清除 %s 筆過期的未受管串流指標記錄。過期是指超過一天未傳送串流資料。"
 
 #~ msgid "A Stream Device is down when no data has arrived from it for this long."
 #~ msgstr "若在此時間內未收到串流裝置的任何資料，該裝置即視為離線。"

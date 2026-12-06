@@ -79,6 +79,7 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 		'stream_providers_templates',
 		'stream_metrics',
 		'stream_metrics_last',
+		'stream_graphs',
 		'stream_hosts',
 		'stream_classes_detected',
 		'stream_data_source_status',

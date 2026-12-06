@@ -76,19 +76,17 @@ switch (get_request_var('action')) {
 }
 
 /**
- * Deletes stream_metrics_last rows that haven't been observed within the
- * last hour, and reports how many were removed. Invoked from this
- * file's dispatcher when the request's 'action' is 'purge', triggered by
- * the Devices list's Purge button.
+ * Deletes the latest values of metrics that have not arrived for longer than
+ * the Stream setting Keep Latest Metric Values, and reports how many were
+ * removed.  Invoked from this file's dispatcher when the request's 'action'
+ * is 'purge'.
  *
  * @return void
  */
 function stream_metrics_purge() {
-	db_execute('DELETE FROM stream_metrics_last WHERE last_observed < NOW() - INTERVAL 1 HOUR');
+	$rows = stream_metrics_last_purge();
 
-	$rows = db_affected_rows();
-
-	raise_message('purge', __('Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day.', $rows, 'stream'), MESSAGE_LEVEL_INFO);
+	raise_message('purge', __('Purged %s Stream Metric records that have not been received for longer than %s.', $rows, stream_metrics_retention_label(), 'stream'), MESSAGE_LEVEL_INFO);
 }
 
 /**

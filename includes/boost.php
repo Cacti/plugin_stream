@@ -22,6 +22,9 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/cache.php');
+require_once(__DIR__ . '/sql.php');
+
 /**
  * Writes received stream values to Boost.  Stream data sources have no
  * poller items, so the receivers put every value that belongs to a Stream
@@ -132,13 +135,21 @@ function stream_data_source_target(array $row, array $field): array {
  * @return array The map, see stream_build_data_source_map().
  */
 function stream_data_source_map(int $host_id): array {
+	return stream_cache_get('dsmap', (string) $host_id, 60, function () use ($host_id) {
+		return stream_load_data_source_map($host_id);
+	});
+}
+
+/**
+ * Reads the data source map of a Device from the database.  See
+ * stream_data_source_map(), which caches it for a minute.
+ *
+ * @param int $host_id The Device.
+ *
+ * @return array The map, see stream_build_data_source_map().
+ */
+function stream_load_data_source_map(int $host_id): array {
 	global $config;
-
-	static $maps = array();
-
-	if (isset($maps[$host_id]) && time() - $maps[$host_id]['time'] < 60) {
-		return $maps[$host_id]['map'];
-	}
 
 	$plain = db_fetch_assoc_prepared("SELECT dl.id AS local_data_id, dtr.data_source_name, dtr.data_source_type_id,
 		MAX(CASE WHEN dif.data_name = 'provider' THEN did.value END) AS provider,
@@ -186,11 +197,7 @@ function stream_data_source_map(int $host_id): array {
 		}
 	}
 
-	$map = stream_build_data_source_map($host_id, is_array($plain) ? $plain : array(), is_array($indexed) ? $indexed : array(), $streams);
-
-	$maps[$host_id] = array('map' => $map, 'time' => time());
-
-	return $map;
+	return stream_build_data_source_map($host_id, is_array($plain) ? $plain : array(), is_array($indexed) ? $indexed : array(), $streams);
 }
 
 /**
@@ -272,21 +279,24 @@ function stream_write_boost(array $saves): int {
 		return 0;
 	}
 
-	$sql    = array();
-	$params = array();
+	$values = array();
 
 	foreach ($rows as $row) {
-		// Epoch seconds keep the time right when the PHP and MySQL time zones differ
-		$sql[] = '(?, ?, FROM_UNIXTIME(?), ?)';
-
-		array_push($params, $row['local_data_id'], $row['rrd_name'], $row['time'], $row['output']);
+		$values[] = array($row['local_data_id'], $row['rrd_name'], $row['time'], $row['output']);
 	}
 
-	db_execute_prepared('INSERT INTO poller_output_boost
+	// Primary key order, so receivers writing at once lock rows in the same order
+	usort($values, function ($a, $b) {
+		return array($a[0], $a[1], $a[2]) <=> array($b[0], $b[1], $b[2]);
+	});
+
+	// Epoch seconds keep the time right when the PHP and MySQL time zones differ
+	stream_execute_rows('INSERT INTO poller_output_boost
 		(local_data_id, rrd_name, time, output)
-		VALUES ' . implode(', ', $sql) . '
-		ON DUPLICATE KEY UPDATE output = VALUES(output)',
-		$params);
+		VALUES ',
+		'(?, ?, FROM_UNIXTIME(?), ?)',
+		$values,
+		' ON DUPLICATE KEY UPDATE output = VALUES(output)');
 
 	return cacti_sizeof($rows);
 }
@@ -379,24 +389,22 @@ function stream_record_received(array $rows): void {
 		$newest[$row['local_data_id']] = max($newest[$row['local_data_id']] ?? 0, (int) $row['time']);
 	}
 
-	$sql    = array();
-	$params = array();
+	ksort($newest);
+
+	$values = array();
 
 	foreach ($newest as $local_data_id => $time) {
-		$sql[] = '(?, NOW(), FROM_UNIXTIME(?))';
-
-		array_push($params, $local_data_id, $time);
+		$values[] = array($local_data_id, $time);
 	}
 
-	if (cacti_sizeof($sql)) {
-		db_execute_prepared('INSERT INTO stream_data_source_status
-			(local_data_id, last_received, last_sample)
-			VALUES ' . implode(', ', $sql) . '
-			ON DUPLICATE KEY UPDATE
-				last_received = VALUES(last_received),
-				last_sample = GREATEST(last_sample, VALUES(last_sample))',
-			$params);
-	}
+	stream_execute_rows('INSERT INTO stream_data_source_status
+		(local_data_id, last_received, last_sample)
+		VALUES ',
+		'(?, NOW(), FROM_UNIXTIME(?))',
+		$values,
+		' ON DUPLICATE KEY UPDATE
+			last_received = VALUES(last_received),
+			last_sample = GREATEST(last_sample, VALUES(last_sample))');
 }
 
 /**

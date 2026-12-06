@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 11:04-0500\n"
+"POT-Creation-Date: 2026-12-06 14:05-0500\n"
 "PO-Revision-Date: 2024-11-12 14:51-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -121,6 +121,23 @@ msgstr "%d час"
 msgid "%d Hours"
 msgstr "%d ч."
 
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 час"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 день"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "Дней: %d"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 неделя"
+
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "Администрирование потока данных"
@@ -208,6 +225,22 @@ msgstr "Включить автоматизацию устройств"
 #: setup.php
 msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
 msgstr "Отметьте этот флажок, если хотите, чтобы устройства потоков добавлялись в Cacti.  Правила в разделе Потоки данных > Правила устройств определяют шаблон устройства, узел, местоположение и другие параметры новых устройств либо игнорируют отправителей."
+
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "Создавать графики из данных потоков"
+
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "Создавать графики устройства, как только поступают отображаемые ими данные, независимо от того, что указано в шаблоне устройства: график данных потока, когда получено поле каждого из его источников данных, и графики запроса данных потока для каждого экземпляра, который передаёт данные.  Удалённый график повторно не создаётся.  Регистратор потоков создаёт их на основном сервере, по несколько сотен устройств за цикл опроса."
+
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "Хранить последние значения метрик"
+
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "Последнее значение каждой метрики хранится для страниц «Устройства», «Метрики» и запросов данных.  Значения, которые перестают поступать, удаляются по истечении этого срока.  Экземпляр запроса данных потока, переставший передавать данные, тогда теряет свой индекс, а его графики становятся осиротевшими, как и при исчезновении индекса SNMP."
 
 #: setup.php
 msgid "Pass Stream Values to Threshold Plugins"
@@ -468,8 +501,8 @@ msgstr "Отправитель больше не передаёт данные."
 
 #: stream_devices.php stream_metrics.php
 #, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "Удалено устаревших записей неуправляемых метрик потоков: %s.  Устаревшими считаются записи, по которым данные не поступали дольше одного дня."
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "Удалено записей метрик потоков (%s), которые не поступали дольше %s."
 
 #: stream_devices.php
 #, php-format
@@ -1629,6 +1662,10 @@ msgstr "Шаблоны провайдеров потоков не найдены
 #, php-format
 msgid "%s (Compatible)"
 msgstr "%s (совместимый)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "Удалено устаревших записей неуправляемых метрик потоков: %s.  Устаревшими считаются записи, по которым данные не поступали дольше одного дня."
 
 #~ msgid "A Stream Device is down when no data has arrived from it for this long."
 #~ msgstr "Устройство потока считается недоступным, если от него не поступало данных в течение этого времени."

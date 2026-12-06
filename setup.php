@@ -380,6 +380,19 @@ function stream_config_settings() {
 			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders.', 'stream'),
 			'default' => ''
 		),
+		'stream_graph_automation' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Create Graphs from Stream Data', 'stream'),
+			'description' => __('Create a Device\'s graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle.', 'stream'),
+			'default' => 'on'
+		),
+		'stream_metrics_retention' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Keep Latest Metric Values', 'stream'),
+			'description' => __('The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does.', 'stream'),
+			'default' => '86400',
+			'array' => stream_metrics_retention_options()
+		),
 		'stream_poller_output' => array(
 			'method' => 'checkbox',
 			'friendly_name' => __('Pass Stream Values to Threshold Plugins', 'stream'),
@@ -500,6 +513,11 @@ function stream_config_form() {
  * @return array The Device with its timeout.
  */
 function stream_api_device_save($save) {
+	// A Stream Device created by a receiver gets its Device Template without Cacti's graph automation
+	if (empty($save['id']) && function_exists('stream_device_template_pending') && stream_device_template_pending() > 0) {
+		$save['host_template_id'] = stream_device_template_pending();
+	}
+
 	// Only the Device form sets it; other callers, such as stream.php, must not take it from a request
 	if (basename(get_current_page()) == 'host.php' && isset_request_var('stream_timeout')) {
 		$save['stream_timeout'] = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+$', true, 3);

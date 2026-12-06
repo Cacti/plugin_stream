@@ -586,7 +586,8 @@ it('stores Cisco telemetry by the router or switch Telegraf decoded it for, and 
 		$stored[$row['host']][$row['class']][$row['class_index']][$row['field']] = $row;
 	}
 
-	expect($hosts)->toBe(array('cat9300-access-1', 'asr9k-pe1', 'n9k-leaf1'));
+	// Rows are written in primary key order
+	expect($hosts)->toEqualCanonicalizing(array('cat9300-access-1', 'asr9k-pe1', 'n9k-leaf1'));
 
 	// Aliased measurements are stored under the encoding path of their path tag
 	expect($stored['cat9300-access-1'])->toHaveKey('Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization');
@@ -675,5 +676,5 @@ it('stores Cisco telemetry by the router or switch Telegraf decoded it for, and 
 		}), 'class'));
 	}
 
-	expect($keys)->toBe(array('cat9300-access-1' => 'cisco_iosxe', 'asr9k-pe1' => 'cisco_iosxr', 'n9k-leaf1' => 'cisco_nxos'));
+	expect($keys)->toEqualCanonicalizing(array('cat9300-access-1' => 'cisco_iosxe', 'asr9k-pe1' => 'cisco_iosxr', 'n9k-leaf1' => 'cisco_nxos'));
 });

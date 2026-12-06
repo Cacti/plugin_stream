@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 11:04-0500\n"
+"POT-Creation-Date: 2026-12-06 14:05-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: French (Senegal) <developers@cacti.net>\n"
@@ -120,6 +120,23 @@ msgstr "%d heure"
 msgid "%d Hours"
 msgstr "%d heures"
 
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 heure"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 jour"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d jours"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 semaine"
+
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "Administration des flux de données"
@@ -207,6 +224,22 @@ msgstr "Activer l'automatisation des équipements"
 #: setup.php
 msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
 msgstr "Cochez cette case si vous souhaitez que les équipements de flux soient ajoutés à Cacti.  Les règles de Flux de données > Règles d'équipement déterminent le modèle d'équipement, le site, l'emplacement et les autres valeurs des nouveaux équipements, ou ignorent des émetteurs."
+
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "Créer des graphiques à partir des données de flux"
+
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "Créer les graphiques d'un équipement dès que les données qu'ils affichent arrivent, quel que soit le contenu de son modèle d'équipement : un graphique de données de flux lorsqu'un champ de chacune de ses sources de données a été reçu, et les graphiques d'une requête de données de flux pour chaque instance qui transmet.  Un graphique supprimé n'est pas recréé.  L'agent de collecte de flux les crée sur le serveur principal, quelques centaines d'équipements par cycle de collecte."
+
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "Conserver les dernières valeurs des métriques"
+
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "La dernière valeur de chaque métrique est conservée pour les pages Équipements, Métriques et requêtes de données.  Les valeurs qui cessent d'arriver sont supprimées après cette durée.  Une instance d'une requête de données de flux qui cesse de transmettre perd alors son index, et ses graphiques deviennent orphelins, comme lorsqu'un index SNMP disparaît."
 
 #: setup.php
 msgid "Pass Stream Values to Threshold Plugins"
@@ -467,8 +500,8 @@ msgstr "L'émetteur ne transmet plus."
 
 #: stream_devices.php stream_metrics.php
 #, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "%s enregistrements obsolètes de métriques de flux non gérées ont été purgés. Obsolète signifie qu'aucune donnée n'a été transmise depuis plus d'un jour."
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "%s enregistrements de métriques de flux non reçus depuis plus de %s ont été purgés."
 
 #: stream_devices.php
 #, php-format
@@ -1611,6 +1644,10 @@ msgstr "Aucun modèle de fournisseur de flux trouvé"
 #, php-format
 msgid "%s (Compatible)"
 msgstr "%s (compatible)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "%s enregistrements obsolètes de métriques de flux non gérées ont été purgés. Obsolète signifie qu'aucune donnée n'a été transmise depuis plus d'un jour."
 
 #~ msgid "A Stream Device is down when no data has arrived from it for this long."
 #~ msgstr "Un équipement de flux est considéré comme hors service lorsqu'aucune donnée n'en a été reçue pendant cette durée."

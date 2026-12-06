@@ -22,6 +22,9 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/cache.php');
+require_once(__DIR__ . '/graphs.php');
+
 /**
  * Senders attached to existing Devices.
  *
@@ -218,11 +221,14 @@ function stream_attach_link(string $sender, int $host_id, string $source, int $r
 			created = VALUES(created)',
 		array(substr($sender, 0, 64), $host_id, $source, $rule_id));
 
-	// Values already stored under the sender belong to the Device now
+	// Values already stored under the sender belong to the Device now, which may need their graphs
 	db_execute_prepared('UPDATE stream_metrics_last
-		SET host_id = ?
+		SET graphed = IF(host_id = ?, graphed, 0),
+		host_id = ?
 		WHERE host = ?',
-		array($host_id, $sender));
+		array($host_id, $host_id, $sender));
+
+	stream_attach_forget($sender);
 
 	db_execute_prepared('UPDATE stream_hosts
 		SET host_id = ?
@@ -246,6 +252,8 @@ function stream_attach_link(string $sender, int $host_id, string $source, int $r
  */
 function stream_attach_ambiguous(string $sender, array $ids, int $rule_id = 0): void {
 	$detail = implode(',', array_map('intval', $ids));
+
+	stream_attach_forget($sender);
 
 	db_execute_prepared('INSERT INTO stream_host_links
 		(host, host_id, source, rule_id, detail, created)
@@ -304,7 +312,23 @@ function stream_attach_unlink(string $sender): void {
 		WHERE host = ?',
 		array($sender));
 
+	stream_attach_forget($sender);
+
 	cacti_log(sprintf('NOTE: Stream sender %s detached from its Device', $sender), false, 'STREAM');
+}
+
+/**
+ * Forgets the cached Device of a sender, so this process and, with APCu,
+ * the web workers sharing its cache look it up again.  Other processes
+ * notice within five minutes.
+ *
+ * @param string $sender The sender's name.
+ *
+ * @return void
+ */
+function stream_attach_forget(string $sender): void {
+	stream_cache_delete('host', $sender);
+	stream_cache_delete('added', $sender);
 }
 
 /**
@@ -316,17 +340,11 @@ function stream_attach_unlink(string $sender): void {
  * @return bool True for a Device that is not a Stream Device.
  */
 function stream_device_is_polled(int $host_id): bool {
-	static $cache = array();
-
-	$now = time();
-
-	if (!isset($cache[$host_id]) || $now - $cache[$host_id]['time'] >= 300) {
+	return (bool) stream_cache_get('polled', (string) $host_id, 300, function () use ($host_id) {
 		$method = db_fetch_cell_prepared('SELECT availability_method FROM host WHERE id = ?', array($host_id));
 
-		$cache[$host_id] = array('polled' => $method !== false && $method !== null && (int) $method != AVAIL_STREAM, 'time' => $now);
-	}
-
-	return $cache[$host_id]['polled'];
+		return $method !== false && $method !== null && (int) $method != AVAIL_STREAM;
+	});
 }
 
 /**
@@ -408,20 +426,19 @@ function stream_query_overlaps(array $stream, array $queries): bool {
 
 /**
  * Adds a Device Template's data queries and Graph Templates to a Device
- * without changing its own Device Template, and creates their graphs as
- * Cacti does for a new Device: the template graphs, and the graphs of the
- * enabled Graph Rules.  Interface graphs that repeat the Device's SNMP
- * interface graphs are left out unless Create Duplicate Interface Graphs is
- * on; their data query is still added, so they can be created by hand.
+ * without changing its own Device Template, so they are listed on the Device
+ * and the Create Graphs page.  Graphs are not created here: the Stream
+ * poller creates them once their data arrives (includes/graphs.php), as for
+ * a Stream Device, leaving out interface graphs that repeat the Device's
+ * SNMP ones unless Create Duplicate Interface Graphs is on.
  *
  * @param int $host_id     The Device.
  * @param int $template_id The Device Template.
  *
- * @return array Numbers of data queries and Graph Templates added, and data
- *               queries whose graphs were left out.
+ * @return array Numbers of data queries and Graph Templates added.
  */
 function stream_overlay_template(int $host_id, int $template_id): array {
-	$stats = array('queries' => 0, 'graph_templates' => 0, 'skipped' => 0);
+	$stats = array('queries' => 0, 'graph_templates' => 0);
 
 	$host = db_fetch_row_prepared('SELECT id, host_template_id, poller_id
 		FROM host
@@ -435,68 +452,7 @@ function stream_overlay_template(int $host_id, int $template_id): array {
 
 	stream_require_device_libraries();
 
-	$graph_templates = array_column(db_fetch_assoc_prepared('SELECT graph_template_id
-		FROM host_template_graph
-		WHERE host_template_id = ?',
-		array($template_id)), 'graph_template_id');
-
-	$data_queries = array_column(db_fetch_assoc_prepared('SELECT snmp_query_id
-		FROM host_template_snmp_query
-		WHERE host_template_id = ?',
-		array($template_id)), 'snmp_query_id');
-
-	// The Device's own data queries tell which telemetry graphs would repeat SNMP ones
-	$own_queries = db_fetch_assoc_prepared('SELECT sq.name, sq.xml_path
-		FROM host_snmp_query AS hsq
-		INNER JOIN snmp_query AS sq
-		ON sq.id = hsq.snmp_query_id
-		INNER JOIN data_input AS di
-		ON di.id = sq.data_input_id
-		WHERE hsq.host_id = ?
-		AND di.type_id != ?',
-		array($host_id, DATA_INPUT_TYPE_STREAM_QUERY));
-
-	foreach ($graph_templates as $graph_template_id) {
-		db_execute_prepared('INSERT IGNORE INTO host_graph
-			(host_id, graph_template_id)
-			VALUES (?, ?)',
-			array($host_id, $graph_template_id));
-
-		$stats['graph_templates'] += db_affected_rows();
-	}
-
-	foreach ($data_queries as $snmp_query_id) {
-		// Stream data queries are re-run by poller_stream.php, so Cacti's re-index methods do not apply
-		db_execute_prepared('INSERT IGNORE INTO host_snmp_query
-			(host_id, snmp_query_id, reindex_method)
-			VALUES (?, ?, ?)',
-			array($host_id, $snmp_query_id, DATA_QUERY_AUTOINDEX_NONE));
-
-		$stats['queries'] += db_affected_rows();
-
-		// On a remote Data Collector Cacti prints the query log for its remote agent
-		ob_start();
-
-		run_data_query($host_id, $snmp_query_id);
-
-		ob_end_clean();
-	}
-
-	foreach ($graph_templates as $graph_template_id) {
-		automation_execute_graph_template($host_id, $graph_template_id);
-	}
-
-	foreach ($data_queries as $snmp_query_id) {
-		$query = get_data_query_array($snmp_query_id);
-
-		if (read_config_option('stream_attach_duplicates') != 'on' && stream_query_overlaps((array) ($query['stream'] ?? array()), is_array($own_queries) ? $own_queries : array())) {
-			$stats['skipped']++;
-
-			continue;
-		}
-
-		automation_execute_data_query($host_id, $snmp_query_id);
-	}
+	$stats = stream_associate_template($host_id, $template_id);
 
 	// A remote Data Collector keeps a copy of its Devices for when it cannot reach the main server
 	if ($host['poller_id'] > 1) {
@@ -507,7 +463,7 @@ function stream_overlay_template(int $host_id, int $template_id): array {
 		}
 	}
 
-	cacti_log(sprintf('NOTE: Stream Device Template[%d] added %d data queries and %d Graph Templates to Device[%d]%s', $template_id, $stats['queries'], $stats['graph_templates'], $host_id, $stats['skipped'] ? sprintf(', leaving out the graphs of %d interface queries its SNMP graphs repeat', $stats['skipped']) : ''), false, 'STREAM');
+	cacti_log(sprintf('NOTE: Stream Device Template[%d] added %d data queries and %d Graph Templates to Device[%d]; their graphs are created as their data arrives', $template_id, $stats['queries'], $stats['graph_templates'], $host_id), false, 'STREAM');
 
 	return $stats;
 }

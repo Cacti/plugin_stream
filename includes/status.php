@@ -177,3 +177,38 @@ function stream_mirror_device_status(int $poller_id): int {
 
 	return cacti_sizeof($devices);
 }
+
+/**
+ * The Keep Latest Metric Values choices, in seconds.
+ *
+ * @return array Seconds => label.
+ */
+function stream_metrics_retention_options(): array {
+	return array(
+		3600   => __('1 Hour', 'stream'),
+		21600  => __('%d Hours', 6, 'stream'),
+		86400  => __('1 Day', 'stream'),
+		259200 => __('%d Days', 3, 'stream'),
+		604800 => __('1 Week', 'stream'),
+	);
+}
+
+/**
+ * How long the latest values of a metric that stops arriving are kept.
+ *
+ * @return int Seconds.
+ */
+function stream_metrics_retention(): int {
+	$seconds = (int) read_config_option('stream_metrics_retention');
+
+	return isset(stream_metrics_retention_options()[$seconds]) ? $seconds : 86400;
+}
+
+/**
+ * The label of the Keep Latest Metric Values setting.
+ *
+ * @return string The label.
+ */
+function stream_metrics_retention_label(): string {
+	return stream_metrics_retention_options()[stream_metrics_retention()];
+}

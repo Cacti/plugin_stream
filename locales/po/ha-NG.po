@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 11:04-0500\n"
+"POT-Creation-Date: 2026-12-06 14:05-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Hausa <developers@cacti.net>\n"
@@ -120,6 +120,23 @@ msgstr "Awa %d"
 msgid "%d Hours"
 msgstr "Awanni %d"
 
+#: includes/status.php
+msgid "1 Hour"
+msgstr "Awa 1"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "Rana 1"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "Kwanaki %d"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "Mako 1"
+
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "Gudanar da Rafin Bayanai"
@@ -207,6 +224,22 @@ msgstr "Kunna Sarrafa Na'ura ta Kai Tsaye"
 #: setup.php
 msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
 msgstr "Idan kuna son a ƙara Na'urorin Rafi zuwa Cacti, yi alama a wannan akwatin zaɓi.  Rafukan Bayanai > Ƙa'idojin Na'ura ne ke ƙayyade Samfurin Na'ura, Wuri, Inda Yake da sauran ƙimomin sababbin Na'urori, ko yin watsi da masu aikawa."
+
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "Ƙirƙiri Jadawalai daga Bayanan Rafi"
+
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "Ƙirƙiri jadawalan Na'ura da zarar bayanan da suke nunawa sun iso, ko mene ne Samfurin Na'urarta ya lissafa: jadawalin Bayanan Rafi idan an karɓi fili ɗaya na kowane tushen bayanansa, da jadawalan Tambayar Bayanan Rafi ga kowane misali da ke aika rahoto.  Jadawalin da aka goge ba za a sake ƙirƙirar shi ba.  Mai tattarawa na Rafi (poller) yana ƙirƙirar su a kan babban sabar, Na'urori ɗari kaɗan a kowane zagayen tattarawa."
+
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "Ajiye Sabbin Ƙimomin Ma'auni"
+
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "Ana ajiye sabuwar ƙimar kowane ma'auni don shafukan Na'urori, Ma'aunai da tambayoyin bayanai.  Ƙimomin da suka daina isowa ana cire su bayan wannan tsawon lokaci.  Misalin Tambayar Bayanan Rafi da ya daina aika rahoto yana rasa fihirisarsa a lokacin, kuma jadawalansa su zama marayu, kamar yadda yake idan fihirisar SNMP ta ɓace."
 
 #: setup.php
 msgid "Pass Stream Values to Threshold Plugins"
@@ -467,8 +500,8 @@ msgstr "Mai aikawa ba ya ƙara aika rahoto."
 
 #: stream_devices.php stream_metrics.php
 #, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "An share tsofaffin rikododin Ma'aunan Rafi da ba a sarrafawa guda %s gaba ɗaya.  Tsofaffi na nufin cewa ba su tura bayanan rafi ba fiye da kwana ɗaya."
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "An share gaba ɗaya bayanan Ma'aunan Rafi %s da ba a karɓe su ba fiye da %s."
 
 #: stream_devices.php
 #, php-format
@@ -1611,6 +1644,10 @@ msgstr "Ba a Samu Samfuran Mai Ba da Sabis na Rafi Ba"
 #, php-format
 msgid "%s (Compatible)"
 msgstr "%s (Ya Dace)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "An share tsofaffin rikododin Ma'aunan Rafi da ba a sarrafawa guda %s gaba ɗaya.  Tsofaffi na nufin cewa ba su tura bayanan rafi ba fiye da kwana ɗaya."
 
 #~ msgid "A Stream Device is down when no data has arrived from it for this long."
 #~ msgstr "Na'urar Rafi ba ta aiki idan ba a karɓi wani bayani daga gare ta ba na tsawon wannan lokaci."

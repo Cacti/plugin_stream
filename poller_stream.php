@@ -28,6 +28,7 @@ require_once($config['library_path'] . '/poller.php');
 require_once($config['library_path'] . '/data_query.php');
 require_once(__DIR__ . '/includes/functions.php');
 require_once(__DIR__ . '/includes/data_query.php');
+require_once(__DIR__ . '/includes/graphs.php');
 require_once(__DIR__ . '/includes/status.php');
 
 /* let PHP run just as long as it has to */
@@ -110,6 +111,9 @@ if ($config['poller_id'] == 1) {
 
 	update_stream_statistics();
 
+	/* latest values of metrics that stopped arriving */
+	$purged = stream_metrics_last_purge();
+
 	/* perform maintenance at midnight */
 	if (date('z', $last_start) != date('z', $start)) {
 		stream_maintenance();
@@ -117,6 +121,8 @@ if ($config['poller_id'] == 1) {
 }
 
 $reindexed  = 0;
+$purged     = $purged ?? 0;
+$graphs     = array('hosts' => 0, 'graphs' => 0);
 $statsd     = 0;
 $silent     = 0;
 $status     = array('up' => 0, 'down' => 0);
@@ -134,6 +140,11 @@ if (stream_use_main_database()) {
 	/* stream devices are not polled, so their data queries are re-run here when their instances change */
 	$reindexed = stream_reindex_devices((int) $config['poller_id']);
 
+	/* graphs are created where their data has arrived, on the main server for every Data Collector */
+	if ($config['poller_id'] == 1) {
+		$graphs = stream_create_graphs();
+	}
+
 	/* stream devices are up while their senders keep reporting */
 	$status = stream_update_device_status((int) $config['poller_id']);
 
@@ -147,16 +158,17 @@ if (stream_use_main_database()) {
 
 $end = microtime(true);
 
-cacti_log(sprintf('STREAM STATS: Time:%0.2f StatsD:%d Reindexed:%d DevicesUp:%d DevicesDown:%d SilentDataSources:%d DevicesMoved:%d DevicesEscalated:%d', $end - $start, $statsd, $reindexed, $status['up'], $status['down'], $silent, $collectors['moved'], $collectors['escalated']), false, 'SYSTEM');
+cacti_log(sprintf('STREAM STATS: Time:%0.2f StatsD:%d Reindexed:%d GraphDevices:%d GraphsCreated:%d MetricsPurged:%d DevicesUp:%d DevicesDown:%d SilentDataSources:%d DevicesMoved:%d DevicesEscalated:%d', $end - $start, $statsd, $reindexed, $graphs['hosts'], $graphs['graphs'], $purged, $status['up'], $status['down'], $silent, $collectors['moved'], $collectors['escalated']), false, 'SYSTEM');
 
 if (!$force) {
 	unregister_process('stream', 'poller', $config['poller_id']);
 }
 
 /**
- * Runs periodic housekeeping on the Stream metrics cache (currently just
- * an OPTIMIZE TABLE on stream_metrics_last). Called from this script's
- * main flow once daily, on the primary poller, right after midnight.
+ * Runs daily housekeeping on the Stream tables: rows of deleted data
+ * sources, Devices and collectors, old collector events, and an OPTIMIZE
+ * TABLE on stream_metrics_last.  Called from this script's main flow once
+ * daily, on the primary poller, right after midnight.
  *
  * @return void
  */
@@ -183,6 +195,13 @@ function stream_maintenance() {
 
 	db_execute('DELETE FROM stream_collector_events
 		WHERE time < UNIX_TIMESTAMP() - 2592000');
+
+	/* graphs of deleted Devices; a deleted graph of an existing Device stays recorded, so it is not created again */
+	db_execute('DELETE g
+		FROM stream_graphs AS g
+		LEFT JOIN host AS h
+		ON h.id = g.host_id
+		WHERE h.id IS NULL');
 
 	db_execute('OPTIMIZE TABLE stream_metrics_last');
 }
@@ -261,7 +280,13 @@ function update_stream_statistics() {
 		}
 	}
 
-	/* detected classes */
+	/* detected classes, which read the whole table, once an hour */
+	if (time() - (int) read_config_option('stream_classes_laststart') < 3600) {
+		return;
+	}
+
+	set_config_option('stream_classes_laststart', time());
+
 	db_execute('INSERT INTO stream_classes_detected
 		SELECT provider_id, class, GROUP_CONCAT(DISTINCT field), NOW() AS last_observed
 		FROM stream_metrics_last

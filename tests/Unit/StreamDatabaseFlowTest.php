@@ -56,6 +56,7 @@ foreach (array(
 	'api_plugin_hook_function', 'send_mail', 'api_device_save', 'api_device_purge_from_remote', 'api_device_cache_crc_update',
 	'api_device_replicate_out', 'api_device_update_host_template', 'remote_poller_up', 'run_data_query', 'get_data_query_array',
 	'automation_execute_graph_template', 'automation_execute_data_query', 'update_host_status',
+	'create_complete_graph_from_template', 'get_best_data_query_index_type',
 ) as $function) {
 	if (!function_exists($function)) {
 		eval("function $function(...\$args) { return stream_flow_called('$function', \$args); }");
@@ -272,6 +273,8 @@ it('creates a Stream Device for a new sender when Device Automation is on', func
 	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes(array(
 		array('/SELECT availability_method FROM host/', 7),
 		array('/FROM host_template\s+WHERE hash/', 11),
+		array('/FROM host_template_graph/', array(array('graph_template_id' => 63))),
+		array('/FROM host_template_snmp_query/', array(array('snmp_query_id' => 73))),
 	));
 
 	$saves = array(stream_flow_save('flow-new-1'));
@@ -279,9 +282,40 @@ it('creates a Stream Device for a new sender when Device Automation is on', func
 	stream_detect_templates_and_store($saves);
 
 	expect($saves[0]['host_id'])->toBe(830);
-	expect($GLOBALS['__flow_calls']['api_device_save'][0][1])->toBe(11);
 	expect($GLOBALS['__flow_calls']['api_device_save'][0][11])->toBe(AVAIL_STREAM);
 	expect(stream_flow_writes('/SET status = 3, stream_timeout/'))->toHaveCount(1);
+
+	// Cacti is given no template, so its automation creates no graphs; the save hook sets it, and its queries and Graph Templates are added
+	expect($GLOBALS['__flow_calls']['api_device_save'][0][1])->toBe(0);
+	expect(stream_device_template_pending())->toBe(0);
+	expect(array_column($GLOBALS['__test_db_calls'], 'sql'))->toContain('SELECT GET_LOCK(?, 10)');
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_graph/'))->toHaveCount(1);
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_snmp_query/'))->toHaveCount(1);
+	expect($GLOBALS['__flow_calls']['run_data_query'])->toBe(array(array(830, 73)));
+	expect(array_column(array_filter($GLOBALS['__flow_calls']['api_plugin_hook_function'], function ($call) {
+		return $call[0] == 'device_template_change';
+	}), 1))->toBe(array(array('device_id' => 830, 'device_template_id' => 11)));
+	expect($GLOBALS['__flow_calls']['automation_execute_graph_template'] ?? array())->toBeEmpty();
+});
+
+it('uses the Device another receiver created for the same sender while it waited for the lock', function () {
+	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on');
+
+	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes(array(
+		array('/FROM stream_host_links\s+WHERE host = \?/', array()),
+		array('/SELECT h\.id\s+FROM host AS h/', array()),
+		// The receiver's lookup missed before it took the lock; looking again finds the other receiver's Device
+		array('/SELECT id\s+FROM host\s+WHERE hostname IN/', 834),
+		array('/SELECT availability_method FROM host/', 7),
+	));
+
+	$saves = array(stream_flow_save('flow-race-1'));
+
+	stream_detect_templates_and_store($saves);
+
+	expect($saves[0]['host_id'])->toBe(834);
+	expect($GLOBALS['__flow_calls']['api_device_save'] ?? array())->toBeEmpty();
+	expect(array_column($GLOBALS['__test_db_calls'], 'sql'))->toContain('SELECT RELEASE_LOCK(?)');
 });
 
 it('leaves a new sender without a Device while Device Automation is off', function () {
@@ -321,13 +355,14 @@ it('attaches a sender to the polled Device of its name and adds the telemetry da
 	expect($saves[0]['host_id'])->toBe(840);
 	expect(stream_flow_writes('/INTO stream_host_links/')[0]['params'])->toBe(array('flow-pe1', 840, 'match', 0));
 
-	// The Device keeps its template, gets the data queries, and the interface graphs are left out
+	// The Device keeps its template and gets the data queries; graphs wait for their data
 	expect(stream_flow_writes('/INSERT IGNORE INTO host_snmp_query/'))->toHaveCount(2);
-	expect($GLOBALS['__flow_calls']['automation_execute_graph_template'])->toBe(array(array(840, 61)));
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_graph/'))->toHaveCount(1);
+	expect($GLOBALS['__flow_calls']['automation_execute_graph_template'] ?? array())->toBeEmpty();
 	expect($GLOBALS['__flow_calls']['automation_execute_data_query'] ?? array())->toBeEmpty();
 	expect($GLOBALS['__flow_calls']['api_device_replicate_out'])->toBe(array(array(840, 2)));
 	expect(stream_flow_writes('/SET host_template_ids/')[0]['params'])->toBe(array('2', 'flow-pe1'));
-	expect(stream_flow_logged('/leaving out the graphs of 2 interface queries/'))->toBe(1);
+	expect(stream_flow_logged('/their graphs are created as their data arrives/'))->toBe(1);
 });
 
 it('stores nothing for a sender that several Devices match, and tells the escalation addresses', function () {
@@ -484,7 +519,12 @@ it('applies Device Rules to existing Stream Devices, overwriting what the rule s
 		)),
 		array('/SELECT provider\s+FROM stream_providers/', 'telegraf'),
 		array('/SELECT id FROM sites WHERE name/', 0),
+		array('/FROM host_template_graph/', array(array('graph_template_id' => 64))),
+		array('/FROM host_template_snmp_query/', array()),
+		array('/SELECT poller_id FROM host WHERE id/', 2),
 	);
+
+	$GLOBALS['__flow_returns']['remote_poller_up'] = true;
 
 	expect(stream_apply_rules(array(21, 22)))->toBe(1);
 
@@ -494,7 +534,12 @@ it('applies Device Rules to existing Stream Devices, overwriting what the rule s
 	expect($update[0]['sql'])->toContain('site_id = ?, location = ?, stream_timeout = ?');
 	// The new Site is saved by name; the sql_save() stub hands back the id it was given
 	expect($update[0]['params'])->toBe(array(0, 'Rack 12', 900, 895));
-	expect($GLOBALS['__flow_calls']['api_device_update_host_template'])->toBe(array(array(895, 12)));
+
+	// The new template's Graph Templates are added without Cacti's graph automation
+	expect($GLOBALS['__flow_calls']['api_device_update_host_template'] ?? array())->toBeEmpty();
+	expect(stream_flow_writes('/SET host_template_id = \?/')[0]['params'])->toBe(array(12, 895));
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_graph/')[0]['params'])->toBe(array(895, 64));
+	expect($GLOBALS['__flow_calls']['api_device_replicate_out'])->toBe(array(array(895, 2)));
 });
 
 it('marks Stream Devices up or down through Cacti\'s Device status', function () {
@@ -518,4 +563,131 @@ it('marks Stream Devices up or down through Cacti\'s Device status', function ()
 
 	// Only a remote Data Collector with its own database mirrors the status
 	expect(stream_mirror_device_status(1))->toBe(0);
+});
+function stream_flow_graph_routes(array $extra = array()): array {
+	return array_merge($extra, array(
+		array('/FROM graph_templates\) AS graph_templates/', array('graph_templates' => '5:45', 'data_templates' => '4:34', 'query_graphs' => '2:6')),
+		array('/SELECT DISTINCT sml\.host_id/', array(array('host_id' => 910))),
+		array('/SELECT id, poller_id, availability_method/', array('id' => 910, 'poller_id' => 2, 'availability_method' => 7)),
+		array('/SELECT sp\.provider, sml\.class, sml\.class_index, sml\.field, sml\.tags/', array(
+			array('provider' => 'gprov', 'class' => 'mem', 'class_index' => '', 'field' => 'used', 'tags' => ''),
+			array('provider' => 'gprov', 'class' => 'net', 'class_index' => 'eth0', 'field' => 'rx', 'tags' => ''),
+			array('provider' => 'gprov', 'class' => 'net', 'class_index' => 'eth1', 'field' => 'rx', 'tags' => ''),
+			array('provider' => 'other', 'class' => 'net', 'class_index' => 'eth9', 'field' => 'rx', 'tags' => ''),
+		)),
+		array("/MAX\(CASE WHEN dif\.data_name = 'provider'/", array(
+			array('data_template_id' => 31, 'data_source_name' => 'used', 'data_source_type_id' => 1, 'provider' => 'gprov', 'class' => 'mem'),
+			array('data_template_id' => 32, 'data_source_name' => 'total', 'data_source_type_id' => 1, 'provider' => 'gprov', 'class' => 'swap'),
+		)),
+		array('/SELECT DISTINCT gti\.graph_template_id, dtr\.data_template_id/', array(
+			array('graph_template_id' => 41, 'data_template_id' => 31, 'data_source_name' => 'used', 'data_source_type_id' => 1),
+			array('graph_template_id' => 42, 'data_template_id' => 32, 'data_source_name' => 'total', 'data_source_type_id' => 1),
+			array('graph_template_id' => 44, 'data_template_id' => 33, 'data_source_name' => 'rx', 'data_source_type_id' => 2),
+			array('graph_template_id' => 45, 'data_template_id' => 34, 'data_source_name' => 'errors', 'data_source_type_id' => 2),
+		)),
+		array('/FROM snmp_query AS sq\s+INNER JOIN data_input/', array(array('id' => 71))),
+		array('/SELECT DISTINCT snmp_index\s+FROM host_snmp_cache/', array()),
+		array('/FROM snmp_query_graph/', array(array('id' => 5, 'graph_template_id' => 44), array('id' => 6, 'graph_template_id' => 45))),
+		array('/FROM stream_graphs/', 0),
+		array('/FROM graph_local/', 0),
+	));
+}
+
+it('creates the graphs whose data has arrived, and only those', function () {
+	$GLOBALS['__test_config'] = array('stream_graph_automation' => 'on', 'stream_graph_templates' => 'before');
+
+	$GLOBALS['__test_db_routes'] = stream_flow_graph_routes();
+
+	$GLOBALS['__flow_returns'] = array(
+		'get_data_query_array'                => array('stream' => array('provider' => 'gprov', 'class' => 'net')),
+		'get_best_data_query_index_type'      => 'ifName',
+		'create_complete_graph_from_template' => array('local_graph_id' => 700),
+		'remote_poller_up'                    => true,
+	);
+
+	expect(stream_create_graphs())->toBe(array('hosts' => 1, 'graphs' => 3));
+
+	// Templates changed since the last run, so every Device is looked at again; the Device is claimed before it is looked at
+	expect(stream_flow_writes('/SET graphed = 0 WHERE host_id > 0/'))->toHaveCount(1);
+	expect(stream_flow_writes('/SET graphed = 1/')[0]['params'])->toBe(array(910));
+
+	// Memory arrived and swap did not; both interfaces report rx, which one query graph stores, and none reports errors
+	expect($GLOBALS['__flow_calls']['create_complete_graph_from_template'])->toBe(array(
+		array(41, 910, array(), array()),
+		array(44, 910, array('snmp_query_id' => 71, 'snmp_index_on' => 'ifName', 'snmp_query_graph_id' => 5, 'snmp_index' => 'eth0'), array()),
+		array(44, 910, array('snmp_query_id' => 71, 'snmp_index_on' => 'ifName', 'snmp_query_graph_id' => 5, 'snmp_index' => 'eth1'), array()),
+	));
+
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_graph/')[0]['params'])->toBe(array(910, 41));
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_snmp_query/')[0]['params'])->toBe(array(910, 71, DATA_QUERY_AUTOINDEX_NONE));
+	expect($GLOBALS['__flow_calls']['run_data_query'])->toBe(array(array(910, 71)));
+	expect(stream_flow_writes('/INSERT IGNORE INTO stream_graphs/'))->toHaveCount(3);
+	expect($GLOBALS['__flow_calls']['api_device_replicate_out'])->toBe(array(array(910, 2)));
+	expect(stream_flow_logged('/Stream created 3 graphs for Device\[910\]/'))->toBe(1);
+});
+
+it('does not create graphs again, nor while automation is off, and reports a graph Cacti could not create', function () {
+	// Off: nothing is read
+	expect(stream_create_graphs())->toBe(array('hosts' => 0, 'graphs' => 0));
+	expect($GLOBALS['__test_db_calls'])->toBeEmpty();
+
+	// The first run only records the templates
+	$GLOBALS['__test_db_routes'] = stream_flow_graph_routes();
+
+	expect(stream_graph_check_templates())->toBeFalse();
+	expect(stream_graph_check_templates())->toBeFalse();
+	expect(stream_flow_writes('/SET graphed = 0/'))->toBeEmpty();
+
+	// A graph made once and deleted since is not made again
+	$GLOBALS['__test_db_routes'] = stream_flow_graph_routes(array(array('/FROM stream_graphs/', 1)));
+
+	expect(stream_graph_create(912, 41))->toBe(0);
+	expect($GLOBALS['__flow_calls']['create_complete_graph_from_template'] ?? array())->toBeEmpty();
+
+	// A graph the Device already has is recorded, not created
+	$GLOBALS['__test_db_routes'] = stream_flow_graph_routes(array(array('/FROM graph_local/', 650)));
+
+	expect(stream_graph_create(912, 41))->toBe(0);
+	expect(stream_flow_writes('/INSERT IGNORE INTO stream_graphs/')[0]['params'])->toBe(array(912, 41, 0, '', 650));
+
+	// A graph Cacti cannot create is logged and tried again when new data arrives
+	$GLOBALS['__test_db_routes'] = stream_flow_graph_routes();
+	$GLOBALS['__test_db_calls']  = array();
+
+	expect(stream_graph_create(912, 44, 71, 'eth0', 5, 'ifName'))->toBe(0);
+	expect(stream_flow_writes('/INSERT IGNORE INTO stream_graphs/'))->toBeEmpty();
+	expect(stream_flow_logged('/could not create a graph of Graph Template\[44\] for Device\[912\], Data Query\[71\] index eth0/'))->toBe(1);
+
+	// A Device that is gone, or has no metrics, gets nothing
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT id, poller_id, availability_method/', array()));
+
+	expect(stream_create_device_graphs(913))->toBe(0);
+
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT id, poller_id, availability_method/', array('id' => 913, 'poller_id' => 1, 'availability_method' => 7)));
+
+	expect(stream_create_device_graphs(913))->toBe(0);
+});
+
+it('leaves out telemetry interface graphs that repeat a polled Device\'s SNMP graphs', function () {
+	$GLOBALS['__test_db_routes'] = stream_flow_graph_routes(array(
+		array('/SELECT sq\.name, sq\.xml_path/', array(array('name' => 'SNMP - Interface Statistics', 'xml_path' => 'interface.xml'))),
+	));
+
+	$GLOBALS['__flow_returns']['get_data_query_array'] = array('stream' => array('provider' => 'gprov', 'class' => 'net', 'overlaps' => 'snmp_interface'));
+
+	$rows = array(array('provider' => 'gprov', 'class' => 'net', 'class_index' => 'eth0', 'field' => 'rx', 'tags' => ''));
+
+	expect(stream_graph_query_graphs(914, $rows, stream_graph_keys(914, $rows), true))->toBe(0);
+
+	// The data query is still added, so the graphs can be made on the Create Graphs page
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_snmp_query/'))->toHaveCount(1);
+	expect($GLOBALS['__flow_calls']['create_complete_graph_from_template'] ?? array())->toBeEmpty();
+
+	// With Create Duplicate Interface Graphs on they are made
+	$GLOBALS['__test_config']['stream_attach_duplicates'] = 'on';
+	$GLOBALS['__flow_returns']['create_complete_graph_from_template'] = array('local_graph_id' => 701);
+
+	stream_cache_reset();
+
+	expect(stream_graph_query_graphs(914, $rows, stream_graph_keys(914, $rows), true))->toBe(1);
 });

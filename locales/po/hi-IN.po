@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 11:04-0500\n"
+"POT-Creation-Date: 2026-12-06 14:05-0500\n"
 "PO-Revision-Date: 2024-11-12 14:45-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -121,6 +121,23 @@ msgstr "%d घंटा"
 msgid "%d Hours"
 msgstr "%d घंटे"
 
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 घंटा"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 दिन"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d दिन"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 सप्ताह"
+
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "डेटा स्ट्रीम व्यवस्थापन"
@@ -208,6 +225,22 @@ msgstr "डिवाइस स्वचालन सक्षम करें"
 #: setup.php
 msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
 msgstr "यदि आप चाहते हैं कि स्ट्रीम डिवाइस Cacti में जोड़े जाएँ, तो इस चेकबॉक्स को चेक करें।  डेटा स्ट्रीम > डिवाइस नियम नए डिवाइस का डिवाइस टेम्पलेट, साइट, स्थान और अन्य मान तय करते हैं, या प्रेषकों को अनदेखा करते हैं।"
+
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "स्ट्रीम डेटा से ग्राफ़ बनाएँ"
+
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "डिवाइस टेम्पलेट में चाहे जो भी सूचीबद्ध हो, किसी डिवाइस के ग्राफ़ तभी बनाएँ जब उनमें दिखाया जाने वाला डेटा आ जाए: स्ट्रीम डेटा ग्राफ़ तब, जब उसके प्रत्येक डेटा स्रोत का एक फ़ील्ड प्राप्त हो चुका हो, और स्ट्रीम डेटा क्वेरी के ग्राफ़ रिपोर्ट करने वाले प्रत्येक इंस्टेंस के लिए।  हटाया गया ग्राफ़ दोबारा नहीं बनाया जाता।  स्ट्रीम poller इन्हें मुख्य सर्वर पर बनाता है, प्रति पोलिंग चक्र कुछ सौ डिवाइस।"
+
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "नवीनतम मेट्रिक मान रखें"
+
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "प्रत्येक मेट्रिक का नवीनतम मान डिवाइस, मेट्रिक्स और डेटा क्वेरी पृष्ठों के लिए रखा जाता है।  जो मान आना बंद हो जाते हैं, वे इतने समय बाद हटा दिए जाते हैं।  स्ट्रीम डेटा क्वेरी का जो इंस्टेंस रिपोर्ट करना बंद कर देता है, वह तब अपना इंडैक्स खो देता है, और उसके ग्राफ़ अनाथ हो जाते हैं, जैसा किसी SNMP इंडैक्स के गायब होने पर होता है।"
 
 #: setup.php
 msgid "Pass Stream Values to Threshold Plugins"
@@ -468,8 +501,8 @@ msgstr "प्रेषक अब रिपोर्ट नहीं कर र�
 
 #: stream_devices.php stream_metrics.php
 #, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "%s पुराने हो चुके अप्रबंधित स्ट्रीम मीट्रिक रिकॉर्ड साफ़ किए गए।  पुराने हो चुके का अर्थ है कि उन्होंने एक दिन से अधिक समय से डेटा स्ट्रीम नहीं किया है।"
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "%s स्ट्रीम मेट्रिक रिकॉर्ड साफ़ किए गए जो %s से अधिक समय से प्राप्त नहीं हुए थे।"
 
 #: stream_devices.php
 #, php-format
@@ -1612,6 +1645,10 @@ msgstr "कोई स्ट्रीम प्रदाता टेम्पल
 #, php-format
 msgid "%s (Compatible)"
 msgstr "%s (संगत)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "%s पुराने हो चुके अप्रबंधित स्ट्रीम मीट्रिक रिकॉर्ड साफ़ किए गए।  पुराने हो चुके का अर्थ है कि उन्होंने एक दिन से अधिक समय से डेटा स्ट्रीम नहीं किया है।"
 
 #~ msgid "A Stream Device is down when no data has arrived from it for this long."
 #~ msgstr "स्ट्रीम डिवाइस तब डाउन माना जाता है जब इतने समय तक उससे कोई डेटा नहीं आया हो।"

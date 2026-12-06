@@ -1,0 +1,63 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/**
+ * Rows per multi-row statement.  MySQL and MariaDB refuse a prepared
+ * statement with more than 65,535 bound values, so the widest write, the 12
+ * columns of stream_metrics_last, may not exceed 5,461 rows; a Telegraf batch
+ * of 1,000 metrics with ten fields each is 10,000.  1,000 rows also keeps
+ * each statement well under max_allowed_packet and its row locks short.
+ */
+const STREAM_SQL_ROWS = 1000;
+
+/**
+ * Writes rows with multi-row statements of at most $chunk rows each.
+ *
+ * @param string $prefix The statement up to and including VALUES.
+ * @param string $tuple  The placeholder tuple of one row, such as '(?, ?)'.
+ * @param array  $rows   The rows, each a list of values for the tuple.
+ * @param string $suffix The rest of the statement, such as ON DUPLICATE KEY UPDATE.
+ * @param int    $chunk  Rows per statement.
+ *
+ * @return bool True when every statement succeeded.
+ */
+function stream_execute_rows(string $prefix, string $tuple, array $rows, string $suffix = '', int $chunk = STREAM_SQL_ROWS): bool {
+	$ok = true;
+
+	foreach (array_chunk($rows, max(1, $chunk)) as $part) {
+		$params = array();
+
+		foreach ($part as $row) {
+			foreach ($row as $value) {
+				$params[] = $value;
+			}
+		}
+
+		if (!db_execute_prepared($prefix . implode(', ', array_fill(0, count($part), $tuple)) . $suffix, $params)) {
+			$ok = false;
+		}
+	}
+
+	return $ok;
+}

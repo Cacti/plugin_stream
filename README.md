@@ -10,7 +10,7 @@ streaming protocols via a web server, mqtt, amqp, telemetry, etc.
 * Tasmota, Shelly (Gen1 and Gen2+), Zigbee2MQTT, ESPHome and Sparkplug B devices over MQTT, each physical device a Cacti Device
 * Cisco IOS XE, IOS XR and NX-OS model-driven telemetry through Telegraf's `cisco_telemetry_mdt` input, each router or switch a Cacti Device
 * Leverages Cacti Graph and Data Templating engines
-* Discovers Devices from Stream data and automatically creates Cacti Devices and Graphs
+* Discovers Devices from Stream data, creates Cacti Devices for them, and creates the graphs of the data each Device actually sends
 * Marks Stream Devices up or down by how long ago their data last arrived
 * Device Rules set the Device Template, Site, Location, External ID and Description of new Devices from their hostname, address and tags, or ignore senders
 * Maintains the state of built-in receivers eventually third party Stream Receivers.
@@ -111,7 +111,54 @@ measurement, a Cisco telemetry template when the batch includes a Cisco
 encoding path (`Cisco-IOS-XE-...` for IOS XE, `Cisco-IOS-XR-...` for IOS XR,
 other catalogued paths for NX-OS), and Telegraf Linux Host for other Telegraf metrics. IoT
 providers get their own template, Shelly by the generation of its topics.
-Cacti's automation then creates the template's graphs.
+The template gives the Device its data queries and Graph Templates; its
+graphs follow the data, as described next.
+
+### Graphs follow the data
+
+A Stream Device gets a graph because the data the graph shows has arrived,
+not because its Device Template lists the Graph Template. Cacti's own
+automation, which creates every Graph Template's graph as soon as a Device
+gets its template, is not used for Stream Devices: the plugin creates the
+Device without a template and sets the template itself, so a Telegraf Linux
+Host that only reports nginx gets no memory or CPU graphs.
+
+Every polling cycle, the Stream poller on the main server looks at the
+Devices whose metrics are new since it last looked
+(`stream_metrics_last.graphed = 0`) and creates:
+
+* a **Stream Data graph** when, for every Data Template the Graph Template
+  uses, a field that one of its data sources stores has arrived. The Data
+  Template's `provider` and `class` input fields and its data source names
+  decide which fields those are;
+* the graphs of a **Stream Data Query** whose provider the Device sends, for
+  each index the query finds, on the same rule per index. The query is added
+  to the Device if its template did not list it.
+
+Whether a field belongs to a data source is decided exactly as Boost decides
+where to write it, so a graph is only made where values will be stored, from
+any provider whose Stream Data Templates or Data Queries match the data.
+
+* **Timing.** A Device's graphs appear within a polling cycle of its data.
+  Values that arrive before their data source exists are not stored, so
+  each graph starts with the next sample after it is created.
+* **Deleted graphs stay deleted.** A graph created this way is recorded in
+  `stream_graphs`; deleting it does not make it come back. Create it again
+  on the Create Graphs page, which lists the Device's data queries and Graph
+  Templates as usual.
+* **New templates.** Importing or removing Graph Templates, Data Templates or
+  data query graphs makes the Stream poller look at every Device again, so
+  data that arrived before its template gets its graphs.
+* **Polled Devices.** The same rule applies to Devices that senders are
+  attached to, except that interface graphs repeating the Device's SNMP ones
+  are left out; see [Devices that are also polled](#devices-that-are-also-polled).
+* **Rate.** At most 200 Devices are looked at per polling cycle; the rest
+  wait for the next cycle.
+* **Off.** Uncheck **Create Graphs from Stream Data** under Settings > Stream
+  to create the graphs by hand instead.
+* **Graph Rules.** Cacti's Graph Rules still run when a data query is re-run,
+  as for any Device. The stock rules only cover SNMP interfaces; a rule made
+  for a Stream Data Query creates graphs for every index it matches.
 
 Graph Templates carry a class (cpu, mem, net, disk, diskio, ...) that Cacti
 1.3 and later store; Cacti 1.2.x ignores it.
@@ -138,7 +185,7 @@ graphs of what it reports. The `<stream>` block can also index:
   without a battery gets no Battery graph.
 
 Interface queries carry `<overlaps>snmp_interface</overlaps>`: on a Device
-that is also polled and already has an SNMP interface query, automation
+that is also polled and already has an SNMP interface query, graph creation
 leaves their graphs out (see [Devices that are also polled](#devices-that-are-also-polled)).
 
 The data query files are drafted in the plugin's `resource/stream_queries`
@@ -154,8 +201,9 @@ cp <cacti>/plugins/stream/resource/stream_queries/*.xml <cacti>/resource/stream_
 Stream Devices are not polled, so Cacti's re-index methods do not apply: the
 plugin sets them to None and re-runs a Device's Stream Data Queries from its
 poller whenever the instances it streams change. An instance that stops
-reporting keeps its index until its data is purged; after that its graphs
-and data sources become orphans, which Cacti lists as usual.
+reporting keeps its index until its latest values are purged, after **Keep
+Latest Metric Values** (a day by default); after that its graphs and data
+sources become orphans, which Cacti lists as usual.
 
 Both the template file and the data query files are generated by
 `contrib/templates/build_templates.sh`, which imports them into a scratch
@@ -451,14 +499,15 @@ Template does not change.
 
 * The data queries are added with the re-index method None; the Stream
   poller re-runs them when the instances the sender reports change.
-* As for a new Device, Cacti's automation creates the Graph Templates'
-  graphs, and the graphs of the enabled Graph Rules of each data query. The
-  other graphs are on the Create Graphs page.
+* As for a Stream Device, the graphs follow the data: the Stream poller
+  creates each graph once its data arrives (see
+  [Graphs follow the data](#graphs-follow-the-data)). Adding the Device
+  Template creates no graphs by itself.
 * Interface queries carry `<overlaps>snmp_interface</overlaps>`. On a Device
-  that already has an SNMP interface data query, automation leaves out
-  their graphs, which would repeat the SNMP ones; the data queries are still
-  added, so those graphs can be created by hand. Check **Create Duplicate
-  Interface Graphs** to have automation create them too.
+  that already has an SNMP interface data query, their graphs are left out,
+  as they would repeat the SNMP ones; the data queries are still added, so
+  those graphs can be created by hand. Check **Create Duplicate Interface
+  Graphs** to have them created too.
 * On a remote Data Collector, the Device is copied to the collector again.
 * This happens once per Device Template. Linking the sender to another
   Device gives that Device the data queries too.
@@ -519,9 +568,10 @@ is `asr9k-pe1.example.com`. It streams telemetry through Telegraf, whose
 1. The first telemetry batch finds no Device by the name `asr9k-pe1`, so
    step 4 looks further and finds `Core Router PE1` by its SNMP system name.
 2. The sender attaches to it, and the Device gets the eight data queries of
-   Cisco IOS XR Telemetry Router. Automation creates the CPU, memory, BGP,
-   optics and sensor graphs, and leaves out the telemetry interface graphs,
-   as the Device already has SNMP interface graphs.
+   Cisco IOS XR Telemetry Router. Within a polling cycle the Stream poller
+   creates the CPU, memory, BGP, optics and sensor graphs whose data arrived,
+   and leaves out the telemetry interface graphs, as the Device already has
+   SNMP interface graphs.
 3. spine keeps polling the router's SNMP items and deciding whether it is
    up; the receivers write the telemetry values to Boost.
 4. When the telemetry stops for longer than the Device's timeout, its data
@@ -542,6 +592,12 @@ The **Stream** tab under Settings holds the device automation options:
 
 * **Enable Device Automation** - add Stream Devices to Cacti automatically.
   Device Rules decide what new Devices get.
+* **Create Graphs from Stream Data** - create each Device's graphs once their
+  data arrives (default on); see [Graphs follow the data](#graphs-follow-the-data).
+* **Keep Latest Metric Values** - how long the latest value of a metric that
+  stopped arriving is kept (default a day); see
+  [Performance and scaling](#performance-and-scaling).
+* **Pass Stream Values to Threshold Plugins** - see [Thresholds (thold)](#thresholds-thold).
 * **Stream Device Down Timeout** - how long a Stream Device may go without
   data before it is down (default 5 minutes).
 * **Attach to Existing Devices** and **Create Duplicate Interface Graphs** -
@@ -612,8 +668,9 @@ Plugins** under Settings > Stream turns this off on busy systems without such
 plugins.
 
 * **Thresholds** - create them on Stream graphs as on any other graph, or
-  through thold templates for the Stream data templates. Thresholds are
-  created automatically when automation adds the graphs.
+  through thold templates for the Stream data templates. thold creates
+  thresholds automatically when the Stream poller creates the graphs, as for
+  any graph Cacti creates.
 * **Device down and up notices** - thold's notices use the Device status, so
   Stream Devices get them as well. A notice follows the Stream Device Down
   Timeout, then the Ping Failure Count to mark the Device down, then thold's
@@ -722,6 +779,51 @@ them to thold. Its sender may still be reporting, so the plugin keeps track:
 Enable the Device to collect again, or stop the sender, or ignore it with a
 Device Rule and delete the Device.
 
+## Performance and scaling
+
+Where the work is done, and how it is kept bounded:
+
+| Path | Runs | Work |
+|------|------|------|
+| `stream.php` | Once per HTTPS POST, in a web server worker | Receiver lookup and token, parsing, Device lookup, the `stream_metrics_last` upsert, Data Collector admission, the data source map, the Boost insert, the received-time upsert, and once a minute per sender the Device's `stream_hosts` row |
+| `stream_receiver.php` | Long running, per MQTT, AMQP or UDP statsd receiver | The same pipeline per message or batch |
+| `poller_stream.php` | Every polling cycle on each Data Collector | Statistics, purging, Data Collector moves, statsd flushes, re-indexing, graph creation (main server), Device status and silent data sources |
+| Boost | Cacti's Boost schedule | RRD updates, unchanged |
+
+* **Caching.** Receivers cache what they look up for each sender and Device:
+  its Device (5 minutes, misses too), its data source map (1 minute), its
+  Data Collector admission (1 minute), Device Rules, receivers and providers.
+  A web request starts with empty PHP memory, so with APCu loaded the
+  answers are shared by every web server worker; without APCu each HTTPS
+  POST looks them up again. **Install APCu** (`php-pecl-apcu`) on Data
+  Collectors that receive over HTTPS. Long running receivers keep their
+  cache in memory either way. A change made elsewhere is seen when its entry
+  expires: a CLI process, such as the Stream poller, has APCu memory of its
+  own, so new graphs start receiving within a minute and a sender linked or
+  detached by hand within five.
+* **Large batches.** Multi-row writes are split into statements of 1,000
+  rows, as MySQL and MariaDB refuse a statement with more than 65,535 bound
+  values: a Telegraf batch of 1,000 metrics with ten fields each would
+  otherwise fail as a whole. Rows are written in key order, so receivers
+  writing at once lock them in the same order.
+* **New senders.** Several web workers can receive a new sender at once;
+  Device creation takes a database lock per sender, so only one Device is
+  made.
+* **Latest values.** `stream_metrics_last` keeps one row per sender, class,
+  instance and field. Rows that stop arriving are purged every polling cycle
+  after **Keep Latest Metric Values**, a few thousand at a time, and the
+  statistics read only the last five minutes through an index. The list of
+  detected classes, which reads the whole table, is refreshed once an hour.
+* **Graph creation** looks only at Devices with new metrics, at most 200 per
+  cycle, on the main server.
+* **Boost volume.** Boost stores every sample. A sender that reports every 10
+  seconds into a 1 minute data source writes six rows per data source per
+  minute, and Boost's table and RRD update time grow accordingly. Match the
+  sender's interval to the Data Source Profile, or size Boost for it.
+* **Large sites.** For thousands of senders, prefer the long running
+  receivers (MQTT, AMQP, UDP statsd) or HTTPS with APCu, and spread senders
+  over Data Collectors.
+
 ## Upgrading
 
 After upgrading the plugin (when new plugin files have been copied into place), restart the stream-receiver service so it runs the updated receiver code:
@@ -751,6 +853,14 @@ Current limitations:
 * Cisco QoS paths (`Cisco-IOS-XE-qos-oper`, `Cisco-IOS-XR-qos-ma-oper`) have no
   templates: their instances are class names, which repeat across interfaces
   and policies.
+* Without APCu, every HTTPS POST repeats the lookups the receivers cache, and
+  a CLI change such as new graphs reaches web workers only when their cache
+  entry expires.
+* Values that arrive before a Device's graphs exist are not stored; graphs
+  start with the first sample after the Stream poller creates them.
+* Data Streams > Templates, which maps Data Templates to providers, is not
+  used: a Data Template's own `provider` and `class` input fields decide
+  which data it stores and when its graphs are created.
 
 Bug and feature enhancements for the stream plugin are handled in GitHub. If you find a first search the Cacti forums for a solution before creating an issue in GitHub.
 

@@ -22,6 +22,8 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/cache.php');
+
 /*
  * Stream Device Rules decide how a new sender becomes a Cacti Device: which
  * Device Template, Site, Location, External ID, Description and Down Timeout
@@ -345,14 +347,11 @@ function stream_rule_tag_names(array $rules): array {
  * @return array The rules.
  */
 function stream_device_rules(): array {
-	static $rules = null, $loaded = 0;
+	return stream_cache_get('rules', 'enabled', 60, function () {
+		$rules = db_fetch_assoc('SELECT * FROM stream_device_rules WHERE enabled = "on" ORDER BY sequence, id');
 
-	if ($rules === null || time() - $loaded >= 60) {
-		$rules  = db_fetch_assoc('SELECT * FROM stream_device_rules WHERE enabled = "on" ORDER BY sequence, id');
-		$loaded = time();
-	}
-
-	return is_array($rules) ? $rules : array();
+		return is_array($rules) ? $rules : array();
+	});
 }
 
 /**
@@ -498,7 +497,7 @@ function stream_apply_rules(array $rule_ids): int {
 		if ($template) {
 			stream_require_device_libraries();
 
-			api_device_update_host_template((int) $d['id'], $device['host_template_id']);
+			stream_device_set_template((int) $d['id'], (int) $device['host_template_id']);
 		}
 
 		if (cacti_sizeof($set) || $template) {

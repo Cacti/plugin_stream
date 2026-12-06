@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 11:04-0500\n"
+"POT-Creation-Date: 2026-12-06 14:05-0500\n"
 "PO-Revision-Date: 2024-11-12 14:53-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -121,6 +121,23 @@ msgstr "%d giờ"
 msgid "%d Hours"
 msgstr "%d giờ"
 
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 giờ"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 ngày"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d ngày"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 tuần"
+
 #: setup.php
 msgid "Data Stream Administration"
 msgstr "Quản trị luồng dữ liệu"
@@ -208,6 +225,22 @@ msgstr "Bật tự động hóa thiết bị"
 #: setup.php
 msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
 msgstr "Nếu bạn muốn Thiết bị luồng được thêm vào Cacti, hãy chọn hộp kiểm này.  Luồng dữ liệu > Quy tắc thiết bị quyết định Mẫu thiết bị, Trang, Vị trí và các giá trị khác của Thiết bị mới, hoặc bỏ qua bên gửi."
+
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "Tạo đồ thị từ dữ liệu luồng"
+
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "Tạo đồ thị của thiết bị ngay khi dữ liệu mà chúng hiển thị đến nơi, bất kể mẫu thiết bị của nó liệt kê gì: một đồ thị dữ liệu luồng khi đã nhận được một trường của từng nguồn dữ liệu của nó, và các đồ thị của truy vấn dữ liệu luồng cho mỗi phiên bản có báo cáo.  Đồ thị đã bị xóa sẽ không được tạo lại.  Poller luồng tạo chúng trên máy chủ chính, vài trăm thiết bị mỗi chu kỳ thu thập."
+
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "Giữ giá trị số liệu mới nhất"
+
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "Giá trị mới nhất của mọi số liệu được giữ lại cho các trang thiết bị, số liệu và truy vấn dữ liệu.  Các giá trị ngừng đến sẽ bị xóa sau khoảng thời gian này.  Khi đó, một phiên bản của truy vấn dữ liệu luồng ngừng báo cáo sẽ mất chỉ mục của nó và các đồ thị của nó trở thành mồ côi, giống như khi một chỉ mục SNMP biến mất."
 
 #: setup.php
 msgid "Pass Stream Values to Threshold Plugins"
@@ -468,8 +501,8 @@ msgstr "Bên gửi không còn báo cáo nữa."
 
 #: stream_devices.php stream_metrics.php
 #, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "Đã gỡ %s bản ghi chỉ số luồng không được quản lý đã quá hạn.  Quá hạn nghĩa là chúng không truyền dữ liệu trong hơn một ngày."
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "Đã xóa %s bản ghi số liệu luồng không được nhận trong hơn %s."
 
 #: stream_devices.php
 #, php-format
@@ -1595,6 +1628,10 @@ msgstr "Không tìm thấy mẫu nhà cung cấp luồng"
 #, php-format
 msgid "%s (Compatible)"
 msgstr "%s (Tương thích)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "Đã gỡ %s bản ghi chỉ số luồng không được quản lý đã quá hạn.  Quá hạn nghĩa là chúng không truyền dữ liệu trong hơn một ngày."
 
 #~ msgid "A Stream Device is down when no data has arrived from it for this long."
 #~ msgstr "Thiết bị luồng được coi là ngừng hoạt động khi không nhận được dữ liệu nào từ nó trong khoảng thời gian này."
