@@ -208,11 +208,12 @@ function start_mqtt_receiver($receiver) {
 
 	$server    = $receiver['server'];
 	$port      = $receiver['port'];
-	$username  = $receiver['username'];
-	$password  = $receiver['password'];
 	$topic     = $receiver['topic'];
 	$tls       = ($receiver['tls'] ?? '') == 'on';
 	$poller_id = $config['poller_id'];
+
+	// What the broker gets depends on the Authentication Method; None connects anonymously whatever is stored
+	list($username, $password) = stream_mqtt_credentials($receiver);
 
 	// TLS verifies the broker's name, so the name stays as configured
 	if ($server == 'localhost' && !$tls) {
@@ -220,7 +221,7 @@ function start_mqtt_receiver($receiver) {
 	}
 
 	debug("The Topic is /$topic");
-	debug('Broker authentication configured: ' . ($username !== '' ? 'yes' : 'no'));
+	debug('Broker authentication configured: ' . ($username !== null ? 'yes' : 'no'));
 	debug("The Server is: $server:$port" . ($tls ? ' over TLS' : ''));
 
 	try {
@@ -233,9 +234,13 @@ function start_mqtt_receiver($receiver) {
 			$connectionSettings = $connectionSettings->setUseTls(true)->setTlsVerifyPeer(true)->setTlsVerifyPeerName(true);
 		}
 
-		// php-mqtt rejects an empty username, so an anonymous broker gets no credentials at all
-		if ((string) $username !== '') {
-			$connectionSettings = $connectionSettings->setUsername($username)->setPassword($password);
+		// MQTT allows no password without a user name, and an anonymous broker gets no credentials at all
+		if ($username !== null) {
+			$connectionSettings = $connectionSettings->setUsername($username);
+
+			if ($password !== null) {
+				$connectionSettings = $connectionSettings->setPassword($password);
+			}
 		}
 
 		debug('About to Connect');

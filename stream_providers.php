@@ -80,16 +80,26 @@ function form_save() {
 	if (isset_request_var('save_component_provider')) {
 
 		$save['id']       = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
-		$save['hash']     = get_nfilter_request_var('hash');
 		$save['name']     = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
-		$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^(telegraf|collectd|statsd|tasmota|shelly|zigbee2mqtt|esphome|sparkplug)$', false, 3);
-		$save['method']   = form_input_validate(get_nfilter_request_var('method'), 'method', '^(http|mqtt|udp|amqp)$', false, 3);
 		$save['enabled']  = isset_request_var('enabled') ? 'on':'';
 
+		// A built-in provider keeps its hash, provider and method whatever is posted
+		$builtin = stream_builtin_provider($save['id']);
+
+		if (cacti_sizeof($builtin)) {
+			$save['hash']     = $builtin['hash'];
+			$save['provider'] = $builtin['provider'];
+			$save['method']   = $builtin['method'];
+		} else {
+			$save['hash']     = get_nfilter_request_var('hash');
+			$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^(telegraf|collectd|statsd|tasmota|shelly|zigbee2mqtt|esphome|sparkplug)$', false, 3);
+			$save['method']   = form_input_validate(get_nfilter_request_var('receive_method'), 'receive_method', '^(http|mqtt|udp|amqp)$', false, 3);
+		}
+
 		// A provider can only be reached through the transports its receivers parse
-		if (!is_error_message() && !in_array($save['method'], stream_provider_methods($save['provider']), true)) {
+		if (!is_error_message() && !cacti_sizeof($builtin) && !in_array($save['method'], stream_provider_methods($save['provider']), true)) {
 			raise_message('stream_method', __('The %s Provider cannot receive data over %s.', $save['provider'], strtoupper($save['method']), 'stream'), MESSAGE_LEVEL_ERROR);
-			$_SESSION['sess_error_fields']['method'] = 'method';
+			$_SESSION['sess_error_fields']['receive_method'] = 'receive_method';
 		}
 
 		if (!is_error_message()) {
@@ -266,7 +276,8 @@ function provider_edit() {
 			),
 			'default'       => 'telegraf'
 		),
-		'method' => array(
+		// Not named 'method': a field of that name shadows form.method and breaks csrf-magic and the page render
+		'receive_method' => array(
 			'method'        => 'drop_array',
 			'friendly_name' => __('Method', 'stream'),
 			'description'   => __('The method used to receive data by this receiver.', 'stream'),
@@ -343,6 +354,20 @@ function provider_edit() {
 		$provider['hash'] = generate_hash();
 	}
 
+	// Built-in providers show their Provider and Method but cannot change them
+	$builtin = !isempty_request_var('id') && cacti_sizeof(stream_builtin_provider(get_request_var('id')));
+
+	if ($builtin) {
+		foreach (array('provider' => 'provider', 'receive_method' => 'method') as $field => $column) {
+			$labels = $fields_provider_edit[$field]['array'];
+
+			$fields_provider_edit[$field]['method'] = 'other';
+			$fields_provider_edit[$field]['value']  = html_escape($labels[$provider[$column]] ?? $provider[$column]);
+
+			unset($fields_provider_edit[$field]['array'], $fields_provider_edit[$field]['default']);
+		}
+	}
+
 	form_start('stream_providers.php', 'providers');
 
 	html_start_box($header_label, '100%', true, '3', 'center', '');
@@ -358,6 +383,10 @@ function provider_edit() {
 
 	form_save_button('stream_providers.php', 'return');
 
+	if ($builtin) {
+		return;
+	}
+
 	$methods = array();
 
 	foreach (array_keys($fields_provider_edit['provider']['array']) as $name) {
@@ -372,16 +401,16 @@ function provider_edit() {
 	function setProviderMethods() {
 		var allowed = providerMethods[$('#provider').val()] || [];
 
-		$('#method option').each(function() {
+		$('#receive_method option').each(function() {
 			$(this).prop('disabled', allowed.indexOf($(this).val()) < 0);
 		});
 
-		if (allowed.length && allowed.indexOf($('#method').val()) < 0) {
-			$('#method').val(allowed[0]);
+		if (allowed.length && allowed.indexOf($('#receive_method').val()) < 0) {
+			$('#receive_method').val(allowed[0]);
 		}
 
-		if ($('#method').selectmenu('instance')) {
-			$('#method').selectmenu('refresh');
+		if ($('#receive_method').selectmenu('instance')) {
+			$('#receive_method').selectmenu('refresh');
 		}
 	}
 
@@ -651,7 +680,7 @@ function providers() {
 		foreach ($providers as $p) {
 			$builtin = is_builtin_provider($p['hash']);
 
-			if ($p['data_sources'] == 0 && $p['feeds'] == 0 && !$builtin && $p['system'] == '') {
+			if ($p['data_sources'] == 0 && $p['feeds'] == 0 && !$builtin && $p['system'] != '1') {
 				$disabled = false;
 			} else {
 				$disabled = true;
@@ -714,4 +743,32 @@ function is_builtin_provider($hash) {
 	} else {
 		return false;
 	}
+}
+
+/**
+ * Looks up a stored Stream Provider and returns it when it is built-in, so
+ * that its provider and method can be shown read-only and kept on save.
+ * Built-in providers are the ones seeded with system = 1, plus the original
+ * hashes is_builtin_provider() knows.
+ *
+ * @param int|string $id The stream_providers id.
+ *
+ * @return array The provider's id, hash, provider and method when it is
+ *               built-in, otherwise an empty array.
+ */
+function stream_builtin_provider($id) {
+	if (empty($id)) {
+		return array();
+	}
+
+	$provider = db_fetch_row_prepared('SELECT id, hash, provider, method, `system`
+		FROM stream_providers
+		WHERE id = ?',
+		array($id));
+
+	if (cacti_sizeof($provider) && ($provider['system'] == '1' || is_builtin_provider($provider['hash']))) {
+		return $provider;
+	}
+
+	return array();
 }

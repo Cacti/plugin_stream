@@ -267,15 +267,25 @@ The plugin recognises the provider from its User-Agent and stores the data
 with that provider's enabled HTTP/HTTPS Stream Receiver on the Data
 Collector that received the request.
 
-Give the receiver a **Bearer Token**: it accepts only requests that send it
-in an `Authorization: Bearer <token>` header, and a receiver without a token
-accepts nothing. The built-in HTTP/HTTPS receivers are created disabled and
-without a token; set one and enable the receiver. The stored token is never
-written into the edit form; leave the field blank to keep it. Some Apache
-configurations do not pass the
+Choose how senders authenticate with the receiver's **Authentication
+Method**:
+
+* **API Key** (the default) - requests must send the key in an
+  `Authorization: Bearer <key>` header.
+* **User Name and Password** - requests must send them as HTTP Basic
+  credentials (`username`/`password` in Telegraf's `outputs.http`,
+  `User`/`Password` in collectd's `write_http`).
+* **None** - the receiver accepts data from anyone who can reach Cacti. Use
+  it only behind something else that authenticates the senders.
+
+A receiver whose API Key or credentials are not set accepts nothing. The
+built-in HTTP/HTTPS receivers are created disabled and without a key; set
+one and enable the receiver. A stored key or password is never written into
+the edit form: the form shows whether one is **Set**, a blank field keeps
+it, and **Clear** removes it. Some Apache configurations do not pass the
 Authorization header on to PHP; add `CGIPassAuth On` (or the equivalent
 `SetEnvIf Authorization` rule) for the Cacti directory when requests are
-rejected even though the token is right.
+rejected even though the key is right.
 
 Telegraf:
 
@@ -284,7 +294,7 @@ Telegraf:
   url = "https://cacti.example.com/cacti/plugins/stream/stream.php"
   data_format = "json"
   [outputs.http.headers]
-    Authorization = "Bearer <token>"
+    Authorization = "Bearer <key>"
 ```
 
 collectd:
@@ -295,7 +305,7 @@ collectd:
     URL "https://cacti.example.com/cacti/plugins/stream/stream.php"
     Format "JSON"
     StoreRates false
-    Header "Authorization: Bearer <token>"
+    Header "Authorization: Bearer <key>"
   </Node>
 </Plugin>
 ```
@@ -306,12 +316,54 @@ MQTT receivers subscribe to `<topic>/#` on their broker. Telegraf publishes
 `<topic>/<host>/<measurement>` with `data_format = "json"`; collectd's MQTT
 plugin publishes `<topic>/<host>/<plugin>[-<instance>]/<type>[-<instance>]`.
 
-MQTT and AMQP receivers need a broker **User Name** and **Password**, other
-than the well known `guest`/`guest`, before they start; the broker decides
-who may publish to their topic or exchange. The built-in MQTT and AMQP
-receivers are created disabled and without credentials. Check **Use TLS** to
+MQTT and AMQP receivers log in to their broker as set by the receiver's
+**Authentication Method**; the broker decides who may publish to their topic
+or exchange. The built-in MQTT and AMQP receivers are created disabled and
+without credentials. Check **Use TLS** to
 connect to the broker over TLS, verifying its certificate against the
 system's trusted authorities, usually on port 8883 (MQTT) or 5671 (AMQP).
+Without TLS the credentials, and any token, cross the network in clear text.
+
+#### MQTT broker authentication
+
+The receivers speak MQTT 3.1.1 through php-mqtt/client, which Cacti ships
+(v2.3.2). MQTT 3.1.1 has only a user name and a password at login, so a
+broker that issues tokens or API keys takes them in one of those fields.
+MQTT 5 Enhanced Authentication (the `AUTH` packet, used for SCRAM, Kerberos
+or OAuth exchanges) is not available, since php-mqtt/client does not support
+MQTT 5 in any version.
+
+| Authentication Method | User Name | Sent to the broker |
+|---|---|---|
+| User Name and Password | required | the User Name and Password (not `guest`/`guest`) |
+| API Key | set | the User Name, and the API Key as the password |
+| API Key | blank | the API Key as the user name, and no password |
+| None | - | no credentials, for brokers that allow anonymous clients |
+
+Common brokers:
+
+| Broker | Setting |
+|---|---|
+| Mosquitto (password file, dynamic security) | **User Name and Password** |
+| Mosquitto with a JWT plugin (Pro Mosquitto, mosquitto-go-auth) | **API Key** with the JWT, and the User Name the plugin expects |
+| EMQX, built-in database or LDAP | **User Name and Password** |
+| EMQX, JWT authentication | **API Key** with the JWT. EMQX reads the JWT from the password by default (`from = password`): set any User Name. With `from = username`, leave the User Name blank |
+| RabbitMQ MQTT plugin, HiveMQ | **User Name and Password** |
+| flespi (`mqtt.flespi.io`) | **API Key** with the flespi token, User Name blank |
+| A local broker that allows anonymous clients | **None** |
+
+The API Key may be up to 1024 printable characters. A password is limited
+to 64 characters, so use **API Key** for long tokens such as JWTs.
+
+Not supported:
+
+* **AWS IoT Core custom authorizers** need port 443 with the TLS ALPN
+  extension set to `mqtt`, which the receivers do not send yet.
+* **Azure IoT Hub** and **ThingsBoard** take a token at login (a SAS token as
+  the password, or the access token as the user name), but their MQTT
+  endpoints are device APIs: a device cannot subscribe to the telemetry of
+  other devices, so they cannot feed a receiver. Have them forward their
+  data to a broker, or to the HTTPS endpoint, instead.
 
 ### StatsD
 
@@ -348,8 +400,8 @@ is the address the data came from, or for MQTT, the host in the topic.
   receiver service runs it and flushes every **Flush Interval**, 1 minute by
   default to match the Stream Device Templates.
 * **HTTPS** - post the lines to `stream.php`, as `text/plain`. They are
-  recognised by their format, or by `?provider=statsd`, and the bearer token
-  works as for the other providers. Requests are stateless, so the
+  recognised by their format, or by `?provider=statsd`, and the receiver's
+  Authentication Method works as for the other providers. Requests are stateless, so the
   aggregation is kept in the database and the Stream poller flushes it every
   polling cycle.
 * **MQTT** - the **StatsD MQTT** receiver subscribes to `<topic>/#`. Publish
@@ -357,7 +409,7 @@ is the address the data came from, or for MQTT, the host in the topic.
 
 ```
 echo "checkout.orders:1|c|#host:app01" | nc -u -w0 cacti.example.com 8125
-curl -H 'Authorization: Bearer <token>' --data-binary 'checkout.latency:42|ms' https://cacti.example.com/cacti/plugins/stream/stream.php
+curl -H 'Authorization: Bearer <key>' --data-binary 'checkout.latency:42|ms' https://cacti.example.com/cacti/plugins/stream/stream.php
 ```
 
 Telegraf's statsd input aggregates on its own and sends Telegraf metrics; it
@@ -843,7 +895,7 @@ Where the work is done, and how it is kept bounded:
 
 | Path | Runs | Work |
 |------|------|------|
-| `stream.php` | Once per HTTPS POST, in a web server worker | Receiver lookup and token, parsing, Device lookup, the `stream_metrics_last` upsert, Data Collector admission, the data source map, the Boost insert, the received-time upsert, and once a minute per sender the Device's `stream_hosts` row |
+| `stream.php` | Once per HTTPS POST, in a web server worker | Receiver lookup and authentication, parsing, Device lookup, the `stream_metrics_last` upsert, Data Collector admission, the data source map, the Boost insert, the received-time upsert, and once a minute per sender the Device's `stream_hosts` row |
 | `stream_receiver.php` | Long running, per MQTT, AMQP or UDP statsd receiver | The same pipeline per message or batch |
 | `poller_stream.php` | Every polling cycle on each Data Collector | Statistics, purging, Data Collector moves, statsd flushes, re-indexing, graph creation (main server), Device status and silent data sources |
 | Boost | Cacti's Boost schedule | RRD updates, unchanged |

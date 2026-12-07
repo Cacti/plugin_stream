@@ -1296,7 +1296,7 @@ function stream_http_receiver(string $provider, int $poller_id): array {
  * @return array The receiver row, or an empty array.
  */
 function stream_http_receiver_row(string $provider, int $poller_id): array {
-	$receiver = db_fetch_row_prepared('SELECT sr.id, sr.provider_id, sr.token
+	$receiver = db_fetch_row_prepared('SELECT sr.id, sr.provider_id, sr.auth_method, sr.token, sr.username, sr.password, sp.method
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sr.provider_id
@@ -1319,6 +1319,20 @@ function stream_http_receiver_row(string $provider, int $poller_id): array {
  * @return string The token, or '' when the request has no bearer token.
  */
 function stream_request_bearer_token(): string {
+	if (preg_match('/^\s*Bearer\s+(\S+)\s*$/i', stream_request_authorization(), $matches)) {
+		return $matches[1];
+	}
+
+	return '';
+}
+
+/**
+ * Returns the Authorization header of the current HTTP request, from
+ * wherever the web server put it.
+ *
+ * @return string The header value, or '' when the request has none.
+ */
+function stream_request_authorization(): string {
 	$header = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
 
 	if ($header === '' && function_exists('getallheaders')) {
@@ -1331,69 +1345,261 @@ function stream_request_bearer_token(): string {
 		}
 	}
 
-	if (preg_match('/^\s*Bearer\s+(\S+)\s*$/i', (string) $header, $matches)) {
-		return $matches[1];
-	}
-
-	return '';
+	return (string) $header;
 }
 
 /**
- * Determines whether the current request may post to an HTTP/HTTPS receiver:
- * the request must present the receiver's bearer token.  A receiver without
- * a token accepts nothing, so a sender can never post unauthenticated.
+ * Returns the HTTP Basic user name and password of the current request.
+ * PHP fills PHP_AUTH_USER/PHP_AUTH_PW under mod_php; other servers only pass
+ * the Authorization header on.
+ *
+ * @return array The user name and password, or an empty array when the
+ *               request has no Basic credentials.
+ */
+function stream_request_basic_credentials(): array {
+	if (isset($_SERVER['PHP_AUTH_USER'])) {
+		return array((string) $_SERVER['PHP_AUTH_USER'], (string) ($_SERVER['PHP_AUTH_PW'] ?? ''));
+	}
+
+	if (preg_match('/^\s*Basic\s+([A-Za-z0-9+\/=]+)\s*$/i', stream_request_authorization(), $matches)) {
+		$decoded = base64_decode($matches[1], true);
+
+		if ($decoded !== false && strpos($decoded, ':') !== false) {
+			return explode(':', $decoded, 2);
+		}
+	}
+
+	return array();
+}
+
+/**
+ * The Authentication Methods a receiver can use over each transport.  HTTP
+ * and HTTPS senders can present an API Key as a bearer token or HTTP Basic
+ * credentials; MQTT brokers take a token or API key in the login fields (see
+ * stream_mqtt_credentials()) and may allow anonymous clients; AMQP always
+ * logs in to its broker; a UDP sender cannot authenticate at all.
+ *
+ * @param string $method The provider's method: http, mqtt, amqp or udp.
+ *
+ * @return array The Authentication Methods, the transport's default first.
+ */
+function stream_receiver_auth_methods(string $method): array {
+	switch ($method) {
+		case 'http':
+			return array('token', 'userpass', 'none');
+		case 'mqtt':
+			return array('userpass', 'token', 'none');
+		case 'amqp':
+			return array('userpass');
+		default:
+			return array('none');
+	}
+}
+
+/**
+ * The display names of the receiver Authentication Methods.
+ *
+ * @return array Authentication Method => display name.
+ */
+function stream_receiver_auth_labels(): array {
+	return array(
+		'none'     => __('None', 'stream'),
+		'token'    => __('API Key', 'stream'),
+		'userpass' => __('User Name and Password', 'stream'),
+	);
+}
+
+/**
+ * The Authentication Method a receiver uses.  Receivers saved before it
+ * could be chosen have none stored and keep their transport's default: an
+ * API Key over HTTP/HTTPS and broker credentials over MQTT and AMQP.
+ *
+ * @param array $receiver The receiver, with its provider's method.
+ *
+ * @return string none, token or userpass.
+ */
+function stream_receiver_auth_method(array $receiver): string {
+	$auth = (string) ($receiver['auth_method'] ?? '');
+
+	if ($auth !== '') {
+		return $auth;
+	}
+
+	return stream_receiver_auth_methods((string) ($receiver['method'] ?? ''))[0];
+}
+
+/**
+ * The user name and password an MQTT receiver logs in to its broker with.
+ * MQTT 3.1.1, the only version php-mqtt/client speaks, has no token field,
+ * so brokers take a token or API key in the login fields: with a User Name,
+ * the API Key is sent as the password (EMQX JWT authentication, Mosquitto
+ * JWT plugins); without one, the API Key is the user name and no password
+ * is sent (flespi).  MQTT does not allow a password without a user name.
+ *
+ * @param array $receiver The receiver, with its auth_method, username,
+ *                        password and token.
+ *
+ * @return array The user name and password, each null when not sent.
+ */
+function stream_mqtt_credentials(array $receiver): array {
+	$username = (string) ($receiver['username'] ?? '');
+
+	switch (stream_receiver_auth_method($receiver + array('method' => 'mqtt'))) {
+		case 'userpass':
+			return array($username !== '' ? $username : null, $username !== '' ? (string) ($receiver['password'] ?? '') : null);
+		case 'token':
+			$token = (string) ($receiver['token'] ?? '');
+
+			if ($username !== '') {
+				return array($username, $token);
+			}
+
+			return array($token !== '' ? $token : null, null);
+	}
+
+	return array(null, null);
+}
+
+/**
+ * The characters an API Key may hold.  HTTP/HTTPS senders present it as an
+ * RFC 6750 bearer token; MQTT brokers may issue any printable text.
+ *
+ * @param string $method The provider's method.
+ *
+ * @return string The validation regex, without delimiters.
+ */
+function stream_receiver_token_pattern(string $method): string {
+	return $method == 'http' ? '^[A-Za-z0-9._~+\/=-]*$' : '^[\x20-\x7E]*$';
+}
+
+/**
+ * Determines whether the current request may post to an HTTP/HTTPS receiver
+ * by the receiver's Authentication Method: the API Key as a bearer token,
+ * the User Name and Password as HTTP Basic credentials, or nothing at all.
+ * A receiver whose API Key or credentials are not set accepts nothing.
  *
  * @param array $receiver The receiver row from stream_http_receiver().
  *
  * @return bool True when the request is authorized.
  */
 function stream_http_request_authorized(array $receiver): bool {
-	$token = (string) ($receiver['token'] ?? '');
-
-	if ($token === '') {
-		return false;
-	}
-
-	return hash_equals($token, stream_request_bearer_token());
-}
-
-/**
- * Tells why a receiver may not accept data.  An HTTP/HTTPS receiver needs a
- * bearer token and an MQTT or AMQP receiver broker credentials other than
- * the well known guest/guest, so no receiver takes data from senders that
- * did not authenticate.  A UDP statsd receiver cannot authenticate its
- * senders; it is created disabled and listening on 127.0.0.1 only.
- *
- * @param array $receiver The receiver with its provider's method, token,
- *                        username and password.
- *
- * @return string Why it may not accept data, or '' when it may.
- */
-function stream_receiver_auth_problem(array $receiver): string {
-	switch ($receiver['method'] ?? '') {
-		case 'http':
-			if ((string) ($receiver['token'] ?? '') === '') {
-				return __('An HTTP/HTTPS receiver needs a Bearer Token before it accepts data.', 'stream');
-			}
-
-			break;
-		case 'mqtt':
-		case 'amqp':
+	switch (stream_receiver_auth_method($receiver + array('method' => 'http'))) {
+		case 'none':
+			return true;
+		case 'userpass':
 			$username = (string) ($receiver['username'] ?? '');
 			$password = (string) ($receiver['password'] ?? '');
 
 			if ($username === '' || $password === '') {
-				return __('An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data.', 'stream');
+				return false;
+			}
+
+			$credentials = stream_request_basic_credentials();
+
+			if (!cacti_sizeof($credentials)) {
+				return false;
+			}
+
+			// Compare both, so the time taken does not tell which one was wrong
+			$user_ok = hash_equals($username, (string) $credentials[0]);
+			$pass_ok = hash_equals($password, (string) $credentials[1]);
+
+			return $user_ok && $pass_ok;
+		case 'token':
+			$token = (string) ($receiver['token'] ?? '');
+
+			if ($token === '') {
+				return false;
+			}
+
+			return hash_equals($token, stream_request_bearer_token());
+	}
+
+	return false;
+}
+
+/**
+ * Tells why a receiver may not accept data.  Its Authentication Method must
+ * be one its transport supports, an API Key receiver needs its key, and a
+ * User Name and Password receiver needs both, other than the well known
+ * guest/guest.  A receiver set to None accepts data from any sender that can
+ * reach it, which is the administrator's choice; a UDP statsd receiver can
+ * only use None and is created disabled and listening on 127.0.0.1 only.
+ *
+ * @param array $receiver The receiver with its provider's method, its
+ *                        auth_method, token, username and password.
+ *
+ * @return string Why it may not accept data, or '' when it may.
+ */
+function stream_receiver_auth_problem(array $receiver): string {
+	$method = (string) ($receiver['method'] ?? '');
+	$auth   = stream_receiver_auth_method($receiver);
+
+	if ($method !== '' && !in_array($auth, stream_receiver_auth_methods($method), true)) {
+		return __('A %s receiver cannot use the %s Authentication Method.', strtoupper($method), stream_receiver_auth_labels()[$auth] ?? $auth, 'stream');
+	}
+
+	switch ($auth) {
+		case 'token':
+			if ((string) ($receiver['token'] ?? '') === '') {
+				return __('A receiver using an API Key needs the API Key before it accepts data.', 'stream');
+			}
+
+			break;
+		case 'userpass':
+			$username = (string) ($receiver['username'] ?? '');
+			$password = (string) ($receiver['password'] ?? '');
+
+			if ($username === '' || $password === '') {
+				return __('A receiver using a User Name and Password needs both before it accepts data.', 'stream');
 			}
 
 			if ($username === 'guest' && $password === 'guest') {
-				return __('An MQTT or AMQP receiver may not use the default guest/guest broker credentials.', 'stream');
+				return __('A receiver may not use the default guest/guest credentials.', 'stream');
 			}
 
 			break;
 	}
 
 	return '';
+}
+
+/**
+ * Draws a credential input that never holds the stored value.  To its right
+ * it tells whether a value is stored and, when one is, offers to clear it;
+ * stream_form_secret() reads the field back, keeping the stored value when
+ * the field is left blank.
+ *
+ * @param string $name       The field name.
+ * @param bool   $stored     Whether a value is stored.
+ * @param int    $max_length The longest value accepted.
+ * @param int    $size       The input's width in characters.
+ *
+ * @return string The field's HTML.
+ */
+function stream_secret_field_html(string $name, bool $stored, int $max_length, int $size): string {
+	$class = 'ui-state-default ui-corner-all';
+
+	if (!empty($_SESSION['sess_error_fields'][$name])) {
+		$class .= ' txtErrorTextBox';
+
+		unset($_SESSION['sess_error_fields'][$name]);
+	}
+
+	// A value typed before a failed save is not drawn back into the page either
+	unset($_SESSION['sess_field_values'][$name], $_SESSION['sess_field_values'][$name . '_clear']);
+
+	$html = "<input type='password' autocomplete='new-password' class='$class' id='$name' name='$name' size='$size' maxlength='$max_length' value=''" . ($stored ? " placeholder='********'" : '') . '>';
+
+	if ($stored) {
+		$html .= " <span class='streamSecretState' id='{$name}_state'><i class='fa fa-check-circle deviceUp'></i> " . __('Set', 'stream') . '</span>';
+		$html .= " <span class='nowrap'><label class='checkboxSwitch' title='" . __esc('Clear the stored value', 'stream') . "'><input class='formCheckbox' type='checkbox' id='{$name}_clear' name='{$name}_clear' aria-checked='false'><span class='checkboxSlider checkboxRound'></span></label>";
+		$html .= "<label class='checkboxLabel' for='{$name}_clear'>" . __('Clear', 'stream') . '</label></span>';
+	} else {
+		$html .= " <span class='streamSecretState' id='{$name}_state'><i class='fa fa-times-circle deviceDown'></i> " . __('Not Set', 'stream') . '</span>';
+	}
+
+	return $html;
 }
 
 /**

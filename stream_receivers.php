@@ -77,6 +77,7 @@ function form_save() {
 		$save['enabled']     = isset_request_var('enabled') ? 'on':'';
 		$save['server']      = form_input_validate(get_nfilter_request_var('server'), 'server', '', true, 3);
 		$save['port']        = form_input_validate(get_nfilter_request_var('port'), 'port', '^[0-9]+$', true, 3);
+		$save['auth_method'] = form_input_validate(get_nfilter_request_var('auth_method'), 'auth_method', '^(none|token|userpass)$', false, 3);
 		$save['username']    = form_input_validate(get_nfilter_request_var('username'), 'username', '', true, 3);
 		$save['tls']         = isset_request_var('tls') ? 'on':'';
 		$save['topic']       = form_input_validate(get_nfilter_request_var('topic'), 'topic', '', true, 3);
@@ -90,19 +91,36 @@ function form_save() {
 			array($save['id'])) : array();
 
 		$save['password'] = stream_form_secret('password', (string) ($stored['password'] ?? ''));
-		$save['token']    = form_input_validate(stream_form_secret('token', (string) ($stored['token'] ?? '')), 'token', '^[A-Za-z0-9._~+\/=-]*$', true, 3);
 
 		if (empty($save['flush_interval'])) {
 			$save['flush_interval'] = 60;
 		}
 
-		// A receiver without its token or credentials would take data from anyone, so it is saved disabled
-		if ($save['enabled'] == 'on') {
-			$method  = db_fetch_cell_prepared('SELECT method
-				FROM stream_providers
-				WHERE id = ?',
-				array($save['provider_id']));
+		$provider = db_fetch_row_prepared('SELECT provider, method
+			FROM stream_providers
+			WHERE id = ?',
+			array($save['provider_id']));
 
+		$method = $provider['method'] ?? '';
+
+		// An HTTP/HTTPS API Key is a bearer token; MQTT brokers may issue any printable token, up to 1024 characters
+		$token = stream_form_secret('token', (string) ($stored['token'] ?? ''));
+
+		if (strlen($token) > 1024) {
+			raise_message('stream_token_length', __('The API Key may be at most 1024 characters long.', 'stream'), MESSAGE_LEVEL_ERROR);
+			$_SESSION['sess_error_fields']['token'] = 'token';
+		}
+
+		$save['token'] = form_input_validate($token, 'token', stream_receiver_token_pattern($method), true, 3);
+
+		// Each transport supports only some of the Authentication Methods
+		if (!is_error_message() && !in_array($save['auth_method'], stream_receiver_auth_methods($method), true)) {
+			raise_message('stream_auth_method', __('A %s receiver cannot use the %s Authentication Method.', strtoupper($method), stream_receiver_auth_labels()[$save['auth_method']], 'stream'), MESSAGE_LEVEL_ERROR);
+			$_SESSION['sess_error_fields']['auth_method'] = 'auth_method';
+		}
+
+		// A receiver without its API Key or credentials would take data from no one, so it is saved disabled
+		if ($save['enabled'] == 'on') {
 			$problem = stream_receiver_auth_problem($save + array('method' => $method));
 
 			if ($problem !== '') {
@@ -116,6 +134,11 @@ function form_save() {
 			$id = sql_save($save, 'stream_receivers');
 
 			if ($id) {
+				// HTTP/HTTPS requests see the new Authentication Method now rather than when their cached receiver expires
+				if (cacti_sizeof($provider)) {
+					stream_cache_delete('receiver', $provider['provider'] . '|' . $save['poller_id']);
+				}
+
 				raise_message(1);
 			} else {
 				raise_message(2);
@@ -179,7 +202,7 @@ function form_actions() {
 				}
 
 				if (cacti_sizeof($refused)) {
-					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s', implode(', ', $refused), 'stream'), MESSAGE_LEVEL_ERROR);
+					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s', implode(', ', $refused), 'stream'), MESSAGE_LEVEL_ERROR);
 				}
 			}
 		}
@@ -337,23 +360,33 @@ function receiver_edit() {
 			'max_length'    => '5',
 			'size'          => '5',
 		),
+		'auth_method' => array(
+			'method'        => 'drop_array',
+			'friendly_name' => __('Authentication Method', 'stream'),
+			'description'   => __('How the receiver authenticates.  HTTP/HTTPS: API Key (an \'Authorization: Bearer <key>\' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens.', 'stream'),
+			'value'         => '|arg1:auth_method|',
+			'array'         => stream_receiver_auth_labels(),
+			'default'       => 'token',
+		),
 		'username' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('User Name', 'stream'),
-			'description'   => __('The user name for the connection if any.', 'stream'),
+			'description'   => __('The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README.', 'stream'),
 			'value'         => '|arg1:username|',
-			'max_length'    => '30',
+			'max_length'    => '64',
 			'size'          => '20',
 		),
 		'password' => array(
-			'method'        => 'textbox_password',
-			'friendly_name' => __('User Password', 'stream'),
-			'description'   => __('The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it.', 'stream'),
-			'value'         => '|arg1:password|',
-			'secret'        => true,
-			'form_id'       => '|arg1:id|',
-			'max_length'    => '64',
-			'size'          => '20',
+			'method'        => 'custom',
+			'friendly_name' => __('Password', 'stream'),
+			'description'   => __('The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it.', 'stream'),
+			'value'         => '',
+		),
+		'token' => array(
+			'method'        => 'custom',
+			'friendly_name' => __('API Key', 'stream'),
+			'description'   => __('For HTTP/HTTPS, the key senders present in an \'Authorization: Bearer <key>\' header: letters, digits and ._~+/=- characters.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker.', 'stream'),
+			'value'         => '',
 		),
 		'tls' => array(
 			'method'        => 'checkbox',
@@ -369,16 +402,6 @@ function receiver_edit() {
 			'value'         => '|arg1:topic|',
 			'max_length'    => '30',
 			'size'          => '20',
-		),
-		'token' => array(
-			'method'        => 'textbox_password',
-			'friendly_name' => __('Bearer Token', 'stream'),
-			'description'   => __('For HTTP/HTTPS providers, the token that every request must present in an \'Authorization: Bearer <token>\' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it.', 'stream'),
-			'value'         => '|arg1:token|',
-			'secret'        => true,
-			'form_id'       => '|arg1:id|',
-			'max_length'    => '128',
-			'size'          => '60',
 		),
 		'store_rates' => array(
 			'method'        => 'checkbox',
@@ -451,6 +474,19 @@ function receiver_edit() {
 		$header_label = __('Stream Receiver [new]', 'stream');
 	}
 
+	if (isset($receiver) && cacti_sizeof($receiver)) {
+		$method = db_fetch_cell_prepared('SELECT method
+			FROM stream_providers
+			WHERE id = ?',
+			array($receiver['provider_id']));
+
+		// Receivers saved before the Authentication Method existed show the one they use
+		$receiver['auth_method'] = stream_receiver_auth_method($receiver + array('method' => $method));
+	}
+
+	$fields_receiver_edit['password']['value'] = stream_secret_field_html('password', (string) ($receiver['password'] ?? '') !== '', 64, 20);
+	$fields_receiver_edit['token']['value']    = stream_secret_field_html('token', (string) ($receiver['token'] ?? '') !== '', 1024, 60);
+
 	form_start('stream_receivers.php', 'receiver');
 
 	html_start_box($header_label, '100%', true, '3', 'center', '');
@@ -486,19 +522,57 @@ function receiver_edit() {
 		'id', 'id'
 	));
 
+	$auth_methods = json_encode(array(
+		'http' => stream_receiver_auth_methods('http'),
+		'mqtt' => stream_receiver_auth_methods('mqtt'),
+		'amqp' => stream_receiver_auth_methods('amqp'),
+		'udp'  => stream_receiver_auth_methods('udp'),
+	));
+
 	?>
 	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
-	var methods  = <?php print $methods;?>;
-	var statsd   = <?php print $statsd;?>;
-	var collectd = <?php print $collectd;?>;
+	var methods     = <?php print $methods;?>;
+	var statsd      = <?php print $statsd;?>;
+	var collectd    = <?php print $collectd;?>;
+	var authMethods = <?php print $auth_methods;?>;
 
 	$(function() {
 		$('#provider_id, #poller_id').change(function() {
 			updateProvider();
 		});
 
+		$('#auth_method').change(function() {
+			updateAuthMethod();
+		});
+
 		updateProvider();
 	});
+
+	// Offer only the Authentication Methods the transport supports, then show the credentials it uses
+	function updateAuthMethod() {
+		var method  = methods[$('#provider_id').val()];
+		var allowed = authMethods[method] || ['none'];
+
+		$('#auth_method option').each(function() {
+			$(this).prop('disabled', allowed.indexOf($(this).val()) < 0);
+		});
+
+		if (allowed.indexOf($('#auth_method').val()) < 0) {
+			$('#auth_method').val(allowed[0]);
+		}
+
+		if ($('#auth_method').selectmenu('instance')) {
+			$('#auth_method').selectmenu('refresh');
+		}
+
+		var auth = $('#auth_method').val();
+
+		$('#row_auth_method').toggle(allowed.length > 1);
+		// An MQTT API Key goes with an optional User Name
+		$('#row_username').toggle(auth == 'userpass' || (auth == 'token' && method == 'mqtt'));
+		$('#row_password').toggle(auth == 'userpass');
+		$('#row_token').toggle(auth == 'token');
+	}
 
 	function updateProvider() {
 		var value  = $('#provider_id').val();
@@ -509,11 +583,10 @@ function receiver_edit() {
 
 		$('#row_server').toggle(method == 'mqtt' || method == 'udp' || method == 'amqp');
 		$('#row_port').toggle(method == 'mqtt' || method == 'udp' || method == 'amqp');
-		$('#row_username').toggle(method == 'mqtt' || method == 'amqp');
-		$('#row_password').toggle(method == 'mqtt' || method == 'amqp');
 		$('#row_tls').toggle(method == 'mqtt' || method == 'amqp');
 		$('#row_topic').toggle(method == 'mqtt' || method == 'amqp');
-		$('#row_token').toggle(method == 'http');
+
+		updateAuthMethod();
 
 		if ($('poller_id').val() == 1) {
 			$('#provider_id option[value=1]').prop('disabled', true);

@@ -138,8 +138,9 @@ print '</body></html>';
 
 /**
  * Finds the enabled HTTP/HTTPS receiver of a provider on this Data Collector
- * and checks the request's bearer token.  Ends the request with 404 when
- * there is no receiver and 401 when the token is wrong.
+ * and checks the request against its Authentication Method.  Ends the
+ * request with 404 when there is no receiver and 401 when the API Key or
+ * credentials are wrong or missing.
  *
  * @param string $provider The provider name.
  * @param string $host     The client address.
@@ -161,16 +162,23 @@ function stream_http_accept(string $provider, string $host): array {
 		exit(0);
 	}
 
-	if (!stream_http_request_authorized($receiver)) {
+	$problem = stream_receiver_auth_problem($receiver);
+
+	if ($problem !== '' || !stream_http_request_authorized($receiver)) {
 		if (debounce_run_notification('stream_unauthorized_' . $receiver['id'] . '_' . $host, 3600)) {
-			if ((string) ($receiver['token'] ?? '') === '') {
-				cacti_log("WARNING: Rejected a $provider stream from $host: Stream Receiver {$receiver['id']} has no Bearer Token, so it accepts nothing.  Set one under Data Streams > Receivers and configure the sender to present it.", false, 'STREAM');
+			if ($problem !== '') {
+				cacti_log("WARNING: Rejected a $provider stream from $host: Stream Receiver {$receiver['id']} accepts nothing.  $problem  Set it under Data Streams > Receivers and configure the sender to present it.", false, 'STREAM');
 			} else {
-				cacti_log("WARNING: Rejected a $provider stream from $host without a valid bearer token for Stream Receiver {$receiver['id']}", false, 'STREAM');
+				cacti_log("WARNING: Rejected a $provider stream from $host without valid credentials for Stream Receiver {$receiver['id']}", false, 'STREAM');
 			}
 		}
 
-		header('WWW-Authenticate: Bearer');
+		if (stream_receiver_auth_method($receiver) == 'userpass') {
+			header('WWW-Authenticate: Basic realm="Cacti Data Streams"');
+		} else {
+			header('WWW-Authenticate: Bearer');
+		}
+
 		http_response_code(401);
 
 		exit(0);

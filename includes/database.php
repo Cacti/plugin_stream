@@ -173,10 +173,11 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'server', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'port', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'auth_method', 'type' => 'varchar(16)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'topic', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'token', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'token', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'store_rates', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -195,8 +196,11 @@ function stream_setup_table() {
 
 	// Optional bearer token that HTTP/HTTPS providers must present
 	if (!db_column_exists('stream_receivers', 'token')) {
-		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'token', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '', 'after' => 'topic'));
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'token', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '', 'after' => 'topic'));
 	}
+
+	// The API Key also holds MQTT broker tokens, and JWTs are often longer than 128 characters
+	stream_widen_column('stream_receivers', 'token', 1024, "varchar(1024) NOT NULL DEFAULT ''");
 
 	// Whether a collectd receiver gets rates (collectd StoreRates true) instead of raw counters
 	if (!db_column_exists('stream_receivers', 'store_rates')) {
@@ -216,6 +220,15 @@ function stream_setup_table() {
 	// Whether an MQTT or AMQP receiver connects to its broker over TLS, verifying the broker's certificate
 	if (!db_column_exists('stream_receivers', 'tls')) {
 		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'tls', 'type' => 'char(2)', 'NULL' => false, 'default' => '', 'after' => 'flush_interval'));
+	}
+
+	/*
+	 * How senders authenticate: none, token (an API Key) or userpass.  Empty
+	 * keeps the transport's default, which is what receivers saved before
+	 * 1.2 used (see stream_receiver_auth_method()).
+	 */
+	if (!db_column_exists('stream_receivers', 'auth_method')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'auth_method', 'type' => 'varchar(16)', 'NULL' => false, 'default' => '', 'after' => 'port'));
 	}
 
 	/**

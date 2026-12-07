@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-07 10:28-0500\n"
+"POT-Creation-Date: 2026-12-07 13:37-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -107,15 +107,50 @@ msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti
 msgstr ""
 
 #: includes/functions.php
-msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgid "None"
+msgstr ""
+
+#: includes/functions.php stream_receivers.php
+msgid "API Key"
 msgstr ""
 
 #: includes/functions.php
-msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgid "User Name and Password"
+msgstr ""
+
+#: includes/functions.php stream_receivers.php
+#, php-format
+msgid "A %s receiver cannot use the %s Authentication Method."
 msgstr ""
 
 #: includes/functions.php
-msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgid "A receiver using an API Key needs the API Key before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver using a User Name and Password needs both before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver may not use the default guest/guest credentials."
+msgstr ""
+
+#: includes/functions.php
+msgid "Set"
+msgstr ""
+
+#: includes/functions.php
+msgid "Clear the stored value"
+msgstr ""
+
+#: includes/functions.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_providers.php stream_receivers.php
+#: stream_templates.php
+msgid "Clear"
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Set"
 msgstr ""
 
 #: includes/status.php stream_receivers.php
@@ -460,11 +495,6 @@ msgstr ""
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Go"
-msgstr ""
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Clear"
 msgstr ""
 
 #: stream_data_sources.php
@@ -1130,13 +1160,17 @@ msgid "No Stream Providers Found"
 msgstr ""
 
 #: stream_receivers.php
+msgid "The API Key may be at most 1024 characters long."
+msgstr ""
+
+#: stream_receivers.php
 #, php-format
 msgid "The Stream Receiver was saved disabled.  %s"
 msgstr ""
 
 #: stream_receivers.php
 #, php-format
-msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
 msgstr ""
 
 #: stream_receivers.php
@@ -1204,19 +1238,31 @@ msgid "The server port to connect to.  For a UDP receiver, the port to listen on
 msgstr ""
 
 #: stream_receivers.php
+msgid "Authentication Method"
+msgstr ""
+
+#: stream_receivers.php
+msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
+msgstr ""
+
+#: stream_receivers.php
 msgid "User Name"
 msgstr ""
 
 #: stream_receivers.php
-msgid "The user name for the connection if any."
+msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
 msgstr ""
 
 #: stream_receivers.php
-msgid "User Password"
+msgid "Password"
 msgstr ""
 
 #: stream_receivers.php
-msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
 msgstr ""
 
 #: stream_receivers.php
@@ -1233,14 +1279,6 @@ msgstr ""
 
 #: stream_receivers.php
 msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Bearer Token"
-msgstr ""
-
-#: stream_receivers.php
-msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
 msgstr ""
 
 #: stream_receivers.php
