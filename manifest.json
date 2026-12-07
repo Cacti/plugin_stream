@@ -6,6 +6,7 @@
         "vendor/"
     ],
     "expected": [
+        "AGENTS.md",
         "catalogue/",
         "CHANGELOG.md",
         "contrib/",
