@@ -1,6 +1,9 @@
 {
     "tombstones": [
-        "includes/constants.php"
+        "composer.json",
+        "composer.lock",
+        "includes/constants.php",
+        "vendor/"
     ],
     "expected": [
         "catalogue/",

@@ -48,7 +48,10 @@ switch (get_request_var('action')) {
 		break;
 	case 'move_up':
 	case 'move_down':
-		rule_move(get_request_var('action') == 'move_up' ? -1 : 1);
+		// Reordering changes state, so it takes a POST, which Cacti's CSRF protection covers
+		if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+			rule_move(get_request_var('action') == 'move_up' ? -1 : 1);
+		}
 
 		header('Location: stream_rules.php?header=false');
 
@@ -676,14 +679,15 @@ function rules() {
 
 		$order = '';
 
+		// The arrows post the move; a link would change the order on a GET
 		if ($i < $count - 1) {
-			$order .= "<a class='pic fa fa-caret-down moveArrow' href='" . html_escape('stream_rules.php?action=move_down&id=' . $r['id']) . "' title='" . __esc('Move Down', 'stream') . "'></a>";
+			$order .= "<a class='pic fa fa-caret-down moveArrow streamRuleMove' href='#' data-action='move_down' data-id='" . (int) $r['id'] . "' title='" . __esc('Move Down', 'stream') . "'></a>";
 		} else {
 			$order .= "<span class='moveArrowNone'></span>";
 		}
 
 		if ($i > 0) {
-			$order .= "<a class='pic fa fa-caret-up moveArrow' href='" . html_escape('stream_rules.php?action=move_up&id=' . $r['id']) . "' title='" . __esc('Move Up', 'stream') . "'></a>";
+			$order .= "<a class='pic fa fa-caret-up moveArrow streamRuleMove' href='#' data-action='move_up' data-id='" . (int) $r['id'] . "' title='" . __esc('Move Up', 'stream') . "'></a>";
 		} else {
 			$order .= "<span class='moveArrowNone'></span>";
 		}
@@ -712,4 +716,27 @@ function rules() {
 	draw_actions_dropdown($rule_actions);
 
 	form_end();
+
+	?>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
+	$(function() {
+		$('.streamRuleMove').off('click').on('click', function(event) {
+			event.preventDefault();
+			event.stopPropagation();
+
+			$.post('stream_rules.php', {
+				action: $(this).data('action'),
+				id: $(this).data('id'),
+				__csrf_magic: csrfMagicToken
+			}).always(function() {
+				if (typeof loadUrl == 'function') {
+					loadUrl({ url: 'stream_rules.php?header=false' });
+				} else {
+					loadPageNoHeader('stream_rules.php?header=false');
+				}
+			});
+		});
+	});
+	</script>
+	<?php
 }

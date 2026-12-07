@@ -115,6 +115,32 @@ it('writes each value to the Stream data source that stores its field', function
 	));
 });
 
+it('writes the Unix time a value was sent at, also in the hour repeated when DST ends', function () {
+	$zone = date_default_timezone_get();
+
+	date_default_timezone_set('America/New_York');
+
+	// 01:30 EST on 2026-11-01, an hour after 01:30 EDT, which has the same local time
+	$est  = 1793514600;
+	$save = stream_test_save(901, 'mem', '', 'used', 5);
+
+	$save['time']          = $est;
+	$save['date_observed'] = date('Y-m-d H:i:s', $est);
+
+	expect($save['date_observed'])->toBe('2026-11-01 01:30:00')
+		->and(strtotime($save['date_observed']))->not->toBe($est);
+
+	stream_sample_window(false);
+
+	$map  = stream_test_boost_map();
+	$rows = stream_boost_rows(array($save), fn ($host_id) => $map);
+
+	stream_sample_window(true);
+	date_default_timezone_set($zone);
+
+	expect($rows[0]['time'])->toBe($est);
+});
+
 it('writes no Boost row timed far ahead of or behind the server clock', function () {
 	$map   = stream_test_boost_map();
 	$saves = array();

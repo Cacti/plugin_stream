@@ -550,6 +550,7 @@ function stream_statsd_store(array $rows, string $host, string $address, int $re
 			'class'         => $row['class'],
 			'class_index'   => $row['class_index'],
 			'tags'          => (string) json_encode($row['tags'], JSON_INVALID_UTF8_SUBSTITUTE),
+			'time'          => $now,
 			'date_observed' => date('Y-m-d H:i:s', $now),
 			'field'         => $row['field'],
 			'value'         => $value,

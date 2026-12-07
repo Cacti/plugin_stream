@@ -92,6 +92,22 @@ function stream_sample_time_valid($time, ?int $now = null): bool {
 }
 
 /**
+ * The Unix time of a value: the time the parser recorded, or else its local
+ * date_observed, which is ambiguous in the hour repeated when DST ends.
+ *
+ * @param array $s The cache row.
+ *
+ * @return int|false The time, or false when it cannot be read.
+ */
+function stream_sample_time(array $s) {
+	if (isset($s['time']) && is_int($s['time'])) {
+		return $s['time'];
+	}
+
+	return strtotime((string) ($s['date_observed'] ?? ''));
+}
+
+/**
  * Leaves out the values of a batch whose sample time is out of range, logging
  * each sender that sent such values once an hour.
  *
@@ -105,7 +121,7 @@ function stream_sample_times_filter(array $saves, ?int $now = null): array {
 	$dropped = array();
 
 	foreach ($saves as $s) {
-		$time = strtotime((string) ($s['date_observed'] ?? ''));
+		$time = stream_sample_time($s);
 
 		if (stream_sample_time_valid($time, $now)) {
 			$kept[] = $s;
@@ -319,7 +335,7 @@ function stream_boost_rows(array $saves, callable $lookup): array {
 				continue;
 			}
 
-			$time = strtotime($s['date_observed']);
+			$time = stream_sample_time($s);
 
 			// A time Boost or the RRD file cannot take would hold up every later value of the file
 			if (!stream_sample_time_valid($time)) {

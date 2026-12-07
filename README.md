@@ -251,6 +251,13 @@ derived from stable names, so a rebuilt file imports over an older one.
 
 To install the stream plugin, simply copy the plugin_stream directory to Cacti's plugins directory and rename it to simply 'stream'. Once you have done this,go to Cacti's Plugin Management page, and Install and Enable the plugin.
 
+The plugin refuses to install or enable on a Cacti without Stream Device
+support, and says what that Cacti lacks.
+
+Uninstalling removes the plugin's tables, settings and, when no data source
+uses them, its two data input methods. Devices, graphs, data sources and the
+templates they use are kept, as they hold the data received so far.
+
 ## Configuring providers
 
 ### HTTPS
@@ -302,7 +309,9 @@ plugin publishes `<topic>/<host>/<plugin>[-<instance>]/<type>[-<instance>]`.
 MQTT and AMQP receivers need a broker **User Name** and **Password**, other
 than the well known `guest`/`guest`, before they start; the broker decides
 who may publish to their topic or exchange. The built-in MQTT and AMQP
-receivers are created disabled and without credentials.
+receivers are created disabled and without credentials. Check **Use TLS** to
+connect to the broker over TLS, verifying its certificate against the
+system's trusted authorities, usually on port 8883 (MQTT) or 5671 (AMQP).
 
 ### StatsD
 

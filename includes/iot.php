@@ -180,6 +180,7 @@ function stream_iot_base(int $provider_id, int $receiver_id, string $provider, s
 		'class'         => '',
 		'class_index'   => '',
 		'tags'          => json_encode($tags),
+		'time'          => $time > 0 ? $time : time(),
 		'date_observed' => date('Y-m-d H:i:s', $time > 0 ? $time : time()),
 	);
 }

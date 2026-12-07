@@ -51,6 +51,24 @@ it('does not error on uninstall', function () {
 	expect(fn () => plugin_stream_uninstall())->not->toThrow(Throwable::class);
 });
 
+it('removes its settings and unused data input methods on uninstall, keeping those data sources use', function () {
+	stream_test_reset_db();
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT id\s+FROM data_input\s+WHERE hash/', fn ($sql, $params) => $params[0] == '7ed649bfa9cd627d7482b7700e88db53' ? 31 : 32),
+		array('/FROM data_template_data\s+WHERE data_input_id/', fn ($sql, $params) => $params[0] == 31 ? 4 : 0),
+	);
+
+	plugin_stream_uninstall();
+
+	$writes = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => strpos($call['sql'], 'DELETE') === 0));
+
+	expect($writes[0]['sql'])->toContain("name LIKE 'stream\\_%'");
+	expect(array_column(array_slice($writes, 1), 'params'))->toBe(array(array(32), array(32)));
+
+	stream_test_reset_db();
+});
+
 it('reports the config as valid on a Cacti with Stream Device support', function () {
 	expect(plugin_stream_check_config())->toBeTrue();
 });

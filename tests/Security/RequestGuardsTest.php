@@ -1,0 +1,53 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Pages and scripts that change state or run outside Cacti's request
+ * handling: these cannot be run here, so their guards are checked in the
+ * source.
+ */
+
+it('reorders Device Rules only on a POST, which Cacti\'s CSRF protection covers', function () {
+	$source = plugin_test_read_source('stream_rules.php');
+
+	expect($source)->toMatch("/case 'move_down':\s*\/\/[^\n]*\n\s*if \(\(\\\$_SERVER\['REQUEST_METHOD'\] \?\? ''\) === 'POST'\) \{\s*rule_move\(/");
+	expect($source)->not->toContain("stream_rules.php?action=move_");
+	expect($source)->toContain('__csrf_magic: csrfMagicToken');
+});
+
+it('runs export_templates.php only from the command line', function () {
+	$source = plugin_test_read_source('contrib/templates/export_templates.php');
+
+	expect(strpos($source, "PHP_SAPI !== 'cli'"))->not->toBeFalse()->toBeLessThan(strpos($source, 'cli_check.php'));
+});
+
+it('removes the vendor tree and Composer files earlier versions shipped', function () {
+	$manifest = json_decode(plugin_test_read_source('manifest.json'), true);
+
+	expect($manifest['tombstones'])->toContain('vendor/')->toContain('composer.json')->toContain('composer.lock');
+});
+
+it('deletes only from tables that exist when a provider is deleted', function () {
+	expect(plugin_test_read_source('stream_providers.php'))->not->toContain('stream_templates WHERE');
+});

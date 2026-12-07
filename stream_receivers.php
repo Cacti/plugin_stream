@@ -78,6 +78,7 @@ function form_save() {
 		$save['server']      = form_input_validate(get_nfilter_request_var('server'), 'server', '', true, 3);
 		$save['port']        = form_input_validate(get_nfilter_request_var('port'), 'port', '^[0-9]+$', true, 3);
 		$save['username']    = form_input_validate(get_nfilter_request_var('username'), 'username', '', true, 3);
+		$save['tls']         = isset_request_var('tls') ? 'on':'';
 		$save['topic']       = form_input_validate(get_nfilter_request_var('topic'), 'topic', '', true, 3);
 		$save['store_rates'] = isset_request_var('store_rates') ? 'on':'';
 		$save['flush_interval'] = form_input_validate(get_nfilter_request_var('flush_interval'), 'flush_interval', '^[0-9]+$', true, 3);
@@ -354,6 +355,13 @@ function receiver_edit() {
 			'max_length'    => '64',
 			'size'          => '20',
 		),
+		'tls' => array(
+			'method'        => 'checkbox',
+			'friendly_name' => __('Use TLS', 'stream'),
+			'description'   => __('Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system\'s trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP).', 'stream'),
+			'value'         => '|arg1:tls|',
+			'default'       => '',
+		),
 		'topic' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('Connection Topic', 'stream'),
@@ -503,6 +511,7 @@ function receiver_edit() {
 		$('#row_port').toggle(method == 'mqtt' || method == 'udp' || method == 'amqp');
 		$('#row_username').toggle(method == 'mqtt' || method == 'amqp');
 		$('#row_password').toggle(method == 'mqtt' || method == 'amqp');
+		$('#row_tls').toggle(method == 'mqtt' || method == 'amqp');
 		$('#row_topic').toggle(method == 'mqtt' || method == 'amqp');
 		$('#row_token').toggle(method == 'http');
 

@@ -101,15 +101,40 @@ function stream_setup_hooks() {
 }
 
 /**
- * Uninstalls the Stream plugin; currently a no-op placeholder (this
- * plugin's tables/settings are left in place rather than being dropped
- * on uninstall). Invoked by Cacti's plugin architecture when an
- * administrator uninstalls this plugin from Console > Plugin Management.
+ * Uninstalls the Stream plugin.  Cacti drops the plugin's tables and the
+ * host.stream_timeout column itself; this removes the plugin's settings,
+ * and its two data input methods unless data sources still use them.
+ * Devices, graphs, data sources and the templates they use are kept, as
+ * they hold the data received so far.  Invoked by Cacti's plugin
+ * architecture when an administrator uninstalls this plugin from Console >
+ * Plugin Management.
  *
  * @return void
  */
 function plugin_stream_uninstall() {
-	// Do any extra Uninstall stuff here
+	db_execute("DELETE FROM settings
+		WHERE name LIKE 'stream\\_%'");
+
+	// Stream Data and Stream Data (Indexed)
+	foreach (array('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16') as $hash) {
+		$id = (int) db_fetch_cell_prepared('SELECT id
+			FROM data_input
+			WHERE hash = ?',
+			array($hash));
+
+		if ($id > 0 && !db_fetch_cell_prepared('SELECT COUNT(*)
+			FROM data_template_data
+			WHERE data_input_id = ?',
+			array($id))) {
+			db_execute_prepared('DELETE FROM data_input_fields
+				WHERE data_input_id = ?',
+				array($id));
+
+			db_execute_prepared('DELETE FROM data_input
+				WHERE id = ?',
+				array($id));
+		}
+	}
 }
 
 /**

@@ -96,7 +96,7 @@ function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 3) {
 
 		$hosts[$metric_host] = true;
 
-		$csaves = array_merge($csaves, stream_collectd_saves(
+		array_push($csaves, ...stream_collectd_saves(
 			array(
 				'provider_id'   => $provider_id,
 				'receiver_id'   => $receiver_id,
@@ -204,6 +204,7 @@ function process_collectd_mqtt(string $topic, string $payload, $receiver_id, $pr
  */
 function stream_collectd_saves(array $list, array $values, bool $rates): array {
 	$table = stream_collectd_types()[$list['type']] ?? array();
+	$time  = stream_normalize_timestamp($list['time']);
 	$saves = array();
 
 	foreach ($values as $index => $item) {
@@ -222,7 +223,9 @@ function stream_collectd_saves(array $list, array $values, bool $rates): array {
 			'receiver_id'   => $list['receiver_id'],
 			'host'          => $list['host'],
 			'host_id'       => stream_lookup_host_id($list['host']),
-			'date_observed' => date('Y-m-d H:i:s', stream_normalize_timestamp($list['time'])),
+			// The Unix time decides where the value goes; the local time string repeats an hour when DST ends
+			'time'          => $time,
+			'date_observed' => date('Y-m-d H:i:s', $time),
 			'interval'      => $list['interval'],
 			'class'         => $list['plugin'],
 			'class_index'   => $list['plugin_inst'],
@@ -390,6 +393,8 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 
 		unset($tags[$index_tag]);
 
+		$time = stream_normalize_timestamp($json['timestamp'] ?? time());
+
 		$save = array(
 			'sequence'      => 0,
 			'provider_id'   => $provider_id,
@@ -399,7 +404,8 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 			'class'         => $class,
 			'class_index'   => $class_index,
 			'tags'          => json_encode($tags),
-			'date_observed' => date('Y-m-d H:i:s', stream_normalize_timestamp($json['timestamp'] ?? time())),
+			'time'          => $time,
+			'date_observed' => date('Y-m-d H:i:s', $time),
 		);
 
 		foreach ($json['fields'] as $name => $value) {

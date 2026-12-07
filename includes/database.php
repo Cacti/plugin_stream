@@ -213,6 +213,11 @@ function stream_setup_table() {
 		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'flush_interval', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '60', 'after' => 'store_rates'));
 	}
 
+	// Whether an MQTT or AMQP receiver connects to its broker over TLS, verifying the broker's certificate
+	if (!db_column_exists('stream_receivers', 'tls')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'tls', 'type' => 'char(2)', 'NULL' => false, 'default' => '', 'after' => 'flush_interval'));
+	}
+
 	/**
 	 * Earlier versions inserted the built-in receivers again on every upgrade
 	 * and misspelled their names.  Correct the names and topic, then keep only

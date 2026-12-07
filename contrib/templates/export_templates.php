@@ -36,6 +36,13 @@
  *   php export_templates.php IMPORT_XML OUTPUT_DIR
  */
 
+// contrib/ is inside the web root; this script only runs from the command line
+if (PHP_SAPI !== 'cli') {
+	http_response_code(403);
+
+	exit(1);
+}
+
 if ($argc == 3 && $argv[1] == '--verify') {
 	chdir(getcwd());
 	include('./include/cli_check.php');

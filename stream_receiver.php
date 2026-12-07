@@ -56,10 +56,8 @@ stream_require_core_support('A Stream Receiver');
 stream_use_main_database();
 
 use PhpMqtt\Client\ConnectionSettings;
-use PhpMqtt\Client\Examples\Shared\SimpleLogger;
 use PhpMqtt\Client\Exceptions\MqttClientException;
 use PhpMqtt\Client\MqttClient;
-use Psr\Log\LogLevel;
 
 $debug     = false;
 $force     = false;
@@ -69,7 +67,7 @@ $client    = false;
 
 $shortopts = 'VvHh';
 $longopts = array(
-	'stream-id::',
+	'stream-id:',
 	'debug',
 	'force',
 	'version',
@@ -83,10 +81,11 @@ global $reload, $debug;
 foreach($options as $arg => $value) {
 	switch($arg) {
 		case 'stream-id':
-			if ($value > 0) {
-				$stream_id = $value;
+			// Exactly one positive whole number; '5abc', '1e3' or a repeated option are refused
+			if (is_string($value) && preg_match('/^[1-9][0-9]{0,9}$/', $value)) {
+				$stream_id = (int) $value;
 			} else {
-				print "FATAL: Option 'stream-id' is not numeric" . PHP_EOL;
+				print "FATAL: Option 'stream-id' must be one positive whole number" . PHP_EOL;
 				exit(1);
 			}
 
@@ -212,21 +211,27 @@ function start_mqtt_receiver($receiver) {
 	$username  = $receiver['username'];
 	$password  = $receiver['password'];
 	$topic     = $receiver['topic'];
+	$tls       = ($receiver['tls'] ?? '') == 'on';
 	$poller_id = $config['poller_id'];
 
-	if ($server == 'localhost') {
+	// TLS verifies the broker's name, so the name stays as configured
+	if ($server == 'localhost' && !$tls) {
 		$server = gethostbyname(gethostname());
 	}
 
 	debug("The Topic is /$topic");
 	debug('Broker authentication configured: ' . ($username !== '' ? 'yes' : 'no'));
-	debug("The Server is: $server:$port");
+	debug("The Server is: $server:$port" . ($tls ? ' over TLS' : ''));
 
 	try {
 		// Every receiver needs its own client id, a broker disconnects the older of two equal ids
-		$client = new MqttClient($server, $port, 'cacti-' . $poller_id . '-' . $receiver['id']);
+		$client = new MqttClient($server, (int) $port, 'cacti-' . $poller_id . '-' . $receiver['id']);
 
 		$connectionSettings = new ConnectionSettings;
+
+		if ($tls) {
+			$connectionSettings = $connectionSettings->setUseTls(true)->setTlsVerifyPeer(true)->setTlsVerifyPeerName(true);
+		}
 
 		// php-mqtt rejects an empty username, so an anonymous broker gets no credentials at all
 		if ((string) $username !== '') {
@@ -475,7 +480,13 @@ function start_amqp_receiver($receiver) {
 	}
 
 	try {
-		$connection = new PhpAmqpLib\Connection\AMQPStreamConnection($server, $port, $receiver['username'], $receiver['password']);
+		if (($receiver['tls'] ?? '') == 'on') {
+			// The broker's certificate is verified against the system's trusted authorities
+			$connection = new PhpAmqpLib\Connection\AMQPSSLConnection($server, $port, $receiver['username'], $receiver['password'], '/', array('verify_peer' => true, 'verify_peer_name' => true));
+		} else {
+			$connection = new PhpAmqpLib\Connection\AMQPStreamConnection($server, $port, $receiver['username'], $receiver['password']);
+		}
+
 		$channel    = $connection->channel();
 
 		try {
