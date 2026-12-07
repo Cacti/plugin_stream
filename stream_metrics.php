@@ -460,16 +460,18 @@ function stream_metrics() {
 			form_selectable_cell(filter_value($m['host'], get_request_var('filter')), $id);
 			form_selectable_cell($m['host_id'], $id);
 			form_selectable_cell($m['interval_time'], $id);
-			form_selectable_cell(ucfirst($m['dstype']), $id);
-			form_selectable_cell($m['class'], $id);
-			form_selectable_cell($m['class_index'], $id);
-			form_selectable_cell($m['field'], $id);
-			form_selectable_cell($m['tags'], $id, '', 'white-space:pre-wrap');
+
+			// Classes, instances, fields, tags and values are named by the sender, so they are escaped
+			form_selectable_ecell(ucfirst($m['dstype']), $id);
+			form_selectable_ecell($m['class'], $id);
+			form_selectable_ecell($m['class_index'], $id);
+			form_selectable_ecell($m['field'], $id);
+			form_selectable_ecell($m['tags'], $id, '', 'white-space:pre-wrap');
 
 			if (is_numeric($m['value'])) {
 				form_selectable_cell(number_format_i18n($m['value']), $id, '', 'right');
 			} else {
-				form_selectable_cell($m['value'], $id, '', 'right');
+				form_selectable_ecell($m['value'], $id, '', 'right');
 			}
 
 			$template_classes = array('no_device' => 'deviceUnknown', 'no_template' => 'deviceDown', 'not_associated' => 'deviceRecovering', 'associated' => 'deviceUp', 'unchecked' => 'deviceUnknown');

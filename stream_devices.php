@@ -700,7 +700,8 @@ function stream_metrics() {
 			}
 			form_selectable_cell(filter_value($h['host'], get_request_var('filter')), $id, '', $class);
 			form_selectable_cell($h['host_id'], $id);
-			form_selectable_cell($h['host_tags'], $id);
+			// Tags and class names are named by the sender, so they are escaped
+			form_selectable_ecell($h['host_tags'], $id);
 			form_selectable_cell($h['records'], $id, '', 'right');
 			form_selectable_cell($h['classes'], $id, '', 'right');
 			if ($h['no_template'] > 0) {
@@ -708,7 +709,7 @@ function stream_metrics() {
 			} else {
 				form_selectable_cell($h['metrics'], $id, '', 'right');
 			}
-			form_selectable_cell($h['class_names'], $id, '', 'white-space:pre-wrap;text-align:right');
+			form_selectable_ecell($h['class_names'], $id, '', 'white-space:pre-wrap;text-align:right');
 			form_selectable_cell($h['last_observed'], $id, '', 'right');
 
 			$url = 'stream_devices.php?sender=' . urlencode($h['host']);
