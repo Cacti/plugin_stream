@@ -1,0 +1,30 @@
+<interface>
+	<name>Telegraf - Redis Keyspace</name>
+	<description>The Redis Keyspace that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>redis_keyspace</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>database</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<database>
+			<name>Database</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</database>
+		<keys>
+			<name>keys</name>
+			<direction>output</direction>
+			<query_name>keys</query_name>
+		</keys>
+		<expires>
+			<name>expires</name>
+			<direction>output</direction>
+			<query_name>expires</query_name>
+		</expires>
+	</fields>
+</interface>

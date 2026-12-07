@@ -1,0 +1,40 @@
+<interface>
+	<name>Telegraf - Container Block I/O</name>
+	<description>The Container Block I/O that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>docker_container_blkio</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>container_name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<container_name>
+			<name>Container</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</container_name>
+		<io_service_bytes_recursive_read>
+			<name>io_service_bytes_recursive_read</name>
+			<direction>output</direction>
+			<query_name>io_service_bytes_recursive_read</query_name>
+		</io_service_bytes_recursive_read>
+		<io_service_bytes_recursive_write>
+			<name>io_service_bytes_recursive_write</name>
+			<direction>output</direction>
+			<query_name>io_service_bytes_recursive_write</query_name>
+		</io_service_bytes_recursive_write>
+		<io_serviced_recursive_read>
+			<name>io_serviced_recursive_read</name>
+			<direction>output</direction>
+			<query_name>io_serviced_recursive_read</query_name>
+		</io_serviced_recursive_read>
+		<io_serviced_recursive_write>
+			<name>io_serviced_recursive_write</name>
+			<direction>output</direction>
+			<query_name>io_serviced_recursive_write</query_name>
+		</io_serviced_recursive_write>
+	</fields>
+</interface>

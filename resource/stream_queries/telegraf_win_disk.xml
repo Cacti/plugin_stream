@@ -1,0 +1,45 @@
+<interface>
+	<name>Telegraf Windows - Logical Disk</name>
+	<description>The Logical Disk that a Telegraf Windows stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>win_disk</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>instance</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<instance>
+			<name>Volume</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</instance>
+		<Free_Megabytes>
+			<name>Free Megabytes</name>
+			<direction>output</direction>
+			<query_name>Free_Megabytes</query_name>
+		</Free_Megabytes>
+		<Percent_Free_Space>
+			<name>% Free Space</name>
+			<direction>output</direction>
+			<query_name>Percent_Free_Space</query_name>
+		</Percent_Free_Space>
+		<Percent_Disk_Read_Time>
+			<name>% Disk Read Time</name>
+			<direction>output</direction>
+			<query_name>Percent_Disk_Read_Time</query_name>
+		</Percent_Disk_Read_Time>
+		<Percent_Disk_Write_Time>
+			<name>% Disk Write Time</name>
+			<direction>output</direction>
+			<query_name>Percent_Disk_Write_Time</query_name>
+		</Percent_Disk_Write_Time>
+		<Current_Disk_Queue_Length>
+			<name>Current Disk Queue Length</name>
+			<direction>output</direction>
+			<query_name>Current_Disk_Queue_Length</query_name>
+		</Current_Disk_Queue_Length>
+	</fields>
+</interface>

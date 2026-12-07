@@ -1,0 +1,36 @@
+<interface>
+	<name>Cisco NX-OS - Temperature Sensors</name>
+	<description>The Temperature Sensors that a Cisco NX-OS stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>sys/ch</class>
+		<index_source>class_index</index_source>
+		<requires>tempValue</requires>
+	</stream>
+	<index_order>dn</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<dn>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</dn>
+		<tempValue>
+			<name>Sensor temperature (eqptSensor)</name>
+			<direction>output</direction>
+			<query_name>tempValue</query_name>
+		</tempValue>
+		<majorThresh>
+			<name>Major temperature threshold (eqptSensor)</name>
+			<direction>output</direction>
+			<query_name>majorThresh</query_name>
+		</majorThresh>
+		<minorThresh>
+			<name>Minor temperature threshold (eqptSensor)</name>
+			<direction>output</direction>
+			<query_name>minorThresh</query_name>
+		</minorThresh>
+	</fields>
+</interface>

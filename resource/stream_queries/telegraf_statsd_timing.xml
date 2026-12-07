@@ -1,0 +1,49 @@
+<interface>
+	<name>Telegraf StatsD - Timings</name>
+	<description>The Timings that a Telegraf StatsD stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf_statsd</catalogue>
+		<catalogue_class>telegraf_statsd_timing</catalogue_class>
+		<index_source>class</index_source>
+		<filter>
+			<tag>metric_type</tag>
+			<value>timing</value>
+		</filter>
+	</stream>
+	<index_order>measurement</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<measurement>
+			<name>Metric</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</measurement>
+		<lower>
+			<name>Smallest value in the interval</name>
+			<direction>output</direction>
+			<query_name>lower</query_name>
+		</lower>
+		<mean>
+			<name>Mean of the values in the interval</name>
+			<direction>output</direction>
+			<query_name>mean</query_name>
+		</mean>
+		<f90_percentile>
+			<name>90th percentile (nearest rank over up to percentile_limit values); present only when 90 is in percentiles</name>
+			<direction>output</direction>
+			<query_name>90_percentile</query_name>
+		</f90_percentile>
+		<upper>
+			<name>Largest value in the interval</name>
+			<direction>output</direction>
+			<query_name>upper</query_name>
+		</upper>
+		<count>
+			<name>Timings in the Telegraf interval, each repeated int(1/sample_rate) times (int64 unless float_timings)</name>
+			<direction>output</direction>
+			<query_name>count</query_name>
+		</count>
+	</fields>
+</interface>

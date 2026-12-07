@@ -1,0 +1,684 @@
+{
+  "schema": 1,
+  "provider": "zigbee2mqtt",
+  "name": "Zigbee2MQTT",
+  "version": "2.x",
+  "generated_by": "curated",
+  "transports": [
+    "mqtt"
+  ],
+  "formats": [
+    "json"
+  ],
+  "notes": [
+    "Topics: <base_topic>/<friendly_name> (base_topic defaults to zigbee2mqtt) with a JSON object of the device state, e.g. zigbee2mqtt/kitchen/sensor {\"temperature\":21.4,\"humidity\":44.7,\"battery\":97,\"voltage\":3005,\"linkquality\":120}. friendly_name may contain /, so the device topic is everything after the base topic that is not followed by /set, /get or /availability, and does not start with bridge/. <friendly_name>/availability carries online/offline (or {\"state\":\"online\"}) when availability is enabled; bridge/state, bridge/info, bridge/devices, bridge/health are bridge topics.",
+    "Mapping: class = device (bridge/health, bridge/health/devices, bridge/state for the bridge), class_index = friendly_name (or ieee_address inside bridge/health devices), field = JSON key; nested objects (color.x, update.state) are flattened with _ and are mostly not graphable. Which keys a device sends depends on its exposes; the catalogue lists the generic exposes from zigbee-herdsman-converters lib/exposes.ts. With the mqtt output: attribute or attribute_and_json option, values are also published as zigbee2mqtt/<friendly_name>/<attribute> plain values.",
+    "Booleans: binary exposes are JSON true/false (occupancy, contact, water_leak, battery_low) or strings (state ON/OFF); the plugin maps them to 1/0 GAUGE.",
+    "Types: Zigbee2MQTT does not mark counters. energy and produced_energy are cumulative kWh totals from the device metering cluster (state_class total_increasing in its Home Assistant discovery) and can drop to zero when the device is reset or re-paired: DERIVE min 0. Everything else is an instantaneous measurement: GAUGE. RRDtool only accepts integers for DERIVE, so these fields carry scale 1000: the receiver multiplies the kWh value by 1000 and rounds, storing Wh (the unit key is the stored unit).",
+    "Units vary per device converter: voltage is millivolts on battery devices but volts on metering plugs, power_factor is 0-1 on most devices and percent on some, illuminance changed from a raw value to lux in 2.0 (illuminance_lux was removed). Check the exposes list in zigbee2mqtt/bridge/devices (definition.exposes[].unit) to pick the unit per device.",
+    "Health: bridge/health counters (mqtt.published, mqtt.received, devices.*.messages, leave_count) count since start (DERIVE) unless health.reset_on_check is true, in which case they reset every check and should be ABSOLUTE. os.load_average is an array [1m, 5m, 15m], expanded here to os_load_average_1/5/15.",
+    "Auth: MQTT user/password and TLS as configured on the broker; Zigbee2MQTT has no HTTPS push."
+  ],
+  "references": [
+    "https://www.zigbee2mqtt.io/guide/usage/mqtt_topics_and_messages.html",
+    "https://www.zigbee2mqtt.io/guide/usage/health.html",
+    "https://www.zigbee2mqtt.io/guide/usage/exposes.html",
+    "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/lib/exposes.ts",
+    "https://github.com/Koenkk/zigbee2mqtt/discussions/24198"
+  ],
+  "classes": [
+    {
+      "class": "device",
+      "plugin": "Zigbee2MQTT exposes",
+      "category": "IoT",
+      "description": "Device state published on zigbee2mqtt/<friendly_name>: one flat JSON object with the device exposes",
+      "index": "friendly_name",
+      "tags": [
+        "friendly_name"
+      ],
+      "popular": true,
+      "references": [
+        "https://www.zigbee2mqtt.io/guide/usage/mqtt_topics_and_messages.html",
+        "https://www.zigbee2mqtt.io/guide/usage/exposes.html",
+        "https://github.com/Koenkk/zigbee-herdsman-converters/blob/master/src/lib/exposes.ts"
+      ],
+      "fields": [
+        {
+          "field": "temperature",
+          "ds_name": "temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Measured temperature"
+        },
+        {
+          "field": "humidity",
+          "ds_name": "humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Measured relative humidity"
+        },
+        {
+          "field": "pressure",
+          "ds_name": "pressure",
+          "type": "GAUGE",
+          "unit": "hPa",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Measured atmospheric pressure"
+        },
+        {
+          "field": "device_temperature",
+          "ds_name": "device_temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Internal device temperature"
+        },
+        {
+          "field": "local_temperature",
+          "ds_name": "local_temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Thermostat measured temperature"
+        },
+        {
+          "field": "occupied_heating_setpoint",
+          "ds_name": "heating_setpoint",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Thermostat heating setpoint"
+        },
+        {
+          "field": "pi_heating_demand",
+          "ds_name": "pi_heating_demand",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Thermostat valve demand"
+        },
+        {
+          "field": "battery",
+          "ds_name": "battery",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Remaining battery"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "mV on battery devices (battery_voltage expose), V on mains meters (voltage expose)"
+        },
+        {
+          "field": "linkquality",
+          "ds_name": "linkquality",
+          "type": "GAUGE",
+          "unit": "lqi",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Link quality (LQI) of the last message"
+        },
+        {
+          "field": "illuminance",
+          "ds_name": "illuminance",
+          "type": "GAUGE",
+          "unit": "lux",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Measured illuminance in lux (Zigbee2MQTT 2.0+, raw value before)"
+        },
+        {
+          "field": "illuminance_lux",
+          "ds_name": "illuminance_lux",
+          "type": "GAUGE",
+          "unit": "lux",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Illuminance in lux, Zigbee2MQTT 1.x only"
+        },
+        {
+          "field": "co2",
+          "ds_name": "co2",
+          "type": "GAUGE",
+          "unit": "ppm",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "CO2 concentration"
+        },
+        {
+          "field": "co",
+          "ds_name": "co",
+          "type": "GAUGE",
+          "unit": "ppm",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "CO concentration"
+        },
+        {
+          "field": "eco2",
+          "ds_name": "eco2",
+          "type": "GAUGE",
+          "unit": "ppm",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Equivalent CO2"
+        },
+        {
+          "field": "voc",
+          "ds_name": "voc",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Volatile organic compounds"
+        },
+        {
+          "field": "formaldehyd",
+          "ds_name": "formaldehyd",
+          "type": "GAUGE",
+          "unit": "mg/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Formaldehyde"
+        },
+        {
+          "field": "hcho",
+          "ds_name": "hcho",
+          "type": "GAUGE",
+          "unit": "mg/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Formaldehyde (HCHO)"
+        },
+        {
+          "field": "pm1",
+          "ds_name": "pm1",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PM1 concentration"
+        },
+        {
+          "field": "pm25",
+          "ds_name": "pm25",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PM2.5 concentration"
+        },
+        {
+          "field": "pm10",
+          "ds_name": "pm10",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PM10 concentration"
+        },
+        {
+          "field": "aqi",
+          "ds_name": "aqi",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Air quality index"
+        },
+        {
+          "field": "noise",
+          "ds_name": "noise",
+          "type": "GAUGE",
+          "unit": "dBA",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Noise level"
+        },
+        {
+          "field": "soil_moisture",
+          "ds_name": "soil_moisture",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Soil moisture"
+        },
+        {
+          "field": "power",
+          "ds_name": "power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Instantaneous active power"
+        },
+        {
+          "field": "power_apparent",
+          "ds_name": "power_apparent",
+          "type": "GAUGE",
+          "unit": "VA",
+          "value_type": "float",
+          "description": "Apparent power"
+        },
+        {
+          "field": "power_reactive",
+          "ds_name": "power_reactive",
+          "type": "GAUGE",
+          "unit": "var",
+          "value_type": "float",
+          "description": "Reactive power"
+        },
+        {
+          "field": "power_factor",
+          "ds_name": "power_factor",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Power factor (some devices report percent)"
+        },
+        {
+          "field": "current",
+          "ds_name": "current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Current"
+        },
+        {
+          "field": "ac_frequency",
+          "ds_name": "ac_frequency",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "AC frequency"
+        },
+        {
+          "field": "energy",
+          "ds_name": "energy",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "Wh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of consumed energy (device metering cluster), sent in kWh and stored x1000 as Wh"
+        },
+        {
+          "field": "produced_energy",
+          "ds_name": "produced_energy",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "Wh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of produced energy"
+        },
+        {
+          "field": "brightness",
+          "ds_name": "brightness",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 254,
+          "value_type": "integer",
+          "description": "Light brightness"
+        },
+        {
+          "field": "color_temp",
+          "ds_name": "color_temp",
+          "type": "GAUGE",
+          "unit": "mired",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Light colour temperature"
+        },
+        {
+          "field": "position",
+          "ds_name": "position",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Cover or valve position"
+        },
+        {
+          "field": "state",
+          "ds_name": "state",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "ON/OFF switch or light state mapped to 1/0"
+        },
+        {
+          "field": "occupancy",
+          "ds_name": "occupancy",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Occupancy detected"
+        },
+        {
+          "field": "presence",
+          "ds_name": "presence",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Presence detected (mmWave)"
+        },
+        {
+          "field": "contact",
+          "ds_name": "contact",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Contact closed (true) or open (false)"
+        },
+        {
+          "field": "water_leak",
+          "ds_name": "water_leak",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Water leak detected"
+        },
+        {
+          "field": "smoke",
+          "ds_name": "smoke",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Smoke detected"
+        },
+        {
+          "field": "carbon_monoxide",
+          "ds_name": "carbon_monoxide",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "CO detected"
+        },
+        {
+          "field": "gas",
+          "ds_name": "gas",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Gas detected"
+        },
+        {
+          "field": "tamper",
+          "ds_name": "tamper",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Device tampered"
+        },
+        {
+          "field": "vibration",
+          "ds_name": "vibration",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Vibration detected"
+        },
+        {
+          "field": "battery_low",
+          "ds_name": "battery_low",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Battery almost empty"
+        }
+      ]
+    },
+    {
+      "class": "bridge/health",
+      "plugin": "Zigbee2MQTT health",
+      "category": "Monitoring",
+      "description": "Zigbee2MQTT process health on zigbee2mqtt/bridge/health (2.x, every health.interval minutes)",
+      "index": "",
+      "popular": true,
+      "references": [
+        "https://www.zigbee2mqtt.io/guide/usage/health.html"
+      ],
+      "fields": [
+        {
+          "field": "os_load_average_1",
+          "ds_name": "os_load_1",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "os.load_average[0]: 1 minute load"
+        },
+        {
+          "field": "os_load_average_5",
+          "ds_name": "os_load_5",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "os.load_average[1]: 5 minute load"
+        },
+        {
+          "field": "os_load_average_15",
+          "ds_name": "os_load_15",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "os.load_average[2]: 15 minute load"
+        },
+        {
+          "field": "os_memory_used_mb",
+          "ds_name": "os_memory_used_mb",
+          "type": "GAUGE",
+          "unit": "megabytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "os.memory_used_mb: system memory used"
+        },
+        {
+          "field": "os_memory_percent",
+          "ds_name": "os_memory_percent",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "os.memory_percent"
+        },
+        {
+          "field": "process_uptime_sec",
+          "ds_name": "process_uptime",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "process.uptime_sec: Zigbee2MQTT uptime"
+        },
+        {
+          "field": "process_memory_used_mb",
+          "ds_name": "process_memory_mb",
+          "type": "GAUGE",
+          "unit": "megabytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "process.memory_used_mb"
+        },
+        {
+          "field": "process_memory_percent",
+          "ds_name": "process_memory_pct",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "process.memory_percent"
+        },
+        {
+          "field": "mqtt_connected",
+          "ds_name": "mqtt_connected",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "mqtt.connected"
+        },
+        {
+          "field": "mqtt_queued",
+          "ds_name": "mqtt_queued",
+          "type": "GAUGE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "mqtt.queued: messages waiting"
+        },
+        {
+          "field": "mqtt_published",
+          "ds_name": "mqtt_published",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "mqtt.published since start (ABSOLUTE when health.reset_on_check is true)"
+        },
+        {
+          "field": "mqtt_received",
+          "ds_name": "mqtt_received",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "mqtt.received since start (ABSOLUTE when health.reset_on_check is true)"
+        }
+      ]
+    },
+    {
+      "class": "bridge/health/devices",
+      "plugin": "Zigbee2MQTT health",
+      "category": "Monitoring",
+      "description": "Per device health inside bridge/health devices.<ieee_address>",
+      "index": "ieee_address",
+      "references": [
+        "https://www.zigbee2mqtt.io/guide/usage/health.html"
+      ],
+      "fields": [
+        {
+          "field": "leave_count",
+          "ds_name": "leave_count",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Times the device left the network"
+        },
+        {
+          "field": "network_address_changes",
+          "ds_name": "network_address_cha",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Times the device changed network address"
+        },
+        {
+          "field": "messages",
+          "ds_name": "messages",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages received from the device"
+        },
+        {
+          "field": "messages_per_sec",
+          "ds_name": "messages_per_sec",
+          "type": "GAUGE",
+          "unit": "messages/s",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Messages per second"
+        }
+      ]
+    },
+    {
+      "class": "bridge/state",
+      "plugin": "Zigbee2MQTT bridge",
+      "category": "Monitoring",
+      "description": "Bridge availability on zigbee2mqtt/bridge/state ({\"state\":\"online\"})",
+      "index": "",
+      "references": [
+        "https://www.zigbee2mqtt.io/guide/usage/mqtt_topics_and_messages.html"
+      ],
+      "fields": [
+        {
+          "field": "state",
+          "ds_name": "state",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "online = 1, offline = 0"
+        }
+      ]
+    }
+  ]
+}

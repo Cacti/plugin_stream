@@ -1,0 +1,30 @@
+<interface>
+	<name>StatsD - Counters</name>
+	<description>The Counters that a StatsD stream reports</description>
+	<stream>
+		<provider>statsd</provider>
+		<catalogue>statsd</catalogue>
+		<class>statsd_counter</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>metric</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<metric>
+			<name>Metric</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</metric>
+		<count>
+			<name>Sum of the increments received in the flush interval, each multiplied by 1/sample_rate; reset to 0 after every flush (graphite stats.counters.&lt;name&gt;.count / legacy stats_counts.&lt;name&gt;)</name>
+			<direction>output</direction>
+			<query_name>count</query_name>
+		</count>
+		<rate>
+			<name>count divided by the flush interval in seconds (graphite stats.counters.&lt;name&gt;.rate / legacy stats.&lt;name&gt;)</name>
+			<direction>output</direction>
+			<query_name>rate</query_name>
+		</rate>
+	</fields>
+</interface>

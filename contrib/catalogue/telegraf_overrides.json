@@ -1,0 +1,1903 @@
+{
+  "_comment": [
+    "Curated corrections applied by contrib/catalogue/build_telegraf.py.",
+    "plugins.<plugin>: category, popular, counter_type (the type used for cumulative fields: COUNTER for kernel/hardware totals, DERIVE for application totals), rename_measurements, skip_measurements, merge_into (fold every parsed measurement into one), strip_field_prefix (regex removed from field names), curated (catalogue a plugin the builder otherwise skips because its fields come from configuration, such as win_perf_counters, from the measurements listed here).",
+    "plugins.<plugin>.measurements.<measurement or *>: index, tags, description, filter ({tag, value}: keep only the rows whose tag has that value, such as Docker's cpu-total row), drop_fields, patterns (ordered list of {match, type, unit, min, max, drop}; the first match wins) and fields.<field> {type, unit, min, max, ds_name, value_type, description, scale, drop}. Fields named here that the README does not list are added. Float COUNTER/DERIVE fields get scale and the stored unit from SCALES in the builder; an explicit scale (in a field or pattern) wins and keeps the given unit, scale 1 marks floats that are always whole numbers.",
+    "Types were checked against the README and the plugin source (plugins/inputs/<name>/*.go) of the catalogued release: system wide values read from /proc, sysfs or hardware registers that only grow are COUNTER; totals kept by an application, process, container or guest that restart at zero are DERIVE with min 0; everything Telegraf computes per interval (rates, percentages, per-second averages) is GAUGE."
+  ],
+  "notes": [
+    "Telegraf's JSON serializer sends {\"name\", \"tags\", \"fields\", \"timestamp\"} and carries no counter or gauge information, so the data source type of every field comes from this catalogue.",
+    "Stream stores a Telegraf metric as class = measurement name, class_index = the value of the tag named by the class index (\"\" for single instance measurements) and field = field key; tags lists the other tags that identify the series.",
+    "type GAUGE is used for values Telegraf already turns into rates or percentages; COUNTER for system wide totals kept by the kernel or hardware that may wrap; DERIVE with min 0 for totals kept by an application, process, container or guest that restart from zero.",
+    "Fields marked inferred=true were typed by a naming rule because the README does not say whether they are cumulative; inferred=false fields were documented upstream or verified against the plugin source.",
+    "RRDtool only accepts integers for COUNTER and DERIVE data sources. COUNTER and DERIVE fields that Telegraf sends as fractional floats carry \"scale\": the receiver multiplies the value by scale and rounds it to an integer before storing it, and \"unit\" is the unit of the stored value (for example cpu time_* seconds are stored with scale 1000 as milliseconds, kWh with scale 1000 as Wh). Fields without scale are stored as received (scale 1).",
+    "Aggregators (basicstats, final, merge, derivative, rate) and processors change field names and meaning; a field such as bytes_recv_rate or usage_idle_mean is not in this catalogue. Telegraf's delete_counters is a statsd option; Telegraf inputs that report per-interval deltas (statsd counters, vSphere summations) are GAUGE or ABSOLUTE, never COUNTER.",
+    "Inputs whose measurement or field names are defined by the user or by the remote system (statsd, snmp, exec, prometheus, mqtt_consumer, sql, modbus, opcua, win_perf_counters, cloudwatch, ...) are not catalogued; their data source types must be set on the Stream Data Template."
+  ],
+  "plugins": {
+    "cpu": {
+      "popular": true,
+      "measurements": {
+        "cpu": {
+          "index": "cpu",
+          "description": "CPU time (cumulative seconds) and usage percentages per CPU and for cpu-total",
+          "patterns": [
+            {"match": "^time_", "type": "COUNTER", "unit": "seconds"},
+            {"match": "^usage_", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100}
+          ]
+        }
+      }
+    },
+    "mem": {
+      "popular": true,
+      "measurements": {
+        "mem": {
+          "index": "",
+          "patterns": [
+            {"match": "percent$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "^huge_pages_(total|free)$", "type": "GAUGE", "unit": null, "min": 0},
+            {"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}
+          ]
+        }
+      }
+    },
+    "slab": {
+      "rename_measurements": {"mem": "slab"},
+      "measurements": {
+        "slab": {"index": "", "patterns": [{"match": "_size$", "type": "GAUGE", "unit": "bytes", "min": 0}]}
+      }
+    },
+    "swap": {
+      "popular": true,
+      "measurements": {
+        "swap": {
+          "index": "",
+          "fields": {
+            "in": {"type": "COUNTER", "unit": "bytes", "description": "Bytes swapped in since boot"},
+            "out": {"type": "COUNTER", "unit": "bytes", "description": "Bytes swapped out since boot"},
+            "free": {"type": "GAUGE", "unit": "bytes", "min": 0},
+            "total": {"type": "GAUGE", "unit": "bytes", "min": 0},
+            "used": {"type": "GAUGE", "unit": "bytes", "min": 0},
+            "used_percent": {"type": "GAUGE", "unit": "percent", "min": 0, "max": 100}
+          }
+        }
+      }
+    },
+    "system": {
+      "popular": true,
+      "measurements": {
+        "system": {
+          "index": "",
+          "fields": {
+            "load1": {"type": "GAUGE", "min": 0},
+            "load5": {"type": "GAUGE", "min": 0},
+            "load15": {"type": "GAUGE", "min": 0},
+            "n_users": {"type": "GAUGE", "min": 0},
+            "n_unique_users": {"type": "GAUGE", "min": 0},
+            "n_cpus": {"type": "GAUGE", "min": 0},
+            "n_physical_cpus": {"type": "GAUGE", "min": 0},
+            "uptime": {"type": "GAUGE", "unit": "seconds", "min": 0, "description": "Seconds since boot"}
+          }
+        }
+      }
+    },
+    "disk": {
+      "popular": true,
+      "measurements": {
+        "disk": {
+          "index": "path",
+          "patterns": [
+            {"match": "percent$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "^inodes_", "type": "GAUGE", "unit": null, "min": 0},
+            {"match": "^(free|total|used)$", "type": "GAUGE", "unit": "bytes", "min": 0}
+          ]
+        }
+      }
+    },
+    "diskio": {
+      "popular": true,
+      "measurements": {
+        "diskio": {
+          "index": "name",
+          "fields": {
+            "io_util": {"min": 0, "max": 100},
+            "io_await": {"min": 0},
+            "io_svctm": {"min": 0},
+            "iops_in_progress": {"min": 0}
+          }
+        }
+      }
+    },
+    "net": {
+      "popular": true,
+      "measurements": {
+        "net": {
+          "index": "interface",
+          "description": "Interface counters from /proc/net/dev and, with interface=all, the protocol counters of /proc/net/snmp",
+          "patterns": [
+            {"match": "^speed$", "type": "GAUGE", "unit": "megabits_per_second", "min": null},
+            {"match": "^(ip_forwarding|ip_defaultttl|tcp_rtoalgorithm|tcp_rtomin|tcp_rtomax|tcp_maxconn|tcp_currestab)$", "type": "GAUGE"},
+            {"match": "^bytes_", "type": "COUNTER", "unit": "bytes"},
+            {"match": ".", "type": "COUNTER"}
+          ]
+        }
+      }
+    },
+    "netstat": {
+      "popular": true,
+      "measurements": {
+        "netstat": {"index": "", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}
+      }
+    },
+    "nstat": {
+      "popular": true,
+      "measurements": {
+        "nstat": {
+          "index": "",
+          "description": "Kernel network counters from /proc/net/netstat, /proc/net/snmp and /proc/net/snmp6",
+          "patterns": [
+            {"match": "^(IpForwarding|IpDefaultTTL|TcpRtoAlgorithm|TcpRtoMin|TcpRtoMax|TcpMaxConn|TcpCurrEstab|Ip6Forwarding)$", "type": "GAUGE"},
+            {"match": ".", "type": "COUNTER"}
+          ]
+        }
+      }
+    },
+    "processes": {
+      "popular": true,
+      "measurements": {
+        "processes": {"index": "", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}
+      }
+    },
+    "procstat": {
+      "popular": true,
+      "measurements": {
+        "procstat": {
+          "index": "process_name",
+          "patterns": [
+            {"match": "^rlimit_", "type": "GAUGE"},
+            {"match": "^cpu_time", "type": "DERIVE", "unit": "seconds"},
+            {"match": "^cpu_usage$", "type": "GAUGE", "unit": "percent", "min": 0},
+            {"match": "^memory_usage$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "^memory_", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "(^|_)(major|minor)_faults$", "type": "DERIVE"},
+            {"match": "context_switches$", "type": "DERIVE"},
+            {"match": "^(read|write)_(bytes|count)$", "type": "DERIVE"},
+            {"match": "^disk_(read|write)_bytes$", "type": "DERIVE", "unit": "bytes"},
+            {"match": "^created_at$", "type": "GAUGE", "unit": "nanoseconds"},
+            {"match": ".", "type": "GAUGE"}
+          ],
+          "fields": {
+            "read_bytes": {"unit": "bytes"},
+            "write_bytes": {"unit": "bytes"}
+          }
+        },
+        "procstat_lookup": {"index": "pattern", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]},
+        "procstat_socket": {
+          "index": "process_name",
+          "patterns": [
+            {"match": "^bytes_(received|sent)$", "type": "DERIVE", "unit": "bytes"},
+            {"match": "^(lost|retransmits)$", "type": "DERIVE"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "kernel": {
+      "popular": true,
+      "measurements": {
+        "kernel": {
+          "index": "",
+          "patterns": [
+            {"match": "^(context_switches|interrupts|processes_forked|disk_pages_in|disk_pages_out|ksm_full_scans)$", "type": "COUNTER"},
+            {"match": "^boot_time$", "type": "GAUGE", "unit": "seconds"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "pressure": {
+          "index": "resource",
+          "description": "Pressure stall information (/proc/pressure) per resource; type=some or full",
+          "fields": {
+            "avg10": {"type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            "avg60": {"type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            "avg300": {"type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            "total": {"type": "COUNTER", "unit": "microseconds", "description": "Total stall time"}
+          }
+        }
+      }
+    },
+    "kernel_vmstat": {
+      "popular": true,
+      "measurements": {
+        "kernel_vmstat": {
+          "index": "",
+          "description": "Virtual memory statistics from /proc/vmstat; nr_* are current page counts, the rest are event counters since boot",
+          "patterns": [
+            {"match": "^(nr_|workingset_nodes$)", "type": "GAUGE", "min": 0},
+            {"match": ".", "type": "COUNTER"}
+          ]
+        }
+      }
+    },
+    "interrupts": {
+      "popular": true,
+      "measurements": {
+        "interrupts": {
+          "index": "irq",
+          "description": "Hardware interrupts per IRQ from /proc/interrupts (count since boot)",
+          "patterns": [{"match": "^(count|total)$", "type": "COUNTER"}, {"match": "^CPU\\d+$", "type": "COUNTER"}],
+          "drop_fields": ["cpu"]
+        },
+        "soft_interrupts": {
+          "index": "irq",
+          "description": "Software interrupts per type from /proc/softirqs (count since boot)",
+          "patterns": [{"match": "^(count|total)$", "type": "COUNTER"}, {"match": "^CPU\\d+$", "type": "COUNTER"}],
+          "drop_fields": ["cpu"]
+        }
+      }
+    },
+    "linux_sysctl_fs": {
+      "popular": true,
+      "measurements": {
+        "linux_sysctl_fs": {"index": "", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}
+      }
+    },
+    "linux_cpu": {
+      "measurements": {
+        "linux_cpu": {"index": "cpu", "patterns": [{"match": "freq", "unit": "kilohertz", "type": "GAUGE", "min": 0}, {"match": "^throttle", "type": "COUNTER"}]}
+      }
+    },
+    "temp": {
+      "popular": true,
+      "measurements": {
+        "temp": {"index": "sensor", "fields": {"temp": {"type": "GAUGE", "unit": "celsius"}}}
+      }
+    },
+    "sensors": {
+      "popular": true,
+      "measurements": {
+        "sensors": {
+          "index": "feature",
+          "tags": ["chip", "feature"],
+          "description": "lm-sensors readings; fields depend on the chip (temp_input, fan_input, in_input, power_average, ...)",
+          "patterns": [
+            {"match": "^temp", "type": "GAUGE", "unit": "celsius"},
+            {"match": "^fan", "type": "GAUGE", "unit": "rpm", "min": 0},
+            {"match": "^in\\d*_", "type": "GAUGE", "unit": "volts"},
+            {"match": "^power.*interval$", "type": "GAUGE", "unit": "seconds"},
+            {"match": "^power", "type": "GAUGE", "unit": "watts"},
+            {"match": "^curr", "type": "GAUGE", "unit": "amperes"},
+            {"match": ".", "type": "GAUGE"}
+          ],
+          "fields": {
+            "fan_input": {"type": "GAUGE", "unit": "rpm", "min": 0, "value_type": "float"},
+            "fan_min": {"type": "GAUGE", "unit": "rpm", "min": 0, "value_type": "float"},
+            "in_input": {"type": "GAUGE", "unit": "volts", "value_type": "float"},
+            "in_min": {"type": "GAUGE", "unit": "volts", "value_type": "float"},
+            "in_max": {"type": "GAUGE", "unit": "volts", "value_type": "float"},
+            "curr_input": {"type": "GAUGE", "unit": "amperes", "value_type": "float"},
+            "power_input": {"type": "GAUGE", "unit": "watts", "value_type": "float"}
+          }
+        }
+      }
+    },
+    "smart": {
+      "popular": true,
+      "measurements": {
+        "smart_device": {
+          "index": "device",
+          "patterns": [
+            {"match": "^temp_c$", "type": "GAUGE", "unit": "celsius"},
+            {"match": "^(power_on_hours|power_cycle_count|udma_crc_errors|read_error_rate|seek_error_rate|start_stop_count|media_errors|unsafe_shutdowns|error_log_entries|reallocated_sectors_count|pending_sector_count)$", "type": "GAUGE", "min": 0},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "smart_attribute": {
+          "index": "device",
+          "description": "S.M.A.R.T. attribute (tag name/id) normalised value, worst, threshold and raw value",
+          "patterns": [{"match": ".", "type": "GAUGE"}]
+        }
+      }
+    },
+    "smartctl": {
+      "measurements": {
+        "smartctl": {"index": "name", "patterns": [{"match": ".", "type": "GAUGE"}]},
+        "smartctl_attributes": {"index": "name", "patterns": [{"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "docker": {
+      "popular": true,
+      "measurements": {
+        "docker": {"index": "", "patterns": [{"match": "^memory_total$", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": ".", "type": "GAUGE", "min": 0}]},
+        "docker_data": {"index": "", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]},
+        "docker_metadata": {"index": "", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]},
+        "docker_devicemapper": {"index": "pool_name", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]},
+        "docker_container_mem": {
+          "index": "container_name",
+          "patterns": [
+            {"match": "^usage_percent$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "^(total_)?(pgfault|pgmajfault|pgpgin|pgpgout)$", "type": "DERIVE"},
+            {"match": "^failcnt$", "type": "DERIVE"},
+            {"match": "^container_id$", "drop": true},
+            {"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}
+          ]
+        },
+        "docker_container_cpu": {
+          "index": "container_name",
+          "filter": {"tag": "cpu", "value": "cpu-total"},
+          "description": "Container CPU from the Docker stats API; usage_* and throttling_throttled_time are cumulative nanoseconds",
+          "patterns": [
+            {"match": "^usage_percent$", "type": "GAUGE", "unit": "percent", "min": 0},
+            {"match": "^usage_", "type": "DERIVE", "unit": "nanoseconds"},
+            {"match": "^throttling_throttled_time$", "type": "DERIVE", "unit": "nanoseconds"},
+            {"match": "^throttling_", "type": "DERIVE"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "docker_container_net": {
+          "index": "container_name",
+          "filter": {"tag": "network", "value": "total"},
+          "patterns": [{"match": "_bytes$", "type": "DERIVE", "unit": "bytes"}, {"match": ".", "type": "DERIVE"}]
+        },
+        "docker_container_blkio": {
+          "index": "container_name",
+          "filter": {"tag": "device", "value": "total"},
+          "patterns": [{"match": "^io_service_bytes", "type": "DERIVE", "unit": "bytes"}, {"match": ".", "type": "DERIVE"}]
+        },
+        "docker_container_health": {"index": "container_name", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]},
+        "docker_container_status": {
+          "index": "container_name",
+          "patterns": [
+            {"match": "^container_id$", "drop": true},
+            {"match": "^(started_at|finished_at)$", "type": "GAUGE", "unit": "nanoseconds"},
+            {"match": "^uptime_ns$", "type": "GAUGE", "unit": "nanoseconds", "min": 0},
+            {"match": "^oomkilled$", "type": "GAUGE", "min": 0, "max": 1},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "docker_disk_usage": {"index": "container_name", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]},
+        "docker_swarm": {"index": "service_name", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}
+      }
+    },
+    "nginx": {
+      "popular": true,
+      "measurements": {
+        "nginx": {
+          "index": "server",
+          "description": "nginx stub_status: connection counts and request totals",
+          "fields": {
+            "accepts": {"type": "DERIVE", "min": 0, "description": "Accepted client connections since start"},
+            "handled": {"type": "DERIVE", "min": 0, "description": "Handled connections since start"},
+            "requests": {"type": "DERIVE", "min": 0, "description": "Client requests since start"},
+            "active": {"type": "GAUGE", "min": 0},
+            "reading": {"type": "GAUGE", "min": 0},
+            "writing": {"type": "GAUGE", "min": 0},
+            "waiting": {"type": "GAUGE", "min": 0}
+          }
+        }
+      }
+    },
+    "apache": {
+      "popular": true,
+      "measurements": {
+        "apache": {
+          "index": "server",
+          "description": "Apache mod_status (?auto): worker counts, scoreboard and totals since start",
+          "patterns": [
+            {"match": "^scboard_", "type": "GAUGE", "min": 0},
+            {"match": "^(TotalAccesses|TotalkBytes|TotalDuration)$", "type": "DERIVE"},
+            {"match": "^CPU(User|System|ChildrenUser|ChildrenSystem)$", "type": "DERIVE", "unit": "seconds"},
+            {"match": ".", "type": "GAUGE"}
+          ],
+          "fields": {
+            "TotalkBytes": {"unit": "kilobytes", "scale": 1},
+            "TotalDuration": {"type": "DERIVE", "unit": "milliseconds", "value_type": "float", "scale": 1},
+            "CPULoad": {"unit": "percent", "min": 0},
+            "Uptime": {"unit": "seconds", "min": 0},
+            "ServerUptimeSeconds": {"unit": "seconds", "min": 0},
+            "BusyWorkers": {"min": 0},
+            "IdleWorkers": {"min": 0}
+          }
+        }
+      }
+    },
+    "haproxy": {
+      "popular": true,
+      "measurements": {
+        "haproxy": {
+          "index": "proxy",
+          "description": "HAProxy CSV statistics per frontend, backend and server (tags proxy, sv, type)",
+          "patterns": [
+            {"match": "^(stot|bin|bout|dreq|dresp|ereq|econ|eresp|wretr|wredis|chkfail|chkdown|downtime|lbtot|cli_abrt|srv_abrt|comp_in|comp_out|comp_byp|comp_rsp|req_tot|conn_tot|intercepted|dcon|dses|wrew|connect|reuse|cache_lookups|cache_hits|eint|hanafail|srv_icur|srv_ilim|idle_conn_cur|safe_conn_cur|used_conn_cur|need_conn_est)$", "type": "DERIVE"},
+            {"match": "^http_response\\.", "type": "DERIVE"},
+            {"match": ".", "type": "GAUGE"}
+          ],
+          "fields": {
+            "bin": {"unit": "bytes"},
+            "bout": {"unit": "bytes"},
+            "comp_in": {"unit": "bytes"},
+            "comp_out": {"unit": "bytes"},
+            "comp_byp": {"unit": "bytes"},
+            "srv_icur": {"type": "GAUGE", "min": 0},
+            "srv_ilim": {"type": "GAUGE"},
+            "idle_conn_cur": {"type": "GAUGE", "min": 0},
+            "safe_conn_cur": {"type": "GAUGE", "min": 0},
+            "used_conn_cur": {"type": "GAUGE", "min": 0},
+            "need_conn_est": {"type": "GAUGE", "min": 0},
+            "qtime": {"type": "GAUGE", "unit": "milliseconds", "min": 0},
+            "ctime": {"type": "GAUGE", "unit": "milliseconds", "min": 0},
+            "rtime": {"type": "GAUGE", "unit": "milliseconds", "min": 0},
+            "ttime": {"type": "GAUGE", "unit": "milliseconds", "min": 0},
+            "qcur": {"type": "GAUGE", "min": 0, "value_type": "integer"},
+            "qmax": {"type": "GAUGE", "min": 0, "value_type": "integer"},
+            "qlimit": {"type": "GAUGE", "min": 0, "value_type": "integer"},
+            "check_duration": {"type": "GAUGE", "unit": "milliseconds", "min": 0, "value_type": "integer"},
+            "lastchg": {"type": "GAUGE", "unit": "seconds", "min": 0, "value_type": "integer"},
+            "weight": {"type": "GAUGE", "min": 0, "value_type": "integer"},
+            "act": {"type": "GAUGE", "min": 0, "value_type": "integer"},
+            "bck": {"type": "GAUGE", "min": 0, "value_type": "integer"},
+            "chkfail": {"type": "DERIVE", "value_type": "integer"},
+            "chkdown": {"type": "DERIVE", "value_type": "integer"},
+            "downtime": {"type": "DERIVE", "unit": "seconds", "value_type": "integer"},
+            "econ": {"type": "DERIVE", "value_type": "integer"},
+            "eresp": {"type": "DERIVE", "value_type": "integer"},
+            "wretr": {"type": "DERIVE", "value_type": "integer"},
+            "wredis": {"type": "DERIVE", "value_type": "integer"},
+            "lbtot": {"type": "DERIVE", "value_type": "integer"},
+            "cli_abrt": {"type": "DERIVE", "value_type": "integer"},
+            "srv_abrt": {"type": "DERIVE", "value_type": "integer"},
+            "throttle": {"type": "GAUGE", "unit": "percent", "min": 0, "max": 100, "value_type": "integer"},
+            "iid": {"drop": true},
+            "sid": {"drop": true},
+            "pid": {"drop": true}
+          }
+        }
+      }
+    },
+    "mysql": {
+      "popular": true,
+      "measurements": {
+        "mysql": {
+          "index": "server",
+          "tags": ["server"],
+          "description": "MySQL/MariaDB SHOW GLOBAL STATUS (lower-cased variable names) and selected global variables; the full set depends on the server version",
+          "patterns": [
+            {"match": "^(com_|handler_|innodb_(buffer_pool_(read_requests|reads|write_requests|pages_flushed|wait_free|read_ahead.*)|data_(reads|writes|read|written|fsyncs)|log_(waits|write_requests|writes)|os_log_(fsyncs|written)|pages_(created|read|written)|rows_(deleted|inserted|read|updated)|row_lock_(time|waits)|dblwr_(pages_written|writes))$|select_|sort_|created_tmp_|table_locks_|qcache_(hits|inserts|lowmem_prunes|not_cached)$|key_(read_requests|reads|write_requests|writes|blocks_not_flushed)$)", "type": "DERIVE"},
+            {"match": "^(aborted_clients|aborted_connects|bytes_received|bytes_sent|connections|connection_errors_.*|queries|questions|slow_queries|threads_created|opened_files|opened_tables|opened_table_definitions|binlog_cache_use|binlog_cache_disk_use|binlog_stmt_cache_use|binlog_stmt_cache_disk_use|flush_commands|max_used_connections_time|ssl_accepts|ssl_finished_accepts|table_open_cache_hits|table_open_cache_misses|table_open_cache_overflows|access_denied_errors|uptime_since_flush_status|innodb_deadlocks)$", "type": "DERIVE"},
+            {"match": "^(uptime)$", "type": "GAUGE", "unit": "seconds", "min": 0},
+            {"match": ".", "type": "GAUGE"}
+          ],
+          "fields": {
+            "aborted_clients": {"value_type": "integer", "description": "Connections aborted because the client died"},
+            "aborted_connects": {"value_type": "integer", "description": "Failed attempts to connect"},
+            "bytes_received": {"value_type": "integer", "unit": "bytes"},
+            "bytes_sent": {"value_type": "integer", "unit": "bytes"},
+            "com_begin": {"value_type": "integer"},
+            "com_commit": {"value_type": "integer"},
+            "com_delete": {"value_type": "integer"},
+            "com_insert": {"value_type": "integer"},
+            "com_replace": {"value_type": "integer"},
+            "com_rollback": {"value_type": "integer"},
+            "com_select": {"value_type": "integer"},
+            "com_update": {"value_type": "integer"},
+            "connections": {"value_type": "integer", "description": "Connection attempts since start"},
+            "created_tmp_disk_tables": {"value_type": "integer"},
+            "created_tmp_files": {"value_type": "integer"},
+            "created_tmp_tables": {"value_type": "integer"},
+            "handler_commit": {"value_type": "integer"},
+            "handler_delete": {"value_type": "integer"},
+            "handler_read_first": {"value_type": "integer"},
+            "handler_read_key": {"value_type": "integer"},
+            "handler_read_next": {"value_type": "integer"},
+            "handler_read_rnd": {"value_type": "integer"},
+            "handler_read_rnd_next": {"value_type": "integer"},
+            "handler_rollback": {"value_type": "integer"},
+            "handler_update": {"value_type": "integer"},
+            "handler_write": {"value_type": "integer"},
+            "innodb_buffer_pool_bytes_data": {"value_type": "integer", "unit": "bytes", "min": 0},
+            "innodb_buffer_pool_bytes_dirty": {"value_type": "integer", "unit": "bytes", "min": 0},
+            "innodb_buffer_pool_pages_data": {"value_type": "integer", "min": 0},
+            "innodb_buffer_pool_pages_dirty": {"value_type": "integer", "min": 0},
+            "innodb_buffer_pool_pages_free": {"value_type": "integer", "min": 0},
+            "innodb_buffer_pool_pages_total": {"value_type": "integer", "min": 0},
+            "innodb_buffer_pool_read_requests": {"value_type": "integer"},
+            "innodb_buffer_pool_reads": {"value_type": "integer"},
+            "innodb_buffer_pool_wait_free": {"value_type": "integer"},
+            "innodb_buffer_pool_write_requests": {"value_type": "integer"},
+            "innodb_data_fsyncs": {"value_type": "integer"},
+            "innodb_data_read": {"value_type": "integer", "unit": "bytes"},
+            "innodb_data_reads": {"value_type": "integer"},
+            "innodb_data_writes": {"value_type": "integer"},
+            "innodb_data_written": {"value_type": "integer", "unit": "bytes"},
+            "innodb_log_waits": {"value_type": "integer"},
+            "innodb_log_writes": {"value_type": "integer"},
+            "innodb_os_log_written": {"value_type": "integer", "unit": "bytes"},
+            "innodb_row_lock_current_waits": {"value_type": "integer", "min": 0},
+            "innodb_row_lock_time": {"value_type": "integer", "unit": "milliseconds"},
+            "innodb_row_lock_waits": {"value_type": "integer"},
+            "innodb_rows_deleted": {"value_type": "integer"},
+            "innodb_rows_inserted": {"value_type": "integer"},
+            "innodb_rows_read": {"value_type": "integer"},
+            "innodb_rows_updated": {"value_type": "integer"},
+            "key_blocks_unused": {"value_type": "integer", "min": 0},
+            "key_blocks_used": {"value_type": "integer", "min": 0},
+            "key_read_requests": {"value_type": "integer"},
+            "key_reads": {"value_type": "integer"},
+            "key_write_requests": {"value_type": "integer"},
+            "key_writes": {"value_type": "integer"},
+            "max_used_connections": {"value_type": "integer", "min": 0},
+            "open_files": {"value_type": "integer", "min": 0},
+            "open_tables": {"value_type": "integer", "min": 0},
+            "opened_files": {"value_type": "integer"},
+            "opened_tables": {"value_type": "integer"},
+            "qcache_free_memory": {"value_type": "integer", "unit": "bytes", "min": 0},
+            "qcache_hits": {"value_type": "integer"},
+            "qcache_inserts": {"value_type": "integer"},
+            "qcache_lowmem_prunes": {"value_type": "integer"},
+            "qcache_not_cached": {"value_type": "integer"},
+            "qcache_queries_in_cache": {"value_type": "integer", "min": 0},
+            "queries": {"value_type": "integer", "description": "Statements executed, including stored procedures"},
+            "questions": {"value_type": "integer", "description": "Statements sent by clients"},
+            "select_full_join": {"value_type": "integer"},
+            "select_range": {"value_type": "integer"},
+            "select_scan": {"value_type": "integer"},
+            "slow_queries": {"value_type": "integer"},
+            "sort_merge_passes": {"value_type": "integer"},
+            "sort_rows": {"value_type": "integer"},
+            "table_locks_immediate": {"value_type": "integer"},
+            "table_locks_waited": {"value_type": "integer"},
+            "threads_cached": {"value_type": "integer", "min": 0},
+            "threads_connected": {"value_type": "integer", "min": 0},
+            "threads_created": {"value_type": "integer"},
+            "threads_running": {"value_type": "integer", "min": 0},
+            "uptime": {"value_type": "integer"},
+            "wsrep_evs_repl_latency_min": {"value_type": "float", "unit": "seconds", "type": "GAUGE"},
+            "wsrep_evs_repl_latency_avg": {"value_type": "float", "unit": "seconds", "type": "GAUGE"},
+            "wsrep_evs_repl_latency_max": {"value_type": "float", "unit": "seconds", "type": "GAUGE"},
+            "wsrep_evs_repl_latency_stdev": {"value_type": "float", "unit": "seconds", "type": "GAUGE"},
+            "wsrep_cluster_size": {"value_type": "integer", "type": "GAUGE", "min": 0},
+            "wsrep_local_recv_queue": {"value_type": "integer", "type": "GAUGE", "min": 0},
+            "wsrep_local_send_queue": {"value_type": "integer", "type": "GAUGE", "min": 0},
+            "wsrep_flow_control_paused": {"value_type": "float", "type": "GAUGE", "min": 0, "max": 1},
+            "binary_size_bytes": {"value_type": "integer", "unit": "bytes", "type": "GAUGE", "min": 0},
+            "binary_files_count": {"value_type": "integer", "type": "GAUGE", "min": 0},
+            "slave_seconds_behind_master": {"value_type": "integer", "unit": "seconds", "type": "GAUGE"},
+            "slave_slave_io_running": {"value_type": "integer", "type": "GAUGE", "min": 0, "max": 1},
+            "slave_slave_sql_running": {"value_type": "integer", "type": "GAUGE", "min": 0, "max": 1}
+          }
+        },
+        "mysql_process_list": {
+          "index": "",
+          "patterns": [{"match": ".", "type": "GAUGE", "min": 0}],
+          "fields": {"connections": {"value_type": "integer"}}
+        },
+        "mysql_users": {
+          "index": "user",
+          "tags": ["user"],
+          "patterns": [{"match": "^(concurrent_connections)$", "type": "GAUGE", "min": 0}, {"match": ".", "type": "DERIVE"}],
+          "fields": {
+            "access_denied": {"value_type": "integer"},
+            "binlog_bytes_written": {"value_type": "integer", "unit": "bytes"},
+            "busy_time": {"value_type": "float", "unit": "seconds"},
+            "bytes_received": {"value_type": "integer", "unit": "bytes"},
+            "bytes_sent": {"value_type": "integer", "unit": "bytes"},
+            "commit_transactions": {"value_type": "integer"},
+            "concurrent_connections": {"value_type": "integer"},
+            "connected_time": {"value_type": "integer", "unit": "seconds"},
+            "cpu_time": {"value_type": "float", "unit": "seconds"},
+            "denied_connections": {"value_type": "integer"},
+            "empty_queries": {"value_type": "integer"},
+            "hostlost_connections": {"value_type": "integer"},
+            "other_commands": {"value_type": "integer"},
+            "rollback_transactions": {"value_type": "integer"},
+            "rows_fetched": {"value_type": "integer"},
+            "rows_updated": {"value_type": "integer"},
+            "select_commands": {"value_type": "integer"},
+            "table_rows_read": {"value_type": "integer"},
+            "total_connections": {"value_type": "integer"},
+            "total_ssl_connections": {"value_type": "integer"},
+            "update_commands": {"value_type": "integer"}
+          }
+        },
+        "mysql_perf_schema": {
+          "index": "",
+          "patterns": [{"match": ".", "type": "DERIVE"}],
+          "fields": {
+            "table_io_waits_total_fetch": {"value_type": "float"},
+            "table_io_waits_total_insert": {"value_type": "float"},
+            "table_io_waits_total_update": {"value_type": "float"},
+            "table_io_waits_total_delete": {"value_type": "float"},
+            "table_io_waits_seconds_total_fetch": {"value_type": "float", "unit": "milliseconds"},
+            "table_io_waits_seconds_total_insert": {"value_type": "float", "unit": "milliseconds"},
+            "table_io_waits_seconds_total_update": {"value_type": "float", "unit": "milliseconds"},
+            "table_io_waits_seconds_total_delete": {"value_type": "float", "unit": "milliseconds"},
+            "index_io_waits_total_fetch": {"value_type": "float"},
+            "index_io_waits_total_insert": {"value_type": "float"},
+            "index_io_waits_total_update": {"value_type": "float"},
+            "index_io_waits_total_delete": {"value_type": "float"},
+            "index_io_waits_seconds_total_fetch": {"value_type": "float", "unit": "milliseconds"},
+            "index_io_waits_seconds_total_insert": {"value_type": "float", "unit": "milliseconds"},
+            "index_io_waits_seconds_total_update": {"value_type": "float", "unit": "milliseconds"},
+            "index_io_waits_seconds_total_delete": {"value_type": "float", "unit": "milliseconds"}
+          }
+        },
+        "mysql_innodb": {
+          "index": "",
+          "description": "information_schema.INNODB_METRICS counters with status enabled; most are cumulative",
+          "patterns": [
+            {"match": "(_current|_pages_free|_pages_total|_pages_data|_pages_dirty|_bytes_data|_bytes_dirty|_pending.*|_active|_size|_count_current|^trx_active_transactions|^lock_row_lock_current_waits|^buffer_pool_size|^log_lsn_.*|^log_max_.*|^os_pending.*)$", "type": "GAUGE"},
+            {"match": ".", "type": "DERIVE"}
+          ],
+          "fields": {
+            "buffer_pool_reads": {"value_type": "integer"},
+            "buffer_pool_read_requests": {"value_type": "integer"},
+            "buffer_pool_write_requests": {"value_type": "integer"},
+            "buffer_pool_pages_total": {"value_type": "integer", "min": 0},
+            "buffer_pool_pages_free": {"value_type": "integer", "min": 0},
+            "buffer_pool_pages_data": {"value_type": "integer", "min": 0},
+            "buffer_pool_pages_dirty": {"value_type": "integer", "min": 0},
+            "buffer_pool_size": {"value_type": "integer", "unit": "bytes", "min": 0},
+            "dml_deletes": {"value_type": "integer"},
+            "dml_inserts": {"value_type": "integer"},
+            "dml_reads": {"value_type": "integer"},
+            "dml_updates": {"value_type": "integer"},
+            "lock_deadlocks": {"value_type": "integer"},
+            "lock_timeouts": {"value_type": "integer"},
+            "lock_row_lock_waits": {"value_type": "integer"},
+            "lock_row_lock_current_waits": {"value_type": "integer", "min": 0},
+            "log_writes": {"value_type": "integer"},
+            "os_data_reads": {"value_type": "integer"},
+            "os_data_writes": {"value_type": "integer"},
+            "os_data_fsyncs": {"value_type": "integer"},
+            "trx_active_transactions": {"value_type": "integer", "min": 0}
+          }
+        }
+      }
+    },
+    "postgresql": {
+      "popular": true,
+      "measurements": {
+        "postgresql": {
+          "index": "db",
+          "description": "pg_stat_database per database and pg_stat_bgwriter; counters are cumulative since the last statistics reset",
+          "patterns": [
+            {"match": "^(numbackends)$", "type": "GAUGE", "min": 0},
+            {"match": "^datid$", "drop": true},
+            {"match": "^(blk_read_time|blk_write_time|checkpoint_sync_time|checkpoint_write_time|active_time|idle_in_transaction_time|session_time)$", "type": "DERIVE", "unit": "milliseconds"},
+            {"match": "^temp_bytes$", "type": "DERIVE", "unit": "bytes"},
+            {"match": ".", "type": "DERIVE"}
+          ]
+        }
+      }
+    },
+    "pgbouncer": {
+      "popular": true,
+      "measurements": {
+        "pgbouncer": {
+          "index": "db",
+          "description": "pgbouncer SHOW STATS per database: total_* are cumulative, avg_* are averages over the last stats period",
+          "patterns": [
+            {"match": "^total_.*_time$", "type": "DERIVE", "unit": "microseconds"},
+            {"match": "^total_(received|sent)$", "type": "DERIVE", "unit": "bytes"},
+            {"match": "^total_", "type": "DERIVE"},
+            {"match": "^avg_.*_time$", "type": "GAUGE", "unit": "microseconds", "min": 0},
+            {"match": ".", "type": "GAUGE", "min": 0}
+          ]
+        },
+        "pgbouncer_pools": {"index": "db", "patterns": [{"match": "^maxwait_us$", "type": "GAUGE", "unit": "microseconds", "min": 0}, {"match": "^maxwait$", "type": "GAUGE", "unit": "seconds", "min": 0}, {"match": ".", "type": "GAUGE", "min": 0}]},
+        "pgbouncer_databases": {"index": "db", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]},
+        "pgbouncer_lists": {"index": "", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}
+      }
+    },
+    "redis": {
+      "popular": true,
+      "measurements": {
+        "redis": {
+          "index": "server",
+          "description": "Redis INFO: memory, clients, persistence, replication and totals since start",
+          "patterns": [
+            {"match": "^(total_connections_received|total_commands_processed|total_net_input_bytes|total_net_output_bytes|total_net_repl_input_bytes|total_net_repl_output_bytes|rejected_connections|sync_full|sync_partial_ok|sync_partial_err|expired_keys|expired_stale_perc|expired_time_cap_reached_count|evicted_keys|keyspace_hits|keyspace_misses|total_reads_processed|total_writes_processed|total_error_replies|total_forks|io_threaded_reads_processed|io_threaded_writes_processed|stat_.*|unexpected_error_replies|dump_payload_sanitizations|acl_access_denied_.*|total_eviction_exceeded_time|total_active_defrag_time|active_defrag_(hits|misses|key_hits|key_misses))$", "type": "DERIVE"},
+            {"match": "^used_cpu_(sys|user)(_children|_main_thread)?$", "type": "DERIVE", "unit": "seconds"},
+            {"match": "^expired_stale_perc$", "type": "GAUGE", "unit": "percent"},
+            {"match": "^(master_repl_offset|second_repl_offset|slave_repl_offset|repl_backlog_first_byte_offset)$", "type": "GAUGE", "unit": "bytes"},
+            {"match": "^instantaneous_.*kbps$", "type": "GAUGE", "unit": "kilobytes_per_second", "min": 0},
+            {"match": "^(used_memory.*|total_system_memory|maxmemory|mem_.*bytes|repl_backlog_size|repl_backlog_histlen|client_recent_max_.*|allocator_.*|lazyfree_pending_objects|mem_not_counted_for_evict|mem_replication_backlog|mem_clients_.*|mem_aof_buffer)$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "_sec$", "type": "GAUGE", "unit": "seconds"},
+            {"match": ".", "type": "GAUGE"}
+          ],
+          "fields": {
+            "total_net_input_bytes": {"unit": "bytes"},
+            "total_net_output_bytes": {"unit": "bytes"},
+            "keyspace_hitrate": {"min": 0, "max": 1},
+            "uptime": {"unit": "seconds", "min": 0},
+            "latest_fork_usec": {"unit": "microseconds", "min": 0},
+            "mem_fragmentation_ratio": {"type": "GAUGE", "unit": null, "min": 0},
+            "rdb_last_save_time": {"unit": "seconds"},
+            "rdb_last_save_time_elapsed": {"unit": "seconds", "min": 0},
+            "expired_stale_perc": {"type": "GAUGE", "unit": "percent", "min": 0, "max": 100}
+          }
+        },
+        "redis_keyspace": {
+          "index": "database",
+          "fields": {
+            "keys": {"type": "GAUGE", "min": 0},
+            "expires": {"type": "GAUGE", "min": 0},
+            "avg_ttl": {"type": "GAUGE", "unit": "milliseconds", "min": 0}
+          }
+        },
+        "redis_cmdstat": {
+          "index": "command",
+          "fields": {
+            "calls": {"type": "DERIVE"},
+            "failed_calls": {"type": "DERIVE"},
+            "rejected_calls": {"type": "DERIVE"},
+            "usec": {"type": "DERIVE", "unit": "microseconds"},
+            "usec_per_call": {"type": "GAUGE", "unit": "microseconds", "min": 0}
+          }
+        },
+        "redis_errorstat": {"index": "err", "fields": {"total": {"type": "DERIVE"}}},
+        "redis_latency_percentiles_usec": {"index": "command", "patterns": [{"match": ".", "type": "GAUGE", "unit": "microseconds", "min": 0}]},
+        "redis_replication": {"index": "replica_ip", "fields": {"lag": {"type": "GAUGE", "unit": "seconds", "min": 0}, "offset": {"type": "GAUGE", "unit": "bytes"}}}
+      }
+    },
+    "redis_sentinel": {
+      "measurements": {
+        "redis_sentinel": {"index": "", "patterns": [{"match": "^(total_connections_received|total_commands_processed|total_net_input_bytes|total_net_output_bytes|rejected_connections|expired_keys|evicted_keys|keyspace_hits|keyspace_misses|sentinel_tilt_since_seconds)$", "type": "DERIVE"}, {"match": "^used_cpu_", "type": "DERIVE", "unit": "seconds"}, {"match": ".", "type": "GAUGE"}]},
+        "redis_sentinel_masters": {"index": "master"},
+        "redis_sentinel_replicas": {"index": "master"},
+        "redis_sentinel_sentinels": {"index": "master"}
+      }
+    },
+    "memcached": {
+      "popular": true,
+      "measurements": {
+        "memcached": {
+          "index": "server",
+          "description": "memcached stats: current items and connections and totals since start",
+          "patterns": [
+            {"match": "^(accepting_conns|bytes|connection_structures|curr_connections|curr_items|hash_bytes|hash_is_expanding|hash_power_level|limit_maxbytes|max_connections|threads|uptime|malloc_fails_current|reserved_fds)$", "type": "GAUGE", "min": 0},
+            {"match": ".", "type": "DERIVE"}
+          ],
+          "fields": {
+            "bytes": {"unit": "bytes"},
+            "bytes_read": {"unit": "bytes"},
+            "bytes_written": {"unit": "bytes"},
+            "hash_bytes": {"unit": "bytes"},
+            "limit_maxbytes": {"unit": "bytes"},
+            "uptime": {"unit": "seconds"}
+          }
+        }
+      }
+    },
+    "mongodb": {
+      "popular": true,
+      "measurements": {
+        "mongodb": {
+          "index": "hostname",
+          "description": "MongoDB serverStatus: *_per_sec and net_*_bytes are per-second averages Telegraf computes, counts without that suffix are totals since start",
+          "patterns": [
+            {"match": "_per_sec$", "type": "GAUGE", "min": 0},
+            {"match": "^net_(in|out)_bytes$", "type": "GAUGE", "unit": "bytes_per_second", "min": 0},
+            {"match": "^net_(in|out)_bytes_count$", "type": "DERIVE", "unit": "bytes"},
+            {"match": "^(inserts|queries|updates|deletes|getmores|commands|flushes|ttl_deletes|ttl_passes|page_faults)$", "type": "DERIVE"},
+            {"match": "^repl_(inserts|queries|updates|deletes|getmores|commands)$", "type": "DERIVE"},
+            {"match": "^(assert_|document_|operation_|storage_freelist_search_)", "type": "DERIVE"},
+            {"match": "_command_(total|failed)$", "type": "DERIVE"},
+            {"match": "^(connections_total_created|total_docs_scanned|total_keys_scanned|cursor_timed_out_count|cursor_no_timeout_count|cursor_pinned_count|cursor_total_count)$", "type": "DERIVE"},
+            {"match": "^latency_(reads|writes|commands)$", "type": "DERIVE", "unit": "microseconds"},
+            {"match": "^latency_.*_count$", "type": "DERIVE"},
+            {"match": "^repl_(apply_batches_num|apply_ops|network_bytes|network_getmores_num|network_ops)$", "type": "DERIVE"},
+            {"match": "^repl_(apply_batches_total_millis|network_getmores_total_millis)$", "type": "DERIVE", "unit": "milliseconds"},
+            {"match": "^flushes_total_time_ns$", "type": "DERIVE", "unit": "nanoseconds"},
+            {"match": "^wtcache_(current_bytes|max_bytes_configured|tracked_dirty_bytes)$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "^wtcache_app_threads_page_read_time$", "type": "DERIVE", "unit": "microseconds"},
+            {"match": "^wtcache_(bytes_read_into|bytes_written_from)$", "type": "DERIVE", "unit": "bytes"},
+            {"match": "^wtcache_", "type": "DERIVE"},
+            {"match": "^tcmalloc_(pageheap_(commit|decommit|reserve|scavenge)_count)$", "type": "DERIVE"},
+            {"match": "^tcmalloc_pageheap_total_(commit|decommit|reserve)_bytes$", "type": "DERIVE", "unit": "bytes"},
+            {"match": "^tcmalloc_spinlock_total_delay_ns$", "type": "DERIVE", "unit": "nanoseconds"},
+            {"match": "^tcmalloc_", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "^percent_cache_", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "_megabytes$", "type": "GAUGE", "unit": "megabytes", "min": 0},
+            {"match": "^uptime_ns$", "type": "GAUGE", "unit": "nanoseconds", "min": 0},
+            {"match": "^repl_lag$", "type": "GAUGE", "unit": "seconds"},
+            {"match": "^repl_oplog_window_sec$", "type": "GAUGE", "unit": "seconds", "min": 0},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "mongodb_db_stats": {"index": "db_name", "patterns": [{"match": "size$", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": ".", "type": "GAUGE", "min": 0}]},
+        "mongodb_col_stats": {"index": "collection", "patterns": [{"match": "size$", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": ".", "type": "GAUGE", "min": 0}]},
+        "mongodb_shard_stats": {"index": "hostname", "fields": {"created": {"type": "DERIVE"}}, "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]},
+        "mongodb_top_stats": {
+          "index": "collection",
+          "description": "MongoDB top command per collection: cumulative operation counts and times (microseconds) since start",
+          "patterns": [{"match": "_time$", "type": "DERIVE", "unit": "microseconds"}, {"match": ".", "type": "DERIVE"}]
+        }
+      }
+    },
+    "rabbitmq": {
+      "popular": true,
+      "measurements": {
+        "rabbitmq_overview": {
+          "index": "",
+          "patterns": [
+            {"match": "^(messages_acked|messages_delivered|messages_delivered_get|messages_published|return_unroutable)$", "type": "DERIVE"},
+            {"match": "_rate$", "type": "GAUGE", "min": 0},
+            {"match": ".", "type": "GAUGE", "min": 0}
+          ]
+        },
+        "rabbitmq_node": {
+          "index": "node",
+          "patterns": [
+            {"match": "_rate$", "type": "GAUGE", "min": 0},
+            {"match": "^(gc_num|gc_bytes_reclaimed|io_read_bytes|io_write_bytes|mnesia_disk_tx_count|mnesia_ram_tx_count|io_read_count|io_write_count|io_sync_count|io_seek_count|io_reopen_count|context_switches)$", "type": "DERIVE"},
+            {"match": "^io_(read|write)_avg_time$", "type": "GAUGE", "unit": "milliseconds", "min": 0},
+            {"match": "^(disk_free|disk_free_limit|mem_.*)$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "^uptime$", "type": "GAUGE", "unit": "milliseconds", "min": 0},
+            {"match": ".", "type": "GAUGE", "min": 0}
+          ],
+          "fields": {
+            "mem_alarm": {"type": "GAUGE", "unit": null, "min": 0, "max": 1},
+            "disk_free_alarm": {"type": "GAUGE", "unit": null, "min": 0, "max": 1},
+            "gc_bytes_reclaimed": {"unit": "bytes"},
+            "io_read_bytes": {"unit": "bytes"},
+            "io_write_bytes": {"unit": "bytes"}
+          }
+        },
+        "rabbitmq_queue": {
+          "index": "queue",
+          "patterns": [
+            {"match": "_rate$", "type": "GAUGE", "min": 0},
+            {"match": "^messages_(ack|deliver|deliver_get|publish|redeliver)$", "type": "DERIVE"},
+            {"match": "^(memory|message_bytes.*)$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "^consumer_utilisation$", "type": "GAUGE", "min": 0, "max": 1},
+            {"match": ".", "type": "GAUGE", "min": 0}
+          ]
+        },
+        "rabbitmq_exchange": {
+          "index": "exchange",
+          "patterns": [{"match": "_rate$", "type": "GAUGE", "min": 0}, {"match": ".", "type": "DERIVE"}]
+        },
+        "rabbitmq_federation": {
+          "index": "upstream",
+          "patterns": [{"match": "^messages_(confirm|publish|return_unroutable)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE", "min": 0}]
+        }
+      }
+    },
+    "elasticsearch": {
+      "popular": true,
+      "measurements": {
+        "*": {
+          "patterns": [
+            {"match": "^timestamp$", "drop": true},
+            {"match": "(percent|_percent_as_number)$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "(_current|_count_current|current_open|_open_contexts|_listeners|_peak_.*|_max_in_bytes|_used_in_bytes|_committed_in_bytes|_size_in_bytes|_capacity_in_bytes|_available_in_bytes|_free_in_bytes|_total_in_bytes|_memory_in_bytes|_estimated_size_in_bytes|_limit_size_in_bytes)$", "type": "GAUGE", "min": 0},
+            {"match": "^(flush|get|get_exists|get_missing|indexing_delete|indexing_index|indexing_noop_update|merges|refresh|search_fetch|search_query|search_scroll|search_suggest|warmer|flush_periodic|refresh_external)_total$", "type": "DERIVE"},
+            {"match": "_time_in_millis$", "type": "DERIVE", "unit": "milliseconds", "scale": 1},
+            {"match": "_auto_throttle_in_bytes$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "^merges_total_(docs|size_in_bytes)$", "type": "DERIVE"},
+            {"match": "(_evictions|_hit_count|_miss_count|_total_count|_cache_count|_tripped|_collection_count|_total_loaded_count|_total_unloaded_count|indexing_index_failed|total_opened|^rx_count|^tx_count|^rx_size_in_bytes|^tx_size_in_bytes|_rejected|_completed|_operations|_kilobytes|_number_of_times_throttled|_number_of_elapsed_periods|_time_throttled_nanos|_usage_nanos)$", "type": "DERIVE"},
+            {"match": "_in_bytes$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "^uptime_in_millis$", "type": "GAUGE", "unit": "milliseconds", "min": 0},
+            {"match": ".", "type": "GAUGE"}
+          ],
+          "fields": {
+            "translog_operations": {"type": "GAUGE", "min": 0},
+            "translog_uncommitted_operations": {"type": "GAUGE", "min": 0},
+            "query_cache_cache_size": {"type": "GAUGE", "min": 0},
+            "rx_size_in_bytes": {"unit": "bytes"},
+            "tx_size_in_bytes": {"unit": "bytes"}
+          }
+        },
+        "elasticsearch_cluster_health": {"index": "name"},
+        "elasticsearch_cluster_health_indices": {"index": "index"},
+        "elasticsearch_clusterstats_indices": {"index": "cluster_name", "fields": {"query_cache_cache_size": {"type": "GAUGE"}}},
+        "elasticsearch_clusterstats_nodes": {"index": "cluster_name"},
+        "elasticsearch_indices_stats_shards": {"index": "index_name"},
+        "elasticsearch_indices_stats_shards_total": {"index": ""}
+      }
+    },
+    "ping": {
+      "popular": true,
+      "measurements": {
+        "ping": {
+          "index": "url",
+          "description": "ICMP ping results for one gather interval",
+          "patterns": [
+            {"match": "^percent_", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "_ms$", "type": "GAUGE", "unit": "milliseconds", "min": 0},
+            {"match": ".", "type": "GAUGE", "min": 0}
+          ]
+        }
+      }
+    },
+    "http_response": {
+      "popular": true,
+      "measurements": {
+        "http_response": {
+          "index": "server",
+          "patterns": [
+            {"match": "^response_time$", "type": "GAUGE", "unit": "seconds", "min": 0},
+            {"match": "^content_length$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "^response_(string|status_code)_match$", "type": "GAUGE", "min": 0, "max": 1},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "net_response": {
+      "popular": true,
+      "measurements": {
+        "net_response": {
+          "index": "server",
+          "patterns": [
+            {"match": "^response_time$", "type": "GAUGE", "unit": "seconds", "min": 0},
+            {"match": "^string_found$", "type": "GAUGE", "min": 0, "max": 1},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "dns_query": {
+      "popular": true,
+      "measurements": {
+        "dns_query": {
+          "index": "domain",
+          "patterns": [
+            {"match": "^query_time_ms$", "type": "GAUGE", "unit": "milliseconds", "min": 0},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "chrony": {
+      "popular": true,
+      "measurements": {
+        "chrony": {
+          "index": "",
+          "patterns": [
+            {"match": "^(system_time|last_offset|rms_offset|root_delay|root_dispersion|update_interval)$", "type": "GAUGE", "unit": "seconds"},
+            {"match": "(frequency|residual_freq|skew)$", "type": "GAUGE", "unit": "ppm"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "ntpq": {
+      "popular": true,
+      "measurements": {
+        "ntpq": {
+          "index": "remote",
+          "patterns": [
+            {"match": "^(delay|offset|jitter)$", "type": "GAUGE", "unit": "milliseconds"},
+            {"match": "^(when|poll)$", "type": "GAUGE", "unit": "seconds"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "openntpd": {
+      "measurements": {"openntpd": {"index": "remote"}, "openntpd_sensors": {"index": "sensor"}}
+    },
+    "internal": {
+      "popular": true,
+      "category": "Monitoring",
+      "measurements": {
+        "*": {
+          "patterns": [
+            {"match": "^(metrics_gathered|metrics_written|metrics_dropped|metrics_filtered|metrics_added|metrics_rejected|errors|gather_errors|gather_timeouts|write_errors|startup_errors|bytes_received|requests_received|requests_served|queries_received|queries_served|writes_received|writes_served|pings_received|pings_served|not_founds_served|buffers_created|messages_received|parse_errors|.*_received|.*_served)$", "type": "DERIVE"},
+            {"match": "_ns$", "type": "GAUGE", "unit": "nanoseconds", "min": 0},
+            {"match": ".", "type": "GAUGE", "min": 0}
+          ]
+        },
+        "internal_agent": {"index": ""},
+        "internal_gather": {"index": "input"},
+        "internal_write": {"index": "output", "fields": {"buffer_size": {"type": "GAUGE"}, "buffer_limit": {"type": "GAUGE"}}},
+        "internal_http_listener": {"index": "address"},
+        "internal_mqtt_consumer": {"index": "", "fields": {"payload_size": {"type": "GAUGE", "unit": "bytes"}}},
+        "internal_memstats": {
+          "index": "",
+          "patterns": [
+            {"match": "^(total_alloc_bytes)$", "type": "DERIVE", "unit": "bytes"},
+            {"match": "^(mallocs|frees|num_gc|pointer_lookups)$", "type": "DERIVE"},
+            {"match": "_bytes$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": ".", "type": "GAUGE", "min": 0}
+          ]
+        }
+      }
+    },
+    "zfs": {
+      "popular": true,
+      "measurements": {
+        "zfs": {
+          "index": "",
+          "description": "ZFS kstats (arcstats, zfetchstats, vdev_cache_stats, ...): sizes are gauges, hit/miss and event counts are cumulative",
+          "patterns": [
+            {"match": "^arcstats_(c|c_max|c_min|p|size|.*_size|.*_evictable_.*|arc_meta_(limit|max|min|used)|hdr_size|l2_asize|l2_hdr_size|hash_elements|hash_elements_max|hash_chain_max|hash_chains|memory_.*_bytes|arc_no_grow|arc_need_free|arc_sys_free|other_size|data_size|metadata_size|anon_size|duplicate_buffers_size|meta|dnode_limit|arc_meta_min|compressed_size|uncompressed_size|overhead_size|abd_chunk_waste_size|bonus_size|dbuf_size|dnode_size)$", "type": "GAUGE", "min": 0},
+            {"match": "^zfetchstats_max_streams$", "type": "GAUGE"},
+            {"match": "^arcstats_l2_write_io_in_progress$", "type": "GAUGE"},
+            {"match": "^(arcstats|zfetchstats|vdev_cache_stats|dmu_tx|fm|zil|dbufstats|abdstats|xuio_stats)_", "type": "COUNTER"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "zfs_pool": {
+          "index": "pool",
+          "patterns": [
+            {"match": "^(nread|nwritten)$", "type": "COUNTER", "unit": "bytes"},
+            {"match": "^(reads|writes)$", "type": "COUNTER"},
+            {"match": "^(rtime|wtime|rlentime|wlentime)$", "type": "COUNTER", "unit": "nanoseconds"},
+            {"match": "^(rupdate|wupdate)$", "type": "GAUGE", "unit": "nanoseconds"},
+            {"match": "^(allocated|free|size)$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "^(capacity|fragmentation)$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "^(nunlinks|nunlinked)$", "type": "COUNTER"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "zfs_dataset": {"index": "dataset", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]}
+      }
+    },
+    "nvidia_smi": {
+      "popular": true,
+      "measurements": {
+        "nvidia_smi": {
+          "index": "index",
+          "tags": ["index", "name", "uuid", "compute_mode", "pstate"],
+          "patterns": [
+            {"match": "^utilization_", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "^fan_speed$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "^memory_", "type": "GAUGE", "unit": "megabytes", "min": 0},
+            {"match": "^temperature_", "type": "GAUGE", "unit": "celsius"},
+            {"match": "^power_", "type": "GAUGE", "unit": "watts", "min": 0},
+            {"match": "^clocks_", "type": "GAUGE", "unit": "megahertz", "min": 0},
+            {"match": "^encoder_stats_average_latency$", "type": "GAUGE", "unit": "microseconds", "min": 0},
+            {"match": "^(ecc_errors_.*|retired_pages_.*|remapped_rows_.*|pcie_link_.*_replay.*)$", "type": "GAUGE", "min": 0},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "nvidia_smi_mig": {"index": "gpu_instance_id", "patterns": [{"match": "^memory_", "type": "GAUGE", "unit": "megabytes", "min": 0}, {"match": ".", "type": "GAUGE"}]},
+        "nvidia_smi_process": {"index": "pid", "patterns": [{"match": "^used_memory$", "type": "GAUGE", "unit": "megabytes", "min": 0}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "amd_rocm_smi": {
+      "measurements": {
+        "amd_rocm_smi": {"index": "gpu_id", "patterns": [{"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "ipmi_sensor": {
+      "popular": true,
+      "measurements": {
+        "ipmi_sensor": {
+          "index": "name",
+          "description": "ipmitool sensor reading; the unit tag gives the unit of value",
+          "fields": {
+            "value": {"type": "GAUGE", "unit": null},
+            "status": {"type": "GAUGE", "min": 0, "max": 1}
+          }
+        }
+      }
+    },
+    "apcupsd": {
+      "popular": true,
+      "category": "Power",
+      "measurements": {
+        "apcupsd": {
+          "index": "ups_name",
+          "patterns": [
+            {"match": "^cumulative_time_on_battery_ns$", "type": "COUNTER", "unit": "nanoseconds"},
+            {"match": "^number_transfers$", "type": "DERIVE"},
+            {"match": "_ns$", "type": "GAUGE", "unit": "nanoseconds", "min": 0},
+            {"match": "_percent$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "_voltage$", "type": "GAUGE", "unit": "volts"},
+            {"match": "^internal_temp$", "type": "GAUGE", "unit": "celsius"},
+            {"match": "^input_frequency$", "type": "GAUGE", "unit": "hertz", "min": 0},
+            {"match": "^nominal_power$", "type": "GAUGE", "unit": "watts", "min": 0},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "upsd": {
+      "popular": true,
+      "category": "Power",
+      "measurements": {
+        "upsd": {
+          "index": "ups_name",
+          "patterns": [
+            {"match": "_percent$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100},
+            {"match": "voltage", "type": "GAUGE", "unit": "volts"},
+            {"match": "temp", "type": "GAUGE", "unit": "celsius"},
+            {"match": "frequency", "type": "GAUGE", "unit": "hertz", "min": 0},
+            {"match": "power", "type": "GAUGE", "unit": "watts", "min": 0},
+            {"match": "_ns$", "type": "GAUGE", "unit": "nanoseconds", "min": 0},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "wireless": {
+      "popular": true,
+      "measurements": {
+        "wireless": {
+          "index": "interface",
+          "description": "/proc/net/wireless: link quality, signal and noise levels and cumulative discarded packet counts",
+          "patterns": [
+            {"match": "^(nwid|crypt|frag|retry|misc|beacon)$", "type": "COUNTER"},
+            {"match": "^(level|noise)$", "type": "GAUGE", "unit": "dbm"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "conntrack": {
+      "popular": true,
+      "measurements": {
+        "conntrack": {
+          "index": "cpu",
+          "description": "Netfilter connection tracking table size and, with collect = [\"percpu\"], per CPU statistics (cumulative)",
+          "patterns": [
+            {"match": "conntrack_(count|max)$", "type": "GAUGE", "min": 0},
+            {"match": "^entries$", "type": "GAUGE", "min": 0},
+            {"match": ".", "type": "COUNTER"}
+          ]
+        }
+      }
+    },
+    "iptables": {
+      "popular": true,
+      "measurements": {
+        "iptables": {
+          "index": "ruleid",
+          "tags": ["table", "chain", "ruleid"],
+          "fields": {
+            "pkts": {"type": "COUNTER", "value_type": "integer"},
+            "bytes": {"type": "COUNTER", "unit": "bytes", "value_type": "integer"}
+          }
+        }
+      }
+    },
+    "ipset": {
+      "measurements": {
+        "ipset": {"index": "rule", "fields": {"packets_total": {"type": "COUNTER"}, "bytes_total": {"type": "COUNTER", "unit": "bytes"}}}
+      }
+    },
+    "nftables": {
+      "measurements": {
+        "nftables": {"index": "rule", "patterns": [{"match": "^bytes$", "type": "COUNTER", "unit": "bytes"}, {"match": "^(pkts|packets)$", "type": "COUNTER"}]}
+      }
+    },
+    "ipvs": {
+      "measurements": {
+        "*": {"patterns": [{"match": "_rate$|cps|pps|bps", "type": "GAUGE", "min": 0}, {"match": "^(active|inactive)_connections$", "type": "GAUGE", "min": 0}, {"match": "^(connections|pkts_in|pkts_out|bytes_in|bytes_out)$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]},
+        "ipvs_virtual_server": {"index": "address"},
+        "ipvs_real_server": {"index": "address"}
+      }
+    },
+    "synproxy": {
+      "measurements": {"synproxy": {"index": "", "patterns": [{"match": "^entries$", "type": "GAUGE", "min": 0}, {"match": ".", "type": "COUNTER"}]}}
+    },
+    "bond": {
+      "popular": true,
+      "measurements": {
+        "bond": {"index": "bond", "patterns": [{"match": ".", "type": "GAUGE"}]},
+        "bond_slave": {"index": "interface", "fields": {"failures": {"type": "COUNTER"}, "status": {"type": "GAUGE", "min": 0, "max": 1}, "count": {"type": "GAUGE", "min": 0}}},
+        "bond_sys": {"index": "bond", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}
+      }
+    },
+    "ethtool": {
+      "popular": true,
+      "measurements": {
+        "ethtool": {
+          "index": "interface",
+          "description": "NIC driver statistics from ethtool -S; names depend on the driver, all are cumulative except the link state fields",
+          "patterns": [
+            {"match": "^(interface_up|link|speed|duplex|autoneg)$", "type": "GAUGE"},
+            {"match": ".", "type": "COUNTER"}
+          ]
+        }
+      }
+    },
+    "infiniband": {
+      "measurements": {
+        "infiniband": {"index": "device", "patterns": [{"match": "^(rate|state|phys_state|link_layer|lid|.*_rate)$", "type": "GAUGE"}, {"match": ".", "type": "COUNTER"}]}
+      }
+    },
+    "vsphere": {
+      "popular": true,
+      "counter_type": "GAUGE",
+      "measurements": {
+        "*": {
+          "description": "vCenter performance counters; values are per-interval averages, latest values or summations over the collection interval, never running totals",
+          "patterns": [
+            {"match": "_average$|_latest$|_maximum$|_minimum$|_none$|_summation$", "type": "GAUGE"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "vsphere_host_cpu": {"index": "esxhostname"},
+        "vsphere_host_mem": {"index": "esxhostname"},
+        "vsphere_host_net": {"index": "esxhostname"},
+        "vsphere_host_disk": {"index": "esxhostname"},
+        "vsphere_vm_cpu": {"index": "vmname"},
+        "vsphere_vm_net": {"index": "vmname"},
+        "vsphere_vm_virtualDisk": {"index": "vmname"},
+        "internal_vsphere": {"index": ""}
+      }
+    },
+    "libvirt": {
+      "popular": true,
+      "measurements": {
+        "*": {"index": "domain_name"},
+        "libvirt_state": {"patterns": [{"match": ".", "type": "GAUGE"}]},
+        "libvirt_cpu": {"patterns": [{"match": "^(time|user|system)$", "type": "DERIVE", "unit": "nanoseconds"}, {"match": ".", "type": "GAUGE"}]},
+        "libvirt_vcpu": {"patterns": [{"match": "^(time|wait)$", "type": "DERIVE", "unit": "nanoseconds"}, {"match": "^delay$", "type": "DERIVE", "unit": "nanoseconds"}, {"match": ".", "type": "GAUGE"}]},
+        "libvirt_balloon": {"patterns": [{"match": "^(swap_in|swap_out|major_fault|minor_fault)$", "type": "DERIVE"}, {"match": "^last_update$", "type": "GAUGE", "unit": "seconds"}, {"match": ".", "type": "GAUGE", "unit": "kilobytes", "min": 0}]},
+        "libvirt_net": {"patterns": [{"match": "_bytes$", "type": "DERIVE", "unit": "bytes"}, {"match": ".", "type": "DERIVE"}]},
+        "libvirt_block": {"patterns": [{"match": "^(rd|wr)_bytes$", "type": "DERIVE", "unit": "bytes"}, {"match": "_times$", "type": "DERIVE", "unit": "nanoseconds"}, {"match": "^(rd|wr|fl)_reqs$", "type": "DERIVE"}, {"match": "^(allocation|capacity|physical|threshold)$", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": ".", "type": "GAUGE"}]},
+        "libvirt_perf": {"patterns": [{"match": ".", "type": "DERIVE"}]},
+        "libvirt_iothread": {"patterns": [{"match": ".", "type": "GAUGE"}]},
+        "libvirt_dirtyrate": {"patterns": [{"match": ".", "type": "GAUGE"}]},
+        "libvirt_memory_bandwidth_monitor_node": {"patterns": [{"match": "^bytes_", "type": "DERIVE", "unit": "bytes"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "kubernetes": {
+      "popular": true,
+      "measurements": {
+        "*": {
+          "patterns": [
+            {"match": "_core_nanoseconds$", "type": "DERIVE", "unit": "nanoseconds"},
+            {"match": "_nanocores$", "type": "GAUGE", "unit": "nanocores", "min": 0},
+            {"match": "_bytes$", "type": "GAUGE", "unit": "bytes", "min": 0},
+            {"match": "^(memory_page_faults|memory_major_page_faults)$", "type": "DERIVE"},
+            {"match": "^(rx|tx)_errors$|^network_(rx|tx)_errors$", "type": "DERIVE"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        },
+        "kubernetes_node": {"index": "node_name", "fields": {"network_rx_bytes": {"type": "DERIVE", "unit": "bytes"}, "network_tx_bytes": {"type": "DERIVE", "unit": "bytes"}}},
+        "kubernetes_pod_container": {"index": "container_name"},
+        "kubernetes_pod_network": {"index": "pod_name", "fields": {"rx_bytes": {"type": "DERIVE", "unit": "bytes"}, "tx_bytes": {"type": "DERIVE", "unit": "bytes"}}},
+        "kubernetes_pod_volume": {"index": "volume_name"}
+      }
+    },
+    "kube_inventory": {
+      "popular": true,
+      "measurements": {
+        "*": {"patterns": [{"match": "^restarts_total$", "type": "DERIVE"}, {"match": "(_timestamp|^created|_ts)$", "type": "GAUGE", "unit": "nanoseconds"}, {"match": ".", "type": "GAUGE"}]},
+        "kubernetes_pod_container": {"index": "container_name"},
+        "kubernetes_node": {"index": "node_name"},
+        "kubernetes_certificate": {"index": "common_name"},
+        "kubernetes_daemonset": {"index": "daemonset_name"},
+        "kubernetes_deployment": {"index": "deployment_name"},
+        "kubernetes_statefulset": {"index": "statefulset_name"},
+        "kubernetes_service": {"index": "service_name"},
+        "kubernetes_configmap": {"index": "configmap_name"},
+        "kubernetes_persistentvolume": {"index": "pv_name"},
+        "kubernetes_persistentvolumeclaim": {"index": "pvc_name"},
+        "kubernetes_resourcequota": {"index": "resource"},
+        "kubernetes_endpoints": {"index": "endpoint_name"},
+        "kubernetes_ingress": {"index": "ingress_name"}
+      }
+    },
+    "phpfpm": {
+      "popular": true,
+      "measurements": {
+        "phpfpm": {
+          "index": "pool",
+          "patterns": [
+            {"match": "^(accepted_conn|max_children_reached|slow_requests)$", "type": "DERIVE"},
+            {"match": "^start_since$", "type": "GAUGE", "unit": "seconds", "min": 0},
+            {"match": ".", "type": "GAUGE", "min": 0}
+          ]
+        },
+        "phpfpm_process": {"index": "pid", "patterns": [{"match": "^requests$", "type": "DERIVE"}, {"match": "^request_duration$", "type": "GAUGE", "unit": "microseconds", "min": 0}, {"match": "^content_length$", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": "^last_request_memory$", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": "^last_request_cpu$", "type": "GAUGE", "unit": "percent", "min": 0}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "x509_cert": {
+      "popular": true,
+      "measurements": {
+        "x509_cert": {
+          "index": "source",
+          "patterns": [
+            {"match": "^(age|expiry|startdate|enddate)$", "type": "GAUGE", "unit": "seconds"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "systemd_units": {
+      "popular": true,
+      "measurements": {
+        "systemd_units": {"index": "name", "patterns": [{"match": "^restarts$", "type": "DERIVE"}, {"match": "^mem_", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "consul": {
+      "measurements": {"consul_health_checks": {"index": "check_id", "patterns": [{"match": ".", "type": "GAUGE", "min": 0, "max": 1}]}}
+    },
+    "zookeeper": {
+      "measurements": {
+        "zookeeper": {"index": "server", "patterns": [{"match": "^(packets_received|packets_sent)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "mdstat": {
+      "measurements": {"mdstat": {"index": "Name", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "jenkins": {
+      "measurements": {"jenkins": {"index": ""}, "jenkins_job": {"index": "name"}, "jenkins_node": {"index": "node_name"}}
+    },
+    "icinga2": {
+      "skip_measurements": ["ApiListener", "CIB", "IdoMysqlConnection", "IdoPgsqlConnection"],
+      "measurements": {"icinga2_hosts": {"index": "display_name"}, "icinga2_services": {"index": "display_name"}}
+    },
+    "mesos": {
+      "merge_into": "mesos",
+      "measurements": {
+        "mesos": {
+          "index": "server",
+          "tags": ["role", "server", "state"],
+          "description": "Apache Mesos master and agent metrics/snapshot; field names keep their group prefix (master/, slave/, system/, ...)",
+          "patterns": [
+            {"match": "percent$", "type": "GAUGE", "unit": "percent", "min": 0},
+            {"match": "(messages_|_(dispatches|launched|failed|finished|killed|lost|errors|error|gone|unreachable|dropped|valid_.*|invalid_.*)$|^registrar/(state_store|log/recovered)|tasks_(finished|failed|killed|lost|error|gone|dropped|unreachable)$|^master/(slave_registrations|slave_reregistrations|slave_removals.*|slave_shutdowns_.*|recovery_slave_removals|invalid_.*|valid_.*|dropped_messages|frameworks_.*_events|outstanding_offers.*)$)", "type": "DERIVE"},
+            {"match": ".", "type": "GAUGE"}
+          ]
+        }
+      }
+    },
+    "varnish": {
+      "strip_field_prefix": "^[A-Z][A-Z0-9_]*\\.",
+      "skip_measurements": ["section"],
+      "measurements": {
+        "varnish": {
+          "index": "section",
+          "description": "varnishstat counters; the section tag holds the counter group (MAIN, MGT, SMA, VBE, ...)",
+          "patterns": [
+            {"match": "^(n_.*|uptime|g_.*|.*_conn$|threads|thread_queue_len|busy_sleep|busy_wakeup|vmods|sess_queued|bans|bans_completed|bans_obj|bans_req|bans_persisted_bytes|bans_persisted_fragmentation|exp_mailed|exp_received|happy|is_healthy)$", "type": "GAUGE"},
+            {"match": ".", "type": "DERIVE"}
+          ],
+          "fields": {"uptime": {"type": "GAUGE", "unit": "seconds"}, "backend_conn": {"type": "DERIVE"}}
+        }
+      }
+    },
+    "ceph": {
+      "measurements": {
+        "ceph": {"index": "id", "description": "Ceph daemon admin socket perf counters (tags type and id); counters are cumulative, *_avgcount/_sum pairs are cumulative averages", "patterns": [{"match": "\\.avgtime$", "type": "GAUGE", "unit": "seconds", "min": 0}, {"match": "lat(ency)?\\.sum$", "type": "DERIVE", "unit": "seconds", "value_type": "float"}, {"match": "\\.(avgcount|sum)$", "type": "DERIVE"}, {"match": "\\.(numpg|numpg_.*|map_message_epochs|cached_crc.*|stat_bytes.*|buffer_bytes|bytes|items|max)$", "type": "GAUGE"}, {"match": ".", "type": "GAUGE"}]}
+      },
+      "skip_measurements": ["collection"]
+    },
+    "couchdb": {
+      "measurements": {"couchdb": {"index": "server", "patterns": [{"match": "_(current|mean|min|max|stddev|sum)$", "type": "GAUGE"}, {"match": "^couchdb_(open_databases|open_os_files)_value$", "type": "GAUGE", "min": 0}, {"match": "_value$", "type": "DERIVE"}]}}
+    },
+    "kapacitor": {
+      "measurements": {
+        "kapacitor_memstats": {"index": "url", "patterns": [{"match": "^(total_alloc|mallocs|frees|num_gc|lookups|pause_total_ns)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "kapacitor_nodes": {"index": "node", "patterns": [{"match": "^avg_exec_time_ns$", "type": "GAUGE", "unit": "nanoseconds", "min": 0}, {"match": ".", "type": "DERIVE"}]},
+        "kapacitor_edges": {"index": "child", "patterns": [{"match": ".", "type": "DERIVE"}]},
+        "kapacitor_ingress": {"index": "measurement", "patterns": [{"match": ".", "type": "DERIVE"}]},
+        "kapacitor": {"index": "", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}
+      }
+    },
+    "github": {
+      "measurements": {"internal_github": {"index": ""}, "github_repository": {"index": "name", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}}
+    },
+    "timex": {
+      "measurements": {"timex": {"index": "", "patterns": [{"match": "^pps_(calibration|error|jitter|stability_exceeded)_total$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "rethinkdb": {
+      "measurements": {"rethinkdb": {"index": "ns", "patterns": [{"match": "_total$", "type": "DERIVE", "unit": "bytes"}, {"match": "_per_sec$", "type": "GAUGE", "min": 0}, {"match": ".", "type": "GAUGE", "min": 0}]}, "rethinkdb_engine": {"index": "ns", "patterns": [{"match": "_total$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "slurm": {
+      "measurements": {
+        "slurm_diag": {"index": "", "patterns": [{"match": ".", "type": "GAUGE"}]},
+        "slurm_reservations": {"index": "name", "drop_fields": ["accounts", "groups", "node_list", "partition", "users"]}
+      }
+    },
+    "ravendb": {
+      "measurements": {
+        "*": {"index": "", "patterns": [{"match": "^\\d+$|^config_", "drop": true}, {"match": "^network_total_requests$|^storage_io_(read|write)_operations$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "ravendb_databases": {"index": "database_name"},
+        "ravendb_indexes": {"index": "index_name"},
+        "ravendb_collections": {"index": "collection_name"}
+      }
+    },
+    "monit": {
+      "measurements": {"*": {"index": "service"}, "monit_remote_host": {"drop_fields": ["hostname"]}}
+    },
+    "intel_dlb": {
+      "measurements": {"intel_dlb": {"index": "device", "patterns": [{"match": "^dev_(rx_drop|rx_interrupt_wait|rx_ok|rx_umonitor_umwait|total_polls|tx_nospc_.*|tx_ok|zero_polls)$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]}, "intel_dlb_ras": {"index": "device", "patterns": [{"match": ".", "type": "COUNTER"}]}}
+    },
+    "influxdb": {
+      "popular": true,
+      "measurements": {
+        "influxdb_memstats": {"index": "url", "patterns": [{"match": "^(total_alloc|mallocs|frees|num_gc|lookups|pause_total_ns)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "influxdb_httpd": {"index": "bind", "patterns": [{"match": ".", "type": "DERIVE"}]},
+        "influxdb_write": {"index": "url", "patterns": [{"match": ".", "type": "DERIVE"}]},
+        "influxdb_subscriber": {"index": "url", "patterns": [{"match": ".", "type": "DERIVE"}]},
+        "influxdb_shard": {"index": "id", "patterns": [{"match": "^(disk_bytes|series_created)$", "type": "GAUGE", "min": 0}, {"match": ".", "type": "DERIVE"}]},
+        "influxdb_tsm1_cache": {"index": "path", "patterns": [{"match": "^(snapshotCount|WALCompactionTimeMs|writeOk|writeErr|writeDropped|cacheSnapshotCount)$", "type": "DERIVE"}, {"match": "Bytes$", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": ".", "type": "GAUGE"}]},
+        "influxdb_database": {"index": "database", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}
+      }
+    },
+    "nsd": {
+      "measurements": {"nsd": {"index": "", "patterns": [{"match": "^(time\\.|zone\\.|size\\.)", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]}, "nsd_servers": {"index": "server"}}
+    },
+    "unbound": {
+      "measurements": {
+        "*": {"patterns": [{"match": "(recursion_time|requestlist_(avg|current|max)|tcpusage|mem[._]|time[._](now|up|elapsed)|cache[._]count|infra[._]cache[._]count|num[._]query[._]tcpout_used)", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]},
+        "unbound": {"index": ""},
+        "unbound_threads": {"index": "thread"},
+        "unbound_thread": {"index": "thread"}
+      }
+    },
+    "powerdns": {
+      "measurements": {"powerdns": {"index": "server", "patterns": [{"match": "(latency|qsize-q|uptime|cache-size|key-cache-size|meta-cache-size|signature-cache-size|fd-usage|real-memory-usage|security-status|user-msec|sys-msec|open-tcp-connections|udp-queries-limit|tcp-answers-bytes-limit)$", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]}}
+    },
+    "powerdns_recursor": {
+      "measurements": {"powerdns_recursor": {"index": "server", "patterns": [{"match": "(latency|-entries|-size|uptime|concurrent-queries|fd-usage|real-memory-usage|security-status|negcache-entries|packetcache-entries|throttle-entries|nsspeeds-entries|failed-host-entries|max-mthread-stack|tcp-clients|qa-latency|x-our-latency|memory-usage|cpu-msec-thread-.*|almost-expired-.*|-limit|^user-msec$|^sys-msec$)$", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]}}
+    },
+    "bind": {
+      "measurements": {
+        "bind_counter": {"index": "type", "tags": ["type", "url", "source", "port"], "description": "BIND statistics channel counters (opcode, qtype, nsstat, sockstat, ...); field names are the counter names", "patterns": [{"match": ".", "type": "DERIVE"}]},
+        "bind_memory": {"index": "url", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]},
+        "bind_memory_context": {"index": "id", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]}
+      }
+    },
+    "dovecot": {
+      "measurements": {"dovecot": {"index": "type", "patterns": [{"match": "^(user_cpu|sys_cpu|clock_time)$", "type": "DERIVE", "unit": "seconds", "value_type": "float"}, {"match": "^(last_update|reset_timestamp|num_logins|num_connected_sessions|num_cmds_.*)$", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}], "fields": {"num_logins": {"type": "DERIVE"}, "num_cmds": {"type": "DERIVE"}}}}
+    },
+    "postfix": {
+      "measurements": {"postfix_queue": {"index": "queue", "fields": {"length": {"type": "GAUGE", "min": 0}, "size": {"type": "GAUGE", "unit": "bytes", "min": 0}, "age": {"type": "GAUGE", "unit": "seconds", "min": 0}}}}
+    },
+    "fail2ban": {
+      "measurements": {"fail2ban": {"index": "jail", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}}
+    },
+    "tomcat": {
+      "measurements": {
+        "tomcat_connector": {"index": "name", "patterns": [{"match": "^(request_count|error_count|bytes_received|bytes_sent|processing_time)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE", "min": 0}], "fields": {"processing_time": {"unit": "milliseconds"}, "bytes_received": {"unit": "bytes"}, "bytes_sent": {"unit": "bytes"}}},
+        "tomcat_jvm_memory": {"index": "", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]},
+        "tomcat_jvm_memorypool": {"index": "name", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]}
+      }
+    },
+    "nginx_plus_api": {
+      "measurements": {
+        "*": {"patterns": [{"match": "(^|_)(active|current|idle|free|used|size|max_size|keepalive|zombies|weight|state|backup|healthy|selected|downstart|header_time|response_time|max_conns|limit|cold|state_code|respawned_not)$", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]},
+        "nginx_plus_api_connections": {"index": ""},
+        "nginx_plus_api_http_requests": {"index": "", "fields": {"current": {"type": "GAUGE"}}},
+        "nginx_plus_api_processes": {"index": ""},
+        "nginx_plus_api_ssl": {"index": ""}
+      }
+    },
+    "nginx_plus": {
+      "measurements": {
+        "*": {"patterns": [{"match": "(^|_)(active|current|idle|keepalive|weight|state|backup|healthy|selected|downstart|header_time|response_time|max_conns|zombies|size|max_size|used)$", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]}
+      }
+    },
+    "nginx_vts": {
+      "measurements": {
+        "*": {"patterns": [{"match": "^(active|reading|writing|waiting|request_msec|max_size|used_size|weight|max_fails|fail_timeout|backup|down|response_msec)$", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]},
+        "nginx_vts_connections": {"index": ""}
+      }
+    },
+    "nginx_sts": {
+      "measurements": {
+        "*": {"patterns": [{"match": "^(active|reading|writing|waiting|session_msec|.*_msec_.*|.*_msec|weight|max_fails|fail_timeout|backup|down)$", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]},
+        "nginx_sts_connections": {"index": ""}
+      }
+    },
+    "tengine": {
+      "measurements": {"tengine": {"index": "server_name", "patterns": [{"match": "^(conn_current|rt_current)$", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]}}
+    },
+    "uwsgi": {
+      "measurements": {
+        "uwsgi_overview": {"index": "url"},
+        "uwsgi_workers": {"index": "worker_id", "patterns": [{"match": "^(requests|exceptions|harakiri_count|signals|respawn_count|tx|delta_requests)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "uwsgi_apps": {"index": "app_id", "patterns": [{"match": "^(requests|exceptions)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "uwsgi_cores": {"index": "core_id", "patterns": [{"match": "^(requests|static_requests|routed_requests|offloaded_requests|write_errors|read_errors)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "passenger": {
+      "measurements": {"passenger": {"index": ""}, "passenger_process": {"index": "pid", "patterns": [{"match": "^(processed|spawn_start_time|spawn_end_time|last_used)$", "type": "GAUGE"}, {"match": ".", "type": "GAUGE"}], "fields": {"processed": {"type": "DERIVE"}}}}
+    },
+    "fluentd": {
+      "measurements": {"fluentd": {"index": "plugin_id", "patterns": [{"match": "^(retry_count|emit_records|emit_count|write_count|rollback_count|slow_flush_count|flush_time_count|emit_size)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "logstash": {
+      "measurements": {
+        "*": {"patterns": [{"match": "^(in|out|filtered|duration_in_millis|queue_push_duration_in_millis|failures|successes|events_in|events_out|cpu_total_in_millis|gc_collectors_.*_collection_(count|time_in_millis)|.*_count$)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "logstash_events": {"index": "pipeline"},
+        "logstash_plugins": {"index": "plugin_id"},
+        "logstash_queue": {"index": "pipeline"}
+      }
+    },
+    "beat": {
+      "measurements": {
+        "*": {"index": "beat_name", "patterns": [{"match": "(_total|_ms|events_(acked|active|added|done|failed|filtered|published|retry|dropped)|_bytes|output_write_bytes|output_events_.*|read_bytes|write_bytes|read_errors|write_errors|harvester_(closed|started|open_files|skipped|running)|_ticks|cpu_.*_time_ms|memstats_gc_next|memstats_memory_alloc|memstats_memory_total|handles_open)$", "type": "GAUGE"}, {"match": ".", "type": "GAUGE"}],
+          "fields": {}
+        },
+        "beat_libbeat": {"patterns": [{"match": "^(output_events_(acked|batches|dropped|duplicates|failed|total)|output_read_bytes|output_write_bytes|output_read_errors|output_write_errors|pipeline_events_(dropped|failed|filtered|published|retry|total)|config_module_(starts|stops)|config_reloads|pipeline_queue_acked)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "beat_filebeat": {"patterns": [{"match": "^(events_added|events_done|harvester_closed|harvester_skipped|harvester_started|input_log_files_renamed|input_log_files_truncated)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "beat": {"patterns": [{"match": "^info_uptime_ms$", "type": "GAUGE", "unit": "milliseconds", "min": 0}, {"match": "^cpu_.*_time_ms$", "type": "DERIVE", "unit": "milliseconds", "scale": 1}, {"match": "^(cpu_.*_ticks|memstats_memory_total)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "activemq": {
+      "measurements": {
+        "activemq_queues": {"patterns": [{"match": "^(enqueue_count|dequeue_count)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE", "min": 0}]},
+        "activemq_topics": {"patterns": [{"match": "^(enqueue_count|dequeue_count)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE", "min": 0}]},
+        "activemq_subscribers": {"index": "client_id", "patterns": [{"match": "^(enqueue_counter|dequeue_counter|dispatched_counter)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE", "min": 0}]}
+      }
+    },
+    "nats": {
+      "measurements": {"nats": {"index": "server", "patterns": [{"match": "^(in_msgs|out_msgs|in_bytes|out_bytes|slow_consumers|total_connections)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "nsq": {
+      "measurements": {
+        "*": {"patterns": [{"match": "^(message_count|requeue_count|timeout_count|finish_count)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE", "min": 0}]},
+        "nsq_channel": {"index": "channel"},
+        "nsq_client": {"index": "client_id"},
+        "nsq_server": {"index": "server_host"},
+        "nsq_topic": {"index": "topic"}
+      }
+    },
+    "kibana": {
+      "measurements": {"kibana": {"index": "name", "patterns": [{"match": "^uptime_ms$", "type": "GAUGE", "unit": "milliseconds", "min": 0}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "openldap": {
+      "measurements": {"openldap": {"index": "server", "patterns": [{"match": "^(operations_.*|statistics_.*|waiters_.*_unused)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}], "fields": {"waiters_read": {"type": "GAUGE"}, "waiters_write": {"type": "GAUGE"}, "connections_current": {"type": "GAUGE"}, "connections_total": {"type": "DERIVE"}, "threads_active": {"type": "GAUGE"}}}}
+    },
+    "ldap": {
+      "measurements": {
+        "openldap": {"index": "server", "patterns": [{"match": "^(operations_.*|statistics_.*|connections_total)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "389ds": {"index": "server", "patterns": [{"match": "^(operations_.*|statistics_.*|connections_total|.*_ops|.*_operations|bytes_(recv|sent)|entries_(returned|sent)|errors|referrals.*|security_errors|simpleauth_binds|strongauth_binds|unauth_binds|anonymous_binds|bind_security_errors|chainings|copy_entries|.*_hits|.*_misses|.*_reads|.*_writes)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "proxmox": {
+      "measurements": {"proxmox": {"index": "vm_name", "patterns": [{"match": "_percentage$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100}, {"match": "^(total|used|free)_(mem|swap|disk)$|^(mem|swap|disk)_(total|used|free)$", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": "^uptime$", "type": "GAUGE", "unit": "seconds", "min": 0}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "openstack": {
+      "measurements": {
+        "*": {"patterns": [{"match": ".", "type": "GAUGE"}]},
+        "openstack_server_diagnostics": {"index": "server_id", "patterns": [{"match": "(_rx|_tx|_rx_packets|_tx_packets|_rx_drop|_tx_drop|_rx_errors|_tx_errors|_read|_write|_read_req|_write_req|_errors|cpu\\d+_time)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "openstack_hypervisor": {"index": "name"},
+        "openstack_volume": {"index": "name"},
+        "openstack_neutron_agent": {"index": "agent_host"},
+        "openstack_request_duration": {"index": ""}
+      }
+    },
+    "dcos": {
+      "measurements": {"*": {"patterns": [{"match": "(_bytes$|_errors$|_dropped$|_packets$|cpu_(user|system|throttled)_time$|cpus_throttled_time$|_seconds_total$)", "type": "GAUGE"}, {"match": ".", "type": "GAUGE"}]}, "dcos_node": {"index": ""}, "dcos_container": {"index": "container_id"}, "dcos_app": {"index": "container_id"}}
+    },
+    "ecs": {
+      "measurements": {
+        "ecs_task": {"index": "task_arn", "patterns": [{"match": ".", "type": "GAUGE"}]},
+        "ecs_container_mem": {"patterns": [{"match": "^usage_percent$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100}, {"match": "^(total_)?(pgfault|pgmajfault|pgpgin|pgpgout)$", "type": "DERIVE"}, {"match": "^failcnt$", "type": "DERIVE"}, {"match": "^container_id$", "drop": true}, {"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]},
+        "ecs_container_cpu": {"index": "name", "patterns": [{"match": "^usage_percent$", "type": "GAUGE", "unit": "percent", "min": 0}, {"match": "^usage_", "type": "DERIVE", "unit": "nanoseconds"}, {"match": "^throttling_", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "ecs_container_net": {"patterns": [{"match": ".", "type": "DERIVE"}]},
+        "ecs_container_blkio": {"index": "name", "patterns": [{"match": ".", "type": "DERIVE"}]},
+        "ecs_container_meta": {"patterns": [{"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "suricata": {
+      "category": "Security",
+      "measurements": {
+        "suricata": {"index": "thread", "patterns": [{"match": "(memuse|memcap|_active|active_sessions|_size|^flow_mgr\\..*_(pass|cnt)$|\\.(memuse|memcap)$)", "type": "GAUGE"}, {"match": ".", "type": "DERIVE"}]},
+        "suricata_alert": {"index": "", "patterns": [{"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "lustre2": {
+      "measurements": {"lustre2": {"index": "name", "patterns": [{"match": ".", "type": "COUNTER"}]}}
+    },
+    "nfsclient": {
+      "measurements": {
+        "nfs_bytes": {"index": "mountpoint", "patterns": [{"match": ".", "type": "COUNTER", "unit": "bytes"}]},
+        "nfs_events": {"index": "mountpoint", "patterns": [{"match": ".", "type": "COUNTER"}]},
+        "nfs_ops": {"index": "mountpoint", "patterns": [{"match": "_(rtt|exe|queue_time)$", "type": "COUNTER", "unit": "milliseconds"}, {"match": ".", "type": "COUNTER"}]},
+        "nfs_xprt_tcp": {"index": "mountpoint", "patterns": [{"match": "^(bind_count|connect_count|connect_time|idle_time|rpcsends|rpcreceives|badxids|inflightsends|backlogutil)$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]},
+        "nfsstat": {"index": "mountpoint", "patterns": [{"match": "^(ops|retrans|bytes|exe|rtt|queue_time|errors|timeouts)$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}], "fields": {"bytes": {"unit": "bytes"}, "rtt": {"unit": "milliseconds"}, "exe": {"unit": "milliseconds"}}}
+      }
+    },
+    "bcache": {
+      "measurements": {"bcache": {"index": "bcache_dev", "patterns": [{"match": "^(cache_hits|cache_misses|cache_bypass_hits|cache_bypass_misses|cache_miss_collisions|cache_readaheads|bypassed)$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "dmcache": {
+      "measurements": {"dmcache": {"index": "device", "patterns": [{"match": "^(read_hits|read_misses|write_hits|write_misses|demotions|promotions)$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "hugepages": {
+      "measurements": {"hugepages_root": {"index": "size_kb"}, "hugepages_per_node": {"index": "node"}, "hugepages_meminfo": {"index": ""}}
+    },
+    "ras": {
+      "measurements": {"ras": {"index": "socket_id", "patterns": [{"match": ".", "type": "COUNTER"}]}}
+    },
+    "nsdp": {
+      "measurements": {"nsdp_device_port": {"index": "port", "patterns": [{"match": ".", "type": "COUNTER"}]}}
+    },
+    "wireguard": {
+      "measurements": {
+        "wireguard_device": {"index": "name", "patterns": [{"match": ".", "type": "GAUGE"}]},
+        "wireguard_peer": {"index": "public_key", "patterns": [{"match": "^(rx_bytes|tx_bytes)$", "type": "COUNTER", "unit": "bytes"}, {"match": "^last_handshake_time_ns$", "type": "GAUGE", "unit": "nanoseconds"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "socketstat": {
+      "measurements": {"socketstat": {"index": "", "patterns": [{"match": "^(bytes_acked|bytes_received|segs_in|segs_out|data_segs_in|data_segs_out|bytes_sent|bytes_retrans|retrans_total|lost)$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "teamspeak": {
+      "measurements": {"teamspeak": {"index": "virtual_server", "patterns": [{"match": "^(bytes_received_total|bytes_sent_total|packets_received_total|packets_sent_total)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "minecraft": {
+      "measurements": {"minecraft": {"index": "player"}}
+    },
+    "pf": {
+      "measurements": {"pf": {"index": "", "patterns": [{"match": "^(entries)$", "type": "GAUGE", "min": 0}, {"match": "_per_second$", "type": "GAUGE"}, {"match": ".", "type": "COUNTER"}]}}
+    },
+    "riak": {
+      "measurements": {"riak": {"index": "nodename", "patterns": [{"match": "_total$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "couchbase": {
+      "measurements": {"couchbase_bucket": {"index": "bucket"}, "couchbase_node": {"index": "hostname"}}
+    },
+    "clickhouse": {
+      "measurements": {
+        "*": {"index": ""},
+        "clickhouse_events": {"patterns": [{"match": ".", "type": "DERIVE"}]},
+        "clickhouse_metrics": {"patterns": [{"match": ".", "type": "GAUGE"}]},
+        "clickhouse_asynchronous_metrics": {"patterns": [{"match": ".", "type": "GAUGE"}]},
+        "clickhouse_tables": {"index": "table", "patterns": [{"match": "^bytes$", "type": "GAUGE", "unit": "bytes", "min": 0}, {"match": ".", "type": "GAUGE", "min": 0}]},
+        "clickhouse_disks": {"index": "name", "patterns": [{"match": ".", "type": "GAUGE", "unit": "bytes", "min": 0}]}
+      }
+    },
+    "solr": {
+      "measurements": {
+        "solr_core": {"index": "handler"},
+        "solr_queryhandler": {"index": "handler", "patterns": [{"match": "^(errors|requests|timeouts|total_time)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "aurora": {
+      "measurements": {"aurora": {"index": "scheduler", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "burrow": {
+      "measurements": {"burrow_group": {"index": "group"}, "burrow_partition": {"index": "partition"}, "burrow_topic": {"index": "topic"}}
+    },
+    "salesforce": {
+      "measurements": {"salesforce": {"index": "organization_id", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "mailchimp": {
+      "measurements": {"mailchimp": {"index": "campaign_title", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "puppetagent": {
+      "measurements": {"puppetagent": {"index": "", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "filecount": {
+      "measurements": {"filecount": {"index": "directory", "fields": {"size_bytes": {"type": "GAUGE", "unit": "bytes", "min": 0}}}}
+    },
+    "filestat": {
+      "measurements": {"filestat": {"index": "file", "fields": {"size_bytes": {"type": "GAUGE", "unit": "bytes", "min": 0}, "modification_time": {"type": "GAUGE", "unit": "nanoseconds"}}}}
+    },
+    "openweathermap": {
+      "category": "Other",
+      "measurements": {"weather": {"index": "city_id", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "intel_rdt": {
+      "skip_measurements": ["intel_rdt"],
+      "measurements": {"rdt_metric": {"index": "name", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "intel_pmu": {
+      "skip_measurements": ["intel_pmu"],
+      "measurements": {"pmu_metric": {"index": "event", "patterns": [{"match": "^(value|scaled|raw)$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "turbostat": {
+      "measurements": {"turbostat": {"index": "cpu", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "intel_powerstat": {
+      "measurements": {"powerstat_core": {"index": "core_id", "patterns": [{"match": ".", "type": "GAUGE"}]}, "powerstat_package": {"index": "package_id", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "whois": {
+      "measurements": {"whois": {"index": "domain", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "win_services": {
+      "measurements": {"win_services": {"index": "service_name", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "huebridge": {
+      "measurements": {"*": {"index": "device"}}
+    },
+    "mavlink": {
+      "measurements": {"*": {"index": "sys_id", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "xtremio": {
+      "merge_into": "xio",
+      "measurements": {"xio": {"index": "name", "description": "Dell EMC XtremIO bricks, clusters, SSDs, volumes and XMS; every component is reported in the xio measurement with its own field prefix", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "twemproxy": {
+      "measurements": {
+        "twemproxy": {"index": "twemproxy", "patterns": [{"match": "^total_connections$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "twemproxy_pool": {"index": "pool", "patterns": [{"match": "^(client_eof|client_err|forward_error|fragments|server_ejects|client_connections_unused)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "twemproxy_pool_server": {"index": "server", "patterns": [{"match": "^(requests|request_bytes|responses|response_bytes|server_eof|server_err|server_timedout)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "mcrouter": {
+      "measurements": {"mcrouter": {"index": "server", "patterns": [{"match": "^(cmd_.*_count|cmd_.*_out_all|result_.*_count|.*_all$)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "disque": {
+      "measurements": {"disque": {"index": "", "patterns": [{"match": "^(total_connections_received|total_commands_processed|total_net_input_bytes|total_net_output_bytes|rejected_connections|expired_keys|evicted_keys|keyspace_hits|keyspace_misses)$", "type": "DERIVE"}, {"match": "^used_cpu_", "type": "DERIVE", "unit": "seconds", "value_type": "float"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "beanstalkd": {
+      "measurements": {
+        "beanstalkd_overview": {"index": "", "patterns": [{"match": "^rusage_(utime|stime)$", "type": "DERIVE", "unit": "seconds", "value_type": "float"}, {"match": "^(cmd_.*|total_jobs|job_timeouts|total_connections)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]},
+        "beanstalkd_tube": {"index": "name", "patterns": [{"match": "^(cmd_.*|total_jobs)$", "type": "DERIVE"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "leofs": {
+      "measurements": {"leofs": {"index": "node", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "marklogic": {
+      "measurements": {"marklogic": {"index": "hostname", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "google_cloud_storage": {
+      "measurements": {"google_cloud_storage": {"index": "", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "azure_storage_queue": {
+      "measurements": {"azure_storage_queues": {"index": "queue", "patterns": [{"match": ".", "type": "GAUGE", "min": 0}]}}
+    },
+    "csgo": {
+      "measurements": {"csgo": {"index": "", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "fritzbox": {
+      "measurements": {
+        "*": {"patterns": [{"match": "^(rx_bytes|tx_bytes|.*_bytes_total|.*errors|.*_counter|.*_fec_.*|.*_crc_.*|.*_es$|.*_ses$|.*_hec$|.*_cv$)", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]}
+      }
+    },
+    "lanz": {
+      "measurements": {"*": {"index": "port", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "p4runtime": {
+      "measurements": {"p4_runtime": {"index": "counter_index", "patterns": [{"match": "^bytes$", "type": "COUNTER", "unit": "bytes"}, {"match": "^packets$", "type": "COUNTER"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "fibaro": {
+      "measurements": {"fibaro": {"index": "name", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "fritzbox_smarthome": {
+      "measurements": {"*": {"index": "ain", "patterns": [{"match": "^energy$", "type": "COUNTER", "unit": "watt_hours"}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "lvm": {
+      "measurements": {"lvm_physical_vol": {"index": "path"}, "lvm_vol_group": {"index": "name"}, "lvm_logical_vol": {"index": "name"}}
+    },
+    "radius": {
+      "measurements": {"radius": {"index": "source", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "tacacs": {
+      "measurements": {"tacacs": {"index": "source", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "sip": {
+      "measurements": {"sip": {"index": "server", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "supervisor": {
+      "measurements": {"supervisor_processes": {"index": "name"}, "supervisor_instance": {"index": ""}}
+    },
+    "internet_speed": {
+      "measurements": {"internet_speed": {"index": "server_id", "patterns": [{"match": "^(download|upload)$", "type": "GAUGE", "unit": "megabits_per_second", "min": 0}, {"match": "^(latency|jitter)$", "type": "GAUGE", "unit": "milliseconds", "min": 0}, {"match": ".", "type": "GAUGE"}]}}
+    },
+    "neptune_apex": {
+      "measurements": {"neptune_apex": {"index": "name", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "neoom_beaam": {
+      "measurements": {"*": {"index": "", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "redfish": {
+      "measurements": {
+        "redfish_thermal_temperatures": {"patterns": [{"match": ".", "type": "GAUGE", "unit": "celsius"}]},
+        "redfish_thermal_fans": {"patterns": [{"match": "^reading_rpm$", "type": "GAUGE", "unit": "rpm", "min": 0}, {"match": "^reading_percent$", "type": "GAUGE", "unit": "percent", "min": 0, "max": 100}, {"match": ".", "type": "GAUGE"}]},
+        "redfish_power_powersupplies": {"patterns": [{"match": ".", "type": "GAUGE", "unit": "watts"}]},
+        "redfish_power_voltages": {"patterns": [{"match": ".", "type": "GAUGE", "unit": "volts"}]}
+      }
+    },
+    "hddtemp": {
+      "measurements": {"hddtemp": {"index": "device", "fields": {"temperature": {"type": "GAUGE", "unit": "celsius"}}}}
+    },
+    "fireboard": {
+      "measurements": {"fireboard": {"index": "channel", "patterns": [{"match": ".", "type": "GAUGE"}]}}
+    },
+    "win_perf_counters": {
+      "curated": true,
+      "category": "System",
+      "popular": true,
+      "measurements": {
+        "win_cpu": {
+          "category": "CPU",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows Processor object per processor and _Total (formatted values, as in the Telegraf sample configuration)",
+          "fields": {
+            "Percent_Idle_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "idle", "description": "% Idle Time"},
+            "Percent_Interrupt_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "interrupt", "description": "% Interrupt Time"},
+            "Percent_Privileged_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "privileged", "description": "% Privileged Time"},
+            "Percent_User_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "user", "description": "% User Time"},
+            "Percent_Processor_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "processor", "description": "% Processor Time"},
+            "Percent_DPC_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "dpc", "description": "% DPC Time"}
+          }
+        },
+        "win_disk": {
+          "category": "Storage",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows LogicalDisk object per volume and _Total",
+          "fields": {
+            "Percent_Idle_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "idle", "description": "% Idle Time"},
+            "Percent_Disk_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "disk_time", "description": "% Disk Time"},
+            "Percent_Disk_Read_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "read_time", "description": "% Disk Read Time"},
+            "Percent_Disk_Write_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "write_time", "description": "% Disk Write Time"},
+            "Percent_User_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "user_time", "description": "% User Time"},
+            "Percent_Free_Space": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "free_pct", "description": "% Free Space"},
+            "Current_Disk_Queue_Length": {"type": "GAUGE", "value_type": "float", "unit": "requests", "min": 0, "ds_name": "queue", "description": "Current Disk Queue Length"},
+            "Free_Megabytes": {"type": "GAUGE", "value_type": "float", "unit": "megabytes", "min": 0, "ds_name": "free_mb", "description": "Free Megabytes"}
+          }
+        },
+        "win_diskio": {
+          "category": "Storage",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows PhysicalDisk object per disk and _Total; the /sec counters are already rates",
+          "fields": {
+            "Disk_Read_Bytes_persec": {"type": "GAUGE", "value_type": "float", "unit": "bytes/s", "min": 0, "ds_name": "read_bytes", "description": "Disk Read Bytes/sec"},
+            "Disk_Write_Bytes_persec": {"type": "GAUGE", "value_type": "float", "unit": "bytes/s", "min": 0, "ds_name": "write_bytes", "description": "Disk Write Bytes/sec"},
+            "Disk_Reads_persec": {"type": "GAUGE", "value_type": "float", "unit": "operations/s", "min": 0, "ds_name": "reads", "description": "Disk Reads/sec"},
+            "Disk_Writes_persec": {"type": "GAUGE", "value_type": "float", "unit": "operations/s", "min": 0, "ds_name": "writes", "description": "Disk Writes/sec"},
+            "Current_Disk_Queue_Length": {"type": "GAUGE", "value_type": "float", "unit": "requests", "min": 0, "ds_name": "queue", "description": "Current Disk Queue Length"},
+            "Percent_Disk_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "ds_name": "disk_time", "description": "% Disk Time; can exceed 100 on disks that serve requests in parallel"},
+            "Percent_Disk_Read_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "ds_name": "read_time", "description": "% Disk Read Time"},
+            "Percent_Disk_Write_Time": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "ds_name": "write_time", "description": "% Disk Write Time"}
+          }
+        },
+        "win_net": {
+          "category": "Network",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows Network Interface object per adapter; the /sec counters are rates, the discard and error counters are totals",
+          "fields": {
+            "Bytes_Received_persec": {"type": "GAUGE", "value_type": "float", "unit": "bytes/s", "min": 0, "ds_name": "bytes_recv", "description": "Bytes Received/sec"},
+            "Bytes_Sent_persec": {"type": "GAUGE", "value_type": "float", "unit": "bytes/s", "min": 0, "ds_name": "bytes_sent", "description": "Bytes Sent/sec"},
+            "Packets_Received_persec": {"type": "GAUGE", "value_type": "float", "unit": "packets/s", "min": 0, "ds_name": "packets_recv", "description": "Packets Received/sec"},
+            "Packets_Sent_persec": {"type": "GAUGE", "value_type": "float", "unit": "packets/s", "min": 0, "ds_name": "packets_sent", "description": "Packets Sent/sec"},
+            "Packets_Received_Discarded": {"type": "COUNTER", "value_type": "float", "unit": "packets", "ds_name": "drop_in", "description": "Packets Received Discarded since the adapter started"},
+            "Packets_Outbound_Discarded": {"type": "COUNTER", "value_type": "float", "unit": "packets", "ds_name": "drop_out", "description": "Packets Outbound Discarded since the adapter started"},
+            "Packets_Received_Errors": {"type": "COUNTER", "value_type": "float", "unit": "packets", "ds_name": "err_in", "description": "Packets Received Errors since the adapter started"},
+            "Packets_Outbound_Errors": {"type": "COUNTER", "value_type": "float", "unit": "packets", "ds_name": "err_out", "description": "Packets Outbound Errors since the adapter started"}
+          }
+        },
+        "win_system": {
+          "category": "System",
+          "index": "",
+          "tags": ["objectname"],
+          "description": "Windows System object",
+          "fields": {
+            "Context_Switches_persec": {"type": "GAUGE", "value_type": "float", "unit": "switches/s", "min": 0, "ds_name": "context_switches", "description": "Context Switches/sec"},
+            "System_Calls_persec": {"type": "GAUGE", "value_type": "float", "unit": "calls/s", "min": 0, "ds_name": "system_calls", "description": "System Calls/sec"},
+            "Processor_Queue_Length": {"type": "GAUGE", "value_type": "float", "unit": "threads", "min": 0, "ds_name": "proc_queue", "description": "Processor Queue Length"},
+            "System_Up_Time": {"type": "GAUGE", "value_type": "float", "unit": "seconds", "min": 0, "ds_name": "uptime", "description": "System Up Time"}
+          }
+        },
+        "win_mem": {
+          "category": "Memory",
+          "index": "",
+          "tags": ["objectname"],
+          "description": "Windows Memory object",
+          "fields": {
+            "Available_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "available", "description": "Available Bytes"},
+            "Cache_Faults_persec": {"type": "GAUGE", "value_type": "float", "unit": "faults/s", "min": 0, "ds_name": "cache_faults", "description": "Cache Faults/sec"},
+            "Demand_Zero_Faults_persec": {"type": "GAUGE", "value_type": "float", "unit": "faults/s", "min": 0, "ds_name": "demand_zero", "description": "Demand Zero Faults/sec"},
+            "Page_Faults_persec": {"type": "GAUGE", "value_type": "float", "unit": "faults/s", "min": 0, "ds_name": "page_faults", "description": "Page Faults/sec"},
+            "Pages_persec": {"type": "GAUGE", "value_type": "float", "unit": "pages/s", "min": 0, "ds_name": "pages", "description": "Pages/sec"},
+            "Transition_Faults_persec": {"type": "GAUGE", "value_type": "float", "unit": "faults/s", "min": 0, "ds_name": "transition", "description": "Transition Faults/sec"},
+            "Pool_Nonpaged_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "pool_nonpaged", "description": "Pool Nonpaged Bytes"},
+            "Pool_Paged_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "pool_paged", "description": "Pool Paged Bytes"},
+            "Standby_Cache_Reserve_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "standby_reserve", "description": "Standby Cache Reserve Bytes"},
+            "Standby_Cache_Normal_Priority_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "standby_normal", "description": "Standby Cache Normal Priority Bytes"},
+            "Standby_Cache_Core_Bytes": {"type": "GAUGE", "value_type": "float", "unit": "bytes", "min": 0, "ds_name": "standby_core", "description": "Standby Cache Core Bytes"}
+          }
+        },
+        "win_swap": {
+          "category": "Memory",
+          "index": "instance",
+          "tags": ["instance", "objectname"],
+          "description": "Windows Paging File object per paging file and _Total",
+          "fields": {
+            "Percent_Usage": {"type": "GAUGE", "value_type": "float", "unit": "percent", "min": 0, "max": 100, "ds_name": "usage", "description": "% Usage"}
+          }
+        }
+      }
+    }
+  }
+}

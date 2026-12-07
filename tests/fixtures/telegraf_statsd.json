@@ -1,0 +1,8 @@
+{
+ "metrics": [
+  {"fields": {"value": 12}, "name": "api_requests", "tags": {"host": "192.0.2.60", "metric_type": "counter"}, "timestamp": 1764979200},
+  {"fields": {"value": 42}, "name": "queue_depth", "tags": {"host": "192.0.2.60", "metric_type": "gauge"}, "timestamp": 1764979200},
+  {"fields": {"90_percentile": 41.5, "count": 128, "lower": 2.1, "mean": 18.4, "median": 15.2, "stddev": 9.8, "sum": 2355.2, "upper": 97.3}, "name": "db_query", "tags": {"host": "192.0.2.60", "metric_type": "timing"}, "timestamp": 1764979200},
+  {"fields": {"value": 7}, "name": "unique_users", "tags": {"host": "192.0.2.60", "metric_type": "set"}, "timestamp": 1764979200}
+ ]
+}

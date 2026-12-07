@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-10-07 16:17-0400\n"
+"POT-Creation-Date: 2026-12-07 10:28-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Serbian <developers@cacti.net>\n"
@@ -17,10 +17,142 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
-#: includes/functions.php
+#: includes/attach.php
+msgid "Hostname, Description or SNMP System Name"
+msgstr "Име домаћина, опис или SNMP системско име"
+
+#: includes/attach.php stream_rules.php
+msgid "Hostname"
+msgstr "Име домаћина"
+
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "Опис"
+
+#: includes/attach.php
+msgid "SNMP System Name"
+msgstr "SNMP системско име"
+
+#: includes/attach.php
 #, php-format
-msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
-msgstr "Откривен је collectd ток са домаћина %s са агентом %s, али је формат подешен на Collectd. Промените 'Format \"JSON\"' у датотеци collectd.conf и поново покрените!"
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Cacti Stream пошиљалац %s одговара већем броју уређаја"
+
+#: includes/collectors.php
+msgid "OK"
+msgstr "ОК"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Премештање"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "Провера два прикупљача"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "Шаље двама прикупљачима"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "Два пошиљаоца, једно име"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Заједничка тема брокера"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Пречесто премештање"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "Прикупљач онемогућен"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Непознат прикупљач"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Потребно премештање"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Чекање на прикупљач"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Прикупљач није активан"
+
+#: includes/collectors.php
+#, php-format
+msgid "Cacti Stream Device %s needs attention: %s"
+msgstr "Cacti уређај тока %s захтева пажњу: %s"
+
+#: includes/collectors.php
+#, php-format
+msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
+msgstr "Уређај тока %s (ID уређаја %d, прикупљач података %d) захтева пажњу."
+
+#: includes/collectors.php
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Аутоматска премештања овог уређаја између прикупљача података заустављена су док се ово не реши.  Погледајте Токови података > Уређаји."
+
+#: includes/core.php
+#, php-format
+msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgstr ""
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr "%d минут"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d минута"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "%d сат"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "%d сати"
+
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 сат"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 дан"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d дана"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 недеља"
 
 #: setup.php
 msgid "Data Stream Administration"
@@ -34,19 +166,27 @@ msgstr "Прикупљање података"
 msgid "Data Streams"
 msgstr "Токови података"
 
-#: setup.php stream_providers.php stream_templates.php
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "Провајдери"
 
 #: setup.php stream_receivers.php
 msgid "Receivers"
-msgstr "Примаоци"
+msgstr "Пријемници"
 
 #: setup.php stream_devices.php stream_providers.php stream_receivers.php
 msgid "Devices"
 msgstr "Уређаји"
 
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Извори података"
+
 #: setup.php
+msgid "Device Rules"
+msgstr "Правила уређаја"
+
+#: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Шаблони"
 
@@ -70,6 +210,22 @@ msgstr "(прикажи)"
 msgid "(save)"
 msgstr "(сачувај)"
 
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "Извори података токова"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "Правила уређаја токова"
+
+#: setup.php
+msgid "(edit)"
+msgstr "(измени)"
+
+#: setup.php
+msgid "Actions"
+msgstr "Акције"
+
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
 msgstr "Пријемници токова"
@@ -83,48 +239,114 @@ msgid "Enable Device Automation"
 msgstr "Омогући аутоматизацију уређаја"
 
 #: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
-msgstr "Ако желите да се уређаји из токова додају у Cacti, означите ово поље."
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Означите ово поље ако желите да се уређаји токова додају у Cacti.  Правила у Токови података > Правила уређаја одређују шаблон уређаја, локацију, положај и друге вредности нових уређаја или игноришу пошиљаоце."
 
 #: setup.php
-msgid "Stream Device Automation Tag Mapping"
-msgstr "Мапирање ознака за аутоматизацију уређаја из токова"
+msgid "Create Graphs from Stream Data"
+msgstr "Креирај графиконе из података токова"
 
 #: setup.php
-msgid "Enable Device Tag Detection"
-msgstr "Омогући откривање ознака уређаја"
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "Креира графиконе уређаја чим стигну подаци које приказују, без обзира на то шта наводи његов шаблон уређаја: графикон података токова када је примљено поље сваког од његових извора података, као и графиконе упита података токова за сваку инстанцу која шаље извештаје.  Графикон који је обрисан не креира се поново.  Полер токова их креира на главном серверу, неколико стотина уређаја по циклусу прикупљања."
 
 #: setup.php
-msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
-msgstr "Ако желите да Stream сервис поставља кључне метаподатке Cacti уређаја, означите ово поље и подесите називе ознака испод."
+msgid "Keep Latest Metric Values"
+msgstr "Чувај најновије вредности метрика"
 
 #: setup.php
-msgid "Site Tag Name"
-msgstr "Назив ознаке локације (Site)"
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "Најновија вредност сваке метрике чува се за странице уређаја, метрика и упита података.  Вредности које престану да стижу уклањају се након овог времена.  Инстанца упита података токова која престане да шаље извештаје тада губи свој индекс, а њени графикони постају сирочад, као што се дешава када нестане SNMP индекс."
 
 #: setup.php
-msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
-msgstr "Ако желите аутоматски да поставите Cacti локацију (Site), овај назив ознаке ће се користити за аутоматизацију креирања и мапирања локације."
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "Прослеђуј вредности токова додацима за прагове"
 
 #: setup.php
-msgid "Location Tag Name"
-msgstr "Назив ознаке места (Location)"
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Прослеђуј сваку вредност уписану у извор података тока додацима који читају прозиване вредности, као што је thold, као што то ради Cacti полер.  Уклоните ознаку да бисте уштедели ресурсе на оптерећеним системима без таквих додатака."
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Истек времена за недоступност уређаја тока"
 
 #: setup.php
-msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
-msgstr "Ако желите аутоматски да поставите Cacti место (Location), овај назив ознаке ће се користити за аутоматизацију креирања и мапирања места."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "Уређај тока је недоступан када од њега током овог времена нису стигли подаци.  Сваки уређај може да замени ову вредност.  Као и за прозиване уређаје, затим се примењују бројачи неуспелих ping провера и опоравка из Подешавања > Полер, једна провера по циклусу прозивања."
 
 #: setup.php
-msgid "External ID Tag Name"
-msgstr "Назив ознаке спољног ID-а"
+msgid "Existing Devices"
+msgstr "Постојећи уређаји"
 
 #: setup.php
-msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
-msgstr "Ако желите аутоматски да поставите Cacti спољни ID, овај назив ознаке ће се користити за аутоматизацију креирања и мапирања спољног ID-а."
+msgid "Attach to Existing Devices"
+msgstr "Повезивање са постојећим уређајима"
+
+#: setup.php
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
+msgstr "Нови пошиљалац чије име одговара уређају који није уређај тока, као што је SNMP прозивани рутер који такође шаље телеметрију, чува своје податке на том уређају уместо на сопственом уређају тока.  Уређај задржава свој шаблон уређаја, метод провере доступности и прикупљач података, и добија упите података из шаблона уређаја пошиљаоца.  Име домаћина или SNMP системско име такође одговара као први део потпуно квалификованог имена.  Када више уређаја одговара, ниједан се не бира.  Правила уређаја могу да повежу пошиљаоце по другим именима."
+
+#: setup.php
+msgid "Never, Only Stream Devices"
+msgstr "Никад, само уређаји токова"
+
+#: setup.php
+msgid "By Hostname or Address"
+msgstr "По имену домаћина или адреси"
+
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "По имену домаћина, адреси, опису или SNMP системском имену"
+
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "Креирај дуплиране графиконе интерфејса"
+
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "Када се пошиљалац повеже са уређајем који већ има графиконе SNMP интерфејса, аутоматизација изоставља графиконе интерфејса пошиљаоца, који би их понављали.  Њихови упити података се ипак додају, па се графикони могу креирати на страници Креирање графикона.  Означите да би их аутоматизација такође креирала."
+
+#: setup.php
+msgid "Data Collectors"
+msgstr "Прикупљачи података"
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Аутоматски премештај уређаје токова"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Уређај тока припада прикупљачу података чији пријемник тока прима његове податке и не може се ручно преместити.  Када његов пошиљалац почне да шаље податке другом прикупљачу података, уређај се премешта тамо.  Уклоните ознаку да би такви уређаји уместо тога били означени у Токови података > Уређаји."
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "Премештања дневно"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Уређај који се премести оволико пута у току дана престаје да се премешта и захтева пажњу, јер његов пошиљалац стално мења прикупљаче података."
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "Е-пошта за ескалацију"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Адресе е-поште раздвојене зарезом које се обавештавају када уређај тока захтева пажњу, на пример када пошиљалац истовремено шаље податке двама прикупљачима података.  Оставите празно да би се само уписало у дневник."
 
 #: setup.php
 msgid "Stream"
-msgstr "Ток (Stream)"
+msgstr "Ток"
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgstr "Уређај тока је недоступан када од њега током овог времена нису стигли подаци.  На прозиваном уређају који такође напајају пошиљаоци, њихови извори података утихну после овог времена, што thold приказује као недоступно; полер и даље одлучује да ли је уређај доступан."
+
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "Подешавање тока (%s)"
 
 #: stream.php
 msgid "Unsupported Stream Feed"
@@ -168,16 +390,16 @@ msgid "Telegraf HTTP"
 msgstr "Telegraf HTTP"
 
 #: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
 msgid "The following Stream Protocols are currently under Development:"
 msgstr "Следећи протоколи токова су тренутно у развоју:"
 
 #: stream.php
 msgid "Collectd MQTT"
 msgstr "Collectd MQTT"
-
-#: stream.php
-msgid "Collectd HTTP"
-msgstr "Collectd HTTP"
 
 #: stream.php
 msgid "Statsd MQTT"
@@ -187,27 +409,157 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_templates.php
+msgid "All"
+msgstr "Све"
+
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "Прима"
+
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "Без података"
+
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "Никада примљено"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "Уређај недоступан"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Уређај онемогућен"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "Претражи"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "Уређај"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "Стање"
+
+#: stream_data_sources.php stream_templates.php
+msgid "Rows"
+msgstr "Редови"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Default"
+msgstr "Подразумевано"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Go"
+msgstr "Иди"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Clear"
+msgstr "Очисти"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Прима: %s, без података: %s, никада примљено: %s, уређај недоступан: %s, уређај онемогућен: %s.  Извор података је без података када није примио вредност дуже од истека времена за недоступност уређаја тока за свој уређај (подразумевано %s).  Вредности онемогућених уређаја се одбацују; Токови података > Уређаји показује да ли њихови пошиљаоци и даље шаљу податке."
+
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "Извор података"
+
+#: stream_data_sources.php
+msgid "Data Template"
+msgstr "Шаблон података"
+
+#: stream_data_sources.php
+msgid "Last Received"
+msgstr "Последњи пријем"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Када је овај прикупљач података последњи пут примио вредност за извор података."
+
+#: stream_data_sources.php
+msgid "Last Sample"
+msgstr "Последњи узорак"
+
+#: stream_data_sources.php
+msgid "The time the sender gave its newest value."
+msgstr "Време које је пошиљалац навео за своју најновију вредност."
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr "Без података већ"
+
+#: stream_data_sources.php
+msgid "Timeout"
+msgstr "Истек времена"
+
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Никада"
+
+#: stream_data_sources.php
+msgid "No Stream Data Sources"
+msgstr "Нема извора података токова"
+
+#: stream_devices.php
+msgid "The sender is no longer reporting."
+msgstr "Пошиљалац више не шаље податке."
+
 #: stream_devices.php stream_metrics.php
 #, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr "Очишћено је %s застарелих записа неуправљаних метрика токова. Застарели значи да нису слали податке дуже од једног дана."
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "Очишћено је %s записа метрика токова који нису примљени дуже од %s."
+
+#: stream_devices.php
+#, php-format
+msgid "Detach Sender %s"
+msgstr "Одвоји пошиљаоца %s"
+
+#: stream_devices.php
+#, php-format
+msgid "Link Sender %s to a Device"
+msgstr "Повежи пошиљаоца %s са уређајем"
+
+#: stream_devices.php
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "Чувај податке овог пошиљаоца на постојећем уређају који није уређај тока, као што је SNMP прозивани рутер који такође шаље телеметрију.  Уређај задржава свој шаблон уређаја, метод провере доступности и прикупљач података, и добија упите података из шаблона уређаја пошиљаоца са следећим подацима.  Пријемницима треба до пет минута да примете промену.  Уређај тока који је пошиљалац до сада напајао престаје да прима податке и затим се може обрисати."
+
+#: stream_devices.php
+msgid "The Device to store the sender's data on."
+msgstr "Уређај на којем се чувају подаци пошиљаоца."
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "Престани да чуваш податке овог пошиљаоца на његовом уређају.  Пошиљалац се више не повезује са уређајем; када је аутоматизација уређаја омогућена, његови следећи подаци креирају сопствени уређај тока.  Уређај задржава графиконе и изворе података које је пошиљалац напајао, а они престају да примају податке.  Пријемницима треба до пет минута да примете промену."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "Пошиљалац %s је одвојен."
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "Изаберите уређај који није уређај тока."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "Пошиљалац %s је повезан.  Његов уређај добија упите података пошиљаоца са следећим подацима."
 
 #: stream_devices.php
 msgid "Stream Devices"
 msgstr "Уређаји токова"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Search"
-msgstr "Претражи"
-
-#: stream_devices.php stream_metrics.php
-msgid "Device"
-msgstr "Уређај"
-
-#: stream_devices.php stream_metrics.php stream_templates.php
-msgid "All"
-msgstr "Све"
 
 #: stream_devices.php stream_metrics.php
 msgid "Receiver"
@@ -217,28 +569,29 @@ msgstr "Пријемник"
 msgid "Class"
 msgstr "Класа"
 
+#: stream_devices.php
+msgid "Collector State"
+msgstr "Стање прикупљача"
+
+#: stream_devices.php
+msgid "Needs Attention"
+msgstr "Захтева пажњу"
+
+#: stream_devices.php
+msgid "Disabled, Still Receiving"
+msgstr "Онемогућено, и даље прима"
+
+#: stream_devices.php
+msgid "Attached to Polled Devices"
+msgstr "Повезани са прозиваним уређајима"
+
 #: stream_devices.php stream_metrics.php stream_providers.php
 #: stream_receivers.php
-msgid "Default"
-msgstr "Подразумевано"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Go"
-msgstr "Иди"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
 msgid "Set/Refresh Filters"
 msgstr "Постави/освежи филтере"
 
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
-msgid "Clear"
-msgstr "Очисти"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php stream_templates.php
+#: stream_receivers.php
 msgid "Clear Filters"
 msgstr "Очисти филтере"
 
@@ -257,6 +610,26 @@ msgstr "Назив пријемника"
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "The name of this Stream Receiver."
 msgstr "Назив овог пријемника токова."
+
+#: stream_devices.php
+msgid "Received By"
+msgstr "Примио"
+
+#: stream_devices.php
+msgid "The Data Collector that last received data from this sender."
+msgstr "Прикупљач података који је последњи примио податке од овог пошиљаоца."
+
+#: stream_devices.php
+msgid "Data Collector"
+msgstr "Прикупљач података"
+
+#: stream_devices.php
+msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgstr "Прикупљач података Cacti уређаја.  Уређај тока се сам премешта на прикупљач података који прима његове податке."
+
+#: stream_devices.php
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "Да ли се уређај премешта на други прикупљач података или захтева пажњу јер се прикупљачи података који га примају не слажу.  Задржите показивач за детаље."
 
 #: stream_devices.php
 msgid "Device (hostname)"
@@ -299,8 +672,8 @@ msgid "The number of current classes stored per interval."
 msgstr "Број тренутних класа сачуваних по интервалу."
 
 #: stream_devices.php
-msgid "The number of current metrics stored per interval."
-msgstr "Број тренутних метрика сачуваних по интервалу."
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "Број тренутних метрика сачуваних по интервалу и колико њих не користи ниједан шаблон графикона, наведених у Токови података > Метрике."
 
 #: stream_devices.php
 msgid "Class Names"
@@ -319,8 +692,15 @@ msgstr "Последње уочено"
 msgid "The last time this Stream Provider inserted records into Cacti."
 msgstr "Последњи пут када је овај провајдер токова уметнуо записе у Cacti."
 
+#: stream_devices.php
+msgid "Link"
+msgstr "Повежи"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "Повежите пошиљаоца са постојећим уређајем, као што је SNMP прозивани рутер који такође шаље телеметрију, или га одвојите."
+
 #: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_templates.php
 msgid "Streams"
 msgstr "Токови"
 
@@ -333,12 +713,81 @@ msgid "Device is already in Cacti"
 msgstr "Уређај је већ у систему Cacti"
 
 #: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "Уређаји %s одговарају овом пошиљаоцу, па се његови подаци не чувају.  Повежите га са једним од њих."
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "Више уређаја одговара"
+
+#: stream_devices.php
+msgid "Detached"
+msgstr "Одвојен"
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "Нема телеметрије"
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgstr "Ништа није примљено током %s.  Полер и даље одлучује да ли је уређај доступан."
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "Повезан, прима се на другом месту"
+
+#: stream_devices.php
+#, php-format
+msgid "The Device is polled by %s, and its sender reports to %s.  Its data is stored all the same, but if %s cannot reach the main server, the data is lost until it can.  Point the sender at the Device's own Data Collector to avoid that."
+msgstr "Уређај прозива %s, а његов пошиљалац шаље податке ка %s.  Подаци се ипак чувају, али ако %s не може да дође до главног сервера, подаци се губе док не успе.  Да бисте то избегли, усмерите пошиљаоца ка сопственом прикупљачу података уређаја."
+
+#: stream_devices.php
+msgid "Attached"
+msgstr "Повезан"
+
+#: stream_devices.php
+msgid "The sender's data is stored on this polled Device."
+msgstr "Подаци пошиљаоца се чувају на овом прозиваном уређају."
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "Одбачено вредности: %s, последња пре %s"
+
+#: stream_devices.php
+msgid "Disabled"
+msgstr "Онемогућено"
+
+#: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "%d без шаблона"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Метрике које не користи ниједан шаблон графикона"
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "Одвоји од његовог уређаја"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "Повежи са постојећим уређајем"
+
+#: stream_devices.php
 msgid "No Stream Devices Found"
 msgstr "Није пронађен ниједан уређај токова"
 
 #: stream_metrics.php
 msgid "Stream Metrics"
 msgstr "Метрике токова"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Шаблон"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -401,84 +850,115 @@ msgid "The Value that was stored for the Metric."
 msgstr "Вредност која је сачувана за метрику."
 
 #: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "Да ли неки шаблон графикона чува ову метрику и да ли је повезан са провајдером у Токови података > Шаблони.  Полер токова проверава нове метрике једном по циклусу прикупљања."
+
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
 msgstr "Није пронађена ниједна метрика токова"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "Нема шаблона графикона"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "Шаблон није повезан"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "Има графикон"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "Нема уређаја"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "Још није проверено"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Delete"
 msgstr "Обриши"
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Disable"
 msgstr "Онемогући"
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enable"
 msgstr "Омогући"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
+#, php-format
+msgid "The %s Provider cannot receive data over %s."
+msgstr "Провајдер %s не може да прима податке преко %s."
+
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Кликните на 'Настави' да обришете следећег провајдера токова."
 msgstr[1] "Кликните на 'Настави' да обришете све следеће провајдере токова."
 msgstr[2] "Кликните на 'Настави' да обришете све следеће провајдере токова."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Cancel"
 msgstr "Откажи"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Continue"
 msgstr "Настави"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Обриши провајдера токова"
 msgstr[1] "Обриши провајдере токова"
 msgstr[2] "Обриши провајдере токова"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "Кликните на 'Настави' да онемогућите следећег провајдера токова."
 msgstr[1] "Кликните на 'Настави' да онемогућите све следеће провајдере токова."
 msgstr[2] "Кликните на 'Настави' да онемогућите све следеће провајдере токова."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "Онемогући провајдера токова"
 msgstr[1] "Онемогући провајдере токова"
 msgstr[2] "Онемогући провајдере токова"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "Кликните на 'Настави' да омогућите следећег провајдера токова."
 msgstr[1] "Кликните на 'Настави' да омогућите све следеће провајдере токова."
 msgstr[2] "Кликните на 'Настави' да омогућите све следеће провајдере токова."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Омогући провајдера токова"
 msgstr[1] "Омогући провајдере токова"
 msgstr[2] "Омогући провајдере токова"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Provider Name"
 msgstr "Назив провајдера"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The Name for this Provider."
 msgstr "Назив овог провајдера."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Нови провајдер токова"
 
-#: stream_providers.php
+#: stream_providers.php stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "Провајдер"
 
@@ -487,12 +967,36 @@ msgid "The Provider plugin to use to process incoming data."
 msgstr "Додатак провајдера који се користи за обраду долазних података."
 
 #: stream_providers.php
+msgid "Telegraf"
+msgstr "Telegraf"
+
+#: stream_providers.php
 msgid "Collectd"
 msgstr "Collectd"
 
 #: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
+msgid "StatsD"
+msgstr "StatsD"
+
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
+
+#: stream_providers.php
+msgid "Shelly"
+msgstr "Shelly"
+
+#: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
+msgid "Sparkplug B"
+msgstr "Sparkplug B"
 
 #: stream_providers.php
 msgid "Method"
@@ -510,43 +1014,51 @@ msgstr "HTTP/HTTPS"
 msgid "MQTT"
 msgstr "MQTT"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enabled"
 msgstr "Омогућено"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
 msgstr "Ако желите привремено да онемогућите све токове који долазе од овог провајдера, опозовите избор овог поља."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Classes Observed"
 msgstr "Број уочених класа"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "Број уочених класа од овог провајдера токова."
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "Number of Feeds Observed"
-msgstr "Број уочених извора тока"
+msgstr "Број уочених фидова"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Број извора тока који тренутно стижу у овог провајдера токова."
+msgstr "Број фидова који тренутно стижу овом провајдеру токова."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Number of Data Sources Created"
 msgstr "Број креираних извора података"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "Број извора података мапираних на овог провајдера токова."
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed Active"
 msgstr "Последње уочено активно"
 
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_providers.php stream_receivers.php
 msgid "The last time that data was received by this Stream provider."
 msgstr "Последњи пут када је овај провајдер токова примио податке."
 
@@ -560,14 +1072,10 @@ msgid "Stream Provider [new]"
 msgstr "Провајдер токова [нови]"
 
 #: stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Никада"
-
-#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "In Use"
 msgstr "У употреби"
 
-#: stream_providers.php stream_templates.php
+#: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Назив овог провајдера токова."
 
@@ -597,11 +1105,11 @@ msgstr "Уграђени провајдери не могу се обрисат�
 
 #: stream_providers.php
 msgid "Feeds"
-msgstr "Токови података"
+msgstr "Фидови"
 
 #: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
-msgstr "Број токова података који користе овог провајдера токова."
+msgstr "Број фидова који користе овог провајдера токова."
 
 #: stream_providers.php
 msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
@@ -612,24 +1120,30 @@ msgid "The number of records that were inserted in the last minute for this Stre
 msgstr "Број записа уметнутих у последњем минуту за овог провајдера токова."
 
 #: stream_providers.php
-msgid "Data Sources"
-msgstr "Извори података"
-
-#: stream_providers.php
 msgid "The number of Graphs Templates using this Provider."
 msgstr "Број шаблона графикона који користе овог провајдера."
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "No"
 msgstr "Не"
 
-#: stream_providers.php stream_receivers.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Да"
 
 #: stream_providers.php
 msgid "No Stream Providers Found"
 msgstr "Није пронађен ниједан провајдер токова"
+
+#: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "Пријемник токова [измена: %s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgstr ""
 
 #: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
@@ -675,11 +1189,11 @@ msgstr[2] "Омогући пријемнике токова"
 
 #: stream_receivers.php
 msgid "Poller Name"
-msgstr "Назив прикупљача"
+msgstr "Назив полера"
 
 #: stream_receivers.php
 msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Cacti прикупљач који ће покретати сервис пријемника токова."
+msgstr "Cacti полер који ће покретати сервис пријемника токова."
 
 #: stream_receivers.php
 msgid "The Stream Provider sending data to Cacti"
@@ -690,16 +1204,16 @@ msgid "Server Name"
 msgstr "Назив сервера"
 
 #: stream_receivers.php
-msgid "The server hostname to connect to."
-msgstr "Назив домаћина сервера на који се повезује."
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "Име домаћина сервера на који се повезује.  За UDP пријемник, локална адреса на којој се слуша; 0.0.0.0 слуша на свакој IPv4 адреси, а :: на свакој адреси."
 
 #: stream_receivers.php
 msgid "Port Number"
 msgstr "Број порта"
 
 #: stream_receivers.php
-msgid "The server port to connect to."
-msgstr "Порт сервера на који се повезује."
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "Порт сервера на који се повезује.  За UDP пријемник, порт на којем се слуша; statsd користи 8125."
 
 #: stream_receivers.php
 msgid "User Name"
@@ -714,16 +1228,54 @@ msgid "User Password"
 msgstr "Лозинка корисника"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "Лозинка корисника за везу, ако постоји."
+msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
 
 #: stream_receivers.php
 msgid "Connection Topic"
-msgstr "Тема везе (Topic)"
+msgstr "Тема везе"
 
 #: stream_receivers.php
-msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
-msgstr "За изворе типа AMQP као што су MQTT, Redis, Kafka итд., назив теме (Topic)."
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "За MQTT, тема; пријемник се претплаћује на <topic>/#.  За AMQP, размењивач (exchange); пријемник везује свој ред за њега кључем #."
+
+#: stream_receivers.php
+msgid "Bearer Token"
+msgstr "Bearer токен"
+
+#: stream_receivers.php
+#, fuzzy
+msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
+msgstr "За HTTP/HTTPS провајдере, опциони токен који сваки захтев мора да достави у заглављу 'Authorization: Bearer <token>'.  Оставите празно да би се прихватали захтеви без токена."
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd шаље стопе"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "Означите када је опција StoreRates програма collectd постављена на true за овај пријемник, тако да бројачи стижу као вредности по секунди.  Подразумевано је у collectd false за write_http и AMQP, а true за MQTT."
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "Интервал пражњења"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "Колико често се statsd вредности агрегирају и чувају, као flushInterval statsd демона.  Ускладите га са профилом извора података, 1 минут за шаблоне уређаја токова.  HTTP/HTTPS пријемници уместо тога празне у сваком циклусу прозивања."
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d секунди"
 
 #: stream_receivers.php
 msgid "Number of Metrics Observed"
@@ -795,8 +1347,330 @@ msgid "The number of Graphs Templates using this Receiver."
 msgstr "Број шаблона графикона који користе овај пријемник."
 
 #: stream_receivers.php
+msgid "Yes, Blocked"
+msgstr ""
+
+#: stream_receivers.php
 msgid "No Stream Receivers"
 msgstr "Нема пријемника токова"
+
+#: stream_rules.php
+msgid "Duplicate"
+msgstr "Дуплирај"
+
+#: stream_rules.php
+msgid "Apply to Existing Stream Devices"
+msgstr "Примени на постојеће уређаје токова"
+
+#: stream_rules.php
+msgid "Stream Setting"
+msgstr "Подешавање тока"
+
+#: stream_rules.php
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Замене: |host|, |host:N| (N-та група хватања из маске имена домаћина), |address|, |provider| и |tag:name|.  Оставите празно за подразумевану вредност Cacti."
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "Правило"
+
+#: stream_rules.php
+msgid "Name"
+msgstr "Назив"
+
+#: stream_rules.php
+msgid "A name for this rule."
+msgstr "Назив овог правила."
+
+#: stream_rules.php
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "Правила се проверавају редом, а прво омогућено правило које се подудара са новим пошиљаоцем одређује његов уређај."
+
+#: stream_rules.php
+msgid "Match"
+msgstr "Подударање"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "Подударај само пошиљаоце овог провајдера."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "Било који"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Подударање имена домаћина"
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Како се тумачи маска имена домаћина.  Џокер користи * и ?, од којих се сваки може користити као |host:N|.  Регуларни израз не разликује велика и мала слова и није усидрен осим ако не користи ^ и $."
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "Било које име домаћина"
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Џокер"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Регуларни израз"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Маска имена домаћина"
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Маска са којом пријављено име домаћина мора да се подудара, на пример web-* или ^(nyc|lon)-r(\\d+)-."
+
+#: stream_rules.php
+msgid "Address Networks"
+msgstr "Мреже адреса"
+
+#: stream_rules.php
+msgid "Addresses and CIDR networks, separated by commas or spaces, that the sender must be in.  For HTTPS this is the address the data came from; MQTT and AMQP only reveal their broker, so their hostname is resolved instead."
+msgstr "Адресе и CIDR мреже, раздвојене зарезима или размацима, у којима пошиљалац мора да буде.  За HTTPS ово је адреса са које су подаци стигли; MQTT и AMQP откривају само свој брокер, па се уместо тога разрешава име домаћина."
+
+#: stream_rules.php
+msgid "Tag Name"
+msgstr "Назив ознаке"
+
+#: stream_rules.php
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Ознака коју пошиљалац мора да има, на пример datacenter."
+
+#: stream_rules.php
+msgid "Tag Value Pattern"
+msgstr "Маска вредности ознаке"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Регуларни израз без разликовања великих и малих слова коме вредност ознаке мора да одговара.  Оставите празно да би се захтевало само постојање ознаке."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Игнориши пошиљаоца"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Не прави уређаје за подударне пошиљаоце.  Њихови подаци се и даље примају и приказују у Токови података."
+
+#: stream_rules.php
+msgid "Attach To Existing Device"
+msgstr "Повежи са постојећим уређајем"
+
+#: stream_rules.php
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "Чувај податке пошиљаоца на постојећем уређају који није уређај тока, као што је SNMP прозивани рутер који такође шаље телеметрију, пронађеном по овој колони.  Уређај задржава свој шаблон уређаја, метод провере доступности и прикупљач података, и добија упите података из шаблона уређаја пошиљаоца.  Када више уређаја одговара, ниједан се не бира и пошиљалац захтева пажњу у Токови података > Уређаји.  Када ниједан не одговара, креира се нови уређај као што је описано испод."
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "Не, користи подешавање Повезивање са постојећим уређајима"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "Име постојећег уређаја"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "Име које се тражи.  Име домаћина или SNMP системско име такође одговара као први део потпуно квалификованог имена."
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Нови уређај"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Шаблон уређаја"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Шаблон уређаја, а са њим и класа уређаја, за нове уређаје."
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Подразумевано за провајдера"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "Опис уређаја."
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Локација"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "Назив локације.  Нови назив прави локацију."
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Положај"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "Положај уређаја."
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "Спољни ID"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "Спољни ID уређаја."
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Колико дуго уређај може бити без података пре него што се сматра недоступним."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Маска имена домаћина није исправна."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Маска вредности ознаке није исправан регуларни израз."
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "Мреже адреса морају бити IP адресе или CIDR мреже."
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (копија)"
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "%d уређај тока је ажуриран."
+msgstr[1] "%d уређаја токова су ажурирана."
+msgstr[2] "%d уређаја токова је ажурирано."
+
+#: stream_rules.php
+msgid "Click 'Continue' to delete the following Stream Device Rule."
+msgid_plural "Click 'Continue' to delete the following Stream Device Rules."
+msgstr[0] "Кликните на 'Настави' да бисте обрисали следеће правило уређаја токова."
+msgstr[1] "Кликните на 'Настави' да бисте обрисали следећа правила уређаја токова."
+msgstr[2] "Кликните на 'Настави' да бисте обрисали следећа правила уређаја токова."
+
+#: stream_rules.php
+msgid "Click 'Continue' to disable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
+msgstr[0] "Кликните на 'Настави' да бисте онемогућили следеће правило уређаја токова."
+msgstr[1] "Кликните на 'Настави' да бисте онемогућили следећа правила уређаја токова."
+msgstr[2] "Кликните на 'Настави' да бисте онемогућили следећа правила уређаја токова."
+
+#: stream_rules.php
+msgid "Click 'Continue' to enable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
+msgstr[0] "Кликните на 'Настави' да бисте омогућили следеће правило уређаја токова."
+msgstr[1] "Кликните на 'Настави' да бисте омогућили следећа правила уређаја токова."
+msgstr[2] "Кликните на 'Настави' да бисте омогућили следећа правила уређаја токова."
+
+#: stream_rules.php
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "Кликните на 'Настави' да бисте дуплирали следеће правило уређаја токова.  Копија је онемогућена."
+msgstr[1] "Кликните на 'Настави' да бисте дуплирали следећа правила уређаја токова.  Копије су онемогућене."
+msgstr[2] "Кликните на 'Настави' да бисте дуплирали следећа правила уређаја токова.  Копије су онемогућене."
+
+#: stream_rules.php
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Кликните на 'Настави' да бисте применили следећа правила на постојеће уређаје токова којима су она прво подударно правило.  Вредности које правила постављају замењују тренутне вредности уређаја, укључујући и ручно измењене.  Правила игнорисања не мењају постојеће уређаје."
+
+#: stream_rules.php
+#, php-format
+msgid "Stream Device Rule [edit: %s]"
+msgstr "Правило уређаја токова [измена: %s]"
+
+#: stream_rules.php
+msgid "Stream Device Rule [new]"
+msgstr "Правило уређаја токова [ново]"
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "Пошиљаоци са којима се ово правило подудара"
+
+#: stream_rules.php
+msgid "Sender"
+msgstr "Пошиљалац"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "Адреса"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "Игнорисан"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "Повежи са %s"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "Више уређаја одговара: %s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Ново"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Ниједан пошиљалац који шаље податке се не подудара са овим правилом."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "Још пошиљалаца се подудара: %d, али се са њима прво подудара раније правило."
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Рег. израз"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Правила одређују како нови пошиљаоци постају Cacti уређаји када је аутоматизација уређаја омогућена у Подешавања > Ток.  Проверавају се редом и примењује се прво омогућено подударно правило.  Пошиљаоци који се не подударају ни са једним правилом добијају подразумеване вредности свог провајдера."
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Назив правила"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Мреже"
+
+#: stream_rules.php
+msgid "Tag"
+msgstr "Ознака"
+
+#: stream_rules.php
+msgid "Order"
+msgstr "Редослед"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach by %s"
+msgstr "Повежи по %s"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "Помери надоле"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "Помери нагоре"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "Нема правила уређаја токова"
 
 #: stream_templates.php
 msgid "Associate"
@@ -808,74 +1682,166 @@ msgstr "Развежи"
 
 #: stream_templates.php
 #, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "Шаблон тока [измена: %s]"
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "Повезано шаблона графикона: %d.  Полер токова креира њихове графиконе тамо где су њихови подаци стигли."
 
 #: stream_templates.php
-msgid "Stream Template [new]"
-msgstr "Шаблон тока [нови]"
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "Развезано шаблона графикона: %d.  Од њих се не креирају нови графикони; постојећи графикони се задржавају."
 
 #: stream_templates.php
-msgid "Stream Provider Templates"
-msgstr "Шаблони провајдера токова"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Кликните на 'Настави' да бисте повезали следеће шаблоне графикона са њиховим провајдерима.  Полер токова затим креира њихове графиконе на сваком уређају чији су подаци за њих стигли."
 
 #: stream_templates.php
-msgid "Template Association"
-msgstr "Повезивање шаблона"
-
-#: stream_templates.php
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr "Ако су овај шаблон графикона и шаблон података повезани са овим провајдером токова, овај шаблон ће бити приказан као повезан."
-
-#: stream_templates.php
-msgid "Detected Class"
-msgstr "Откривена класа"
-
-#: stream_templates.php
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr "На основу долазних токова података, која класа одговара овом шаблону графикона."
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Кликните на 'Настави' да бисте развезали следеће шаблоне графикона од њихових провајдера.  Од њих се неће креирати нови графикони; постојећи графикони се задржавају."
 
 #: stream_templates.php
 msgid "Graph Template"
 msgstr "Шаблон графикона"
 
 #: stream_templates.php
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Назив шаблона графикона који је мапиран на овог провајдера токова."
+msgid "Data Template or Data Query"
+msgstr "Шаблон података или упит података"
 
 #: stream_templates.php
-msgid "Data Template"
-msgstr "Шаблон података"
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "Повезани шаблони графикона добијају графиконе на сваком уређају чији су подаци за њих стигли.  Шаблон графикона који се још израђује треба да остане неповезан."
 
 #: stream_templates.php
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Назив шаблона података који је мапиран на овог провајдера токова."
+msgid "Association"
+msgstr "Повезивање"
 
 #: stream_templates.php
-msgid "Data Source Names"
-msgstr "Називи извора података"
+msgid "Set By"
+msgstr "Поставио"
 
 #: stream_templates.php
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr "Извори података/поља који су укључени из ове класе тока"
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "Испоручен: шаблон графикона из сопствених шаблона уређаја додатка, повезан приликом увоза.  Ручно: постављено на овој страници."
 
 #: stream_templates.php
-msgid "Unmapped"
-msgstr "Немапирано"
+msgid "Graphs"
+msgstr "Графикони"
+
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Графикони овог шаблона графикона у Cacti."
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "Шаблони токова"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "Повезан"
 
 #: stream_templates.php
 msgid "Not Associated"
 msgstr "Није повезано"
 
 #: stream_templates.php
-msgid "No Data"
-msgstr "Нема података"
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "Полер токова креира графиконе уређаја чим њихови подаци стигну, али само од шаблона графикона који су овде повезани са провајдером.  Шаблон графикона који још израђујете оставите неповезаним, а затим га повежите када буде спреман.  Шаблони графикона из сопствених шаблона уређаја додатка повезују се када се увезу.  Токови података > Метрике наводи податке које не користи ниједан шаблон графикона."
 
 #: stream_templates.php
-msgid "No Stream Provider Templates Found"
-msgstr "Није пронађен ниједан шаблон провајдера токова"
+msgid "Manual"
+msgstr "Ручно"
 
 #: stream_templates.php
+msgid "Shipped"
+msgstr "Испоручен"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Нема шаблона графикона од шаблона података токова или упита података токова"
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "Лозинка корисника за везу, ако постоји."
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Број тренутних метрика сачуваних по интервалу."
+
 #, php-format
-msgid "%s (Compatible)"
-msgstr "%s (компатибилно)"
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Шаблон тока [измена: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Шаблон тока [нови]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Шаблони провајдера токова"
+
+#~ msgid "Template Association"
+#~ msgstr "Повезивање шаблона"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Ако су овај шаблон графикона и шаблон података повезани са овим провајдером токова, овај шаблон ће бити приказан као повезан."
+
+#~ msgid "Detected Class"
+#~ msgstr "Откривена класа"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "На основу долазних токова података, која класа одговара овом шаблону графикона."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Назив шаблона графикона који је мапиран на овог провајдера токова."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Назив шаблона података који је мапиран на овог провајдера токова."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Називи извора података"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "Извори података/поља који су укључени из ове класе тока"
+
+#~ msgid "Unmapped"
+#~ msgstr "Немапирано"
+
+#~ msgid "No Data"
+#~ msgstr "Нема података"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Није пронађен ниједан шаблон провајдера токова"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (компатибилно)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "Очишћено је %s застарелих записа неуправљаних метрика токова. Застарели значи да нису слали податке дуже од једног дана."
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "Уређај тока је недоступан када од њега током овог времена нису стигли подаци."
+
+#, php-format
+#~ msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+#~ msgstr "Откривен је collectd ток са домаћина %s са агентом %s, али је формат подешен на Collectd. Промените 'Format \"JSON\"' у датотеци collectd.conf и поново покрените!"
+
+#~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+#~ msgstr "За изворе типа AMQP као што су MQTT, Redis, Kafka итд., назив теме (Topic)."
+
+#~ msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
+#~ msgstr "Ако желите да се уређаји из токова додају у Cacti, означите ово поље."
+
+#~ msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
+#~ msgstr "Ако желите да Stream сервис поставља кључне метаподатке Cacti уређаја, означите ово поље и подесите називе ознака испод."
+
+#~ msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
+#~ msgstr "Ако желите аутоматски да поставите Cacti спољни ID, овај назив ознаке ће се користити за аутоматизацију креирања и мапирања спољног ID-а."
+
+#~ msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
+#~ msgstr "Ако желите аутоматски да поставите Cacti место (Location), овај назив ознаке ће се користити за аутоматизацију креирања и мапирања места."
+
+#~ msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
+#~ msgstr "Ако желите аутоматски да поставите Cacti локацију (Site), овај назив ознаке ће се користити за аутоматизацију креирања и мапирања локације."
+
+#~ msgid "The server hostname to connect to."
+#~ msgstr "Назив домаћина сервера на који се повезује."
+
+#~ msgid "The server port to connect to."
+#~ msgstr "Порт сервера на који се повезује."

@@ -1,0 +1,46 @@
+<interface>
+	<name>Shelly - Power Meter</name>
+	<description>The Power Meter that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>pm1</class>
+		<index_source>class_index</index_source>
+		<requires>apower</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Meter</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<apower>
+			<name>Instantaneous active power</name>
+			<direction>output</direction>
+			<query_name>apower</query_name>
+		</apower>
+		<voltage>
+			<name>Voltage</name>
+			<direction>output</direction>
+			<query_name>voltage</query_name>
+		</voltage>
+		<current>
+			<name>Current</name>
+			<direction>output</direction>
+			<query_name>current</query_name>
+		</current>
+		<aenergy_total>
+			<name>aenergy.total: cumulative active energy, sent in Wh with 3 decimals, stored x1000 as mWh</name>
+			<direction>output</direction>
+			<query_name>aenergy_total</query_name>
+		</aenergy_total>
+		<ret_aenergy_total>
+			<name>ret_aenergy.total: cumulative returned active energy (Wh)</name>
+			<direction>output</direction>
+			<query_name>ret_aenergy_total</query_name>
+		</ret_aenergy_total>
+	</fields>
+</interface>

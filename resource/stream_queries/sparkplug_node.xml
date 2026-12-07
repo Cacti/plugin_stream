@@ -1,0 +1,30 @@
+<interface>
+	<name>Sparkplug B - Edge Node Metrics</name>
+	<description>The Edge Node Metrics that a Sparkplug B stream reports</description>
+	<stream>
+		<provider>sparkplug</provider>
+		<catalogue>sparkplug</catalogue>
+		<class>node</class>
+		<index_source>field</index_source>
+	</stream>
+	<index_order>metric</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<metric>
+			<name>Metric</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</metric>
+		<unit>
+			<name>Unit</name>
+			<direction>input</direction>
+			<query_name>tag:unit</query_name>
+		</unit>
+		<value>
+			<name>Value</name>
+			<direction>output</direction>
+			<query_name>value</query_name>
+		</value>
+	</fields>
+</interface>

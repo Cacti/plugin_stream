@@ -1,0 +1,35 @@
+<interface>
+	<name>Cisco IOS XR - Environment Sensors</name>
+	<description>The Environment Sensors that a Cisco IOS XR stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XR-envmon-oper:environmental-monitoring/rack/nodes/node/sensor-types/sensor-type/sensor-names/sensor-name</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<sensor_value>
+			<name>Sensor value; the unit depends on the sensor type tag</name>
+			<direction>output</direction>
+			<query_name>sensor_value</query_name>
+		</sensor_value>
+		<major_high_threshold>
+			<name>Major high threshold</name>
+			<direction>output</direction>
+			<query_name>major_high_threshold</query_name>
+		</major_high_threshold>
+		<critical_high_threshold>
+			<name>Critical high threshold</name>
+			<direction>output</direction>
+			<query_name>critical_high_threshold</query_name>
+		</critical_high_threshold>
+	</fields>
+</interface>

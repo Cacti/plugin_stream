@@ -1,0 +1,35 @@
+<interface>
+	<name>Cisco IOS XR - CPU</name>
+	<description>The CPU that a Cisco IOS XR stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XR-wdsysmon-fd-oper:system-monitoring/cpu-utilization</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>node_name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<node_name>
+			<name>Node</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</node_name>
+		<total_cpu_one_minute>
+			<name>CPU utilization over one minute</name>
+			<direction>output</direction>
+			<query_name>total_cpu_one_minute</query_name>
+		</total_cpu_one_minute>
+		<total_cpu_five_minute>
+			<name>CPU utilization over five minutes</name>
+			<direction>output</direction>
+			<query_name>total_cpu_five_minute</query_name>
+		</total_cpu_five_minute>
+		<total_cpu_fifteen_minute>
+			<name>CPU utilization over fifteen minutes</name>
+			<direction>output</direction>
+			<query_name>total_cpu_fifteen_minute</query_name>
+		</total_cpu_fifteen_minute>
+	</fields>
+</interface>

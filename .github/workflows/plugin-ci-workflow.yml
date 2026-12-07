@@ -34,9 +34,6 @@ on:
 permissions:
   contents: read
 
-env:
-  CACTI: develop
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -47,12 +44,23 @@ jobs:
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.experimental }}
 
+    # Cacti develop needs PHP 8.3; the plugin also supports Cacti 1.2.32 and
+    # later, whose minimum is PHP 8.2, so PHP 8.2 runs against 1.2.x.
+    env:
+      CACTI: ${{ matrix.cacti }}
+
     strategy:
       fail-fast: false
       matrix:
         php: ['8.3', '8.4', '8.5', '8.6']
+        cacti: ['develop']
         os: [ubuntu-latest]
         experimental: [false]
+        include:
+          - php: '8.2'
+            cacti: '1.2.x'
+            os: ubuntu-latest
+            experimental: false
 
     services:
       mariadb:
@@ -70,7 +78,7 @@ jobs:
           --health-timeout=5s
           --health-retries=3
 
-    name: PHP ${{ matrix.php }} Integration Test on ${{ matrix.os }}
+    name: PHP ${{ matrix.php }} Integration Test on ${{ matrix.os }} (Cacti ${{ matrix.cacti }})
 
     steps:
     - name: Checkout Cacti
@@ -103,6 +111,9 @@ jobs:
 
     - name: Validate plugin manifest (expected-file drift)
       run: php cacti/plugins/stream/tests/bin/validate-manifest.php
+
+    - name: Validate the data source catalogue
+      run: php cacti/plugins/stream/tests/bin/validate-catalogue.php
 
     - name: Run apt-get update
       run: sudo apt-get update
@@ -164,7 +175,8 @@ jobs:
       uses: ./ci-tools/.github/actions/setup-plugin-dependencies
       with:
         cacti-directory: cacti
-        install-core-dev: 'true'
+        # Cacti 1.2.x has no core development tools; its tests use the shared Pest 3 harness
+        install-core-dev: ${{ matrix.cacti == 'develop' && 'true' || 'false' }}
 
     - name: Create Cacti config.php
       run: |
@@ -210,7 +222,7 @@ jobs:
 
     # Whole-file coverage is meaningless here: most of the plugin only runs
     # inside a live Cacti. What is enforceable is that a change covers the
-    # lines it adds.
+    # lines it adds: 80% of them, as Cacti core requires.
     - name: Enforce coverage of changed lines
       if: github.event_name == 'pull_request'
       env:
@@ -218,13 +230,13 @@ jobs:
       run: |
         cd ${{ github.workspace }}/cacti/plugins/stream
         git config --global --add safe.directory ${{ github.workspace }}/cacti/plugins/stream
-        php tests/bin/patch-coverage.php coverage/clover.xml "$BASE_REF" 100
+        php tests/bin/patch-coverage.php coverage/clover.xml "$BASE_REF" 80
 
     - name: Upload coverage report
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: coverage-php${{ matrix.php }}
+        name: coverage-php${{ matrix.php }}-${{ matrix.cacti }}
         path: ${{ github.workspace }}/cacti/plugins/stream/coverage/
         if-no-files-found: warn
 
@@ -283,6 +295,18 @@ jobs:
           exit 1
         fi
 
+        # poller_stream.php runs in the background; wait for it to finish its cycle
+        for i in $(seq 1 30); do
+          grep -q "STREAM STATS" log/cacti.log && break
+          sleep 2
+        done
+
+        if ! grep -q "STREAM STATS" log/cacti.log; then
+          echo "The Stream poller did not finish its cycle"
+          cat log/cacti.log
+          exit 1
+        fi
+
     - name: View Cacti Logs
       if: always()
       run: |
@@ -300,7 +324,7 @@ jobs:
           exit 1
         fi
         status=0
-        sudo grep -E 'FATAL:|ERROR:|WARNING:' "$log" || status=$?
+        sudo grep -E 'FATAL:|ERROR:|WARNING:|PHP ERROR|DISABLING PLUGIN' "$log" || status=$?
         case "$status" in
           0) echo "Found FATAL/ERROR/WARNING entries in Cacti log" >&2; exit 1 ;;
           1) exit 0 ;;

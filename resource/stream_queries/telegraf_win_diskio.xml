@@ -1,0 +1,45 @@
+<interface>
+	<name>Telegraf Windows - Physical Disk</name>
+	<description>The Physical Disk that a Telegraf Windows stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>win_diskio</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>instance</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<instance>
+			<name>Disk</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</instance>
+		<Disk_Read_Bytes_persec>
+			<name>Disk Read Bytes/sec</name>
+			<direction>output</direction>
+			<query_name>Disk_Read_Bytes_persec</query_name>
+		</Disk_Read_Bytes_persec>
+		<Disk_Write_Bytes_persec>
+			<name>Disk Write Bytes/sec</name>
+			<direction>output</direction>
+			<query_name>Disk_Write_Bytes_persec</query_name>
+		</Disk_Write_Bytes_persec>
+		<Disk_Reads_persec>
+			<name>Disk Reads/sec</name>
+			<direction>output</direction>
+			<query_name>Disk_Reads_persec</query_name>
+		</Disk_Reads_persec>
+		<Disk_Writes_persec>
+			<name>Disk Writes/sec</name>
+			<direction>output</direction>
+			<query_name>Disk_Writes_persec</query_name>
+		</Disk_Writes_persec>
+		<Current_Disk_Queue_Length>
+			<name>Current Disk Queue Length</name>
+			<direction>output</direction>
+			<query_name>Current_Disk_Queue_Length</query_name>
+		</Current_Disk_Queue_Length>
+	</fields>
+</interface>

@@ -1,0 +1,36 @@
+<interface>
+	<name>Cisco NX-OS - CPU</name>
+	<description>The CPU that a Cisco NX-OS stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>sys/procsys</class>
+		<index_source>class_index</index_source>
+		<requires>user</requires>
+	</stream>
+	<index_order>dn</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<dn>
+			<name>Object</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</dn>
+		<user>
+			<name>CPU user percent (procSysCpuSummary)</name>
+			<direction>output</direction>
+			<query_name>user</query_name>
+		</user>
+		<kernel>
+			<name>CPU kernel percent (procSysCpuSummary)</name>
+			<direction>output</direction>
+			<query_name>kernel</query_name>
+		</kernel>
+		<idle>
+			<name>CPU idle percent (procSysCpuSummary)</name>
+			<direction>output</direction>
+			<query_name>idle</query_name>
+		</idle>
+	</fields>
+</interface>

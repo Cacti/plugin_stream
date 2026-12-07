@@ -1,0 +1,26 @@
+<interface>
+	<name>Shelly - Temperature Sensors</name>
+	<description>The Temperature Sensors that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>temperature</class>
+		<index_source>class_index</index_source>
+		<requires>tC</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<tC>
+			<name>Temperature in Celsius</name>
+			<direction>output</direction>
+			<query_name>tC</query_name>
+		</tC>
+	</fields>
+</interface>

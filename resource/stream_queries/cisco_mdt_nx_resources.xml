@@ -1,0 +1,56 @@
+<interface>
+	<name>Cisco NX-OS - System Resources</name>
+	<description>The System Resources that a Cisco NX-OS stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<catalogue_class>show system resources</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^show system resources$</class_match>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<cpu_state_user>
+			<name>CPU user percent</name>
+			<direction>output</direction>
+			<query_name>cpu_state_user</query_name>
+		</cpu_state_user>
+		<cpu_state_kernel>
+			<name>CPU kernel percent</name>
+			<direction>output</direction>
+			<query_name>cpu_state_kernel</query_name>
+		</cpu_state_kernel>
+		<memory_usage_used>
+			<name>Used memory</name>
+			<direction>output</direction>
+			<query_name>memory_usage_used</query_name>
+		</memory_usage_used>
+		<memory_usage_free>
+			<name>Free memory</name>
+			<direction>output</direction>
+			<query_name>memory_usage_free</query_name>
+		</memory_usage_free>
+		<load_avg_1min>
+			<name>Load average 1 minute</name>
+			<direction>output</direction>
+			<query_name>load_avg_1min</query_name>
+		</load_avg_1min>
+		<load_avg_5min>
+			<name>Load average 5 minutes</name>
+			<direction>output</direction>
+			<query_name>load_avg_5min</query_name>
+		</load_avg_5min>
+		<load_avg_15min>
+			<name>Load average 15 minutes</name>
+			<direction>output</direction>
+			<query_name>load_avg_15min</query_name>
+		</load_avg_15min>
+	</fields>
+</interface>

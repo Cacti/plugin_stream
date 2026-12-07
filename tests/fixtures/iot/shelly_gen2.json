@@ -1,0 +1,94 @@
+[
+	{
+		"topic": "shellypro3em-aabbccddeeff/status/em:0",
+		"payload": "{\"a_act_power\": 2166.2, \"a_aprt_power\": 2175.9, \"a_current\": 9.592, \"a_freq\": 49.9, \"a_pf\": 0.99, \"a_voltage\": 227.0, \"b_act_power\": 3.6, \"b_aprt_power\": 10.1, \"b_current\": 0.044, \"b_freq\": 49.9, \"b_pf\": 0.36, \"b_voltage\": 230.0, \"c_act_power\": 244.0, \"c_aprt_power\": 339.7, \"c_current\": 1.479, \"c_freq\": 49.9, \"c_pf\": 0.72, \"c_voltage\": 230.2, \"id\": 0, \"n_current\": 3.124, \"total_act_power\": 2413.825, \"total_aprt_power\": 2525.779, \"total_current\": 11.116, \"user_calibrated_phase\": []}"
+	},
+	{
+		"topic": "shellypro3em-aabbccddeeff/status/emdata:0",
+		"payload": "{\"a_total_act_energy\": 3105576.42, \"a_total_act_ret_energy\": 0.0, \"b_total_act_energy\": 195765.72, \"b_total_act_ret_energy\": 0.0, \"c_total_act_energy\": 2114072.05, \"c_total_act_ret_energy\": 0.0, \"id\": 0, \"total_act\": 5415414.19, \"total_act_ret\": 0.0}"
+	},
+	{
+		"topic": "shellypro3em-aabbccddeeff/status/sys",
+		"payload": "{\"available_updates\": {}, \"btrelay_rev\": 0, \"cfg_rev\": 50, \"fs_free\": 180224, \"fs_size\": 524288, \"kvs_rev\": 1, \"last_sync_ts\": 1747561099, \"mac\": \"AABBCCDDEEFF\", \"ram_free\": 113080, \"ram_min_free\": 97524, \"ram_size\": 247524, \"reset_reason\": 3, \"restart_required\": false, \"schedule_rev\": 0, \"time\": \"11:38\", \"unixtime\": 1747561101, \"uptime\": 501683, \"utc_offset\": 7200, \"webhook_rev\": 0}"
+	},
+	{
+		"topic": "shellypro3em-aabbccddeeff/status/temperature:0",
+		"payload": "{\"id\": 0, \"tC\": 46.3, \"tF\": 115.4}"
+	},
+	{
+		"topic": "shellypro3em-aabbccddeeff/status/wifi",
+		"payload": "{\"rssi\": -57, \"ssid\": \"Wifi-Network-Name\", \"sta_ip\": \"192.168.2.151\", \"sta_ip6\": [], \"status\": \"got ip\"}"
+	},
+	{
+		"topic": "shelly2pmg3-aabbccddeeff/status/input:0",
+		"payload": "{\"id\": 0, \"state\": false}"
+	},
+	{
+		"topic": "shelly2pmg3-aabbccddeeff/status/input:1",
+		"payload": "{\"id\": 1, \"state\": false}"
+	},
+	{
+		"topic": "shelly2pmg3-aabbccddeeff/status/switch:0",
+		"payload": "{\"aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1747488720, \"total\": 0.0}, \"apower\": 0.0, \"current\": 0.0, \"freq\": 50.0, \"id\": 0, \"output\": false, \"pf\": 0.0, \"ret_aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1747488720, \"total\": 0.0}, \"source\": \"init\", \"temperature\": {\"tC\": 40.6, \"tF\": 105.1}, \"voltage\": 216.2}"
+	},
+	{
+		"topic": "shelly2pmg3-aabbccddeeff/status/switch:1",
+		"payload": "{\"aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1747488720, \"total\": 0.0}, \"apower\": 0.0, \"current\": 0.0, \"freq\": 50.0, \"id\": 1, \"output\": false, \"pf\": 0.0, \"ret_aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1747488720, \"total\": 0.0}, \"source\": \"init\", \"temperature\": {\"tC\": 40.6, \"tF\": 105.1}, \"voltage\": 216.3}"
+	},
+	{
+		"topic": "shelly2pmg3-aabbccddeeff/status/sys",
+		"payload": "{\"available_updates\": {}, \"btrelay_rev\": 0, \"cfg_rev\": 170, \"fs_free\": 430080, \"fs_size\": 917504, \"kvs_rev\": 0, \"last_sync_ts\": 1747488676, \"mac\": \"AABBCCDDEEFF\", \"ram_free\": 66440, \"ram_min_free\": 49448, \"ram_size\": 245788, \"reset_reason\": 3, \"restart_required\": false, \"schedule_rev\": 22, \"time\": \"15:32\", \"unixtime\": 1747488776, \"uptime\": 103, \"utc_offset\": 7200, \"webhook_rev\": 22}"
+	},
+	{
+		"topic": "shelly2pmg3-aabbccddeeff/status/wifi",
+		"payload": "{\"rssi\": -52, \"ssid\": \"Wifi-Network-Name\", \"sta_ip\": \"192.168.2.24\", \"sta_ip6\": [], \"status\": \"got ip\"}"
+	},
+	{
+		"topic": "shelly2pmg3-cover-aabbccddeeff/status/cover:0",
+		"payload": "{\"aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1747492440, \"total\": 0.0}, \"apower\": 0.0, \"current\": 0.0, \"freq\": 50.0, \"id\": 0, \"last_direction\": null, \"pf\": 0.0, \"pos_control\": false, \"source\": \"init\", \"state\": \"stopped\", \"temperature\": {\"tC\": 36.4, \"tF\": 97.5}, \"voltage\": 217.7}"
+	},
+	{
+		"topic": "shelly2pmg3-cover-aabbccddeeff/status/input:0",
+		"payload": "{\"id\": 0, \"state\": false}"
+	},
+	{
+		"topic": "shelly2pmg3-cover-aabbccddeeff/status/input:1",
+		"payload": "{\"id\": 1, \"state\": false}"
+	},
+	{
+		"topic": "shelly2pmg3-cover-aabbccddeeff/status/sys",
+		"payload": "{\"available_updates\": {}, \"btrelay_rev\": 0, \"cfg_rev\": 171, \"fs_free\": 430080, \"fs_size\": 917504, \"kvs_rev\": 0, \"last_sync_ts\": 1747492085, \"mac\": \"AABBCCDDEEFF\", \"ram_free\": 64632, \"ram_min_free\": 51660, \"ram_size\": 245568, \"reset_reason\": 3, \"restart_required\": false, \"schedule_rev\": 23, \"time\": \"16:34\", \"unixtime\": 1747492463, \"uptime\": 381, \"utc_offset\": 7200, \"webhook_rev\": 23}"
+	},
+	{
+		"topic": "shelly2pmg3-cover-aabbccddeeff/status/wifi",
+		"payload": "{\"rssi\": -53, \"ssid\": \"Wifi-Network-Name\", \"sta_ip\": \"192.168.2.24\", \"sta_ip6\": [], \"status\": \"got ip\"}"
+	},
+	{
+		"topic": "shellypstripg4-aabbccddeeff/status/switch:0",
+		"payload": "{\"aenergy\": {\"by_minute\": [15.068, 15.429, 15.504], \"minute_ts\": 1762082640, \"total\": 6468.282}, \"apower\": 0.0, \"current\": 0.017, \"freq\": 50.0, \"id\": 0, \"output\": true, \"pf\": 0.0, \"ret_aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1762082640, \"total\": 0.0}, \"source\": \"init\", \"voltage\": 232.5}"
+	},
+	{
+		"topic": "shellypstripg4-aabbccddeeff/status/switch:1",
+		"payload": "{\"aenergy\": {\"by_minute\": [29.614, 29.598, 29.736], \"minute_ts\": 1762082640, \"total\": 4227.56}, \"apower\": 1.7, \"current\": 0.017, \"freq\": 50.0, \"id\": 1, \"output\": true, \"pf\": 0.42, \"ret_aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1762082640, \"total\": 0.0}, \"source\": \"WS_in\", \"voltage\": 232.6}"
+	},
+	{
+		"topic": "shellypstripg4-aabbccddeeff/status/switch:2",
+		"payload": "{\"aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1762082640, \"total\": 336.76}, \"apower\": 0.0, \"current\": 0.0, \"freq\": 50.0, \"id\": 2, \"output\": false, \"pf\": 0.0, \"ret_aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1762082640, \"total\": 0.0}, \"source\": \"WS_in\", \"voltage\": 231.2}"
+	},
+	{
+		"topic": "shellypstripg4-aabbccddeeff/status/switch:3",
+		"payload": "{\"aenergy\": {\"by_minute\": [271.136, 271.151, 271.243], \"minute_ts\": 1762082640, \"total\": 18440.297}, \"apower\": 15.4, \"current\": 0.169, \"freq\": 50.0, \"id\": 3, \"output\": true, \"pf\": 0.62, \"ret_aenergy\": {\"by_minute\": [0.0, 0.0, 0.0], \"minute_ts\": 1762082640, \"total\": 0.0}, \"source\": \"init\", \"voltage\": 231.2}"
+	},
+	{
+		"topic": "shellypstripg4-aabbccddeeff/status/sys",
+		"payload": "{\"available_updates\": {}, \"bthc_rev\": 0, \"btrelay_rev\": 0, \"cfg_rev\": 31, \"fs_free\": 438272, \"fs_size\": 917504, \"kvs_rev\": 0, \"last_sync_ts\": 1762080853, \"mac\": \"AABBCCDDEEFF\", \"ram_free\": 190296, \"ram_min_free\": 164384, \"ram_size\": 339084, \"reset_reason\": 3, \"restart_required\": false, \"schedule_rev\": 0, \"time\": \"12:24\", \"unixtime\": 1762082665, \"uptime\": 4658036, \"utc_offset\": 3600, \"webhook_rev\": 1}"
+	},
+	{
+		"topic": "shellypstripg4-aabbccddeeff/status/wifi",
+		"payload": "{\"bssid\": \"aa:bb:cc:dd:dd:c9\", \"rssi\": -68, \"ssid\": \"Wifi-Network-Name\", \"sta_ip\": \"192.168.2.165\", \"sta_ip6\": [\"fe80::7e2c:aabb:ccdd:eeff\"], \"status\": \"got ip\"}"
+	},
+	{
+		"topic": "shellypstripg4-aabbccddeeff/events/rpc",
+		"payload": "{\"src\": \"shellypstripg4-aabbccddeeff\", \"dst\": \"shellypstripg4-aabbccddeeff/events\", \"method\": \"NotifyStatus\", \"params\": {\"ts\": 1762082700.12, \"switch:3\": {\"id\": 3, \"apower\": 17.2, \"current\": 0.181}}}"
+	}
+]

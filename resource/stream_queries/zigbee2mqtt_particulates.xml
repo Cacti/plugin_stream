@@ -1,0 +1,37 @@
+<interface>
+	<name>Zigbee2MQTT - Particulates</name>
+	<description>The Particulates that a Zigbee2MQTT stream reports</description>
+	<stream>
+		<provider>zigbee2mqtt</provider>
+		<catalogue>zigbee2mqtt</catalogue>
+		<catalogue_class>device</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^device$</class_match>
+		<requires>pm25</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<pm1>
+			<name>PM1 concentration</name>
+			<direction>output</direction>
+			<query_name>pm1</query_name>
+		</pm1>
+		<pm25>
+			<name>PM2.5 concentration</name>
+			<direction>output</direction>
+			<query_name>pm25</query_name>
+		</pm25>
+		<pm10>
+			<name>PM10 concentration</name>
+			<direction>output</direction>
+			<query_name>pm10</query_name>
+		</pm10>
+	</fields>
+</interface>

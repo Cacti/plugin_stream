@@ -7,8 +7,16 @@
  | modify it under the terms of the GNU General Public License             |
  | as published by the Free Software Foundation; either version 2          |
  | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
  +-------------------------------------------------------------------------+
  | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
  +-------------------------------------------------------------------------+
  | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
@@ -39,11 +47,19 @@ it('creates every stream table via the plugin table-creation API', function () {
 	expect($createdTables)->toEqualCanonicalizing(array(
 		'stream_providers',
 		'stream_receivers',
-		'stream_providers_templates',
+		'stream_template_associations',
 		'stream_metrics',
 		'stream_metrics_last',
+		'stream_graphs',
 		'stream_hosts',
 		'stream_classes_detected',
+		'stream_data_source_status',
+		'stream_host_collectors',
+		'stream_collector_state',
+		'stream_collector_events',
+		'stream_statsd_state',
+		'stream_device_rules',
+		'stream_host_links',
 	));
 
 	foreach ($GLOBALS['__test_db_calls'] as $call) {
@@ -53,20 +69,42 @@ it('creates every stream table via the plugin table-creation API', function () {
 	}
 });
 
-it('seeds the 4 built-in stream providers and their default receivers', function () {
+it('seeds the built-in stream providers and their default receivers', function () {
 	stream_setup_table();
 
 	$providerSeeds = array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_providers') !== false;
 	});
 
-	expect($providerSeeds)->toHaveCount(4);
+	// Telegraf and collectd by id, and the StatsD, AMQP and IoT providers by hash
+	expect($providerSeeds)->toHaveCount(15);
 
 	$receiverSeeds = array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_receivers') !== false;
 	});
 
 	expect($receiverSeeds)->toHaveCount(4);
+});
+
+it('widens the field columns that older installs created 40 characters wide', function () {
+	stream_test_set_db_fetch_cell_prepared_return(40);
+
+	try {
+		stream_setup_table();
+	} finally {
+		stream_test_set_db_fetch_cell_prepared_return(null);
+	}
+
+	$alters = array_values(array_map(function ($call) {
+		return $call['sql'];
+	}, array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] === 'db_execute' && strpos($call['sql'], 'MODIFY `field`') !== false;
+	})));
+
+	expect($alters)->toBe(array(
+		"ALTER TABLE `stream_metrics` MODIFY `field` varchar(191) DEFAULT ''",
+		"ALTER TABLE `stream_metrics_last` MODIFY `field` varchar(191) NOT NULL DEFAULT ''",
+	));
 });
 
 it('creates every table with the expected primary key', function () {
@@ -77,6 +115,9 @@ it('creates every table with the expected primary key', function () {
 	foreach ($GLOBALS['__test_db_calls'] as $call) {
 		if ($call['fn'] === 'api_plugin_db_table_create') {
 			$primaries[$call['table']] = $call['data']['primary'];
+
+			// Cacti puts the comment into CREATE TABLE unescaped, so a quote breaks the install
+			expect((string) ($call['data']['comment'] ?? ''))->not->toMatch("/['\"\\\\]/");
 		}
 	}
 
@@ -86,10 +127,18 @@ it('creates every table with the expected primary key', function () {
 	expect($primaries)->toBe(array(
 		'stream_providers'            => 'id',
 		'stream_receivers'            => 'id',
-		'stream_providers_templates'  => 'id',
+		'stream_template_associations' => 'provider`,`graph_template_id',
 		'stream_metrics'              => 'sequence',
 		'stream_metrics_last'         => 'provider_id`,`receiver_id`,`host`,`class`,`class_index`,`field',
+		'stream_graphs'               => 'host_id`,`graph_template_id`,`snmp_query_id`,`snmp_index',
 		'stream_hosts'                => 'provider_id`,`host',
 		'stream_classes_detected'     => 'provider_id`,`class',
+		'stream_data_source_status'   => 'local_data_id',
+		'stream_host_collectors'      => 'host_id`,`poller_id',
+		'stream_collector_state'      => 'host_id',
+		'stream_collector_events'     => 'id',
+		'stream_statsd_state'         => 'receiver_id`,`host',
+		'stream_device_rules'         => 'id',
+		'stream_host_links'           => 'host',
 	));
 });

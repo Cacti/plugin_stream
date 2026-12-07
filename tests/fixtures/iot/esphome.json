@@ -1,0 +1,54 @@
+[
+	{
+		"topic": "homeassistant/sensor/livingroom/wifi_signal/config",
+		"payload": "{\"dev_cla\": \"signal_strength\", \"unit_of_meas\": \"dBm\", \"stat_cla\": \"measurement\", \"name\": \"WiFi Signal\", \"stat_t\": \"esphome/livingroom/sensor/wifi_signal/state\", \"avty_t\": \"esphome/livingroom/status\", \"uniq_id\": \"ESPsensorwifi_signal\", \"dev\": {\"ids\": \"a0b1c2d3e4f5\", \"name\": \"livingroom\", \"sw\": \"esphome v2025.11.0\", \"mdl\": \"esp32dev\", \"mf\": \"espressif\"}}"
+	},
+	{
+		"topic": "homeassistant/sensor/livingroom/temperature/config",
+		"payload": "{\"dev_cla\": \"temperature\", \"unit_of_meas\": \"°C\", \"stat_cla\": \"measurement\", \"name\": \"Temperature\", \"stat_t\": \"esphome/livingroom/sensor/temperature/state\", \"uniq_id\": \"ESPsensortemperature\"}"
+	},
+	{
+		"topic": "homeassistant/sensor/livingroom/total_daily_energy/config",
+		"payload": "{\"dev_cla\": \"energy\", \"unit_of_meas\": \"kWh\", \"stat_cla\": \"total_increasing\", \"name\": \"Total Daily Energy\", \"stat_t\": \"esphome/livingroom/sensor/total_daily_energy/state\", \"uniq_id\": \"ESPsensortotal_daily_energy\"}"
+	},
+	{
+		"topic": "homeassistant/sensor/livingroom/water_meter/config",
+		"payload": "{\"~\": \"esphome/livingroom/sensor/water_meter\", \"unit_of_meas\": \"L\", \"stat_cla\": \"total_increasing\", \"dev_cla\": \"water\", \"name\": \"Water Meter\", \"stat_t\": \"~/state\", \"uniq_id\": \"ESPsensorwater_meter\"}"
+	},
+	{
+		"topic": "esphome/livingroom/status",
+		"payload": "online"
+	},
+	{
+		"topic": "esphome/livingroom/sensor/wifi_signal/state",
+		"payload": "-61"
+	},
+	{
+		"topic": "esphome/livingroom/sensor/temperature/state",
+		"payload": "21.40"
+	},
+	{
+		"topic": "esphome/livingroom/sensor/total_daily_energy/state",
+		"payload": "1.234"
+	},
+	{
+		"topic": "esphome/livingroom/sensor/water_meter/state",
+		"payload": "15234.5"
+	},
+	{
+		"topic": "esphome/livingroom/sensor/uptime/state",
+		"payload": "3601"
+	},
+	{
+		"topic": "esphome/livingroom/binary_sensor/motion/state",
+		"payload": "ON"
+	},
+	{
+		"topic": "esphome/livingroom/switch/relay/state",
+		"payload": "OFF"
+	},
+	{
+		"topic": "esphome/livingroom/sensor/broken/state",
+		"payload": "nan"
+	}
+]

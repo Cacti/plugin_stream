@@ -1,7 +1,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2025 The Cacti Group                                 |
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -24,6 +24,7 @@
 
 chdir('../../');
 require('./include/auth.php');
+require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 
 $stream_actions = array(
 	1 => __('Delete', 'streams'),
@@ -77,8 +78,39 @@ function form_save() {
 		$save['server']      = form_input_validate(get_nfilter_request_var('server'), 'server', '', true, 3);
 		$save['port']        = form_input_validate(get_nfilter_request_var('port'), 'port', '^[0-9]+$', true, 3);
 		$save['username']    = form_input_validate(get_nfilter_request_var('username'), 'username', '', true, 3);
-		$save['password']    = form_input_validate(get_nfilter_request_var('password'), 'password', '', true, 3);
+		$save['tls']         = isset_request_var('tls') ? 'on':'';
 		$save['topic']       = form_input_validate(get_nfilter_request_var('topic'), 'topic', '', true, 3);
+		$save['store_rates'] = isset_request_var('store_rates') ? 'on':'';
+		$save['flush_interval'] = form_input_validate(get_nfilter_request_var('flush_interval'), 'flush_interval', '^[0-9]+$', true, 3);
+
+		// The page never holds the stored password or token, so a blank field keeps them
+		$stored = $save['id'] > 0 ? db_fetch_row_prepared('SELECT password, token
+			FROM stream_receivers
+			WHERE id = ?',
+			array($save['id'])) : array();
+
+		$save['password'] = stream_form_secret('password', (string) ($stored['password'] ?? ''));
+		$save['token']    = form_input_validate(stream_form_secret('token', (string) ($stored['token'] ?? '')), 'token', '^[A-Za-z0-9._~+\/=-]*$', true, 3);
+
+		if (empty($save['flush_interval'])) {
+			$save['flush_interval'] = 60;
+		}
+
+		// A receiver without its token or credentials would take data from anyone, so it is saved disabled
+		if ($save['enabled'] == 'on') {
+			$method  = db_fetch_cell_prepared('SELECT method
+				FROM stream_providers
+				WHERE id = ?',
+				array($save['provider_id']));
+
+			$problem = stream_receiver_auth_problem($save + array('method' => $method));
+
+			if ($problem !== '') {
+				$save['enabled'] = '';
+
+				raise_message('stream_receiver_auth', __('The Stream Receiver was saved disabled.  %s', $problem, 'stream'), MESSAGE_LEVEL_ERROR);
+			}
+		}
 
 		if (!is_error_message()) {
 			$id = sql_save($save, 'stream_receivers');
@@ -126,7 +158,29 @@ function form_actions() {
 			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
 				db_execute('UPDATE stream_receivers SET enabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
-				db_execute('UPDATE stream_receivers SET enabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				// Only receivers with their token or credentials may be enabled
+				$receivers = db_fetch_assoc('SELECT sr.*, sp.method
+					FROM stream_receivers AS sr
+					INNER JOIN stream_providers AS sp
+					ON sp.id = sr.provider_id
+					WHERE ' . array_to_sql_or($selected_items, 'sr.id'));
+
+				$refused = array();
+
+				foreach ($receivers as $receiver) {
+					if (stream_receiver_auth_problem($receiver) === '') {
+						db_execute_prepared('UPDATE stream_receivers
+							SET enabled = "on"
+							WHERE id = ?',
+							array($receiver['id']));
+					} else {
+						$refused[] = $receiver['name'];
+					}
+				}
+
+				if (cacti_sizeof($refused)) {
+					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s', implode(', ', $refused), 'stream'), MESSAGE_LEVEL_ERROR);
+				}
 			}
 		}
 
@@ -270,7 +324,7 @@ function receiver_edit() {
 		'server' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('Server Name', 'stream'),
-			'description'   => __('The server hostname to connect to.', 'stream'),
+			'description'   => __('The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address.', 'stream'),
 			'value'         => '|arg1:server|',
 			'max_length'    => '100',
 			'size'          => '60',
@@ -278,7 +332,7 @@ function receiver_edit() {
 		'port' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('Port Number', 'stream'),
-			'description'   => __('The server port to connect to.', 'stream'),
+			'description'   => __('The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125.', 'stream'),
 			'value'         => '|arg1:port|',
 			'max_length'    => '5',
 			'size'          => '5',
@@ -294,18 +348,57 @@ function receiver_edit() {
 		'password' => array(
 			'method'        => 'textbox_password',
 			'friendly_name' => __('User Password', 'stream'),
-			'description'   => __('The users password for the connection if any.', 'stream'),
+			'description'   => __('The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it.', 'stream'),
 			'value'         => '|arg1:password|',
-			'max_length'    => '30',
+			'secret'        => true,
+			'form_id'       => '|arg1:id|',
+			'max_length'    => '64',
 			'size'          => '20',
+		),
+		'tls' => array(
+			'method'        => 'checkbox',
+			'friendly_name' => __('Use TLS', 'stream'),
+			'description'   => __('Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system\'s trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP).', 'stream'),
+			'value'         => '|arg1:tls|',
+			'default'       => '',
 		),
 		'topic' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('Connection Topic', 'stream'),
-			'description'   => __('For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name.', 'stream'),
+			'description'   => __('For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #.', 'stream'),
 			'value'         => '|arg1:topic|',
 			'max_length'    => '30',
 			'size'          => '20',
+		),
+		'token' => array(
+			'method'        => 'textbox_password',
+			'friendly_name' => __('Bearer Token', 'stream'),
+			'description'   => __('For HTTP/HTTPS providers, the token that every request must present in an \'Authorization: Bearer <token>\' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it.', 'stream'),
+			'value'         => '|arg1:token|',
+			'secret'        => true,
+			'form_id'       => '|arg1:id|',
+			'max_length'    => '128',
+			'size'          => '60',
+		),
+		'store_rates' => array(
+			'method'        => 'checkbox',
+			'friendly_name' => __('collectd Sends Rates', 'stream'),
+			'description'   => __('Check when collectd\'s StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd\'s default is false for write_http and AMQP, and true for MQTT.', 'stream'),
+			'value'         => '|arg1:store_rates|',
+			'default'       => '',
+		),
+		'flush_interval' => array(
+			'method'        => 'drop_array',
+			'friendly_name' => __('Flush Interval', 'stream'),
+			'description'   => __('How often statsd values are aggregated and stored, like the statsd daemon\'s flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead.', 'stream'),
+			'value'         => '|arg1:flush_interval|',
+			'array'         => array(
+				10  => __('%d Seconds', 10, 'stream'),
+				30  => __('%d Seconds', 30, 'stream'),
+				60  => __('%d Minute', 1, 'stream'),
+				300 => __('%d Minutes', 5, 'stream'),
+			),
+			'default'       => 60,
 		),
 		'classes' => array(
 			'method'        => 'other',
@@ -373,20 +466,31 @@ function receiver_edit() {
 
 	form_save_button('stream_receivers.php', 'return');
 
-	$mqtt_providers = array_rekey(
-		db_fetch_assoc('SELECT sp.id
-			FROM stream_receivers AS sr
-			INNER JOIN stream_providers AS sp
-			ON sr.provider_id = sp.id
-			WHERE sp.method = "mqtt"'),
-		'id', 'id'
-	);
+	$methods = json_encode(array_rekey(
+		db_fetch_assoc('SELECT id, method
+			FROM stream_providers'),
+		'id', 'method'
+	));
 
-	$mqtt = json_encode($mqtt_providers);
+	$statsd = json_encode(array_rekey(
+		db_fetch_assoc('SELECT id
+			FROM stream_providers
+			WHERE provider = "statsd"'),
+		'id', 'id'
+	));
+
+	$collectd = json_encode(array_rekey(
+		db_fetch_assoc('SELECT id
+			FROM stream_providers
+			WHERE provider = "collectd"'),
+		'id', 'id'
+	));
 
 	?>
 	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
-	var mqtt = <?php print $mqtt;?>;
+	var methods  = <?php print $methods;?>;
+	var statsd   = <?php print $statsd;?>;
+	var collectd = <?php print $collectd;?>;
 
 	$(function() {
 		$('#provider_id, #poller_id').change(function() {
@@ -398,21 +502,18 @@ function receiver_edit() {
 
 	function updateProvider() {
 		var value  = $('#provider_id').val();
-		var exists = mqtt[value];
+		var method = methods[value];
 
-		if (exists) {
-			$('#row_server').show();
-			$('#row_port').show();
-			$('#row_username').show();
-			$('#row_password').show();
-			$('#row_topic').show();
-		} else {
-			$('#row_server').hide();
-			$('#row_port').hide();
-			$('#row_username').hide();
-			$('#row_password').hide();
-			$('#row_topic').hide();
-		}
+		$('#row_store_rates').toggle(collectd[value] !== undefined);
+		$('#row_flush_interval').toggle(statsd[value] !== undefined && method != 'http');
+
+		$('#row_server').toggle(method == 'mqtt' || method == 'udp' || method == 'amqp');
+		$('#row_port').toggle(method == 'mqtt' || method == 'udp' || method == 'amqp');
+		$('#row_username').toggle(method == 'mqtt' || method == 'amqp');
+		$('#row_password').toggle(method == 'mqtt' || method == 'amqp');
+		$('#row_tls').toggle(method == 'mqtt' || method == 'amqp');
+		$('#row_topic').toggle(method == 'mqtt' || method == 'amqp');
+		$('#row_token').toggle(method == 'http');
 
 		if ($('poller_id').val() == 1) {
 			$('#provider_id option[value=1]').prop('disabled', true);
@@ -539,7 +640,7 @@ function receivers() {
 
 			function applyFilter() {
 				strURL  = 'stream_receivers.php?header=false';
-				strURL += '&filter='+$('#filter').val();
+				strURL += '&filter='+encodeURIComponent($('#filter').val());
 				strURL += '&rows='+$('#rows').val();
 				strURL += '&inuse='+$('#inuse').is(':checked');
 
@@ -609,7 +710,7 @@ function receivers() {
 	$sql_order = get_order_string();
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$receivers = db_fetch_assoc("SELECT sr.*, sp.system
+	$receivers = db_fetch_assoc("SELECT sr.*, sp.system, sp.method
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sr.provider_id = sp.id
@@ -703,7 +804,15 @@ function receivers() {
 			form_alternate_row('line' . $r['id'], false, $disabled);
 			form_selectable_cell(filter_value($r['name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $r['id']), $r['id']);
 			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $r['id'], '', 'right');
-			form_selectable_cell($r['enabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
+
+			// An enabled receiver without its token or credentials accepts nothing until they are set
+			$problem = $r['enabled'] == 'on' ? stream_receiver_auth_problem($r) : '';
+
+			if ($problem !== '') {
+				form_selectable_ecell(__('Yes, Blocked', 'stream'), $r['id'], '', 'right deviceDown', $problem);
+			} else {
+				form_selectable_cell($r['enabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
+			}
 			form_selectable_cell(is_system_receiver($r) ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['devices'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['classes'], '-1'), $r['id'], '', 'right');
@@ -766,7 +875,7 @@ function is_deletable_receiver($r) {
  *              system receiver.
  */
 function is_system_receiver($r) {
-	if ($r['graphs'] == 0 && $r['templates'] == 0 && $r['system'] == 0 && $r['id'] > 2) {
+	if ($r['graphs'] == 0 && $r['templates'] == 0 && $r['system'] == 0 && $r['id'] > 4) {
 		return false;
 	}
 

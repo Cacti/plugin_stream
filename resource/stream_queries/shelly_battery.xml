@@ -1,0 +1,31 @@
+<interface>
+	<name>Shelly - Battery</name>
+	<description>The Battery that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>devicepower</class>
+		<index_source>class_index</index_source>
+		<requires>battery_percent</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Battery</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<battery_percent>
+			<name>battery.percent: battery level</name>
+			<direction>output</direction>
+			<query_name>battery_percent</query_name>
+		</battery_percent>
+		<battery_V>
+			<name>battery.V: battery voltage</name>
+			<direction>output</direction>
+			<query_name>battery_V</query_name>
+		</battery_V>
+	</fields>
+</interface>

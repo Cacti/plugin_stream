@@ -1,0 +1,554 @@
+{
+	"metrics": [
+		{
+			"name": "Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"name": "GigabitEthernet1/0/1"
+			},
+			"fields": {
+				"in_octets": 3394770806,
+				"out_octets": 350212,
+				"in_unicast_pkts": 9477273,
+				"out_unicast_pkts": 2726,
+				"in_errors": 30,
+				"out_errors": 0,
+				"in_discards": 0,
+				"out_discards": 0,
+				"in_crc_errors": 2,
+				"rx_kbps": 812,
+				"tx_kbps": 3,
+				"discontinuity_time": "2025-11-23T07:40:23.000363+00:00"
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"name": "TenGigabitEthernet1/1/1"
+			},
+			"fields": {
+				"in_octets": 98123456789,
+				"out_octets": 87012345678,
+				"in_unicast_pkts": 81234567,
+				"out_unicast_pkts": 79123456,
+				"in_errors": 0,
+				"out_errors": 0,
+				"in_discards": 12,
+				"out_discards": 3,
+				"in_crc_errors": 0
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XE-interfaces-oper:interfaces/interface",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-interfaces-oper:interfaces/interface",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"name": "Vlan10"
+			},
+			"fields": {
+				"speed": 1000000000,
+				"mtu": 1500,
+				"statistics/in_octets": 1234567,
+				"statistics/out_octets_64": 7654321,
+				"statistics/in_unicast_pkts": 15000,
+				"statistics/out_unicast_pkts": 14000,
+				"statistics/out_errors": 0,
+				"statistics/out_discards": 0,
+				"statistics/in_crc_errors": 0,
+				"admin_status": "if-state-up"
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "xe_cpu",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization",
+				"source": "cat9300-access-1",
+				"subscription": "101"
+			},
+			"fields": {
+				"five_seconds": 7,
+				"five_seconds_intr": 1,
+				"one_minute": 6,
+				"five_minutes": 5
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XE-memory-oper:memory-statistics/memory-statistic",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-memory-oper:memory-statistics/memory-statistic",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"name": "Processor"
+			},
+			"fields": {
+				"total_memory": 1594359176,
+				"used_memory": 382519544,
+				"free_memory": 1211839632,
+				"lowest_usage": 1203483352,
+				"highest_usage": 1211839632
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XE-memory-oper:memory-statistics/memory-statistic",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-memory-oper:memory-statistics/memory-statistic",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"name": "lsmpi_io"
+			},
+			"fields": {
+				"total_memory": 6295128,
+				"used_memory": 6294304,
+				"free_memory": 824
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XE-environment-oper:environment-sensors/environment-sensor",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-environment-oper:environment-sensors/environment-sensor",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"name": "Temp: Coretemp",
+				"location": "R0"
+			},
+			"fields": {
+				"current_reading": 47,
+				"low_critical_threshold": -5,
+				"low_normal_threshold": 0,
+				"high_normal_threshold": 85,
+				"high_critical_threshold": 105,
+				"sensor_units": "Celsius"
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XE-environment-oper:environment-sensors/environment-sensor",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-environment-oper:environment-sensors/environment-sensor",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"name": "V1: 12v",
+				"location": "R0"
+			},
+			"fields": {
+				"current_reading": 12010,
+				"high_normal_threshold": 12600,
+				"high_critical_threshold": 13200,
+				"sensor_units": "Millivolts"
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XE-bgp-oper:bgp-state-data/neighbors/neighbor",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-bgp-oper:bgp-state-data/neighbors/neighbor",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"neighbor_id": "10.0.0.2",
+				"afi_safi": "ipv4-unicast",
+				"vrf_name": "default"
+			},
+			"fields": {
+				"installed_prefixes": 812,
+				"prefix_activity/received/current_prefixes": 815,
+				"prefix_activity/sent/current_prefixes": 12,
+				"bgp_neighbor_counters/received/updates": 1203,
+				"bgp_neighbor_counters/sent/updates": 44,
+				"bgp_neighbor_counters/received/keepalives": 9012,
+				"connection/state": "established"
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XE-transceiver-oper:transceiver-oper-data/transceiver",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-transceiver-oper:transceiver-oper-data/transceiver",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"name": "TenGigabitEthernet1/1/1"
+			},
+			"fields": {
+				"internal_temp": 34.6,
+				"input_power/instant": -2.31,
+				"output_power/instant": -1.87,
+				"laser_bias_current/instant": 6.54
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XE-poe-oper:poe-oper-data/poe-port-detail",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XE-poe-oper:poe-oper-data/poe-port-detail",
+				"source": "cat9300-access-1",
+				"subscription": "101",
+				"intf_name": "GigabitEthernet1/0/5"
+			},
+			"fields": {
+				"power_used": 6.2,
+				"power_admin_max": 30.0,
+				"oper_power": 6.2
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/generic-counters",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/generic-counters",
+				"source": "asr9k-pe1",
+				"subscription": "101",
+				"interface_name": "HundredGigE0/0/0/0"
+			},
+			"fields": {
+				"bytes_received": 912345678901,
+				"bytes_sent": 812345678901,
+				"packets_received": 712345678,
+				"packets_sent": 612345678,
+				"input_errors": 0,
+				"output_errors": 0,
+				"input_drops": 17,
+				"output_drops": 0,
+				"crc_errors": 0,
+				"carrier_transitions": 3
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/generic-counters",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/generic-counters",
+				"source": "asr9k-pe1",
+				"subscription": "101",
+				"interface_name": "Bundle-Ether1"
+			},
+			"fields": {
+				"bytes_received": 112345678901,
+				"bytes_sent": 102345678901,
+				"packets_received": 92345678,
+				"packets_sent": 82345678,
+				"input_errors": 1,
+				"output_errors": 0,
+				"input_drops": 0,
+				"output_drops": 2,
+				"crc_errors": 1
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/data-rate",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/data-rate",
+				"source": "asr9k-pe1",
+				"subscription": "101",
+				"interface_name": "HundredGigE0/0/0/0"
+			},
+			"fields": {
+				"input_data_rate": 4123456,
+				"output_data_rate": 3123456,
+				"input_packet_rate": 401234,
+				"output_packet_rate": 301234,
+				"bandwidth": 100000000,
+				"input_load": 10,
+				"output_load": 8,
+				"reliability": 255
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XR-wdsysmon-fd-oper:system-monitoring/cpu-utilization",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XR-wdsysmon-fd-oper:system-monitoring/cpu-utilization",
+				"source": "asr9k-pe1",
+				"subscription": "101",
+				"node_name": "0/RSP0/CPU0"
+			},
+			"fields": {
+				"total_cpu_one_minute": 4,
+				"total_cpu_five_minute": 4,
+				"total_cpu_fifteen_minute": 3
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XR-nto-misc-oper:memory-summary/nodes/node/summary",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XR-nto-misc-oper:memory-summary/nodes/node/summary",
+				"source": "asr9k-pe1",
+				"subscription": "101",
+				"node_name": "0/RSP0/CPU0"
+			},
+			"fields": {
+				"ram_memory": 34359738368,
+				"free_physical_memory": 21474836480,
+				"free_application_memory": 20937965568,
+				"system_ram_memory": 34359738368
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XR-ipv4-bgp-oper:bgp/instances/instance/instance-active/default-vrf/neighbors/neighbor",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XR-ipv4-bgp-oper:bgp/instances/instance/instance-active/default-vrf/neighbors/neighbor",
+				"source": "asr9k-pe1",
+				"subscription": "101",
+				"neighbor_address": "192.0.2.2",
+				"instance_name": "default"
+			},
+			"fields": {
+				"messages_received": 120345,
+				"messages_sent": 98012,
+				"update_messages_in": 4012,
+				"update_messages_out": 312,
+				"af_data/prefixes_accepted": 912345,
+				"af_data/prefixes_advertised": 1203,
+				"connection_state": "bgp-st-estab"
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XR-controller-optics-oper:optics-oper/optics-ports/optics-port/optics-info",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XR-controller-optics-oper:optics-oper/optics-ports/optics-port/optics-info",
+				"source": "asr9k-pe1",
+				"subscription": "101",
+				"name": "Optics0/0/0/0"
+			},
+			"fields": {
+				"total_rx_power": -234,
+				"total_tx_power": 112,
+				"temperature": 3125,
+				"voltage": 329,
+				"laser_bias_current_milli_amps": 6540
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "Cisco-IOS-XR-envmon-oper:environmental-monitoring/rack/nodes/node/sensor-types/sensor-type/sensor-names/sensor-name",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "Cisco-IOS-XR-envmon-oper:environmental-monitoring/rack/nodes/node/sensor-types/sensor-type/sensor-names/sensor-name",
+				"source": "asr9k-pe1",
+				"subscription": "101",
+				"name": "Inlet0",
+				"node": "0/RSP0/CPU0",
+				"type": "temperature"
+			},
+			"fields": {
+				"sensor_value": 27,
+				"major_high_threshold": 55,
+				"critical_high_threshold": 65,
+				"status": 0
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "sys/intf",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "sys/intf",
+				"source": "n9k-leaf1",
+				"subscription": "101",
+				"dn": "sys/intf/phys-[eth1/1]/dbgIfIn"
+			},
+			"fields": {
+				"octets": 81234567890,
+				"ucastPkts": 712345678,
+				"multicastPkts": 12034,
+				"broadcastPkts": 312,
+				"discards": 0,
+				"errors": 0,
+				"unknownProtos": 0
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "nxos_intf",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "sys/intf",
+				"source": "n9k-leaf1",
+				"subscription": "101",
+				"dn": "sys/intf/phys-[eth1/1]/dbgIfOut"
+			},
+			"fields": {
+				"octets": 71234567890,
+				"ucastPkts": 612345678,
+				"discards": 3,
+				"errors": 0
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "sys/procsys",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "sys/procsys",
+				"source": "n9k-leaf1",
+				"subscription": "101",
+				"dn": "sys/procsys/syscpusummary"
+			},
+			"fields": {
+				"user": 4.12,
+				"kernel": 2.03,
+				"idle": 93.85
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "sys/procsys",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "sys/procsys",
+				"source": "n9k-leaf1",
+				"subscription": "101",
+				"dn": "sys/procsys/sysmem"
+			},
+			"fields": {
+				"total": 32761884,
+				"curr": 9312456,
+				"avg": 9301234,
+				"min": 9200012,
+				"max": 9412345
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "sys/procsys",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "sys/procsys",
+				"source": "n9k-leaf1",
+				"subscription": "101",
+				"dn": "sys/procsys/sysload"
+			},
+			"fields": {
+				"loadAverage1m": 0.81,
+				"loadAverage5m": 0.77,
+				"loadAverage15m": 0.75,
+				"totalProc": 712,
+				"runProc": 2
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "sys/ch",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "sys/ch",
+				"source": "n9k-leaf1",
+				"subscription": "101",
+				"dn": "sys/ch/supslot-1/sup/sensor-1"
+			},
+			"fields": {
+				"tempValue": 39,
+				"majorThresh": 85,
+				"minorThresh": 75
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "sys/ch",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "sys/ch",
+				"source": "n9k-leaf1",
+				"subscription": "101",
+				"dn": "sys/ch/ftslot-1/ft/fan-1"
+			},
+			"fields": {
+				"speedInRpm": 6750,
+				"speedInPercent": 40
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "sys/ch",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "sys/ch",
+				"source": "n9k-leaf1",
+				"subscription": "101",
+				"dn": "sys/ch/psuslot-1/psu"
+			},
+			"fields": {
+				"pIn": 212,
+				"pOut": 189,
+				"vIn": 230,
+				"vOut": 12,
+				"cap": 1100
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "sys/bgp",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "sys/bgp",
+				"source": "n9k-leaf1",
+				"subscription": "101",
+				"dn": "sys/bgp/inst/dom-default/peer-[10.0.0.5]/ent-[10.0.0.5]"
+			},
+			"fields": {
+				"acceptedPaths": 1503,
+				"pfxSent": 22,
+				"updateRcvd": 812,
+				"updateSent": 31,
+				"msgRcvd": 12034,
+				"msgSent": 11987
+			},
+			"timestamp": 1764986400
+		},
+		{
+			"name": "show system resources",
+			"tags": {
+				"host": "telegraf-01",
+				"path": "show system resources",
+				"source": "n9k-leaf1",
+				"subscription": "101"
+			},
+			"fields": {
+				"load_avg_1min": 0.81,
+				"load_avg_5min": 0.77,
+				"load_avg_15min": 0.75,
+				"processes_total": 712,
+				"processes_running": 2,
+				"cpu_state_user": 4.12,
+				"cpu_state_kernel": 2.03,
+				"cpu_state_idle": 93.85,
+				"memory_usage_total": 32761884,
+				"memory_usage_used": 9312456,
+				"memory_usage_free": 23449428
+			},
+			"timestamp": 1764986400
+		}
+	]
+}

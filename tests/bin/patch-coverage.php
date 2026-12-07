@@ -7,8 +7,16 @@
  | modify it under the terms of the GNU General Public License             |
  | as published by the Free Software Foundation; either version 2          |
  | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
  +-------------------------------------------------------------------------+
  | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
  +-------------------------------------------------------------------------+
  | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
@@ -169,6 +177,13 @@ $unmeasured_allowlist = [
 	'stream_providers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_receivers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_templates.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_data_sources.php', // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_rules.php',       // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'index.php',              // directory placeholder that only redirects; no logic
+	'locales/index.php',      // directory placeholder that only redirects; no logic
+	'locales/LC_MESSAGES/index.php', // directory placeholder that only redirects; no logic
+	'service/index.php',      // directory placeholder that only redirects; no logic
+	'contrib/templates/export_templates.php', // template build tool, run by build_templates.sh inside a scratch Cacti
 	'stream_receiver.php',    // receiver daemon entry point; not loadable in the isolated unit process
 	'examples/receiver.php',  // example script; not part of the runtime plugin
 ];

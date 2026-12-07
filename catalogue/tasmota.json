@@ -1,0 +1,956 @@
+{
+  "schema": 1,
+  "provider": "tasmota",
+  "name": "Tasmota",
+  "version": "15.x",
+  "generated_by": "curated",
+  "transports": [
+    "mqtt"
+  ],
+  "formats": [
+    "json"
+  ],
+  "notes": [
+    "Topics: FullTopic defaults to %prefix%/%topic%/ with prefixes cmnd (commands to the device), stat (command results, e.g. stat/<topic>/RESULT, stat/<topic>/POWER) and tele (periodic telemetry). Telemetry is published every TelePeriod seconds (default 300) on tele/<topic>/STATE and tele/<topic>/SENSOR; tele/<topic>/LWT carries Online/Offline. FullTopic can be reordered (%topic%/%prefix%/) or extended, so the plugin should let the user set the pattern; %topic% is the device id.",
+    "Payload: JSON, e.g. tele/plug1/SENSOR {\"Time\":\"2026-12-05T21:00:00\",\"ENERGY\":{\"TotalStartTime\":\"2025-01-01T00:00:00\",\"Total\":12.345,\"Yesterday\":0.512,\"Today\":0.233,\"Period\":2,\"Power\":45,\"ApparentPower\":60,\"ReactivePower\":40,\"Factor\":0.75,\"Voltage\":231,\"Current\":0.260}} and tele/temp1/SENSOR {\"Time\":\"...\",\"BME280\":{\"Temperature\":21.3,\"Humidity\":45.1,\"DewPoint\":8.9,\"Pressure\":1013.2},\"PressureUnit\":\"hPa\",\"TempUnit\":\"C\"}. stat/<topic>/STATUS8 and STATUS10 return the same sensor object inside StatusSNS.",
+    "Mapping: class = the top level object key of the SENSOR payload (ENERGY, BME280, DS18B20, ...) or STATE for tele/<topic>/STATE; class_index = %topic%; field = the key inside the object. Nested objects are flattened with _ (STATE Wifi.RSSI -> Wifi_RSSI). Numbered instances (DS18B20-1, SHT3X-0x44, AM2301-12) should be matched by the part before the dash, with the suffix appended to class_index (plug1/DS18B20-1). Time, TotalStartTime, Uptime, Id and the TempUnit/PressureUnit strings are not graphable.",
+    "Multi channel meters send arrays (Power:[10,20], Voltage:[230,230]); the plugin should expand them to field_1, field_2 or to class_index suffixes. Devices with several relays send POWER1..POWERn in STATE.",
+    "Types: Tasmota sends plain JSON numbers without type information. ENERGY.Total, ExportActive and Counter C1..Cn are cumulative meters stored in flash that only go back to zero when reset by command (or rarely on flash loss), so DERIVE with min 0 is used rather than COUNTER (no wrap). Today resets at midnight and Yesterday is constant, both GAUGE. Period is the energy since the previous report and resets each time: ABSOLUTE. Everything else is an instantaneous reading: GAUGE.",
+    "RRDtool accepts only integers for COUNTER and DERIVE (rrdtool 1.7.2: \"not a simple signed integer: 1.5\"); ABSOLUTE and GAUGE accept floats. Total and ExportActive are kWh floats with 3 decimals, so they carry scale 1000: the receiver multiplies by 1000 and rounds, storing Wh (the unit key is the stored unit; the DERIVE rate is Wh/s, x3600 gives W). Counter C1..Cn are integers and have no scale.",
+    "Auth: MQTT user/password per device (MqttUser/MqttPassword); TLS only on ESP32 or custom ESP8266 builds. No HTTPS push; HTTP is pull only (/cm?cmnd=Status%208)."
+  ],
+  "references": [
+    "https://tasmota.github.io/docs/MQTT/",
+    "https://tasmota.github.io/docs/JSON-Status-Responses/",
+    "https://tasmota.github.io/docs/Commands/",
+    "https://github.com/arendst/Tasmota"
+  ],
+  "classes": [
+    {
+      "class": "ENERGY",
+      "plugin": "Tasmota xdrv_03_energy",
+      "category": "Power",
+      "description": "Energy monitoring (Sonoff POW, Athom/NOUS plugs, PZEM, ADE7953, BL09xx, CSE77xx) in tele/<topic>/SENSOR",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "popular": true,
+      "references": [
+        "https://tasmota.github.io/docs/Power-Monitoring-Calibration/",
+        "https://tasmota.github.io/docs/JSON-Status-Responses/"
+      ],
+      "fields": [
+        {
+          "field": "Total",
+          "ds_name": "Total",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "Wh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Total energy since TotalStartTime; cumulative meter kept in flash, reset with EnergyTotal 0. Sent in kWh, stored x1000 as Wh"
+        },
+        {
+          "field": "Yesterday",
+          "ds_name": "Yesterday",
+          "type": "GAUGE",
+          "unit": "kWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Energy used yesterday (constant for the day)"
+        },
+        {
+          "field": "Today",
+          "ds_name": "Today",
+          "type": "GAUGE",
+          "unit": "kWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Energy used today, resets at midnight; graph as a gauge or derive from Total"
+        },
+        {
+          "field": "Period",
+          "ds_name": "Period",
+          "type": "ABSOLUTE",
+          "unit": "Wh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Energy since the previous telemetry message; resets every report"
+        },
+        {
+          "field": "Power",
+          "ds_name": "Power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Active power"
+        },
+        {
+          "field": "ApparentPower",
+          "ds_name": "ApparentPower",
+          "type": "GAUGE",
+          "unit": "VA",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Apparent power"
+        },
+        {
+          "field": "ReactivePower",
+          "ds_name": "ReactivePower",
+          "type": "GAUGE",
+          "unit": "var",
+          "value_type": "float",
+          "description": "Reactive power"
+        },
+        {
+          "field": "Factor",
+          "ds_name": "Factor",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "float",
+          "description": "Power factor"
+        },
+        {
+          "field": "Voltage",
+          "ds_name": "Voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Voltage"
+        },
+        {
+          "field": "Current",
+          "ds_name": "Current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Current"
+        },
+        {
+          "field": "Frequency",
+          "ds_name": "Frequency",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Mains frequency (meters that measure it)"
+        },
+        {
+          "field": "ExportActive",
+          "ds_name": "ExportActive",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "Wh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Exported active energy (bidirectional meters); cumulative like Total"
+        }
+      ]
+    },
+    {
+      "class": "STATE",
+      "plugin": "Tasmota STATE",
+      "category": "IoT",
+      "description": "Device state in tele/<topic>/STATE (nested Wifi object flattened with _)",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "popular": true,
+      "references": [
+        "https://tasmota.github.io/docs/JSON-Status-Responses/"
+      ],
+      "fields": [
+        {
+          "field": "UptimeSec",
+          "ds_name": "UptimeSec",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Uptime in seconds (Uptime is the same as text, e.g. 1T02:03:04)"
+        },
+        {
+          "field": "Heap",
+          "ds_name": "Heap",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Free heap"
+        },
+        {
+          "field": "Sleep",
+          "ds_name": "Sleep",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Configured sleep between main loops"
+        },
+        {
+          "field": "LoadAvg",
+          "ds_name": "LoadAvg",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Main loop load average"
+        },
+        {
+          "field": "MqttCount",
+          "ds_name": "MqttCount",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "MQTT (re)connections since boot"
+        },
+        {
+          "field": "POWER",
+          "ds_name": "POWER",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Relay state ON/OFF, mapped to 1/0; POWER1..POWERn on multi relay devices"
+        },
+        {
+          "field": "Dimmer",
+          "ds_name": "Dimmer",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Light dimmer level"
+        },
+        {
+          "field": "Wifi_RSSI",
+          "ds_name": "Wifi_RSSI",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Wifi.RSSI: link quality 0-100 % (not dBm)"
+        },
+        {
+          "field": "Wifi_Signal",
+          "ds_name": "Wifi_Signal",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "min": null,
+          "max": 0,
+          "value_type": "integer",
+          "description": "Wifi.Signal: received signal strength in dBm"
+        },
+        {
+          "field": "Wifi_Channel",
+          "ds_name": "Wifi_Channel",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Wifi.Channel"
+        },
+        {
+          "field": "Wifi_LinkCount",
+          "ds_name": "Wifi_LinkCount",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Wifi.LinkCount: Wi-Fi reconnections since boot"
+        }
+      ]
+    },
+    {
+      "class": "COUNTER",
+      "plugin": "Tasmota xsns_01_counter",
+      "category": "IoT",
+      "description": "Pulse counters C1..C8 (Counter GPIOs: water/gas meters) in tele/<topic>/SENSOR",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "references": [
+        "https://tasmota.github.io/docs/Commands/#sensors"
+      ],
+      "fields": [
+        {
+          "field": "C1",
+          "ds_name": "C1",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Pulse counter 1, persists across restarts, reset with Counter1 0"
+        },
+        {
+          "field": "C2",
+          "ds_name": "C2",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Pulse counter 2, persists across restarts, reset with Counter2 0"
+        },
+        {
+          "field": "C3",
+          "ds_name": "C3",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Pulse counter 3, persists across restarts, reset with Counter3 0"
+        },
+        {
+          "field": "C4",
+          "ds_name": "C4",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Pulse counter 4, persists across restarts, reset with Counter4 0"
+        }
+      ]
+    },
+    {
+      "class": "DS18B20",
+      "plugin": "Tasmota DS18B20",
+      "category": "IoT",
+      "description": "1-Wire temperature; several sensors arrive as DS18B20-1, DS18B20-2 with an Id key",
+      "index": "topic",
+      "tags": [
+        "topic",
+        "Id"
+      ],
+      "popular": true,
+      "references": [
+        "https://tasmota.github.io/docs/DS18x20/"
+      ],
+      "fields": [
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        }
+      ]
+    },
+    {
+      "class": "BME280",
+      "plugin": "Tasmota BME280",
+      "category": "IoT",
+      "description": "Bosch temperature, humidity and pressure",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "popular": true,
+      "references": [
+        "https://tasmota.github.io/docs/BME280/"
+      ],
+      "fields": [
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        },
+        {
+          "field": "Humidity",
+          "ds_name": "Humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        },
+        {
+          "field": "DewPoint",
+          "ds_name": "DewPoint",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Dew point calculated by Tasmota"
+        },
+        {
+          "field": "Pressure",
+          "ds_name": "Pressure",
+          "type": "GAUGE",
+          "unit": "hPa",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Air pressure in PressureUnit (hPa by default, mmHg/inHg with SetOption24)"
+        },
+        {
+          "field": "SeaPressure",
+          "ds_name": "SeaPressure",
+          "type": "GAUGE",
+          "unit": "hPa",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sea level pressure when Altitude is set"
+        }
+      ]
+    },
+    {
+      "class": "BMP280",
+      "plugin": "Tasmota BMP280",
+      "category": "IoT",
+      "description": "Bosch temperature and pressure",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "references": [
+        "https://tasmota.github.io/docs/BMP280/"
+      ],
+      "fields": [
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        },
+        {
+          "field": "Pressure",
+          "ds_name": "Pressure",
+          "type": "GAUGE",
+          "unit": "hPa",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Air pressure in PressureUnit (hPa by default, mmHg/inHg with SetOption24)"
+        },
+        {
+          "field": "SeaPressure",
+          "ds_name": "SeaPressure",
+          "type": "GAUGE",
+          "unit": "hPa",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sea level pressure"
+        }
+      ]
+    },
+    {
+      "class": "BME680",
+      "plugin": "Tasmota BME680",
+      "category": "IoT",
+      "description": "Bosch temperature, humidity, pressure and gas resistance",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "references": [
+        "https://tasmota.github.io/docs/BME680/"
+      ],
+      "fields": [
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        },
+        {
+          "field": "Humidity",
+          "ds_name": "Humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        },
+        {
+          "field": "DewPoint",
+          "ds_name": "DewPoint",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Dew point calculated by Tasmota"
+        },
+        {
+          "field": "Pressure",
+          "ds_name": "Pressure",
+          "type": "GAUGE",
+          "unit": "hPa",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Air pressure in PressureUnit (hPa by default, mmHg/inHg with SetOption24)"
+        },
+        {
+          "field": "Gas",
+          "ds_name": "Gas",
+          "type": "GAUGE",
+          "unit": "kohm",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Gas sensor resistance"
+        }
+      ]
+    },
+    {
+      "class": "AM2301",
+      "plugin": "Tasmota AM2301",
+      "category": "IoT",
+      "description": "AM2301/AM2302 (DHT21/DHT22) temperature and humidity",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "popular": true,
+      "references": [
+        "https://tasmota.github.io/docs/AM2301/"
+      ],
+      "fields": [
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        },
+        {
+          "field": "Humidity",
+          "ds_name": "Humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        },
+        {
+          "field": "DewPoint",
+          "ds_name": "DewPoint",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Dew point calculated by Tasmota"
+        }
+      ]
+    },
+    {
+      "class": "DHT11",
+      "plugin": "Tasmota DHT11",
+      "category": "IoT",
+      "description": "DHT11 temperature and humidity",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "popular": true,
+      "references": [
+        "https://tasmota.github.io/docs/DHT11/"
+      ],
+      "fields": [
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        },
+        {
+          "field": "Humidity",
+          "ds_name": "Humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        },
+        {
+          "field": "DewPoint",
+          "ds_name": "DewPoint",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Dew point calculated by Tasmota"
+        }
+      ]
+    },
+    {
+      "class": "SHT3X",
+      "plugin": "Tasmota SHT3X",
+      "category": "IoT",
+      "description": "Sensirion SHT3x; several sensors arrive as SHT3X-0x44, SHT3X-0x45",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "popular": true,
+      "references": [
+        "https://tasmota.github.io/docs/SHT30/"
+      ],
+      "fields": [
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        },
+        {
+          "field": "Humidity",
+          "ds_name": "Humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        },
+        {
+          "field": "DewPoint",
+          "ds_name": "DewPoint",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Dew point calculated by Tasmota"
+        }
+      ]
+    },
+    {
+      "class": "SI7021",
+      "plugin": "Tasmota SI7021",
+      "category": "IoT",
+      "description": "Si7021/HTU21 temperature and humidity",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "references": [
+        "https://tasmota.github.io/docs/Supported-Peripherals/"
+      ],
+      "fields": [
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        },
+        {
+          "field": "Humidity",
+          "ds_name": "Humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        },
+        {
+          "field": "DewPoint",
+          "ds_name": "DewPoint",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Dew point calculated by Tasmota"
+        }
+      ]
+    },
+    {
+      "class": "BH1750",
+      "plugin": "Tasmota BH1750",
+      "category": "IoT",
+      "description": "BH1750 light sensor",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "popular": true,
+      "references": [
+        "https://tasmota.github.io/docs/BH1750/"
+      ],
+      "fields": [
+        {
+          "field": "Illuminance",
+          "ds_name": "Illuminance",
+          "type": "GAUGE",
+          "unit": "lux",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Illuminance"
+        }
+      ]
+    },
+    {
+      "class": "ANALOG",
+      "plugin": "Tasmota ANALOG",
+      "category": "IoT",
+      "description": "ESP ADC input: raw A0 value, or Illuminance in ADC Light mode",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "references": [
+        "https://tasmota.github.io/docs/ADC/"
+      ],
+      "fields": [
+        {
+          "field": "A0",
+          "ds_name": "A0",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Raw ADC value"
+        },
+        {
+          "field": "Illuminance",
+          "ds_name": "Illuminance",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Light level with ADC Light mode"
+        }
+      ]
+    },
+    {
+      "class": "ESP32",
+      "plugin": "Tasmota ESP32",
+      "category": "IoT",
+      "description": "ESP32 internal chip temperature",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "references": [
+        "https://tasmota.github.io/docs/ESP32/"
+      ],
+      "fields": [
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        }
+      ]
+    },
+    {
+      "class": "SCD30",
+      "plugin": "Tasmota SCD30",
+      "category": "IoT",
+      "description": "Sensirion SCD30 CO2 sensor (SCD40 publishes SCD40 with the same keys)",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "references": [
+        "https://tasmota.github.io/docs/Supported-Peripherals/"
+      ],
+      "fields": [
+        {
+          "field": "CarbonDioxide",
+          "ds_name": "CarbonDioxide",
+          "type": "GAUGE",
+          "unit": "ppm",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "CO2 concentration"
+        },
+        {
+          "field": "eCO2",
+          "ds_name": "eCO2",
+          "type": "GAUGE",
+          "unit": "ppm",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Equivalent CO2"
+        },
+        {
+          "field": "Temperature",
+          "ds_name": "Temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+        },
+        {
+          "field": "Humidity",
+          "ds_name": "Humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        },
+        {
+          "field": "DewPoint",
+          "ds_name": "DewPoint",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Dew point calculated by Tasmota"
+        }
+      ]
+    },
+    {
+      "class": "SGP30",
+      "plugin": "Tasmota SGP30",
+      "category": "IoT",
+      "description": "Sensirion SGP30 air quality",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "references": [
+        "https://tasmota.github.io/docs/Supported-Peripherals/"
+      ],
+      "fields": [
+        {
+          "field": "eCO2",
+          "ds_name": "eCO2",
+          "type": "GAUGE",
+          "unit": "ppm",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Equivalent CO2"
+        },
+        {
+          "field": "TVOC",
+          "ds_name": "TVOC",
+          "type": "GAUGE",
+          "unit": "ppb",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total volatile organic compounds"
+        }
+      ]
+    },
+    {
+      "class": "PMS5003",
+      "plugin": "Tasmota PMS5003",
+      "category": "IoT",
+      "description": "Plantower particulate matter sensor",
+      "index": "topic",
+      "tags": [
+        "topic"
+      ],
+      "references": [
+        "https://tasmota.github.io/docs/Supported-Peripherals/"
+      ],
+      "fields": [
+        {
+          "field": "CF1",
+          "ds_name": "CF1",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "PM1 (CF=1)"
+        },
+        {
+          "field": "CF2.5",
+          "ds_name": "CF2_5",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "PM2.5 (CF=1)"
+        },
+        {
+          "field": "CF10",
+          "ds_name": "CF10",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "PM10 (CF=1)"
+        },
+        {
+          "field": "PM1",
+          "ds_name": "PM1",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "PM1 atmospheric"
+        },
+        {
+          "field": "PM2.5",
+          "ds_name": "PM2_5",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "PM2.5 atmospheric"
+        },
+        {
+          "field": "PM10",
+          "ds_name": "PM10",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "PM10 atmospheric"
+        }
+      ]
+    }
+  ]
+}

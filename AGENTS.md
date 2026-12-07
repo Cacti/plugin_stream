@@ -13,10 +13,10 @@ When generating code for this repository:
 ## Technology Stack
 
 ### Core Technologies
-- **PHP**: Compatible with Cacti 1.3.x (develop) supported versions
-- **Platform**: Cacti Plugin Architecture ("Data Streams" - MQTT/HTTPS JSON telemetry ingestion, e.g. via Telegraf)
+- **PHP**: Compatible with the PHP versions of Cacti 1.2.32 and later, including develop
+- **Platform**: Cacti Plugin Architecture ("Data Streams" - Telegraf, collectd, StatsD, IoT and Cisco telemetry over HTTPS, MQTT, AMQP and UDP)
 - **Database**: MySQL/MariaDB
-- **Dependency Management**: Uses **Composer** (`composer.json`/`composer.lock`/`vendor/`) — unlike most Cacti plugins, which have no local vendor tree
+- **Dependency Management**: No plugin-local Composer. The MQTT client comes from Cacti's own Composer dependencies (`include/vendor`); the optional php-amqplib is installed into Cacti, as the README describes
 
 ### Key Dependencies
 - Cacti core framework (`api_plugin_*`, `db_*`, Cacti's Graph/Data Template engines)
@@ -27,20 +27,25 @@ When generating code for this repository:
 
 ```
 stream/                                        # Repository root (install to plugins/stream/ in Cacti)
+├── catalogue/                                 # Data source catalogue per provider (JSON)
+├── contrib/                                   # Catalogue and template builders, research notes
 ├── examples/                                  # Sample stream provider payloads/configs
+├── includes/                                  # Parsers, Boost, rules, status, collectors, attach, data queries,
+│                                              # graphs (data-driven creation), cache (shared), sql (chunked writes)
+├── locales/                                   # POT, .po and .mo files
+├── resource/stream_queries/                   # Draft Stream Data Query XML (moves to Cacti's resource/)
 ├── service/                                   # Receiver service/process management assets
-├── templates/                                 # Graph/data template XML
-├── tests/                                     # Test suite
-├── vendor/                                    # Composer-managed dependencies
-├── composer.json / composer.lock              # Dependency manifest
-├── functions.php                              # Core hook callbacks and shared logic
+├── templates/                                 # One Device Template XML per file
+├── tests/                                     # Pest test suite, fixtures and CI helpers
 ├── global.php                                 # Shared bootstrap/constants
-├── poller_stream.php                          # Background poller entry point (CLI)
-├── stream.php                                 # Main dashboard/entry page
-├── stream_devices.php                         # Device automation/administration
+├── poller_stream.php                          # Per-cycle Stream poller (CLI)
+├── stream.php                                 # HTTPS receiver endpoint
+├── stream_data_sources.php                    # Stream data source status (silence)
+├── stream_devices.php                         # Senders, collector state, attach/link
 ├── stream_metrics.php                         # Metric administration
 ├── stream_providers.php                       # Stream provider administration
-├── stream_receiver.php / stream_receivers.php # Receiver runtime + administration
+├── stream_receiver.php / stream_receivers.php # Receiver daemon + administration
+├── stream_rules.php                           # Stream Device Rules
 ├── stream_templates.php                       # Template administration
 ├── INFO                                       # Plugin metadata (name, version, compat)
 ├── README.md
@@ -118,23 +123,42 @@ api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigat
 api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
 api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
 
-api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
+api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
 ```
 
 ### Auto-Discovery
-Stream data can automatically create Cacti Devices/Graphs; keep this behavior gated behind the `stream_host_automation`/tag-mapping settings (`stream_tag_mapping_enabled`, `stream_tag_site`, `stream_tag_location`, `stream_tag_external_id`) rather than unconditionally auto-creating objects.
+Stream data can automatically create Cacti Devices; keep this gated behind `stream_host_automation` and the Stream Device Rules (`includes/rules.php`) rather than unconditionally auto-creating objects. Attaching senders to existing polled Devices (`includes/attach.php`) is gated by `stream_attach`; never change the availability method, status or Data Collector of a polled Device.
 
-### Composer Dependencies
-Unlike most Cacti plugins, this one manages its own PHP dependencies via Composer. Keep `vendor/` out of manual edits — update `composer.json` and run `composer install`/`composer update` instead.
+### Graph Creation
+Graphs follow the data, not the Device Template (`includes/graphs.php`). Never call Cacti's `api_device_update_host_template()` or `automation_execute_graph_template()` for Stream Devices: they create every Graph Template's graph whether or not its data arrives. Create Stream Devices through `api_device_save()` with template 0 and `stream_device_template_pending()`, change their template with `stream_device_set_template()`, and add a template's queries and Graph Templates with `stream_associate_template()`. `poller_stream.php` creates graphs on the main server for Devices whose `stream_metrics_last.graphed = 0`; readiness reuses Boost's `stream_build_data_source_map()`, so a graph is only made where values will be stored. A graph recorded in `stream_graphs` is never created again. Only Graph Templates associated with the provider in `stream_template_associations` (Data Streams > Templates) are created; shipped ones are associated on import by the hashes in `templates/*.xml`, and an existing association row, including a disassociation, is never overwritten automatically. Every metric a Device pass looks at gets a `template_state`, which Data Streams > Metrics shows. Anything that changes associations or templates must reset `graphed` so Devices are looked at again. Anything that changes the Device of stored metrics must reset `graphed` (assign it before `host_id` in `ON DUPLICATE KEY UPDATE`, as MySQL assigns left to right).
+
+### Hot Paths and Scaling
+The receive path runs for every batch: `stream.php` once per HTTPS POST in a web worker, `stream_receiver.php` per MQTT/AMQP/UDP message. Keep it free of per-metric queries and of anything that belongs in `poller_stream.php` (graph creation, re-indexing, statistics, purging).
+
+- **Cache** per-sender and per-Device lookups with `stream_cache_get()` / `stream_cache_once()` (`includes/cache.php`), never with a bare `static`: a web request starts with empty PHP memory, and only APCu shares answers between workers. Give every entry a TTL, and call `stream_cache_delete()` (for senders, `stream_attach_forget()`) where the plugin itself changes what an entry answers. CLI processes have their own APCu memory, so web workers only see a CLI change when the entry expires; document the delay instead of assuming instant effect.
+- **Chunk** multi-row writes with `stream_execute_rows()` (`includes/sql.php`). MySQL refuses statements with more than 65,535 bound values; 1,000 rows per statement keeps the widest write (12 columns) far below it. Sort rows by primary key first so concurrent receivers lock in the same order.
+- **Index** what the poller reads: `stream_metrics_last` is read by `graphed, host_id`, `host_id` and `last_observed`, never by full scans each cycle. Bound growth with the purge (`stream_metrics_last_purge()`, chunked `DELETE ... LIMIT`) and keep whole-table work hourly or daily.
+- **Know who sees a change.** A web request can clear APCu entries for web workers; a CLI process and a long running receiver read their own memory first, so their changes, and changes they must see, wait for the TTL. Keep TTLs short where a stale answer drops data.
+- **Bound per-cycle work**: graph creation looks at no more than `STREAM_GRAPH_HOSTS_PER_RUN` Devices per cycle.
+- **Serialize Device creation** per sender with `GET_LOCK()`, and look the sender up again inside the lock.
+- Boost stores every sample; a 10 second sender into a 1 minute data source is six Boost rows per minute. Mention it wherever sender intervals are documented.
+
+### Dependencies
+The plugin ships no `composer.json` or `vendor/`. It uses only the libraries Cacti's autoloader provides; a second copy inside the plugin would conflict with the one Cacti loads.
 
 ## Best Practices
 
-1. Do not backport 1.3-only APIs into contexts expecting 1.2.x compatibility — this plugin is explicitly 1.3+ only.
+1. The plugin supports Cacti 1.2.32 and develop: do not use develop-only APIs without a 1.2.x fallback.
 2. Validate all ingested stream payload fields before using them to create Cacti objects.
-3. Manage dependencies through Composer, not manual `vendor/` edits.
+3. Do not add plugin-local dependencies; use Cacti's.
 4. Wrap all user-facing strings with `__('text', 'stream')`.
 
 ## Common Pitfalls to Avoid
+
+- A `static` cache in receive-path code is empty on every HTTPS request; use `includes/cache.php`.
+- One multi-row `INSERT` for a whole batch fails outright past 65,535 bound values; use `stream_execute_rows()`.
+- Telegraf `win_perf_counters` tags single-instance objects (Memory, System) with `instance="------"`; that is no index.
+- End-to-end checks must let `poller_stream.php` create the graphs and Boost create the RRD files; creating either by hand hides template and mapping bugs.
 
 ```php
 // WRONG - trusting ingested stream JSON directly as SQL/host data
@@ -150,7 +174,7 @@ Document all changes in `CHANGELOG.md`; use descriptive commit messages referenc
 
 ## CI & Dependency Baselines
 
-- This plugin is an explicit exception to the fleet-wide "no plugin-local composer.json" convention — see the Composer Dependencies note above; keep managing dependencies via this plugin's own `composer.json`/`composer.lock`/`vendor/`, not Cacti's.
+- Follow the fleet-wide "no plugin-local composer.json" convention; dependencies come from Cacti's own Composer tree.
 - Do not add a plugin-local `.phpstan.neon`/`phpstan.neon` or `.php-cs-fixer.php`/`.php-cs-fixer.dist.php` — lint/static-analysis steps run against Cacti's own config from the Cacti core checkout, targeting this plugin's directory. Use the Cacti version, not a plugin-local config.
 - Prefer Cacti's `cacti_count()`/`cacti_sizeof()` wrappers over the raw `count()`/`sizeof()` builtins in new or edited code.
 

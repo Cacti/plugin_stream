@@ -1,0 +1,36 @@
+<interface>
+	<name>Cisco IOS XR - Interface Data Rates</name>
+	<description>The Interface Data Rates that a Cisco IOS XR stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/data-rate</class>
+		<index_source>class_index</index_source>
+		<overlaps>snmp_interface</overlaps>
+	</stream>
+	<index_order>interface_name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<interface_name>
+			<name>Interface</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</interface_name>
+		<input_data_rate>
+			<name>Input data rate, in 1000s of bit/s although the model lists bit/s</name>
+			<direction>output</direction>
+			<query_name>input_data_rate</query_name>
+		</input_data_rate>
+		<output_data_rate>
+			<name>Output data rate, in 1000s of bit/s</name>
+			<direction>output</direction>
+			<query_name>output_data_rate</query_name>
+		</output_data_rate>
+		<bandwidth>
+			<name>Interface bandwidth</name>
+			<direction>output</direction>
+			<query_name>bandwidth</query_name>
+		</bandwidth>
+	</fields>
+</interface>

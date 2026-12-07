@@ -1,0 +1,61 @@
+<interface>
+	<name>Telegraf Windows - Interface</name>
+	<description>The Interface that a Telegraf Windows stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>win_net</class>
+		<index_source>class_index</index_source>
+		<overlaps>snmp_interface</overlaps>
+	</stream>
+	<index_order>instance</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<instance>
+			<name>Adapter</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</instance>
+		<Bytes_Received_persec>
+			<name>Bytes Received/sec</name>
+			<direction>output</direction>
+			<query_name>Bytes_Received_persec</query_name>
+		</Bytes_Received_persec>
+		<Bytes_Sent_persec>
+			<name>Bytes Sent/sec</name>
+			<direction>output</direction>
+			<query_name>Bytes_Sent_persec</query_name>
+		</Bytes_Sent_persec>
+		<Packets_Received_persec>
+			<name>Packets Received/sec</name>
+			<direction>output</direction>
+			<query_name>Packets_Received_persec</query_name>
+		</Packets_Received_persec>
+		<Packets_Sent_persec>
+			<name>Packets Sent/sec</name>
+			<direction>output</direction>
+			<query_name>Packets_Sent_persec</query_name>
+		</Packets_Sent_persec>
+		<Packets_Received_Errors>
+			<name>Packets Received Errors since the adapter started</name>
+			<direction>output</direction>
+			<query_name>Packets_Received_Errors</query_name>
+		</Packets_Received_Errors>
+		<Packets_Outbound_Errors>
+			<name>Packets Outbound Errors since the adapter started</name>
+			<direction>output</direction>
+			<query_name>Packets_Outbound_Errors</query_name>
+		</Packets_Outbound_Errors>
+		<Packets_Received_Discarded>
+			<name>Packets Received Discarded since the adapter started</name>
+			<direction>output</direction>
+			<query_name>Packets_Received_Discarded</query_name>
+		</Packets_Received_Discarded>
+		<Packets_Outbound_Discarded>
+			<name>Packets Outbound Discarded since the adapter started</name>
+			<direction>output</direction>
+			<query_name>Packets_Outbound_Discarded</query_name>
+		</Packets_Outbound_Discarded>
+	</fields>
+</interface>

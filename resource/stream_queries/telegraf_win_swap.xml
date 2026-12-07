@@ -1,0 +1,25 @@
+<interface>
+	<name>Telegraf Windows - Paging File</name>
+	<description>The Paging File that a Telegraf Windows stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>win_swap</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>instance</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<instance>
+			<name>Paging File</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</instance>
+		<Percent_Usage>
+			<name>% Usage</name>
+			<direction>output</direction>
+			<query_name>Percent_Usage</query_name>
+		</Percent_Usage>
+	</fields>
+</interface>

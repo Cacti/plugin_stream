@@ -1,0 +1,45 @@
+<interface>
+	<name>collectd - Disk I/O</name>
+	<description>The Disk I/O that a collectd stream reports</description>
+	<stream>
+		<provider>collectd</provider>
+		<catalogue>collectd</catalogue>
+		<class>disk</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>plugin_instance</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<plugin_instance>
+			<name>Device</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</plugin_instance>
+		<disk_octets_read>
+			<name>disk_octets read</name>
+			<direction>output</direction>
+			<query_name>disk_octets_read</query_name>
+		</disk_octets_read>
+		<disk_octets_write>
+			<name>disk_octets write</name>
+			<direction>output</direction>
+			<query_name>disk_octets_write</query_name>
+		</disk_octets_write>
+		<disk_ops_read>
+			<name>disk_ops read</name>
+			<direction>output</direction>
+			<query_name>disk_ops_read</query_name>
+		</disk_ops_read>
+		<disk_ops_write>
+			<name>disk_ops write</name>
+			<direction>output</direction>
+			<query_name>disk_ops_write</query_name>
+		</disk_ops_write>
+		<disk_io_time_io_time>
+			<name>disk_io_time io_time</name>
+			<direction>output</direction>
+			<query_name>disk_io_time_io_time</query_name>
+		</disk_io_time_io_time>
+	</fields>
+</interface>

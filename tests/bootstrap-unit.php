@@ -7,8 +7,16 @@
  | modify it under the terms of the GNU General Public License             |
  | as published by the Free Software Foundation; either version 2          |
  | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
  +-------------------------------------------------------------------------+
  | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
  +-------------------------------------------------------------------------+
  | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
@@ -81,6 +89,59 @@ $GLOBALS['config'] = array(
 
 $GLOBALS['__test_db_calls'] = array();
 
+/*
+ * Tests can answer queries by their SQL: each route is a regular expression
+ * the SQL must match and the result to return, or a callable given the SQL
+ * and its parameters.  Routes are checked in order before the defaults below,
+ * so tests that set none see the defaults.  read_config_option() reads
+ * $GLOBALS['__test_config'].
+ */
+$GLOBALS['__test_db_routes'] = array();
+$GLOBALS['__test_config']    = array();
+
+if (!function_exists('stream_test_db_route')) {
+	function stream_test_db_route($sql, $params, &$found) {
+		foreach ($GLOBALS['__test_db_routes'] as $i => $route) {
+			if (preg_match($route[0], $sql)) {
+				// A route with a count answers that many queries, then leaves them to the next route
+				if (isset($route[2])) {
+					if ($route[2] <= 0) {
+						continue;
+					}
+
+					$GLOBALS['__test_db_routes'][$i][2]--;
+				}
+
+				$found = true;
+
+				return is_callable($route[1]) ? call_user_func($route[1], $sql, $params) : $route[1];
+			}
+		}
+
+		$found = false;
+
+		return null;
+	}
+}
+
+if (!function_exists('stream_test_reset_db')) {
+	function stream_test_reset_db() {
+		$GLOBALS['__test_db_calls']  = array();
+		$GLOBALS['__test_db_routes'] = array();
+		$GLOBALS['__test_config']    = array();
+		$GLOBALS['__test_db_fetch_row_prepared_return'] = array();
+		$GLOBALS['__test_db_fetch_cell_prepared_return'] = '';
+		$GLOBALS['__test_db_execute_result'] = true;
+
+		unset($GLOBALS['__test_db_affected_rows']);
+
+		// Answers cached by the plugin must not carry from one test to the next
+		if (function_exists('stream_cache_reset')) {
+			stream_cache_reset();
+		}
+	}
+}
+
 if (!function_exists('db_execute')) {
 	function db_execute($sql) {
 		$GLOBALS['__test_db_calls'][] = array('fn' => 'db_execute', 'sql' => $sql, 'params' => array());
@@ -91,31 +152,54 @@ if (!function_exists('db_execute')) {
 if (!function_exists('db_execute_prepared')) {
 	function db_execute_prepared($sql, $params = array()) {
 		$GLOBALS['__test_db_calls'][] = array('fn' => 'db_execute_prepared', 'sql' => $sql, 'params' => $params);
-		return true;
+
+		// A callable decides per statement, such as failing those holding one bad row
+		$result = $GLOBALS['__test_db_execute_result'] ?? true;
+
+		return is_callable($result) ? $result($sql, $params) : $result;
+	}
+}
+
+if (!function_exists('db_affected_rows')) {
+	function db_affected_rows($db_conn = false) {
+		// A list answers successive calls, such as the chunks of a purge
+		if (isset($GLOBALS['__test_db_affected_rows']) && is_array($GLOBALS['__test_db_affected_rows'])) {
+			return array_shift($GLOBALS['__test_db_affected_rows']) ?? 0;
+		}
+
+		return $GLOBALS['__test_db_affected_rows'] ?? 1;
 	}
 }
 
 if (!function_exists('db_fetch_assoc')) {
 	function db_fetch_assoc($sql) {
-		return array();
+		$result = stream_test_db_route($sql, array(), $found);
+
+		return $found ? $result : array();
 	}
 }
 
 if (!function_exists('db_fetch_assoc_prepared')) {
 	function db_fetch_assoc_prepared($sql, $params = array()) {
-		return array();
+		$result = stream_test_db_route($sql, $params, $found);
+
+		return $found ? $result : array();
 	}
 }
 
 if (!function_exists('db_fetch_row')) {
 	function db_fetch_row($sql) {
-		return array();
+		$result = stream_test_db_route($sql, array(), $found);
+
+		return $found ? $result : array();
 	}
 }
 
 if (!function_exists('db_fetch_row_prepared')) {
 	function db_fetch_row_prepared($sql, $params = array()) {
-		return array();
+		$result = stream_test_db_route($sql, $params, $found);
+
+		return $found ? $result : ($GLOBALS['__test_db_fetch_row_prepared_return'] ?? array());
 	}
 }
 
@@ -123,14 +207,19 @@ $GLOBALS['__test_db_fetch_cell_prepared_return'] = '';
 
 if (!function_exists('db_fetch_cell')) {
 	function db_fetch_cell($sql) {
-		return '';
+		$result = stream_test_db_route($sql, array(), $found);
+
+		return $found ? $result : '';
 	}
 }
 
 if (!function_exists('db_fetch_cell_prepared')) {
 	function db_fetch_cell_prepared($sql, $params = array()) {
 		$GLOBALS['__test_db_calls'][] = array('fn' => 'db_fetch_cell_prepared', 'sql' => $sql, 'params' => $params);
-		return $GLOBALS['__test_db_fetch_cell_prepared_return'];
+
+		$result = stream_test_db_route($sql, $params, $found);
+
+		return $found ? $result : $GLOBALS['__test_db_fetch_cell_prepared_return'];
 	}
 }
 
@@ -217,12 +306,13 @@ if (!function_exists('test_set_current_page')) {
 
 if (!function_exists('read_config_option')) {
 	function read_config_option($name, $force = false) {
-		return '';
+		return $GLOBALS['__test_config'][$name] ?? '';
 	}
 }
 
 if (!function_exists('set_config_option')) {
 	function set_config_option($name, $value) {
+		$GLOBALS['__test_config'][$name] = $value;
 	}
 }
 
@@ -251,9 +341,43 @@ if (!function_exists('cacti_log')) {
 	}
 }
 
+if (!function_exists('array_rekey')) {
+	function array_rekey($array, $key, $key_value) {
+		$output = array();
+
+		foreach (is_array($array) ? $array : array() as $item) {
+			if (is_array($key_value)) {
+				$output[$item[$key]] = array_intersect_key($item, array_flip($key_value));
+			} else {
+				$output[$item[$key]] = $item[$key_value];
+			}
+		}
+
+		return $output;
+	}
+}
+
 if (!function_exists('cacti_sizeof')) {
 	function cacti_sizeof($array) {
 		return is_array($array) ? count($array) : 0;
+	}
+}
+
+if (!function_exists('api_plugin_enable_hooks')) {
+	function api_plugin_enable_hooks($plugin) {
+		$GLOBALS['__test_enabled_hooks'][] = $plugin;
+	}
+}
+
+if (!function_exists('api_plugin_is_enabled')) {
+	function api_plugin_is_enabled($plugin, $force = false) {
+		return true;
+	}
+}
+
+if (!function_exists('debounce_run_notification')) {
+	function debounce_run_notification($id, $frequency = 7200) {
+		return true;
 	}
 }
 
@@ -333,6 +457,36 @@ if (!defined('POLLER_VERBOSITY_NONE')) {
 
 if (!defined('MESSAGE_LEVEL_ERROR')) {
 	define('MESSAGE_LEVEL_ERROR', 1);
+}
+
+if (!defined('HOST_DOWN')) {
+	define('HOST_DOWN', 1);
+}
+
+if (!defined('HOST_UP')) {
+	define('HOST_UP', 3);
+}
+
+/*
+ * Core's Stream Device support, which the plugin requires and never defines
+ * itself (see includes/core.php).
+ */
+if (!defined('AVAIL_STREAM')) {
+	define('AVAIL_STREAM', 7);
+}
+
+if (!defined('DATA_INPUT_TYPE_STREAM')) {
+	define('DATA_INPUT_TYPE_STREAM', 7);
+}
+
+if (!defined('DATA_INPUT_TYPE_STREAM_QUERY')) {
+	define('DATA_INPUT_TYPE_STREAM_QUERY', 8);
+}
+
+if (!function_exists('api_device_is_stream')) {
+	function api_device_is_stream($device_id) {
+		return false;
+	}
 }
 
 if (!function_exists('plugin_test_read_source')) {

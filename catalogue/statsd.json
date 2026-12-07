@@ -1,0 +1,3916 @@
+{
+  "schema": 1,
+  "provider": "statsd",
+  "name": "StatsD",
+  "version": "0.10.2",
+  "generated_by": "curated",
+  "transports": [
+    "mqtt",
+    "amqp",
+    "https"
+  ],
+  "formats": [
+    "statsd"
+  ],
+  "notes": [
+    "Lines are <name>:<value>|<type>[|@<sample_rate>][|#<tag>:<value>,...]; several lines may be joined with newlines and several values with extra colons (name:1|c:2|c). Types are c (counter), g (gauge), ms (timer), h (histogram), d (distribution) and s (set). The plugin aggregates them per flush interval like the etsy statsd daemon and stores one row per derived statistic.",
+    "Generic classes statsd_counter, statsd_gauge, statsd_timer, statsd_histogram, statsd_distribution and statsd_set are chosen by the line type; their index \"metric\" means the statsd metric name as received (keys sanitised like etsy statsd: whitespace to _, / to -, characters outside [A-Za-z0-9_.;=-] removed) is the instance, and the field is the derived statistic.",
+    "Counters: count is the sum of value/sample_rate over the flush interval and is reset to 0 after every flush, so it is ABSOLUTE (RRDtool divides by the step and stores events per second); rate is the same count divided by the flush interval in seconds, already a rate, so GAUGE. The graphite backend names them stats.counters.<name>.count and .rate, or stats_counts.<name> and stats.<name> with legacyNamespace (the default).",
+    "Timers, histograms and distributions: count is the number of samples scaled by 1/sample_rate and is ABSOLUTE; count_ps is count per second (GAUGE). lower, upper, mean, median, std (population), sum, sum_squares and the per percentile mean_<p>, upper_<p>, sum_<p>, sum_squares_<p> are statistics of the samples actually received in the interval (sample rate is ignored for them) and are GAUGE; count_<p> is ABSOLUTE. A negative percentThreshold -p produces lower_top<p> etc.; a percentile 99.9 produces upper_99_9. Configured histogram bins add fields bin_<limit> (ABSOLUTE frequencies per flush) that are not catalogued because they depend on configuration.",
+    "Etsy statsd itself accepts only c, g, ms and s: |h and |d fall through to the counter branch. The plugin summarises h and d like ms, following DogStatsD, where a histogram is aggregated per flush on the agent and a distribution is aggregated globally on the server; the plugin can only produce per flush, per receiver statistics for distributions.",
+    "Gauges keep their value between flushes and are re-sent every flush; a value starting with + or - adjusts the kept value instead of replacing it (so a negative gauge must be set by sending 0 first). Gauges and sets ignore the sample rate. Sets report the number of unique values seen in the interval and are emptied after every flush, which is a point in time count, so GAUGE.",
+    "Idle metrics: by default counters, timers and sets are sent as 0 after an idle interval and gauges repeat their last value. deleteCounters, deleteTimers, deleteSets and deleteGauges (gaugesMaxTTL flushes) stop sending idle metrics instead, and deleteIdleStats turns all four on; for an RRD file the missing samples become unknown rather than 0.",
+    "Emitter classes (airflow.*, envoy.*, kong.*, gunicorn*, sidekiq*) are matched by the longest class that is a dot separated prefix of the metric name. When index is not empty and no tag of that name is present, the text between the class and the catalogued field is the instance (for example envoy.cluster.<cluster>.upstream_rq_total). The field is the rest of the metric name followed by the derived statistic: <leaf>.count for counters, <leaf>.count/.mean/.median/.upper/.upper_90 for timers, histograms and distributions, <leaf>.count for sets, and <leaf> alone for gauges. The rate and remaining timer statistics are still produced and use the types of the generic classes.",
+    "Emitters add their own prefix: Airflow statsd_prefix (default airflow), Envoy statsd sink prefix (default envoy), Kong prefix (default kong), Gunicorn --statsd-prefix (none by default, metrics start with gunicorn.), Sidekiq namespace of the dogstatsd client prepended to sidekiq.; the plugin must be configured with any extra prefix so that the catalogued class names match."
+  ],
+  "references": [
+    "https://github.com/statsd/statsd/blob/master/docs/metric_types.md",
+    "https://github.com/statsd/statsd/blob/master/lib/process_metrics.js",
+    "https://github.com/statsd/statsd/blob/master/stats.js",
+    "https://github.com/statsd/statsd/blob/master/backends/graphite.js",
+    "https://github.com/statsd/statsd/blob/master/exampleConfig.js",
+    "https://docs.datadoghq.com/metrics/custom_metrics/dogstatsd_metrics_submission/",
+    "https://docs.datadoghq.com/extend/dogstatsd/datagram_shell/"
+  ],
+  "classes": [
+    {
+      "class": "statsd_counter",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "Generic statsd counter (name:value|c[|@rate]) aggregated by the plugin per flush interval",
+      "index": "metric",
+      "popular": true,
+      "references": [
+        "https://github.com/statsd/statsd/blob/master/docs/metric_types.md",
+        "https://github.com/statsd/statsd/blob/master/lib/process_metrics.js",
+        "https://github.com/statsd/statsd/blob/master/backends/graphite.js"
+      ],
+      "fields": [
+        {
+          "field": "count",
+          "ds_name": "count",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the increments received in the flush interval, each multiplied by 1/sample_rate; reset to 0 after every flush (graphite stats.counters.<name>.count / legacy stats_counts.<name>)",
+          "inferred": false
+        },
+        {
+          "field": "rate",
+          "ds_name": "rate",
+          "type": "GAUGE",
+          "unit": "events/s",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "count divided by the flush interval in seconds (graphite stats.counters.<name>.rate / legacy stats.<name>)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "statsd_gauge",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "Generic statsd gauge (name:value|g, name:+n|g / name:-n|g adjust the kept value)",
+      "index": "metric",
+      "popular": true,
+      "references": [
+        "https://github.com/statsd/statsd/blob/master/docs/metric_types.md",
+        "https://github.com/statsd/statsd/blob/master/stats.js"
+      ],
+      "fields": [
+        {
+          "field": "value",
+          "ds_name": "value",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Last value set, adjusted by later +/- relative updates; re-sent every flush until deleteGauges expires it (graphite stats.gauges.<name>)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "statsd_timer",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "Generic statsd timer (name:value|ms[|@rate]) summarised per flush interval with percentThreshold 90",
+      "index": "metric",
+      "popular": true,
+      "references": [
+        "https://github.com/statsd/statsd/blob/master/lib/process_metrics.js",
+        "https://github.com/statsd/statsd/blob/master/docs/metric_types.md"
+      ],
+      "fields": [
+        {
+          "field": "count",
+          "ds_name": "count",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Timings received in the flush interval, each scaled by 1/sample_rate (RRD stores it per second)",
+          "inferred": false
+        },
+        {
+          "field": "count_ps",
+          "ds_name": "count_ps",
+          "type": "GAUGE",
+          "unit": "events/s",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "count divided by the flush interval in seconds",
+          "inferred": false
+        },
+        {
+          "field": "lower",
+          "ds_name": "lower",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Smallest value received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "upper",
+          "ds_name": "upper",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Largest value received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "mean",
+          "ds_name": "mean",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "median",
+          "ds_name": "median",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Median of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "std",
+          "ds_name": "std",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Population standard deviation of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "sum",
+          "ds_name": "sum",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values received in the flush interval (not scaled by the sample rate)",
+          "inferred": false
+        },
+        {
+          "field": "sum_squares",
+          "ds_name": "sum_squares",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the squares of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "count_90",
+          "ds_name": "count_90",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Number of received values at or below the 90th percentile (not scaled by the sample rate)",
+          "inferred": false
+        },
+        {
+          "field": "mean_90",
+          "ds_name": "mean_90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values at or below the 90th percentile",
+          "inferred": false
+        },
+        {
+          "field": "upper_90",
+          "ds_name": "upper_90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "90th percentile: the largest value of the lowest 90% of values",
+          "inferred": false
+        },
+        {
+          "field": "sum_90",
+          "ds_name": "sum_90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values at or below the 90th percentile",
+          "inferred": false
+        },
+        {
+          "field": "sum_squares_90",
+          "ds_name": "sum_squares_90",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the squares of the values at or below the 90th percentile",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "statsd_histogram",
+      "plugin": "dogstatsd",
+      "category": "StatsD",
+      "description": "DogStatsD histogram (name:value|h); etsy statsd has no |h and would count it as a counter, so the plugin summarises it like a timer",
+      "index": "metric",
+      "references": [
+        "https://docs.datadoghq.com/metrics/custom_metrics/dogstatsd_metrics_submission/",
+        "https://github.com/statsd/statsd/blob/master/lib/process_metrics.js"
+      ],
+      "fields": [
+        {
+          "field": "count",
+          "ds_name": "count",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Samples received in the flush interval, each scaled by 1/sample_rate (RRD stores it per second)",
+          "inferred": false
+        },
+        {
+          "field": "count_ps",
+          "ds_name": "count_ps",
+          "type": "GAUGE",
+          "unit": "events/s",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "count divided by the flush interval in seconds",
+          "inferred": false
+        },
+        {
+          "field": "lower",
+          "ds_name": "lower",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Smallest value received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "upper",
+          "ds_name": "upper",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Largest value received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "mean",
+          "ds_name": "mean",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "median",
+          "ds_name": "median",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Median of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "std",
+          "ds_name": "std",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Population standard deviation of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "sum",
+          "ds_name": "sum",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values received in the flush interval (not scaled by the sample rate)",
+          "inferred": false
+        },
+        {
+          "field": "sum_squares",
+          "ds_name": "sum_squares",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the squares of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "count_90",
+          "ds_name": "count_90",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Number of received values at or below the 90th percentile (not scaled by the sample rate)",
+          "inferred": false
+        },
+        {
+          "field": "mean_90",
+          "ds_name": "mean_90",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values at or below the 90th percentile",
+          "inferred": false
+        },
+        {
+          "field": "upper_90",
+          "ds_name": "upper_90",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "90th percentile: the largest value of the lowest 90% of values",
+          "inferred": false
+        },
+        {
+          "field": "sum_90",
+          "ds_name": "sum_90",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values at or below the 90th percentile",
+          "inferred": false
+        },
+        {
+          "field": "sum_squares_90",
+          "ds_name": "sum_squares_90",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the squares of the values at or below the 90th percentile",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "statsd_distribution",
+      "plugin": "dogstatsd",
+      "category": "StatsD",
+      "description": "DogStatsD distribution (name:value|d); the plugin cannot aggregate globally like Datadog, so it summarises each flush like a timer with extra percentiles",
+      "index": "metric",
+      "references": [
+        "https://docs.datadoghq.com/metrics/distributions/",
+        "https://github.com/statsd/statsd/blob/master/lib/process_metrics.js"
+      ],
+      "fields": [
+        {
+          "field": "count",
+          "ds_name": "count",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Samples received in the flush interval, each scaled by 1/sample_rate (RRD stores it per second)",
+          "inferred": false
+        },
+        {
+          "field": "count_ps",
+          "ds_name": "count_ps",
+          "type": "GAUGE",
+          "unit": "events/s",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "count divided by the flush interval in seconds",
+          "inferred": false
+        },
+        {
+          "field": "lower",
+          "ds_name": "lower",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Smallest value received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "upper",
+          "ds_name": "upper",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Largest value received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "mean",
+          "ds_name": "mean",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "median",
+          "ds_name": "median",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Median of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "std",
+          "ds_name": "std",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Population standard deviation of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "sum",
+          "ds_name": "sum",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values received in the flush interval (not scaled by the sample rate)",
+          "inferred": false
+        },
+        {
+          "field": "sum_squares",
+          "ds_name": "sum_squares",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the squares of the values received in the flush interval",
+          "inferred": false
+        },
+        {
+          "field": "count_90",
+          "ds_name": "count_90",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Number of received values at or below the 90th percentile (not scaled by the sample rate)",
+          "inferred": false
+        },
+        {
+          "field": "mean_90",
+          "ds_name": "mean_90",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values at or below the 90th percentile",
+          "inferred": false
+        },
+        {
+          "field": "upper_90",
+          "ds_name": "upper_90",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "90th percentile: the largest value of the lowest 90% of values",
+          "inferred": false
+        },
+        {
+          "field": "sum_90",
+          "ds_name": "sum_90",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values at or below the 90th percentile",
+          "inferred": false
+        },
+        {
+          "field": "sum_squares_90",
+          "ds_name": "sum_squares_90",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the squares of the values at or below the 90th percentile",
+          "inferred": false
+        },
+        {
+          "field": "count_95",
+          "ds_name": "count_95",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Number of received values at or below the 95th percentile (not scaled by the sample rate)",
+          "inferred": false
+        },
+        {
+          "field": "mean_95",
+          "ds_name": "mean_95",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values at or below the 95th percentile",
+          "inferred": false
+        },
+        {
+          "field": "upper_95",
+          "ds_name": "upper_95",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "95th percentile: the largest value of the lowest 95% of values",
+          "inferred": false
+        },
+        {
+          "field": "sum_95",
+          "ds_name": "sum_95",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values at or below the 95th percentile",
+          "inferred": false
+        },
+        {
+          "field": "sum_squares_95",
+          "ds_name": "sum_squares_95",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the squares of the values at or below the 95th percentile",
+          "inferred": false
+        },
+        {
+          "field": "count_99",
+          "ds_name": "count_99",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Number of received values at or below the 99th percentile (not scaled by the sample rate)",
+          "inferred": false
+        },
+        {
+          "field": "mean_99",
+          "ds_name": "mean_99",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Mean of the values at or below the 99th percentile",
+          "inferred": false
+        },
+        {
+          "field": "upper_99",
+          "ds_name": "upper_99",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "99th percentile: the largest value of the lowest 99% of values",
+          "inferred": false
+        },
+        {
+          "field": "sum_99",
+          "ds_name": "sum_99",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the values at or below the 99th percentile",
+          "inferred": false
+        },
+        {
+          "field": "sum_squares_99",
+          "ds_name": "sum_squares_99",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the squares of the values at or below the 99th percentile",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "statsd_set",
+      "plugin": "statsd",
+      "category": "StatsD",
+      "description": "Generic statsd set (name:value|s): number of unique values seen in the flush interval",
+      "index": "metric",
+      "popular": true,
+      "references": [
+        "https://github.com/statsd/statsd/blob/master/docs/metric_types.md",
+        "https://github.com/statsd/statsd/blob/master/backends/graphite.js"
+      ],
+      "fields": [
+        {
+          "field": "count",
+          "ds_name": "count",
+          "type": "GAUGE",
+          "unit": "items",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unique values received in the flush interval; the set is emptied after every flush (graphite stats.sets.<name>.count)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow top level counters and gauges (statsd_prefix airflow)",
+      "index": "",
+      "popular": true,
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "scheduler_heartbeat.count",
+          "ds_name": "sched_hb_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Scheduler heartbeats (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "triggerer_heartbeat.count",
+          "ds_name": "trig_hb_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Triggerer heartbeats (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "ti_failures.count",
+          "ds_name": "ti_failures_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Task instance failures (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "ti_successes.count",
+          "ds_name": "ti_successes_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Task instance successes (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "previously_succeeded.count",
+          "ds_name": "prev_succeeded_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Previously succeeded task instances (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "zombies_killed.count",
+          "ds_name": "zombies_killed_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Zombie tasks killed (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "dag_file_refresh_error.count",
+          "ds_name": "dag_refresh_err_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Failures loading any DAG file (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "sla_missed.count",
+          "ds_name": "sla_missed_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "SLA misses (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "dagbag_size",
+          "ds_name": "dagbag_size",
+          "type": "GAUGE",
+          "unit": "dags",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "DAGs found by the last scan (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "collect_db_dags.count",
+          "ds_name": "collect_db_dags_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time fetching all serialized DAGs from the database (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "collect_db_dags.mean",
+          "ds_name": "collect_db_dags_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time fetching all serialized DAGs from the database (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "collect_db_dags.median",
+          "ds_name": "collect_db_dags_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time fetching all serialized DAGs from the database (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "collect_db_dags.upper",
+          "ds_name": "collect_db_dags_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time fetching all serialized DAGs from the database (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "collect_db_dags.upper_90",
+          "ds_name": "collect_db_dags_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time fetching all serialized DAGs from the database (timer 90th percentile)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow.scheduler",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow scheduler loop, critical section and task statistics",
+      "index": "",
+      "popular": true,
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "tasks.starving",
+          "ds_name": "tasks_starving",
+          "type": "GAUGE",
+          "unit": "tasks",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Tasks that cannot be scheduled because no pool slot is open (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "tasks.executable",
+          "ds_name": "tasks_executable",
+          "type": "GAUGE",
+          "unit": "tasks",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Tasks ready for execution (set to queued) (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "tasks.killed_externally.count",
+          "ds_name": "killed_ext_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Tasks killed externally (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "orphaned_tasks.cleared.count",
+          "ds_name": "orphan_cleared_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Orphaned tasks cleared (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "orphaned_tasks.adopted.count",
+          "ds_name": "orphan_adopted_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Orphaned tasks adopted (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_busy.count",
+          "ds_name": "crit_busy_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Times the critical section lock was already held (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_duration.count",
+          "ds_name": "crit_dur_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the critical section (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_duration.mean",
+          "ds_name": "crit_dur_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the critical section (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_duration.median",
+          "ds_name": "crit_dur_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the critical section (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_duration.upper",
+          "ds_name": "crit_dur_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the critical section (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_duration.upper_90",
+          "ds_name": "crit_dur_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the critical section (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_query_duration.count",
+          "ds_name": "crit_query_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time running the critical section task instance query (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_query_duration.mean",
+          "ds_name": "crit_query_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time running the critical section task instance query (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_query_duration.median",
+          "ds_name": "crit_query_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time running the critical section task instance query (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_query_duration.upper",
+          "ds_name": "crit_query_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time running the critical section task instance query (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "critical_section_query_duration.upper_90",
+          "ds_name": "crit_query_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time running the critical section task instance query (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "scheduler_loop_duration.count",
+          "ds_name": "loop_dur_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in one scheduler loop (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "scheduler_loop_duration.mean",
+          "ds_name": "loop_dur_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in one scheduler loop (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "scheduler_loop_duration.median",
+          "ds_name": "loop_dur_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in one scheduler loop (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "scheduler_loop_duration.upper",
+          "ds_name": "loop_dur_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in one scheduler loop (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "scheduler_loop_duration.upper_90",
+          "ds_name": "loop_dur_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in one scheduler loop (timer 90th percentile)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow.executor",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow executor slots and tasks",
+      "index": "",
+      "popular": true,
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "open_slots",
+          "ds_name": "open_slots",
+          "type": "GAUGE",
+          "unit": "slots",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Open executor slots (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "queued_tasks",
+          "ds_name": "queued_tasks",
+          "type": "GAUGE",
+          "unit": "tasks",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Tasks queued on the executor (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "running_tasks",
+          "ds_name": "running_tasks",
+          "type": "GAUGE",
+          "unit": "tasks",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Tasks running on the executor (gauge)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow.pool",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow pool slots; the pool arrives as the pool_name tag when statsd_datadog_enabled or statsd_influxdb_enabled is set",
+      "index": "pool_name",
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "open_slots",
+          "ds_name": "open_slots",
+          "type": "GAUGE",
+          "unit": "slots",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Open slots in the pool (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "queued_slots",
+          "ds_name": "queued_slots",
+          "type": "GAUGE",
+          "unit": "slots",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Queued slots in the pool (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "running_slots",
+          "ds_name": "running_slots",
+          "type": "GAUGE",
+          "unit": "slots",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Running slots in the pool (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "deferred_slots",
+          "ds_name": "deferred_slots",
+          "type": "GAUGE",
+          "unit": "slots",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Deferred slots in the pool (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "scheduled_slots",
+          "ds_name": "scheduled_slots",
+          "type": "GAUGE",
+          "unit": "slots",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Scheduled slots in the pool (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "starving_tasks",
+          "ds_name": "starving_tasks",
+          "type": "GAUGE",
+          "unit": "tasks",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Starving tasks in the pool (gauge)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow.dag_processing",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow DAG file processing",
+      "index": "",
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "import_errors",
+          "ds_name": "import_errors",
+          "type": "GAUGE",
+          "unit": "errors",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Errors from parsing DAG files (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "total_parse_time",
+          "ds_name": "total_parse_time",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time to scan and import the queued DAG files (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "file_path_queue_size",
+          "ds_name": "queue_size",
+          "type": "GAUGE",
+          "unit": "files",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "DAG files queued for the next scan (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "processes.count",
+          "ds_name": "processes_n",
+          "type": "ABSOLUTE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Relative change in running DAG parsing processes (negative when processes completed) (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "processor_timeouts.count",
+          "ds_name": "proc_timeouts_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "File processors killed for taking too long (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "manager_stalls.count",
+          "ds_name": "mgr_stalls_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Stalled DagFileProcessorManager (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "file_path_queue_update_count.count",
+          "ds_name": "queue_updates_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Filesystem scans that queued all DAG files (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow.dagrun",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow DAG run timings; the DAG arrives as the dag_id tag when tagging is enabled",
+      "index": "dag_id",
+      "tags": [
+        "run_type"
+      ],
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "duration.success.count",
+          "ds_name": "dur_ok_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach success (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "duration.success.mean",
+          "ds_name": "dur_ok_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach success (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "duration.success.median",
+          "ds_name": "dur_ok_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach success (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "duration.success.upper",
+          "ds_name": "dur_ok_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach success (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "duration.success.upper_90",
+          "ds_name": "dur_ok_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach success (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "duration.failed.count",
+          "ds_name": "dur_failed_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach failed (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "duration.failed.mean",
+          "ds_name": "dur_failed_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach failed (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "duration.failed.median",
+          "ds_name": "dur_failed_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach failed (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "duration.failed.upper",
+          "ds_name": "dur_failed_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach failed (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "duration.failed.upper_90",
+          "ds_name": "dur_failed_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time for a DagRun to reach failed (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "schedule_delay.count",
+          "ds_name": "sched_delay_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between scheduled and actual DagRun start (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "schedule_delay.mean",
+          "ds_name": "sched_delay_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between scheduled and actual DagRun start (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "schedule_delay.median",
+          "ds_name": "sched_delay_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between scheduled and actual DagRun start (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "schedule_delay.upper",
+          "ds_name": "sched_delay_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between scheduled and actual DagRun start (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "schedule_delay.upper_90",
+          "ds_name": "sched_delay_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between scheduled and actual DagRun start (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "first_task_scheduling_delay.count",
+          "ds_name": "first_delay_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between first task start and expected DagRun start (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "first_task_scheduling_delay.mean",
+          "ds_name": "first_delay_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between first task start and expected DagRun start (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "first_task_scheduling_delay.median",
+          "ds_name": "first_delay_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between first task start and expected DagRun start (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "first_task_scheduling_delay.upper",
+          "ds_name": "first_delay_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between first task start and expected DagRun start (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "first_task_scheduling_delay.upper_90",
+          "ds_name": "first_delay_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Delay between first task start and expected DagRun start (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "dependency-check.count",
+          "ds_name": "dep_check_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time to check DAG dependencies (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "dependency-check.mean",
+          "ds_name": "dep_check_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time to check DAG dependencies (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "dependency-check.median",
+          "ds_name": "dep_check_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time to check DAG dependencies (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "dependency-check.upper",
+          "ds_name": "dep_check_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time to check DAG dependencies (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "dependency-check.upper_90",
+          "ds_name": "dep_check_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time to check DAG dependencies (timer 90th percentile)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow.task",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow task instance timings; dag_id and task_id arrive as tags when tagging is enabled",
+      "index": "dag_id",
+      "tags": [
+        "task_id"
+      ],
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "duration.count",
+          "ds_name": "duration_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time taken to run a task (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "duration.mean",
+          "ds_name": "duration_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time taken to run a task (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "duration.median",
+          "ds_name": "duration_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time taken to run a task (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "duration.upper",
+          "ds_name": "duration_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time taken to run a task (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "duration.upper_90",
+          "ds_name": "duration_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time taken to run a task (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "scheduled_duration.count",
+          "ds_name": "sched_dur_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Scheduled before Queued (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "scheduled_duration.mean",
+          "ds_name": "sched_dur_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Scheduled before Queued (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "scheduled_duration.median",
+          "ds_name": "sched_dur_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Scheduled before Queued (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "scheduled_duration.upper",
+          "ds_name": "sched_dur_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Scheduled before Queued (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "scheduled_duration.upper_90",
+          "ds_name": "sched_dur_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Scheduled before Queued (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "queued_duration.count",
+          "ds_name": "queued_dur_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Queued before Running (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "queued_duration.mean",
+          "ds_name": "queued_dur_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Queued before Running (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "queued_duration.median",
+          "ds_name": "queued_dur_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Queued before Running (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "queued_duration.upper",
+          "ds_name": "queued_dur_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Queued before Running (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "queued_duration.upper_90",
+          "ds_name": "queued_dur_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time a task spends Queued before Running (timer 90th percentile)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow.ti",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow task instance starts and finishes; dag_id and task_id arrive as tags when tagging is enabled",
+      "index": "dag_id",
+      "tags": [
+        "task_id",
+        "state"
+      ],
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "start.count",
+          "ds_name": "start_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Task instances started (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "finish.count",
+          "ds_name": "finish_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Task instances finished (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow.triggers",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow triggerer",
+      "index": "",
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "running",
+          "ds_name": "running",
+          "type": "GAUGE",
+          "unit": "triggers",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Triggers currently running (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "blocked_main_thread.count",
+          "ds_name": "blocked_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Triggers that blocked the main thread (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "failed.count",
+          "ds_name": "failed_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Triggers that errored before firing (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "succeeded.count",
+          "ds_name": "succeeded_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Triggers that fired at least one event (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "airflow.dataset",
+      "plugin": "airflow",
+      "category": "Applications",
+      "description": "Apache Airflow dataset events",
+      "index": "",
+      "references": [
+        "https://airflow.apache.org/docs/apache-airflow/2.10.5/administration-and-deployment/logging-monitoring/metrics.html",
+        "https://github.com/apache/airflow/blob/v2-10-stable/docs/apache-airflow/administration-and-deployment/logging-monitoring/metrics.rst"
+      ],
+      "fields": [
+        {
+          "field": "updates.count",
+          "ds_name": "updates_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Updated datasets (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "orphaned.count",
+          "ds_name": "orphaned_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Datasets marked as orphans (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "triggered_dagruns.count",
+          "ds_name": "triggered_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "DAG runs triggered by a dataset update (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "envoy.cluster",
+      "plugin": "envoy",
+      "category": "Network",
+      "description": "Envoy upstream cluster statistics (statsd sink prefix envoy); the cluster name is the segment after envoy.cluster",
+      "index": "cluster",
+      "popular": true,
+      "references": [
+        "https://github.com/envoyproxy/envoy/blob/main/docs/root/configuration/upstream/cluster_manager/cluster_stats.rst",
+        "https://github.com/envoyproxy/envoy/blob/main/source/extensions/stat_sinks/common/statsd/statsd.cc"
+      ],
+      "fields": [
+        {
+          "field": "upstream_cx_total.count",
+          "ds_name": "cx_total_n",
+          "type": "ABSOLUTE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connections (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_active",
+          "ds_name": "cx_active",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Active upstream connections (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_connect_fail.count",
+          "ds_name": "cx_conn_fail_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection failures (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_connect_timeout.count",
+          "ds_name": "cx_conn_timeout_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection connect timeouts (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_destroy.count",
+          "ds_name": "cx_destroy_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Destroyed upstream connections (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_rx_bytes_total.count",
+          "ds_name": "cx_rx_bytes_n",
+          "type": "ABSOLUTE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Bytes received on upstream connections (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_tx_bytes_total.count",
+          "ds_name": "cx_tx_bytes_n",
+          "type": "ABSOLUTE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Bytes sent on upstream connections (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_connect_ms.count",
+          "ds_name": "cx_conn_ms_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection establishment time (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_connect_ms.mean",
+          "ds_name": "cx_conn_ms_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection establishment time (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_connect_ms.median",
+          "ds_name": "cx_conn_ms_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection establishment time (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_connect_ms.upper",
+          "ds_name": "cx_conn_ms_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection establishment time (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_connect_ms.upper_90",
+          "ds_name": "cx_conn_ms_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection establishment time (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_length_ms.count",
+          "ds_name": "cx_len_ms_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection length (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_length_ms.mean",
+          "ds_name": "cx_len_ms_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection length (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_length_ms.median",
+          "ds_name": "cx_len_ms_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection length (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_length_ms.upper",
+          "ds_name": "cx_len_ms_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection length (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_cx_length_ms.upper_90",
+          "ds_name": "cx_len_ms_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream connection length (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_total.count",
+          "ds_name": "rq_total_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream requests (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_active",
+          "ds_name": "rq_active",
+          "type": "GAUGE",
+          "unit": "requests",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Active upstream requests (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_pending_total.count",
+          "ds_name": "rq_pend_total_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Requests pending a connection pool connection (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_pending_active",
+          "ds_name": "rq_pend_active",
+          "type": "GAUGE",
+          "unit": "requests",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Active requests pending a connection pool connection (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_pending_overflow.count",
+          "ds_name": "rq_pend_ovf_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Requests that overflowed the connection pool or circuit breaker (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_timeout.count",
+          "ds_name": "rq_timeout_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Requests that timed out waiting for a response (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_retry.count",
+          "ds_name": "rq_retry_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Request retries (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_2xx.count",
+          "ds_name": "rq_2xx_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream 2xx responses (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_4xx.count",
+          "ds_name": "rq_4xx_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream 4xx responses (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_5xx.count",
+          "ds_name": "rq_5xx_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream 5xx responses (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_time.count",
+          "ds_name": "rq_time_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream request time (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_time.mean",
+          "ds_name": "rq_time_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream request time (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_time.median",
+          "ds_name": "rq_time_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream request time (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_time.upper",
+          "ds_name": "rq_time_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream request time (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_rq_time.upper_90",
+          "ds_name": "rq_time_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Upstream request time (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "membership_healthy",
+          "ds_name": "hosts_healthy",
+          "type": "GAUGE",
+          "unit": "hosts",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Healthy cluster members (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "membership_total",
+          "ds_name": "hosts_total",
+          "type": "GAUGE",
+          "unit": "hosts",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Cluster members (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "membership_change.count",
+          "ds_name": "member_change_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Cluster membership changes (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "health_check.attempt.count",
+          "ds_name": "hc_attempt_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Health checks (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "health_check.success.count",
+          "ds_name": "hc_success_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Successful health checks (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "health_check.failure.count",
+          "ds_name": "hc_failure_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Failed health checks (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "envoy.http",
+      "plugin": "envoy",
+      "category": "Web Servers",
+      "description": "Envoy HTTP connection manager statistics; the stat_prefix is the segment after envoy.http",
+      "index": "stat_prefix",
+      "popular": true,
+      "references": [
+        "https://github.com/envoyproxy/envoy/blob/main/docs/root/configuration/http/http_conn_man/stats.rst"
+      ],
+      "fields": [
+        {
+          "field": "downstream_cx_total.count",
+          "ds_name": "cx_total_n",
+          "type": "ABSOLUTE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Downstream connections (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_active",
+          "ds_name": "cx_active",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Active downstream connections (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_http1_total.count",
+          "ds_name": "cx_http1_n",
+          "type": "ABSOLUTE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "HTTP/1.1 connections (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_http2_total.count",
+          "ds_name": "cx_http2_n",
+          "type": "ABSOLUTE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "HTTP/2 connections (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_rx_bytes_total.count",
+          "ds_name": "cx_rx_bytes_n",
+          "type": "ABSOLUTE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Bytes received (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_tx_bytes_total.count",
+          "ds_name": "cx_tx_bytes_n",
+          "type": "ABSOLUTE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Bytes sent (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.count",
+          "ds_name": "cx_len_ms_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Downstream connection length (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.mean",
+          "ds_name": "cx_len_ms_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Downstream connection length (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.median",
+          "ds_name": "cx_len_ms_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Downstream connection length (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.upper",
+          "ds_name": "cx_len_ms_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Downstream connection length (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.upper_90",
+          "ds_name": "cx_len_ms_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Downstream connection length (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_total.count",
+          "ds_name": "rq_total_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Downstream requests (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_active",
+          "ds_name": "rq_active",
+          "type": "GAUGE",
+          "unit": "requests",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Active downstream requests (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_1xx.count",
+          "ds_name": "rq_1xx_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "1xx responses (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_2xx.count",
+          "ds_name": "rq_2xx_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "2xx responses (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_3xx.count",
+          "ds_name": "rq_3xx_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "3xx responses (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_4xx.count",
+          "ds_name": "rq_4xx_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "4xx responses (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_5xx.count",
+          "ds_name": "rq_5xx_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "5xx responses (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_timeout.count",
+          "ds_name": "rq_timeout_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Requests closed by a request path timeout (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_time.count",
+          "ds_name": "rq_time_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Request and response time (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_time.mean",
+          "ds_name": "rq_time_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Request and response time (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_time.median",
+          "ds_name": "rq_time_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Request and response time (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_time.upper",
+          "ds_name": "rq_time_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Request and response time (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_rq_time.upper_90",
+          "ds_name": "rq_time_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Request and response time (timer 90th percentile)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "envoy.listener",
+      "plugin": "envoy",
+      "category": "Network",
+      "description": "Envoy listener statistics; the listener address is the text between envoy.listener and the field",
+      "index": "address",
+      "references": [
+        "https://github.com/envoyproxy/envoy/blob/main/docs/root/configuration/listeners/stats.rst"
+      ],
+      "fields": [
+        {
+          "field": "downstream_cx_total.count",
+          "ds_name": "cx_total_n",
+          "type": "ABSOLUTE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Listener connections (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_destroy.count",
+          "ds_name": "cx_destroy_n",
+          "type": "ABSOLUTE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Destroyed listener connections (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_active",
+          "ds_name": "cx_active",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Active listener connections (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.count",
+          "ds_name": "cx_len_ms_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Listener connection length (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.mean",
+          "ds_name": "cx_len_ms_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Listener connection length (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.median",
+          "ds_name": "cx_len_ms_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Listener connection length (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.upper",
+          "ds_name": "cx_len_ms_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Listener connection length (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_length_ms.upper_90",
+          "ds_name": "cx_len_ms_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Listener connection length (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_cx_overflow.count",
+          "ds_name": "cx_overflow_n",
+          "type": "ABSOLUTE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Connections rejected by the listener connection limit (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "downstream_pre_cx_timeout.count",
+          "ds_name": "pre_cx_timeout_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sockets that timed out in listener filters (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "no_filter_chain_match.count",
+          "ds_name": "no_chain_match_n",
+          "type": "ABSOLUTE",
+          "unit": "connections",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Connections that matched no filter chain (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "envoy.server",
+      "plugin": "envoy",
+      "category": "Applications",
+      "description": "Envoy server statistics",
+      "index": "",
+      "popular": true,
+      "references": [
+        "https://github.com/envoyproxy/envoy/blob/main/docs/root/configuration/observability/statistics.rst"
+      ],
+      "fields": [
+        {
+          "field": "uptime",
+          "ds_name": "uptime",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Server uptime (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "live",
+          "ds_name": "live",
+          "type": "GAUGE",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "1 when the server is not draining (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "memory_allocated",
+          "ds_name": "mem_allocated",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Allocated memory (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "memory_heap_size",
+          "ds_name": "mem_heap",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Reserved heap size (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "concurrency",
+          "ds_name": "concurrency",
+          "type": "GAUGE",
+          "unit": "threads",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Worker threads (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "total_connections",
+          "ds_name": "total_conns",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Connections of the new and old Envoy processes (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "days_until_first_cert_expiring",
+          "ds_name": "cert_days",
+          "type": "GAUGE",
+          "unit": "days",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Days until the next managed certificate expires (gauge)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "kong.service",
+      "plugin": "kong",
+      "category": "Web Servers",
+      "description": "Kong Gateway StatsD plugin per Service metrics (default prefix kong, default stat types); the service is the segment after kong.service",
+      "index": "service",
+      "popular": true,
+      "references": [
+        "https://developer.konghq.com/plugins/statsd/",
+        "https://github.com/Kong/kong/blob/master/kong/plugins/statsd/log.lua",
+        "https://github.com/Kong/kong/blob/master/kong/plugins/statsd/schema.lua"
+      ],
+      "fields": [
+        {
+          "field": "request.count.count",
+          "ds_name": "requests_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Requests (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "request.size.count",
+          "ds_name": "req_bytes_n",
+          "type": "ABSOLUTE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Request body bytes (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "response.size.count",
+          "ds_name": "resp_bytes_n",
+          "type": "ABSOLUTE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Response body bytes (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "latency.count",
+          "ds_name": "latency_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time between request and response (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "latency.mean",
+          "ds_name": "latency_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time between request and response (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "latency.median",
+          "ds_name": "latency_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time between request and response (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "latency.upper",
+          "ds_name": "latency_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time between request and response (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "latency.upper_90",
+          "ds_name": "latency_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time between request and response (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_latency.count",
+          "ds_name": "upstream_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time the upstream service took (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_latency.mean",
+          "ds_name": "upstream_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time the upstream service took (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_latency.median",
+          "ds_name": "upstream_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time the upstream service took (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_latency.upper",
+          "ds_name": "upstream_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time the upstream service took (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "upstream_latency.upper_90",
+          "ds_name": "upstream_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time the upstream service took (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.count",
+          "ds_name": "kong_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time Kong spent running plugins (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.mean",
+          "ds_name": "kong_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time Kong spent running plugins (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.median",
+          "ds_name": "kong_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time Kong spent running plugins (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.upper",
+          "ds_name": "kong_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time Kong spent running plugins (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.upper_90",
+          "ds_name": "kong_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time Kong spent running plugins (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "user.uniques.count",
+          "ds_name": "users_n",
+          "type": "GAUGE",
+          "unit": "items",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unique consumers (set, unique values per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "kong.global.unmatched",
+      "plugin": "kong",
+      "category": "Web Servers",
+      "description": "Kong Gateway StatsD plugin metrics for requests that matched no Route",
+      "index": "",
+      "references": [
+        "https://developer.konghq.com/plugins/statsd/",
+        "https://github.com/Kong/kong/blob/master/kong/plugins/statsd/log.lua",
+        "https://github.com/Kong/kong/blob/master/kong/plugins/statsd/schema.lua"
+      ],
+      "fields": [
+        {
+          "field": "request.count.count",
+          "ds_name": "requests_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Unmatched requests (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "request.size.count",
+          "ds_name": "req_bytes_n",
+          "type": "ABSOLUTE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Unmatched request body bytes (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "response.size.count",
+          "ds_name": "resp_bytes_n",
+          "type": "ABSOLUTE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Unmatched response body bytes (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "latency.count",
+          "ds_name": "latency_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Unmatched request latency (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "latency.mean",
+          "ds_name": "latency_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Unmatched request latency (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "latency.median",
+          "ds_name": "latency_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Unmatched request latency (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "latency.upper",
+          "ds_name": "latency_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Unmatched request latency (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "latency.upper_90",
+          "ds_name": "latency_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Unmatched request latency (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.count",
+          "ds_name": "kong_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Kong latency for unmatched requests (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.mean",
+          "ds_name": "kong_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Kong latency for unmatched requests (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.median",
+          "ds_name": "kong_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Kong latency for unmatched requests (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.upper",
+          "ds_name": "kong_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Kong latency for unmatched requests (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "kong_latency.upper_90",
+          "ds_name": "kong_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Kong latency for unmatched requests (timer 90th percentile)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "kong.shdict",
+      "plugin": "kong",
+      "category": "Web Servers",
+      "description": "Kong Gateway shared dictionary usage, sent once a minute; with tag_style the dictionary arrives as the shdict tag",
+      "index": "shdict",
+      "tags": [
+        "node"
+      ],
+      "references": [
+        "https://developer.konghq.com/plugins/statsd/",
+        "https://github.com/Kong/kong/blob/master/kong/plugins/statsd/log.lua",
+        "https://github.com/Kong/kong/blob/master/kong/plugins/statsd/schema.lua"
+      ],
+      "fields": [
+        {
+          "field": "free_space",
+          "ds_name": "free_space",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Free space in the shared dict (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "capacity",
+          "ds_name": "capacity",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Capacity of the shared dict (gauge)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "gunicorn",
+      "plugin": "gunicorn",
+      "category": "Web Servers",
+      "description": "Gunicorn statsd instrumentation (--statsd-host; --statsd-prefix is prepended)",
+      "index": "",
+      "popular": true,
+      "references": [
+        "https://github.com/benoitc/gunicorn/blob/master/docs/content/instrumentation.md",
+        "https://github.com/benoitc/gunicorn/blob/master/gunicorn/instrument/statsd.py"
+      ],
+      "fields": [
+        {
+          "field": "requests.count",
+          "ds_name": "requests_n",
+          "type": "ABSOLUTE",
+          "unit": "requests",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Requests served (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "request.duration.count",
+          "ds_name": "req_dur_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Request duration (timer, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "request.duration.mean",
+          "ds_name": "req_dur_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Request duration (timer mean)",
+          "inferred": false
+        },
+        {
+          "field": "request.duration.median",
+          "ds_name": "req_dur_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Request duration (timer median)",
+          "inferred": false
+        },
+        {
+          "field": "request.duration.upper",
+          "ds_name": "req_dur_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Request duration (timer maximum)",
+          "inferred": false
+        },
+        {
+          "field": "request.duration.upper_90",
+          "ds_name": "req_dur_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Request duration (timer 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "workers",
+          "ds_name": "workers",
+          "type": "GAUGE",
+          "unit": "workers",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Workers managed by the arbiter (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "backlog.count",
+          "ds_name": "backlog_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Listen socket backlog (enable_backlog_metric) (histogram, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "backlog.mean",
+          "ds_name": "backlog_avg",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Listen socket backlog (enable_backlog_metric) (histogram mean)",
+          "inferred": false
+        },
+        {
+          "field": "backlog.median",
+          "ds_name": "backlog_med",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Listen socket backlog (enable_backlog_metric) (histogram median)",
+          "inferred": false
+        },
+        {
+          "field": "backlog.upper",
+          "ds_name": "backlog_max",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Listen socket backlog (enable_backlog_metric) (histogram maximum)",
+          "inferred": false
+        },
+        {
+          "field": "backlog.upper_90",
+          "ds_name": "backlog_p90",
+          "type": "GAUGE",
+          "unit": "connections",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Listen socket backlog (enable_backlog_metric) (histogram 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "log.critical.count",
+          "ds_name": "log_critical_n",
+          "type": "ABSOLUTE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Critical log messages (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "log.error.count",
+          "ds_name": "log_error_n",
+          "type": "ABSOLUTE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Error log messages (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "log.warning.count",
+          "ds_name": "log_warning_n",
+          "type": "ABSOLUTE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Warning log messages (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "log.exception.count",
+          "ds_name": "log_exception_n",
+          "type": "ABSOLUTE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Exception log messages (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "gunicorn.request.status",
+      "plugin": "gunicorn",
+      "category": "Web Servers",
+      "description": "Gunicorn responses per HTTP status code; the status code is the segment after gunicorn.request.status",
+      "index": "status",
+      "references": [
+        "https://github.com/benoitc/gunicorn/blob/master/docs/content/instrumentation.md",
+        "https://github.com/benoitc/gunicorn/blob/master/gunicorn/instrument/statsd.py"
+      ],
+      "fields": [
+        {
+          "field": "count",
+          "ds_name": "count",
+          "type": "ABSOLUTE",
+          "unit": "responses",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Responses with this status code (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "sidekiq.jobs",
+      "plugin": "sidekiq",
+      "category": "Messaging",
+      "description": "Sidekiq Pro job metrics (Sidekiq::Middleware::Server::Statsd, dogstatsd-ruby); worker and queue arrive as DogStatsD tags",
+      "index": "worker",
+      "tags": [
+        "queue"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/sidekiq/sidekiq/wiki/Pro-Metrics"
+      ],
+      "fields": [
+        {
+          "field": "count.count",
+          "ds_name": "jobs_n",
+          "type": "ABSOLUTE",
+          "unit": "jobs",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Jobs executed (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "success.count",
+          "ds_name": "success_n",
+          "type": "ABSOLUTE",
+          "unit": "jobs",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Jobs that succeeded (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "failure.count",
+          "ds_name": "failure_n",
+          "type": "ABSOLUTE",
+          "unit": "jobs",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Jobs that failed (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "perform",
+          "ds_name": "perform",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the worker, sent as a gauge (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "perform_dist.count",
+          "ds_name": "perf_dist_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the worker, sent as a DogStatsD distribution (distribution, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "perform_dist.mean",
+          "ds_name": "perf_dist_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the worker, sent as a DogStatsD distribution (distribution mean)",
+          "inferred": false
+        },
+        {
+          "field": "perform_dist.median",
+          "ds_name": "perf_dist_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the worker, sent as a DogStatsD distribution (distribution median)",
+          "inferred": false
+        },
+        {
+          "field": "perform_dist.upper",
+          "ds_name": "perf_dist_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the worker, sent as a DogStatsD distribution (distribution maximum)",
+          "inferred": false
+        },
+        {
+          "field": "perform_dist.upper_90",
+          "ds_name": "perf_dist_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Time spent in the worker, sent as a DogStatsD distribution (distribution 90th percentile)",
+          "inferred": false
+        },
+        {
+          "field": "expired.count",
+          "ds_name": "expired_n",
+          "type": "ABSOLUTE",
+          "unit": "jobs",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Jobs expired (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "recovered.push.count",
+          "ds_name": "recov_push_n",
+          "type": "ABSOLUTE",
+          "unit": "jobs",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Jobs recovered by reliable_push (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "recovered.fetch.count",
+          "ds_name": "recov_fetch_n",
+          "type": "ABSOLUTE",
+          "unit": "jobs",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Jobs recovered by super_fetch (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "poison.count",
+          "ds_name": "poison_n",
+          "type": "ABSOLUTE",
+          "unit": "jobs",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Poison pill jobs killed by super_fetch (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "sidekiq.batch",
+      "plugin": "sidekiq",
+      "category": "Messaging",
+      "description": "Sidekiq Pro batch events",
+      "index": "",
+      "references": [
+        "https://github.com/sidekiq/sidekiq/wiki/Pro-Metrics"
+      ],
+      "fields": [
+        {
+          "field": "created.count",
+          "ds_name": "created_n",
+          "type": "ABSOLUTE",
+          "unit": "batches",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Batches created (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "complete.count",
+          "ds_name": "complete_n",
+          "type": "ABSOLUTE",
+          "unit": "batches",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Batches completed (counter, sum per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "success.count",
+          "ds_name": "success_n",
+          "type": "ABSOLUTE",
+          "unit": "batches",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Batches that succeeded (counter, sum per flush interval)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "sidekiq.batches",
+      "plugin": "sidekiq",
+      "category": "Messaging",
+      "description": "Sidekiq Pro batch durations",
+      "index": "",
+      "references": [
+        "https://github.com/sidekiq/sidekiq/wiki/Pro-Metrics"
+      ],
+      "fields": [
+        {
+          "field": "duration",
+          "ds_name": "duration",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Batch duration, sent as a gauge (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "duration_dist.count",
+          "ds_name": "dur_dist_n",
+          "type": "ABSOLUTE",
+          "unit": "events",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Batch duration, sent as a DogStatsD distribution (distribution, samples per flush interval)",
+          "inferred": false
+        },
+        {
+          "field": "duration_dist.mean",
+          "ds_name": "dur_dist_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Batch duration, sent as a DogStatsD distribution (distribution mean)",
+          "inferred": false
+        },
+        {
+          "field": "duration_dist.median",
+          "ds_name": "dur_dist_med",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Batch duration, sent as a DogStatsD distribution (distribution median)",
+          "inferred": false
+        },
+        {
+          "field": "duration_dist.upper",
+          "ds_name": "dur_dist_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Batch duration, sent as a DogStatsD distribution (distribution maximum)",
+          "inferred": false
+        },
+        {
+          "field": "duration_dist.upper_90",
+          "ds_name": "dur_dist_p90",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Batch duration, sent as a DogStatsD distribution (distribution 90th percentile)",
+          "inferred": false
+        }
+      ]
+    },
+    {
+      "class": "sidekiq",
+      "plugin": "sidekiq",
+      "category": "Messaging",
+      "description": "Sidekiq Enterprise historical metrics (config.retain_history, every 30 seconds by default)",
+      "index": "",
+      "references": [
+        "https://github.com/sidekiq/sidekiq/wiki/Ent-Historical-Metrics"
+      ],
+      "fields": [
+        {
+          "field": "processed.count",
+          "ds_name": "processed_n",
+          "type": "ABSOLUTE",
+          "unit": "jobs",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Job executions completed (counter, sum per flush interval)",
+          "inferred": true
+        },
+        {
+          "field": "failures.count",
+          "ds_name": "failures_n",
+          "type": "ABSOLUTE",
+          "unit": "jobs",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Job executions that raised an error (counter, sum per flush interval)",
+          "inferred": true
+        },
+        {
+          "field": "enqueued",
+          "ds_name": "enqueued",
+          "type": "GAUGE",
+          "unit": "jobs",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Total size of all queues (gauge)",
+          "inferred": true
+        },
+        {
+          "field": "retries",
+          "ds_name": "retries",
+          "type": "GAUGE",
+          "unit": "jobs",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Retry set size (gauge)",
+          "inferred": true
+        },
+        {
+          "field": "dead",
+          "ds_name": "dead",
+          "type": "GAUGE",
+          "unit": "jobs",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Dead set size (gauge)",
+          "inferred": true
+        },
+        {
+          "field": "scheduled",
+          "ds_name": "scheduled",
+          "type": "GAUGE",
+          "unit": "jobs",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Scheduled set size (gauge)",
+          "inferred": true
+        },
+        {
+          "field": "busy",
+          "ds_name": "busy",
+          "type": "GAUGE",
+          "unit": "jobs",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Busy jobs (gauge)",
+          "inferred": true
+        }
+      ]
+    },
+    {
+      "class": "sidekiq.queue",
+      "plugin": "sidekiq",
+      "category": "Messaging",
+      "description": "Sidekiq Enterprise per queue history; the queue arrives as the queue tag",
+      "index": "queue",
+      "references": [
+        "https://github.com/sidekiq/sidekiq/wiki/Ent-Historical-Metrics"
+      ],
+      "fields": [
+        {
+          "field": "size",
+          "ds_name": "size",
+          "type": "GAUGE",
+          "unit": "jobs",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Current size of the queue (gauge)",
+          "inferred": false
+        },
+        {
+          "field": "latency",
+          "ds_name": "latency",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": null,
+          "max": null,
+          "value_type": "float",
+          "description": "Latency of the queue (gauge)",
+          "inferred": false
+        }
+      ]
+    }
+  ]
+}

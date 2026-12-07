@@ -1,0 +1,27 @@
+<interface>
+	<name>Tasmota - Light Sensors</name>
+	<description>The Light Sensors that a Tasmota stream reports</description>
+	<stream>
+		<provider>tasmota</provider>
+		<catalogue>tasmota</catalogue>
+		<catalogue_class>BH1750</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^BH1750(-.+)?$</class_match>
+		<requires>Illuminance</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<Illuminance>
+			<name>Illuminance</name>
+			<direction>output</direction>
+			<query_name>Illuminance</query_name>
+		</Illuminance>
+	</fields>
+</interface>

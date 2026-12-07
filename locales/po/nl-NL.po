@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2025-01-18 20:53-0500\n"
+"POT-Creation-Date: 2026-12-07 10:28-0500\n"
 "PO-Revision-Date: 2024-11-12 14:49-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,934 +18,1795 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: Poedit 3.4.4\n"
 
-#: functions.php:28
+#: includes/attach.php
+msgid "Hostname, Description or SNMP System Name"
+msgstr "Hostname, beschrijving of SNMP-systeemnaam"
+
+#: includes/attach.php stream_rules.php
+msgid "Hostname"
+msgstr "Hostname"
+
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "Omschrijving"
+
+#: includes/attach.php
+msgid "SNMP System Name"
+msgstr "SNMP-systeemnaam"
+
+#: includes/attach.php
 #, php-format
-msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Cacti Stream-afzender %s komt overeen met meerdere Apparaten"
+
+#: includes/collectors.php
+msgid "OK"
+msgstr "OK"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Wordt verplaatst"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "Twee verzamelaars controleren"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "Rapporteert aan twee verzamelaars"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "Twee afzenders, één naam"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Gedeeld broker-topic"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Te vaak verplaatst"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "Verzamelaar uitgeschakeld"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Onbekende verzamelaar"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Verplaatsing nodig"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Wachten op verzamelaar"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Verzamelaar niet actief"
+
+#: includes/collectors.php
+#, php-format
+msgid "Cacti Stream Device %s needs attention: %s"
+msgstr "Cacti Stream-apparaat %s vereist aandacht: %s"
+
+#: includes/collectors.php
+#, php-format
+msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
+msgstr "Stream-apparaat %s (Apparaat-ID %d, Gegevensverzamelaar %d) vereist aandacht."
+
+#: includes/collectors.php
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Automatische verplaatsingen van dit Apparaat tussen Gegevensverzamelaars stoppen totdat dit is opgelost.  Zie Gegevensstromen > Apparaten."
+
+#: includes/core.php
+#, php-format
+msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: setup.php:31
+#: includes/functions.php
+msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgstr ""
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr "%d minuut"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d minuten"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "%d uur"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "%d uur"
+
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 uur"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 dag"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d dagen"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 week"
+
+#: setup.php
 msgid "Data Stream Administration"
 msgstr "Beheer van gegevensstromen"
 
-#: setup.php:94
+#: setup.php
 msgid "Data Collection"
 msgstr "Data verzameling"
 
-#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
-#: setup.php:108
+#: setup.php
 msgid "Data Streams"
 msgstr "Gegevensstromen"
 
-#: setup.php:95 stream_providers.php:371 stream_templates.php:339
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "Aanbieders"
 
-#: setup.php:96 stream_receivers.php:455
+#: setup.php stream_receivers.php
 msgid "Receivers"
 msgstr "Ontvangers"
 
-#: setup.php:97 stream_devices.php:183 stream_providers.php:506
-#: stream_receivers.php:584
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
 msgid "Devices"
 msgstr "Apparaten"
 
-#: setup.php:98
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Databronnen"
+
+#: setup.php
+msgid "Device Rules"
+msgstr "Apparaatregels"
+
+#: setup.php stream_templates.php
 msgid "Templates"
-msgstr "Templates"
+msgstr "Sjablonen"
 
-#: setup.php:99 stream_devices.php:352 stream_metrics.php:183
-#: stream_receivers.php:594
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Metrics"
-msgstr "Prestatie Informatie"
+msgstr "Metrieken"
 
-#: setup.php:105
+#: setup.php
 msgid "System Administration"
 msgstr "Systeembeheer"
 
-#: setup.php:124 stream_providers.php:356 stream_receivers.php:440
+#: setup.php stream_providers.php stream_receivers.php
 msgid "Stream Providers"
-msgstr "Aanbieders streamen"
+msgstr "Stream-aanbieders"
 
-#: setup.php:131 setup.php:152
+#: setup.php
 msgid "(view)"
 msgstr "(bekijk)"
 
-#: setup.php:138 setup.php:159
-#, fuzzy
+#: setup.php
 msgid "(save)"
-msgstr "Opslaan"
+msgstr "(opslaan)"
 
-#: setup.php:145 stream_receivers.php:623
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "Stream-databronnen"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "Stream-apparaatregels"
+
+#: setup.php
+msgid "(edit)"
+msgstr "(bewerken)"
+
+#: setup.php
+msgid "Actions"
+msgstr "Acties"
+
+#: setup.php stream_receivers.php
 msgid "Stream Receivers"
-msgstr "Stream ontvangers"
+msgstr "Stream-ontvangers"
 
-#: setup.php:174
-#, fuzzy
+#: setup.php
 msgid "Stream Settings"
-msgstr "Instellingen auditlogboek"
+msgstr "Stream-instellingen"
 
-#: setup.php:178
+#: setup.php
 msgid "Enable Device Automation"
-msgstr ""
+msgstr "Apparaatautomatisering inschakelen"
 
-#: setup.php:179
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
-msgstr ""
+#: setup.php
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Vink dit selectievakje aan als u wilt dat Stream-apparaten aan Cacti worden toegevoegd.  Gegevensstromen > Apparaatregels bepalen het Apparaatsjabloon, de Site, de Locatie en andere waarden van nieuwe Apparaten, of negeren afzenders."
 
-#: setup.php:184
-msgid "Stream Device Automation Tag Mapping"
-msgstr ""
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "Grafieken aanmaken uit Stream-gegevens"
 
-#: setup.php:188
-msgid "Enable Device Tag Detection"
-msgstr ""
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "Maak de grafieken van een Apparaat aan zodra de gegevens die ze tonen binnenkomen, ongeacht wat het Apparaatsjabloon vermeldt: een Stream-gegevensgrafiek wanneer een veld van elk van zijn databronnen is ontvangen, en de grafieken van een Stream-gegevensquery voor elke instantie die rapporteert.  Een verwijderde grafiek wordt niet opnieuw aangemaakt.  De Stream-poller maakt ze aan op de hoofdserver, enkele honderden Apparaten per pollingcyclus."
 
-#: setup.php:189
-msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
-msgstr ""
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "Laatste metriekwaarden bewaren"
 
-#: setup.php:194
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "De laatste waarde van elke metriek wordt bewaard voor de pagina's Apparaten, Metrieken en dataquery's.  Waarden die niet meer binnenkomen, worden na deze periode verwijderd.  Een instantie van een Stream-gegevensquery die niet meer rapporteert, verliest dan haar index en haar grafieken worden wezen, zoals bij een SNMP-index die verdwijnt."
+
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "Stream-waarden doorgeven aan drempelplugins"
+
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Elke waarde die naar een Stream-databron wordt geschreven doorgeven aan de plugins die gepollde waarden lezen, zoals thold, zoals de poller van Cacti doet.  Uitvinken om werk te besparen op drukke systemen zonder zulke plugins."
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Time-out voor offline Stream-apparaat"
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "Een Stream-apparaat is offline wanneer er zo lang geen gegevens van zijn ontvangen.  Elk Apparaat kan dit overschrijven.  Net als bij gepollde Apparaten gelden dan de ping-fout- en herstelaantallen onder Instellingen > Poller, één controle per pollingcyclus."
+
+#: setup.php
+msgid "Existing Devices"
+msgstr "Bestaande Apparaten"
+
+#: setup.php
+msgid "Attach to Existing Devices"
+msgstr "Koppelen aan bestaande Apparaten"
+
+#: setup.php
 #, fuzzy
-msgid "Site Tag Name"
-msgstr "Paginanaam"
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
+msgstr "Een nieuwe afzender waarvan de naam overeenkomt met een Apparaat dat geen Stream-apparaat is, zoals een via SNMP gepollde router die ook telemetrie streamt, slaat zijn gegevens op dat Apparaat op in plaats van op een eigen Stream-apparaat.  Het Apparaat behoudt zijn Apparaatsjabloon, beschikbaarheidsmethode en Gegevensverzamelaar en krijgt de gegevensquery's van het Apparaatsjabloon van de afzender.  Een hostname of SNMP-systeemnaam komt ook overeen als eerste deel van een volledig gekwalificeerde naam.  Als meerdere Apparaten overeenkomen, wordt er geen gekozen.  Apparaatregels kunnen afzenders op andere namen koppelen."
 
-#: setup.php:195
-msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
-msgstr ""
+#: setup.php
+msgid "Never, Only Stream Devices"
+msgstr "Nooit, alleen Stream-apparaten"
 
-#: setup.php:202
-msgid "Location Tag Name"
-msgstr ""
+#: setup.php
+msgid "By Hostname or Address"
+msgstr "Op hostname of adres"
 
-#: setup.php:203
-msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
-msgstr ""
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "Op hostname, adres, beschrijving of SNMP-systeemnaam"
 
-#: setup.php:210
-msgid "External ID Tag Name"
-msgstr ""
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "Dubbele interfacegrafieken aanmaken"
 
-#: setup.php:211
-msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
-msgstr ""
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "Wanneer een afzender wordt gekoppeld aan een Apparaat dat al SNMP-interfacegrafieken heeft, laat de automatisering de interfacegrafieken van de afzender weg, omdat die ze zouden herhalen.  Hun gegevensquery's worden wel toegevoegd, zodat de grafieken op de pagina Grafieken aanmaken kunnen worden aangemaakt.  Aanvinken om ze ook door de automatisering te laten aanmaken."
 
-#: setup.php:218
+#: setup.php
+msgid "Data Collectors"
+msgstr "Gegevensverzamelaars"
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Stream-apparaten automatisch verplaatsen"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Een Stream-apparaat hoort bij de Gegevensverzamelaar waarvan de Stream-ontvanger de gegevens ontvangt, en kan niet handmatig worden verplaatst.  Wanneer de afzender aan een andere Gegevensverzamelaar begint te rapporteren, wordt het Apparaat daarheen verplaatst.  Uitvinken om dergelijke Apparaten in plaats daarvan te markeren onder Gegevensstromen > Apparaten."
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "Verplaatsingen per dag"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Een Apparaat dat zo vaak per dag wordt verplaatst, wordt niet meer verplaatst en vereist aandacht, omdat de afzender steeds van Gegevensverzamelaar wisselt."
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "Escalatie-e-mail"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Door komma's gescheiden e-mailadressen die worden ingelicht wanneer een Stream-apparaat aandacht vereist, zoals een afzender die tegelijk aan twee Gegevensverzamelaars rapporteert.  Leeg laten om het alleen te loggen."
+
+#: setup.php
 msgid "Stream"
-msgstr "Timeline"
+msgstr "Stream"
 
-#: stream.php:75
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgstr "Een Stream-apparaat is offline wanneer er zo lang geen gegevens van zijn ontvangen.  Op een gepolld Apparaat dat ook door afzenders wordt gevoed, zijn hun databronnen na deze tijd stil, wat thold als niet beschikbaar toont; de poller bepaalt nog steeds of het Apparaat online is."
+
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "Stream-instelling (%s)"
+
+#: stream.php
 msgid "Unsupported Stream Feed"
-msgstr ""
+msgstr "Niet-ondersteunde Stream-feed"
 
-#: stream.php:84 stream.php:92
+#: stream.php
 msgid "Cacti Stream Receiver"
 msgstr "Cacti Stream-ontvanger"
 
-#: stream.php:96
+#: stream.php
 msgid "Stream Plugin is Not Enabled"
-msgstr ""
+msgstr "Stream-plugin is niet ingeschakeld"
 
-#: stream.php:97
+#: stream.php
 msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr ""
+msgstr "Schakel de Stream-plugin in via de Plugin beheer-interface van Cacti om door te gaan!"
 
-#: stream.php:99
+#: stream.php
 #, php-format
 msgid "Agent not Supported: '%s'"
-msgstr ""
+msgstr "Agent niet ondersteund: '%s'"
 
-#: stream.php:100
-#, fuzzy
+#: stream.php
 msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "Dit eindpunt is ontworpen voor Stream Data Sources.  Configureer uw streamprovider om naar deze locatie te verwijzen en gebruik de JSON-uitvoerindeling."
+msgstr "Dit endpoint is bedoeld voor op HTTP[S] gebaseerde Stream-databronnen.  Configureer uw Stream-aanbieder uit de HTTP[S]-lijst hieronder zodat deze naar deze locatie verwijst en het JSON-uitvoerformaat gebruikt."
 
-#: stream.php:101
-#, fuzzy
+#: stream.php
 msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "Wanneer u dit doet, kan de Cacti Stream-plug-in het gegevenstype detecteren en vervolgens gegevensbronnen en grafieken maken die gebruikmaken van de Stream Data Input-methode."
+msgstr "Daarbij detecteert de Cacti Stream-plugin het Stream-gegevenstype en maakt vervolgens Cacti-apparaten, grafieken en databronnen aan op basis van deze Streams."
 
-#: stream.php:104
+#: stream.php
 msgid "The following Stream Protocols are currently Supported:"
-msgstr ""
+msgstr "De volgende Stream-protocollen worden momenteel ondersteund:"
 
-#: stream.php:106
+#: stream.php
 msgid "Telegraf MQTT"
-msgstr ""
+msgstr "Telegraf MQTT"
 
-#: stream.php:107
+#: stream.php
 msgid "Telegraf HTTP"
-msgstr ""
+msgstr "Telegraf HTTP"
 
-#: stream.php:110
-msgid "The following Stream Protocols are currently under Development:"
-msgstr ""
-
-#: stream.php:112
-msgid "Collectd MQTT"
-msgstr ""
-
-#: stream.php:113
+#: stream.php
 msgid "Collectd HTTP"
-msgstr ""
+msgstr "Collectd HTTP"
 
-#: stream.php:114
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "De volgende Stream-protocollen zijn momenteel in ontwikkeling:"
+
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
 msgid "Statsd MQTT"
-msgstr ""
+msgstr "Statsd MQTT"
 
-#: stream.php:115
+#: stream.php
 msgid "Statsd HTTP"
-msgstr ""
+msgstr "Statsd HTTP"
 
-#: stream_devices.php:52 stream_metrics.php:52
-#, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr ""
-
-#: stream_devices.php:110
-#, fuzzy
-msgid "Stream Devices"
-msgstr "Aanbieders streamen"
-
-#: stream_devices.php:119 stream_metrics.php:119 stream_providers.php:365
-#: stream_receivers.php:449 stream_templates.php:333
-msgid "Search"
-msgstr "Zoeken"
-
-#: stream_devices.php:125 stream_metrics.php:125
-#, fuzzy
-msgid "Device"
-msgstr "Apparaten"
-
-#: stream_devices.php:129 stream_devices.php:146 stream_devices.php:170
-#: stream_metrics.php:129 stream_metrics.php:146 stream_metrics.php:170
-#: stream_templates.php:343
-#, fuzzy
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_templates.php
 msgid "All"
 msgstr "Alle"
 
-#: stream_devices.php:142 stream_metrics.php:142
-#, fuzzy
-msgid "Receiver"
-msgstr "Ontvangers"
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "Ontvangt"
 
-#: stream_devices.php:166 stream_metrics.php:166 stream_metrics.php:356
-msgid "Class"
-msgstr ""
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "Stil"
 
-#: stream_devices.php:187 stream_metrics.php:187 stream_providers.php:375
-#: stream_receivers.php:459
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "Nooit ontvangen"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "Apparaat offline"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Apparaat uitgeschakeld"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "Zoeken"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "Apparaat"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "Status"
+
+#: stream_data_sources.php stream_templates.php
+msgid "Rows"
+msgstr "Rijen"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Default"
 msgstr "Standaard"
 
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
-#: stream_receivers.php:477 stream_templates.php:361
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Go"
 msgstr "Ga"
 
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
-#: stream_receivers.php:477 stream_templates.php:361
-msgid "Set/Refresh Filters"
-msgstr "Stel in/vernieuw filters"
-
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
-#: stream_receivers.php:478 stream_templates.php:362
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Clear"
 msgstr "Herstel"
 
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
-#: stream_receivers.php:478 stream_templates.php:362
-msgid "Clear Filters"
-msgstr "Stel filters opnieuw in"
-
-#: stream_devices.php:201 stream_metrics.php:201
-#, fuzzy
-msgid "Purge"
-msgstr "Legen"
-
-#: stream_devices.php:201 stream_metrics.php:201
-#, fuzzy
-msgid "Purge Filters"
-msgstr "Stel filters opnieuw in"
-
-#: stream_devices.php:316 stream_metrics.php:326 stream_receivers.php:205
-#: stream_receivers.php:564
-msgid "Receiver Name"
-msgstr "Ontvanger Naam"
-
-#: stream_devices.php:319 stream_metrics.php:329 stream_receivers.php:567
-msgid "The name of this Stream Receiver."
-msgstr "De naam van deze Stream Receiver."
-
-#: stream_devices.php:322
-msgid "Device (hostname)"
-msgstr ""
-
-#: stream_devices.php:325 stream_metrics.php:335
-#, fuzzy
-msgid "The hostname of this Device."
-msgstr "De naam van deze Stream Provider."
-
-#: stream_devices.php:328 stream_providers.php:481
-msgid "ID"
-msgstr ""
-
-#: stream_devices.php:331 stream_metrics.php:341
-msgid "The Cacti Device ID of this Device."
-msgstr ""
-
-#: stream_devices.php:334
-#, fuzzy
-msgid "Device Tags"
-msgstr "Apparaten"
-
-#: stream_devices.php:337
-msgid "The user defined Device Tags detected."
-msgstr ""
-
-#: stream_devices.php:340 stream_providers.php:516
-msgid "Records"
-msgstr ""
-
-#: stream_devices.php:343
-#, fuzzy
-msgid "The number of records stored per interval."
-msgstr "Het aantal grafieken dat deze provider gebruikt."
-
-#: stream_devices.php:346 stream_providers.php:511 stream_receivers.php:589
-#, fuzzy
-msgid "Classes"
-msgstr "Data Klassen"
-
-#: stream_devices.php:349
-#, fuzzy
-msgid "The number of current classes stored per interval."
-msgstr "Het aantal waargenomen klassen van deze streamprovider."
-
-#: stream_devices.php:355
-#, fuzzy
-msgid "The number of current metrics stored per interval."
-msgstr "Het aantal feeds dat momenteel in deze Stream Provider binnenkomt."
-
-#: stream_devices.php:358
-#, fuzzy
-msgid "Class Names"
-msgstr "Data Klassen"
-
-#: stream_devices.php:361
-#, fuzzy
-msgid "The Class Names being fed to the Receiver."
-msgstr "Het aantal gegevensklassen dat door deze ontvanger wordt ontvangen."
-
-#: stream_devices.php:364 stream_metrics.php:386 stream_providers.php:526
-#: stream_receivers.php:614
-msgid "Last Observed"
-msgstr "Laatst waargenomen"
-
-#: stream_devices.php:367 stream_metrics.php:389 stream_providers.php:529
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "De laatste keer dat deze Stream Provider records in Cactussen heeft ingevoegd."
-
-#: stream_devices.php:373 stream_metrics.php:395 stream_providers.php:535
-#: stream_templates.php:526
-msgid "Streams"
-msgstr "Streams"
-
-#: stream_devices.php:391
-msgid "Device is not already in Cacti"
-msgstr ""
-
-#: stream_devices.php:394
-msgid "Device is already in Cacti"
-msgstr ""
-
-#: stream_devices.php:412
-#, fuzzy
-msgid "No Stream Devices Found"
-msgstr "Geen auditlogboekgebeurtenissen gevonden"
-
-#: stream_metrics.php:110
-#, fuzzy
-msgid "Stream Metrics"
-msgstr "Metrische gegevens"
-
-#: stream_metrics.php:332
-#, fuzzy
-msgid "Device Hostname"
-msgstr "Apparaten"
-
-#: stream_metrics.php:338
-#, fuzzy
-msgid "Device ID"
-msgstr "Apparaten"
-
-#: stream_metrics.php:344
-msgid "Interval"
-msgstr ""
-
-#: stream_metrics.php:347
-#, fuzzy
-msgid "The stream interval provided by the stream provider."
-msgstr "De laatste keer dat die gegevens door deze Stream provider zijn ontvangen."
-
-#: stream_metrics.php:350
-#, fuzzy
-msgid "Data Source Type"
-msgstr "Actieve gegevensbronnen"
-
-#: stream_metrics.php:353
-#, fuzzy
-msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "De laatste keer dat die gegevens door deze Stream provider zijn ontvangen."
-
-#: stream_metrics.php:359
-msgid "The Data Class for the Metric."
-msgstr ""
-
-#: stream_metrics.php:362
-msgid "Index"
-msgstr ""
-
-#: stream_metrics.php:365
-msgid "The Class Index of this Metric."
-msgstr ""
-
-#: stream_metrics.php:368
-#, fuzzy
-msgid "Field Name"
-msgstr "Gebruikersnaam"
-
-#: stream_metrics.php:371
-#, fuzzy
-msgid "The Field Name for this Metric."
-msgstr "De naam voor deze aanbieder."
-
-#: stream_metrics.php:374
-msgid "Tags"
-msgstr ""
-
-#: stream_metrics.php:377
-msgid "The Tags being provided by this Metric."
-msgstr ""
-
-#: stream_metrics.php:380
-#, fuzzy
-msgid "Value"
-msgstr "Waarde"
-
-#: stream_metrics.php:383
-#, fuzzy
-msgid "The Value that was stored for the Metric."
-msgstr "Het wachtwoord van de gebruiker voor de verbinding, indien van toepassing."
-
-#: stream_metrics.php:431
-#, fuzzy
-msgid "No Stream Metrics Found"
-msgstr "Geen auditlogboekgebeurtenissen gevonden"
-
-#: stream_providers.php:29 stream_receivers.php:29 stream_templates.php:29
-#, fuzzy
-msgid "Delete"
-msgstr "Verwijderen"
-
-#: stream_providers.php:30 stream_receivers.php:30
-msgid "Disable"
-msgstr "Uitschakelen"
-
-#: stream_providers.php:31 stream_receivers.php:31
-msgid "Enable"
-msgstr "Inschakelen"
-
-#: stream_providers.php:152 stream_templates.php:148
-msgid "Click 'Continue' to Delete the following Stream Provider."
-msgid_plural "Click 'Continue' to Delete all following Stream Providers."
-msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider te verwijderen."
-msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders te verwijderen."
-
-#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
-#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
-#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
-msgid "Cancel"
-msgstr "Annuleer"
-
-#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
-#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
-#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
-msgid "Continue"
-msgstr "Volgende"
-
-#: stream_providers.php:157 stream_templates.php:153
-msgid "Delete Stream Provider"
-msgid_plural "Delete Stream Providers"
-msgstr[0] "Streamprovider verwijderen"
-msgstr[1] "Streamproviders verwijderen"
-
-#: stream_providers.php:161 stream_templates.php:157
-msgid "Click 'Continue' to Disable the following Stream Provider."
-msgid_plural "Click 'Continue' to Disable all following Stream Providers."
-msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider uit te schakelen."
-msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders uit te schakelen."
-
-#: stream_providers.php:166 stream_templates.php:162
-msgid "Disable Stream Provider"
-msgid_plural "Disable Stream Providers"
-msgstr[0] "Streamprovider uitschakelen"
-msgstr[1] "Streamproviders uitschakelen"
-
-#: stream_providers.php:170 stream_templates.php:166
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider in te schakelen."
-msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders in te schakelen."
-
-#: stream_providers.php:175 stream_templates.php:171
-msgid "Enable Stream Provider"
-msgid_plural "Enable Stream Providers"
-msgstr[0] "Streamprovider inschakelen"
-msgstr[1] "Streamproviders inschakelen"
-
-#: stream_providers.php:207 stream_providers.php:476 stream_receivers.php:221
-#: stream_templates.php:203 stream_templates.php:492
-msgid "Provider Name"
-msgstr "Aanbieders naam"
-
-#: stream_providers.php:208 stream_receivers.php:206 stream_templates.php:204
-msgid "The Name for this Provider."
-msgstr "De naam voor deze aanbieder."
-
-#: stream_providers.php:212 stream_receivers.php:210 stream_templates.php:208
-msgid "New Stream Provider"
-msgstr "Nieuwe Stream Provider"
-
-#: stream_providers.php:216
-#, fuzzy
-msgid "Provider"
-msgstr "Aanbieders"
-
-#: stream_providers.php:217
-msgid "The Provider plugin to use to process incoming data."
-msgstr ""
-
-#: stream_providers.php:219
-#, fuzzy
-msgid "Collectd"
-msgstr "Data verzameling"
-
-#: stream_providers.php:219
-msgid "Telegraf"
-msgstr ""
-
-#: stream_providers.php:224
-msgid "Method"
-msgstr ""
-
-#: stream_providers.php:225
-#, fuzzy
-msgid "The method used to receive data by this receiver."
-msgstr "Het aantal gegevensklassen dat door deze ontvanger wordt ontvangen."
-
-#: stream_providers.php:227
-msgid "HTTP/HTTPS"
-msgstr ""
-
-#: stream_providers.php:227
-msgid "MQTT"
-msgstr ""
-
-#: stream_providers.php:232 stream_providers.php:491 stream_receivers.php:228
-#: stream_receivers.php:574 stream_templates.php:212
-#, fuzzy
-msgid "Enabled"
-msgstr "Inschakelen"
-
-#: stream_providers.php:233 stream_receivers.php:229 stream_templates.php:213
-#, fuzzy
-msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "Als u tijdelijk alle streams-feeds van deze provider wilt uitschakelen, vinkt u dit selectievakje aan."
-
-#: stream_providers.php:239 stream_receivers.php:275 stream_templates.php:219
-msgid "Number of Classes Observed"
-msgstr "Aantal waargenomen klassen"
-
-#: stream_providers.php:240 stream_receivers.php:276 stream_templates.php:220
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "Het aantal waargenomen klassen van deze streamprovider."
-
-#: stream_providers.php:245 stream_templates.php:225
-msgid "Number of Feeds Observed"
-msgstr "Aantal waargenomen feeds"
-
-#: stream_providers.php:246 stream_templates.php:226
-#, fuzzy
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Het aantal feeds dat momenteel in deze Stream Provider binnenkomt."
-
-#: stream_providers.php:251 stream_receivers.php:293 stream_templates.php:231
-msgid "Number of Data Sources Created"
-msgstr "Aantal aangemaakte gegevensbronnen"
-
-#: stream_providers.php:252 stream_receivers.php:294 stream_templates.php:232
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "Het aantal gegevensbronnen dat aan deze streamprovider is toegewezen."
-
-#: stream_providers.php:257 stream_receivers.php:299 stream_templates.php:237
-msgid "Last Observed Active"
-msgstr "Laatst waargenomen actief"
-
-#: stream_providers.php:258 stream_receivers.php:300 stream_templates.php:238
-msgid "The last time that data was received by this Stream provider."
-msgstr "De laatste keer dat die gegevens door deze Stream provider zijn ontvangen."
-
-#: stream_providers.php:281
+#: stream_data_sources.php
 #, php-format
-msgid "Stream Provider [edit: %s]"
-msgstr "Stream Provider [bewerken: %s]"
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Ontvangt: %s, Stil: %s, Nooit ontvangen: %s, Apparaat offline: %s, Apparaat uitgeschakeld: %s.  Een databron is stil wanneer deze langer dan de Time-out voor offline Stream-apparaat van het Apparaat (standaard %s) geen waarde heeft ontvangen.  Waarden van uitgeschakelde Apparaten worden genegeerd; Gegevensstromen > Apparaten toont of hun afzenders nog rapporteren."
 
-#: stream_providers.php:283
-msgid "Stream Provider [new]"
-msgstr "Stream Provider [nieuw]"
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "Databron"
 
-#: stream_providers.php:287 stream_providers.php:556 stream_receivers.php:642
+#: stream_data_sources.php
+msgid "Data Template"
+msgstr "Datatemplate"
+
+#: stream_data_sources.php
+msgid "Last Received"
+msgstr "Laatst ontvangen"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Wanneer deze Gegevensverzamelaar voor het laatst een waarde voor de databron ontving."
+
+#: stream_data_sources.php
+msgid "Last Sample"
+msgstr "Laatste meting"
+
+#: stream_data_sources.php
+msgid "The time the sender gave its newest value."
+msgstr "Het tijdstip dat de afzender bij zijn nieuwste waarde opgaf."
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr "Stil gedurende"
+
+#: stream_data_sources.php
+msgid "Timeout"
+msgstr "Time-out"
+
+#: stream_data_sources.php stream_providers.php stream_receivers.php
 msgid "Never"
 msgstr "Nooit"
 
-#: stream_providers.php:388 stream_receivers.php:472 stream_templates.php:356
+#: stream_data_sources.php
+msgid "No Stream Data Sources"
+msgstr "Geen Stream-databronnen"
+
+#: stream_devices.php
+msgid "The sender is no longer reporting."
+msgstr "De afzender rapporteert niet meer."
+
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "%s Stream-metriekrecords opgeschoond die langer dan %s niet zijn ontvangen."
+
+#: stream_devices.php
+#, php-format
+msgid "Detach Sender %s"
+msgstr "Afzender %s ontkoppelen"
+
+#: stream_devices.php
+#, php-format
+msgid "Link Sender %s to a Device"
+msgstr "Afzender %s aan een Apparaat koppelen"
+
+#: stream_devices.php
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "De gegevens van deze afzender opslaan op een bestaand Apparaat dat geen Stream-apparaat is, zoals een via SNMP gepollde router die ook telemetrie streamt.  Het Apparaat behoudt zijn Apparaatsjabloon, beschikbaarheidsmethode en Gegevensverzamelaar en krijgt met de volgende gegevens de gegevensquery's van het Apparaatsjabloon van de afzender.  Ontvangers merken dit binnen vijf minuten op.  Een Stream-apparaat dat de afzender tot nu toe voedde, ontvangt niets meer en kan daarna worden verwijderd."
+
+#: stream_devices.php
+msgid "The Device to store the sender's data on."
+msgstr "Het Apparaat waarop de gegevens van de afzender worden opgeslagen."
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "De gegevens van deze afzender niet meer op zijn Apparaat opslaan.  De afzender wordt niet opnieuw aan een Apparaat gekoppeld; met Apparaatautomatisering ingeschakeld maken zijn volgende gegevens een eigen Stream-apparaat aan.  Het Apparaat behoudt de grafieken en databronnen die de afzender voedde; deze ontvangen niets meer.  Ontvangers merken dit binnen vijf minuten op."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "Afzender %s ontkoppeld."
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "Kies een Apparaat dat geen Stream-apparaat is."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "Afzender %s gekoppeld.  Het Apparaat krijgt met de volgende gegevens de gegevensquery's van de afzender."
+
+#: stream_devices.php
+msgid "Stream Devices"
+msgstr "Stream-apparaten"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Ontvanger"
+
+#: stream_devices.php stream_metrics.php
+msgid "Class"
+msgstr "Klasse"
+
+#: stream_devices.php
+msgid "Collector State"
+msgstr "Verzamelaarstatus"
+
+#: stream_devices.php
+msgid "Needs Attention"
+msgstr "Vereist aandacht"
+
+#: stream_devices.php
+msgid "Disabled, Still Receiving"
+msgstr "Uitgeschakeld, ontvangt nog"
+
+#: stream_devices.php
+msgid "Attached to Polled Devices"
+msgstr "Gekoppeld aan gepollde Apparaten"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Set/Refresh Filters"
+msgstr "Stel in/vernieuw filters"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Clear Filters"
+msgstr "Stel filters opnieuw in"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge"
+msgstr "Opschonen"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge Filters"
+msgstr "Filters opschonen"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "Naam ontvanger"
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "De naam van deze Stream-ontvanger."
+
+#: stream_devices.php
+msgid "Received By"
+msgstr "Ontvangen door"
+
+#: stream_devices.php
+msgid "The Data Collector that last received data from this sender."
+msgstr "De Gegevensverzamelaar die het laatst gegevens van deze afzender ontving."
+
+#: stream_devices.php
+msgid "Data Collector"
+msgstr "Gegevensverzamelaar"
+
+#: stream_devices.php
+msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgstr "De Gegevensverzamelaar van het Cacti-apparaat.  Een Stream-apparaat verplaatst zichzelf naar de Gegevensverzamelaar die de gegevens ontvangt."
+
+#: stream_devices.php
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "Of het Apparaat naar een andere Gegevensverzamelaar wordt verplaatst, of aandacht vereist omdat de Gegevensverzamelaars die het ontvangen het oneens zijn.  Beweeg de muis erover voor details."
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Apparaat (hostname)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "De hostname van dit Apparaat."
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "De Cacti-apparaat-ID van dit Apparaat."
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "Apparaattags"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "De gedetecteerde, door de gebruiker gedefinieerde apparaattags."
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "Records"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "Het aantal records dat per interval wordt opgeslagen."
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Klassen"
+
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "Het aantal huidige klassen dat per interval wordt opgeslagen."
+
+#: stream_devices.php
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "Het aantal huidige metrieken dat per interval wordt opgeslagen, en hoeveel daarvan door geen enkel Grafiektemplate worden gebruikt; deze staan vermeld onder Gegevensstromen > Metrieken."
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "Klassenamen"
+
+#: stream_devices.php
+msgid "The Class Names being fed to the Receiver."
+msgstr "De klassenamen die aan de ontvanger worden aangeleverd."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Last Observed"
+msgstr "Laatst waargenomen"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "De laatste keer dat deze Stream-aanbieder records in Cacti heeft ingevoegd."
+
+#: stream_devices.php
+msgid "Link"
+msgstr "Koppelen"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "De afzender koppelen aan een bestaand Apparaat, zoals een via SNMP gepollde router die ook telemetrie streamt, of hem ontkoppelen."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "Streams"
+msgstr "Stromen"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Apparaat staat nog niet in Cacti"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Apparaat staat al in Cacti"
+
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "De Apparaten %s komen overeen met deze afzender, dus worden zijn gegevens niet opgeslagen.  Koppel hem aan een ervan."
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "Meerdere Apparaten komen overeen"
+
+#: stream_devices.php
+msgid "Detached"
+msgstr "Ontkoppeld"
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "Telemetrie stil"
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgstr "Niets ontvangen gedurende %s.  De poller bepaalt nog steeds of het Apparaat online is."
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "Gekoppeld, elders ontvangen"
+
+#: stream_devices.php
+#, php-format
+msgid "The Device is polled by %s, and its sender reports to %s.  Its data is stored all the same, but if %s cannot reach the main server, the data is lost until it can.  Point the sender at the Device's own Data Collector to avoid that."
+msgstr "Het Apparaat wordt gepolld door %s en zijn afzender rapporteert aan %s.  De gegevens worden toch opgeslagen, maar als %s de hoofdserver niet kan bereiken, gaan de gegevens verloren totdat dat weer lukt.  Richt de afzender op de eigen Gegevensverzamelaar van het Apparaat om dat te voorkomen."
+
+#: stream_devices.php
+msgid "Attached"
+msgstr "Gekoppeld"
+
+#: stream_devices.php
+msgid "The sender's data is stored on this polled Device."
+msgstr "De gegevens van de afzender worden op dit gepollde Apparaat opgeslagen."
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "%s waarden genegeerd, de laatste %s geleden"
+
+#: stream_devices.php
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+#: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "%d zonder sjabloon"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Metrieken die door geen enkel Grafiektemplate worden gebruikt"
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "Ontkoppelen van zijn Apparaat"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "Koppelen aan een bestaand Apparaat"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "Geen Stream-apparaten gevonden"
+
+#: stream_metrics.php
+msgid "Stream Metrics"
+msgstr "Stream-metrieken"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Sjabloon"
+
+#: stream_metrics.php
+msgid "Device Hostname"
+msgstr "Apparaat-hostname"
+
+#: stream_metrics.php
+msgid "Device ID"
+msgstr "Apparaat-ID"
+
+#: stream_metrics.php
+msgid "Interval"
+msgstr "Interval"
+
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "Het Stream-interval dat door de Stream-aanbieder wordt geleverd."
+
+#: stream_metrics.php
+msgid "Data Source Type"
+msgstr "Databrontype"
+
+#: stream_metrics.php
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "Het opslagtype voor de databron dat door de Stream-aanbieder wordt geleverd."
+
+#: stream_metrics.php
+msgid "The Data Class for the Metric."
+msgstr "De gegevensklasse van de metriek."
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "Index"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "De klasse-index van deze metriek."
+
+#: stream_metrics.php
+msgid "Field Name"
+msgstr "Veldnaam"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "De veldnaam van deze metriek."
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "Tags"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "De tags die door deze metriek worden geleverd."
+
+#: stream_metrics.php
+msgid "Value"
+msgstr "Waarde"
+
+#: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "De waarde die voor de metriek is opgeslagen."
+
+#: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "Of een Grafiektemplate deze metriek opslaat, en of het onder Gegevensstromen > Sjablonen aan de aanbieder is gekoppeld.  De Stream-poller controleert nieuwe metrieken eenmaal per pollingcyclus."
+
+#: stream_metrics.php
+msgid "No Stream Metrics Found"
+msgstr "Geen Stream-metrieken gevonden"
+
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "Geen Grafiektemplate"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "Sjabloon niet gekoppeld"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "In grafiek"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "Geen apparaat"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "Nog niet gecontroleerd"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Delete"
+msgstr "Verwijderen"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Uitschakelen"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Inschakelen"
+
+#: stream_providers.php
+#, php-format
+msgid "The %s Provider cannot receive data over %s."
+msgstr "De Aanbieder %s kan geen gegevens ontvangen via %s."
+
+#: stream_providers.php
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-aanbieder te verwijderen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende Stream-aanbieders te verwijderen."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Cancel"
+msgstr "Annuleer"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
+msgid "Continue"
+msgstr "Doorgaan"
+
+#: stream_providers.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Stream-aanbieder verwijderen"
+msgstr[1] "Stream-aanbieders verwijderen"
+
+#: stream_providers.php
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-aanbieder uit te schakelen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende Stream-aanbieders uit te schakelen."
+
+#: stream_providers.php
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "Stream-aanbieder uitschakelen"
+msgstr[1] "Stream-aanbieders uitschakelen"
+
+#: stream_providers.php
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-aanbieder in te schakelen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende Stream-aanbieders in te schakelen."
+
+#: stream_providers.php
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "Stream-aanbieder inschakelen"
+msgstr[1] "Stream-aanbieders inschakelen"
+
+#: stream_providers.php stream_receivers.php
+msgid "Provider Name"
+msgstr "Naam aanbieder"
+
+#: stream_providers.php stream_receivers.php
+msgid "The Name for this Provider."
+msgstr "De naam voor deze aanbieder."
+
+#: stream_providers.php stream_receivers.php
+msgid "New Stream Provider"
+msgstr "Nieuwe Stream-aanbieder"
+
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Aanbieder"
+
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "De aanbiederplugin die wordt gebruikt om binnenkomende gegevens te verwerken."
+
+#: stream_providers.php
+msgid "Telegraf"
+msgstr "Telegraf"
+
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
+
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
+
+#: stream_providers.php
+msgid "Shelly"
+msgstr "Shelly"
+
+#: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
+msgid "Sparkplug B"
+msgstr "Sparkplug B"
+
+#: stream_providers.php
+msgid "Method"
+msgstr "Methode"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "De methode waarmee deze ontvanger gegevens ontvangt."
+
+#: stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
+#: stream_providers.php stream_receivers.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "Vink dit selectievakje uit als u tijdelijk alle Streams van deze aanbieder wilt uitschakelen."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Classes Observed"
+msgstr "Aantal waargenomen klassen"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Het aantal waargenomen klassen van deze Stream-aanbieder."
+
+#: stream_providers.php
+msgid "Number of Feeds Observed"
+msgstr "Aantal waargenomen feeds"
+
+#: stream_providers.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Het aantal feeds dat momenteel binnenkomt bij deze Stream-aanbieder."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Data Sources Created"
+msgstr "Aantal aangemaakte databronnen"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Het aantal databronnen dat aan deze Stream-aanbieder is gekoppeld."
+
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed Active"
+msgstr "Laatst waargenomen actief"
+
+#: stream_providers.php stream_receivers.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "De laatste keer dat deze Stream-aanbieder gegevens heeft ontvangen."
+
+#: stream_providers.php
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "Stream-aanbieder [bewerken: %s]"
+
+#: stream_providers.php
+msgid "Stream Provider [new]"
+msgstr "Stream-aanbieder [nieuw]"
+
+#: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "In gebruik"
 
-#: stream_providers.php:479 stream_templates.php:495
+#: stream_providers.php
 msgid "The name of this Stream Provider."
-msgstr "De naam van deze Stream Provider."
+msgstr "De naam van deze Stream-aanbieder."
 
-#: stream_providers.php:484
-#, fuzzy
+#: stream_providers.php
 msgid "The Provider id"
-msgstr "Aanbieders"
+msgstr "De ID van de aanbieder"
 
-#: stream_providers.php:487 stream_receivers.php:570
+#: stream_providers.php stream_receivers.php
 msgid "Deletable"
 msgstr "Verwijderbaar"
 
-#: stream_providers.php:489
+#: stream_providers.php
 msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "Providers die in gebruik zijn, kunnen niet worden verwijderd.  Aanbieders die in gebruik zijn, kunnen niet worden verwijderd.  Verwijder Stream Graphs voordat u de provider verwijdert."
+msgstr "Aanbieders die in gebruik zijn, kunnen niet worden verwijderd.  Aanbieders in gebruik kunnen niet worden verwijderd.  Verwijder de Stream-grafieken voordat u de aanbieder verwijdert."
 
-#: stream_providers.php:494
-#, fuzzy
+#: stream_providers.php
 msgid "Is this Stream Provider Enabled?"
-msgstr "Is deze streamprovider uitgeschakeld?"
+msgstr "Is deze Stream-aanbieder ingeschakeld?"
 
-#: stream_providers.php:496 stream_receivers.php:580
+#: stream_providers.php stream_receivers.php
 msgid "Built-in"
 msgstr "Ingebouwd"
 
-#: stream_providers.php:499
+#: stream_providers.php
 msgid "Built-in Providers can not be Deleted."
-msgstr "Ingebouwde providers kunnen niet worden verwijderd."
+msgstr "Ingebouwde aanbieders kunnen niet worden verwijderd."
 
-#: stream_providers.php:501
+#: stream_providers.php
 msgid "Feeds"
-msgstr ""
+msgstr "Feeds"
 
-#: stream_providers.php:504 stream_providers.php:514
+#: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
-msgstr "Het aantal feeds dat gebruikmaakt van deze Stream Provider."
+msgstr "Het aantal feeds dat gebruikmaakt van deze Stream-aanbieder."
 
-#: stream_providers.php:509
-#, fuzzy
+#: stream_providers.php
 msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "Het aantal apparaten dat momenteel in deze Stream Provider komt."
+msgstr "Het aantal Apparaten dat in de afgelopen minuut voor deze Stream-aanbieder is ingevoegd."
 
-#: stream_providers.php:519
-#, fuzzy
+#: stream_providers.php
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
-msgstr "Het aantal feeds dat gebruikmaakt van deze Stream Provider."
+msgstr "Het aantal records dat in de afgelopen minuut voor deze Stream-aanbieder is ingevoegd."
 
-#: stream_providers.php:521
-#, fuzzy
-msgid "Data Sources"
-msgstr "Actieve gegevensbronnen"
-
-#: stream_providers.php:524
+#: stream_providers.php
 msgid "The number of Graphs Templates using this Provider."
-msgstr "Het aantal grafieksjablonen dat gebruik maakt van deze provider."
+msgstr "Het aantal grafiektemplates dat deze aanbieder gebruikt."
 
-#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
-#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "No"
 msgstr "Nee"
 
-#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
-#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Ja"
 
-#: stream_providers.php:575
-#, fuzzy
+#: stream_providers.php
 msgid "No Stream Providers Found"
-msgstr "Geen auditlogboekgebeurtenissen gevonden"
+msgstr "Geen Stream-aanbieders gevonden"
 
-#: stream_receivers.php:148
-#, fuzzy
+#: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "Stream-ontvanger [bewerken: %s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgstr ""
+
+#: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
 msgid_plural "Click 'Continue' to delete all following Stream Receivers."
-msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider te verwijderen."
-msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders te verwijderen."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-ontvanger te verwijderen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende Stream-ontvangers te verwijderen."
 
-#: stream_receivers.php:153
-#, fuzzy
+#: stream_receivers.php
 msgid "Delete Stream Receiver"
 msgid_plural "Delete Stream Receiver"
-msgstr[0] "Cacti Stream-ontvanger"
-msgstr[1] "Cacti Stream-ontvanger"
+msgstr[0] "Stream-ontvanger verwijderen"
+msgstr[1] "Stream-ontvangers verwijderen"
 
-#: stream_receivers.php:157
-#, fuzzy
+#: stream_receivers.php
 msgid "Click 'Continue' to Disable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider uit te schakelen."
-msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders uit te schakelen."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-ontvanger uit te schakelen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende Stream-ontvangers uit te schakelen."
 
-#: stream_receivers.php:162
-#, fuzzy
+#: stream_receivers.php
 msgid "Disable Stream Receiver"
 msgid_plural "Disable Stream Receiver"
-msgstr[0] "Streamprovider uitschakelen"
-msgstr[1] "Streamproviders uitschakelen"
+msgstr[0] "Stream-ontvanger uitschakelen"
+msgstr[1] "Stream-ontvangers uitschakelen"
 
-#: stream_receivers.php:166
-#, fuzzy
+#: stream_receivers.php
 msgid "Click 'Continue' to Enable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "Klik op 'Doorgaan' om de volgende streamprovider in te schakelen."
-msgstr[1] "Klik op 'Doorgaan' om alle volgende streamproviders in te schakelen."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-ontvanger in te schakelen."
+msgstr[1] "Klik op 'Doorgaan' om alle volgende Stream-ontvangers in te schakelen."
 
-#: stream_receivers.php:171
-#, fuzzy
+#: stream_receivers.php
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
-msgstr[0] "Cacti Stream-ontvanger"
-msgstr[1] "Cacti Stream-ontvanger"
+msgstr[0] "Stream-ontvanger inschakelen"
+msgstr[1] "Stream-ontvangers inschakelen"
 
-#: stream_receivers.php:214
-#, fuzzy
+#: stream_receivers.php
 msgid "Poller Name"
-msgstr "Aanbieders naam"
+msgstr "Pollernaam"
 
-#: stream_receivers.php:215
-#, fuzzy
+#: stream_receivers.php
 msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "De naam van deze Stream Receiver."
+msgstr "De Cacti-poller die de Stream-ontvangerservice uitvoert."
 
-#: stream_receivers.php:222
+#: stream_receivers.php
 msgid "The Stream Provider sending data to Cacti"
-msgstr "De Stream Provider verzendt gegevens naar Cacti"
+msgstr "De Stream-aanbieder die gegevens naar Cacti verzendt"
 
-#: stream_receivers.php:235
+#: stream_receivers.php
 msgid "Server Name"
 msgstr "Server Naam"
 
-#: stream_receivers.php:236
-msgid "The server hostname to connect to."
-msgstr "De hostnaam van de server waarmee verbinding moet worden gemaakt."
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "De hostname van de server waarmee verbinding wordt gemaakt.  Voor een UDP-ontvanger het lokale adres waarop wordt geluisterd; 0.0.0.0 luistert op elk IPv4-adres en :: op elk adres."
 
-#: stream_receivers.php:243
+#: stream_receivers.php
 msgid "Port Number"
 msgstr "Poortnummer"
 
-#: stream_receivers.php:244
-msgid "The server port to connect to."
-msgstr "De serverpoort om verbinding mee te maken."
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "De poort van de server waarmee verbinding wordt gemaakt.  Voor een UDP-ontvanger de poort waarop wordt geluisterd; statsd gebruikt 8125."
 
-#: stream_receivers.php:251
+#: stream_receivers.php
 msgid "User Name"
 msgstr "Gebruikersnaam"
 
-#: stream_receivers.php:252
+#: stream_receivers.php
 msgid "The user name for the connection if any."
 msgstr "De gebruikersnaam voor de verbinding, indien aanwezig."
 
-#: stream_receivers.php:259
+#: stream_receivers.php
 msgid "User Password"
 msgstr "Gebruikerswachtwoord"
 
-#: stream_receivers.php:260
-msgid "The users password for the connection if any."
-msgstr "Het wachtwoord van de gebruiker voor de verbinding, indien van toepassing."
+#: stream_receivers.php
+msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgstr ""
 
-#: stream_receivers.php:267
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
+
+#: stream_receivers.php
 msgid "Connection Topic"
-msgstr "Onderwerp van de verbinding"
+msgstr "Verbindingstopic"
 
-#: stream_receivers.php:268
-msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
-msgstr "Voor bronnen van het AMQP-type, zoals MQTT, Reddis, Kafka, enz., de naam van het onderwerp."
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "Voor MQTT het topic; de ontvanger abonneert zich op <topic>/#.  Voor AMQP de exchange; de ontvanger koppelt zijn queue eraan met #."
 
-#: stream_receivers.php:281
+#: stream_receivers.php
+msgid "Bearer Token"
+msgstr "Bearer-token"
+
+#: stream_receivers.php
+#, fuzzy
+msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
+msgstr "Voor HTTP/HTTPS-aanbieders een optioneel token dat elk verzoek moet meesturen in een header 'Authorization: Bearer <token>'.  Leeg laten om verzoeken zonder token te accepteren."
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd verzendt waarden per seconde"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "Aanvinken wanneer de collectd-optie StoreRates voor deze ontvanger true is, zodat tellers als waarden per seconde binnenkomen.  De standaard van collectd is false voor write_http en AMQP, en true voor MQTT."
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "Flush-interval"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "Hoe vaak statsd-waarden worden samengevoegd en opgeslagen, zoals de flushInterval van de statsd-daemon.  Stem dit af op het Databronprofiel, 1 minuut voor de Stream-apparaatsjablonen.  HTTP/HTTPS-ontvangers flushen in plaats daarvan elke pollingcyclus."
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d seconden"
+
+#: stream_receivers.php
 msgid "Number of Metrics Observed"
-msgstr "Aantal waargenomen metrische gegevens"
+msgstr "Aantal waargenomen metrieken"
 
-#: stream_receivers.php:282
+#: stream_receivers.php
 msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "Het aantal waargenomen metrische gegevens van deze streamprovider."
+msgstr "Het aantal waargenomen metrieken van deze Stream-aanbieder."
 
-#: stream_receivers.php:287
+#: stream_receivers.php
 msgid "Number of Devices Observed"
 msgstr "Aantal waargenomen apparaten"
 
-#: stream_receivers.php:288
-#, fuzzy
+#: stream_receivers.php
 msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "Het aantal apparaten dat momenteel in deze Stream Provider komt."
+msgstr "Het aantal Apparaten dat momenteel binnenkomt bij deze Stream-aanbieder."
 
-#: stream_receivers.php:319
+#: stream_receivers.php
 #, php-format
 msgid "Stream Receiver [edit: %s]"
 msgstr "Stream-ontvanger [bewerken: %s]"
 
-#: stream_receivers.php:321
+#: stream_receivers.php
 msgid "Stream Receiver [new]"
 msgstr "Stream-ontvanger [nieuw]"
 
-#: stream_receivers.php:572
+#: stream_receivers.php
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "Aanbieders die in gebruik zijn, kunnen niet worden verwijderd.  In gebruik wordt gedefinieerd als waarnaar wordt verwezen door een grafiek of een grafieksjabloon."
+msgstr "Aanbieders die in gebruik zijn, kunnen niet worden verwijderd.  In gebruik betekent dat er vanuit een grafiek of een grafiektemplate naar wordt verwezen."
 
-#: stream_receivers.php:577
-#, fuzzy
+#: stream_receivers.php
 msgid "Is this Stream Receiver Enabled?"
-msgstr "Is deze streamprovider uitgeschakeld?"
+msgstr "Is deze Stream-ontvanger ingeschakeld?"
 
-#: stream_receivers.php:582
+#: stream_receivers.php
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
 msgstr "Als een ontvanger is ingebouwd, kan deze niet worden verwijderd.  Het kan worden bewerkt, maar niet verwijderd."
 
-#: stream_receivers.php:587 stream_receivers.php:602
+#: stream_receivers.php
 msgid "The number of Graphs using this Provider."
-msgstr "Het aantal grafieken dat deze provider gebruikt."
+msgstr "Het aantal grafieken dat deze aanbieder gebruikt."
 
-#: stream_receivers.php:592
-#, fuzzy
+#: stream_receivers.php
 msgid "The number of Classes being received by this Receiver."
-msgstr "Het aantal gegevensklassen dat door deze ontvanger wordt ontvangen."
+msgstr "Het aantal klassen dat deze ontvanger ontvangt."
 
-#: stream_receivers.php:597
-#, fuzzy
+#: stream_receivers.php
 msgid "The number of Metrics being received by this Receiver."
-msgstr "Het aantal metrische gegevens dat door deze ontvanger wordt ontvangen."
+msgstr "Het aantal metrieken dat deze ontvanger ontvangt."
 
-#: stream_receivers.php:599
+#: stream_receivers.php
 msgid "Graphs Using"
-msgstr "Grafiek gebruikt"
+msgstr "Grafieken die dit gebruiken"
 
-#: stream_receivers.php:604
+#: stream_receivers.php
 msgid "Mapped Metrics"
-msgstr "In kaart gebrachte metrische gegevens"
+msgstr "Gekoppelde metrieken"
 
-#: stream_receivers.php:607
+#: stream_receivers.php
 msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "Het aantal klassestatistieken dat is toegewezen aan een cactussengegevensbron."
+msgstr "Het aantal klassemetrieken dat aan een Cacti-databron is gekoppeld."
 
-#: stream_receivers.php:609
+#: stream_receivers.php
 msgid "Graph Templates"
 msgstr "Grafiektemplates"
 
-#: stream_receivers.php:612 stream_receivers.php:617
+#: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
-msgstr "Het aantal grafieksjablonen dat deze ontvanger gebruikt."
+msgstr "Het aantal grafiektemplates dat deze ontvanger gebruikt."
 
-#: stream_receivers.php:661
+#: stream_receivers.php
+msgid "Yes, Blocked"
+msgstr ""
+
+#: stream_receivers.php
 msgid "No Stream Receivers"
 msgstr "Geen stream-ontvangers"
 
-#: stream_templates.php:30
-msgid "Associate"
-msgstr ""
+#: stream_rules.php
+msgid "Duplicate"
+msgstr "Dupliceren"
 
-#: stream_templates.php:31
-msgid "Disassociate"
-msgstr ""
+#: stream_rules.php
+msgid "Apply to Existing Stream Devices"
+msgstr "Toepassen op bestaande Stream-apparaten"
 
-#: stream_templates.php:257
-#, fuzzy, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "Stream-ontvanger [bewerken: %s]"
+#: stream_rules.php
+msgid "Stream Setting"
+msgstr "Stream-instelling"
 
-#: stream_templates.php:259
-#, fuzzy
-msgid "Stream Template [new]"
-msgstr "Stream-ontvanger [nieuw]"
+#: stream_rules.php
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Vervangingen: |host|, |host:N| (de N-de vangst van het hostnamepatroon), |address|, |provider| en |tag:name|.  Leeg laten voor de standaard van Cacti."
 
-#: stream_templates.php:324
-#, fuzzy
-msgid "Stream Provider Templates"
-msgstr "Aanbieders streamen"
+#: stream_rules.php
+msgid "Rule"
+msgstr "Regel"
 
-#: stream_templates.php:498
-#, fuzzy
-msgid "Template Association"
-msgstr "Templates"
+#: stream_rules.php
+msgid "Name"
+msgstr "Naam"
 
-#: stream_templates.php:500
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr ""
+#: stream_rules.php
+msgid "A name for this rule."
+msgstr "Een naam voor deze regel."
 
-#: stream_templates.php:503
-#, fuzzy
-msgid "Detected Class"
-msgstr "Data Klassen"
+#: stream_rules.php
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "Regels worden op volgorde gecontroleerd, en de eerste ingeschakelde regel die overeenkomt met een nieuwe afzender bepaalt het Apparaat."
 
-#: stream_templates.php:505
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr ""
+#: stream_rules.php
+msgid "Match"
+msgstr "Overeenkomst"
 
-#: stream_templates.php:507
-#, fuzzy
-msgid "Graph Template"
-msgstr "Grafiektemplates"
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "Alleen afzenders van deze aanbieder laten overeenkomen."
 
-#: stream_templates.php:510
-#, fuzzy
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "Het aantal gegevensbronnen dat aan deze streamprovider is toegewezen."
+#: stream_rules.php
+msgid "Any"
+msgstr "Elke"
 
-#: stream_templates.php:512
-#, fuzzy
-msgid "Data Template"
-msgstr "Templates"
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Hostname-overeenkomst"
 
-#: stream_templates.php:515
-#, fuzzy
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "Het aantal gegevensbronnen dat aan deze streamprovider is toegewezen."
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Hoe het hostnamepatroon wordt gelezen.  Een jokerteken gebruikt * en ?, die elk als |host:N| kunnen worden gebruikt.  Een reguliere expressie is hoofdletterongevoelig en is niet verankerd tenzij deze ^ en $ gebruikt."
 
-#: stream_templates.php:517
-#, fuzzy
-msgid "Data Source Names"
-msgstr "Gegevensstromen"
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "Elke hostname"
 
-#: stream_templates.php:520
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr ""
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Jokerteken"
 
-#: stream_templates.php:546
-msgid "Unmapped"
-msgstr ""
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Reguliere expressie"
 
-#: stream_templates.php:551
-msgid "Not Associated"
-msgstr ""
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Hostnamepatroon"
 
-#: stream_templates.php:568
-msgid "No Data"
-msgstr ""
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Het patroon waaraan de gerapporteerde hostname moet voldoen, bijvoorbeeld web-* of ^(nyc|lon)-r(\\d+)-."
 
-#: stream_templates.php:583
-#, fuzzy
-msgid "No Stream Provider Templates Found"
-msgstr "Geen auditlogboekgebeurtenissen gevonden"
+#: stream_rules.php
+msgid "Address Networks"
+msgstr "Adresnetwerken"
 
-#: stream_templates.php:648
+#: stream_rules.php
+msgid "Addresses and CIDR networks, separated by commas or spaces, that the sender must be in.  For HTTPS this is the address the data came from; MQTT and AMQP only reveal their broker, so their hostname is resolved instead."
+msgstr "Adressen en CIDR-netwerken, gescheiden door komma's of spaties, waarin de afzender moet liggen.  Voor HTTPS is dit het adres waar de gegevens vandaan kwamen; MQTT en AMQP tonen alleen hun broker, dus wordt in plaats daarvan hun hostname opgezocht."
+
+#: stream_rules.php
+msgid "Tag Name"
+msgstr "Tagnaam"
+
+#: stream_rules.php
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Een tag die de afzender moet hebben, zoals datacenter."
+
+#: stream_rules.php
+msgid "Tag Value Pattern"
+msgstr "Tagwaardepatroon"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Een hoofdletterongevoelige reguliere expressie waaraan de tagwaarde moet voldoen.  Leeg laten om alleen de tag te vereisen."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Afzender negeren"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Geen Apparaten aanmaken voor overeenkomende afzenders.  Hun gegevens worden nog steeds ontvangen en getoond onder Gegevensstromen."
+
+#: stream_rules.php
+msgid "Attach To Existing Device"
+msgstr "Koppelen aan bestaand Apparaat"
+
+#: stream_rules.php
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "De gegevens van de afzender opslaan op een bestaand Apparaat dat geen Stream-apparaat is, zoals een via SNMP gepollde router die ook telemetrie streamt, gevonden via deze kolom.  Het Apparaat behoudt zijn Apparaatsjabloon, beschikbaarheidsmethode en Gegevensverzamelaar en krijgt de gegevensquery's van het Apparaatsjabloon van de afzender.  Als meerdere Apparaten overeenkomen, wordt er geen gekozen en vereist de afzender aandacht onder Gegevensstromen > Apparaten.  Als er geen overeenkomt, wordt een nieuw Apparaat aangemaakt zoals hieronder beschreven."
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "Nee, de instelling Koppelen aan bestaande Apparaten gebruiken"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "Naam van bestaand Apparaat"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "De naam waarnaar wordt gezocht.  Een hostname of SNMP-systeemnaam komt ook overeen als eerste deel van een volledig gekwalificeerde naam."
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Nieuw apparaat"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Apparaatsjabloon"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Het Apparaatsjabloon, en daarmee de apparaatklasse, van nieuwe Apparaten."
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Standaard van aanbieder"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "De omschrijving van het Apparaat."
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Site"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "De naam van de Site.  Een nieuwe naam maakt de Site aan."
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Locatie"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "De locatie van het Apparaat."
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "Externe ID"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "De externe ID van het Apparaat."
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Hoe lang het Apparaat zonder gegevens mag zijn voordat het offline is."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Het hostnamepatroon is geen geldig patroon."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Het tagwaardepatroon is geen geldige reguliere expressie."
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "De adresnetwerken moeten IP-adressen of CIDR-netwerken zijn."
+
+#: stream_rules.php
 #, php-format
-msgid "%s (Compatible)"
-msgstr ""
+msgid "%s (copy)"
+msgstr "%s (kopie)"
 
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "%d Stream-apparaat is bijgewerkt."
+msgstr[1] "%d Stream-apparaten zijn bijgewerkt."
+
+#: stream_rules.php
+msgid "Click 'Continue' to delete the following Stream Device Rule."
+msgid_plural "Click 'Continue' to delete the following Stream Device Rules."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-apparaatregel te verwijderen."
+msgstr[1] "Klik op 'Doorgaan' om de volgende Stream-apparaatregels te verwijderen."
+
+#: stream_rules.php
+msgid "Click 'Continue' to disable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-apparaatregel uit te schakelen."
+msgstr[1] "Klik op 'Doorgaan' om de volgende Stream-apparaatregels uit te schakelen."
+
+#: stream_rules.php
+msgid "Click 'Continue' to enable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-apparaatregel in te schakelen."
+msgstr[1] "Klik op 'Doorgaan' om de volgende Stream-apparaatregels in te schakelen."
+
+#: stream_rules.php
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-apparaatregel te dupliceren.  De kopie is uitgeschakeld."
+msgstr[1] "Klik op 'Doorgaan' om de volgende Stream-apparaatregels te dupliceren.  De kopieën zijn uitgeschakeld."
+
+#: stream_rules.php
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Klik op 'Doorgaan' om de volgende regels toe te passen op de bestaande Stream-apparaten waarvoor zij de eerste overeenkomende regel zijn.  De waarden die de regels instellen overschrijven de huidige waarden van de Apparaten, ook handmatig bewerkte.  Negeerregels wijzigen bestaande Apparaten niet."
+
+#: stream_rules.php
+#, php-format
+msgid "Stream Device Rule [edit: %s]"
+msgstr "Stream-apparaatregel [bewerken: %s]"
+
+#: stream_rules.php
+msgid "Stream Device Rule [new]"
+msgstr "Stream-apparaatregel [nieuw]"
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "Afzenders waarmee deze regel overeenkomt"
+
+#: stream_rules.php
+msgid "Sender"
+msgstr "Afzender"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "Adres"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "Genegeerd"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "Koppelen aan %s"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "Meerdere Apparaten komen overeen: %s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Nieuw"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Geen rapporterende afzenders komen overeen met deze regel."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "Nog %d afzenders komen overeen, maar een eerdere regel komt eerst met hen overeen."
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Regex"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Regels bepalen hoe nieuwe afzenders Cacti-apparaten worden wanneer Apparaatautomatisering is ingeschakeld onder Instellingen > Stream.  Ze worden op volgorde gecontroleerd en de eerste ingeschakelde overeenkomende regel wint.  Afzenders die met geen enkele regel overeenkomen krijgen de standaardwaarden van hun aanbieder."
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Regelnaam"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Netwerken"
+
+#: stream_rules.php
+msgid "Tag"
+msgstr "Tag"
+
+#: stream_rules.php
+msgid "Order"
+msgstr "Volgorde"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach by %s"
+msgstr "Koppelen op %s"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "Naar beneden"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "Naar boven"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "Geen Stream-apparaatregels"
+
+#: stream_templates.php
+msgid "Associate"
+msgstr "Koppelen"
+
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "Ontkoppelen"
+
+#: stream_templates.php
+#, php-format
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "%d Grafiektemplates gekoppeld.  De Stream-poller maakt hun grafieken aan waar hun gegevens zijn binnengekomen."
+
+#: stream_templates.php
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "%d Grafiektemplates ontkoppeld.  Er worden geen nieuwe grafieken meer van aangemaakt; bestaande grafieken blijven behouden."
+
+#: stream_templates.php
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Klik op 'Doorgaan' om de volgende Grafiektemplates aan hun aanbieders te koppelen.  De Stream-poller maakt vervolgens hun grafieken aan op elk Apparaat waarvan de gegevens voor hen zijn binnengekomen."
+
+#: stream_templates.php
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Klik op 'Doorgaan' om de volgende Grafiektemplates los te koppelen van hun aanbieders.  Er worden geen nieuwe grafieken van aangemaakt; bestaande grafieken blijven behouden."
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Grafiektemplate"
+
+#: stream_templates.php
+msgid "Data Template or Data Query"
+msgstr "Datatemplate of gegevensquery"
+
+#: stream_templates.php
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "Gekoppelde Grafiektemplates krijgen grafieken op elk Apparaat waarvan de gegevens voor hen zijn binnengekomen.  Een Grafiektemplate dat nog in opbouw is, moet Niet gekoppeld blijven."
+
+#: stream_templates.php
+msgid "Association"
+msgstr "Koppeling"
+
+#: stream_templates.php
+msgid "Set By"
+msgstr "Ingesteld door"
+
+#: stream_templates.php
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "Meegeleverd: een Grafiektemplate van de eigen Apparaatsjablonen van de plugin, gekoppeld bij het importeren.  Handmatig: ingesteld op deze pagina."
+
+#: stream_templates.php
+msgid "Graphs"
+msgstr "Grafieken"
+
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Grafieken van dit Grafiektemplate in Cacti."
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "Stream-sjablonen"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "Gekoppeld"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "Niet gekoppeld"
+
+#: stream_templates.php
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "De Stream-poller maakt de grafieken van een Apparaat aan zodra de gegevens binnenkomen, maar alleen van de Grafiektemplates die hier aan de aanbieder zijn gekoppeld.  Laat een Grafiektemplate waaraan u nog werkt Niet gekoppeld, en koppel het wanneer het klaar is.  Grafiektemplates van de eigen Apparaatsjablonen van de plugin worden gekoppeld wanneer ze worden geïmporteerd.  Gegevensstromen > Metrieken toont de gegevens die door geen enkel Grafiektemplate worden gebruikt."
+
+#: stream_templates.php
+msgid "Manual"
+msgstr "Handmatig"
+
+#: stream_templates.php
+msgid "Shipped"
+msgstr "Meegeleverd"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Geen Grafiektemplates van Stream-datatemplates of Stream-gegevensquery's"
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "Het wachtwoord van de gebruiker voor de verbinding, indien van toepassing."
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Het aantal huidige metrieken dat per interval wordt opgeslagen."
+
+#, php-format
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Stream-template [bewerken: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Stream-template [nieuw]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Stream-aanbiedertemplates"
+
+#~ msgid "Template Association"
+#~ msgstr "Templatekoppeling"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Als dit grafiek- en datatemplate aan deze Stream-aanbieder is gekoppeld, wordt dit template als gekoppeld weergegeven."
+
+#~ msgid "Detected Class"
+#~ msgstr "Gedetecteerde klasse"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Welke klasse bij dit Grafiektemplate past op basis van de binnenkomende gegevensstromen."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "De naam van het grafiektemplate dat aan deze Stream-aanbieder is gekoppeld."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "De naam van het datatemplate dat aan deze Stream-aanbieder is gekoppeld."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Databronnamen"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "De databronnen/velden die uit deze Stream-klasse worden opgenomen"
+
+#~ msgid "Unmapped"
+#~ msgstr "Niet toegewezen"
+
+#~ msgid "No Data"
+#~ msgstr "Geen gegevens"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Geen Stream-aanbiedertemplates gevonden"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (compatibel)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "%s verouderde, onbeheerde Stream-metriekrecords opgeschoond.  Verouderd betekent dat ze langer dan een dag geen gegevens hebben gestreamd."
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "Een Stream-apparaat is offline wanneer er zo lang geen gegevens van zijn ontvangen."
+
+#~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+#~ msgstr "Voor bronnen van het AMQP-type, zoals MQTT, Reddis, Kafka, enz., de naam van het onderwerp."
+
+#~ msgid "The server hostname to connect to."
+#~ msgstr "De hostnaam van de server waarmee verbinding moet worden gemaakt."
+
+#~ msgid "The server port to connect to."
+#~ msgstr "De serverpoort om verbinding mee te maken."

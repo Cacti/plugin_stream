@@ -2,7 +2,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2025 The Cacti Group                                 |
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -24,7 +24,14 @@
 */
 
 require(__DIR__ . '/../../include/cli_check.php');
-require_once(CACTI_PATH_LIBRARY . '/poller.php');
+require_once($config['library_path'] . '/poller.php');
+require_once($config['library_path'] . '/data_query.php');
+require_once(__DIR__ . '/includes/functions.php');
+require_once(__DIR__ . '/includes/data_query.php');
+require_once(__DIR__ . '/includes/graphs.php');
+require_once(__DIR__ . '/includes/status.php');
+
+stream_require_core_support('The Stream poller');
 
 /* let PHP run just as long as it has to */
 ini_set('max_execution_time', '0');
@@ -93,6 +100,7 @@ if (!$force) {
 	}
 }
 
+/* stream statistics cover every Data Collector, as they all write to the main server */
 if ($config['poller_id'] == 1) {
 	$last_start = read_config_option('stream_poller_laststart');
 	if (empty($last_start)) {
@@ -105,28 +113,107 @@ if ($config['poller_id'] == 1) {
 
 	update_stream_statistics();
 
+	/* latest values of metrics that stopped arriving */
+	$purged = stream_metrics_last_purge();
+
+	/* rows of senders that stopped reporting, whose names senders choose, once an hour */
+	if (time() - (int) read_config_option('stream_prune_laststart') >= 3600) {
+		set_config_option('stream_prune_laststart', time());
+
+		$pruned = stream_prune_senders();
+
+		stream_debug(sprintf('Pruned %d senders, %d links and %d classes', $pruned['hosts'], $pruned['links'], $pruned['classes']));
+	}
+
 	/* perform maintenance at midnight */
 	if (date('z', $last_start) != date('z', $start)) {
 		stream_maintenance();
 	}
 }
 
+$reindexed  = 0;
+$purged     = $purged ?? 0;
+$graphs     = array('hosts' => 0, 'graphs' => 0);
+$statsd     = 0;
+$silent     = 0;
+$status     = array('up' => 0, 'down' => 0);
+$collectors = array('moved' => 0, 'escalated' => 0);
+
+if (stream_use_main_database()) {
+	/* stream devices move themselves to the data collector that receives their data, decided on the main server */
+	if ($config['poller_id'] == 1) {
+		$collectors = stream_collector_evaluate();
+	}
+
+	/* statsd values posted over HTTPS are aggregated between polling cycles */
+	$statsd = stream_statsd_flush_http((int) $config['poller_id']);
+
+	/* stream devices are not polled, so their data queries are re-run here when their instances change */
+	$reindexed = stream_reindex_devices((int) $config['poller_id']);
+
+	/* graphs are created where their data has arrived, on the main server for every Data Collector */
+	if ($config['poller_id'] == 1) {
+		$graphs = stream_create_graphs();
+	}
+
+	/* stream devices are up while their senders keep reporting */
+	$status = stream_update_device_status((int) $config['poller_id']);
+
+	stream_mirror_device_status((int) $config['poller_id']);
+
+	/* thresholds of data sources that stopped receiving values show them as unknown */
+	$silent = stream_poller_output_silent((int) $config['poller_id']);
+} else {
+	cacti_log(sprintf('NOTE: Data Collector %d is %s, so Stream Device status and data queries wait until it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
+}
+
 $end = microtime(true);
 
-cacti_log(sprintf('STREAM STATS: Time:%0.2f', $end - $start), false, 'SYSTEM');
+cacti_log(sprintf('STREAM STATS: Time:%0.2f StatsD:%d Reindexed:%d GraphDevices:%d GraphsCreated:%d MetricsPurged:%d DevicesUp:%d DevicesDown:%d SilentDataSources:%d DevicesMoved:%d DevicesEscalated:%d', $end - $start, $statsd, $reindexed, $graphs['hosts'], $graphs['graphs'], $purged, $status['up'], $status['down'], $silent, $collectors['moved'], $collectors['escalated']), false, 'SYSTEM');
 
 if (!$force) {
 	unregister_process('stream', 'poller', $config['poller_id']);
 }
 
 /**
- * Runs periodic housekeeping on the Stream metrics cache (currently just
- * an OPTIMIZE TABLE on stream_metrics_last). Called from this script's
- * main flow once daily, on the primary poller, right after midnight.
+ * Runs daily housekeeping on the Stream tables: rows of deleted data
+ * sources, Devices and collectors, old collector events, and an OPTIMIZE
+ * TABLE on stream_metrics_last.  Called from this script's main flow once
+ * daily, on the primary poller, right after midnight.
  *
  * @return void
  */
 function stream_maintenance() {
+	db_execute('DELETE s
+		FROM stream_data_source_status AS s
+		LEFT JOIN data_local AS dl
+		ON dl.id = s.local_data_id
+		WHERE dl.id IS NULL');
+
+	/* collectors that stopped hearing from a device a week ago, and devices that are gone, no longer matter */
+	db_execute('DELETE c
+		FROM stream_host_collectors AS c
+		LEFT JOIN host AS h
+		ON h.id = c.host_id
+		WHERE h.id IS NULL
+		OR GREATEST(c.last_received, c.last_stale) < UNIX_TIMESTAMP() - 604800');
+
+	db_execute('DELETE s
+		FROM stream_collector_state AS s
+		LEFT JOIN host AS h
+		ON h.id = s.host_id
+		WHERE h.id IS NULL');
+
+	db_execute('DELETE FROM stream_collector_events
+		WHERE time < UNIX_TIMESTAMP() - 2592000');
+
+	/* graphs of deleted Devices; a deleted graph of an existing Device stays recorded, so it is not created again */
+	db_execute('DELETE g
+		FROM stream_graphs AS g
+		LEFT JOIN host AS h
+		ON h.id = g.host_id
+		WHERE h.id IS NULL');
+
 	db_execute('OPTIMIZE TABLE stream_metrics_last');
 }
 
@@ -204,7 +291,13 @@ function update_stream_statistics() {
 		}
 	}
 
-	/* detected classes */
+	/* detected classes, which read the whole table, once an hour */
+	if (time() - (int) read_config_option('stream_classes_laststart') < 3600) {
+		return;
+	}
+
+	set_config_option('stream_classes_laststart', time());
+
 	db_execute('INSERT INTO stream_classes_detected
 		SELECT provider_id, class, GROUP_CONCAT(DISTINCT field), NOW() AS last_observed
 		FROM stream_metrics_last

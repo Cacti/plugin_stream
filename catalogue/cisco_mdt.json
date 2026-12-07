@@ -1,0 +1,3827 @@
+{
+  "schema": 1,
+  "provider": "cisco_mdt",
+  "name": "Cisco Model-Driven Telemetry (via Telegraf cisco_telemetry_mdt)",
+  "version": "Telegraf 1.41.0; IOS XE 17.18.1, IOS XR 25.2.15, NX-OS 10.6(4) models",
+  "generated_by": "curated",
+  "transports": [
+    "mqtt",
+    "amqp",
+    "https"
+  ],
+  "formats": [
+    "json",
+    "influx"
+  ],
+  "notes": [
+    "Path: router -> gRPC dial-out (IOS XR 6.1+, IOS XE 16.10+, NX-OS 7+) or TCP dial-out (IOS XR) with self-describing GPB (kvGPB) -> Telegraf inputs.cisco_telemetry_mdt -> outputs.mqtt / outputs.amqp / outputs.http (data_format json or influx, optional Authorization: Bearer header) -> Stream plugin.",
+    "Measurement (class): the telemetry encoding path verbatim, for example Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics, unless an [inputs.cisco_telemetry_mdt.aliases] entry renames it (alias = \"path\"). Hyphens and the module prefix are kept in the measurement. The plugin should match catalogue classes by the measurement and fall back to the path tag, which always carries the encoding path even when an alias is used.",
+    "Tags: source (node id), path (encoding path) and subscription are always added. Every leaf of the kvGPB keys container becomes a tag with - replaced by _ (interface-name -> interface_name, neighbor-id -> neighbor_id). When a key name repeats (XR envmon rack/node/sensor all use name) the later key overwrites the short tag. class_index is the key tag named by index.",
+    "Fields: every leaf of the content container, - replaced by _ (in-octets -> in_octets), nested containers joined with / (statistics/in_octets, bgp_neighbor_counters/sent/updates). This is what the current parser does (parser.go: strings.ReplaceAll(field.Name, \"-\", \"_\")); the README example output still shows hyphenated field names and is out of date. Lists nested inside content are not split: all list entries write the same field names and the last entry wins (XR af_data/*, lane_data/*), so subscribe to the list path itself where the model allows it.",
+    "IOS XE and IOS XR encoding paths contain a colon; NX-OS paths do not, and Telegraf decodes those as DME (sys/...: attributes become fields with their camelCase names and the object dn becomes the dn tag, so class_index is the dn) or NX-API CLI (show ...: TABLE_x/ROW_x rows get the first column as tag TABLE_x plus a row_number tag).",
+    "NX-OS DME and NX-API send many numbers as strings. Telegraf converts a built in list (database.go) and anything configured under [inputs.cisco_telemetry_mdt.dmes] (for example auto-prop-xfrom = \"auto-float-xfrom\"); unconverted strings are not graphable. show environment power/temperature are all strings unless converted.",
+    "XR QoS: the parser emits class_stats fields twice, once prefixed with the class name (class-default/class_stats/...) and once without. Configure embedded_tags = [\".../statistics/class-stats/class-name\"] so the unprefixed series carry the tag class_stats/class_name, used here as index.",
+    "Types: kvGPB carries uint32/uint64/sint/double/bool/string but no counter flag. YANG counter leaves (octets, pkts, errors, drops, yang:counter64) are COUNTER because they are hardware/OS counters that can wrap (XE out_octets is a 32 bit leaf). Session or event counts that restart from zero (BGP messages, flaps, transitions, PoE events) are DERIVE min 0. Rates computed by the device (rx_kbps, input_data_rate), utilisation, temperatures, power, prefix counts and memory are GAUGE.",
+    "Units: XE CPU percent, memory bytes (platform-software memory_stats in kB); XR data-rate in kbit/s (the model says bit/s but describes 1000s of bit/s); XR optics values are integers in hundredths (0.01 dBm, 0.01 C, 0.01 V, 0.01 mA); XE/XR environment sensor units depend on the sensor (XE sends the unit in the text field sensor_units). decimal64 leaves (XE transceiver dBm) are sent as double."
+  ],
+  "references": [
+    "https://github.com/influxdata/telegraf/tree/master/plugins/inputs/cisco_telemetry_mdt",
+    "https://github.com/influxdata/telegraf/tree/master/plugins/inputs/cisco_telemetry_mdt/parser.go",
+    "https://github.com/YangModels/yang/tree/main/vendor/cisco",
+    "https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-9300-series-switches/model-driven-telemetry-wp.html",
+    "https://xrdocs.io/telemetry/"
+  ],
+  "classes": [
+    {
+      "class": "Cisco-IOS-XE-interfaces-oper:interfaces/interface/statistics",
+      "plugin": "Cisco-IOS-XE-interfaces-oper",
+      "category": "Network Devices",
+      "description": "IOS XE interface counters and device computed rates",
+      "index": "name",
+      "tags": [
+        "source",
+        "path",
+        "subscription"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-interfaces-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "in_octets",
+          "ds_name": "in_octets",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Octets received"
+        },
+        {
+          "field": "in_unicast_pkts",
+          "ds_name": "in_ucast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unicast packets received"
+        },
+        {
+          "field": "in_broadcast_pkts",
+          "ds_name": "in_bcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets received"
+        },
+        {
+          "field": "in_multicast_pkts",
+          "ds_name": "in_mcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets received"
+        },
+        {
+          "field": "in_discards",
+          "ds_name": "in_discards",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets discarded (32 bit)"
+        },
+        {
+          "field": "in_errors",
+          "ds_name": "in_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets with errors (32 bit)"
+        },
+        {
+          "field": "in_unknown_protos",
+          "ds_name": "in_unknown_protos",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets with an unknown protocol (32 bit)"
+        },
+        {
+          "field": "out_octets",
+          "ds_name": "out_octets",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Octets sent, 32 bit leaf in the model, prefer out_octets_64"
+        },
+        {
+          "field": "out_unicast_pkts",
+          "ds_name": "out_ucast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unicast packets sent"
+        },
+        {
+          "field": "out_broadcast_pkts",
+          "ds_name": "out_bcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets sent"
+        },
+        {
+          "field": "out_multicast_pkts",
+          "ds_name": "out_mcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets sent"
+        },
+        {
+          "field": "out_discards",
+          "ds_name": "out_discards",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Outbound packets discarded"
+        },
+        {
+          "field": "out_errors",
+          "ds_name": "out_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Outbound packets with errors"
+        },
+        {
+          "field": "rx_pps",
+          "ds_name": "rx_pps",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input packet rate computed by the device"
+        },
+        {
+          "field": "rx_kbps",
+          "ds_name": "rx_kbps",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input bit rate computed by the device"
+        },
+        {
+          "field": "tx_pps",
+          "ds_name": "tx_pps",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output packet rate computed by the device"
+        },
+        {
+          "field": "tx_kbps",
+          "ds_name": "tx_kbps",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output bit rate computed by the device"
+        },
+        {
+          "field": "num_flaps",
+          "ds_name": "num_flaps",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Number of interface state changes"
+        },
+        {
+          "field": "in_crc_errors",
+          "ds_name": "in_crc_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound frames with CRC errors"
+        },
+        {
+          "field": "in_discards_64",
+          "ds_name": "in_discards_64",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets discarded (64 bit)"
+        },
+        {
+          "field": "in_errors_64",
+          "ds_name": "in_errors_64",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets with errors (64 bit)"
+        },
+        {
+          "field": "in_unknown_protos_64",
+          "ds_name": "in_unknown_protos64",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets with an unknown protocol (64 bit)"
+        },
+        {
+          "field": "out_octets_64",
+          "ds_name": "out_octets_64",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Octets sent (64 bit)"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XE-interfaces-oper:interfaces/interface",
+      "plugin": "Cisco-IOS-XE-interfaces-oper",
+      "category": "Network Devices",
+      "description": "IOS XE whole interface subscription; the statistics container arrives as statistics/<leaf>",
+      "index": "name",
+      "tags": [
+        "source",
+        "path",
+        "subscription"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-interfaces-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "speed",
+          "ds_name": "speed",
+          "type": "GAUGE",
+          "unit": "bits/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Interface speed"
+        },
+        {
+          "field": "mtu",
+          "ds_name": "mtu",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Interface MTU"
+        },
+        {
+          "field": "statistics/in_octets",
+          "ds_name": "in_octets",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Octets received"
+        },
+        {
+          "field": "statistics/in_unicast_pkts",
+          "ds_name": "in_ucast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unicast packets received"
+        },
+        {
+          "field": "statistics/in_broadcast_pkts",
+          "ds_name": "in_bcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets received"
+        },
+        {
+          "field": "statistics/in_multicast_pkts",
+          "ds_name": "in_mcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets received"
+        },
+        {
+          "field": "statistics/out_unicast_pkts",
+          "ds_name": "out_ucast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unicast packets sent"
+        },
+        {
+          "field": "statistics/out_broadcast_pkts",
+          "ds_name": "out_bcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets sent"
+        },
+        {
+          "field": "statistics/out_multicast_pkts",
+          "ds_name": "out_mcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets sent"
+        },
+        {
+          "field": "statistics/out_discards",
+          "ds_name": "out_discards",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Outbound packets discarded"
+        },
+        {
+          "field": "statistics/out_errors",
+          "ds_name": "out_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Outbound packets with errors"
+        },
+        {
+          "field": "statistics/rx_pps",
+          "ds_name": "rx_pps",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input packet rate computed by the device"
+        },
+        {
+          "field": "statistics/rx_kbps",
+          "ds_name": "rx_kbps",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input bit rate computed by the device"
+        },
+        {
+          "field": "statistics/tx_pps",
+          "ds_name": "tx_pps",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output packet rate computed by the device"
+        },
+        {
+          "field": "statistics/tx_kbps",
+          "ds_name": "tx_kbps",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output bit rate computed by the device"
+        },
+        {
+          "field": "statistics/in_crc_errors",
+          "ds_name": "in_crc_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound frames with CRC errors"
+        },
+        {
+          "field": "statistics/in_discards_64",
+          "ds_name": "in_discards_64",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets discarded (64 bit)"
+        },
+        {
+          "field": "statistics/in_errors_64",
+          "ds_name": "in_errors_64",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets with errors (64 bit)"
+        },
+        {
+          "field": "statistics/out_octets_64",
+          "ds_name": "out_octets_64",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Octets sent (64 bit)"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization",
+      "plugin": "Cisco-IOS-XE-process-cpu-oper",
+      "category": "Network Devices",
+      "description": "IOS XE CPU utilization (show processes cpu)",
+      "index": "",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-process-cpu-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "five_seconds",
+          "ds_name": "five_seconds",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU busy over the last five seconds"
+        },
+        {
+          "field": "five_seconds_intr",
+          "ds_name": "five_seconds_intr",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU busy at interrupt level over the last five seconds"
+        },
+        {
+          "field": "one_minute",
+          "ds_name": "one_minute",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU busy over the last minute"
+        },
+        {
+          "field": "five_minutes",
+          "ds_name": "five_minutes",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU busy over the last five minutes"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XE-memory-oper:memory-statistics/memory-statistic",
+      "plugin": "Cisco-IOS-XE-memory-oper",
+      "category": "Network Devices",
+      "description": "IOS XE memory pools (Processor, lsmpi_io, ...)",
+      "index": "name",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-memory-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "total_memory",
+          "ds_name": "total_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Pool size"
+        },
+        {
+          "field": "used_memory",
+          "ds_name": "used_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Used memory"
+        },
+        {
+          "field": "free_memory",
+          "ds_name": "free_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Free memory"
+        },
+        {
+          "field": "lowest_usage",
+          "ds_name": "lowest_usage",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Lowest free memory seen"
+        },
+        {
+          "field": "highest_usage",
+          "ds_name": "highest_usage",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Highest usage seen"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XE-platform-software-oper:cisco-platform-software/control-processes/control-process",
+      "plugin": "Cisco-IOS-XE-platform-software-oper",
+      "category": "Network Devices",
+      "description": "IOS XE control processor (Linux) memory per FRU/slot",
+      "index": "slot",
+      "tags": [
+        "fru",
+        "bay",
+        "chassis",
+        "source"
+      ],
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-platform-software-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "memory_stats/total",
+          "ds_name": "mem_total",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total memory"
+        },
+        {
+          "field": "memory_stats/used_number",
+          "ds_name": "mem_used",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Used memory"
+        },
+        {
+          "field": "memory_stats/used_percent",
+          "ds_name": "mem_used_pct",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Used memory percent"
+        },
+        {
+          "field": "memory_stats/free_number",
+          "ds_name": "mem_free",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Free memory"
+        },
+        {
+          "field": "memory_stats/free_percent",
+          "ds_name": "mem_free_pct",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Free memory percent"
+        },
+        {
+          "field": "memory_stats/available_number",
+          "ds_name": "mem_avail",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Available memory"
+        },
+        {
+          "field": "memory_stats/available_percent",
+          "ds_name": "mem_avail_pct",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Available memory percent"
+        },
+        {
+          "field": "memory_stats/committed_number",
+          "ds_name": "mem_committed",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Committed memory"
+        },
+        {
+          "field": "memory_stats/committed_percent",
+          "ds_name": "mem_committed_pct",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Committed memory percent"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XE-environment-oper:environment-sensors/environment-sensor",
+      "plugin": "Cisco-IOS-XE-environment-oper",
+      "category": "Network Devices",
+      "description": "IOS XE environment sensors: temperature, voltage, current, power, fan; the unit is in the text field sensor_units",
+      "index": "name",
+      "tags": [
+        "location",
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-environment-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "current_reading",
+          "ds_name": "current_reading",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Sensor reading in the unit given by sensor_units (Celsius, mV, mA, Watts, RPM, ...)"
+        },
+        {
+          "field": "low_critical_threshold",
+          "ds_name": "low_crit_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Low critical threshold, same unit as current_reading"
+        },
+        {
+          "field": "low_normal_threshold",
+          "ds_name": "low_normal_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Low normal threshold"
+        },
+        {
+          "field": "high_normal_threshold",
+          "ds_name": "high_normal_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "High normal threshold"
+        },
+        {
+          "field": "high_critical_threshold",
+          "ds_name": "high_crit_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "High critical threshold"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XE-bgp-oper:bgp-state-data/neighbors/neighbor",
+      "plugin": "Cisco-IOS-XE-bgp-oper",
+      "category": "Network Devices",
+      "description": "IOS XE BGP neighbor message and prefix counters (session_state is text and left out)",
+      "index": "neighbor_id",
+      "tags": [
+        "afi_safi",
+        "vrf_name",
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-bgp-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "installed_prefixes",
+          "ds_name": "installed_pfx",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes installed from the neighbor"
+        },
+        {
+          "field": "bgp_neighbor_counters/sent/opens",
+          "ds_name": "tx_open",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP opens messages sent"
+        },
+        {
+          "field": "bgp_neighbor_counters/sent/updates",
+          "ds_name": "tx_upd",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP updates messages sent"
+        },
+        {
+          "field": "bgp_neighbor_counters/sent/notifications",
+          "ds_name": "tx_notif",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP notifications messages sent"
+        },
+        {
+          "field": "bgp_neighbor_counters/sent/keepalives",
+          "ds_name": "tx_ka",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP keepalives messages sent"
+        },
+        {
+          "field": "bgp_neighbor_counters/sent/route_refreshes",
+          "ds_name": "tx_rrefresh",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP route refreshes messages sent"
+        },
+        {
+          "field": "bgp_neighbor_counters/received/opens",
+          "ds_name": "rx_open",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP opens messages received"
+        },
+        {
+          "field": "bgp_neighbor_counters/received/updates",
+          "ds_name": "rx_upd",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP updates messages received"
+        },
+        {
+          "field": "bgp_neighbor_counters/received/notifications",
+          "ds_name": "rx_notif",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP notifications messages received"
+        },
+        {
+          "field": "bgp_neighbor_counters/received/keepalives",
+          "ds_name": "rx_ka",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP keepalives messages received"
+        },
+        {
+          "field": "bgp_neighbor_counters/received/route_refreshes",
+          "ds_name": "rx_rrefresh",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP route refreshes messages received"
+        },
+        {
+          "field": "bgp_neighbor_counters/inq_depth",
+          "ds_name": "inq_depth",
+          "type": "GAUGE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages waiting in the input queue"
+        },
+        {
+          "field": "bgp_neighbor_counters/outq_depth",
+          "ds_name": "outq_depth",
+          "type": "GAUGE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages waiting in the output queue"
+        },
+        {
+          "field": "connection/total_established",
+          "ds_name": "conn_established",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Sessions established"
+        },
+        {
+          "field": "connection/total_dropped",
+          "ds_name": "conn_dropped",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Sessions dropped"
+        },
+        {
+          "field": "prefix_activity/sent/current_prefixes",
+          "ds_name": "tx_current_pfx",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Current prefixes sent"
+        },
+        {
+          "field": "prefix_activity/sent/total_prefixes",
+          "ds_name": "tx_total_pfx",
+          "type": "DERIVE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total prefixes sent since the session came up"
+        },
+        {
+          "field": "prefix_activity/sent/implicit_withdraw",
+          "ds_name": "tx_implicit_wd",
+          "type": "DERIVE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Implicit withdraws sent"
+        },
+        {
+          "field": "prefix_activity/sent/explicit_withdraw",
+          "ds_name": "tx_explicit_wd",
+          "type": "DERIVE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Explicit withdraws sent"
+        },
+        {
+          "field": "prefix_activity/sent/bestpaths",
+          "ds_name": "tx_bestpaths",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Best paths sent"
+        },
+        {
+          "field": "prefix_activity/sent/multipaths",
+          "ds_name": "tx_multipaths",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multipaths sent"
+        },
+        {
+          "field": "prefix_activity/received/current_prefixes",
+          "ds_name": "rx_current_pfx",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Current prefixes received"
+        },
+        {
+          "field": "prefix_activity/received/total_prefixes",
+          "ds_name": "rx_total_pfx",
+          "type": "DERIVE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total prefixes received since the session came up"
+        },
+        {
+          "field": "prefix_activity/received/implicit_withdraw",
+          "ds_name": "rx_implicit_wd",
+          "type": "DERIVE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Implicit withdraws received"
+        },
+        {
+          "field": "prefix_activity/received/explicit_withdraw",
+          "ds_name": "rx_explicit_wd",
+          "type": "DERIVE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Explicit withdraws received"
+        },
+        {
+          "field": "prefix_activity/received/bestpaths",
+          "ds_name": "rx_bestpaths",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Best paths received"
+        },
+        {
+          "field": "prefix_activity/received/multipaths",
+          "ds_name": "rx_multipaths",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multipaths received"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XE-transceiver-oper:transceiver-oper-data/transceiver",
+      "plugin": "Cisco-IOS-XE-transceiver-oper",
+      "category": "Network Devices",
+      "description": "IOS XE optics (DOM) temperature, power and bias current",
+      "index": "name",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-transceiver-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "internal_temp",
+          "ds_name": "internal_temp",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Transceiver internal temperature"
+        },
+        {
+          "field": "output_power/instant",
+          "ds_name": "tx_pwr_instant",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Output power, instant value"
+        },
+        {
+          "field": "output_power/avg",
+          "ds_name": "tx_pwr_avg",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Output power, avg value"
+        },
+        {
+          "field": "output_power/min",
+          "ds_name": "tx_pwr_min",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Output power, min value"
+        },
+        {
+          "field": "output_power/max",
+          "ds_name": "tx_pwr_max",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Output power, max value"
+        },
+        {
+          "field": "input_power/instant",
+          "ds_name": "rx_pwr_instant",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Input power, instant value"
+        },
+        {
+          "field": "input_power/avg",
+          "ds_name": "rx_pwr_avg",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Input power, avg value"
+        },
+        {
+          "field": "input_power/min",
+          "ds_name": "rx_pwr_min",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Input power, min value"
+        },
+        {
+          "field": "input_power/max",
+          "ds_name": "rx_pwr_max",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Input power, max value"
+        },
+        {
+          "field": "laser_bias_current/instant",
+          "ds_name": "bias_instant",
+          "type": "GAUGE",
+          "unit": "mA",
+          "value_type": "float",
+          "description": "Laser bias current, instant value"
+        },
+        {
+          "field": "laser_bias_current/avg",
+          "ds_name": "bias_avg",
+          "type": "GAUGE",
+          "unit": "mA",
+          "value_type": "float",
+          "description": "Laser bias current, avg value"
+        },
+        {
+          "field": "laser_bias_current/min",
+          "ds_name": "bias_min",
+          "type": "GAUGE",
+          "unit": "mA",
+          "value_type": "float",
+          "description": "Laser bias current, min value"
+        },
+        {
+          "field": "laser_bias_current/max",
+          "ds_name": "bias_max",
+          "type": "GAUGE",
+          "unit": "mA",
+          "value_type": "float",
+          "description": "Laser bias current, max value"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XE-poe-oper:poe-oper-data/poe-port-detail",
+      "plugin": "Cisco-IOS-XE-poe-oper",
+      "category": "Network Devices",
+      "description": "IOS XE PoE power per port",
+      "index": "intf_name",
+      "tags": [
+        "source"
+      ],
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-poe-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "power_used",
+          "ds_name": "power_used",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Power used by the port"
+        },
+        {
+          "field": "power_admin_max",
+          "ds_name": "power_admin_max",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Administrative maximum power"
+        },
+        {
+          "field": "power_from_pse",
+          "ds_name": "power_from_pse",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Power delivered by the PSE"
+        },
+        {
+          "field": "power_to_pd",
+          "ds_name": "power_to_pd",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Power available to the powered device"
+        },
+        {
+          "field": "power_consumption",
+          "ds_name": "power_consumption",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Measured power consumption"
+        },
+        {
+          "field": "max_power_drawn",
+          "ds_name": "max_power_drawn",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Maximum power drawn"
+        },
+        {
+          "field": "oper_power",
+          "ds_name": "oper_power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Operational power"
+        },
+        {
+          "field": "over_current_counter",
+          "ds_name": "over_current_cnt",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Over current events"
+        },
+        {
+          "field": "short_current_counter",
+          "ds_name": "short_current_cnt",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Short current events"
+        },
+        {
+          "field": "power_denied_counter",
+          "ds_name": "power_denied_cnt",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Power denied events"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XE-interfaces-oper:interfaces/interface/diffserv-info/diffserv-target-classifier-stats",
+      "plugin": "Cisco-IOS-XE-interfaces-oper",
+      "category": "Network Devices",
+      "description": "IOS XE QoS class-map counters per interface, direction and policy",
+      "index": "classifier_entry_name",
+      "tags": [
+        "name",
+        "direction",
+        "policy_name",
+        "parent_path",
+        "source"
+      ],
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xe/17181/Cisco-IOS-XE-interfaces-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "classifier_entry_stats/classified_pkts",
+          "ds_name": "classified_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets matched by the class"
+        },
+        {
+          "field": "classifier_entry_stats/classified_bytes",
+          "ds_name": "classified_bytes",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes matched by the class"
+        },
+        {
+          "field": "classifier_entry_stats/classified_rate",
+          "ds_name": "classified_rate",
+          "type": "GAUGE",
+          "unit": "bits/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Rate of traffic matched by the class"
+        },
+        {
+          "field": "queuing_stats/output_pkts",
+          "ds_name": "q_out_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets sent by the class queue"
+        },
+        {
+          "field": "queuing_stats/output_bytes",
+          "ds_name": "q_out_bytes",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes sent by the class queue"
+        },
+        {
+          "field": "queuing_stats/queue_size_pkts",
+          "ds_name": "q_size_pkts",
+          "type": "GAUGE",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Current queue depth in packets"
+        },
+        {
+          "field": "queuing_stats/queue_size_bytes",
+          "ds_name": "q_size_bytes",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Current queue depth in bytes"
+        },
+        {
+          "field": "queuing_stats/drop_pkts",
+          "ds_name": "q_drop_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets dropped by the class queue"
+        },
+        {
+          "field": "queuing_stats/drop_bytes",
+          "ds_name": "q_drop_bytes",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes dropped by the class queue"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/generic-counters",
+      "plugin": "Cisco-IOS-XR-infra-statsd-oper",
+      "category": "Network Devices",
+      "description": "IOS XR interface counters (show interfaces), releases before 7.x/24.x",
+      "index": "interface_name",
+      "tags": [
+        "source",
+        "path",
+        "subscription"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-infra-statsd-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "packets_received",
+          "ds_name": "packets_received",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets received"
+        },
+        {
+          "field": "bytes_received",
+          "ds_name": "bytes_received",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes received"
+        },
+        {
+          "field": "packets_sent",
+          "ds_name": "packets_sent",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets sent"
+        },
+        {
+          "field": "bytes_sent",
+          "ds_name": "bytes_sent",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes sent"
+        },
+        {
+          "field": "multicast_packets_received",
+          "ds_name": "mcast_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets received"
+        },
+        {
+          "field": "broadcast_packets_received",
+          "ds_name": "bcast_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets received"
+        },
+        {
+          "field": "multicast_packets_sent",
+          "ds_name": "mcast_pkts_tx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets sent"
+        },
+        {
+          "field": "broadcast_packets_sent",
+          "ds_name": "bcast_pkts_tx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets sent"
+        },
+        {
+          "field": "output_drops",
+          "ds_name": "output_drops",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output drops (32 bit)"
+        },
+        {
+          "field": "output_queue_drops",
+          "ds_name": "output_queue_drops",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output queue drops"
+        },
+        {
+          "field": "input_drops",
+          "ds_name": "input_drops",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input drops (32 bit)"
+        },
+        {
+          "field": "input_queue_drops",
+          "ds_name": "input_queue_drops",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input queue drops"
+        },
+        {
+          "field": "runt_packets_received",
+          "ds_name": "runt_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Runt packets received"
+        },
+        {
+          "field": "giant_packets_received",
+          "ds_name": "giant_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Giant packets received"
+        },
+        {
+          "field": "throttled_packets_received",
+          "ds_name": "throttled_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Throttled packets received"
+        },
+        {
+          "field": "parity_packets_received",
+          "ds_name": "parity_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Parity error packets received"
+        },
+        {
+          "field": "unknown_protocol_packets_received",
+          "ds_name": "unknown_proto_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unknown protocol packets received"
+        },
+        {
+          "field": "input_errors",
+          "ds_name": "input_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input errors"
+        },
+        {
+          "field": "crc_errors",
+          "ds_name": "crc_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "CRC errors"
+        },
+        {
+          "field": "input_overruns",
+          "ds_name": "input_overruns",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input overruns"
+        },
+        {
+          "field": "framing_errors_received",
+          "ds_name": "framing_errors_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Framing errors received"
+        },
+        {
+          "field": "input_ignored_packets",
+          "ds_name": "input_ignored_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input ignored packets"
+        },
+        {
+          "field": "input_aborts",
+          "ds_name": "input_aborts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input aborts"
+        },
+        {
+          "field": "output_errors",
+          "ds_name": "output_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output errors"
+        },
+        {
+          "field": "output_underruns",
+          "ds_name": "output_underruns",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output underruns"
+        },
+        {
+          "field": "output_buffer_failures",
+          "ds_name": "output_buf_failures",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output buffer failures"
+        },
+        {
+          "field": "output_buffers_swapped_out",
+          "ds_name": "output_buf_swapped",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output buffers swapped out"
+        },
+        {
+          "field": "resets",
+          "ds_name": "resets",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Interface resets"
+        },
+        {
+          "field": "carrier_transitions",
+          "ds_name": "carrier_transitions",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Carrier transitions"
+        },
+        {
+          "field": "seconds_since_last_clear_counters",
+          "ds_name": "secs_since_clear",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Seconds since the counters were last cleared"
+        },
+        {
+          "field": "seconds_since_packet_received",
+          "ds_name": "secs_since_pkt_rx",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Seconds since a packet was received"
+        },
+        {
+          "field": "seconds_since_packet_sent",
+          "ds_name": "secs_since_pkt_tx",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Seconds since a packet was sent"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/generic-counters",
+      "plugin": "Cisco-IOS-XR-infra-statsd-oper",
+      "category": "Network Devices",
+      "description": "IOS XR interface counters, path without latest/ used by recent releases",
+      "index": "interface_name",
+      "tags": [
+        "source",
+        "path",
+        "subscription"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-infra-statsd-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "packets_received",
+          "ds_name": "packets_received",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets received"
+        },
+        {
+          "field": "bytes_received",
+          "ds_name": "bytes_received",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes received"
+        },
+        {
+          "field": "packets_sent",
+          "ds_name": "packets_sent",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets sent"
+        },
+        {
+          "field": "bytes_sent",
+          "ds_name": "bytes_sent",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes sent"
+        },
+        {
+          "field": "multicast_packets_received",
+          "ds_name": "mcast_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets received"
+        },
+        {
+          "field": "broadcast_packets_received",
+          "ds_name": "bcast_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets received"
+        },
+        {
+          "field": "multicast_packets_sent",
+          "ds_name": "mcast_pkts_tx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets sent"
+        },
+        {
+          "field": "broadcast_packets_sent",
+          "ds_name": "bcast_pkts_tx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets sent"
+        },
+        {
+          "field": "output_drops",
+          "ds_name": "output_drops",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output drops (32 bit)"
+        },
+        {
+          "field": "output_queue_drops",
+          "ds_name": "output_queue_drops",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output queue drops"
+        },
+        {
+          "field": "input_drops",
+          "ds_name": "input_drops",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input drops (32 bit)"
+        },
+        {
+          "field": "input_queue_drops",
+          "ds_name": "input_queue_drops",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input queue drops"
+        },
+        {
+          "field": "runt_packets_received",
+          "ds_name": "runt_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Runt packets received"
+        },
+        {
+          "field": "giant_packets_received",
+          "ds_name": "giant_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Giant packets received"
+        },
+        {
+          "field": "throttled_packets_received",
+          "ds_name": "throttled_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Throttled packets received"
+        },
+        {
+          "field": "parity_packets_received",
+          "ds_name": "parity_pkts_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Parity error packets received"
+        },
+        {
+          "field": "unknown_protocol_packets_received",
+          "ds_name": "unknown_proto_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unknown protocol packets received"
+        },
+        {
+          "field": "input_errors",
+          "ds_name": "input_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input errors"
+        },
+        {
+          "field": "crc_errors",
+          "ds_name": "crc_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "CRC errors"
+        },
+        {
+          "field": "input_overruns",
+          "ds_name": "input_overruns",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input overruns"
+        },
+        {
+          "field": "framing_errors_received",
+          "ds_name": "framing_errors_rx",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Framing errors received"
+        },
+        {
+          "field": "input_ignored_packets",
+          "ds_name": "input_ignored_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input ignored packets"
+        },
+        {
+          "field": "input_aborts",
+          "ds_name": "input_aborts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input aborts"
+        },
+        {
+          "field": "output_errors",
+          "ds_name": "output_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output errors"
+        },
+        {
+          "field": "output_underruns",
+          "ds_name": "output_underruns",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output underruns"
+        },
+        {
+          "field": "output_buffer_failures",
+          "ds_name": "output_buf_failures",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output buffer failures"
+        },
+        {
+          "field": "output_buffers_swapped_out",
+          "ds_name": "output_buf_swapped",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output buffers swapped out"
+        },
+        {
+          "field": "resets",
+          "ds_name": "resets",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Interface resets"
+        },
+        {
+          "field": "carrier_transitions",
+          "ds_name": "carrier_transitions",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Carrier transitions"
+        },
+        {
+          "field": "seconds_since_last_clear_counters",
+          "ds_name": "secs_since_clear",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Seconds since the counters were last cleared"
+        },
+        {
+          "field": "seconds_since_packet_received",
+          "ds_name": "secs_since_pkt_rx",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Seconds since a packet was received"
+        },
+        {
+          "field": "seconds_since_packet_sent",
+          "ds_name": "secs_since_pkt_tx",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Seconds since a packet was sent"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/latest/data-rate",
+      "plugin": "Cisco-IOS-XR-infra-statsd-oper",
+      "category": "Network Devices",
+      "description": "IOS XR interface rates computed by the router over load_interval",
+      "index": "interface_name",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-infra-statsd-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "input_data_rate",
+          "ds_name": "input_data_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input data rate, in 1000s of bit/s although the model lists bit/s"
+        },
+        {
+          "field": "input_packet_rate",
+          "ds_name": "input_packet_rate",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input packet rate"
+        },
+        {
+          "field": "output_data_rate",
+          "ds_name": "output_data_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output data rate, in 1000s of bit/s"
+        },
+        {
+          "field": "output_packet_rate",
+          "ds_name": "output_packet_rate",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output packet rate"
+        },
+        {
+          "field": "peak_input_data_rate",
+          "ds_name": "peak_in_data_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Peak input data rate"
+        },
+        {
+          "field": "peak_input_packet_rate",
+          "ds_name": "peak_in_pkt_rate",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Peak input packet rate"
+        },
+        {
+          "field": "peak_output_data_rate",
+          "ds_name": "peak_out_data_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Peak output data rate"
+        },
+        {
+          "field": "peak_output_packet_rate",
+          "ds_name": "peak_out_pkt_rate",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Peak output packet rate"
+        },
+        {
+          "field": "bandwidth",
+          "ds_name": "bandwidth",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Interface bandwidth"
+        },
+        {
+          "field": "load_interval",
+          "ds_name": "load_interval",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Load interval used for the rates"
+        },
+        {
+          "field": "input_load",
+          "ds_name": "input_load",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Input load as a fraction of 255"
+        },
+        {
+          "field": "output_load",
+          "ds_name": "output_load",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Output load as a fraction of 255"
+        },
+        {
+          "field": "reliability",
+          "ds_name": "reliability",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Reliability as a fraction of 255"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-infra-statsd-oper:infra-statistics/interfaces/interface/data-rate",
+      "plugin": "Cisco-IOS-XR-infra-statsd-oper",
+      "category": "Network Devices",
+      "description": "IOS XR interface rates, path without latest/ used by recent releases",
+      "index": "interface_name",
+      "tags": [
+        "source"
+      ],
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-infra-statsd-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "input_data_rate",
+          "ds_name": "input_data_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input data rate, in 1000s of bit/s although the model lists bit/s"
+        },
+        {
+          "field": "input_packet_rate",
+          "ds_name": "input_packet_rate",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Input packet rate"
+        },
+        {
+          "field": "output_data_rate",
+          "ds_name": "output_data_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output data rate, in 1000s of bit/s"
+        },
+        {
+          "field": "output_packet_rate",
+          "ds_name": "output_packet_rate",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Output packet rate"
+        },
+        {
+          "field": "peak_input_data_rate",
+          "ds_name": "peak_in_data_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Peak input data rate"
+        },
+        {
+          "field": "peak_input_packet_rate",
+          "ds_name": "peak_in_pkt_rate",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Peak input packet rate"
+        },
+        {
+          "field": "peak_output_data_rate",
+          "ds_name": "peak_out_data_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Peak output data rate"
+        },
+        {
+          "field": "peak_output_packet_rate",
+          "ds_name": "peak_out_pkt_rate",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Peak output packet rate"
+        },
+        {
+          "field": "bandwidth",
+          "ds_name": "bandwidth",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Interface bandwidth"
+        },
+        {
+          "field": "load_interval",
+          "ds_name": "load_interval",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Load interval used for the rates"
+        },
+        {
+          "field": "input_load",
+          "ds_name": "input_load",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Input load as a fraction of 255"
+        },
+        {
+          "field": "output_load",
+          "ds_name": "output_load",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Output load as a fraction of 255"
+        },
+        {
+          "field": "reliability",
+          "ds_name": "reliability",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Reliability as a fraction of 255"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-wdsysmon-fd-oper:system-monitoring/cpu-utilization",
+      "plugin": "Cisco-IOS-XR-wdsysmon-fd-oper",
+      "category": "Network Devices",
+      "description": "IOS XR CPU utilization per node (show processes cpu)",
+      "index": "node_name",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-wdsysmon-fd-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "total_cpu_one_minute",
+          "ds_name": "cpu_1min",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU utilization over one minute"
+        },
+        {
+          "field": "total_cpu_five_minute",
+          "ds_name": "cpu_5min",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU utilization over five minutes"
+        },
+        {
+          "field": "total_cpu_fifteen_minute",
+          "ds_name": "cpu_15min",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU utilization over fifteen minutes"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-nto-misc-oper:memory-summary/nodes/node/summary",
+      "plugin": "Cisco-IOS-XR-nto-misc-oper",
+      "category": "Network Devices",
+      "description": "IOS XR memory summary per node (show memory summary)",
+      "index": "node_name",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-nto-misc-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "ram_memory",
+          "ds_name": "ram_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Physical memory"
+        },
+        {
+          "field": "free_physical_memory",
+          "ds_name": "free_phys_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Free physical memory"
+        },
+        {
+          "field": "system_ram_memory",
+          "ds_name": "system_ram_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "System RAM"
+        },
+        {
+          "field": "free_application_memory",
+          "ds_name": "free_app_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Free application memory"
+        },
+        {
+          "field": "image_memory",
+          "ds_name": "image_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Image memory"
+        },
+        {
+          "field": "boot_ram_size",
+          "ds_name": "boot_ram_size",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Boot RAM size"
+        },
+        {
+          "field": "reserved_memory",
+          "ds_name": "reserved_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Reserved memory"
+        },
+        {
+          "field": "io_memory",
+          "ds_name": "io_memory",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "IO memory"
+        },
+        {
+          "field": "flash_system",
+          "ds_name": "flash_system",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Flash system memory"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-ipv4-bgp-oper:bgp/instances/instance/instance-active/default-vrf/neighbors/neighbor",
+      "plugin": "Cisco-IOS-XR-ipv4-bgp-oper",
+      "category": "Network Devices",
+      "description": "IOS XR BGP neighbor counters in the default VRF (connection_state is text and left out)",
+      "index": "neighbor_address",
+      "tags": [
+        "instance_name",
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-ipv4-bgp-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "messages_received",
+          "ds_name": "msgs_received",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages received"
+        },
+        {
+          "field": "messages_sent",
+          "ds_name": "msgs_sent",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages sent"
+        },
+        {
+          "field": "update_messages_in",
+          "ds_name": "updates_in",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Update messages received"
+        },
+        {
+          "field": "update_messages_out",
+          "ds_name": "updates_out",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Update messages sent"
+        },
+        {
+          "field": "messages_queued_in",
+          "ds_name": "msgs_queued_in",
+          "type": "GAUGE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages in the input queue"
+        },
+        {
+          "field": "messages_queued_out",
+          "ds_name": "msgs_queued_out",
+          "type": "GAUGE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages in the output queue"
+        },
+        {
+          "field": "connection_established_time",
+          "ds_name": "established_time",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Time since the session was established"
+        },
+        {
+          "field": "connection_up_count",
+          "ds_name": "conn_up_count",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Times the session came up"
+        },
+        {
+          "field": "connection_down_count",
+          "ds_name": "conn_down_count",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Times the session went down"
+        },
+        {
+          "field": "hold_time",
+          "ds_name": "hold_time",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Negotiated hold time"
+        },
+        {
+          "field": "keep_alive_time",
+          "ds_name": "keepalive_time",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Negotiated keepalive time"
+        },
+        {
+          "field": "time_since_last_update",
+          "ds_name": "since_last_update",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Seconds since the last update"
+        },
+        {
+          "field": "af_data/prefixes_accepted",
+          "ds_name": "pfx_accepted",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes accepted (af-data is a list, see notes)"
+        },
+        {
+          "field": "af_data/prefixes_denied",
+          "ds_name": "pfx_denied",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes denied"
+        },
+        {
+          "field": "af_data/prefixes_advertised",
+          "ds_name": "pfx_advertised",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes advertised"
+        },
+        {
+          "field": "af_data/prefixes_suppressed",
+          "ds_name": "pfx_suppressed",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes suppressed"
+        },
+        {
+          "field": "af_data/prefixes_withdrawn",
+          "ds_name": "pfx_withdrawn",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes withdrawn"
+        },
+        {
+          "field": "af_data/max_prefix_limit",
+          "ds_name": "max_pfx_limit",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Configured maximum prefix limit"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-controller-optics-oper:optics-oper/optics-ports/optics-port/optics-info",
+      "plugin": "Cisco-IOS-XR-controller-optics-oper",
+      "category": "Network Devices",
+      "description": "IOS XR optics: power, temperature, voltage and bias in hundredths (divide by 100)",
+      "index": "name",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-controller-optics-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "total_rx_power",
+          "ds_name": "total_rx_power",
+          "type": "GAUGE",
+          "unit": "dBm/100",
+          "value_type": "integer",
+          "description": "Total receive power in 0.01 dBm"
+        },
+        {
+          "field": "total_tx_power",
+          "ds_name": "total_tx_power",
+          "type": "GAUGE",
+          "unit": "dBm/100",
+          "value_type": "integer",
+          "description": "Total transmit power in 0.01 dBm"
+        },
+        {
+          "field": "temperature",
+          "ds_name": "temperature",
+          "type": "GAUGE",
+          "unit": "celsius/100",
+          "value_type": "integer",
+          "description": "Module temperature in 0.01 C"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts/100",
+          "value_type": "integer",
+          "description": "Module supply voltage in 0.01 V"
+        },
+        {
+          "field": "laser_bias_current_milli_amps",
+          "ds_name": "laser_bias_ma",
+          "type": "GAUGE",
+          "unit": "mA/100",
+          "value_type": "integer",
+          "description": "Laser bias current in 0.01 mA"
+        },
+        {
+          "field": "lane_data/receive_power",
+          "ds_name": "lane_rx_power",
+          "type": "GAUGE",
+          "unit": "dBm/100",
+          "value_type": "integer",
+          "description": "Per lane receive power in 0.01 dBm (list, see notes)"
+        },
+        {
+          "field": "lane_data/transmit_power",
+          "ds_name": "lane_tx_power",
+          "type": "GAUGE",
+          "unit": "dBm/100",
+          "value_type": "integer",
+          "description": "Per lane transmit power in 0.01 dBm (list, see notes)"
+        },
+        {
+          "field": "rx_high_threshold",
+          "ds_name": "rx_high_thr",
+          "type": "GAUGE",
+          "unit": "dBm/100",
+          "value_type": "integer",
+          "description": "Receive power high alarm threshold"
+        },
+        {
+          "field": "rx_low_threshold",
+          "ds_name": "rx_low_thr",
+          "type": "GAUGE",
+          "unit": "dBm/100",
+          "value_type": "integer",
+          "description": "Receive power low alarm threshold"
+        },
+        {
+          "field": "tx_high_threshold",
+          "ds_name": "tx_high_thr",
+          "type": "GAUGE",
+          "unit": "dBm/100",
+          "value_type": "integer",
+          "description": "Transmit power high alarm threshold"
+        },
+        {
+          "field": "tx_low_threshold",
+          "ds_name": "tx_low_thr",
+          "type": "GAUGE",
+          "unit": "dBm/100",
+          "value_type": "integer",
+          "description": "Transmit power low alarm threshold"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-envmon-oper:environmental-monitoring/rack/nodes/node/sensor-types/sensor-type/sensor-names/sensor-name",
+      "plugin": "Cisco-IOS-XR-envmon-oper",
+      "category": "Network Devices",
+      "description": "IOS XR environment sensors (temperature, voltage, current, fan, power)",
+      "index": "name",
+      "tags": [
+        "node",
+        "type",
+        "source"
+      ],
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-envmon-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "sensor_value",
+          "ds_name": "sensor_value",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Sensor value; the unit depends on the sensor type tag"
+        },
+        {
+          "field": "critical_low_threshold",
+          "ds_name": "crit_low_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Critical low threshold"
+        },
+        {
+          "field": "critical_high_threshold",
+          "ds_name": "crit_high_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Critical high threshold"
+        },
+        {
+          "field": "major_low_threshold",
+          "ds_name": "major_low_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Major low threshold"
+        },
+        {
+          "field": "major_high_threshold",
+          "ds_name": "major_high_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Major high threshold"
+        },
+        {
+          "field": "minor_low_threshold",
+          "ds_name": "minor_low_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Minor low threshold"
+        },
+        {
+          "field": "minor_high_threshold",
+          "ds_name": "minor_high_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Minor high threshold"
+        },
+        {
+          "field": "status",
+          "ds_name": "status",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "description": "Sensor status code"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-qos-ma-oper:qos/interface-table/interface/output/service-policy-names/service-policy-instance/statistics",
+      "plugin": "Cisco-IOS-XR-qos-ma-oper",
+      "category": "Network Devices",
+      "description": "IOS XR egress QoS class statistics; needs embedded_tags for class-name (see notes)",
+      "index": "class_stats/class_name",
+      "tags": [
+        "interface_name",
+        "service_policy_name",
+        "source"
+      ],
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-qos-ma-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "class_stats/general_stats/transmit_packets",
+          "ds_name": "tx_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Transmit packets"
+        },
+        {
+          "field": "class_stats/general_stats/transmit_bytes",
+          "ds_name": "tx_bytes",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Transmit bytes"
+        },
+        {
+          "field": "class_stats/general_stats/total_drop_packets",
+          "ds_name": "drop_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total drop packets"
+        },
+        {
+          "field": "class_stats/general_stats/total_drop_bytes",
+          "ds_name": "drop_bytes",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total drop bytes"
+        },
+        {
+          "field": "class_stats/general_stats/total_drop_rate",
+          "ds_name": "drop_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total drop rate"
+        },
+        {
+          "field": "class_stats/general_stats/match_data_rate",
+          "ds_name": "match_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Match data rate"
+        },
+        {
+          "field": "class_stats/general_stats/total_transmit_rate",
+          "ds_name": "tx_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total transmit rate"
+        },
+        {
+          "field": "class_stats/general_stats/pre_policy_matched_packets",
+          "ds_name": "matched_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Pre policy matched packets"
+        },
+        {
+          "field": "class_stats/general_stats/pre_policy_matched_bytes",
+          "ds_name": "matched_bytes",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Pre policy matched bytes"
+        }
+      ]
+    },
+    {
+      "class": "Cisco-IOS-XR-qos-ma-oper:qos/interface-table/interface/input/service-policy-names/service-policy-instance/statistics",
+      "plugin": "Cisco-IOS-XR-qos-ma-oper",
+      "category": "Network Devices",
+      "description": "IOS XR ingress QoS class statistics; needs embedded_tags for class-name (see notes)",
+      "index": "class_stats/class_name",
+      "tags": [
+        "interface_name",
+        "service_policy_name",
+        "source"
+      ],
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/xr/25215/Cisco-IOS-XR-qos-ma-oper.yang"
+      ],
+      "fields": [
+        {
+          "field": "class_stats/general_stats/transmit_packets",
+          "ds_name": "tx_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Transmit packets"
+        },
+        {
+          "field": "class_stats/general_stats/transmit_bytes",
+          "ds_name": "tx_bytes",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Transmit bytes"
+        },
+        {
+          "field": "class_stats/general_stats/total_drop_packets",
+          "ds_name": "drop_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total drop packets"
+        },
+        {
+          "field": "class_stats/general_stats/total_drop_bytes",
+          "ds_name": "drop_bytes",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total drop bytes"
+        },
+        {
+          "field": "class_stats/general_stats/total_drop_rate",
+          "ds_name": "drop_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total drop rate"
+        },
+        {
+          "field": "class_stats/general_stats/match_data_rate",
+          "ds_name": "match_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Match data rate"
+        },
+        {
+          "field": "class_stats/general_stats/total_transmit_rate",
+          "ds_name": "tx_rate",
+          "type": "GAUGE",
+          "unit": "kbit/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total transmit rate"
+        },
+        {
+          "field": "class_stats/general_stats/pre_policy_matched_packets",
+          "ds_name": "matched_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Pre policy matched packets"
+        },
+        {
+          "field": "class_stats/general_stats/pre_policy_matched_bytes",
+          "ds_name": "matched_bytes",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Pre policy matched bytes"
+        }
+      ]
+    },
+    {
+      "class": "sys/intf",
+      "plugin": "NX-OS DME sys/intf",
+      "category": "Network Devices",
+      "description": "NX-OS DME interface RMON counters (rmonIfIn, rmonIfOut, rmonIfHCIn, rmonIfHCOut); the dn tag names the interface and direction",
+      "index": "dn",
+      "tags": [
+        "source",
+        "path",
+        "subscription"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/nx/10.6-4/Cisco-NX-OS-device.yang",
+        "https://github.com/influxdata/telegraf/tree/master/plugins/inputs/cisco_telemetry_mdt/README.md"
+      ],
+      "fields": [
+        {
+          "field": "octets",
+          "ds_name": "octets",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Octets (direction comes from the dn: dbgIfIn/dbgIfHCIn or dbgIfOut/dbgIfHCOut)"
+        },
+        {
+          "field": "ucastPkts",
+          "ds_name": "ucastPkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unicast packets"
+        },
+        {
+          "field": "multicastPkts",
+          "ds_name": "multicastPkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets"
+        },
+        {
+          "field": "broadcastPkts",
+          "ds_name": "broadcastPkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets"
+        },
+        {
+          "field": "nUcastPkts",
+          "ds_name": "nUcastPkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Non unicast packets (rmonIfIn/rmonIfOut only)"
+        },
+        {
+          "field": "discards",
+          "ds_name": "discards",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Discarded packets (rmonIfIn/rmonIfOut only)"
+        },
+        {
+          "field": "errors",
+          "ds_name": "errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Errored packets (rmonIfIn/rmonIfOut only)"
+        },
+        {
+          "field": "unknownProtos",
+          "ds_name": "unknownProtos",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unknown protocol packets (rmonIfIn only)"
+        },
+        {
+          "field": "octetRate",
+          "ds_name": "octetRate",
+          "type": "GAUGE",
+          "unit": "bytes/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Octet rate over rateInterval (rmonIfIn/rmonIfOut only)"
+        },
+        {
+          "field": "packetRate",
+          "ds_name": "packetRate",
+          "type": "GAUGE",
+          "unit": "packets/s",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packet rate over rateInterval (rmonIfIn/rmonIfOut only)"
+        }
+      ]
+    },
+    {
+      "class": "sys/procsys",
+      "plugin": "NX-OS DME sys/procsys",
+      "category": "Network Devices",
+      "description": "NX-OS DME system CPU, load and memory (procSysCpuSummary, procSysLoad, procSysMem*)",
+      "index": "dn",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/nx/10.6-4/Cisco-NX-OS-device.yang"
+      ],
+      "fields": [
+        {
+          "field": "user",
+          "ds_name": "user",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "CPU user percent (procSysCpuSummary)"
+        },
+        {
+          "field": "kernel",
+          "ds_name": "kernel",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "CPU kernel percent (procSysCpuSummary)"
+        },
+        {
+          "field": "idle",
+          "ds_name": "idle",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "CPU idle percent (procSysCpuSummary)"
+        },
+        {
+          "field": "loadAverage1m",
+          "ds_name": "loadAverage1m",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Load average 1 minute (procSysLoad)"
+        },
+        {
+          "field": "loadAverage5m",
+          "ds_name": "loadAverage5m",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Load average 5 minutes (procSysLoad)"
+        },
+        {
+          "field": "loadAverage15m",
+          "ds_name": "loadAverage15m",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Load average 15 minutes (procSysLoad)"
+        },
+        {
+          "field": "totalProc",
+          "ds_name": "totalProc",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total processes (procSysLoad)"
+        },
+        {
+          "field": "runProc",
+          "ds_name": "runProc",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Running processes (procSysLoad)"
+        },
+        {
+          "field": "total",
+          "ds_name": "total",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total memory (procSysMem)"
+        },
+        {
+          "field": "curr",
+          "ds_name": "curr",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Current value of sysmemused, sysmemfree or sysmemusage, the dn tells which"
+        },
+        {
+          "field": "avg",
+          "ds_name": "avg",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Average of the same memory object"
+        },
+        {
+          "field": "min",
+          "ds_name": "min",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Minimum of the same memory object"
+        },
+        {
+          "field": "max",
+          "ds_name": "max",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Maximum of the same memory object"
+        }
+      ]
+    },
+    {
+      "class": "sys/ch",
+      "plugin": "NX-OS DME sys/ch",
+      "category": "Network Devices",
+      "description": "NX-OS DME chassis environment: sensors, fans and power supplies",
+      "index": "dn",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/nx/10.6-4/Cisco-NX-OS-device.yang"
+      ],
+      "fields": [
+        {
+          "field": "tempValue",
+          "ds_name": "tempValue",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Sensor temperature (eqptSensor)"
+        },
+        {
+          "field": "majorThresh",
+          "ds_name": "majorThresh",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "integer",
+          "description": "Major temperature threshold (eqptSensor)"
+        },
+        {
+          "field": "minorThresh",
+          "ds_name": "minorThresh",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "integer",
+          "description": "Minor temperature threshold (eqptSensor)"
+        },
+        {
+          "field": "speedInRpm",
+          "ds_name": "speedInRpm",
+          "type": "GAUGE",
+          "unit": "rpm",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Fan speed (eqptFan)"
+        },
+        {
+          "field": "speedInPercent",
+          "ds_name": "speedInPercent",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Fan speed percent (eqptFan)"
+        },
+        {
+          "field": "pIn",
+          "ds_name": "pIn",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PSU input power (eqptPsu)"
+        },
+        {
+          "field": "pOut",
+          "ds_name": "pOut",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PSU output power (eqptPsu)"
+        },
+        {
+          "field": "vIn",
+          "ds_name": "vIn",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PSU input voltage (eqptPsu)"
+        },
+        {
+          "field": "vOut",
+          "ds_name": "vOut",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PSU output voltage (eqptPsu)"
+        },
+        {
+          "field": "iIn",
+          "ds_name": "iIn",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PSU input current (eqptPsu)"
+        },
+        {
+          "field": "iOut",
+          "ds_name": "iOut",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PSU output current (eqptPsu)"
+        },
+        {
+          "field": "drawnCurr",
+          "ds_name": "drawnCurr",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PSU drawn current (eqptPsu)"
+        },
+        {
+          "field": "cap",
+          "ds_name": "cap",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PSU capacity (eqptPsu)"
+        }
+      ]
+    },
+    {
+      "class": "sys/bgp",
+      "plugin": "NX-OS DME sys/bgp",
+      "category": "Network Devices",
+      "description": "NX-OS DME BGP peer statistics (bgpPeerEntry, bgpPeerEntryStats, bgpPeerAfEntry)",
+      "index": "dn",
+      "tags": [
+        "source"
+      ],
+      "references": [
+        "https://github.com/YangModels/yang/tree/main/vendor/cisco/nx/10.6-4/Cisco-NX-OS-device.yang"
+      ],
+      "fields": [
+        {
+          "field": "msgSent",
+          "ds_name": "msgSent",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages sent (bgpPeerEntryStats)"
+        },
+        {
+          "field": "msgRcvd",
+          "ds_name": "msgRcvd",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages received (bgpPeerEntryStats)"
+        },
+        {
+          "field": "updateSent",
+          "ds_name": "updateSent",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Updates sent"
+        },
+        {
+          "field": "updateRcvd",
+          "ds_name": "updateRcvd",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Updates received"
+        },
+        {
+          "field": "notifSent",
+          "ds_name": "notifSent",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Notifications sent"
+        },
+        {
+          "field": "notifRcvd",
+          "ds_name": "notifRcvd",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Notifications received"
+        },
+        {
+          "field": "kaSent",
+          "ds_name": "kaSent",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Keepalives sent"
+        },
+        {
+          "field": "kaRcvd",
+          "ds_name": "kaRcvd",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Keepalives received"
+        },
+        {
+          "field": "byteSent",
+          "ds_name": "byteSent",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes sent"
+        },
+        {
+          "field": "byteRcvd",
+          "ds_name": "byteRcvd",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes received"
+        },
+        {
+          "field": "byteInSendQ",
+          "ds_name": "byteInSendQ",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes in the send queue"
+        },
+        {
+          "field": "byteInRecvQ",
+          "ds_name": "byteInRecvQ",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Bytes in the receive queue"
+        },
+        {
+          "field": "connEst",
+          "ds_name": "connEst",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections established (bgpPeerEntry)"
+        },
+        {
+          "field": "connDrop",
+          "ds_name": "connDrop",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Connections dropped (bgpPeerEntry)"
+        },
+        {
+          "field": "acceptedPaths",
+          "ds_name": "acceptedPaths",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Accepted paths (bgpPeerAfEntry)"
+        },
+        {
+          "field": "deniedPaths",
+          "ds_name": "deniedPaths",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Denied paths (bgpPeerAfEntry)"
+        },
+        {
+          "field": "pfxSent",
+          "ds_name": "pfxSent",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes sent (bgpPeerAfEntry)"
+        },
+        {
+          "field": "pfxSaved",
+          "ds_name": "pfxSaved",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes saved (bgpPeerAfEntry)"
+        }
+      ]
+    },
+    {
+      "class": "show system resources",
+      "plugin": "NX-OS NX-API",
+      "category": "Network Devices",
+      "description": "NX-OS NX-API CLI show system resources",
+      "index": "",
+      "tags": [
+        "source"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/tree/master/plugins/inputs/cisco_telemetry_mdt/database.go"
+      ],
+      "fields": [
+        {
+          "field": "load_avg_1min",
+          "ds_name": "load_avg_1min",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Load average 1 minute"
+        },
+        {
+          "field": "load_avg_5min",
+          "ds_name": "load_avg_5min",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Load average 5 minutes"
+        },
+        {
+          "field": "load_avg_15min",
+          "ds_name": "load_avg_15min",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Load average 15 minutes"
+        },
+        {
+          "field": "processes_total",
+          "ds_name": "processes_total",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total processes"
+        },
+        {
+          "field": "processes_running",
+          "ds_name": "processes_running",
+          "type": "GAUGE",
+          "unit": "processes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Running processes"
+        },
+        {
+          "field": "cpu_state_user",
+          "ds_name": "cpu_state_user",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "CPU user percent"
+        },
+        {
+          "field": "cpu_state_kernel",
+          "ds_name": "cpu_state_kernel",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "CPU kernel percent"
+        },
+        {
+          "field": "cpu_state_idle",
+          "ds_name": "cpu_state_idle",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "CPU idle percent"
+        },
+        {
+          "field": "memory_usage_total",
+          "ds_name": "mem_total",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total memory"
+        },
+        {
+          "field": "memory_usage_used",
+          "ds_name": "mem_used",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Used memory"
+        },
+        {
+          "field": "memory_usage_free",
+          "ds_name": "mem_free",
+          "type": "GAUGE",
+          "unit": "kilobytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Free memory"
+        }
+      ]
+    }
+  ]
+}

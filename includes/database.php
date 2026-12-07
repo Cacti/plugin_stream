@@ -7,6 +7,11 @@
  | modify it under the terms of the GNU General Public License             |
  | as published by the Free Software Foundation; either version 2          |
  | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
  +-------------------------------------------------------------------------+
  | Cacti: The Complete RRDtool-based Graphing Solution                     |
  +-------------------------------------------------------------------------+
@@ -39,9 +44,33 @@ function stream_create_definition($data) {
 }
 
 /**
+ * Widens a varchar column of an existing table, which
+ * api_plugin_db_table_create() leaves as it was created.
+ *
+ * @param string $table      The table.
+ * @param string $column     The column.
+ * @param int    $length     The length it needs.
+ * @param string $definition The column definition to give it.
+ *
+ * @return void
+ */
+function stream_widen_column(string $table, string $column, int $length, string $definition): void {
+	$current = (int) db_fetch_cell_prepared('SELECT CHARACTER_MAXIMUM_LENGTH
+		FROM information_schema.COLUMNS
+		WHERE TABLE_SCHEMA = DATABASE()
+		AND TABLE_NAME = ?
+		AND COLUMN_NAME = ?',
+		array($table, $column));
+
+	if ($current > 0 && $current < $length) {
+		db_execute("ALTER TABLE `$table` MODIFY `$column` $definition");
+	}
+}
+
+/**
  * Creates/upgrades this plugin's database tables (stream_providers,
  * stream_receivers, stream_metrics_last, stream_hosts,
- * stream_providers_templates, stream_classes_detected, etc.). Called
+ * stream_template_associations, stream_classes_detected, etc.). Called
  * from plugin_stream_install() during installation and
  * plugin_stream_check_upgrade() during upgrades.
  *
@@ -57,7 +86,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'hash', 'type' => 'varchar(32)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'method', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'system', 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
@@ -75,25 +104,66 @@ function stream_setup_table() {
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_providers', stream_create_definition($data));
 
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (1, ?, ?, ?, ?, 1)',
-		array('10156244133bc569b234836a89cdc263', 'Telegraf HTTP/HTTPS', 'telegraf', 'http'));
+	// zigbee2mqtt is longer than the 10 characters provider names used to have
+	stream_widen_column('stream_providers', 'provider', 20, "varchar(20) NOT NULL DEFAULT ''");
 
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (2, ?, ?, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Telegraf MQTT', 'telegraph', 'mqtt'));
+	/**
+	 * Built-in providers.  Upsert them so an upgrade corrects their definition
+	 * without resetting whether the administrator enabled them.
+	 */
+	$providers = array(
+		array(1, '10156244133bc569b234836a89cdc263', 'Telegraf HTTP/HTTPS', 'telegraf', 'http'),
+		array(2, '8fb06e40fe5883dfebcd1eee5ce1c223', 'Telegraf MQTT',       'telegraf', 'mqtt'),
+		array(3, '3d6058265c64c2fd826acc4275e185c8', 'Collectd HTTP/HTTPS', 'collectd', 'http'),
+		array(4, 'da5df90d17b5f9a0d89c731b9b11b09c', 'Collectd MQTT',       'collectd', 'mqtt'),
+	);
 
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (3, ?, ?, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Collectd HTTP/HTTPS', 'collectd', 'http'));
+	foreach ($providers as $provider) {
+		db_execute_prepared('INSERT INTO stream_providers
+			(id, hash, name, provider, method, system)
+			VALUES (?, ?, ?, ?, ?, 1)
+			ON DUPLICATE KEY UPDATE
+				hash = VALUES(hash),
+				name = VALUES(name),
+				provider = VALUES(provider),
+				method = VALUES(method),
+				system = VALUES(system)',
+			$provider);
+	}
 
-	db_execute_prepared('REPLACE INTO stream_providers
-		(id, hash, name, provider, method, system)
-		VALUES (4, ?, ?, ?, ?, 1)',
-		array('8fb06e40fe5883dfebcd1eee5ce1c223', 'Collectd MQTT', 'collectd', 'http'));
+	/*
+	 * Providers added later are found by their hash, since an administrator
+	 * may already have used the next ids.
+	 */
+	$providers = array(
+		array(md5('plugin_stream:provider:statsd_udp'),  'StatsD UDP',        'statsd', 'udp'),
+		array(md5('plugin_stream:provider:statsd_http'), 'StatsD HTTP/HTTPS', 'statsd', 'http'),
+		array(md5('plugin_stream:provider:statsd_mqtt'), 'StatsD MQTT',       'statsd', 'mqtt'),
+		array(md5('plugin_stream:provider:telegraf_amqp'), 'Telegraf AMQP',   'telegraf', 'amqp'),
+		array(md5('plugin_stream:provider:collectd_amqp'), 'Collectd AMQP',   'collectd', 'amqp'),
+		array(md5('plugin_stream:provider:statsd_amqp'),   'StatsD AMQP',     'statsd',   'amqp'),
+		array(md5('plugin_stream:provider:tasmota_mqtt'),     'Tasmota MQTT',     'tasmota',     'mqtt'),
+		array(md5('plugin_stream:provider:shelly_mqtt'),      'Shelly MQTT',      'shelly',      'mqtt'),
+		array(md5('plugin_stream:provider:zigbee2mqtt_mqtt'), 'Zigbee2MQTT MQTT', 'zigbee2mqtt', 'mqtt'),
+		array(md5('plugin_stream:provider:esphome_mqtt'),     'ESPHome MQTT',     'esphome',     'mqtt'),
+		array(md5('plugin_stream:provider:sparkplug_mqtt'),   'Sparkplug B MQTT', 'sparkplug',   'mqtt'),
+	);
+
+	foreach ($providers as $provider) {
+		$id = db_fetch_cell_prepared('SELECT id FROM stream_providers WHERE hash = ?', array($provider[0]));
+
+		if ($id) {
+			db_execute_prepared('UPDATE stream_providers
+				SET name = ?, provider = ?, method = ?, system = 1
+				WHERE id = ?',
+				array($provider[1], $provider[2], $provider[3], $id));
+		} else {
+			db_execute_prepared('INSERT INTO stream_providers
+				(hash, name, provider, method, system)
+				VALUES (?, ?, ?, ?, 1)',
+				$provider);
+		}
+	}
 
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
@@ -106,6 +176,8 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'topic', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'token', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'store_rates', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -121,44 +193,120 @@ function stream_setup_table() {
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_receivers', stream_create_definition($data));
 
-	// Built-in Receiver for Telegraph HTTPS
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 1, 'Telegraph HTTP/HTTPS', 'on', '', '', '', '', ''));
+	// Optional bearer token that HTTP/HTTPS providers must present
+	if (!db_column_exists('stream_receivers', 'token')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'token', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '', 'after' => 'topic'));
+	}
 
-	// Built-in Receiver for Telegraph MQTT on Localhost
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 2, 'Telegraph MQTT (Localhost)', 'on', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
+	// Whether a collectd receiver gets rates (collectd StoreRates true) instead of raw counters
+	if (!db_column_exists('stream_receivers', 'store_rates')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'store_rates', 'type' => 'char(2)', 'NULL' => false, 'default' => '', 'after' => 'token'));
 
-	// Built-in Receiver for Colectd HTTP/HTTPS on Localhost
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 3, 'Collectd HTTP/HTTPS (Localhost)', 'on', '', '', '', '', ''));
+		// collectd's MQTT plugin sends rates by default
+		db_execute("UPDATE stream_receivers
+			SET store_rates = 'on'
+			WHERE provider_id = 4");
+	}
 
-	// Built-in Receiver for Collectd MQTT on Localhost
-	db_execute_prepared('INSERT INTO stream_receivers
-		(poller_id, provider_id, name, enabled, server, port, username, password, topic)
-		VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)',
-		array(1, 4, 'Collectd MQTT (Localhost)', 'on', 'localhost', '1883', 'guest', 'guest', 'telegraf'));
+	// How often a statsd receiver ends an aggregation interval, in seconds
+	if (!db_column_exists('stream_receivers', 'flush_interval')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'flush_interval', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '60', 'after' => 'store_rates'));
+	}
+
+	// Whether an MQTT or AMQP receiver connects to its broker over TLS, verifying the broker's certificate
+	if (!db_column_exists('stream_receivers', 'tls')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'tls', 'type' => 'char(2)', 'NULL' => false, 'default' => '', 'after' => 'flush_interval'));
+	}
+
+	/**
+	 * Earlier versions inserted the built-in receivers again on every upgrade
+	 * and misspelled their names.  Correct the names and topic, then keep only
+	 * the oldest copy of each built-in receiver.
+	 */
+	db_execute("UPDATE stream_receivers
+		SET name = REPLACE(name, 'Telegraph', 'Telegraf')
+		WHERE provider_id IN (1, 2)
+		AND name LIKE 'Telegraph %'");
+
+	db_execute("UPDATE stream_receivers
+		SET topic = 'collectd'
+		WHERE provider_id = 4
+		AND topic = 'telegraf'");
+
+	db_execute("DELETE sr
+		FROM stream_receivers AS sr
+		INNER JOIN stream_receivers AS keep
+		ON keep.provider_id = sr.provider_id
+		AND keep.name = sr.name
+		AND keep.poller_id = sr.poller_id
+		AND keep.id < sr.id
+		WHERE sr.provider_id IN (1, 2, 3, 4)
+		AND sr.poller_id = 1
+		AND sr.name IN ('Telegraf HTTP/HTTPS', 'Telegraf MQTT (Localhost)', 'Collectd HTTP/HTTPS (Localhost)', 'Collectd MQTT (Localhost)')");
+
+	/**
+	 * Built-in receivers, inserted only when missing.  They start disabled and
+	 * without credentials: an HTTP/HTTPS receiver needs a Bearer Token and an
+	 * MQTT or AMQP receiver broker credentials before it accepts data (see
+	 * stream_receiver_auth_problem()).
+	 */
+	$receivers = array(
+		array(1, 1, 1, 'Telegraf HTTP/HTTPS',             '', '',          0,    '', '', '',         ''),
+		array(2, 1, 2, 'Telegraf MQTT (Localhost)',       '', 'localhost', 1883, '', '', 'telegraf', ''),
+		array(3, 1, 3, 'Collectd HTTP/HTTPS (Localhost)', '', '',          0,    '', '', '',         ''),
+		array(4, 1, 4, 'Collectd MQTT (Localhost)',       '', 'localhost', 1883, '', '', 'collectd', 'on'),
+	);
+
+	foreach ($receivers as $receiver) {
+		db_execute_prepared('INSERT IGNORE INTO stream_receivers
+			(id, poller_id, provider_id, name, enabled, server, port, username, password, topic, store_rates)
+			VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+			$receiver);
+	}
+
+	// Receivers of providers added later, inserted disabled and without credentials when their provider has none
+	$receivers = array(
+		// UDP cannot authenticate its senders, so it listens on this server only until an administrator changes it
+		array('statsd_udp',  'StatsD UDP',              '', '127.0.0.1', 8125, '', '', ''),
+		array('statsd_http', 'StatsD HTTP/HTTPS',       '', '',          0,    '', '', ''),
+		array('statsd_mqtt', 'StatsD MQTT (Localhost)', '', 'localhost', 1883, '', '', 'statsd'),
+		// For AMQP the topic is the exchange
+		array('telegraf_amqp', 'Telegraf AMQP (Localhost)', '', 'localhost', 5672, '', '', 'telegraf'),
+		array('collectd_amqp', 'Collectd AMQP (Localhost)', '', 'localhost', 5672, '', '', 'collectd'),
+		array('statsd_amqp',   'StatsD AMQP (Localhost)',   '', 'localhost', 5672, '', '', 'statsd'),
+		// A topic can list several subscriptions
+		array('tasmota_mqtt',     'Tasmota MQTT (Localhost)',     '', 'localhost', 1883, '', '', 'tele'),
+		array('shelly_mqtt',      'Shelly MQTT (Localhost)',      '', 'localhost', 1883, '', '', 'shellies, +/status/+, +/events/rpc'),
+		array('zigbee2mqtt_mqtt', 'Zigbee2MQTT MQTT (Localhost)', '', 'localhost', 1883, '', '', 'zigbee2mqtt'),
+		array('esphome_mqtt',     'ESPHome MQTT (Localhost)',     '', 'localhost', 1883, '', '', 'homeassistant, esphome'),
+		array('sparkplug_mqtt',   'Sparkplug B MQTT (Localhost)', '', 'localhost', 1883, '', '', 'spBv1.0'),
+	);
+
+	foreach ($receivers as $receiver) {
+		$provider_id = db_fetch_cell_prepared('SELECT id FROM stream_providers WHERE hash = ?', array(md5('plugin_stream:provider:' . $receiver[0])));
+
+		if ($provider_id && !db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_receivers WHERE provider_id = ?', array($provider_id))) {
+			db_execute_prepared('INSERT INTO stream_receivers
+				(poller_id, provider_id, name, enabled, server, port, username, password, topic)
+				VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)',
+				array_merge(array($provider_id), array_slice($receiver, 1)));
+		}
+	}
+
+	// The first, never finished provider to template mapping; nothing wrote it but its page, which wrote providers instead
+	db_execute('DROP TABLE IF EXISTS stream_providers_templates');
 
 	$data = array();
-	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
-	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'provider_hash', 'type' => 'varchar(32)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'fields', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'data_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'graph_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['primary'] = ['id'];
-	$data['unique_key'] = 'provider_id`,`class`,`data_template_id`,`graph_template_id';
+	$data['columns'][] = array('name' => 'associated', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'source', 'type' => 'varchar(10)', 'NULL' => false, 'default' => 'manual');
+	$data['columns'][] = array('name' => 'changed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['provider', 'graph_template_id'];
 	$data['type'] = 'InnoDB';
-	$data['comment'] = 'Handles Mapped Data Templates to A stream provider';
+	$data['comment'] = 'Graph Templates whose graphs the Stream poller creates from the data of a provider';
 	$data['row_format'] = 'Dynamic';
-	api_plugin_db_table_create ('stream', 'stream_providers_templates', stream_create_definition($data));
+	api_plugin_db_table_create ('stream', 'stream_template_associations', stream_create_definition($data));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'sequence', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'auto_increment' => true);
@@ -169,9 +317,9 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(191)', 'NULL' => true, 'default' => '');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'local_data_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'rrd_name', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
@@ -185,6 +333,13 @@ function stream_setup_table() {
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_metrics', stream_create_definition($data));
 
+	// Telemetry measurements are YANG encoding paths of up to about 120 characters, and NX-OS DME instances long dn paths
+	stream_widen_column('stream_metrics', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
+	stream_widen_column('stream_metrics', 'class_index', 191, "varchar(191) NOT NULL DEFAULT ''");
+
+	// Telemetry leaves such as Cisco class_stats/general_stats/pre_policy_matched_packets run past 40 characters
+	stream_widen_column('stream_metrics', 'field', 191, "varchar(191) DEFAULT ''");
+
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -192,17 +347,60 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'interval_time', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'dstype', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(191)', 'NULL' => true, 'default' => '');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['columns'][] = array('name' => 'graphed', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'template_state', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
 	$data['primary'] = ['provider_id', 'receiver_id', 'host', 'class', 'class_index', 'field'];
+	$data['keys'][] = array('name' => 'graphed_host_id', 'columns' => array('graphed', 'host_id'));
+	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
+	$data['keys'][] = array('name' => 'last_observed', 'columns' => 'last_observed');
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Holds metrics coming in from a stream or topic without a Data Template association';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_metrics_last', stream_create_definition($data));
+
+	// Telemetry measurements are YANG encoding paths of up to about 120 characters, and NX-OS DME instances long dn paths
+	stream_widen_column('stream_metrics_last', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
+	stream_widen_column('stream_metrics_last', 'class_index', 191, "varchar(191) NOT NULL DEFAULT ''");
+
+	// field is part of the primary key, so fields cut to a common prefix would overwrite each other's row
+	stream_widen_column('stream_metrics_last', 'field', 191, "varchar(191) NOT NULL DEFAULT ''");
+
+	// Metrics not yet looked at for graphs; a Device's graphs are created once its data arrives
+	if (!db_column_exists('stream_metrics_last', 'graphed')) {
+		api_plugin_db_add_column('stream', 'stream_metrics_last', array('name' => 'graphed', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0', 'after' => 'last_observed'));
+	}
+
+	// Whether a Graph Template uses the metric, and whether it is associated with the provider (includes/graphs.php)
+	if (!db_column_exists('stream_metrics_last', 'template_state')) {
+		api_plugin_db_add_column('stream', 'stream_metrics_last', array('name' => 'template_state', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0', 'after' => 'graphed'));
+	}
+
+	// Graph creation, purging and the statistics read the table by these, not by its primary key
+	foreach (array('graphed_host_id' => 'graphed, host_id', 'host_id' => 'host_id', 'last_observed' => 'last_observed') as $index => $columns) {
+		if (!db_index_exists('stream_metrics_last', $index)) {
+			db_execute("ALTER TABLE stream_metrics_last ADD INDEX $index ($columns)");
+		}
+	}
+
+	$data = array();
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'graph_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'snmp_query_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'snmp_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'local_graph_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['host_id', 'graph_template_id', 'snmp_query_id', 'snmp_index'];
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'Graphs created from received Stream data, which are not created again once deleted';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_graphs', stream_create_definition($data));
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -215,16 +413,41 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'class_names', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => '0000-00-00 00:00:00');
+	$data['columns'][] = array('name' => 'last_received', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['columns'][] = array('name' => 'address', 'type' => 'varchar(45)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '1');
 	$data['primary'] = ['provider_id', 'host'];
 	$data['keys'][] = array('name' => 'provider_id', 'columns' => 'provider_id');
+	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
 	$data['type'] = 'InnoDB';
 	$data['comment'] = 'Holds Cacti host to Stream Provider relationship';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_hosts', stream_create_definition($data));
 
+	// When this Data Collector last received data from the sender, which decides whether its Device is up
+	if (!db_column_exists('stream_hosts', 'last_received')) {
+		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'last_received', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP', 'after' => 'last_observed'));
+		db_execute('ALTER TABLE stream_hosts ADD INDEX host_id (host_id)');
+	}
+
+	// The address an HTTPS sender last posted from, for Stream Device Rules that match networks
+	if (!db_column_exists('stream_hosts', 'address')) {
+		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'address', 'type' => 'varchar(45)', 'NULL' => false, 'default' => '', 'after' => 'last_received'));
+	}
+
+	// The Data Collector that last received data from the sender
+	if (!db_column_exists('stream_hosts', 'poller_id')) {
+		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '1', 'after' => 'receiver_id'));
+	}
+
+	// Seconds without data before a Stream Device is down; 0 uses the Stream setting
+	if (!db_column_exists('host', 'stream_timeout')) {
+		api_plugin_db_add_column('stream', 'host', array('name' => 'stream_timeout', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0', 'after' => 'availability_method'));
+	}
+
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(40)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'fields', 'type' => 'varchar(2048)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['primary'] = ['provider_id', 'class'];
@@ -233,6 +456,151 @@ function stream_setup_table() {
 	$data['comment'] = 'Holds the sum of all classes and fields that have been detected since installation or when they were cleared';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_classes_detected', stream_create_definition($data));
+
+	// Telemetry measurements are YANG encoding paths of up to about 120 characters
+	stream_widen_column('stream_classes_detected', 'class', 191, "varchar(191) NOT NULL DEFAULT ''");
+
+	$data = array();
+	$data['columns'][] = array('name' => 'local_data_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_received', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['columns'][] = array('name' => 'last_sample', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['local_data_id'];
+	$data['keys'][] = array('name' => 'last_received', 'columns' => 'last_received');
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'When each Stream data source last received a value, for silent data source detection';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_data_source_status', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'address', 'type' => 'varchar(45)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'run_start', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_received', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_sample', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'batches', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'stale_batches', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_stale', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'discarded', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_discarded', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['primary'] = ['host_id', 'poller_id'];
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'The Data Collectors that receive each Stream Device, in Unix times, which decide where the Device belongs';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_host_collectors', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'state', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'target_poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'detail', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'since', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'sync_poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'sync_since', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['primary'] = ['host_id'];
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'Stream Devices that are moving to another Data Collector or need attention';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_collector_state', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'time', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'event', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'from_poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'to_poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'detail', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['primary'] = ['id'];
+	$data['keys'][] = array('name' => 'host_id_time', 'columns' => array('host_id', 'time'));
+	$data['keys'][] = array('name' => 'time', 'columns' => 'time');
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'History of Stream Device Data Collector moves and escalations';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_collector_events', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'state', 'type' => 'mediumtext', 'NULL' => true);
+	$data['columns'][] = array('name' => 'last_updated', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['receiver_id', 'host'];
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'statsd aggregation state of HTTPS senders until the Stream poller flushes it';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_statsd_state', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
+	$data['columns'][] = array('name' => 'sequence', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(100)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
+	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'host_match_type', 'unsigned' => true, 'type' => 'tinyint(3)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'host_match', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'address_match', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'tag_name', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'tag_match', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'ignore_sender', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'host_template_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'site', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'location', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'external_id', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'description', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'stream_timeout', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'attach_match', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'attach_value', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '|host|');
+	$data['primary'] = ['id'];
+	$data['keys'][] = array('name' => 'sequence', 'columns' => 'sequence');
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'Stream Device Rules: how new senders become Cacti Devices';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_device_rules', stream_create_definition($data));
+
+	// Rules can attach a sender to an existing Device, such as an SNMP polled router that also streams telemetry
+	if (!db_column_exists('stream_device_rules', 'attach_match')) {
+		api_plugin_db_add_column('stream', 'stream_device_rules', array('name' => 'attach_match', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '', 'after' => 'stream_timeout'));
+		api_plugin_db_add_column('stream', 'stream_device_rules', array('name' => 'attach_value', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '|host|', 'after' => 'attach_match'));
+	}
+
+	$data = array();
+	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'source', 'type' => 'varchar(10)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'rule_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'host_template_ids', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'detail', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['host'];
+	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'Senders whose data goes to an existing Device instead of a Stream Device of their own';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_host_links', stream_create_definition($data));
+
+	stream_migrate_tag_mapping();
+
+	// On unless an administrator turned it off; plugin settings have no default until saved
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_poller_output'")) {
+		set_config_option('stream_poller_output', 'on');
+	}
+
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_auto_move'")) {
+		set_config_option('stream_auto_move', 'on');
+	}
+
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_move_limit'")) {
+		set_config_option('stream_move_limit', '3');
+	}
+
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_attach'")) {
+		set_config_option('stream_attach', 'off');
+	}
 
 
 //	$data = array();
@@ -322,6 +690,15 @@ function stream_setup_table() {
 		'update_rra'    => 'on'
 	);
 
+	$hashes['01a0c1355832025db582d4d096bbd4e0'] = array(
+		'data_input_id' => $data_input_id,
+		'name'          => 'The Stream Provider',
+		'data_name'     => 'provider',
+		'input_output'  => 'in',
+		'type_code'     => '',
+		'update_rra'    => ''
+	);
+
 	$hashes['1d85beeb34e5329ca28ce150666e72ad'] = array(
 		'data_input_id' => $data_input_id,
 		'name'          => 'The Data Class',
@@ -385,7 +762,7 @@ function stream_setup_table() {
 				VALUES (?, ?, ?, ?, ?, ?, ?)",
 				array(
 					$hash,
-					$data_input_id,
+					$data['data_input_id'],
 					$data['name'],
 					$data['data_name'],
 					$data['input_output'],
@@ -399,7 +776,7 @@ function stream_setup_table() {
 				input_output = ?, update_rra = ?, type_code = ?
 				WHERE hash = ?",
 				array(
-					$data_input_id,
+					$data['data_input_id'],
 					$data['name'],
 					$data['data_name'],
 					$data['input_output'],
@@ -410,4 +787,36 @@ function stream_setup_table() {
 			);
 		}
 	}
+}
+
+/**
+ * Turns the Device Tag Detection settings of earlier versions into a
+ * catch-all Stream Device Rule, once, so upgraded installs keep setting
+ * Site, Location and External ID from the same tags.
+ *
+ * @return void
+ */
+function stream_migrate_tag_mapping() {
+	if (read_config_option('stream_rules_migrated') == 'on') {
+		return;
+	}
+
+	if (read_config_option('stream_tag_mapping_enabled') == 'on') {
+		$tags = array();
+
+		foreach (array('site' => 'stream_tag_site', 'location' => 'stream_tag_location', 'external_id' => 'stream_tag_external_id') as $field => $setting) {
+			$name = trim(read_config_option($setting));
+
+			$tags[$field] = $name != '' ? '|tag:' . $name . '|' : '';
+		}
+
+		db_execute_prepared('INSERT INTO stream_device_rules
+			(sequence, name, enabled, site, location, external_id)
+			VALUES (?, ?, ?, ?, ?, ?)',
+			array(100, 'Device Tags (from earlier settings)', 'on', $tags['site'], $tags['location'], $tags['external_id']));
+	}
+
+	db_execute("DELETE FROM settings WHERE name IN ('stream_tag_mapping_enabled', 'stream_tag_site', 'stream_tag_location', 'stream_tag_external_id', 'stream_device_automation')");
+
+	set_config_option('stream_rules_migrated', 'on');
 }

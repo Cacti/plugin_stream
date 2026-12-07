@@ -1,0 +1,445 @@
+{
+ "metrics": [
+  {
+   "fields": {
+    "usage_active": 31.249999981810106,
+    "usage_guest": 2.083333333080696,
+    "usage_guest_nice": 0,
+    "usage_idle": 68.7500000181899,
+    "usage_iowait": 0,
+    "usage_irq": 0,
+    "usage_nice": 0,
+    "usage_softirq": 0,
+    "usage_steal": 0,
+    "usage_system": 4.166666666161392,
+    "usage_user": 25.000000002273737
+   },
+   "name": "cpu",
+   "tags": {
+    "cpu": "cpu0",
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "usage_active": 12.500000010610771,
+    "usage_guest": 2.0833333328280585,
+    "usage_guest_nice": 0,
+    "usage_idle": 87.49999998938922,
+    "usage_iowait": 0,
+    "usage_irq": 0,
+    "usage_nice": 0,
+    "usage_softirq": 2.0833333332070145,
+    "usage_steal": 0,
+    "usage_system": 4.166666665656117,
+    "usage_user": 4.166666666414029
+   },
+   "name": "cpu",
+   "tags": {
+    "cpu": "cpu1",
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "usage_active": 15.999999993480742,
+    "usage_guest": 1.9999999999126885,
+    "usage_guest_nice": 0,
+    "usage_idle": 84.00000000651926,
+    "usage_iowait": 0,
+    "usage_irq": 0,
+    "usage_nice": 0,
+    "usage_softirq": 2.0000000002764864,
+    "usage_steal": 0,
+    "usage_system": 3.999999999825377,
+    "usage_user": 7.999999998923158
+   },
+   "name": "cpu",
+   "tags": {
+    "cpu": "cpu2",
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "usage_active": 10.41666667424579,
+    "usage_guest": 0,
+    "usage_guest_nice": 0,
+    "usage_idle": 89.58333332575421,
+    "usage_iowait": 0,
+    "usage_irq": 0,
+    "usage_nice": 0,
+    "usage_softirq": 0,
+    "usage_steal": 0,
+    "usage_system": 4.166666666666667,
+    "usage_user": 6.249999998484175
+   },
+   "name": "cpu",
+   "tags": {
+    "cpu": "cpu3",
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "usage_active": 17.616580305880305,
+    "usage_guest": 1.036269430422946,
+    "usage_guest_nice": 0,
+    "usage_idle": 82.3834196941197,
+    "usage_iowait": 0,
+    "usage_irq": 0,
+    "usage_nice": 0,
+    "usage_softirq": 1.0362694300459534,
+    "usage_steal": 0,
+    "usage_system": 4.145077721691784,
+    "usage_user": 11.398963731636465
+   },
+   "name": "cpu",
+   "tags": {
+    "cpu": "cpu-total",
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "active": 9299595264,
+    "available": 16818249728,
+    "available_percent": 80.41654254645131,
+    "buffered": 2383761408,
+    "cached": 13316689920,
+    "commit_limit": 14751920128,
+    "committed_as": 11781156864,
+    "dirty": 122880,
+    "free": 1877688320,
+    "high_free": 0,
+    "high_total": 0,
+    "huge_page_size": 2097152,
+    "huge_pages_free": 0,
+    "huge_pages_total": 0,
+    "inactive": 7549939712,
+    "low_free": 0,
+    "low_total": 0,
+    "mapped": 416763904,
+    "page_tables": 19787776,
+    "shared": 670679040,
+    "slab": 2081071104,
+    "sreclaimable": 1923395584,
+    "sunreclaim": 157675520,
+    "swap_cached": 1302528,
+    "swap_free": 4286128128,
+    "swap_total": 4294963200,
+    "total": 20913917952,
+    "used": 3335778304,
+    "used_percent": 15.95004011996231,
+    "vmalloc_chunk": 0,
+    "vmalloc_total": 35184372087808,
+    "vmalloc_used": 0,
+    "write_back": 0,
+    "write_back_tmp": 0
+   },
+   "name": "mem",
+   "tags": {
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "free": 1715331072,
+    "total": 20855394304,
+    "used": 9476448256,
+    "used_percent": 45.43883523785713
+   },
+   "name": "swap",
+   "tags": {
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "load1": 3.72,
+    "load15": 2.1,
+    "load5": 2.4,
+    "n_cpus": 4,
+    "n_physical_cpus": 2,
+    "n_unique_users": 2,
+    "n_users": 3
+   },
+   "name": "system",
+   "tags": {
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "uptime": 1249632
+   },
+   "name": "system",
+   "tags": {
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "load1": 3.72,
+    "load15": 2.1,
+    "load5": 2.4,
+    "n_cpus": 4,
+    "n_physical_cpus": 2,
+    "n_unique_users": 2,
+    "n_users": 3,
+    "uptime": 1249632
+   },
+   "name": "system",
+   "tags": {
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "blocked": 8,
+    "dead": 0,
+    "paging": 0,
+    "running": 1,
+    "sleeping": 265,
+    "stopped": 0,
+    "total": 274,
+    "total_threads": 687,
+    "zombies": 0
+   },
+   "name": "processes",
+   "tags": {
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "boot_time": 1690487872,
+    "context_switches": 321398652,
+    "entropy_avail": 256,
+    "interrupts": 141868628,
+    "processes_forked": 946492
+   },
+   "name": "kernel",
+   "tags": {
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "tcp_close": 0,
+    "tcp_close_wait": 0,
+    "tcp_closing": 0,
+    "tcp_established": 14,
+    "tcp_fin_wait1": 0,
+    "tcp_fin_wait2": 0,
+    "tcp_last_ack": 0,
+    "tcp_listen": 1,
+    "tcp_none": 46,
+    "tcp_syn_recv": 0,
+    "tcp_syn_sent": 0,
+    "tcp_time_wait": 0,
+    "udp_socket": 10
+   },
+   "name": "netstat",
+   "tags": {
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "free": 398407520256,
+    "inodes_free": 97267461,
+    "inodes_total": 121847806,
+    "inodes_used": 24580345,
+    "inodes_used_percent": 20.1729894,
+    "total": 499088621568,
+    "used": 100418957312,
+    "used_percent": 20.131039916242397
+   },
+   "name": "disk",
+   "tags": {
+    "fstype": "hfs",
+    "host": "192.0.2.50",
+    "mode": "ro",
+    "path": "/"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "free": 0,
+    "inodes_free": 0,
+    "inodes_total": 628,
+    "inodes_used": 628,
+    "inodes_used_percent": 100,
+    "total": 185856,
+    "used": 185856,
+    "used_percent": 100
+   },
+   "name": "disk",
+   "tags": {
+    "fstype": "devfs",
+    "host": "192.0.2.50",
+    "mode": "rw",
+    "path": "/dev"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "free": 0,
+    "inodes_free": 0,
+    "inodes_total": 0,
+    "inodes_used": 0,
+    "inodes_used_percent": 0,
+    "total": 0,
+    "used": 0,
+    "used_percent": 0
+   },
+   "name": "disk",
+   "tags": {
+    "fstype": "autofs",
+    "host": "192.0.2.50",
+    "mode": "rw",
+    "path": "/net"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "free": 0,
+    "inodes_free": 0,
+    "inodes_total": 0,
+    "inodes_used": 0,
+    "inodes_used_percent": 0,
+    "total": 0,
+    "used": 0,
+    "used_percent": 0
+   },
+   "name": "disk",
+   "tags": {
+    "fstype": "autofs",
+    "host": "192.0.2.50",
+    "mode": "rw",
+    "path": "/home"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "free": 16959598592,
+    "inodes_free": 8388605,
+    "inodes_total": 8388608,
+    "inodes_used": 3,
+    "inodes_used_percent": 0.0017530778,
+    "total": 17112760320,
+    "used": 153161728,
+    "used_percent": 0.8950147441789215
+   },
+   "name": "disk",
+   "tags": {
+    "device": "dm-1",
+    "fstype": "xfs",
+    "host": "192.0.2.50",
+    "label": "lvg-lv",
+    "mode": "rw",
+    "path": "/mnt"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "io_time": 1271,
+    "iops_in_progress": 0,
+    "merged_reads": 0,
+    "merged_writes": 0,
+    "read_bytes": 31350272,
+    "read_time": 1303,
+    "reads": 2353,
+    "weighted_io_time": 1350,
+    "write_bytes": 2117632,
+    "write_time": 49,
+    "writes": 10
+   },
+   "name": "diskio",
+   "tags": {
+    "host": "192.0.2.50",
+    "name": "sda1"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "io_time": 852490,
+    "iops_in_progress": 1,
+    "merged_reads": 0,
+    "merged_writes": 0,
+    "read_bytes": 139325491712,
+    "read_time": 650221,
+    "reads": 1063077,
+    "weighted_io_time": 25037394,
+    "write_bytes": 144233131520,
+    "write_time": 24368817,
+    "writes": 591025
+   },
+   "name": "diskio",
+   "tags": {
+    "host": "192.0.2.50",
+    "name": "centos/var_log"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "io_time": 1317,
+    "iops_in_progress": 0,
+    "merged_reads": 0,
+    "merged_writes": 0,
+    "read_bytes": 38956544,
+    "read_time": 1357,
+    "reads": 2495,
+    "weighted_io_time": 1404,
+    "write_bytes": 2117632,
+    "write_time": 49,
+    "writes": 10
+   },
+   "name": "diskio",
+   "tags": {
+    "host": "192.0.2.50",
+    "name": "sda"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "bytes_recv": 3284081640,
+    "bytes_sent": 451838509,
+    "drop_in": 4,
+    "drop_out": 0,
+    "err_in": 0,
+    "err_out": 0,
+    "packets_recv": 3585442,
+    "packets_sent": 2663590
+   },
+   "name": "net",
+   "tags": {
+    "host": "192.0.2.50",
+    "interface": "eth0"
+   },
+   "timestamp": 1764979200
+  }
+ ]
+}
