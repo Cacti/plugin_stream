@@ -116,6 +116,15 @@ if ($config['poller_id'] == 1) {
 	/* latest values of metrics that stopped arriving */
 	$purged = stream_metrics_last_purge();
 
+	/* rows of senders that stopped reporting, whose names senders choose, once an hour */
+	if (time() - (int) read_config_option('stream_prune_laststart') >= 3600) {
+		set_config_option('stream_prune_laststart', time());
+
+		$pruned = stream_prune_senders();
+
+		stream_debug(sprintf('Pruned %d senders, %d links and %d classes', $pruned['hosts'], $pruned['links'], $pruned['classes']));
+	}
+
 	/* perform maintenance at midnight */
 	if (date('z', $last_start) != date('z', $start)) {
 		stream_maintenance();

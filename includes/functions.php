@@ -936,6 +936,62 @@ function stream_metrics_last_purge(?int $retention = null, int $chunk = 5000): i
 }
 
 /**
+ * Removes the rows senders leave behind once they stop reporting, a few
+ * thousand at a time: stream_hosts rows of senders silent for longer than
+ * the age, links to Devices that were deleted, links of ambiguous senders
+ * that are gone, and detected classes no longer received.  Links made by
+ * hand or by a rule to Devices that exist, and detached senders, are kept.
+ *
+ * @param int|null $age   Seconds, a week by default, the longest Keep Latest
+ *                        Metric Values choice.
+ * @param int      $chunk Rows per statement.
+ *
+ * @return array The number of hosts, links and classes removed.
+ */
+function stream_prune_senders(?int $age = null, int $chunk = 5000): array {
+	$age     = $age ?? 604800;
+	$removed = array('hosts' => 0, 'links' => 0, 'classes' => 0);
+
+	do {
+		db_execute_prepared('DELETE FROM stream_hosts
+			WHERE last_received < NOW() - INTERVAL ? SECOND
+			LIMIT ' . max(1, $chunk),
+			array($age));
+
+		$rows              = (int) db_affected_rows();
+		$removed['hosts'] += $rows;
+	} while ($rows >= $chunk);
+
+	db_execute('DELETE l
+		FROM stream_host_links AS l
+		LEFT JOIN host AS h
+		ON h.id = l.host_id
+		WHERE l.host_id > 0
+		AND h.id IS NULL');
+
+	$removed['links'] += (int) db_affected_rows();
+
+	db_execute_prepared('DELETE l
+		FROM stream_host_links AS l
+		LEFT JOIN stream_hosts AS sh
+		ON sh.host = l.host
+		WHERE l.source = "ambiguous"
+		AND sh.host IS NULL
+		AND l.created < NOW() - INTERVAL ? SECOND',
+		array($age));
+
+	$removed['links'] += (int) db_affected_rows();
+
+	db_execute_prepared('DELETE FROM stream_classes_detected
+		WHERE last_observed < NOW() - INTERVAL ? SECOND',
+		array($age));
+
+	$removed['classes'] = (int) db_affected_rows();
+
+	return $removed;
+}
+
+/**
  * Prepares a value for its data source type.  The value is first multiplied
  * by the catalogue's scale for the field, which turns decimal totals such as
  * seconds or kWh into whole numbers of a finer unit.  RRDtool accepts only

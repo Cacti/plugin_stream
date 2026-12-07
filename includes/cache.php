@@ -47,6 +47,69 @@ function &stream_cache_store(): array {
 	return $store;
 }
 
+/*
+ * Entries per cache name a process keeps.  Keys such as sender names are
+ * chosen by senders, and the receivers run for months, so the store must not
+ * grow with every name a sender invents.
+ */
+const STREAM_CACHE_MAX_ENTRIES = 10000;
+
+/**
+ * Sets a key of a map that holds at most $max keys: a new key beyond the
+ * limit replaces the oldest.  Used for state the parsers and receivers keep
+ * per sender chosen name.
+ *
+ * @param array      $map   The map, updated.
+ * @param int|string $key   The key.
+ * @param mixed      $value The value.
+ * @param int        $max   The most keys to keep.
+ *
+ * @return bool True when an older key made room.
+ */
+function stream_bounded_set(array &$map, $key, $value, int $max): bool {
+	$evicted = false;
+
+	if (!array_key_exists($key, $map) && count($map) >= $max) {
+		unset($map[array_key_first($map)]);
+
+		$evicted = true;
+	}
+
+	$map[$key] = $value;
+
+	return $evicted;
+}
+
+/**
+ * Stores an entry in the process store.  At the limit, expired entries of
+ * the cache are removed first, then the oldest.
+ *
+ * @param string $name  The cache name.
+ * @param string $key   The entry key.
+ * @param array  $entry The value and its expiry.
+ *
+ * @return void
+ */
+function stream_cache_put(string $name, string $key, array $entry): void {
+	$store = &stream_cache_store();
+
+	if (!isset($store[$name])) {
+		$store[$name] = array();
+	}
+
+	if (!isset($store[$name][$key]) && count($store[$name]) >= STREAM_CACHE_MAX_ENTRIES) {
+		$now = time();
+
+		foreach ($store[$name] as $old => $held) {
+			if ($held[1] <= $now) {
+				unset($store[$name][$old]);
+			}
+		}
+	}
+
+	stream_bounded_set($store[$name], $key, $entry, STREAM_CACHE_MAX_ENTRIES);
+}
+
 /**
  * Tells whether APCu shares the cache between processes.
  *
@@ -92,8 +155,9 @@ function stream_cache_fetch(string $name, string $key, ?bool &$found = null) {
 		$entry = apcu_fetch(stream_cache_key($name, $key), $success);
 
 		if ($success && is_array($entry) && $entry[1] > time()) {
-			$store[$name][$key] = $entry;
-			$found              = true;
+			stream_cache_put($name, $key, $entry);
+
+			$found = true;
 
 			return $entry[0];
 		}
@@ -115,10 +179,9 @@ function stream_cache_fetch(string $name, string $key, ?bool &$found = null) {
  * @return void
  */
 function stream_cache_set(string $name, string $key, $value, int $ttl): void {
-	$store = &stream_cache_store();
 	$entry = array($value, time() + $ttl);
 
-	$store[$name][$key] = $entry;
+	stream_cache_put($name, $key, $entry);
 
 	if (stream_cache_shared()) {
 		apcu_store(stream_cache_key($name, $key), $entry, $ttl);
@@ -187,7 +250,7 @@ function stream_cache_once(string $name, string $key, int $ttl): bool {
 
 	$entry = array(true, time() + $ttl);
 
-	$store[$name][$key] = $entry;
+	stream_cache_put($name, $key, $entry);
 
 	if (stream_cache_shared()) {
 		return apcu_add(stream_cache_key($name, $key), $entry, $ttl);

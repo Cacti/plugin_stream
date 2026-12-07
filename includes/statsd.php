@@ -47,6 +47,15 @@ define('STREAM_STATSD_IDLE_TTL', 3600);
 /* timers keep at most this many values per flush for their statistics */
 define('STREAM_STATSD_MAX_VALUES', 10000);
 
+/*
+ * Metric names, set values and senders are chosen by senders, so the state
+ * of a receiver is capped: events of a metric, set value or sender beyond
+ * these limits are dropped and logged until older ones go idle.
+ */
+define('STREAM_STATSD_MAX_METRICS', 10000);
+define('STREAM_STATSD_MAX_SET_VALUES', 10000);
+define('STREAM_STATSD_MAX_SENDERS', 1000);
+
 /**
  * Cleans a metric name the way etsy statsd does.
  *
@@ -173,17 +182,28 @@ function stream_statsd_state(int $now): array {
 }
 
 /**
- * Adds events to an aggregation state.
+ * Adds events to an aggregation state.  Events of a new metric beyond
+ * STREAM_STATSD_MAX_METRICS, and new values of a set beyond
+ * STREAM_STATSD_MAX_SET_VALUES, are dropped.
  *
  * @param array $state  The state.
  * @param array $events Events from stream_statsd_parse().
  * @param int   $now    The time they arrived.
  *
- * @return void
+ * @return int The number of events dropped.
  */
-function stream_statsd_add(array &$state, array $events, int $now): void {
+function stream_statsd_add(array &$state, array $events, int $now): int {
+	$dropped = 0;
+
 	foreach ($events as $e) {
 		$name = $e['name'];
+		$seen = $e['type'] . '|' . $name;
+
+		if (!isset($state['seen'][$seen]) && count($state['seen']) >= STREAM_STATSD_MAX_METRICS) {
+			$dropped++;
+
+			continue;
+		}
 
 		switch ($e['type']) {
 			case 'c':
@@ -195,7 +215,15 @@ function stream_statsd_add(array &$state, array $events, int $now): void {
 
 				break;
 			case 's':
-				$state['sets'][$name][(string) $e['value']] = true;
+				$value = (string) $e['value'];
+
+				if (!isset($state['sets'][$name][$value]) && count($state['sets'][$name] ?? array()) >= STREAM_STATSD_MAX_SET_VALUES) {
+					$dropped++;
+
+					break;
+				}
+
+				$state['sets'][$name][$value] = true;
 
 				break;
 			default:
@@ -218,7 +246,24 @@ function stream_statsd_add(array &$state, array $events, int $now): void {
 			$state['tags'][$name] = $e['tags'];
 		}
 
-		$state['seen'][$e['type'] . '|' . $name] = $now;
+		$state['seen'][$seen] = $now;
+	}
+
+	return $dropped;
+}
+
+/**
+ * Logs, once an hour per receiver, that statsd events were dropped at a cap.
+ *
+ * @param int    $dropped  The number dropped.
+ * @param string $receiver The receiver, for the log and the debounce key.
+ * @param string $what     What reached its cap.
+ *
+ * @return void
+ */
+function stream_statsd_log_dropped(int $dropped, string $receiver, string $what): void {
+	if ($dropped > 0 && debounce_run_notification('stream_statsd_cap_' . $receiver . '_' . md5($what), 3600)) {
+		cacti_log(sprintf('WARNING: Stream statsd receiver %s dropped %d events: %s.', $receiver, $dropped, $what), false, 'STREAM');
 	}
 }
 
@@ -553,8 +598,17 @@ function stream_statsd_collect(array &$states, string $payload, string $sender, 
 		$groups[stream_statsd_sender($e, $sender)][] = $e;
 	}
 
+	$dropped = 0;
+	$senders = 0;
+
 	foreach ($groups as $host => $list) {
 		if (!isset($states[$host])) {
+			if (count($states) >= STREAM_STATSD_MAX_SENDERS) {
+				$senders += count($list);
+
+				continue;
+			}
+
 			$states[$host] = stream_statsd_state($now);
 		}
 
@@ -562,8 +616,11 @@ function stream_statsd_collect(array &$states, string $payload, string $sender, 
 			$states[$host]['address'] = $address;
 		}
 
-		stream_statsd_add($states[$host], $list, $now);
+		$dropped += stream_statsd_add($states[$host], $list, $now);
 	}
+
+	stream_statsd_log_dropped($senders, 'UDP/MQTT/AMQP', sprintf('it already aggregates %d senders', STREAM_STATSD_MAX_SENDERS));
+	stream_statsd_log_dropped($dropped, 'UDP/MQTT/AMQP', sprintf('a sender reached %d metrics or a set %d values', STREAM_STATSD_MAX_METRICS, STREAM_STATSD_MAX_SET_VALUES));
 
 	return count($events);
 }
@@ -614,6 +671,9 @@ function stream_statsd_http(string $payload, string $address, array $receiver): 
 		$groups[stream_statsd_sender($e, $address)][] = $e;
 	}
 
+	$dropped = 0;
+	$senders = 0;
+
 	foreach ($groups as $host => $list) {
 		db_execute('START TRANSACTION');
 
@@ -627,12 +687,24 @@ function stream_statsd_http(string $payload, string $address, array $receiver): 
 		$state = $stored != '' ? json_decode($stored, true) : null;
 
 		if (!is_array($state)) {
+			// A new sender only while the receiver holds fewer than the cap
+			if ($stored == '' && db_fetch_cell_prepared('SELECT COUNT(*)
+				FROM stream_statsd_state
+				WHERE receiver_id = ?',
+				array($receiver['id'])) >= STREAM_STATSD_MAX_SENDERS) {
+				db_execute('ROLLBACK');
+
+				$senders += count($list);
+
+				continue;
+			}
+
 			$state = stream_statsd_state($now);
 		}
 
 		$state['address'] = $address;
 
-		stream_statsd_add($state, $list, $now);
+		$dropped += stream_statsd_add($state, $list, $now);
 
 		$encoded = json_encode($state, JSON_INVALID_UTF8_SUBSTITUTE);
 
@@ -651,6 +723,9 @@ function stream_statsd_http(string $payload, string $address, array $receiver): 
 
 		db_execute('COMMIT');
 	}
+
+	stream_statsd_log_dropped($senders, (string) $receiver['id'], sprintf('it already aggregates %d senders', STREAM_STATSD_MAX_SENDERS));
+	stream_statsd_log_dropped($dropped, (string) $receiver['id'], sprintf('a sender reached %d metrics or a set %d values', STREAM_STATSD_MAX_METRICS, STREAM_STATSD_MAX_SET_VALUES));
 
 	return count($events);
 }

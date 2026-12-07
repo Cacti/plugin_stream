@@ -37,6 +37,17 @@
 /** The longest class, class_index and field that stream_metrics_last stores. */
 const STREAM_IOT_NAME_LENGTH = 191;
 
+/*
+ * The parsers remember discovery configs, Sparkplug births and aliases for
+ * as long as a receiver runs.  Their keys are chosen by the publishers, so
+ * each map keeps at most this many edge nodes or devices, and this many
+ * entries each; the oldest make room.
+ */
+const STREAM_IOT_MAX_NODES   = 1000;
+const STREAM_IOT_MAX_ENTRIES = 10000;
+
+require_once(__DIR__ . '/cache.php');
+
 /**
  * Turns an IoT value into a number: numbers as they are, booleans and the
  * usual on/off words as 1 or 0.
@@ -528,6 +539,10 @@ function process_esphome(string $topic, string $payload, int $receiver_id, int $
 	$count  = cacti_sizeof($levels);
 
 	if ($count >= 4 && $levels[$count - 1] == 'config') {
+		if (!isset($discovery[$receiver_id])) {
+			$discovery[$receiver_id] = array();
+		}
+
 		stream_esphome_discovery($discovery[$receiver_id], $payload);
 
 		return 0;
@@ -557,8 +572,12 @@ function process_esphome(string $topic, string $payload, int $receiver_id, int $
 			$unit     = $scaled[$unit] ?? $unit;
 
 			// A retained state can arrive before its discovery config and be stored as a sensor; it is a total
-			if (!isset($totals[$receiver_id][$host][$object_id])) {
-				$totals[$receiver_id][$host][$object_id] = true;
+			if (!isset($totals[$receiver_id][$host . '/' . $object_id])) {
+				if (!isset($totals[$receiver_id])) {
+					$totals[$receiver_id] = array();
+				}
+
+				stream_bounded_set($totals[$receiver_id], $host . '/' . $object_id, true, STREAM_IOT_MAX_ENTRIES);
 
 				stream_use_main_database();
 
@@ -623,6 +642,11 @@ function stream_esphome_discovery(?array &$discovery, string $payload): void {
 		'state_class' => (string) ($config['stat_cla'] ?? ($config['state_class'] ?? '')),
 		'name'        => (string) ($config['name'] ?? ''),
 	);
+
+	// Entities are named by the devices, so only the most recent are remembered
+	while (count($discovery) > STREAM_IOT_MAX_ENTRIES) {
+		unset($discovery[array_key_first($discovery)]);
+	}
 }
 
 /**
@@ -923,13 +947,21 @@ function process_sparkplug(string $topic, string $payload, int $receiver_id, int
 
 	$node = $receiver_id . '/' . $group . '/' . $edge;
 
-	if ($type == 'NBIRTH') {
-		$aliases[$node] = array();
-		$births[$node]  = array();
+	// Groups, edge nodes, devices and metric names are chosen by the publishers, so the maps are capped
+	if ($type == 'NBIRTH' || !isset($aliases[$node])) {
+		stream_bounded_set($aliases, $node, $type == 'NBIRTH' ? array() : ($aliases[$node] ?? array()), STREAM_IOT_MAX_NODES);
+	}
+
+	if ($type == 'NBIRTH' || !isset($births[$node])) {
+		stream_bounded_set($births, $node, $type == 'NBIRTH' ? array() : ($births[$node] ?? array()), STREAM_IOT_MAX_NODES);
 	}
 
 	// Births define each metric's alias, datatype and unit; data messages should carry only the alias and value
 	if ($type == 'NBIRTH' || $type == 'DBIRTH') {
+		if (!isset($births[$node][$dev])) {
+			stream_bounded_set($births[$node], $dev, array(), STREAM_IOT_MAX_NODES);
+		}
+
 		foreach ($decoded['metrics'] as $metric) {
 			if ($metric['name'] === null) {
 				continue;
@@ -941,10 +973,10 @@ function process_sparkplug(string $topic, string $payload, int $receiver_id, int
 				'unit'     => (string) ($metric['properties']['engUnit'] ?? ($metric['properties']['EngUnit'] ?? '')),
 			);
 
-			$births[$node][$dev][$metric['name']] = $known;
+			stream_bounded_set($births[$node][$dev], $metric['name'], $known, STREAM_IOT_MAX_ENTRIES);
 
 			if ($metric['alias'] !== null) {
-				$aliases[$node][$metric['alias']] = $known;
+				stream_bounded_set($aliases[$node], $metric['alias'], $known, STREAM_IOT_MAX_ENTRIES);
 			}
 		}
 	}
