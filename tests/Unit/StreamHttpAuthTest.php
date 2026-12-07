@@ -143,7 +143,9 @@ it('accepts only the Authentication Methods each transport supports', function (
 		->and(stream_receiver_auth_problem(array('method' => 'mqtt', 'auth_method' => 'none')))->toBe('')
 		->and(stream_receiver_auth_problem(array('method' => 'udp')))->toBe('')
 		->and(stream_receiver_auth_problem(array('method' => 'amqp', 'auth_method' => 'none')))->not->toBe('')
-		->and(stream_receiver_auth_problem(array('method' => 'mqtt', 'auth_method' => 'token', 'token' => 'k')))->not->toBe('')
+		->and(stream_receiver_auth_problem(array('method' => 'mqtt', 'auth_method' => 'token', 'token' => 'k')))->toBe('')
+		->and(stream_receiver_auth_problem(array('method' => 'mqtt', 'auth_method' => 'token', 'token' => '')))->not->toBe('')
+		->and(stream_receiver_auth_problem(array('method' => 'amqp', 'auth_method' => 'token', 'token' => 'k')))->not->toBe('')
 		->and(stream_receiver_auth_problem(array('method' => 'udp', 'auth_method' => 'userpass', 'username' => 'u', 'password' => 'p')))->not->toBe('')
 		->and(stream_receiver_auth_problem(array('method' => 'http', 'auth_method' => 'userpass', 'username' => 'u', 'password' => '')))->not->toBe('')
 		->and(stream_receiver_auth_problem(array('method' => 'http', 'auth_method' => 'userpass', 'username' => 'u', 'password' => 'p')))->toBe('');
@@ -191,6 +193,29 @@ it('runs an anonymous MQTT receiver whose Authentication Method is None', functi
 	expect(array_column(stream_daemon_receivers(1), 'id'))->toBe(array(7));
 
 	stream_test_reset_db();
+});
+
+it('logs in to an MQTT broker with the credentials its Authentication Method sends', function () {
+	$receiver = array('method' => 'mqtt', 'username' => 'cacti', 'password' => 'pw', 'token' => 'eyJ.jwt.sig');
+
+	expect(stream_mqtt_credentials($receiver + array('auth_method' => 'userpass')))->toBe(array('cacti', 'pw'))
+		// With a User Name the API Key is the password (EMQX JWT)
+		->and(stream_mqtt_credentials($receiver + array('auth_method' => 'token')))->toBe(array('cacti', 'eyJ.jwt.sig'))
+		// Without one it is the user name, with no password (flespi)
+		->and(stream_mqtt_credentials(array('username' => '') + $receiver + array('auth_method' => 'token')))->toBe(array('eyJ.jwt.sig', null))
+		->and(stream_mqtt_credentials($receiver + array('auth_method' => 'none')))->toBe(array(null, null))
+		// Receivers saved before 1.2 keep logging in with their User Name and Password
+		->and(stream_mqtt_credentials($receiver))->toBe(array('cacti', 'pw'));
+});
+
+it('takes any printable MQTT token but only bearer token characters over HTTP/HTTPS', function () {
+	$mqtt = '/' . stream_receiver_token_pattern('mqtt') . '/';
+	$http = '/' . stream_receiver_token_pattern('http') . '/';
+
+	expect(preg_match($mqtt, 'tok en&sig=a%2B'))->toBe(1)
+		->and(preg_match($mqtt, "tok\nen"))->toBe(0)
+		->and(preg_match($http, 'abc-._~+/='))->toBe(1)
+		->and(preg_match($http, 'tok en'))->toBe(0);
 });
 
 it('never draws a stored credential into the page, only whether one is set', function () {

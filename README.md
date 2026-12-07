@@ -316,15 +316,54 @@ MQTT receivers subscribe to `<topic>/#` on their broker. Telegraf publishes
 `<topic>/<host>/<measurement>` with `data_format = "json"`; collectd's MQTT
 plugin publishes `<topic>/<host>/<plugin>[-<instance>]/<type>[-<instance>]`.
 
-MQTT and AMQP receivers log in to their broker with a **User Name** and
-**Password**, other than the well known `guest`/`guest`, before they start;
-the broker decides who may publish to their topic or exchange. An MQTT
-receiver can instead use the **None** Authentication Method to connect to a
-broker that allows anonymous clients. Brokers that hand out API keys take
-them as the password. The built-in MQTT and AMQP receivers are created
-disabled and without credentials. Check **Use TLS** to
+MQTT and AMQP receivers log in to their broker as set by the receiver's
+**Authentication Method**; the broker decides who may publish to their topic
+or exchange. The built-in MQTT and AMQP receivers are created disabled and
+without credentials. Check **Use TLS** to
 connect to the broker over TLS, verifying its certificate against the
 system's trusted authorities, usually on port 8883 (MQTT) or 5671 (AMQP).
+Without TLS the credentials, and any token, cross the network in clear text.
+
+#### MQTT broker authentication
+
+The receivers speak MQTT 3.1.1 through php-mqtt/client, which Cacti ships
+(v2.3.2). MQTT 3.1.1 has only a user name and a password at login, so a
+broker that issues tokens or API keys takes them in one of those fields.
+MQTT 5 Enhanced Authentication (the `AUTH` packet, used for SCRAM, Kerberos
+or OAuth exchanges) is not available, since php-mqtt/client does not support
+MQTT 5 in any version.
+
+| Authentication Method | User Name | Sent to the broker |
+|---|---|---|
+| User Name and Password | required | the User Name and Password (not `guest`/`guest`) |
+| API Key | set | the User Name, and the API Key as the password |
+| API Key | blank | the API Key as the user name, and no password |
+| None | - | no credentials, for brokers that allow anonymous clients |
+
+Common brokers:
+
+| Broker | Setting |
+|---|---|
+| Mosquitto (password file, dynamic security) | **User Name and Password** |
+| Mosquitto with a JWT plugin (Pro Mosquitto, mosquitto-go-auth) | **API Key** with the JWT, and the User Name the plugin expects |
+| EMQX, built-in database or LDAP | **User Name and Password** |
+| EMQX, JWT authentication | **API Key** with the JWT. EMQX reads the JWT from the password by default (`from = password`): set any User Name. With `from = username`, leave the User Name blank |
+| RabbitMQ MQTT plugin, HiveMQ | **User Name and Password** |
+| flespi (`mqtt.flespi.io`) | **API Key** with the flespi token, User Name blank |
+| A local broker that allows anonymous clients | **None** |
+
+The API Key may be up to 1024 printable characters. A password is limited
+to 64 characters, so use **API Key** for long tokens such as JWTs.
+
+Not supported:
+
+* **AWS IoT Core custom authorizers** need port 443 with the TLS ALPN
+  extension set to `mqtt`, which the receivers do not send yet.
+* **Azure IoT Hub** and **ThingsBoard** take a token at login (a SAS token as
+  the password, or the access token as the user name), but their MQTT
+  endpoints are device APIs: a device cannot subscribe to the telemetry of
+  other devices, so they cannot feed a receiver. Have them forward their
+  data to a broker, or to the HTTPS endpoint, instead.
 
 ### StatsD
 

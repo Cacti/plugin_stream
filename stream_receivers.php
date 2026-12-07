@@ -91,7 +91,6 @@ function form_save() {
 			array($save['id'])) : array();
 
 		$save['password'] = stream_form_secret('password', (string) ($stored['password'] ?? ''));
-		$save['token']    = form_input_validate(stream_form_secret('token', (string) ($stored['token'] ?? '')), 'token', '^[A-Za-z0-9._~+\/=-]*$', true, 3);
 
 		if (empty($save['flush_interval'])) {
 			$save['flush_interval'] = 60;
@@ -103,6 +102,16 @@ function form_save() {
 			array($save['provider_id']));
 
 		$method = $provider['method'] ?? '';
+
+		// An HTTP/HTTPS API Key is a bearer token; MQTT brokers may issue any printable token, up to 1024 characters
+		$token = stream_form_secret('token', (string) ($stored['token'] ?? ''));
+
+		if (strlen($token) > 1024) {
+			raise_message('stream_token_length', __('The API Key may be at most 1024 characters long.', 'stream'), MESSAGE_LEVEL_ERROR);
+			$_SESSION['sess_error_fields']['token'] = 'token';
+		}
+
+		$save['token'] = form_input_validate($token, 'token', stream_receiver_token_pattern($method), true, 3);
 
 		// Each transport supports only some of the Authentication Methods
 		if (!is_error_message() && !in_array($save['auth_method'], stream_receiver_auth_methods($method), true)) {
@@ -354,7 +363,7 @@ function receiver_edit() {
 		'auth_method' => array(
 			'method'        => 'drop_array',
 			'friendly_name' => __('Authentication Method', 'stream'),
-			'description'   => __('How senders, or for MQTT and AMQP the receiver itself, authenticate.  API Key: HTTP/HTTPS senders present it in an \'Authorization: Bearer <key>\' header.  User Name and Password: HTTP/HTTPS senders present them as HTTP Basic credentials, and the receiver logs in to its MQTT or AMQP broker with them.  None: HTTP/HTTPS accepts data from anyone who can reach Cacti, and MQTT connects to its broker anonymously; UDP can only use None.', 'stream'),
+			'description'   => __('How the receiver authenticates.  HTTP/HTTPS: API Key (an \'Authorization: Bearer <key>\' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens.', 'stream'),
 			'value'         => '|arg1:auth_method|',
 			'array'         => stream_receiver_auth_labels(),
 			'default'       => 'token',
@@ -362,7 +371,7 @@ function receiver_edit() {
 		'username' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('User Name', 'stream'),
-			'description'   => __('The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.', 'stream'),
+			'description'   => __('The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README.', 'stream'),
 			'value'         => '|arg1:username|',
 			'max_length'    => '64',
 			'size'          => '20',
@@ -376,7 +385,7 @@ function receiver_edit() {
 		'token' => array(
 			'method'        => 'custom',
 			'friendly_name' => __('API Key', 'stream'),
-			'description'   => __('The key that HTTP/HTTPS senders present in an \'Authorization: Bearer <key>\' header, up to 128 letters, digits and ._~+/=- characters.  The stored key is never shown: leave the field blank to keep it, or Clear it.', 'stream'),
+			'description'   => __('For HTTP/HTTPS, the key senders present in an \'Authorization: Bearer <key>\' header: letters, digits and ._~+/=- characters.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker.', 'stream'),
 			'value'         => '',
 		),
 		'tls' => array(
@@ -476,7 +485,7 @@ function receiver_edit() {
 	}
 
 	$fields_receiver_edit['password']['value'] = stream_secret_field_html('password', (string) ($receiver['password'] ?? '') !== '', 64, 20);
-	$fields_receiver_edit['token']['value']    = stream_secret_field_html('token', (string) ($receiver['token'] ?? '') !== '', 128, 60);
+	$fields_receiver_edit['token']['value']    = stream_secret_field_html('token', (string) ($receiver['token'] ?? '') !== '', 1024, 60);
 
 	form_start('stream_receivers.php', 'receiver');
 
@@ -541,7 +550,8 @@ function receiver_edit() {
 
 	// Offer only the Authentication Methods the transport supports, then show the credentials it uses
 	function updateAuthMethod() {
-		var allowed = authMethods[methods[$('#provider_id').val()]] || ['none'];
+		var method  = methods[$('#provider_id').val()];
+		var allowed = authMethods[method] || ['none'];
 
 		$('#auth_method option').each(function() {
 			$(this).prop('disabled', allowed.indexOf($(this).val()) < 0);
@@ -558,7 +568,8 @@ function receiver_edit() {
 		var auth = $('#auth_method').val();
 
 		$('#row_auth_method').toggle(allowed.length > 1);
-		$('#row_username').toggle(auth == 'userpass');
+		// An MQTT API Key goes with an optional User Name
+		$('#row_username').toggle(auth == 'userpass' || (auth == 'token' && method == 'mqtt'));
 		$('#row_password').toggle(auth == 'userpass');
 		$('#row_token').toggle(auth == 'token');
 	}

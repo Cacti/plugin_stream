@@ -1375,8 +1375,9 @@ function stream_request_basic_credentials(): array {
 /**
  * The Authentication Methods a receiver can use over each transport.  HTTP
  * and HTTPS senders can present an API Key as a bearer token or HTTP Basic
- * credentials; MQTT brokers may allow anonymous clients; AMQP always logs in
- * to its broker; a UDP sender cannot authenticate at all.
+ * credentials; MQTT brokers take a token or API key in the login fields (see
+ * stream_mqtt_credentials()) and may allow anonymous clients; AMQP always
+ * logs in to its broker; a UDP sender cannot authenticate at all.
  *
  * @param string $method The provider's method: http, mqtt, amqp or udp.
  *
@@ -1387,7 +1388,7 @@ function stream_receiver_auth_methods(string $method): array {
 		case 'http':
 			return array('token', 'userpass', 'none');
 		case 'mqtt':
-			return array('userpass', 'none');
+			return array('userpass', 'token', 'none');
 		case 'amqp':
 			return array('userpass');
 		default:
@@ -1425,6 +1426,50 @@ function stream_receiver_auth_method(array $receiver): string {
 	}
 
 	return stream_receiver_auth_methods((string) ($receiver['method'] ?? ''))[0];
+}
+
+/**
+ * The user name and password an MQTT receiver logs in to its broker with.
+ * MQTT 3.1.1, the only version php-mqtt/client speaks, has no token field,
+ * so brokers take a token or API key in the login fields: with a User Name,
+ * the API Key is sent as the password (EMQX JWT authentication, Mosquitto
+ * JWT plugins); without one, the API Key is the user name and no password
+ * is sent (flespi).  MQTT does not allow a password without a user name.
+ *
+ * @param array $receiver The receiver, with its auth_method, username,
+ *                        password and token.
+ *
+ * @return array The user name and password, each null when not sent.
+ */
+function stream_mqtt_credentials(array $receiver): array {
+	$username = (string) ($receiver['username'] ?? '');
+
+	switch (stream_receiver_auth_method($receiver + array('method' => 'mqtt'))) {
+		case 'userpass':
+			return array($username !== '' ? $username : null, $username !== '' ? (string) ($receiver['password'] ?? '') : null);
+		case 'token':
+			$token = (string) ($receiver['token'] ?? '');
+
+			if ($username !== '') {
+				return array($username, $token);
+			}
+
+			return array($token !== '' ? $token : null, null);
+	}
+
+	return array(null, null);
+}
+
+/**
+ * The characters an API Key may hold.  HTTP/HTTPS senders present it as an
+ * RFC 6750 bearer token; MQTT brokers may issue any printable text.
+ *
+ * @param string $method The provider's method.
+ *
+ * @return string The validation regex, without delimiters.
+ */
+function stream_receiver_token_pattern(string $method): string {
+	return $method == 'http' ? '^[A-Za-z0-9._~+\/=-]*$' : '^[\x20-\x7E]*$';
 }
 
 /**

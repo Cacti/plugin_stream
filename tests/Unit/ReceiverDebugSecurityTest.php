@@ -84,4 +84,17 @@ it('does not log broker credentials and still authenticates with them', function
 		ob_end_clean();
 	}
 	expect($GLOBALS['receiver_test_credentials'])->toBe(array(null, null));
+
+	// An API Key without a User Name is the user name, and no password is sent
+	$GLOBALS['debug'] = true;
+	ob_start();
+	try {
+		start_mqtt_receiver(array('username' => '', 'token' => 'synthetic-token') + $receiver + array('auth_method' => 'token'));
+		$output = ob_get_contents();
+	} finally {
+		ob_end_clean();
+		$GLOBALS['debug'] = false;
+	}
+	expect($GLOBALS['receiver_test_credentials'])->toBe(array('synthetic-token', null));
+	expect($output)->not->toContain('synthetic-token');
 });
