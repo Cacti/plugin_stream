@@ -173,6 +173,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'server', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'port', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'auth_method', 'type' => 'varchar(16)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'topic', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
@@ -216,6 +217,15 @@ function stream_setup_table() {
 	// Whether an MQTT or AMQP receiver connects to its broker over TLS, verifying the broker's certificate
 	if (!db_column_exists('stream_receivers', 'tls')) {
 		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'tls', 'type' => 'char(2)', 'NULL' => false, 'default' => '', 'after' => 'flush_interval'));
+	}
+
+	/*
+	 * How senders authenticate: none, token (an API Key) or userpass.  Empty
+	 * keeps the transport's default, which is what receivers saved before
+	 * 1.2 used (see stream_receiver_auth_method()).
+	 */
+	if (!db_column_exists('stream_receivers', 'auth_method')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'auth_method', 'type' => 'varchar(16)', 'NULL' => false, 'default' => '', 'after' => 'port'));
 	}
 
 	/**

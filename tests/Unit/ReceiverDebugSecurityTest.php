@@ -39,8 +39,9 @@ it('does not log broker credentials and still authenticates with them', function
 		unlink($file);
 	}
 
-	// The receiver subscribes to the topic filters iot.php works out
+	// The receiver subscribes to the topic filters iot.php works out, and reads its Authentication Method with functions.php
 	require_once __DIR__ . '/../../includes/iot.php';
+	require_once __DIR__ . '/../../includes/functions.php';
 
 	if (!class_exists('MqttClient', false)) {
 		class MqttClient {
@@ -74,4 +75,13 @@ it('does not log broker credentials and still authenticates with them', function
 	expect($output)->not->toContain($receiver['username']);
 	expect($output)->toContain('Broker authentication configured: yes');
 	expect($GLOBALS['receiver_test_credentials'])->toBe(array($receiver['username'], $receiver['password']));
+
+	// None connects anonymously even with credentials still stored
+	ob_start();
+	try {
+		start_mqtt_receiver($receiver + array('auth_method' => 'none'));
+	} finally {
+		ob_end_clean();
+	}
+	expect($GLOBALS['receiver_test_credentials'])->toBe(array(null, null));
 });

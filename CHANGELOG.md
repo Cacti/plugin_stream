@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Data Streams > Receivers: an **Authentication Method** above the User Name chooses how senders authenticate: None, API Key, or User Name and Password. HTTP/HTTPS receivers support all three, taking the User Name and Password as HTTP Basic credentials; MQTT supports None (anonymous broker) and User Name and Password; AMQP only User Name and Password; UDP only None. The receivers enforce it, and a receiver set to a method its transport does not support accepts nothing. Receivers saved before keep their transport's default (API Key for HTTP/HTTPS, User Name and Password for MQTT and AMQP). The Bearer Token is now called the API Key and sits with the other credentials. The API Key and Password fields never hold the stored value, even on Cacti versions without hidden password support; to their right they show whether a value is Set, and offer to Clear it. Adds the `stream_receivers.auth_method` column; version 1.2.
 - Data Streams > Providers: opening a Provider showed a blank page. Its Method field was named `method`, which shadowed the form's own `method` property, so csrf-magic failed and Cacti never finished drawing the page. The field is now `receive_method`; the stored column is unchanged.
 - Data Streams > Providers: a built-in Provider shows its Provider and Method as text instead of dropdowns, and saving keeps its stored provider, method and hash whatever is posted. User-defined Providers, whose `system` column is 0 rather than empty, are shown as deletable again.
 

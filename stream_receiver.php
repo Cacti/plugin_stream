@@ -208,11 +208,18 @@ function start_mqtt_receiver($receiver) {
 
 	$server    = $receiver['server'];
 	$port      = $receiver['port'];
-	$username  = $receiver['username'];
-	$password  = $receiver['password'];
 	$topic     = $receiver['topic'];
 	$tls       = ($receiver['tls'] ?? '') == 'on';
 	$poller_id = $config['poller_id'];
+
+	// An Authentication Method of None connects anonymously, whatever credentials are still stored
+	if (stream_receiver_auth_method($receiver + array('method' => 'mqtt')) == 'none') {
+		$username = '';
+		$password = '';
+	} else {
+		$username = $receiver['username'];
+		$password = $receiver['password'];
+	}
 
 	// TLS verifies the broker's name, so the name stays as configured
 	if ($server == 'localhost' && !$tls) {
