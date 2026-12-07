@@ -34,7 +34,7 @@ require_once(__DIR__ . '/rules.php');
 require_once(__DIR__ . '/statsd.php');
 require_once(__DIR__ . '/status.php');
 
-require_once(__DIR__ . '/constants.php');
+require_once(__DIR__ . '/core.php');
 
 /**
  * Parses a collectd write_http payload in the JSON format, turns every value

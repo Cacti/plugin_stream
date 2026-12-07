@@ -50,8 +50,6 @@ require_once(__DIR__ . '/graphs.php');
  * changing its own Device Template.
  */
 
-require_once(__DIR__ . '/constants.php');
-
 /**
  * How senders find existing Devices that are not Stream Devices.
  *

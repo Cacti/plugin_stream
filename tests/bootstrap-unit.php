@@ -463,6 +463,28 @@ if (!defined('HOST_UP')) {
 	define('HOST_UP', 3);
 }
 
+/*
+ * Core's Stream Device support, which the plugin requires and never defines
+ * itself (see includes/core.php).
+ */
+if (!defined('AVAIL_STREAM')) {
+	define('AVAIL_STREAM', 7);
+}
+
+if (!defined('DATA_INPUT_TYPE_STREAM')) {
+	define('DATA_INPUT_TYPE_STREAM', 7);
+}
+
+if (!defined('DATA_INPUT_TYPE_STREAM_QUERY')) {
+	define('DATA_INPUT_TYPE_STREAM_QUERY', 8);
+}
+
+if (!function_exists('api_device_is_stream')) {
+	function api_device_is_stream($device_id) {
+		return false;
+	}
+}
+
 if (!function_exists('plugin_test_read_source')) {
 	function plugin_test_read_source($relative_file) {
 		$path = realpath(__DIR__ . '/../' . $relative_file);

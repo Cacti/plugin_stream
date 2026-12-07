@@ -22,7 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
-require_once(__DIR__ . '/includes/constants.php');
+require_once(__DIR__ . '/includes/core.php');
 
 /**
  * Return the CSP nonce attribute for inline <script> tags, safely across
@@ -47,12 +47,22 @@ function plugin_stream_csp_nonce(): string {
  * stream_devices.php/stream_metrics.php/stream_templates.php, and
  * creates its database tables. Invoked by Cacti's plugin architecture
  * when an administrator installs this plugin from Console > Plugin
- * Management.
+ * Management.  A Cacti without Stream Device support is refused, with a
+ * message saying what it lacks, before anything is created.
  *
- * @return void
+ * @return bool|null False when Cacti lacks Stream Device support.
  */
 function plugin_stream_install() {
 	global $config;
+
+	$error = stream_core_support_error(stream_core_missing());
+
+	if ($error !== '') {
+		cacti_log('ERROR: Stream plugin not installed.  ' . $error, false, 'STREAM');
+		raise_message('stream_core_support', $error, MESSAGE_LEVEL_ERROR);
+
+		return false;
+	}
 
 	require_once($config['base_path'] . '/plugins/stream/includes/database.php');
 
@@ -103,14 +113,26 @@ function plugin_stream_uninstall() {
 }
 
 /**
- * Verifies the plugin's configuration by triggering its upgrade check.
- * Invoked by Cacti's plugin architecture on relevant page loads.
+ * Verifies that Cacti supports Stream Devices, which Cacti checks before it
+ * installs or enables the plugin, then runs the upgrade check.
  *
- * @return bool Always returns true.
+ * @return bool False when Cacti lacks Stream Device support.
  */
 function plugin_stream_check_config() {
-	// Here we will check to ensure everything is configured
+	$error = stream_core_support_error(stream_core_missing());
+
+	if ($error !== '') {
+		cacti_log('ERROR: Stream plugin cannot be enabled.  ' . $error, false, 'STREAM');
+
+		if (function_exists('raise_message')) {
+			raise_message('stream_core_support', $error, MESSAGE_LEVEL_ERROR);
+		}
+
+		return false;
+	}
+
 	plugin_stream_check_upgrade();
+
 	return true;
 }
 

@@ -31,6 +31,8 @@ require_once(__DIR__ . '/includes/data_query.php');
 require_once(__DIR__ . '/includes/graphs.php');
 require_once(__DIR__ . '/includes/status.php');
 
+stream_require_core_support('The Stream poller');
+
 /* let PHP run just as long as it has to */
 ini_set('max_execution_time', '0');
 

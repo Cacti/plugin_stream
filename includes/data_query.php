@@ -22,8 +22,6 @@
  +-------------------------------------------------------------------------+
 */
 
-require_once(__DIR__ . '/constants.php');
-
 /**
  * Stream data queries.  A Stream data query (data input type
  * DATA_INPUT_TYPE_STREAM_QUERY) has no script or SNMP table to walk: its

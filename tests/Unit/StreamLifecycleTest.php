@@ -51,7 +51,7 @@ it('does not error on uninstall', function () {
 	expect(fn () => plugin_stream_uninstall())->not->toThrow(Throwable::class);
 });
 
-it('reports the config as always valid', function () {
+it('reports the config as valid on a Cacti with Stream Device support', function () {
 	expect(plugin_stream_check_config())->toBeTrue();
 });
 

@@ -23,20 +23,30 @@
 */
 
 /*
- * Core constants the plugin relies on.  Cacti releases that carry Stream
- * support define them; on a release without it they are defined here with
- * the same values, so the plugin's queries simply find no Stream data
- * sources instead of stopping on an undefined constant, which makes Cacti
- * disable the plugin.
+ * The plugin refuses a Cacti without Stream Device support instead of
+ * defining core's constants itself.
  */
-if (!defined('AVAIL_STREAM')) {
-	define('AVAIL_STREAM', 7);
-}
 
-if (!defined('DATA_INPUT_TYPE_STREAM')) {
-	define('DATA_INPUT_TYPE_STREAM', 7);
-}
+beforeAll(function () {
+	require_once __DIR__ . '/../../setup.php';
+});
 
-if (!defined('DATA_INPUT_TYPE_STREAM_QUERY')) {
-	define('DATA_INPUT_TYPE_STREAM_QUERY', 8);
-}
+it('finds nothing missing on a Cacti with Stream Device support', function () {
+	expect(stream_core_missing())->toBe(array())
+		->and(stream_core_support_error(array()))->toBe('');
+});
+
+it('lists the constants and api_device_is_stream() an older Cacti lacks', function () {
+	$missing = stream_core_missing(fn ($name) => $name != 'AVAIL_STREAM', fn ($name) => false);
+
+	expect($missing)->toBe(array('AVAIL_STREAM', 'api_device_is_stream()'))
+		->and(stream_core_support_error($missing))->toContain('Stream Device support');
+});
+
+it('no longer defines core constants of its own', function () {
+	expect(file_exists(__DIR__ . '/../../includes/constants.php'))->toBeFalse();
+
+	foreach (glob(__DIR__ . '/../../{,includes/}*.php', GLOB_BRACE) as $file) {
+		expect(file_get_contents($file))->not->toMatch("/define\\(\\s*'(AVAIL_STREAM|DATA_INPUT_TYPE_STREAM)/");
+	}
+});

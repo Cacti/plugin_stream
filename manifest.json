@@ -1,5 +1,7 @@
 {
-    "tombstones": [],
+    "tombstones": [
+        "includes/constants.php"
+    ],
     "expected": [
         "catalogue/",
         "CHANGELOG.md",

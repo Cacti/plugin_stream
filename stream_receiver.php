@@ -45,6 +45,8 @@ require_once($config['base_path'] . '/lib/poller.php');
 require_once($config['base_path'] . '/plugins/stream/setup.php');
 require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 
+stream_require_core_support('A Stream Receiver');
+
 /* receivers, Devices and their data live on the main Cacti server */
 stream_use_main_database();
 

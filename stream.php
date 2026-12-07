@@ -25,6 +25,13 @@
 require('./global.php');
 require_once('./includes/functions.php');
 
+// Without core Stream Device support nothing can be stored
+if (cacti_sizeof(stream_core_missing())) {
+	http_response_code(503);
+
+	stream_require_core_support('The Stream HTTP/HTTPS receiver');
+}
+
 $raw_post = file_get_contents('php://input');
 $enabled  = api_plugin_is_enabled('stream');
 $host     = get_client_addr();
