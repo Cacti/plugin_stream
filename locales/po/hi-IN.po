@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 18:11-0500\n"
+"POT-Creation-Date: 2026-12-07 10:28-0500\n"
 "PO-Revision-Date: 2024-11-12 14:45-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -100,6 +100,23 @@ msgstr "स्ट्रीम डिवाइस %s (डिवाइस ID %d, �
 #: includes/collectors.php
 msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
 msgstr "इसके हल होने तक इस डिवाइस का स्वचालित डेटा संग्राहक स्थानांतरण रुका रहेगा।  डेटा स्ट्रीम > डिवाइस देखें।"
+
+#: includes/core.php
+#, php-format
+msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgstr ""
 
 #: includes/status.php stream_receivers.php
 #, php-format
@@ -267,7 +284,8 @@ msgid "Attach to Existing Devices"
 msgstr "मौजूदा डिवाइस से जोड़ें"
 
 #: setup.php
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names."
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
 msgstr "कोई नया प्रेषक जिसका नाम ऐसे डिवाइस से मेल खाता है जो स्ट्रीम डिवाइस नहीं है, जैसे SNMP से पोल किया जाने वाला राउटर जो टेलीमेट्री भी स्ट्रीम करता है, अपना डेटा अपने अलग स्ट्रीम डिवाइस के बजाय उसी डिवाइस पर संग्रहीत करता है।  डिवाइस अपना डिवाइस टेम्पलेट, उपलब्धता विधि और डेटा संग्राहक बनाए रखता है, और प्रेषक के डिवाइस टेम्पलेट की डेटा क्वेरी प्राप्त करता है।  होस्टनाम या SNMP सिस्टम नाम पूर्ण योग्य नाम के पहले भाग के रूप में भी मेल खाता है।  जब कई डिवाइस मेल खाते हैं, तो कोई भी नहीं चुना जाता।  डिवाइस नियम प्रेषकों को अन्य नामों से भी जोड़ सकते हैं।"
 
 #: setup.php
@@ -1113,6 +1131,16 @@ msgid "No Stream Providers Found"
 msgstr "कोई स्ट्रीम प्रदाता नहीं मिला"
 
 #: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "स्ट्रीम रिसीवर[संपादित करें: %s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgstr ""
+
+#: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
 msgid_plural "Click 'Continue' to delete all following Stream Receivers."
 msgstr[0] "निम्न स्ट्रीम रिसीवर को हटाने के लिए 'जारी रखें' पर क्लिक करें।"
@@ -1189,8 +1217,16 @@ msgid "User Password"
 msgstr "उपयोगकर्ता पासवर्ड"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "कनेक्शन के लिए उपयोगकर्ता पासवर्ड, यदि कोई हो।"
+msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
 
 #: stream_receivers.php
 msgid "Connection Topic"
@@ -1205,7 +1241,8 @@ msgid "Bearer Token"
 msgstr "बियरर टोकन"
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+#, fuzzy
+msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
 msgstr "HTTP/HTTPS प्रदाताओं के लिए, एक वैकल्पिक टोकन जिसे हर अनुरोध को 'Authorization: Bearer <token>' हेडर में प्रस्तुत करना होगा।  बिना टोकन वाले अनुरोध स्वीकार करने के लिए खाली छोड़ें।"
 
 #: stream_receivers.php
@@ -1297,6 +1334,10 @@ msgstr "ग्राफ़ टेम्पलेट्स"
 #: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "इस रिसीवर का उपयोग करने वाले ग्राफ़ टेम्पलेट्स की संख्या।"
+
+#: stream_receivers.php
+msgid "Yes, Blocked"
+msgstr ""
 
 #: stream_receivers.php
 msgid "No Stream Receivers"
@@ -1700,6 +1741,9 @@ msgstr "अंतर्निहित"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "स्ट्रीम डेटा टेम्पलेट्स या स्ट्रीम डेटा क्वेरीज़ का कोई ग्राफ टेम्पलेट नहीं"
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "कनेक्शन के लिए उपयोगकर्ता पासवर्ड, यदि कोई हो।"
 
 #~ msgid "The number of current metrics stored per interval."
 #~ msgstr "प्रति अंतराल संग्रहीत वर्तमान मेट्रिक्स की संख्या।"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 18:11-0500\n"
+"POT-Creation-Date: 2026-12-07 10:28-0500\n"
 "PO-Revision-Date: 2024-11-12 14:44-0500\n"
 "Last-Translator: The Cacti Group <weblate@cacti.net>\n"
 "Language-Team: French <http://translate.cacti.net/projects/cacti/audit/fr-FR/>\n"
@@ -100,6 +100,23 @@ msgstr "L'équipement de flux %s (ID d'équipement %d, collecteur de données %d
 #: includes/collectors.php
 msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
 msgstr "Les déplacements automatiques de cet équipement entre collecteurs de données sont suspendus jusqu'à la résolution du problème.  Voir Flux de données > Équipements."
+
+#: includes/core.php
+#, php-format
+msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgstr ""
 
 #: includes/status.php stream_receivers.php
 #, php-format
@@ -267,7 +284,8 @@ msgid "Attach to Existing Devices"
 msgstr "Rattacher aux équipements existants"
 
 #: setup.php
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names."
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
 msgstr "Un nouvel émetteur dont le nom correspond à un équipement qui n'est pas un équipement de flux, comme un routeur interrogé en SNMP qui diffuse aussi de la télémétrie, stocke ses données sur cet équipement au lieu d'un équipement de flux qui lui serait propre.  L'équipement conserve son modèle d'appareil, sa méthode de disponibilité et son collecteur de données, et reçoit les requêtes de données du modèle d'appareil de l'émetteur.  Un nom d'hôte ou un nom système SNMP correspond aussi en tant que première partie d'un nom pleinement qualifié.  Lorsque plusieurs équipements correspondent, aucun n'est choisi.  Les règles d'équipement peuvent rattacher des émetteurs selon d'autres noms."
 
 #: setup.php
@@ -1113,6 +1131,16 @@ msgid "No Stream Providers Found"
 msgstr "Aucun fournisseur de flux trouvé"
 
 #: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "Récepteur de flux [modifier : %s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgstr ""
+
+#: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
 msgid_plural "Click 'Continue' to delete all following Stream Receivers."
 msgstr[0] "Cliquez sur « Continuer » pour supprimer le récepteur de flux suivant."
@@ -1189,8 +1217,16 @@ msgid "User Password"
 msgstr "Mot de passe utilisateur"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "Le mot de passe de l’utilisateur pour la connexion, le cas échéant."
+msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
 
 #: stream_receivers.php
 msgid "Connection Topic"
@@ -1205,7 +1241,8 @@ msgid "Bearer Token"
 msgstr "Jeton Bearer"
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+#, fuzzy
+msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
 msgstr "Pour les fournisseurs HTTP/HTTPS, un jeton facultatif que chaque requête doit présenter dans un en-tête 'Authorization: Bearer <token>'.  Laissez vide pour accepter les requêtes sans jeton."
 
 #: stream_receivers.php
@@ -1297,6 +1334,10 @@ msgstr "Modèles de graphique"
 #: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "Le nombre de modèles de graphiques utilisant ce récepteur."
+
+#: stream_receivers.php
+msgid "Yes, Blocked"
+msgstr ""
 
 #: stream_receivers.php
 msgid "No Stream Receivers"
@@ -1700,6 +1741,9 @@ msgstr "Fourni"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "Aucun modèle de graphique de modèles de données de flux ou de requêtes de données de flux"
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "Le mot de passe de l’utilisateur pour la connexion, le cas échéant."
 
 #~ msgid "The number of current metrics stored per interval."
 #~ msgstr "Le nombre de métriques actuelles stockées par intervalle."

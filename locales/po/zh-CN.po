@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 18:11-0500\n"
+"POT-Creation-Date: 2026-12-07 10:28-0500\n"
 "PO-Revision-Date: 2024-11-12 14:53-0500\n"
 "Last-Translator: whsir <wh@whsir.com>\n"
 "Language-Team: Chinese (Simplified) <http://translate.cacti.net/projects/cacti/audit/zh-CN/>\n"
@@ -100,6 +100,23 @@ msgstr "流设备 %s（设备 ID %d，数据收集器 %d）需要处理。"
 #: includes/collectors.php
 msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
 msgstr "在此问题解决之前，此设备的数据收集器自动迁移将停止。请参阅 数据流 > 设备。"
+
+#: includes/core.php
+#, php-format
+msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgstr ""
 
 #: includes/status.php stream_receivers.php
 #, php-format
@@ -267,7 +284,8 @@ msgid "Attach to Existing Devices"
 msgstr "关联到现有设备"
 
 #: setup.php
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names."
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
 msgstr "如果新发送方的名称与某个非流设备的设备匹配（例如同时流式传输遥测数据的 SNMP 轮询路由器），则其数据存储在该设备上，而不是存储在其自己的流设备上。该设备保留其设备模板、可用性方法和数据收集器，并获得发送方设备模板的数据查询。主机名或 SNMP 系统名称也可作为完全限定名称的第一部分进行匹配。如果匹配多个设备，则不选择任何设备。设备规则可以按其他名称关联发送方。"
 
 #: setup.php
@@ -1107,6 +1125,16 @@ msgid "No Stream Providers Found"
 msgstr "未找到流提供程序"
 
 #: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "流接收器 [编辑：%s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgstr ""
+
+#: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
 msgid_plural "Click 'Continue' to delete all following Stream Receivers."
 msgstr[0] "单击“继续”以删除以下流接收器。"
@@ -1177,8 +1205,16 @@ msgid "User Password"
 msgstr "用户密码"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "连接的用户密码（如果有）。"
+msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
 
 #: stream_receivers.php
 msgid "Connection Topic"
@@ -1193,7 +1229,8 @@ msgid "Bearer Token"
 msgstr "Bearer 令牌"
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+#, fuzzy
+msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
 msgstr "对于 HTTP/HTTPS 提供程序，每个请求都必须在 'Authorization: Bearer <token>' 标头中提供的可选令牌。留空则接受不带令牌的请求。"
 
 #: stream_receivers.php
@@ -1285,6 +1322,10 @@ msgstr "图形模板"
 #: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "使用此接收器的图形模板数量。"
+
+#: stream_receivers.php
+msgid "Yes, Blocked"
+msgstr ""
 
 #: stream_receivers.php
 msgid "No Stream Receivers"
@@ -1683,6 +1724,9 @@ msgstr "内置"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "没有流数据模板或流数据查询的图形模板"
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "连接的用户密码（如果有）。"
 
 #~ msgid "The number of current metrics stored per interval."
 #~ msgstr "每个间隔存储的当前指标数。"

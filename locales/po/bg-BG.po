@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 18:11-0500\n"
+"POT-Creation-Date: 2026-12-07 10:28-0500\n"
 "PO-Revision-Date: 2024-11-12 14:42-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -100,6 +100,23 @@ msgstr "Поточното устройство %s (ID на устройство
 #: includes/collectors.php
 msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
 msgstr "Автоматичното преместване на това устройство между събирачи на данни е спряно до отстраняване на проблема.  Вижте Потоци от данни > Устройства."
+
+#: includes/core.php
+#, php-format
+msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgstr ""
 
 #: includes/status.php stream_receivers.php
 #, php-format
@@ -267,7 +284,8 @@ msgid "Attach to Existing Devices"
 msgstr "Прикачване към съществуващи устройства"
 
 #: setup.php
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names."
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
 msgstr "Нов изпращач, чието име съвпада с устройство, което не е поточно устройство, например анкетиран по SNMP рутер, който също изпраща телеметрия, съхранява данните си на това устройство вместо на собствено поточно устройство.  Устройството запазва своя шаблон на устройство, метод за проверка на достъпността и събирач на данни и получава заявките за данни от шаблона на устройство на изпращача.  Име на хост или системно име по SNMP съвпада и като първа част от пълно квалифицирано име.  Когато съвпадат няколко устройства, не се избира нито едно.  Правилата за устройства могат да прикачват изпращачи по други имена."
 
 #: setup.php
@@ -1113,6 +1131,16 @@ msgid "No Stream Providers Found"
 msgstr "Не са намерени доставчици на потоци"
 
 #: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "Приемник на поток [редактиране: %s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgstr ""
+
+#: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
 msgid_plural "Click 'Continue' to delete all following Stream Receivers."
 msgstr[0] "Щракнете върху 'Продължи', за да изтриете следния приемник на поток."
@@ -1189,8 +1217,16 @@ msgid "User Password"
 msgstr "Потребителска парола"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "Паролата на потребителя за връзката, ако има такава."
+msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
 
 #: stream_receivers.php
 msgid "Connection Topic"
@@ -1205,7 +1241,8 @@ msgid "Bearer Token"
 msgstr "Bearer токен"
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+#, fuzzy
+msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
 msgstr "За доставчици HTTP/HTTPS — незадължителен токен, който всяка заявка трябва да представи в заглавка 'Authorization: Bearer <token>'.  Оставете празно, за да се приемат заявки без токен."
 
 #: stream_receivers.php
@@ -1297,6 +1334,10 @@ msgstr "Шаблони за графики"
 #: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "Броят на шаблоните за графики, използващи този приемник."
+
+#: stream_receivers.php
+msgid "Yes, Blocked"
+msgstr ""
 
 #: stream_receivers.php
 msgid "No Stream Receivers"
@@ -1700,6 +1741,9 @@ msgstr "Доставен"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "Няма шаблони за графики на поточни шаблони за данни или поточни заявки за данни"
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "Паролата на потребителя за връзката, ако има такава."
 
 #~ msgid "The number of current metrics stored per interval."
 #~ msgstr "Броят на текущите метрики, съхранявани за интервал."

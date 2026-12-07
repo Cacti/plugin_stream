@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 18:11-0500\n"
+"POT-Creation-Date: 2026-12-07 10:28-0500\n"
 "PO-Revision-Date: 2024-11-12 14:49-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -100,6 +100,23 @@ msgstr "Stream-apparaat %s (Apparaat-ID %d, Gegevensverzamelaar %d) vereist aand
 #: includes/collectors.php
 msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
 msgstr "Automatische verplaatsingen van dit Apparaat tussen Gegevensverzamelaars stoppen totdat dit is opgelost.  Zie Gegevensstromen > Apparaten."
+
+#: includes/core.php
+#, php-format
+msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgstr ""
 
 #: includes/status.php stream_receivers.php
 #, php-format
@@ -267,7 +284,8 @@ msgid "Attach to Existing Devices"
 msgstr "Koppelen aan bestaande Apparaten"
 
 #: setup.php
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names."
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
 msgstr "Een nieuwe afzender waarvan de naam overeenkomt met een Apparaat dat geen Stream-apparaat is, zoals een via SNMP gepollde router die ook telemetrie streamt, slaat zijn gegevens op dat Apparaat op in plaats van op een eigen Stream-apparaat.  Het Apparaat behoudt zijn Apparaatsjabloon, beschikbaarheidsmethode en Gegevensverzamelaar en krijgt de gegevensquery's van het Apparaatsjabloon van de afzender.  Een hostname of SNMP-systeemnaam komt ook overeen als eerste deel van een volledig gekwalificeerde naam.  Als meerdere Apparaten overeenkomen, wordt er geen gekozen.  Apparaatregels kunnen afzenders op andere namen koppelen."
 
 #: setup.php
@@ -1113,6 +1131,16 @@ msgid "No Stream Providers Found"
 msgstr "Geen Stream-aanbieders gevonden"
 
 #: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "Stream-ontvanger [bewerken: %s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgstr ""
+
+#: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
 msgid_plural "Click 'Continue' to delete all following Stream Receivers."
 msgstr[0] "Klik op 'Doorgaan' om de volgende Stream-ontvanger te verwijderen."
@@ -1189,8 +1217,16 @@ msgid "User Password"
 msgstr "Gebruikerswachtwoord"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "Het wachtwoord van de gebruiker voor de verbinding, indien van toepassing."
+msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
 
 #: stream_receivers.php
 msgid "Connection Topic"
@@ -1205,7 +1241,8 @@ msgid "Bearer Token"
 msgstr "Bearer-token"
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+#, fuzzy
+msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
 msgstr "Voor HTTP/HTTPS-aanbieders een optioneel token dat elk verzoek moet meesturen in een header 'Authorization: Bearer <token>'.  Leeg laten om verzoeken zonder token te accepteren."
 
 #: stream_receivers.php
@@ -1297,6 +1334,10 @@ msgstr "Grafiektemplates"
 #: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "Het aantal grafiektemplates dat deze ontvanger gebruikt."
+
+#: stream_receivers.php
+msgid "Yes, Blocked"
+msgstr ""
 
 #: stream_receivers.php
 msgid "No Stream Receivers"
@@ -1700,6 +1741,9 @@ msgstr "Meegeleverd"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "Geen Grafiektemplates van Stream-datatemplates of Stream-gegevensquery's"
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "Het wachtwoord van de gebruiker voor de verbinding, indien van toepassing."
 
 #~ msgid "The number of current metrics stored per interval."
 #~ msgstr "Het aantal huidige metrieken dat per interval wordt opgeslagen."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-06 18:11-0500\n"
+"POT-Creation-Date: 2026-12-07 10:28-0500\n"
 "PO-Revision-Date: 2024-11-12 14:49-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -100,6 +100,23 @@ msgstr "스트림 장치 %s(장치 ID %d, 데이터 수집기 %d)에 조치가 �
 #: includes/collectors.php
 msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
 msgstr "이 문제가 해결될 때까지 이 장치의 데이터 수집기 자동 이동이 중지됩니다.  데이터 스트림 > 장치를 참조하십시오."
+
+#: includes/core.php
+#, php-format
+msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgstr ""
 
 #: includes/status.php stream_receivers.php
 #, php-format
@@ -267,7 +284,8 @@ msgid "Attach to Existing Devices"
 msgstr "기존 장치에 연결"
 
 #: setup.php
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names."
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
 msgstr "스트림 장치가 아닌 장치(예: 텔레메트리도 스트리밍하는 SNMP 폴링 라우터)와 이름이 일치하는 새 송신자는 자체 스트림 장치 대신 해당 장치에 데이터를 저장합니다.  장치는 장치 템플릿, 가용성 방식 및 데이터 수집기를 유지하며 송신자 장치 템플릿의 데이터 쿼리를 받습니다.  호스트명 또는 SNMP 시스템 이름은 정규화된 전체 이름의 첫 부분으로도 일치합니다.  여러 장치가 일치하면 아무 장치도 선택되지 않습니다.  장치 규칙을 사용하면 다른 이름으로 송신자를 연결할 수 있습니다."
 
 #: setup.php
@@ -1107,6 +1125,16 @@ msgid "No Stream Providers Found"
 msgstr "스트림 공급자를 찾을 수 없습니다"
 
 #: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "스트림 수신기 [편집: %s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgstr ""
+
+#: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
 msgid_plural "Click 'Continue' to delete all following Stream Receivers."
 msgstr[0] "'계속'을 클릭하여 다음 스트림 수신기를 삭제합니다."
@@ -1177,8 +1205,16 @@ msgid "User Password"
 msgstr "사용자 암호"
 
 #: stream_receivers.php
-msgid "The users password for the connection if any."
-msgstr "연결에 대한 사용자 암호(있는 경우)입니다."
+msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
 
 #: stream_receivers.php
 msgid "Connection Topic"
@@ -1193,7 +1229,8 @@ msgid "Bearer Token"
 msgstr "Bearer 토큰"
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS providers, an optional token that every request must present in an 'Authorization: Bearer <token>' header.  Leave blank to accept requests without a token."
+#, fuzzy
+msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
 msgstr "HTTP/HTTPS 공급자의 경우 모든 요청이 'Authorization: Bearer <token>' 헤더로 제시해야 하는 선택적 토큰입니다.  비워 두면 토큰 없는 요청을 허용합니다."
 
 #: stream_receivers.php
@@ -1285,6 +1322,10 @@ msgstr "그래프 템플릿"
 #: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "이 수신기를 사용하는 그래프 템플릿의 수입니다."
+
+#: stream_receivers.php
+msgid "Yes, Blocked"
+msgstr ""
 
 #: stream_receivers.php
 msgid "No Stream Receivers"
@@ -1683,6 +1724,9 @@ msgstr "기본 제공"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "스트림 데이터 템플릿 또는 스트림 데이터 쿼리의 그래프 템플릿이 없습니다"
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "연결에 대한 사용자 암호(있는 경우)입니다."
 
 #~ msgid "The number of current metrics stored per interval."
 #~ msgstr "간격당 저장된 현재 메트릭 수입니다."
