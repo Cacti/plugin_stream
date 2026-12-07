@@ -275,15 +275,20 @@ function start_mqtt_receiver($receiver) {
 
 					debug(sprintf('%s, Received response on topic [%s]: from host %s', date('Y-m-d H:i:s'), $topic, $host));
 
-					if ($receiver['provider'] == 'telegraf') {
-						process_telegraf($message, $host, $receiver['id'], $receiver['provider_id']);
-					} elseif ($receiver['provider'] == 'collectd') {
-						process_collectd_mqtt($topic, $message, $receiver['id'], $receiver['provider_id']);
-					} elseif ($receiver['provider'] == 'statsd') {
-						stream_statsd_collect($statsd_states, $message, $host, '', time());
-					} else {
-						stream_iot_dispatch($receiver, $topic, $message);
-					}
+					// A message the parser cannot handle, retained ones included, is skipped rather than stopping the receiver
+					stream_receiver_guard((int) $receiver['id'], 'topic ' . $topic, function () use ($receiver, $topic, $message, $host) {
+						global $statsd_states;
+
+						if ($receiver['provider'] == 'telegraf') {
+							return process_telegraf($message, $host, $receiver['id'], $receiver['provider_id']);
+						} elseif ($receiver['provider'] == 'collectd') {
+							return process_collectd_mqtt($topic, $message, $receiver['id'], $receiver['provider_id']);
+						} elseif ($receiver['provider'] == 'statsd') {
+							return stream_statsd_collect($statsd_states, $message, $host, '', time());
+						}
+
+						return stream_iot_dispatch($receiver, $topic, $message);
+					});
 				} else {
 					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
 				}
@@ -426,7 +431,9 @@ function start_udp_receiver($receiver) {
 				if (is_receiver_enabled($receiver['id'])) {
 					$address = stream_statsd_peer_address((string) $peer);
 
-					stream_statsd_collect($statsd_states, $data, $address, $address, time());
+					stream_receiver_guard((int) $receiver['id'], $address, function () use (&$statsd_states, $data, $address) {
+						return stream_statsd_collect($statsd_states, $data, $address, $address, time());
+					});
 				}
 			}
 		}
@@ -498,7 +505,10 @@ function start_amqp_receiver($receiver) {
 				return;
 			}
 
-			stream_amqp_dispatch($receiver, (string) $message->getBody(), (string) $message->getRoutingKey(), $statsd_states);
+			// A message the parser cannot handle is acknowledged and skipped, so it is not delivered again and again
+			stream_receiver_guard((int) $receiver['id'], 'routing key ' . $message->getRoutingKey(), function () use ($receiver, $message, &$statsd_states) {
+				return stream_amqp_dispatch($receiver, (string) $message->getBody(), (string) $message->getRoutingKey(), $statsd_states);
+			});
 
 			$message->ack();
 		});

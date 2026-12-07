@@ -122,6 +122,61 @@ it('stores Sparkplug B metrics by the names their births gave the aliases', func
 	expect($node)->not->toHaveKey('Node Control/Rebirth');
 });
 
+/**
+ * Encodes a protobuf field: its key, then a varint or a length and bytes.
+ */
+function stream_test_pb(int $number, int $wire, $value): string {
+	$varint = function (int $v): string {
+		$out = '';
+
+		do {
+			$byte = $v & 0x7f;
+			$v  >>= 7;
+			$out .= chr($v ? $byte | 0x80 : $byte);
+		} while ($v);
+
+		return $out;
+	};
+
+	return $varint(($number << 3) | $wire) . ($wire == 0 ? $varint($value) : ($wire == 2 ? $varint(strlen($value)) . $value : $value));
+}
+
+it('skips Sparkplug B metrics whose fields have the wrong wire type instead of stopping on a TypeError', function () {
+	// An Int8 metric whose int_value is length delimited, a name sent as a varint, and a property type sent as bytes
+	$metrics = array(
+		stream_test_pb(1, 2, 'Bad Int') . stream_test_pb(4, 0, 1) . stream_test_pb(10, 2, 'xy'),
+		stream_test_pb(1, 0, 5) . stream_test_pb(4, 0, 9) . stream_test_pb(12, 5, pack('g', 1.5)),
+		stream_test_pb(1, 2, 'Good') . stream_test_pb(4, 0, 3) . stream_test_pb(10, 0, 42)
+			. stream_test_pb(9, 2, stream_test_pb(1, 2, 'engUnit') . stream_test_pb(2, 2, stream_test_pb(1, 2, 'x') . stream_test_pb(3, 2, 'zz'))),
+	);
+
+	$payload = stream_test_pb(1, 0, 1764986460000);
+
+	foreach ($metrics as $metric) {
+		$payload .= stream_test_pb(2, 2, $metric);
+	}
+
+	// Retained, the same message arrives again at every reconnect
+	expect(process_sparkplug('spBv1.0/Plant9/NBIRTH/edge-bad', $payload, 8, 21))->toBe(1)
+		->and(process_sparkplug('spBv1.0/Plant9/NBIRTH/edge-bad', $payload, 8, 21))->toBe(1);
+
+	$node = stream_iot_stored()['edge-bad']['node'][''];
+
+	expect(array_keys($node))->toBe(array('Good'))
+		->and($node['Good']['value'])->toBe('42');
+});
+
+it('skips a message a parser fails on instead of stopping the receiver, and logs it', function () {
+	$GLOBALS['__test_cacti_log'] = array();
+
+	expect(stream_receiver_guard(8, 'topic spBv1.0/x', function () {
+		return 1 & 'not a number';
+	}))->toBe(0);
+
+	expect(stream_receiver_guard(8, 'topic tele/plug', fn () => 3))->toBe(3);
+	expect(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('Stream Receiver 8 skipped a message from topic spBv1.0/x: TypeError');
+});
+
 it('converts Tasmota temperatures in F and pressures in mmHg or inHg to the C and hPa its graphs show', function () {
 	process_tasmota('tele/weather/SENSOR', '{"BME280":{"Temperature":77.0,"DewPoint":50,"Pressure":29.92,"Humidity":40},"TempUnit":"F","PressureUnit":"inHg"}', 9, 22);
 	process_tasmota('tele/garden/SENSOR', '{"BMP280":{"Temperature":21.5,"Pressure":760},"TempUnit":"C","PressureUnit":"mmHg"}', 9, 22);

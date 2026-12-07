@@ -1509,6 +1509,30 @@ function stream_amqp_dispatch(array $receiver, string $body, string $routing_key
 }
 
 /**
+ * Handles one message of a long running receiver so that an error, such as
+ * a parser meeting a malformed payload, skips that message instead of
+ * stopping the receiver.  A retained MQTT message would otherwise stop it
+ * again every time the service restarted it.
+ *
+ * @param int      $receiver_id The receiver.
+ * @param string   $source      Where the message came from, for the log.
+ * @param callable $work        Handles the message, returning a count.
+ *
+ * @return int The count, or 0 when the message failed.
+ */
+function stream_receiver_guard(int $receiver_id, string $source, callable $work): int {
+	try {
+		return (int) $work();
+	} catch (Throwable $e) {
+		if (debounce_run_notification('stream_receiver_error_' . $receiver_id, 3600)) {
+			cacti_log(sprintf('ERROR: Stream Receiver %d skipped a message from %s: %s: %s in %s line %d', $receiver_id, $source, get_class($e), $e->getMessage(), basename($e->getFile()), $e->getLine()), false, 'STREAM');
+		}
+
+		return 0;
+	}
+}
+
+/**
  * The transports a provider can be received over: the HTTPS endpoint
  * parses Telegraf, collectd and StatsD, the UDP receiver only StatsD, the
  * AMQP receiver the three of them, and the IoT providers' native parsers

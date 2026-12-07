@@ -752,7 +752,9 @@ function stream_sparkplug_decode(string $payload): array {
 }
 
 /**
- * Decodes one Sparkplug B Metric.
+ * Decodes one Sparkplug B Metric.  A field sent with another wire type than
+ * the specification gives it is ignored, so a malformed metric has no name,
+ * alias or value rather than one of the wrong type.
  *
  * @param string $buffer The Metric message.
  *
@@ -764,7 +766,14 @@ function stream_sparkplug_metric(string $buffer): array {
 	$metric = array('name' => null, 'alias' => null, 'timestamp' => 0, 'datatype' => 0, 'is_historical' => false, 'is_null' => false, 'value' => null, 'properties' => array());
 	$raw    = array();
 
+	// The wire type of each field: 0 varint, 1 fixed64, 2 length delimited, 5 fixed32
+	$wires = array(1 => 2, 2 => 0, 3 => 0, 4 => 0, 5 => 0, 7 => 0, 9 => 2, 10 => 0, 11 => 0, 12 => 5, 13 => 1, 14 => 0);
+
 	foreach (stream_protobuf_fields($buffer) as list($number, $wire, $value)) {
+		if (!isset($wires[$number]) || $wires[$number] !== $wire) {
+			continue;
+		}
+
 		switch ($number) {
 			case 1:
 				$metric['name'] = $value;
@@ -811,6 +820,13 @@ function stream_sparkplug_metric(string $buffer): array {
  * @return string|null The value, or null for other datatypes.
  */
 function stream_sparkplug_value(int $datatype, array $raw): ?string {
+	// A value field of the wrong wire type is no value, rather than a TypeError
+	foreach (array(10 => 'is_int', 11 => 'is_int', 12 => 'is_string', 13 => 'is_string', 14 => 'is_int') as $number => $check) {
+		if (isset($raw[$number]) && !$check($raw[$number])) {
+			unset($raw[$number]);
+		}
+	}
+
 	$widths = array(1 => 8, 2 => 16, 3 => 32);
 
 	if (isset($widths[$datatype]) && isset($raw[10])) {
@@ -869,12 +885,12 @@ function stream_sparkplug_properties(string $buffer): array {
 			$raw  = array();
 
 			foreach (stream_protobuf_fields($value) as list($pnumber, $pwire, $pvalue)) {
-				if ($pnumber == 1) {
+				if ($pnumber == 1 && $pwire == 0) {
 					$type = (int) $pvalue;
 				} elseif ($pnumber >= 3 && $pnumber <= 7) {
 					// PropertyValue numbers its values 3-7; Metric numbers them 10-14
 					$raw[$pnumber + 7] = $pvalue;
-				} elseif ($pnumber == 8) {
+				} elseif ($pnumber == 8 && $pwire == 2) {
 					$raw['string'] = $pvalue;
 				}
 			}
@@ -937,7 +953,8 @@ function process_sparkplug(string $topic, string $payload, int $receiver_id, int
 
 	try {
 		$decoded = stream_sparkplug_decode($payload);
-	} catch (UnexpectedValueException $e) {
+	} catch (Throwable $e) {
+		// A malformed message, retained ones included, is skipped; it must not stop the receiver
 		if (debounce_run_notification('stream_sparkplug_' . $receiver_id, 3600)) {
 			cacti_log(sprintf('WARNING: Stream receiver %d could not decode a Sparkplug B %s message on %s: %s', $receiver_id, $type, $topic, $e->getMessage()), false, 'STREAM');
 		}
