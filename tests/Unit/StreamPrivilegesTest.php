@@ -120,6 +120,13 @@ it('has nothing to drop when not started as root', function () {
 		->and($calls)->toBe(array());
 });
 
+it('reads --user wherever init.d, systemd or rc put it', function () {
+	expect(stream_service_arguments(array('start', '--user=cacti')))->toBe(array('user' => 'cacti', 'command' => 'start'))
+		->and(stream_service_arguments(array('--user=cacti', 'Restart')))->toBe(array('user' => 'cacti', 'command' => 'restart'))
+		->and(stream_service_arguments(array('stop', '--user', 'www')))->toBe(array('user' => 'www', 'command' => 'stop'))
+		->and(stream_service_arguments(array('--systemd')))->toBe(array('user' => '', 'command' => ''));
+});
+
 it('drops privileges in every service script before Cacti is loaded, without a hard-coded account', function () {
 	foreach (array('service/stream-receiver', 'service/stream-receiver-freebsd', 'stream_receiver.php') as $file) {
 		$source = plugin_test_read_source($file);

@@ -34,6 +34,34 @@
 const STREAM_SERVICE_USERS = array('apache', 'www-data', 'www', 'nginx', 'wwwrun', 'http');
 
 /**
+ * Reads the receiver service's arguments.  init.d passes the command first,
+ * as in 'stream-receiver start --user=cacti', and getopt() stops at the
+ * first argument that is not an option, so --user is looked for anywhere.
+ *
+ * @param array $argv The arguments, without the script name.
+ *
+ * @return array user (the --user account, or '') and command (the first
+ *               argument that is not an option, in lower case, or '').
+ */
+function stream_service_arguments(array $argv): array {
+	$parsed = array('user' => '', 'command' => '');
+
+	for ($i = 0; $i < count($argv); $i++) {
+		$arg = (string) $argv[$i];
+
+		if (strpos($arg, '--user=') === 0) {
+			$parsed['user'] = substr($arg, 7);
+		} elseif ($arg === '--user' && isset($argv[$i + 1])) {
+			$parsed['user'] = (string) $argv[++$i];
+		} elseif ($arg !== '' && $arg[0] !== '-' && $parsed['command'] === '') {
+			$parsed['command'] = strtolower($arg);
+		}
+	}
+
+	return $parsed;
+}
+
+/**
  * Picks the account the receiver service runs as: the --user option, then
  * the STREAM_SERVICE_USER environment variable, then the owner of Cacti's
  * rra directory, which the poller writes, then the first of the common web
