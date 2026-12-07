@@ -6,6 +6,7 @@
 - Security: Attach to Existing Devices defaults to Never, and attaching, including the hostname lookup of polled Devices, only happens while Device Automation is on, so a sender cannot add data, data queries or Graph Templates to an existing Device unless an administrator chose that.
 - The upgrade's clean-up of duplicated built-in receivers only looks at the main Data Collector's receivers, so it cannot remove receivers of remote Data Collectors that share a name.
 - Security: escape the sender named class, instance, field, tag, type and value columns of Data Streams > Metrics and the tag and class name columns of Data Streams > Devices, which were printed as HTML.
+- Fix a receiver hanging forever on an infinite or NaN timestamp: `stream_normalize_timestamp()` picks the unit by size instead of dividing until the value is small, and treats values no unit fits as invalid.
 - Keep the discovery scale of user named ESPHome and Sparkplug B metrics whose name matches a catalogue entry, instead of applying the catalogue scale.
 - Convert Tasmota temperatures in F to degrees C and pressures in mmHg, inHg or kPa to hPa, the units their graphs show.
 - The receiver service checks that a registered pid is still that receiver before signalling it, counts only its own Data Collector's registrations, survives a failed receiver lookup, and also supervises on init.d (through a detached `--supervise` process) and FreeBSD.

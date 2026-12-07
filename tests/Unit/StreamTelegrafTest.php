@@ -122,6 +122,14 @@ it('converts timestamps in any Telegraf precision to seconds', function () {
 		->and(stream_normalize_timestamp(1764979200123456789))->toBe(1764979200);
 });
 
+it('treats infinite, NaN and oversized timestamps as invalid instead of looping', function () {
+	$now = time();
+
+	foreach (array(INF, -INF, NAN, '1e400', '9e30', 1e300, PHP_INT_MAX * 1000.0, -5, 0, 'N', '') as $timestamp) {
+		expect(stream_normalize_timestamp($timestamp))->toBeGreaterThanOrEqual($now)->toBeLessThanOrEqual(time());
+	}
+});
+
 it('keeps numbers and booleans and drops values that cannot be graphed', function () {
 	expect(stream_numeric_value(42))->toBe('42')
 		->and(stream_numeric_value(1.5))->toBe('1.5')

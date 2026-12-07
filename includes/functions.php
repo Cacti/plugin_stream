@@ -552,21 +552,36 @@ function stream_lookup_host_id(string $host, ?int $remember = null): int {
 
 /**
  * Converts a provider timestamp to Unix seconds.  Telegraf can be configured
- * to send seconds, milliseconds, microseconds or nanoseconds.
+ * to send seconds, milliseconds, microseconds or nanoseconds, which are told
+ * apart by their size.  Infinite, NaN and values too large for any of those
+ * units are invalid; they never loop or overflow.
  *
  * @param mixed $timestamp The timestamp as received.
  *
  * @return int The Unix time in seconds, or the current time for an invalid value.
  */
 function stream_normalize_timestamp($timestamp): int {
-	if (!is_numeric($timestamp) || $timestamp <= 0) {
+	if (!is_numeric($timestamp)) {
 		return time();
 	}
 
 	$timestamp = (float) $timestamp;
 
-	while ($timestamp > 100000000000) {
-		$timestamp /= 1000;
+	if (!is_finite($timestamp) || $timestamp <= 0) {
+		return time();
+	}
+
+	if ($timestamp > 1e17) {
+		$timestamp /= 1e9;
+	} elseif ($timestamp > 1e14) {
+		$timestamp /= 1e6;
+	} elseif ($timestamp > 1e11) {
+		$timestamp /= 1e3;
+	}
+
+	// Past the nanoseconds of year 5138, so no unit fits
+	if ($timestamp > 1e11) {
+		return time();
 	}
 
 	return (int) $timestamp;
