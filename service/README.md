@@ -15,6 +15,14 @@ of topics and deliver that telemetry data into Cacti.
 
 # Installation
 
+The receivers never run as root.  Started as root, the service drops to the
+account Cacti's poller and web server use before it loads Cacti: the
+`--user=<account>` option, else the `STREAM_SERVICE_USER` environment
+variable, else the owner of Cacti's `rra` directory, else the first of
+`apache`, `www-data`, `www`, `nginx`, `wwwrun` and `http` that exists.  It
+changes its supplementary groups, group and user for good, and stops with a
+FATAL message when no such account is found or the change fails.
+
 ## Init.d Based Systems
 
 * First, copy the stream-receiver file into /etc/init.d/
@@ -22,7 +30,8 @@ of topics and deliver that telemetry data into Cacti.
 * Then, run 'chkconfig --add stream-receiver
 
 * Then, edit /etc/init.d/stream-receiver and ensure the cacti_base variable is set
-  properly and the $webuser variable is set correctly per your operating system.
+  properly.  When the web server account is not found automatically, start the
+  service with `--user=<account>` or set `STREAM_SERVICE_USER`.
 
 * Lastly, run:
   ```
@@ -36,8 +45,9 @@ This will start the service.
 * First, copy the file stream-receiver.service into /etc/systemd/system
 
 * Then, edit the file and ensure that the path to the stream-receiver script is
-  accurate and the user account matches that of the Web Server.  This second
-  point is pretty important.
+  accurate.  To choose the account the receivers run as, uncomment `User=` or
+  `Environment=STREAM_SERVICE_USER=` and set it to the account of the Web
+  Server.
 
 * Then, run 'systemctl daemon-reload'
 
@@ -64,6 +74,9 @@ To verify that the service is actually running as expected.
 * Then, edit /etc/rc.conf and add these lines:
     cacti_stream_receiver_enable="YES"
     cacti_stream_receiver_args="/usr/local/share/cacti/plugins/stream/service/stream-receiver-freebsd"
+
+* Optionally add `cacti_stream_receiver_user="<account>"` to /etc/rc.conf to
+  choose the account the receivers run as; it is `www` by default.
 
 * Lastly, run:
   ```

@@ -40,6 +40,11 @@ ini_set('max_execution_time', '-1');
 ob_implicit_flush();
 
 chdir(__DIR__ . '/../../');
+
+// A receiver started by hand as root drops to the Cacti account first, as the service does
+require_once(__DIR__ . '/includes/privileges.php');
+stream_service_drop_privileges(dirname(__DIR__, 2), '');
+
 require('./include/cli_check.php');
 require_once($config['base_path'] . '/lib/poller.php');
 require_once($config['base_path'] . '/plugins/stream/setup.php');
