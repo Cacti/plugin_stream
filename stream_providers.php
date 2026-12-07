@@ -83,13 +83,13 @@ function form_save() {
 		$save['hash']     = get_nfilter_request_var('hash');
 		$save['name']     = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
 		$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^(telegraf|collectd|statsd|tasmota|shelly|zigbee2mqtt|esphome|sparkplug)$', false, 3);
-		$save['method']   = form_input_validate(get_nfilter_request_var('method'), 'method', '^(http|mqtt|udp|amqp)$', false, 3);
+		$save['method']   = form_input_validate(get_nfilter_request_var('receive_method'), 'receive_method', '^(http|mqtt|udp|amqp)$', false, 3);
 		$save['enabled']  = isset_request_var('enabled') ? 'on':'';
 
 		// A provider can only be reached through the transports its receivers parse
 		if (!is_error_message() && !in_array($save['method'], stream_provider_methods($save['provider']), true)) {
 			raise_message('stream_method', __('The %s Provider cannot receive data over %s.', $save['provider'], strtoupper($save['method']), 'stream'), MESSAGE_LEVEL_ERROR);
-			$_SESSION['sess_error_fields']['method'] = 'method';
+			$_SESSION['sess_error_fields']['receive_method'] = 'receive_method';
 		}
 
 		if (!is_error_message()) {
@@ -266,7 +266,8 @@ function provider_edit() {
 			),
 			'default'       => 'telegraf'
 		),
-		'method' => array(
+		// Not named 'method': a field of that name shadows form.method and breaks csrf-magic and the page render
+		'receive_method' => array(
 			'method'        => 'drop_array',
 			'friendly_name' => __('Method', 'stream'),
 			'description'   => __('The method used to receive data by this receiver.', 'stream'),
@@ -372,16 +373,16 @@ function provider_edit() {
 	function setProviderMethods() {
 		var allowed = providerMethods[$('#provider').val()] || [];
 
-		$('#method option').each(function() {
+		$('#receive_method option').each(function() {
 			$(this).prop('disabled', allowed.indexOf($(this).val()) < 0);
 		});
 
-		if (allowed.length && allowed.indexOf($('#method').val()) < 0) {
-			$('#method').val(allowed[0]);
+		if (allowed.length && allowed.indexOf($('#receive_method').val()) < 0) {
+			$('#receive_method').val(allowed[0]);
 		}
 
-		if ($('#method').selectmenu('instance')) {
-			$('#method').selectmenu('refresh');
+		if ($('#receive_method').selectmenu('instance')) {
+			$('#receive_method').selectmenu('refresh');
 		}
 	}
 

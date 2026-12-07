@@ -51,3 +51,9 @@ it('removes the vendor tree and Composer files earlier versions shipped', functi
 it('deletes only from tables that exist when a provider is deleted', function () {
 	expect(plugin_test_read_source('stream_providers.php'))->not->toContain('stream_templates WHERE');
 });
+
+it('names no form field method or action, which would shadow the form\'s own property and stop the page from rendering', function () {
+	foreach (glob(dirname(__DIR__, 2) . '/stream_*.php') as $file) {
+		expect(plugin_test_read_source(basename($file)))->not->toMatch("/^\t*'(method|action)'\s*=>\s*array\(/m");
+	}
+});

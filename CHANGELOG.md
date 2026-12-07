@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Data Streams > Providers: opening a Provider showed a blank page. Its Method field was named `method`, which shadowed the form's own `method` property, so csrf-magic failed and Cacti never finished drawing the page. The field is now `receive_method`; the stored column is unchanged.
+
 - Security: no receiver takes data from unauthenticated senders. An HTTP/HTTPS receiver without a Bearer Token now rejects every request (401) instead of accepting all of them, including collectd posts in the Command format, which bypassed the receiver lookup; MQTT and AMQP receivers need broker credentials other than `guest`/`guest` and are not started without them. The built-in receivers are created disabled and without credentials, the StatsD UDP receiver listens on 127.0.0.1, and Data Streams > Receivers saves or bulk-enables a receiver without its credentials as disabled, and shows an enabled one as Blocked. The stored password and token are no longer written into the edit form; a blank field keeps them.
 - Security: Attach to Existing Devices defaults to Never, and attaching, including the hostname lookup of polled Devices, only happens while Device Automation is on, so a sender cannot add data, data queries or Graph Templates to an existing Device unless an administrator chose that.
 - The upgrade's clean-up of duplicated built-in receivers only looks at the main Data Collector's receivers, so it cannot remove receivers of remote Data Collectors that share a name.
