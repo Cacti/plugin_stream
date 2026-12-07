@@ -26,7 +26,7 @@
 /*
  * Runs as the account Cacti's poller and web server use, never as root: when
  * started as root by rc, it drops to --user=<account> (the rc.conf variable
- * cacti_stream_receiver_user, www by default), STREAM_SERVICE_USER, the owner
+ * cacti_stream_receiver_account, www by default), STREAM_SERVICE_USER, the owner
  * of Cacti's rra directory or a common web server account, and stops when it
  * cannot.
  */

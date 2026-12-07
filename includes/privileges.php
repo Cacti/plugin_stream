@@ -192,8 +192,18 @@ function stream_drop_privileges(array $user, ?array $posix = null): string {
  * @return void
  */
 function stream_service_drop_privileges(string $cacti_base, string $option): void {
-	// Without the posix extension, as on Windows, there is no root to drop
-	if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
+	// Windows has no root to drop; anywhere else the posix extension is needed to know and drop it
+	if (PHP_OS_FAMILY === 'Windows') {
+		return;
+	}
+
+	if (!function_exists('posix_geteuid')) {
+		print 'FATAL: The Stream receivers need the PHP posix extension to make sure they do not run as root.' . PHP_EOL;
+
+		exit(1);
+	}
+
+	if (posix_geteuid() !== 0) {
 		return;
 	}
 

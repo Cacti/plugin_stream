@@ -75,7 +75,7 @@ To verify that the service is actually running as expected.
     cacti_stream_receiver_enable="YES"
     cacti_stream_receiver_args="/usr/local/share/cacti/plugins/stream/service/stream-receiver-freebsd"
 
-* Optionally add `cacti_stream_receiver_user="<account>"` to /etc/rc.conf to
+* Optionally add `cacti_stream_receiver_account="<account>"` to /etc/rc.conf to
   choose the account the receivers run as; it is `www` by default.
 
 * Lastly, run:

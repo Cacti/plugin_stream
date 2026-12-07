@@ -139,5 +139,5 @@ it('drops privileges in every service script before Cacti is loaded, without a h
 	}
 
 	expect(plugin_test_read_source('service/stream-receiver.service'))->not->toMatch('/^User=/m');
-	expect(plugin_test_read_source('service/cacti-stream-receiver'))->toContain('--user=${cacti_stream_receiver_user}');
+	expect(plugin_test_read_source('service/cacti-stream-receiver'))->toContain('--user=${cacti_stream_receiver_account}');
 });
