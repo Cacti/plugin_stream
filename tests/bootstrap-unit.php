@@ -152,7 +152,11 @@ if (!function_exists('db_execute')) {
 if (!function_exists('db_execute_prepared')) {
 	function db_execute_prepared($sql, $params = array()) {
 		$GLOBALS['__test_db_calls'][] = array('fn' => 'db_execute_prepared', 'sql' => $sql, 'params' => $params);
-		return $GLOBALS['__test_db_execute_result'] ?? true;
+
+		// A callable decides per statement, such as failing those holding one bad row
+		$result = $GLOBALS['__test_db_execute_result'] ?? true;
+
+		return is_callable($result) ? $result($sql, $params) : $result;
 	}
 }
 

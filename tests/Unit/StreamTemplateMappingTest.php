@@ -33,6 +33,13 @@
 beforeAll(function () {
 	require_once __DIR__ . '/../../includes/functions.php';
 	require_once __DIR__ . '/../../includes/data_query.php';
+
+	// The examples carry the time they were captured
+	stream_sample_window(false);
+});
+
+afterAll(function () {
+	stream_sample_window(true);
 });
 
 beforeEach(function () {

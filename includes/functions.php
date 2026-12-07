@@ -650,6 +650,13 @@ function stream_detect_templates_and_store(&$saves) {
 		return true;
 	}
 
+	// Values timed far from this server's clock would block their RRD file or fail the batch
+	$saves = stream_sample_times_filter($saves);
+
+	if (!cacti_sizeof($saves)) {
+		return true;
+	}
+
 	// The classes each sender reports in this batch, which tell a Windows agent apart
 	$batch_classes = array();
 

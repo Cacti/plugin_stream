@@ -91,12 +91,29 @@ it('writes many rows in statements of at most a chunk each', function () {
 	expect($calls[2]['sql'])->toEndWith(' ON DUPLICATE KEY UPDATE c = VALUES(c)');
 	expect($calls[1]['params'][0])->toBe(1000);
 
-	// Every chunk is written even when one fails
+	// Every chunk is written even when one fails, and a failed chunk is retried row by row
 	$GLOBALS['__test_db_calls']          = array();
 	$GLOBALS['__test_db_execute_result'] = false;
 
 	expect(stream_execute_rows('INSERT INTO t (a) VALUES ', '(?)', array(array(1), array(2), array(3)), '', 2))->toBeFalse();
-	expect($GLOBALS['__test_db_calls'])->toHaveCount(2);
+	expect(array_column($GLOBALS['__test_db_calls'], 'params'))->toBe(array(array(1, 2), array(1), array(2), array(3)));
+});
+
+it('loses only the row MySQL rejects, not the rest of its statement', function () {
+	$GLOBALS['__test_db_calls'] = array();
+
+	// MySQL fails any statement holding the row with a year past 3000
+	$GLOBALS['__test_db_execute_result'] = fn ($sql, $params) => !in_array(32503680000, $params, true);
+
+	$rows = array(array(11, 'used', 1765000000, '1'), array(12, 'used', 32503680000, '2'), array(13, 'used', 1765000000, '3'));
+
+	expect(stream_execute_rows('INSERT INTO poller_output_boost (local_data_id, rrd_name, time, output) VALUES ', '(?, ?, FROM_UNIXTIME(?), ?)', $rows))->toBeFalse();
+
+	$written = array_filter($GLOBALS['__test_db_calls'], fn ($call) => count($call['params']) == 4 && $call['params'][2] != 32503680000);
+
+	expect(array_column(array_column($written, 'params'), 0))->toBe(array(11, 13));
+
+	$GLOBALS['__test_db_execute_result'] = true;
 });
 
 it('stores the latest values of a batch in key order, once per metric, and marks a changed Device for graphs', function () {

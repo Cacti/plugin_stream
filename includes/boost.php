@@ -40,6 +40,89 @@ require_once(__DIR__ . '/sql.php');
 
 const STREAM_DS_TYPE_NAMES = array(1 => 'gauge', 2 => 'counter', 3 => 'derive', 4 => 'absolute');
 
+/*
+ * The sample times a sender may give, relative to this server's clock.  A
+ * far future time would block every later update of its RRD file, and a time
+ * MySQL cannot store would fail the statement holding the whole batch.  A
+ * week back lets an agent replay what it buffered while Cacti was down.
+ */
+const STREAM_SAMPLE_MAX_FUTURE = 300;
+const STREAM_SAMPLE_MAX_AGE    = 604800;
+
+/**
+ * Whether sample times are checked against the server clock.  Always on in
+ * the plugin; tests that replay captured examples, which carry the time
+ * they were captured, turn it off.
+ *
+ * @param bool|null $enabled The new state, or null to read it.
+ *
+ * @return bool Whether the check is on.
+ */
+function stream_sample_window(?bool $enabled = null): bool {
+	static $on = true;
+
+	if ($enabled !== null) {
+		$on = $enabled;
+	}
+
+	return $on;
+}
+
+/**
+ * Whether a sample time is one the plugin stores.
+ *
+ * @param int|false $time The Unix time, or false for an unreadable one.
+ * @param int|null  $now  The current time, for tests.
+ *
+ * @return bool True when it is at most STREAM_SAMPLE_MAX_FUTURE seconds ahead
+ *              and STREAM_SAMPLE_MAX_AGE seconds behind.
+ */
+function stream_sample_time_valid($time, ?int $now = null): bool {
+	if (!is_int($time)) {
+		return false;
+	}
+
+	if ($now === null && !stream_sample_window()) {
+		return true;
+	}
+
+	$now = $now ?? time();
+
+	return $time >= $now - STREAM_SAMPLE_MAX_AGE && $time <= $now + STREAM_SAMPLE_MAX_FUTURE;
+}
+
+/**
+ * Leaves out the values of a batch whose sample time is out of range, logging
+ * each sender that sent such values once an hour.
+ *
+ * @param array    $saves The cache rows, with date_observed.
+ * @param int|null $now   The current time, for tests.
+ *
+ * @return array The rows that may be stored.
+ */
+function stream_sample_times_filter(array $saves, ?int $now = null): array {
+	$kept    = array();
+	$dropped = array();
+
+	foreach ($saves as $s) {
+		$time = strtotime((string) ($s['date_observed'] ?? ''));
+
+		if (stream_sample_time_valid($time, $now)) {
+			$kept[] = $s;
+		} else {
+			$dropped[(string) $s['host']][] = (string) ($s['date_observed'] ?? '');
+		}
+	}
+
+	foreach ($dropped as $host => $times) {
+		if (debounce_run_notification('stream_sample_time_' . md5($host), 3600)) {
+			cacti_log(sprintf('WARNING: Stream discarded %d values from %s timed %s, more than %d seconds ahead of or %d days behind this server\'s clock.  Check the sender\'s clock.', count($times), $host, $times[0], STREAM_SAMPLE_MAX_FUTURE, STREAM_SAMPLE_MAX_AGE / 86400), false, 'STREAM');
+		}
+	}
+
+	return $kept;
+}
+
 /**
  * The key of a value in the data source map.
  *
@@ -237,6 +320,12 @@ function stream_boost_rows(array $saves, callable $lookup): array {
 			}
 
 			$time = strtotime($s['date_observed']);
+
+			// A time Boost or the RRD file cannot take would hold up every later value of the file
+			if (!stream_sample_time_valid($time)) {
+				continue;
+			}
+
 			$key  = $target['local_data_id'] . '|' . $target['rrd_name'] . '|' . $time;
 
 			$rows[$key] = array(

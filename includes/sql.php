@@ -32,7 +32,9 @@
 const STREAM_SQL_ROWS = 1000;
 
 /**
- * Writes rows with multi-row statements of at most $chunk rows each.
+ * Writes rows with multi-row statements of at most $chunk rows each.  A
+ * statement that fails is written again a row at a time, so one row MySQL
+ * rejects loses only itself, not the rest of its statement.
  *
  * @param string $prefix The statement up to and including VALUES.
  * @param string $tuple  The placeholder tuple of one row, such as '(?, ?)'.
@@ -40,7 +42,7 @@ const STREAM_SQL_ROWS = 1000;
  * @param string $suffix The rest of the statement, such as ON DUPLICATE KEY UPDATE.
  * @param int    $chunk  Rows per statement.
  *
- * @return bool True when every statement succeeded.
+ * @return bool True when every row was written.
  */
 function stream_execute_rows(string $prefix, string $tuple, array $rows, string $suffix = '', int $chunk = STREAM_SQL_ROWS): bool {
 	$ok = true;
@@ -49,13 +51,23 @@ function stream_execute_rows(string $prefix, string $tuple, array $rows, string 
 		$params = array();
 
 		foreach ($part as $row) {
-			foreach ($row as $value) {
-				$params[] = $value;
-			}
+			array_push($params, ...array_values($row));
 		}
 
-		if (!db_execute_prepared($prefix . implode(', ', array_fill(0, count($part), $tuple)) . $suffix, $params)) {
+		if (db_execute_prepared($prefix . implode(', ', array_fill(0, count($part), $tuple)) . $suffix, $params)) {
+			continue;
+		}
+
+		if (count($part) == 1) {
 			$ok = false;
+
+			continue;
+		}
+
+		foreach ($part as $row) {
+			if (!db_execute_prepared($prefix . $tuple . $suffix, array_values($row))) {
+				$ok = false;
+			}
 		}
 	}
 

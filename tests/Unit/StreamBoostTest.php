@@ -66,6 +66,15 @@ function stream_test_boost_map(): array {
 	return stream_build_data_source_map(7, $plain, $indexed, $streams);
 }
 
+/**
+ * A recent sample time, inside the window the plugin stores.
+ */
+function stream_test_boost_time(): int {
+	static $time = null;
+
+	return $time ?? ($time = strtotime(date('Y-m-d H:i:00', time() - 600)));
+}
+
 function stream_test_save(int $provider_id, string $class, string $class_index, string $field, $value, string $dstype = 'gauge'): array {
 	return array(
 		'provider_id'   => $provider_id,
@@ -75,7 +84,7 @@ function stream_test_save(int $provider_id, string $class, string $class_index, 
 		'field'         => $field,
 		'value'         => (string) $value,
 		'dstype'        => $dstype,
-		'date_observed' => '2026-12-05 22:00:00',
+		'date_observed' => date('Y-m-d H:i:s', stream_test_boost_time()),
 	);
 }
 
@@ -95,7 +104,7 @@ it('writes each value to the Stream data source that stores its field', function
 		return $map;
 	});
 
-	$time = strtotime('2026-12-05 22:00:00');
+	$time = stream_test_boost_time();
 
 	expect($rows)->toBe(array(
 		array('local_data_id' => 11, 'rrd_name' => 'used', 'time' => $time, 'output' => '3335778304'),
@@ -104,6 +113,42 @@ it('writes each value to the Stream data source that stores its field', function
 		array('local_data_id' => 41, 'rrd_name' => 'if_octets_rx', 'time' => $time, 'output' => '3284081640'),
 		array('local_data_id' => 51, 'rrd_name' => 'time_user', 'time' => $time, 'output' => '12345670'),
 	));
+});
+
+it('writes no Boost row timed far ahead of or behind the server clock', function () {
+	$map   = stream_test_boost_map();
+	$saves = array();
+
+	foreach (array(time() + 3600, time() + 400, time() - 8 * 86400, 32503680000) as $time) {
+		$save = stream_test_save(901, 'mem', '', 'used', 1);
+
+		$save['date_observed'] = date('Y-m-d H:i:s', $time);
+		$saves[] = $save;
+	}
+
+	$saves[] = stream_test_save(901, 'mem', '', 'used', 2);
+
+	$rows = stream_boost_rows($saves, fn ($host_id) => $map);
+
+	expect(array_column($rows, 'output'))->toBe(array('2'));
+});
+
+it('keeps only the values of a batch timed within the window, and says which sender sent the others', function () {
+	$now   = 1765000000;
+	$saves = array(
+		array('host' => 'ok', 'date_observed' => date('Y-m-d H:i:s', $now - 6 * 86400)),
+		array('host' => 'ok', 'date_observed' => date('Y-m-d H:i:s', $now + 300)),
+		array('host' => 'skewed', 'date_observed' => date('Y-m-d H:i:s', $now + 301)),
+		array('host' => 'skewed', 'date_observed' => '3021-01-01 00:00:00'),
+		array('host' => 'old', 'date_observed' => date('Y-m-d H:i:s', $now - 7 * 86400 - 1)),
+		array('host' => 'junk', 'date_observed' => 'not a time'),
+	);
+
+	$GLOBALS['__test_cacti_log'] = array();
+
+	expect(array_column(stream_sample_times_filter($saves, $now), 'host'))->toBe(array('ok', 'ok'));
+	expect(count(preg_grep('/discarded 2 values from skewed/', $GLOBALS['__test_cacti_log'])))->toBe(1);
+	expect(count(preg_grep('/from (old|junk) /', $GLOBALS['__test_cacti_log'])))->toBe(2);
 });
 
 it('keeps the sample scale of user named metrics whose name matches a catalogue entry', function () {
