@@ -1,0 +1,35 @@
+<interface>
+	<name>Cisco IOS XE - Memory Pools</name>
+	<description>The Memory Pools that a Cisco IOS XE stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XE-memory-oper:memory-statistics/memory-statistic</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Memory Pool</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<used_memory>
+			<name>Used memory</name>
+			<direction>output</direction>
+			<query_name>used_memory</query_name>
+		</used_memory>
+		<free_memory>
+			<name>Free memory</name>
+			<direction>output</direction>
+			<query_name>free_memory</query_name>
+		</free_memory>
+		<total_memory>
+			<name>Pool size</name>
+			<direction>output</direction>
+			<query_name>total_memory</query_name>
+		</total_memory>
+	</fields>
+</interface>

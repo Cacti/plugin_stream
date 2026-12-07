@@ -1,0 +1,365 @@
+{
+  "schema": 1,
+  "provider": "esphome",
+  "name": "ESPHome (MQTT)",
+  "version": "2026.x",
+  "generated_by": "curated",
+  "transports": [
+    "mqtt"
+  ],
+  "formats": [
+    "text"
+  ],
+  "notes": [
+    "Topics: <topic_prefix>/<component_type>/<object_id>/state with a plain text payload (21.40, ON). topic_prefix defaults to the node name (esphome: name:), component_type is the domain (sensor, binary_sensor, switch, text_sensor, number, ...), object_id is the sensor name in snake case (lowercase, space -> _) with every character other than letters, digits, - and _ replaced by _ (\"Living Room Temperature\" -> living_room_temperature, \"PM2.5\" -> pm2_5; esphome/core/helpers.h). <topic_prefix>/status carries online/offline. Commands go to .../command. A per component state_topic can override the layout.",
+    "Mapping: class = component_type, class_index = topic_prefix (node), field = object_id. Sensor names are user defined, so the catalogue lists the object ids of common default/example names; the plugin should match the end of the object_id (living_room_temperature ends with temperature) and use the device_class/unit_of_measurement from the Home Assistant discovery messages (homeassistant/sensor/<node>/<object_id>/config, discovery is on by default) when it is present. text_sensor values are not graphable.",
+    "Types: plain values carry no type. ESPHome sensors have a state_class in their discovery config: measurement -> GAUGE, total_increasing -> DERIVE min 0 (resets when the node reboots unless restore is set), total -> GAUGE/DERIVE depending on the sensor. total_daily_energy resets at midnight and uptime is seconds since boot, both catalogued as GAUGE. Binary sensors and switches send ON/OFF, mapped to 1/0.",
+    "RRDtool only accepts integers for DERIVE: the energy field carries scale 1000, the receiver multiplies the kWh value by 1000 and rounds, storing Wh (the unit key is the stored unit). If a node already reports Wh, override the scale to 1.",
+    "Auth: MQTT username/password, TLS on ESP32 (tls, certificate_authority, client certificates). ESPHome nodes can also POST to the HTTPS endpoint with the http_request component and a bearer token header, in which case the payload format is user defined."
+  ],
+  "references": [
+    "https://esphome.io/components/mqtt/",
+    "https://esphome.io/components/sensor/",
+    "https://esphome.io/components/sensor/total_daily_energy/",
+    "https://esphome.io/guides/faq/",
+    "https://github.com/esphome/esphome/blob/dev/esphome/core/helpers.h"
+  ],
+  "classes": [
+    {
+      "class": "sensor",
+      "plugin": "ESPHome sensor",
+      "category": "IoT",
+      "description": "Numeric sensors on <topic_prefix>/sensor/<object_id>/state; field = object_id of the sensor name (user defined, common names listed)",
+      "index": "node",
+      "tags": [
+        "node"
+      ],
+      "popular": true,
+      "references": [
+        "https://esphome.io/components/sensor/",
+        "https://esphome.io/components/sensor/wifi_signal/",
+        "https://esphome.io/components/sensor/uptime/",
+        "https://esphome.io/components/sensor/total_daily_energy/"
+      ],
+      "fields": [
+        {
+          "field": "wifi_signal",
+          "ds_name": "wifi_signal",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "min": null,
+          "max": 0,
+          "value_type": "float",
+          "description": "wifi_signal platform: RSSI of the connected AP"
+        },
+        {
+          "field": "uptime",
+          "ds_name": "uptime",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "uptime platform: seconds since boot (total_increasing in HA, graph as GAUGE)"
+        },
+        {
+          "field": "internal_temperature",
+          "ds_name": "internal_temp",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "internal_temperature platform: chip temperature"
+        },
+        {
+          "field": "temperature",
+          "ds_name": "temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature (dht, bme280, dallas_temp, sht3xd, aht10, ...)"
+        },
+        {
+          "field": "humidity",
+          "ds_name": "humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        },
+        {
+          "field": "pressure",
+          "ds_name": "pressure",
+          "type": "GAUGE",
+          "unit": "hPa",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Air pressure (bme280, bmp280, bme680)"
+        },
+        {
+          "field": "dew_point",
+          "ds_name": "dew_point",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Dew point (template / absolute_humidity examples)"
+        },
+        {
+          "field": "illuminance",
+          "ds_name": "illuminance",
+          "type": "GAUGE",
+          "unit": "lux",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Illuminance (bh1750, tsl2561, veml7700)"
+        },
+        {
+          "field": "co2",
+          "ds_name": "co2",
+          "type": "GAUGE",
+          "unit": "ppm",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "CO2 (scd4x, senseair, mhz19)"
+        },
+        {
+          "field": "pm2_5",
+          "ds_name": "pm2_5",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PM2.5 (pmsx003, sds011); object_id of a sensor named PM2.5"
+        },
+        {
+          "field": "pm10",
+          "ds_name": "pm10",
+          "type": "GAUGE",
+          "unit": "ug/m3",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "PM10"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "value_type": "float",
+          "description": "Voltage (adc, hlw8012, cse7766, pzemac, ina219)"
+        },
+        {
+          "field": "current",
+          "ds_name": "current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "value_type": "float",
+          "description": "Current (hlw8012, cse7766, pzemac, ct_clamp)"
+        },
+        {
+          "field": "power",
+          "ds_name": "power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Active power (hlw8012, cse7766, pzemac)"
+        },
+        {
+          "field": "power_factor",
+          "ds_name": "power_factor",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Power factor (pzemac, cse7766)"
+        },
+        {
+          "field": "frequency",
+          "ds_name": "frequency",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Mains frequency (pzemac)"
+        },
+        {
+          "field": "energy",
+          "ds_name": "energy",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "Wh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Cumulative energy (hlw8012/cse7766/pzemac energy, integration, pulse_meter total) in kWh, stored x1000 as Wh; restarts at boot unless restore is set"
+        },
+        {
+          "field": "total_daily_energy",
+          "ds_name": "total_daily_energy",
+          "type": "GAUGE",
+          "unit": "kWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "total_daily_energy platform: energy today, resets at midnight"
+        },
+        {
+          "field": "pulse_counter",
+          "ds_name": "pulse_counter",
+          "type": "GAUGE",
+          "unit": "pulses/min",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "pulse_counter platform: pulse rate"
+        },
+        {
+          "field": "pulse_counter_total",
+          "ds_name": "pulse_total",
+          "type": "DERIVE",
+          "unit": "pulses",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "pulse_counter total: pulses since boot"
+        },
+        {
+          "field": "battery_level",
+          "ds_name": "battery_level",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Battery level (template/adc)"
+        },
+        {
+          "field": "heap_free",
+          "ds_name": "heap_free",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "debug component: free heap"
+        },
+        {
+          "field": "loop_time",
+          "ds_name": "loop_time",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "debug component: main loop time"
+        }
+      ]
+    },
+    {
+      "class": "binary_sensor",
+      "plugin": "ESPHome binary_sensor",
+      "category": "IoT",
+      "description": "Binary sensors on <topic_prefix>/binary_sensor/<object_id>/state with ON/OFF payload",
+      "index": "node",
+      "tags": [
+        "node"
+      ],
+      "references": [
+        "https://esphome.io/components/binary_sensor/"
+      ],
+      "fields": [
+        {
+          "field": "status",
+          "ds_name": "status",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "status platform: node connected to MQTT/API"
+        },
+        {
+          "field": "motion",
+          "ds_name": "motion",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "PIR / mmWave motion (ON/OFF)"
+        },
+        {
+          "field": "door",
+          "ds_name": "door",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Door/window contact (ON/OFF)"
+        },
+        {
+          "field": "button",
+          "ds_name": "button",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Push button (ON/OFF)"
+        }
+      ]
+    },
+    {
+      "class": "switch",
+      "plugin": "ESPHome switch",
+      "category": "IoT",
+      "description": "Switches/relays on <topic_prefix>/switch/<object_id>/state with ON/OFF payload",
+      "index": "node",
+      "tags": [
+        "node"
+      ],
+      "references": [
+        "https://esphome.io/components/switch/"
+      ],
+      "fields": [
+        {
+          "field": "relay",
+          "ds_name": "relay",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Relay state (common name)"
+        }
+      ]
+    },
+    {
+      "class": "status",
+      "plugin": "ESPHome mqtt",
+      "category": "Monitoring",
+      "description": "Node availability on <topic_prefix>/status (birth online / will offline)",
+      "index": "node",
+      "tags": [
+        "node"
+      ],
+      "references": [
+        "https://esphome.io/components/mqtt/"
+      ],
+      "fields": [
+        {
+          "field": "status",
+          "ds_name": "status",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "online = 1, offline = 0"
+        }
+      ]
+    }
+  ]
+}

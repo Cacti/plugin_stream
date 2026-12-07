@@ -1,0 +1,37 @@
+<interface>
+	<name>Zigbee2MQTT - Thermostat</name>
+	<description>The Thermostat that a Zigbee2MQTT stream reports</description>
+	<stream>
+		<provider>zigbee2mqtt</provider>
+		<catalogue>zigbee2mqtt</catalogue>
+		<catalogue_class>device</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^device$</class_match>
+		<requires>local_temperature</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<local_temperature>
+			<name>Thermostat measured temperature</name>
+			<direction>output</direction>
+			<query_name>local_temperature</query_name>
+		</local_temperature>
+		<occupied_heating_setpoint>
+			<name>Thermostat heating setpoint</name>
+			<direction>output</direction>
+			<query_name>occupied_heating_setpoint</query_name>
+		</occupied_heating_setpoint>
+		<pi_heating_demand>
+			<name>Thermostat valve demand</name>
+			<direction>output</direction>
+			<query_name>pi_heating_demand</query_name>
+		</pi_heating_demand>
+	</fields>
+</interface>

@@ -1,7 +1,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2025 The Cacti Group                                 |
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -24,6 +24,7 @@
 
 chdir('../../');
 require('./include/auth.php');
+require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 
 /* set default action */
 set_default_action();
@@ -45,19 +46,17 @@ switch (get_request_var('action')) {
 }
 
 /**
- * Deletes stream_metrics_last rows that haven't been observed within the
- * last hour, and reports how many were removed. Invoked from this
- * file's dispatcher when the request's 'action' is 'purge', triggered by
- * the Metrics list's Purge button.
+ * Deletes the latest values of metrics that have not arrived for longer than
+ * the Stream setting Keep Latest Metric Values, and reports how many were
+ * removed.  Invoked from this file's dispatcher when the request's 'action'
+ * is 'purge'.
  *
  * @return void
  */
 function stream_metrics_purge() {
-	db_execute('DELETE FROM stream_metrics_last WHERE last_observed < NOW() - INTERVAL 1 HOUR');
+	$rows = stream_metrics_last_purge();
 
-	$rows = db_affected_rows();
-
-	raise_message('purge', __('Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day.', $rows, 'stream'), MESSAGE_LEVEL_INFO);
+	raise_message('purge', __('Purged %s Stream Metric records that have not been received for longer than %s.', $rows, stream_metrics_retention_label(), 'stream'), MESSAGE_LEVEL_INFO);
 }
 
 /**
@@ -100,6 +99,12 @@ function stream_metrics() {
 			'filter' => FILTER_CALLBACK,
 			'default' => '-1',
 			'options' => array('options' => 'sanitize_search_string')
+		),
+		'template' => array(
+			'filter' => FILTER_VALIDATE_REGEXP,
+			'options' => array('options' => array('regexp' => '/^(all|no_device|no_template|not_associated|associated|unchecked)$/')),
+			'pageset' => true,
+			'default' => 'all'
 		),
 		'filter' => array(
 			'filter' => FILTER_DEFAULT,
@@ -152,7 +157,7 @@ function stream_metrics() {
 
 							if (cacti_sizeof($hosts)) {
 								foreach ($hosts as $h) {
-									print "<option value='" . $h['host'] . "'"; if (get_request_var('host') == $h['host']) { print ' selected'; } print '>' . html_escape($h['host']) . '</option>';
+									print "<option value='" . html_escape($h['host']) . "'"; if (get_request_var('host') == $h['host']) { print ' selected'; } print '>' . html_escape($h['host']) . '</option>';
 								}
 							}
 							?>
@@ -193,8 +198,22 @@ function stream_metrics() {
 
 							if (cacti_sizeof($classes)) {
 								foreach ($classes as $c) {
-									print "<option value='" . $c['class'] . "'"; if (get_request_var('class') == $c['class']) { print ' selected'; } print '>' . html_escape($c['class']) . '</option>';
+									print "<option value='" . html_escape($c['class']) . "'"; if (get_request_var('class') == $c['class']) { print ' selected'; } print '>' . html_escape($c['class']) . '</option>';
 								}
+							}
+							?>
+						</select>
+					</td>
+					<td>
+						<?php print __('Template', 'stream');?>
+					</td>
+					<td>
+						<select id='template' name='template'>
+							<?php
+							$template_counts = stream_metrics_template_counts();
+
+							foreach (stream_metrics_template_states() as $key => $label) {
+								print "<option value='" . $key . "'" . (get_request_var('template') == $key ? ' selected' : '') . '>' . html_escape($label) . ($key != 'all' ? ' (' . number_format_i18n($template_counts[$key] ?? 0) . ')' : '') . '</option>';
 							}
 							?>
 						</select>
@@ -228,10 +247,11 @@ function stream_metrics() {
 
 			function applyFilter() {
 				strURL  = 'stream_metrics.php?header=false';
-				strURL += '&host='+$('#host').val();
+				strURL += '&host='+encodeURIComponent($('#host').val());
 				strURL += '&receiver='+$('#receiver').val();
-				strURL += '&class='+$('#class').val();
-				strURL += '&filter='+$('#filter').val();
+				strURL += '&class='+encodeURIComponent($('#class').val());
+				strURL += '&template='+$('#template').val();
+				strURL += '&filter='+encodeURIComponent($('#filter').val());
 				strURL += '&rows='+$('#rows').val();
 
 				loadIt(strURL);
@@ -262,7 +282,7 @@ function stream_metrics() {
 					applyFilter();
 				});
 
-				$('#host, #receiver, #rows, #class').change(function() {
+				$('#host, #receiver, #rows, #class, #template').change(function() {
 					applyFilter();
 				});
 
@@ -303,14 +323,19 @@ function stream_metrics() {
 		$sql_params[] = get_request_var('receiver');
 	}
 
-	if (get_request_var('host') > 0) {
+	if (get_request_var('host') != '-1' && get_request_var('host') != '') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' smu.host = ?';
 		$sql_params[] = get_request_var('host');
 	}
 
-	if (get_request_var('class') > 0) {
+	if (get_request_var('class') != '-1' && get_request_var('class') != '') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' smu.class = ?';
 		$sql_params[] = get_request_var('class');
+	}
+
+	if (get_request_var('template') != 'all') {
+		$sql_where .= ($sql_where != '' ? ' AND ' : 'WHERE ') . stream_metrics_template_sql() . ' = ?';
+		$sql_params[] = get_request_var('template');
 	}
 
 	$total_rows = db_fetch_cell_prepared("SELECT COUNT(*)
@@ -330,7 +355,7 @@ function stream_metrics() {
 
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$metrics = db_fetch_assoc_prepared("SELECT smu.*, sp.name AS provider_name, sr.name AS receiver_name
+	$metrics = db_fetch_assoc_prepared("SELECT smu.*, sp.name AS provider_name, sr.name AS receiver_name, " . stream_metrics_template_sql() . " AS template
 		FROM stream_metrics_last smu
 		LEFT JOIN stream_providers AS sp
 		ON sp.id = smu.provider_id
@@ -402,6 +427,12 @@ function stream_metrics() {
 			'sort'    => 'DESC',
 			'tip'     => __('The Value that was stored for the Metric.', 'stream')
 		),
+		'template_state' => array(
+			'display' => __('Template', 'stream'),
+			'align'   => 'left',
+			'sort'    => 'ASC',
+			'tip'     => __('Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle.', 'stream')
+		),
 		'last_observed' => array(
 			'display' => __('Last Observed', 'stream'),
 			'align'   => 'right',
@@ -429,18 +460,23 @@ function stream_metrics() {
 			form_selectable_cell(filter_value($m['host'], get_request_var('filter')), $id);
 			form_selectable_cell($m['host_id'], $id);
 			form_selectable_cell($m['interval_time'], $id);
-			form_selectable_cell(ucfirst($m['dstype']), $id);
-			form_selectable_cell($m['class'], $id);
-			form_selectable_cell($m['class_index'], $id);
-			form_selectable_cell($m['field'], $id);
-			form_selectable_cell($m['tags'], $id, '', 'white-space:pre-wrap');
+
+			// Classes, instances, fields, tags and values are named by the sender, so they are escaped
+			form_selectable_ecell(ucfirst($m['dstype']), $id);
+			form_selectable_ecell($m['class'], $id);
+			form_selectable_ecell($m['class_index'], $id);
+			form_selectable_ecell($m['field'], $id);
+			form_selectable_ecell($m['tags'], $id, '', 'white-space:pre-wrap');
 
 			if (is_numeric($m['value'])) {
 				form_selectable_cell(number_format_i18n($m['value']), $id, '', 'right');
 			} else {
-				form_selectable_cell($m['value'], $id, '', 'right');
+				form_selectable_ecell($m['value'], $id, '', 'right');
 			}
 
+			$template_classes = array('no_device' => 'deviceUnknown', 'no_template' => 'deviceDown', 'not_associated' => 'deviceRecovering', 'associated' => 'deviceUp', 'unchecked' => 'deviceUnknown');
+
+			form_selectable_cell(html_escape(stream_metrics_template_states()[$m['template']] ?? ''), $id, '', $template_classes[$m['template']] ?? '');
 			form_selectable_cell($m['last_observed'], $id, '', 'right');
 
 			form_end_row();
@@ -458,3 +494,44 @@ function stream_metrics() {
 	}
 }
 
+/**
+ * The template states Data Streams > Metrics filters by.
+ *
+ * @return array State => label.
+ */
+function stream_metrics_template_states(): array {
+	return array(
+		'all'            => __('All', 'stream'),
+		'no_template'    => __('No Graph Template', 'stream'),
+		'not_associated' => __('Template Not Associated', 'stream'),
+		'associated'     => __('Graphed', 'stream'),
+		'no_device'      => __('No Device', 'stream'),
+		'unchecked'      => __('Not Checked Yet', 'stream'),
+	);
+}
+
+/**
+ * The SQL expression of a metric's template state.
+ *
+ * @return string The expression, on stream_metrics_last AS smu.
+ */
+function stream_metrics_template_sql(): string {
+	return 'CASE
+		WHEN smu.host_id = 0 THEN "no_device"
+		WHEN smu.template_state = ' . STREAM_TEMPLATE_NONE . ' THEN "no_template"
+		WHEN smu.template_state = ' . STREAM_TEMPLATE_UNASSOCIATED . ' THEN "not_associated"
+		WHEN smu.template_state = ' . STREAM_TEMPLATE_ASSOCIATED . ' THEN "associated"
+		ELSE "unchecked"
+		END';
+}
+
+/**
+ * How many metrics are in each template state.
+ *
+ * @return array State => count.
+ */
+function stream_metrics_template_counts(): array {
+	return array_rekey(db_fetch_assoc('SELECT ' . stream_metrics_template_sql() . ' AS state, COUNT(*) AS total
+		FROM stream_metrics_last AS smu
+		GROUP BY 1'), 'state', 'total');
+}

@@ -1,31 +1,38 @@
 {
-    "tombstones": [],
-    "expected": [
-        "AGENTS.md",
-        "CHANGELOG.md",
-        "INFO",
-        "LICENSE",
-        "README.md",
+    "tombstones": [
         "composer.json",
         "composer.lock",
+        "includes/constants.php",
+        "vendor/"
+    ],
+    "expected": [
+        "AGENTS.md",
+        "catalogue/",
+        "CHANGELOG.md",
+        "contrib/",
         "examples/",
         "global.php",
         "includes/",
         "index.php",
+        "INFO",
+        "LICENSE",
         "locales/",
         "manifest.json",
         "poller_stream.php",
+        "README.md",
+        "resource/",
         "service/",
         "setup.php",
         "stream.php",
+        "stream_data_sources.php",
         "stream_devices.php",
         "stream_metrics.php",
         "stream_providers.php",
         "stream_receiver.php",
         "stream_receivers.php",
+        "stream_rules.php",
         "stream_templates.php",
-        "templates/",
-        "vendor/"
+        "templates/"
     ],
     "whitelist": []
 }

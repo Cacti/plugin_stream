@@ -1,7 +1,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2025 The Cacti Group                                 |
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -123,8 +123,10 @@ if (isset($poller_id) && $poller_id > 0) {
 	define('POLLER_ID', 1);
 }
 
-/* Define global paths */
-require(__DIR__ . '/../../include/global_path.php');
+/* Define global paths; Cacti 1.2.x has no global_path.php and needs only the paths set below */
+if (file_exists(__DIR__ . '/../../include/global_path.php')) {
+	require(__DIR__ . '/../../include/global_path.php');
+}
 
 /* Set the poller_id */
 if (isset($poller_id)) {
@@ -235,11 +237,15 @@ if (isset($input_whitelist)) {
 $no_http_header_files = array();
 
 /* include base modules */
-require_once(__DIR__ . '/vendor/autoload.php');
 require_once($config['library_path'] . '/database.php');
 require_once($config['library_path'] . '/functions.php');
 require_once($config['include_path'] . '/global_constants.php');
 require_once($config['include_path'] . '/vendor/autoload.php');
+
+/* as in Cacti's include/global.php, before global_languages.php needs them */
+require_once($config['library_path'] . '/html.php');
+require_once($config['library_path'] . '/html_utility.php');
+require_once($config['library_path'] . '/html_validate.php');
 
 $filename = get_current_page();
 

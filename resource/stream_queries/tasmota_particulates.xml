@@ -1,0 +1,37 @@
+<interface>
+	<name>Tasmota - Particulate Sensors</name>
+	<description>The Particulate Sensors that a Tasmota stream reports</description>
+	<stream>
+		<provider>tasmota</provider>
+		<catalogue>tasmota</catalogue>
+		<catalogue_class>PMS5003</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^PMS5003(-.+)?$</class_match>
+		<requires>PM2.5</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<PM1>
+			<name>PM1 atmospheric</name>
+			<direction>output</direction>
+			<query_name>PM1</query_name>
+		</PM1>
+		<PM2_5>
+			<name>PM2.5 atmospheric</name>
+			<direction>output</direction>
+			<query_name>PM2.5</query_name>
+		</PM2_5>
+		<PM10>
+			<name>PM10 atmospheric</name>
+			<direction>output</direction>
+			<query_name>PM10</query_name>
+		</PM10>
+	</fields>
+</interface>

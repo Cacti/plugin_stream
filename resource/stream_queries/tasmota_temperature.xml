@@ -1,0 +1,32 @@
+<interface>
+	<name>Tasmota - Temperature Sensors</name>
+	<description>The Temperature Sensors that a Tasmota stream reports</description>
+	<stream>
+		<provider>tasmota</provider>
+		<catalogue>tasmota</catalogue>
+		<catalogue_class>BME680</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^(DS18B20|DS18S20|BME280|BMP280|BME680|AM2301|DHT11|DHT22|SHT3X|SHT4X|SI7021|HTU21|SCD30|SCD40|ESP32)(-.+)?$</class_match>
+		<requires>Temperature</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<Temperature>
+			<name>Temperature in degrees C (F is converted)</name>
+			<direction>output</direction>
+			<query_name>Temperature</query_name>
+		</Temperature>
+		<DewPoint>
+			<name>Dew point calculated by Tasmota</name>
+			<direction>output</direction>
+			<query_name>DewPoint</query_name>
+		</DewPoint>
+	</fields>
+</interface>

@@ -1,0 +1,31 @@
+<interface>
+	<name>Shelly - Light</name>
+	<description>The Light that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>light</class>
+		<index_source>class_index</index_source>
+		<requires>apower</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Light</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<apower>
+			<name>Instantaneous active power</name>
+			<direction>output</direction>
+			<query_name>apower</query_name>
+		</apower>
+		<brightness>
+			<name>Gen2+ brightness</name>
+			<direction>output</direction>
+			<query_name>brightness</query_name>
+		</brightness>
+	</fields>
+</interface>

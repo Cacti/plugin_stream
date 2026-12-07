@@ -1,0 +1,76 @@
+<interface>
+	<name>Shelly - Three Phase Meter</name>
+	<description>The Three Phase Meter that a Shelly stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>em</class>
+		<index_source>class_index</index_source>
+		<requires>total_act_power</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Meter</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<a_act_power>
+			<name>Phase A active power</name>
+			<direction>output</direction>
+			<query_name>a_act_power</query_name>
+		</a_act_power>
+		<b_act_power>
+			<name>Phase B active power</name>
+			<direction>output</direction>
+			<query_name>b_act_power</query_name>
+		</b_act_power>
+		<c_act_power>
+			<name>Phase C active power</name>
+			<direction>output</direction>
+			<query_name>c_act_power</query_name>
+		</c_act_power>
+		<total_act_power>
+			<name>Total active power</name>
+			<direction>output</direction>
+			<query_name>total_act_power</query_name>
+		</total_act_power>
+		<a_voltage>
+			<name>Phase A voltage</name>
+			<direction>output</direction>
+			<query_name>a_voltage</query_name>
+		</a_voltage>
+		<b_voltage>
+			<name>Phase B voltage</name>
+			<direction>output</direction>
+			<query_name>b_voltage</query_name>
+		</b_voltage>
+		<c_voltage>
+			<name>Phase C voltage</name>
+			<direction>output</direction>
+			<query_name>c_voltage</query_name>
+		</c_voltage>
+		<a_current>
+			<name>Phase A current</name>
+			<direction>output</direction>
+			<query_name>a_current</query_name>
+		</a_current>
+		<b_current>
+			<name>Phase B current</name>
+			<direction>output</direction>
+			<query_name>b_current</query_name>
+		</b_current>
+		<c_current>
+			<name>Phase C current</name>
+			<direction>output</direction>
+			<query_name>c_current</query_name>
+		</c_current>
+		<n_current>
+			<name>Neutral current</name>
+			<direction>output</direction>
+			<query_name>n_current</query_name>
+		</n_current>
+	</fields>
+</interface>

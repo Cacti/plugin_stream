@@ -1,0 +1,27 @@
+<interface>
+	<name>Tasmota - Humidity Sensors</name>
+	<description>The Humidity Sensors that a Tasmota stream reports</description>
+	<stream>
+		<provider>tasmota</provider>
+		<catalogue>tasmota</catalogue>
+		<catalogue_class>BME680</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^(BME280|BME680|AM2301|DHT11|DHT22|SHT3X|SHT4X|SI7021|HTU21|SCD30|SCD40)(-.+)?$</class_match>
+		<requires>Humidity</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<Humidity>
+			<name>Relative humidity</name>
+			<direction>output</direction>
+			<query_name>Humidity</query_name>
+		</Humidity>
+	</fields>
+</interface>

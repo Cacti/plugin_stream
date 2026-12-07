@@ -1,0 +1,31 @@
+<interface>
+	<name>Cisco NX-OS - Power Supplies</name>
+	<description>The Power Supplies that a Cisco NX-OS stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>sys/ch</class>
+		<index_source>class_index</index_source>
+		<requires>pOut</requires>
+	</stream>
+	<index_order>dn</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<dn>
+			<name>Power Supply</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</dn>
+		<pIn>
+			<name>PSU input power (eqptPsu)</name>
+			<direction>output</direction>
+			<query_name>pIn</query_name>
+		</pIn>
+		<pOut>
+			<name>PSU output power (eqptPsu)</name>
+			<direction>output</direction>
+			<query_name>pOut</query_name>
+		</pOut>
+	</fields>
+</interface>

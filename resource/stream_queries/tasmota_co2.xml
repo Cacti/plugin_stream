@@ -1,0 +1,27 @@
+<interface>
+	<name>Tasmota - CO2 Sensors</name>
+	<description>The CO2 Sensors that a Tasmota stream reports</description>
+	<stream>
+		<provider>tasmota</provider>
+		<catalogue>tasmota</catalogue>
+		<catalogue_class>SCD30</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^(SCD30|SCD40)(-.+)?$</class_match>
+		<requires>CarbonDioxide</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<CarbonDioxide>
+			<name>CO2 concentration</name>
+			<direction>output</direction>
+			<query_name>CarbonDioxide</query_name>
+		</CarbonDioxide>
+	</fields>
+</interface>

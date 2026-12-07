@@ -1,0 +1,35 @@
+<interface>
+	<name>Cisco IOS XR - Memory</name>
+	<description>The Memory that a Cisco IOS XR stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XR-nto-misc-oper:memory-summary/nodes/node/summary</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>node_name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<node_name>
+			<name>Node</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</node_name>
+		<ram_memory>
+			<name>Physical memory</name>
+			<direction>output</direction>
+			<query_name>ram_memory</query_name>
+		</ram_memory>
+		<free_physical_memory>
+			<name>Free physical memory</name>
+			<direction>output</direction>
+			<query_name>free_physical_memory</query_name>
+		</free_physical_memory>
+		<free_application_memory>
+			<name>Free application memory</name>
+			<direction>output</direction>
+			<query_name>free_application_memory</query_name>
+		</free_application_memory>
+	</fields>
+</interface>

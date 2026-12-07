@@ -1,0 +1,25 @@
+<interface>
+	<name>StatsD - Sets</name>
+	<description>The Sets that a StatsD stream reports</description>
+	<stream>
+		<provider>statsd</provider>
+		<catalogue>statsd</catalogue>
+		<class>statsd_set</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>metric</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<metric>
+			<name>Metric</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</metric>
+		<count>
+			<name>Unique values received in the flush interval; the set is emptied after every flush (graphite stats.sets.&lt;name&gt;.count)</name>
+			<direction>output</direction>
+			<query_name>count</query_name>
+		</count>
+	</fields>
+</interface>

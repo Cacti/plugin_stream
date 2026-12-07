@@ -1,0 +1,31 @@
+<interface>
+	<name>Shelly Gen1 - Relay Power</name>
+	<description>The Relay Power that a Shelly Gen1 stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>relay</class>
+		<index_source>class_index</index_source>
+		<requires>power</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Relay</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<power>
+			<name>relay/&lt;i&gt;/power: instantaneous power</name>
+			<direction>output</direction>
+			<query_name>power</query_name>
+		</power>
+		<energy>
+			<name>relay/&lt;i&gt;/energy: energy counter in watt-minutes since boot, resets on reboot</name>
+			<direction>output</direction>
+			<query_name>energy</query_name>
+		</energy>
+	</fields>
+</interface>

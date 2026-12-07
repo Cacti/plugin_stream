@@ -1,7 +1,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2025 The Cacti Group                                 |
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -13,7 +13,7 @@
  | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
  | GNU General Public License for more details.                            |
  +-------------------------------------------------------------------------+
- | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
  +-------------------------------------------------------------------------+
  | This code is designed, written, and maintained by the Cacti Group. See  |
  | about.php and/or the AUTHORS file for specific developer information.   |
@@ -39,6 +39,9 @@ it('does not log broker credentials and still authenticates with them', function
 		unlink($file);
 	}
 
+	// The receiver subscribes to the topic filters iot.php works out
+	require_once __DIR__ . '/../../includes/iot.php';
+
 	if (!class_exists('MqttClient', false)) {
 		class MqttClient {
 			public function __construct($server, $port, $id) {}
@@ -58,7 +61,7 @@ it('does not log broker credentials and still authenticates with them', function
 	$GLOBALS['reload'] = false;
 	$GLOBALS['taskname'] = 'test';
 	$GLOBALS['config']['poller_id'] = 1;
-	$receiver = array('server' => 'broker.invalid', 'port' => 1883, 'username' => 'synthetic-user', 'password' => 'synthetic-secret-do-not-log', 'topic' => 'test');
+	$receiver = array('id' => 1, 'server' => 'broker.invalid', 'port' => 1883, 'username' => 'synthetic-user', 'password' => 'synthetic-secret-do-not-log', 'topic' => 'test');
 	ob_start();
 	try {
 		start_mqtt_receiver($receiver);

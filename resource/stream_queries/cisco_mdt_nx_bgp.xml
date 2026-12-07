@@ -1,0 +1,46 @@
+<interface>
+	<name>Cisco NX-OS - BGP Peers</name>
+	<description>The BGP Peers that a Cisco NX-OS stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>sys/bgp</class>
+		<index_source>class_index</index_source>
+		<requires>msgRcvd|acceptedPaths</requires>
+	</stream>
+	<index_order>dn</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<dn>
+			<name>Peer</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</dn>
+		<acceptedPaths>
+			<name>Accepted paths (bgpPeerAfEntry)</name>
+			<direction>output</direction>
+			<query_name>acceptedPaths</query_name>
+		</acceptedPaths>
+		<pfxSent>
+			<name>Prefixes sent (bgpPeerAfEntry)</name>
+			<direction>output</direction>
+			<query_name>pfxSent</query_name>
+		</pfxSent>
+		<updateRcvd>
+			<name>Updates received</name>
+			<direction>output</direction>
+			<query_name>updateRcvd</query_name>
+		</updateRcvd>
+		<updateSent>
+			<name>Updates sent</name>
+			<direction>output</direction>
+			<query_name>updateSent</query_name>
+		</updateSent>
+		<msgRcvd>
+			<name>Messages received (bgpPeerEntryStats)</name>
+			<direction>output</direction>
+			<query_name>msgRcvd</query_name>
+		</msgRcvd>
+	</fields>
+</interface>

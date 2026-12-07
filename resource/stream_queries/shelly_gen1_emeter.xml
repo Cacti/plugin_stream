@@ -1,0 +1,56 @@
+<interface>
+	<name>Shelly Gen1 - Energy Meter</name>
+	<description>The Energy Meter that a Shelly Gen1 stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<class>emeter</class>
+		<index_source>class_index</index_source>
+		<requires>power</requires>
+	</stream>
+	<index_order>id</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<id>
+			<name>Meter</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</id>
+		<power>
+			<name>Active power, negative when returning</name>
+			<direction>output</direction>
+			<query_name>power</query_name>
+		</power>
+		<reactive_power>
+			<name>Reactive power</name>
+			<direction>output</direction>
+			<query_name>reactive_power</query_name>
+		</reactive_power>
+		<voltage>
+			<name>Voltage</name>
+			<direction>output</direction>
+			<query_name>voltage</query_name>
+		</voltage>
+		<current>
+			<name>Current (3EM)</name>
+			<direction>output</direction>
+			<query_name>current</query_name>
+		</current>
+		<pf>
+			<name>Power factor (3EM)</name>
+			<direction>output</direction>
+			<query_name>pf</query_name>
+		</pf>
+		<total>
+			<name>Cumulative energy in Wh, kept across reboots</name>
+			<direction>output</direction>
+			<query_name>total</query_name>
+		</total>
+		<total_returned>
+			<name>Cumulative returned energy in Wh</name>
+			<direction>output</direction>
+			<query_name>total_returned</query_name>
+		</total_returned>
+	</fields>
+</interface>

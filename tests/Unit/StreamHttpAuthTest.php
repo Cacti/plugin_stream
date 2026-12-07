@@ -1,0 +1,139 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Unit coverage for the optional bearer token of HTTP/HTTPS receivers.
+ */
+
+beforeAll(function () {
+	require_once __DIR__ . '/../../includes/functions.php';
+});
+
+beforeEach(function () {
+	$this->server = $_SERVER;
+
+	unset($_SERVER['HTTP_AUTHORIZATION'], $_SERVER['REDIRECT_HTTP_AUTHORIZATION']);
+});
+
+afterEach(function () {
+	$_SERVER = $this->server;
+});
+
+it('rejects every request when the receiver has no token', function () {
+	expect(stream_http_request_authorized(array('token' => '')))->toBeFalse();
+
+	$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ';
+	expect(stream_http_request_authorized(array('token' => '')))->toBeFalse();
+	expect(stream_http_request_authorized(array()))->toBeFalse();
+});
+
+it('accepts data only on receivers with a token or broker credentials other than guest/guest', function () {
+	expect(stream_receiver_auth_problem(array('method' => 'http', 'token' => '')))->not->toBe('')
+		->and(stream_receiver_auth_problem(array('method' => 'http', 'token' => 's3cr3t')))->toBe('')
+		->and(stream_receiver_auth_problem(array('method' => 'mqtt', 'username' => '', 'password' => '')))->not->toBe('')
+		->and(stream_receiver_auth_problem(array('method' => 'mqtt', 'username' => 'cacti', 'password' => '')))->not->toBe('')
+		->and(stream_receiver_auth_problem(array('method' => 'amqp', 'username' => 'guest', 'password' => 'guest')))->not->toBe('')
+		->and(stream_receiver_auth_problem(array('method' => 'amqp', 'username' => 'cacti', 'password' => 'pw')))->toBe('')
+		->and(stream_receiver_auth_problem(array('method' => 'mqtt', 'username' => 'guest', 'password' => 'long-random')))->toBe('');
+});
+
+it('runs only the daemon receivers that have their credentials', function () {
+	stream_test_reset_db();
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_receivers AS sr\s+INNER JOIN stream_providers/', array(
+			array('id' => 2, 'name' => 'Telegraf MQTT', 'method' => 'mqtt', 'username' => 'guest', 'password' => 'guest'),
+			array('id' => 5, 'name' => 'StatsD UDP', 'method' => 'udp', 'username' => '', 'password' => ''),
+			array('id' => 6, 'name' => 'Broker', 'method' => 'amqp', 'username' => 'cacti', 'password' => 'pw'),
+		)),
+	);
+
+	expect(array_column(stream_daemon_receivers(1), 'id'))->toBe(array(5, 6));
+	expect(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('Stream Receiver 2 (Telegraf MQTT) is not started');
+
+	stream_test_reset_db();
+});
+
+it('creates the built-in receivers disabled, without guest credentials, and UDP on 127.0.0.1 only', function () {
+	require_once __DIR__ . '/../../includes/database.php';
+
+	stream_test_reset_db();
+
+	// Every later provider is new, so each gets its receiver
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT id FROM stream_providers WHERE hash/', 40),
+		array('/SELECT COUNT\(\*\) FROM stream_receivers WHERE provider_id/', 0),
+	);
+
+	stream_setup_table();
+
+	$inserts = array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] == 'db_execute_prepared' && preg_match('/INSERT (IGNORE )?INTO stream_receivers/', $call['sql']);
+	});
+
+	expect($inserts)->toHaveCount(15);
+
+	foreach ($inserts as $call) {
+		$params = $call['params'];
+
+		// The columns after the name: enabled, server, port, username, password
+		$name = array_search(true, array_map(fn ($p) => is_string($p) && preg_match('/(HTTP|MQTT|AMQP|UDP)/', $p) === 1, $params), true);
+
+		expect($params[$name + 1])->toBe('')
+			->and($params[$name + 4])->toBe('')
+			->and($params[$name + 5])->toBe('');
+
+		if ($params[$name] == 'StatsD UDP') {
+			expect($params[$name + 2])->toBe('127.0.0.1');
+		}
+	}
+
+	expect($GLOBALS['__test_config']['stream_attach'])->toBe('off');
+
+	stream_test_reset_db();
+});
+
+it('accepts a request with the same bearer token', function () {
+	$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer s3cr3t-Token_1';
+
+	expect(stream_http_request_authorized(array('token' => 's3cr3t-Token_1')))->toBeTrue();
+});
+
+it('reads the token from the header Apache passes on after a rewrite', function () {
+	$_SERVER['REDIRECT_HTTP_AUTHORIZATION'] = 'bearer s3cr3t';
+
+	expect(stream_request_bearer_token())->toBe('s3cr3t');
+});
+
+it('rejects a missing, different or non bearer token', function () {
+	$receiver = array('token' => 's3cr3t');
+
+	expect(stream_http_request_authorized($receiver))->toBeFalse();
+
+	$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer wrong';
+	expect(stream_http_request_authorized($receiver))->toBeFalse();
+
+	$_SERVER['HTTP_AUTHORIZATION'] = 'Basic s3cr3t';
+	expect(stream_http_request_authorized($receiver))->toBeFalse();
+});

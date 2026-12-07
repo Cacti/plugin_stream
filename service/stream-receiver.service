@@ -24,7 +24,11 @@ Description=Stream Receiver Service for Cacti
 After=network.target mariadb.service
  
 [Service]
-User=apache
+# The service drops from root to the account Cacti's poller uses: the owner
+# of Cacti's rra directory, or apache, www-data, www, nginx, wwwrun or http,
+# whichever exists first.  To choose it, uncomment and set one of these:
+#User=apache
+#Environment=STREAM_SERVICE_USER=apache
 TimeoutStartSec=0
 Type=simple
 KillMode=process

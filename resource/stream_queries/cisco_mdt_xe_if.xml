@@ -1,0 +1,57 @@
+<interface>
+	<name>Cisco IOS XE - Interfaces</name>
+	<description>The Interfaces that a Cisco IOS XE stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XE-interfaces-oper:interfaces/interface</class>
+		<index_source>class_index</index_source>
+		<requires>statistics/in_octets</requires>
+		<overlaps>snmp_interface</overlaps>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Interface</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<statistics_in_octets>
+			<name>Octets received</name>
+			<direction>output</direction>
+			<query_name>statistics/in_octets</query_name>
+		</statistics_in_octets>
+		<statistics_out_octets_64>
+			<name>Octets sent (64 bit)</name>
+			<direction>output</direction>
+			<query_name>statistics/out_octets_64</query_name>
+		</statistics_out_octets_64>
+		<statistics_in_unicast_pkts>
+			<name>Unicast packets received</name>
+			<direction>output</direction>
+			<query_name>statistics/in_unicast_pkts</query_name>
+		</statistics_in_unicast_pkts>
+		<statistics_out_unicast_pkts>
+			<name>Unicast packets sent</name>
+			<direction>output</direction>
+			<query_name>statistics/out_unicast_pkts</query_name>
+		</statistics_out_unicast_pkts>
+		<statistics_out_errors>
+			<name>Outbound packets with errors</name>
+			<direction>output</direction>
+			<query_name>statistics/out_errors</query_name>
+		</statistics_out_errors>
+		<statistics_out_discards>
+			<name>Outbound packets discarded</name>
+			<direction>output</direction>
+			<query_name>statistics/out_discards</query_name>
+		</statistics_out_discards>
+		<statistics_in_crc_errors>
+			<name>Inbound frames with CRC errors</name>
+			<direction>output</direction>
+			<query_name>statistics/in_crc_errors</query_name>
+		</statistics_in_crc_errors>
+	</fields>
+</interface>

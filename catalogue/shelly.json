@@ -1,0 +1,1546 @@
+{
+  "schema": 1,
+  "provider": "shelly",
+  "name": "Shelly (Gen1 MQTT and Gen2+/Gen3/Gen4 RPC over MQTT)",
+  "version": "Gen1 firmware 1.14, Gen2+ firmware 1.x",
+  "generated_by": "curated",
+  "transports": [
+    "mqtt",
+    "https"
+  ],
+  "formats": [
+    "text",
+    "json"
+  ],
+  "notes": [
+    "Gen1 topics: shellies/<model>-<deviceid>/<component>/<i>/<field> with one plain text value per topic (shellies/shelly1pm-A1B2C3/relay/0/power 45.3, .../relay/0/energy 12345, .../relay/0 on). Mapping: class = component (relay, emeter, roller, light/white), class_index = <device>/<i> (device_channel), field = last topic level, or state for the bare channel topic. Battery sensors use shellies/<device>/sensor/<field> (class sensor, class_index = device). on/off, open/close and true/false map to 1/0. shellies/<device>/online is the LWT; shellies/<device>/announce and /info carry JSON status.",
+    "Gen2+ (Plus, Pro, Gen3, Gen4, Wave Pro) topics with MQTT enabled: <prefix>/status/<component>:<id> carries the full JSON status of one component when \"Generic status update over MQTT\" is enabled (e.g. shellyplus1pm-a8032ab12345/status/switch:0 {\"id\":0,\"output\":true,\"apower\":45.3,\"voltage\":231.2,\"current\":0.21,\"aenergy\":{\"total\":11.679,\"by_minute\":[0,0,0],\"minute_ts\":1654511972},\"temperature\":{\"tC\":53.3,\"tF\":127.9}}); <prefix>/events/rpc carries NotifyStatus / NotifyFullStatus frames {\"src\":\"<prefix>\",\"dst\":\"<prefix>/events\",\"method\":\"NotifyStatus\",\"params\":{\"ts\":1654511972.1,\"switch:0\":{\"id\":0,\"apower\":46.1}}} with only the changed keys; <prefix>/online is the LWT. <prefix> defaults to the device id (<model>-<mac>). Mapping: class = component type (the part before the colon), class_index = <prefix>/<component>:<id> (device_component), field = status key with nested objects joined by _ (aenergy.total -> aenergy_total, temperature.tC -> temperature_tC, battery.percent -> battery_percent). Arrays (aenergy.by_minute) and text keys (source, errors) are ignored.",
+    "Gen2+ devices can also push over HTTPS with outbound webhooks/scripts (Shelly.call HTTP.POST) or the Outbound WebSocket, so the HTTPS endpoint with a bearer token can receive the same status JSON from a script.",
+    "Types: the API documents units but no counter flag. Cumulative energy counters are DERIVE min 0: Gen2+ aenergy.total / ret_aenergy.total and emdata/em1data totals are Wh floats persisted across reboots (reset with ResetCounters); Gen1 emeter total/total_returned are Wh kept across reboots; Gen1 relay/roller/light energy and emeter energy are watt-minutes since boot and reset on every reboot. counts.on_time, counts.switch_on and input counts.total are DERIVE too. Power, voltage, current, pf, frequency, temperature, humidity, battery and positions are GAUGE.",
+    "RRDtool COUNTER/DERIVE only accept integers. Energy totals sent in Wh with decimals (Gen2+ aenergy/ret_aenergy, emdata, em1data, Gen1 emeter total/total_returned) carry scale 1000: the receiver multiplies by 1000 and rounds, storing mWh (the unit key is the stored unit). Gen1 watt-minute counters and counts are integers and have no scale. Gen1 relay energy in Wmin: DERIVE rate x60 gives watts.",
+    "Auth: MQTT user/password, TLS (Gen2+ supports user CA or default CA bundle, mqtts on 8883); Gen1 has no TLS for MQTT. Gen2+ can also connect to Shelly Cloud only, in which case nothing is published locally."
+  ],
+  "references": [
+    "https://shelly-api-docs.shelly.cloud/gen1/",
+    "https://shelly-api-docs.shelly.cloud/gen2/General/RPCChannels#mqtt",
+    "https://shelly-api-docs.shelly.cloud/gen2/General/Notifications",
+    "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Mqtt",
+    "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Switch/"
+  ],
+  "classes": [
+    {
+      "class": "relay",
+      "plugin": "Shelly Gen1 (1PM, 2.5, Plug S, Dimmer)",
+      "category": "Power",
+      "description": "Gen1 relay channel: shellies/<device>/relay/<i>[/power|/energy] (plain text values)",
+      "index": "device_channel",
+      "tags": [
+        "device"
+      ],
+      "popular": true,
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen1/"
+      ],
+      "fields": [
+        {
+          "field": "state",
+          "ds_name": "state",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "shellies/<device>/relay/<i>: on/off mapped to 1/0"
+        },
+        {
+          "field": "power",
+          "ds_name": "power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "relay/<i>/power: instantaneous power"
+        },
+        {
+          "field": "energy",
+          "ds_name": "energy",
+          "type": "DERIVE",
+          "unit": "Wmin",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "relay/<i>/energy: energy counter in watt-minutes since boot, resets on reboot"
+        },
+        {
+          "field": "overpower",
+          "ds_name": "overpower",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "relay/<i>/overpower (1PM, 2.5, Plug)"
+        }
+      ]
+    },
+    {
+      "class": "emeter",
+      "plugin": "Shelly Gen1 EM / 3EM",
+      "category": "Power",
+      "description": "Gen1 energy meter channel: shellies/<device>/emeter/<i>/<field> (Shelly EM, 3EM)",
+      "index": "device_channel",
+      "tags": [
+        "device"
+      ],
+      "popular": true,
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen1/"
+      ],
+      "fields": [
+        {
+          "field": "power",
+          "ds_name": "power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Active power, negative when returning"
+        },
+        {
+          "field": "reactive_power",
+          "ds_name": "reactive_power",
+          "type": "GAUGE",
+          "unit": "var",
+          "value_type": "float",
+          "description": "Reactive power"
+        },
+        {
+          "field": "pf",
+          "ds_name": "pf",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Power factor (3EM)"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Voltage"
+        },
+        {
+          "field": "current",
+          "ds_name": "current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Current (3EM)"
+        },
+        {
+          "field": "total",
+          "ds_name": "total",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Cumulative energy in Wh, kept across reboots"
+        },
+        {
+          "field": "total_returned",
+          "ds_name": "total_returned",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Cumulative returned energy in Wh"
+        },
+        {
+          "field": "energy",
+          "ds_name": "energy",
+          "type": "DERIVE",
+          "unit": "Wmin",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Energy in watt-minutes since boot, resets on reboot (EM)"
+        },
+        {
+          "field": "returned_energy",
+          "ds_name": "returned_energy",
+          "type": "DERIVE",
+          "unit": "Wmin",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Returned energy in watt-minutes since boot (EM)"
+        }
+      ]
+    },
+    {
+      "class": "roller",
+      "plugin": "Shelly Gen1 2.5",
+      "category": "Power",
+      "description": "Gen1 roller shutter: shellies/<device>/roller/<i>[/pos|/power|/energy] (Shelly 2.5 roller mode)",
+      "index": "device_channel",
+      "tags": [
+        "device"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen1/"
+      ],
+      "fields": [
+        {
+          "field": "pos",
+          "ds_name": "pos",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": -1,
+          "max": 100,
+          "value_type": "integer",
+          "description": "roller/<i>/pos: position, -1 when not calibrated"
+        },
+        {
+          "field": "power",
+          "ds_name": "power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "roller/<i>/power"
+        },
+        {
+          "field": "energy",
+          "ds_name": "energy",
+          "type": "DERIVE",
+          "unit": "Wmin",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "roller/<i>/energy: watt-minutes since boot"
+        }
+      ]
+    },
+    {
+      "class": "light",
+      "plugin": "Shelly Gen1 Dimmer / RGBW2, Gen2+ Light",
+      "category": "Power",
+      "description": "Light channel: Gen1 shellies/<device>/light/<i>/<field> (Dimmer, RGBW2, Bulb; white/<i> on RGBW2 white mode) and Gen2+ light:<id> (Dimmer Gen3, Plus RGBW PM)",
+      "index": "device_channel",
+      "tags": [
+        "device"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen1/",
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Light/"
+      ],
+      "fields": [
+        {
+          "field": "state",
+          "ds_name": "state",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Gen1 light/<i>: on/off mapped to 1/0"
+        },
+        {
+          "field": "power",
+          "ds_name": "power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Gen1 light/<i>/power"
+        },
+        {
+          "field": "energy",
+          "ds_name": "energy",
+          "type": "DERIVE",
+          "unit": "Wmin",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Gen1 light/<i>/energy: watt-minutes since boot"
+        },
+        {
+          "field": "output",
+          "ds_name": "output",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Gen2+ output on"
+        },
+        {
+          "field": "brightness",
+          "ds_name": "brightness",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Gen2+ brightness"
+        },
+        {
+          "field": "apower",
+          "ds_name": "apower",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Instantaneous active power"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Voltage"
+        },
+        {
+          "field": "current",
+          "ds_name": "current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Current"
+        },
+        {
+          "field": "pf",
+          "ds_name": "pf",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Power factor"
+        },
+        {
+          "field": "freq",
+          "ds_name": "freq",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Network frequency"
+        },
+        {
+          "field": "aenergy_total",
+          "ds_name": "aenergy_total",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "aenergy.total: cumulative active energy, sent in Wh with 3 decimals, stored x1000 as mWh"
+        },
+        {
+          "field": "temperature_tC",
+          "ds_name": "temperature_tC",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "temperature.tC: device temperature"
+        }
+      ]
+    },
+    {
+      "class": "sensor",
+      "plugin": "Shelly Gen1 H&T / Flood / DW2",
+      "category": "Sensors",
+      "description": "Gen1 battery sensors: shellies/<device>/sensor/<field> (H&T, Flood, Door/Window, Motion)",
+      "index": "device",
+      "tags": [
+        "device"
+      ],
+      "popular": true,
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen1/"
+      ],
+      "fields": [
+        {
+          "field": "temperature",
+          "ds_name": "temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature"
+        },
+        {
+          "field": "humidity",
+          "ds_name": "humidity",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        },
+        {
+          "field": "battery",
+          "ds_name": "battery",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Battery level"
+        },
+        {
+          "field": "lux",
+          "ds_name": "lux",
+          "type": "GAUGE",
+          "unit": "lux",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Illuminance (Door/Window)"
+        },
+        {
+          "field": "tilt",
+          "ds_name": "tilt",
+          "type": "GAUGE",
+          "unit": "degrees",
+          "min": 0,
+          "max": 180,
+          "value_type": "integer",
+          "description": "Tilt (Door/Window)"
+        },
+        {
+          "field": "flood",
+          "ds_name": "flood",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Flood detected (Flood)"
+        },
+        {
+          "field": "motion",
+          "ds_name": "motion",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Motion detected (Motion)"
+        },
+        {
+          "field": "vibration",
+          "ds_name": "vibration",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Vibration detected"
+        },
+        {
+          "field": "state",
+          "ds_name": "state",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "open/close mapped to 1/0 (Door/Window)"
+        }
+      ]
+    },
+    {
+      "class": "device",
+      "plugin": "Shelly Gen1",
+      "category": "IoT",
+      "description": "Gen1 device level topics: shellies/<device>/temperature, overtemperature, voltage",
+      "index": "device",
+      "tags": [
+        "device"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen1/"
+      ],
+      "fields": [
+        {
+          "field": "temperature",
+          "ds_name": "temperature",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Internal temperature"
+        },
+        {
+          "field": "overtemperature",
+          "ds_name": "overtemperature",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "1 when the device is over temperature"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Supply voltage (Shelly 1PM/2.5)"
+        }
+      ]
+    },
+    {
+      "class": "switch",
+      "plugin": "Shelly Gen2+ Switch",
+      "category": "Power",
+      "description": "Gen2+/Gen3/Gen4 switch component switch:<id> (Plus/Pro 1PM, 2PM, Plug S, Mini PM)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "popular": true,
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Switch/"
+      ],
+      "fields": [
+        {
+          "field": "output",
+          "ds_name": "output",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Output on"
+        },
+        {
+          "field": "apower",
+          "ds_name": "apower",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Instantaneous active power"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Voltage"
+        },
+        {
+          "field": "current",
+          "ds_name": "current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Current"
+        },
+        {
+          "field": "pf",
+          "ds_name": "pf",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Power factor"
+        },
+        {
+          "field": "freq",
+          "ds_name": "freq",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Network frequency"
+        },
+        {
+          "field": "aenergy_total",
+          "ds_name": "aenergy_total",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "aenergy.total: cumulative active energy, sent in Wh with 3 decimals, stored x1000 as mWh"
+        },
+        {
+          "field": "ret_aenergy_total",
+          "ds_name": "ret_aenergy_total",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "ret_aenergy.total: cumulative returned active energy (Wh)"
+        },
+        {
+          "field": "temperature_tC",
+          "ds_name": "temperature_tC",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "temperature.tC: device temperature"
+        },
+        {
+          "field": "counts_on_time",
+          "ds_name": "counts_on_time",
+          "type": "DERIVE",
+          "unit": "minutes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "counts.on_time: accumulated ON time"
+        },
+        {
+          "field": "counts_switch_on",
+          "ds_name": "counts_switch_on",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "counts.switch_on: OFF to ON cycles"
+        }
+      ]
+    },
+    {
+      "class": "cover",
+      "plugin": "Shelly Gen2+ Cover",
+      "category": "Power",
+      "description": "Gen2+ cover component cover:<id> (Plus/Pro 2PM in cover mode)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Cover/"
+      ],
+      "fields": [
+        {
+          "field": "apower",
+          "ds_name": "apower",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Instantaneous active power"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Voltage"
+        },
+        {
+          "field": "current",
+          "ds_name": "current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Current"
+        },
+        {
+          "field": "pf",
+          "ds_name": "pf",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Power factor"
+        },
+        {
+          "field": "freq",
+          "ds_name": "freq",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Network frequency"
+        },
+        {
+          "field": "aenergy_total",
+          "ds_name": "aenergy_total",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "aenergy.total: cumulative active energy, sent in Wh with 3 decimals, stored x1000 as mWh"
+        },
+        {
+          "field": "temperature_tC",
+          "ds_name": "temperature_tC",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "temperature.tC: device temperature"
+        },
+        {
+          "field": "current_pos",
+          "ds_name": "current_pos",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "Current position when calibrated"
+        }
+      ]
+    },
+    {
+      "class": "pm1",
+      "plugin": "Shelly Gen2+ PM1",
+      "category": "Power",
+      "description": "Gen2+ power meter component pm1:<id> (Plus PM Mini, Pro 4PM channels)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "popular": true,
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/PM1/"
+      ],
+      "fields": [
+        {
+          "field": "apower",
+          "ds_name": "apower",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Instantaneous active power"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Voltage"
+        },
+        {
+          "field": "current",
+          "ds_name": "current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Current"
+        },
+        {
+          "field": "pf",
+          "ds_name": "pf",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Power factor"
+        },
+        {
+          "field": "freq",
+          "ds_name": "freq",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Network frequency"
+        },
+        {
+          "field": "aenergy_total",
+          "ds_name": "aenergy_total",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "aenergy.total: cumulative active energy, sent in Wh with 3 decimals, stored x1000 as mWh"
+        },
+        {
+          "field": "ret_aenergy_total",
+          "ds_name": "ret_aenergy_total",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "ret_aenergy.total: cumulative returned active energy (Wh)"
+        }
+      ]
+    },
+    {
+      "class": "em",
+      "plugin": "Shelly Gen2+ EM",
+      "category": "Power",
+      "description": "Gen2+ three phase energy meter em:<id> (Pro 3EM, 3EM-63)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "popular": true,
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/EM/"
+      ],
+      "fields": [
+        {
+          "field": "a_current",
+          "ds_name": "a_current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase A current"
+        },
+        {
+          "field": "a_voltage",
+          "ds_name": "a_voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase A voltage"
+        },
+        {
+          "field": "a_act_power",
+          "ds_name": "a_act_power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Phase A active power"
+        },
+        {
+          "field": "a_aprt_power",
+          "ds_name": "a_aprt_power",
+          "type": "GAUGE",
+          "unit": "VA",
+          "value_type": "float",
+          "description": "Phase A apparent power"
+        },
+        {
+          "field": "a_pf",
+          "ds_name": "a_pf",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Phase A power factor"
+        },
+        {
+          "field": "a_freq",
+          "ds_name": "a_freq",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase A frequency"
+        },
+        {
+          "field": "b_current",
+          "ds_name": "b_current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase B current"
+        },
+        {
+          "field": "b_voltage",
+          "ds_name": "b_voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase B voltage"
+        },
+        {
+          "field": "b_act_power",
+          "ds_name": "b_act_power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Phase B active power"
+        },
+        {
+          "field": "b_aprt_power",
+          "ds_name": "b_aprt_power",
+          "type": "GAUGE",
+          "unit": "VA",
+          "value_type": "float",
+          "description": "Phase B apparent power"
+        },
+        {
+          "field": "b_pf",
+          "ds_name": "b_pf",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Phase B power factor"
+        },
+        {
+          "field": "b_freq",
+          "ds_name": "b_freq",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase B frequency"
+        },
+        {
+          "field": "c_current",
+          "ds_name": "c_current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase C current"
+        },
+        {
+          "field": "c_voltage",
+          "ds_name": "c_voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase C voltage"
+        },
+        {
+          "field": "c_act_power",
+          "ds_name": "c_act_power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Phase C active power"
+        },
+        {
+          "field": "c_aprt_power",
+          "ds_name": "c_aprt_power",
+          "type": "GAUGE",
+          "unit": "VA",
+          "value_type": "float",
+          "description": "Phase C apparent power"
+        },
+        {
+          "field": "c_pf",
+          "ds_name": "c_pf",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Phase C power factor"
+        },
+        {
+          "field": "c_freq",
+          "ds_name": "c_freq",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase C frequency"
+        },
+        {
+          "field": "n_current",
+          "ds_name": "n_current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Neutral current"
+        },
+        {
+          "field": "total_current",
+          "ds_name": "total_current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Sum of the phase currents"
+        },
+        {
+          "field": "total_act_power",
+          "ds_name": "total_act_power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Total active power"
+        },
+        {
+          "field": "total_aprt_power",
+          "ds_name": "total_aprt_power",
+          "type": "GAUGE",
+          "unit": "VA",
+          "value_type": "float",
+          "description": "Total apparent power"
+        }
+      ]
+    },
+    {
+      "class": "emdata",
+      "plugin": "Shelly Gen2+ EMData",
+      "category": "Power",
+      "description": "Gen2+ three phase energy counters emdata:<id> (Pro 3EM)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "popular": true,
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/EMData/"
+      ],
+      "fields": [
+        {
+          "field": "a_total_act_energy",
+          "ds_name": "a_total_act",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase A total active energy"
+        },
+        {
+          "field": "b_total_act_energy",
+          "ds_name": "b_total_act",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase B total active energy"
+        },
+        {
+          "field": "c_total_act_energy",
+          "ds_name": "c_total_act",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase C total active energy"
+        },
+        {
+          "field": "a_total_act_ret_energy",
+          "ds_name": "a_total_act_ret",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase A total returned energy"
+        },
+        {
+          "field": "b_total_act_ret_energy",
+          "ds_name": "b_total_act_ret",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase B total returned energy"
+        },
+        {
+          "field": "c_total_act_ret_energy",
+          "ds_name": "c_total_act_ret",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Phase C total returned energy"
+        },
+        {
+          "field": "total_act",
+          "ds_name": "total_act",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Total active energy, all phases"
+        },
+        {
+          "field": "total_act_ret",
+          "ds_name": "total_act_ret",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Total returned energy, all phases"
+        }
+      ]
+    },
+    {
+      "class": "em1",
+      "plugin": "Shelly Gen2+ EM1",
+      "category": "Power",
+      "description": "Gen2+ single phase meter em1:<id> (Pro EM, EM Gen3, 3EM in monophase mode)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/EM1/"
+      ],
+      "fields": [
+        {
+          "field": "current",
+          "ds_name": "current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Current"
+        },
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Voltage"
+        },
+        {
+          "field": "act_power",
+          "ds_name": "act_power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "value_type": "float",
+          "description": "Active power"
+        },
+        {
+          "field": "aprt_power",
+          "ds_name": "aprt_power",
+          "type": "GAUGE",
+          "unit": "VA",
+          "value_type": "float",
+          "description": "Apparent power"
+        },
+        {
+          "field": "pf",
+          "ds_name": "pf",
+          "type": "GAUGE",
+          "min": -1,
+          "max": 1,
+          "value_type": "float",
+          "description": "Power factor"
+        },
+        {
+          "field": "freq",
+          "ds_name": "freq",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Frequency"
+        }
+      ]
+    },
+    {
+      "class": "em1data",
+      "plugin": "Shelly Gen2+ EM1Data",
+      "category": "Power",
+      "description": "Gen2+ single phase energy counters em1data:<id>",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/EM1Data/"
+      ],
+      "fields": [
+        {
+          "field": "total_act_energy",
+          "ds_name": "total_act_energy",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Total active energy"
+        },
+        {
+          "field": "total_act_ret_energy",
+          "ds_name": "total_act_ret",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "mWh",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Total returned active energy"
+        }
+      ]
+    },
+    {
+      "class": "temperature",
+      "plugin": "Shelly Gen2+ Temperature",
+      "category": "Sensors",
+      "description": "Gen2+ temperature component temperature:<id> (H&T Gen3, Plus Add-on DS18B20/DHT22)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "popular": true,
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Temperature/"
+      ],
+      "fields": [
+        {
+          "field": "tC",
+          "ds_name": "tC",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Temperature in Celsius"
+        },
+        {
+          "field": "tF",
+          "ds_name": "tF",
+          "type": "GAUGE",
+          "unit": "fahrenheit",
+          "value_type": "float",
+          "description": "Temperature in Fahrenheit"
+        }
+      ]
+    },
+    {
+      "class": "humidity",
+      "plugin": "Shelly Gen2+ Humidity",
+      "category": "Sensors",
+      "description": "Gen2+ humidity component humidity:<id>",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "popular": true,
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Humidity/"
+      ],
+      "fields": [
+        {
+          "field": "rh",
+          "ds_name": "rh",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Relative humidity"
+        }
+      ]
+    },
+    {
+      "class": "illuminance",
+      "plugin": "Shelly Gen2+ Illuminance",
+      "category": "Sensors",
+      "description": "Gen2+ illuminance component illuminance:<id>",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Illuminance/"
+      ],
+      "fields": [
+        {
+          "field": "lux",
+          "ds_name": "lux",
+          "type": "GAUGE",
+          "unit": "lux",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Illuminance"
+        }
+      ]
+    },
+    {
+      "class": "voltmeter",
+      "plugin": "Shelly Gen2+ Voltmeter",
+      "category": "Sensors",
+      "description": "Gen2+ voltmeter component voltmeter:<id> (Plus Add-on analog input)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Voltmeter/"
+      ],
+      "fields": [
+        {
+          "field": "voltage",
+          "ds_name": "voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "value_type": "float",
+          "description": "Measured voltage"
+        },
+        {
+          "field": "xvoltage",
+          "ds_name": "xvoltage",
+          "type": "GAUGE",
+          "value_type": "float",
+          "description": "Voltage after the user transform"
+        }
+      ]
+    },
+    {
+      "class": "input",
+      "plugin": "Shelly Gen2+ Input",
+      "category": "Sensors",
+      "description": "Gen2+ input component input:<id> (switch, analog or count mode)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Input/"
+      ],
+      "fields": [
+        {
+          "field": "state",
+          "ds_name": "state",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Input state (switch mode)"
+        },
+        {
+          "field": "percent",
+          "ds_name": "percent",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "float",
+          "description": "Analog input level (analog mode)"
+        },
+        {
+          "field": "counts_total",
+          "ds_name": "counts_total",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "counts.total: pulses counted (count mode)"
+        },
+        {
+          "field": "freq",
+          "ds_name": "freq",
+          "type": "GAUGE",
+          "unit": "hertz",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Pulse frequency (count mode)"
+        }
+      ]
+    },
+    {
+      "class": "devicepower",
+      "plugin": "Shelly Gen2+ DevicePower",
+      "category": "Sensors",
+      "description": "Gen2+ battery status devicepower:<id> (battery devices)",
+      "index": "device_component",
+      "tags": [
+        "device",
+        "id"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/DevicePower/"
+      ],
+      "fields": [
+        {
+          "field": "battery_V",
+          "ds_name": "battery_V",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "battery.V: battery voltage"
+        },
+        {
+          "field": "battery_percent",
+          "ds_name": "battery_percent",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "battery.percent: battery level"
+        },
+        {
+          "field": "external_present",
+          "ds_name": "external_present",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "external.present: external power connected"
+        }
+      ]
+    },
+    {
+      "class": "sys",
+      "plugin": "Shelly Gen2+ Sys",
+      "category": "IoT",
+      "description": "Gen2+ system status sys",
+      "index": "device",
+      "tags": [
+        "device"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/Sys/"
+      ],
+      "fields": [
+        {
+          "field": "uptime",
+          "ds_name": "uptime",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Seconds since boot"
+        },
+        {
+          "field": "ram_size",
+          "ds_name": "ram_size",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "RAM size"
+        },
+        {
+          "field": "ram_free",
+          "ds_name": "ram_free",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Free RAM"
+        },
+        {
+          "field": "fs_size",
+          "ds_name": "fs_size",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "File system size"
+        },
+        {
+          "field": "fs_free",
+          "ds_name": "fs_free",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Free file system space"
+        }
+      ]
+    },
+    {
+      "class": "wifi",
+      "plugin": "Shelly Gen2+ WiFi",
+      "category": "IoT",
+      "description": "Gen2+ Wi-Fi status wifi",
+      "index": "device",
+      "tags": [
+        "device"
+      ],
+      "references": [
+        "https://shelly-api-docs.shelly.cloud/gen2/ComponentsAndServices/WiFi/"
+      ],
+      "fields": [
+        {
+          "field": "rssi",
+          "ds_name": "rssi",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "min": null,
+          "max": 0,
+          "value_type": "integer",
+          "description": "Signal strength of the access point"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+<interface>
+	<name>Telegraf Windows - CPU</name>
+	<description>The CPU that a Telegraf Windows stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>win_cpu</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>instance</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<instance>
+			<name>Processor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</instance>
+		<Percent_User_Time>
+			<name>% User Time</name>
+			<direction>output</direction>
+			<query_name>Percent_User_Time</query_name>
+		</Percent_User_Time>
+		<Percent_Privileged_Time>
+			<name>% Privileged Time</name>
+			<direction>output</direction>
+			<query_name>Percent_Privileged_Time</query_name>
+		</Percent_Privileged_Time>
+		<Percent_Interrupt_Time>
+			<name>% Interrupt Time</name>
+			<direction>output</direction>
+			<query_name>Percent_Interrupt_Time</query_name>
+		</Percent_Interrupt_Time>
+		<Percent_DPC_Time>
+			<name>% DPC Time</name>
+			<direction>output</direction>
+			<query_name>Percent_DPC_Time</query_name>
+		</Percent_DPC_Time>
+		<Percent_Processor_Time>
+			<name>% Processor Time</name>
+			<direction>output</direction>
+			<query_name>Percent_Processor_Time</query_name>
+		</Percent_Processor_Time>
+		<Percent_Idle_Time>
+			<name>% Idle Time</name>
+			<direction>output</direction>
+			<query_name>Percent_Idle_Time</query_name>
+		</Percent_Idle_Time>
+	</fields>
+</interface>

@@ -11,6 +11,8 @@
 #    Place this file in /usr/local/etc/rc.d/
 #    Add cacti_stream_receiver_enable="YES" to /etc/rc.conf
 #    Add cacti_stream_receiver_args="/usr/local/share/cacti/plugins/stream/service/stream-receiver-freebsd" to /etc/rc.conf
+#    Optionally add cacti_stream_receiver_account="<account>" to /etc/rc.conf; the receivers run as
+#    this account, the one Cacti's poller uses, www by default.  They never run as root.
 
 # Freebsd rc library
 . /etc/rc.subr
@@ -30,6 +32,7 @@ cacti_stream_receiver_prestop() {
 # RC.config vars
 load_rc_config $name      # Loading rc config vars
 : ${cacti_stream_receiver_enable="NO"}  # Default: Do not enable Cacti Stream Receivercollector
+: ${cacti_stream_receiver_account="www"}   # The account PHP drops to; not ${name}_user, which would make daemon(8) itself run as it and fail to write its pid and log files
 
 rcvar=cacti_stream_receiver_enable     # Enables the rc.conf YES/NO flag
 pidfile="/var/run/${program_name}.pid" # File that allows the system to keep track of cacti_stream_receiver status
@@ -40,7 +43,7 @@ output_file="/var/log/${program_name}.log" # Path to cacti_stream_receiver outpu
 
 # Command
 command="/usr/sbin/daemon"
-command_args="-r -t ${title} -o ${output_file} -P ${pidfile} ${exec_path} ${cacti_stream_receiver_args}"
+command_args="-r -t ${title} -o ${output_file} -P ${pidfile} ${exec_path} ${cacti_stream_receiver_args} --user=${cacti_stream_receiver_account}"
 
 # Loading Config
 load_rc_config ${name}

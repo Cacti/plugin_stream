@@ -2,7 +2,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2025 The Cacti Group                                 |
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -14,7 +14,7 @@
  | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
  | GNU General Public License for more details.                            |
  +-------------------------------------------------------------------------+
- | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
  +-------------------------------------------------------------------------+
  | This code is designed, written, and maintained by the Cacti Group. See  |
  | about.php and/or the AUTHORS file for specific developer information.   |
@@ -40,17 +40,24 @@ ini_set('max_execution_time', '-1');
 ob_implicit_flush();
 
 chdir(__DIR__ . '/../../');
+
+// A receiver started by hand as root drops to the Cacti account first, as the service does
+require_once(__DIR__ . '/includes/privileges.php');
+stream_service_drop_privileges(dirname(__DIR__, 2), '');
+
 require('./include/cli_check.php');
-require(__DIR__ . '/vendor/autoload.php');
 require_once($config['base_path'] . '/lib/poller.php');
 require_once($config['base_path'] . '/plugins/stream/setup.php');
 require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 
+stream_require_core_support('A Stream Receiver');
+
+/* receivers, Devices and their data live on the main Cacti server */
+stream_use_main_database();
+
 use PhpMqtt\Client\ConnectionSettings;
-use PhpMqtt\Client\Examples\Shared\SimpleLogger;
 use PhpMqtt\Client\Exceptions\MqttClientException;
 use PhpMqtt\Client\MqttClient;
-use Psr\Log\LogLevel;
 
 $debug     = false;
 $force     = false;
@@ -60,7 +67,7 @@ $client    = false;
 
 $shortopts = 'VvHh';
 $longopts = array(
-	'stream-id::',
+	'stream-id:',
 	'debug',
 	'force',
 	'version',
@@ -74,10 +81,11 @@ global $reload, $debug;
 foreach($options as $arg => $value) {
 	switch($arg) {
 		case 'stream-id':
-			if ($value > 0) {
-				$stream_id = $value;
+			// Exactly one positive whole number; '5abc', '1e3' or a repeated option are refused
+			if (is_string($value) && preg_match('/^[1-9][0-9]{0,9}$/', $value)) {
+				$stream_id = (int) $value;
 			} else {
-				print "FATAL: Option 'stream-id' is not numeric" . PHP_EOL;
+				print "FATAL: Option 'stream-id' must be one positive whole number" . PHP_EOL;
 				exit(1);
 			}
 
@@ -113,7 +121,7 @@ if (function_exists('pcntl_signal')) {
 	pcntl_signal(SIGHUP, 'sig_handler');
 }
 
-$receiver  = db_fetch_row_prepared('SELECT sr.*, sp.provider
+$receiver  = db_fetch_row_prepared('SELECT sr.*, sp.provider, sp.method
 	FROM stream_receivers AS sr
 	INNER JOIN stream_providers AS sp
 	ON sp.id = sr.provider_id
@@ -124,6 +132,15 @@ $receiver  = db_fetch_row_prepared('SELECT sr.*, sp.provider
 	array($stream_id, $config['poller_id']));
 
 if (cacti_sizeof($receiver)) {
+	// A receiver takes data only from senders that authenticated to its broker
+	$problem = stream_receiver_auth_problem($receiver);
+
+	if ($problem !== '') {
+		cacti_log("ERROR: Stream Receiver child:$stream_id is not started.  $problem  Set it under Data Streams > Receivers.", false, 'STREAM');
+
+		exit(1);
+	}
+
 	/**
 	 * Register the master process
 	 */
@@ -136,9 +153,20 @@ if (cacti_sizeof($receiver)) {
 
 	cacti_log("WARNING: Stream Receiver child:$stream_id is starting up", false, 'STREAM');
 
-	// Telegraf MQTT Receiver
-	if ($receiver['provider'] == 'telegraf' || $receiver['provider'] == 'collectd') {
-		start_mqtt_receiver($receiver);
+	if ($receiver['method'] == 'udp') {
+		start_udp_receiver($receiver);
+	} elseif ($receiver['method'] == 'amqp') {
+		if (!stream_amqp_available()) {
+			cacti_log("ERROR: Stream Receiver child:$stream_id needs the php-amqplib/php-amqplib library.  See the Stream plugin README.", false, 'STREAM');
+		} else {
+			start_amqp_receiver($receiver);
+		}
+	} elseif ($receiver['method'] == 'mqtt') {
+		if (!stream_mqtt_available()) {
+			cacti_log("ERROR: Stream Receiver child:$stream_id needs the php-mqtt/client library, which Cacti 1.2.32 and later include.  See the Stream plugin README.", false, 'STREAM');
+		} else {
+			start_mqtt_receiver($receiver);
+		}
 	}
 
 	unregister_process('stream', $taskname, $config['poller_id'], getmypid());
@@ -176,27 +204,39 @@ exit(0);
  *                          name, used for heartbeat_process() calls.
  */
 function start_mqtt_receiver($receiver) {
-	global $config, $client, $reload, $taskname;
+	global $config, $client, $reload, $taskname, $statsd_states, $statsd_receiver;
 
 	$server    = $receiver['server'];
 	$port      = $receiver['port'];
 	$username  = $receiver['username'];
 	$password  = $receiver['password'];
 	$topic     = $receiver['topic'];
+	$tls       = ($receiver['tls'] ?? '') == 'on';
 	$poller_id = $config['poller_id'];
 
-	if ($server == 'localhost') {
+	// TLS verifies the broker's name, so the name stays as configured
+	if ($server == 'localhost' && !$tls) {
 		$server = gethostbyname(gethostname());
 	}
 
 	debug("The Topic is /$topic");
 	debug('Broker authentication configured: ' . ($username !== '' ? 'yes' : 'no'));
-	debug("The Server is: $server:$port");
+	debug("The Server is: $server:$port" . ($tls ? ' over TLS' : ''));
 
 	try {
-		$client = new MqttClient($server, $port, 'cacti');
+		// Every receiver needs its own client id, a broker disconnects the older of two equal ids
+		$client = new MqttClient($server, (int) $port, 'cacti-' . $poller_id . '-' . $receiver['id']);
 
-		$connectionSettings = (new ConnectionSettings)->setUsername($username)->setPassword($password);
+		$connectionSettings = new ConnectionSettings;
+
+		if ($tls) {
+			$connectionSettings = $connectionSettings->setUseTls(true)->setTlsVerifyPeer(true)->setTlsVerifyPeerName(true);
+		}
+
+		// php-mqtt rejects an empty username, so an anonymous broker gets no credentials at all
+		if ((string) $username !== '') {
+			$connectionSettings = $connectionSettings->setUsername($username)->setPassword($password);
+		}
 
 		debug('About to Connect');
 
@@ -205,33 +245,57 @@ function start_mqtt_receiver($receiver) {
 		if (is_object($client)) {
 			debug('About to Subscribe');
 
-			$client->subscribe($topic . '/#', function(string $topic, string $message, bool $retained) use ($client, $receiver, $reload, $poller_id, $taskname) {
+			if (($receiver['provider'] ?? '') == 'statsd') {
+				$statsd_states   = array();
+				$statsd_receiver = $receiver;
+
+				register_shutdown_function('stream_statsd_flush_due', true);
+
+				// statsd values are aggregated here and stored every flush interval
+				$client->registerLoopEventHandler(function ($client, $elapsed) {
+					stream_statsd_flush_due(false);
+				});
+			}
+
+			$handler = function(string $topic, string $message, bool $retained) use (&$receiver, $poller_id, $taskname) {
+				global $reload, $statsd_states;
+
 				static $last_update = false;
 
-				if (is_receiver_enabled($receiver['id'])) {
-					/* get the host from the topic */
-					$tdata = explode('/', $topic);
-
-					$host  = $tdata[1];
-
-					printf('%s, Received response on topic [%s]: from host %s' . PHP_EOL, date('Y-m-d H:i:s'), $topic, $host);
-
-					if ($receiver['provider'] == 'telegraf') {
-						$metrics = process_telegraf($message, $host, $receiver['id'], $receiver['provider_id']);
-					} elseif ($receiver['provider'] == 'collectd') {
-						$metrics = process_collectd($message, $host, $receiver['id'], $receiver['provider_id']);
-					}
-				} else {
-					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
-				}
-
 				if ($reload) {
-					$receiver  = db_fetch_row_prepared('SELECT *
-						FROM stream_receivers
-						WHERE id = ?',
+					$receiver = db_fetch_row_prepared('SELECT sr.*, sp.provider
+						FROM stream_receivers AS sr
+						INNER JOIN stream_providers AS sp
+						ON sp.id = sr.provider_id
+						WHERE sr.id = ?',
 						array($receiver['id']));
 
 					$reload = false;
+				}
+
+				if (is_receiver_enabled($receiver['id'])) {
+					/* the topic is <topic>/<host>/... for both Telegraf and collectd */
+					$tdata = explode('/', $topic);
+					$host  = $tdata[1] ?? '';
+
+					debug(sprintf('%s, Received response on topic [%s]: from host %s', date('Y-m-d H:i:s'), $topic, $host));
+
+					// A message the parser cannot handle, retained ones included, is skipped rather than stopping the receiver
+					stream_receiver_guard((int) $receiver['id'], 'topic ' . $topic, function () use ($receiver, $topic, $message, $host) {
+						global $statsd_states;
+
+						if ($receiver['provider'] == 'telegraf') {
+							return process_telegraf($message, $host, $receiver['id'], $receiver['provider_id']);
+						} elseif ($receiver['provider'] == 'collectd') {
+							return process_collectd_mqtt($topic, $message, $receiver['id'], $receiver['provider_id']);
+						} elseif ($receiver['provider'] == 'statsd') {
+							return stream_statsd_collect($statsd_states, $message, $host, '', time());
+						}
+
+						return stream_iot_dispatch($receiver, $topic, $message);
+					});
+				} else {
+					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
 				}
 
 				$end = time();
@@ -240,7 +304,14 @@ function start_mqtt_receiver($receiver) {
 					heartbeat_process('stream', $taskname, $poller_id, getmypid());
 					$last_update = $end;
 				}
-			});
+			};
+
+			// A receiver topic can list several subscriptions, such as ESPHome's state and discovery topics
+			foreach (stream_mqtt_topic_filters($topic) as $filter) {
+				debug("Subscribing to $filter");
+
+				$client->subscribe($filter, $handler);
+			}
 
 			debug('Entering Loop');
 			$client->loop(true);
@@ -250,6 +321,254 @@ function start_mqtt_receiver($receiver) {
 		}
 	} catch (MqttClientException $e) {
 		printf('Unable to subscribe to the topic due to %s' . PHP_EOL, $e);
+	}
+}
+
+/**
+ * Stores the aggregated statsd values when the flush interval is over, or
+ * always when $force is set.  The UDP and MQTT statsd receivers call it from
+ * their loops, and on shutdown so the last interval is not lost.
+ *
+ * @param bool $force Flush even when the interval is not over.
+ *
+ * @return void
+ *
+ * @global array $statsd_states   Sender => aggregation state.
+ * @global array $statsd_receiver The receiver.
+ */
+function stream_statsd_flush_due(bool $force) {
+	global $statsd_states, $statsd_receiver, $statsd_next;
+
+	if (!is_array($statsd_receiver) || !cacti_sizeof($statsd_receiver)) {
+		return;
+	}
+
+	$interval = max(1, (int) ($statsd_receiver['flush_interval'] ?? 60));
+	$now      = time();
+
+	if ($statsd_next === null) {
+		$statsd_next = $now + $interval;
+	}
+
+	if (!$force && $now < $statsd_next) {
+		return;
+	}
+
+	if (!is_array($statsd_states)) {
+		$statsd_states = array();
+	}
+
+	$stored = stream_statsd_flush_all($statsd_states, (int) $statsd_receiver['id'], (int) $statsd_receiver['provider_id'], $now);
+
+	debug(sprintf('Flushed %d statsd values for %d senders', $stored, cacti_sizeof($statsd_states)));
+
+	$statsd_next = $now + $interval;
+}
+
+/**
+ * Listens for statsd datagrams on the receiver's address and port (8125 by
+ * default), aggregates them per sender and stores them every flush interval.
+ * A datagram's sender is its host tag, or the address it came from.
+ *
+ * @param array $receiver The stream_receivers row.
+ *
+ * @return void
+ */
+function start_udp_receiver($receiver) {
+	global $config, $reload, $taskname, $statsd_states, $statsd_receiver;
+
+	$bind = $receiver['server'] != '' ? $receiver['server'] : '0.0.0.0';
+	$port = $receiver['port'] > 0 ? (int) $receiver['port'] : 8125;
+	$url  = 'udp://' . (strpos($bind, ':') !== false ? '[' . $bind . ']' : $bind) . ':' . $port;
+
+	$socket = @stream_socket_server($url, $errno, $errstr, STREAM_SERVER_BIND);
+
+	if ($socket === false) {
+		cacti_log(sprintf('ERROR: Stream Receiver %d could not listen on %s: %s', $receiver['id'], $url, $errstr), false, 'STREAM');
+
+		return;
+	}
+
+	stream_set_blocking($socket, false);
+
+	$statsd_states   = array();
+	$statsd_receiver = $receiver;
+
+	register_shutdown_function('stream_statsd_flush_due', true);
+
+	debug("Listening on $url");
+
+	$last_beat = 0;
+
+	while (true) {
+		if (function_exists('pcntl_signal_dispatch')) {
+			pcntl_signal_dispatch();
+		}
+
+		if ($reload) {
+			$fresh = db_fetch_row_prepared('SELECT sr.*, sp.provider, sp.method
+				FROM stream_receivers AS sr
+				INNER JOIN stream_providers AS sp
+				ON sp.id = sr.provider_id
+				WHERE sr.id = ?',
+				array($receiver['id']));
+
+			if (cacti_sizeof($fresh)) {
+				$statsd_receiver = $fresh;
+			}
+
+			$reload = false;
+		}
+
+		$read   = array($socket);
+		$write  = null;
+		$except = null;
+
+		if (@stream_select($read, $write, $except, 1, 0) > 0) {
+			// Drain what is waiting, a bounded number at a time so flushes stay on time
+			for ($i = 0; $i < 10000; $i++) {
+				$data = @stream_socket_recvfrom($socket, 65535, 0, $peer);
+
+				if ($data === false || $data === '') {
+					break;
+				}
+
+				if (is_receiver_enabled($receiver['id'])) {
+					$address = stream_statsd_peer_address((string) $peer);
+
+					stream_receiver_guard((int) $receiver['id'], $address, function () use (&$statsd_states, $data, $address) {
+						return stream_statsd_collect($statsd_states, $data, $address, $address, time());
+					});
+				}
+			}
+		}
+
+		stream_statsd_flush_due(false);
+
+		if (time() - $last_beat >= 60) {
+			heartbeat_process('stream', $taskname, $config['poller_id'], getmypid());
+
+			$last_beat = time();
+		}
+	}
+}
+
+/**
+ * Consumes an AMQP exchange.  The receiver's topic names the exchange, which
+ * is declared as a durable topic exchange when it does not exist yet.  A
+ * durable queue, cacti.stream.<poller>.<receiver>, bound with #, keeps
+ * messages for up to 10 minutes while the receiver restarts.  Messages are
+ * acknowledged once they are processed.
+ *
+ * @param array $receiver The stream_receivers row.
+ *
+ * @return void
+ */
+function start_amqp_receiver($receiver) {
+	global $config, $reload, $taskname, $statsd_states, $statsd_receiver;
+
+	$server   = $receiver['server'] != '' ? $receiver['server'] : 'localhost';
+	$port     = $receiver['port'] > 0 ? (int) $receiver['port'] : 5672;
+	$exchange = $receiver['topic'] != '' ? $receiver['topic'] : $receiver['provider'];
+	$queue    = 'cacti.stream.' . $config['poller_id'] . '.' . $receiver['id'];
+
+	if ($receiver['provider'] == 'statsd') {
+		$statsd_states   = array();
+		$statsd_receiver = $receiver;
+
+		register_shutdown_function('stream_statsd_flush_due', true);
+	}
+
+	try {
+		if (($receiver['tls'] ?? '') == 'on') {
+			// The broker's certificate is verified against the system's trusted authorities
+			$connection = new PhpAmqpLib\Connection\AMQPSSLConnection($server, $port, $receiver['username'], $receiver['password'], '/', array('verify_peer' => true, 'verify_peer_name' => true));
+		} else {
+			$connection = new PhpAmqpLib\Connection\AMQPStreamConnection($server, $port, $receiver['username'], $receiver['password']);
+		}
+
+		$channel    = $connection->channel();
+
+		try {
+			$channel->exchange_declare($exchange, 'topic', true);
+		} catch (PhpAmqpLib\Exception\AMQPProtocolChannelException $e) {
+			// A passive declare of a missing exchange closes the channel
+			$channel = $connection->channel();
+			$channel->exchange_declare($exchange, 'topic', false, true, false);
+		}
+
+		$channel->queue_declare($queue, false, true, false, false, false, new PhpAmqpLib\Wire\AMQPTable(array('x-message-ttl' => 600000)));
+		$channel->queue_bind($queue, $exchange, '#');
+		$channel->basic_qos(0, 200, false);
+
+		debug("Consuming exchange $exchange on $server:$port through queue $queue");
+
+		$consumer = 'cacti-' . $config['poller_id'] . '-' . $receiver['id'];
+
+		$channel->basic_consume($queue, $consumer, false, false, false, false, function ($message) use (&$receiver, $channel, $consumer) {
+			global $statsd_states;
+
+			// A disabled receiver leaves its messages queued and stops consuming, rather than discarding them
+			if (!is_receiver_enabled($receiver['id'])) {
+				$message->nack(true);
+				$channel->basic_cancel($consumer);
+
+				return;
+			}
+
+			// A message the parser cannot handle is acknowledged and skipped, so it is not delivered again and again
+			stream_receiver_guard((int) $receiver['id'], 'routing key ' . $message->getRoutingKey(), function () use ($receiver, $message, &$statsd_states) {
+				return stream_amqp_dispatch($receiver, (string) $message->getBody(), (string) $message->getRoutingKey(), $statsd_states);
+			});
+
+			$message->ack();
+		});
+
+		$last_beat = 0;
+
+		while ($channel->is_consuming()) {
+			try {
+				$channel->wait(null, false, 1.0);
+			} catch (PhpAmqpLib\Exception\AMQPTimeoutException $e) {
+				// Nothing arrived; fall through to housekeeping
+			}
+
+			if (function_exists('pcntl_signal_dispatch')) {
+				pcntl_signal_dispatch();
+			}
+
+			if ($reload) {
+				$fresh = db_fetch_row_prepared('SELECT sr.*, sp.provider, sp.method
+					FROM stream_receivers AS sr
+					INNER JOIN stream_providers AS sp
+					ON sp.id = sr.provider_id
+					WHERE sr.id = ?',
+					array($receiver['id']));
+
+				if (cacti_sizeof($fresh)) {
+					$receiver = $fresh;
+
+					if ($receiver['provider'] == 'statsd') {
+						$statsd_receiver = $fresh;
+					}
+				}
+
+				$reload = false;
+			}
+
+			stream_statsd_flush_due(false);
+
+			if (time() - $last_beat >= 60) {
+				heartbeat_process('stream', $taskname, $config['poller_id'], getmypid());
+
+				$last_beat = time();
+			}
+		}
+
+		$channel->close();
+		$connection->close();
+	} catch (Throwable $e) {
+		cacti_log(sprintf('ERROR: Stream Receiver %d could not consume AMQP exchange %s on %s:%d: %s', $receiver['id'], $exchange, $server, $port, $e->getMessage()), false, 'STREAM');
 	}
 }
 

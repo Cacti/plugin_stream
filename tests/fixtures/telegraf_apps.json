@@ -1,0 +1,342 @@
+{
+ "metrics": [
+  {
+   "name": "nginx",
+   "tags": {
+    "port": "80",
+    "server": "localhost",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "accepts": 605,
+    "active": 2,
+    "handled": 605,
+    "reading": 0,
+    "requests": 12132,
+    "waiting": 1,
+    "writing": 1
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "redis",
+   "tags": {
+    "server": "localhost",
+    "port": "6379",
+    "replication_role": "master",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "aof_current_rewrite_time_sec": -1,
+    "aof_enabled": 0,
+    "aof_last_rewrite_time_sec": -1,
+    "aof_rewrite_in_progress": 0,
+    "aof_rewrite_scheduled": 0,
+    "blocked_clients": 0,
+    "client_biggest_input_buf": 5,
+    "client_longest_output_list": 0,
+    "clients": 2,
+    "cluster_enabled": 0,
+    "connected_slaves": 0,
+    "evicted_keys": 0,
+    "expired_keys": 0,
+    "instantaneous_input_kbps": 0,
+    "instantaneous_ops_per_sec": 0,
+    "instantaneous_output_kbps": 0,
+    "keyspace_hitrate": 1,
+    "keyspace_hits": 2,
+    "keyspace_misses": 0,
+    "latest_fork_usec": 508,
+    "loading": 0,
+    "lru_clock": 16706281,
+    "master_repl_offset": 0,
+    "maxmemory": 0,
+    "mem_fragmentation_ratio": 11.35,
+    "migrate_cached_sockets": 0,
+    "pubsub_channels": 0,
+    "pubsub_patterns": 0,
+    "rdb_bgsave_in_progress": 0,
+    "rdb_changes_since_last_save": 0,
+    "rdb_current_bgsave_time_sec": -1,
+    "rdb_last_bgsave_time_sec": 0,
+    "rdb_last_save_time": 1493099368,
+    "rdb_last_save_time_elapsed": 1922,
+    "rejected_connections": 0,
+    "repl_backlog_active": 0,
+    "repl_backlog_first_byte_offset": 0,
+    "repl_backlog_histlen": 0,
+    "repl_backlog_size": 1048576,
+    "sync_full": 0,
+    "sync_partial_err": 0,
+    "sync_partial_ok": 0,
+    "total_commands_processed": 271,
+    "total_connections_received": 263,
+    "total_net_input_bytes": 3125,
+    "total_net_output_bytes": 6659253,
+    "total_system_memory": 8351916032,
+    "uptime": 2822,
+    "used_cpu_sys": 3,
+    "used_cpu_sys_children": 0,
+    "used_cpu_user": 1.33,
+    "used_cpu_user_children": 0,
+    "used_memory": 842448,
+    "used_memory_lua": 37888,
+    "used_memory_peak": 843416,
+    "used_memory_rss": 9564160
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "redis_keyspace",
+   "tags": {
+    "database": "db1",
+    "host": "192.0.2.80",
+    "server": "localhost",
+    "port": "6379",
+    "replication_role": "master"
+   },
+   "fields": {
+    "avg_ttl": 0,
+    "expires": 0,
+    "keys": 1
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "docker_container_mem",
+   "tags": {
+    "container_image": "telegraf",
+    "container_name": "zen_ritchie",
+    "container_status": "running",
+    "container_version": "unknown",
+    "engine_host": "debian-stretch-docker",
+    "server_version": "17.09.0-ce",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "active_anon": 8327168,
+    "active_file": 2314240,
+    "cache": 27402240,
+    "hierarchical_memory_limit": 9223372036854771712,
+    "inactive_anon": 0,
+    "inactive_file": 25088000,
+    "limit": 2101661696,
+    "mapped_file": 20582400,
+    "max_usage": 36646912,
+    "pgfault": 4193,
+    "pgmajfault": 214,
+    "pgpgin": 9243,
+    "pgpgout": 520,
+    "rss": 8327168,
+    "rss_huge": 0,
+    "total_active_anon": 8327168,
+    "total_active_file": 2314240,
+    "total_cache": 27402240,
+    "total_inactive_anon": 0,
+    "total_inactive_file": 25088000,
+    "total_mapped_file": 20582400,
+    "total_pgfault": 4193,
+    "total_pgmajfault": 214,
+    "total_pgpgin": 9243,
+    "total_pgpgout": 520,
+    "total_rss": 8327168,
+    "total_rss_huge": 0,
+    "total_unevictable": 0,
+    "total_writeback": 0,
+    "unevictable": 0,
+    "usage": 36528128,
+    "usage_percent": 0.4342225020025297,
+    "writeback": 0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "docker_container_cpu",
+   "tags": {
+    "container_image": "telegraf",
+    "container_name": "zen_ritchie",
+    "container_status": "running",
+    "container_version": "unknown",
+    "cpu": "cpu-total",
+    "engine_host": "debian-stretch-docker",
+    "server_version": "17.09.0-ce",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "throttling_periods": 0,
+    "throttling_throttled_periods": 0,
+    "throttling_throttled_time": 0,
+    "usage_in_kernelmode": 40000000,
+    "usage_in_usermode": 100000000,
+    "usage_percent": 0,
+    "usage_system": 6394210000000,
+    "usage_total": 117319068
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "docker_container_cpu",
+   "tags": {
+    "container_image": "telegraf",
+    "container_name": "zen_ritchie",
+    "container_status": "running",
+    "container_version": "unknown",
+    "cpu": "cpu0",
+    "engine_host": "debian-stretch-docker",
+    "server_version": "17.09.0-ce",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "usage_total": 20825265
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "docker_container_cpu",
+   "tags": {
+    "container_image": "telegraf",
+    "container_name": "zen_ritchie",
+    "container_status": "running",
+    "container_version": "unknown",
+    "cpu": "cpu1",
+    "engine_host": "debian-stretch-docker",
+    "server_version": "17.09.0-ce",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "usage_total": 96493803
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "docker_container_net",
+   "tags": {
+    "container_image": "telegraf",
+    "container_name": "zen_ritchie",
+    "container_status": "running",
+    "container_version": "unknown",
+    "engine_host": "debian-stretch-docker",
+    "network": "eth0",
+    "server_version": "17.09.0-ce",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "rx_bytes": 1576,
+    "rx_dropped": 0,
+    "rx_errors": 0,
+    "rx_packets": 20,
+    "tx_bytes": 0,
+    "tx_dropped": 0,
+    "tx_errors": 0,
+    "tx_packets": 0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "docker_container_blkio",
+   "tags": {
+    "container_image": "telegraf",
+    "container_name": "zen_ritchie",
+    "container_status": "running",
+    "container_version": "unknown",
+    "device": "254:0",
+    "engine_host": "debian-stretch-docker",
+    "server_version": "17.09.0-ce",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "io_service_bytes_recursive_async": 27398144,
+    "io_service_bytes_recursive_read": 27398144,
+    "io_service_bytes_recursive_sync": 0,
+    "io_service_bytes_recursive_total": 27398144,
+    "io_service_bytes_recursive_write": 0,
+    "io_serviced_recursive_async": 529,
+    "io_serviced_recursive_read": 529,
+    "io_serviced_recursive_sync": 0,
+    "io_serviced_recursive_total": 529,
+    "io_serviced_recursive_write": 0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "docker_container_net",
+   "tags": {
+    "container_image": "telegraf",
+    "container_name": "zen_ritchie",
+    "container_status": "running",
+    "container_version": "unknown",
+    "engine_host": "debian-stretch-docker",
+    "network": "total",
+    "server_version": "17.09.0-ce",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "rx_bytes": 1576,
+    "rx_dropped": 0,
+    "rx_errors": 0,
+    "rx_packets": 20,
+    "tx_bytes": 0,
+    "tx_dropped": 0,
+    "tx_errors": 0,
+    "tx_packets": 0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "docker_container_blkio",
+   "tags": {
+    "container_image": "telegraf",
+    "container_name": "zen_ritchie",
+    "container_status": "running",
+    "container_version": "unknown",
+    "device": "total",
+    "engine_host": "debian-stretch-docker",
+    "server_version": "17.09.0-ce",
+    "host": "192.0.2.80"
+   },
+   "fields": {
+    "io_service_bytes_recursive_async": 27398144,
+    "io_service_bytes_recursive_read": 27398144,
+    "io_service_bytes_recursive_sync": 0,
+    "io_service_bytes_recursive_total": 27398144,
+    "io_service_bytes_recursive_write": 0,
+    "io_serviced_recursive_async": 529,
+    "io_serviced_recursive_read": 529,
+    "io_serviced_recursive_sync": 0,
+    "io_serviced_recursive_total": 529,
+    "io_serviced_recursive_write": 0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80"
+   },
+   "timestamp": 1796500000,
+   "fields": {
+    "aborted_connects": 4,
+    "bytes_received": 81922340,
+    "bytes_sent": 1934205611,
+    "com_delete": 1201,
+    "com_insert": 52317,
+    "com_select": 911420,
+    "com_update": 30544,
+    "connections": 4211,
+    "innodb_buffer_pool_pages_data": 7920,
+    "innodb_buffer_pool_pages_free": 270,
+    "innodb_buffer_pool_pages_total": 8191,
+    "innodb_buffer_pool_read_requests": 98123441,
+    "innodb_buffer_pool_reads": 10231,
+    "max_used_connections": 37,
+    "queries": 1203345,
+    "questions": 1180222,
+    "slow_queries": 12,
+    "threads_connected": 9,
+    "threads_running": 2,
+    "uptime": 864021
+   }
+  }
+ ]
+}

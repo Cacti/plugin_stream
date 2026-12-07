@@ -1,0 +1,35 @@
+<interface>
+	<name>Cisco IOS XE - Environment Sensors</name>
+	<description>The Environment Sensors that a Cisco IOS XE stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XE-environment-oper:environment-sensors/environment-sensor</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<current_reading>
+			<name>Sensor reading in the unit given by sensor_units (Celsius, mV, mA, Watts, RPM, ...)</name>
+			<direction>output</direction>
+			<query_name>current_reading</query_name>
+		</current_reading>
+		<high_normal_threshold>
+			<name>High normal threshold</name>
+			<direction>output</direction>
+			<query_name>high_normal_threshold</query_name>
+		</high_normal_threshold>
+		<high_critical_threshold>
+			<name>High critical threshold</name>
+			<direction>output</direction>
+			<query_name>high_critical_threshold</query_name>
+		</high_critical_threshold>
+	</fields>
+</interface>

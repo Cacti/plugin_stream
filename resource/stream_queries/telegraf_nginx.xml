@@ -1,0 +1,55 @@
+<interface>
+	<name>Telegraf - Nginx</name>
+	<description>The Nginx that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>nginx</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<requests>
+			<name>Client requests since start</name>
+			<direction>output</direction>
+			<query_name>requests</query_name>
+		</requests>
+		<accepts>
+			<name>Accepted client connections since start</name>
+			<direction>output</direction>
+			<query_name>accepts</query_name>
+		</accepts>
+		<handled>
+			<name>Handled connections since start</name>
+			<direction>output</direction>
+			<query_name>handled</query_name>
+		</handled>
+		<active>
+			<name>active</name>
+			<direction>output</direction>
+			<query_name>active</query_name>
+		</active>
+		<reading>
+			<name>reading</name>
+			<direction>output</direction>
+			<query_name>reading</query_name>
+		</reading>
+		<writing>
+			<name>writing</name>
+			<direction>output</direction>
+			<query_name>writing</query_name>
+		</writing>
+		<waiting>
+			<name>waiting</name>
+			<direction>output</direction>
+			<query_name>waiting</query_name>
+		</waiting>
+	</fields>
+</interface>

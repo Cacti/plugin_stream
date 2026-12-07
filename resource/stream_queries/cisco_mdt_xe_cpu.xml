@@ -1,0 +1,36 @@
+<interface>
+	<name>Cisco IOS XE - CPU</name>
+	<description>The CPU that a Cisco IOS XE stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<catalogue_class>Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization$</class_match>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<five_seconds>
+			<name>CPU busy over the last five seconds</name>
+			<direction>output</direction>
+			<query_name>five_seconds</query_name>
+		</five_seconds>
+		<one_minute>
+			<name>CPU busy over the last minute</name>
+			<direction>output</direction>
+			<query_name>one_minute</query_name>
+		</one_minute>
+		<five_minutes>
+			<name>CPU busy over the last five minutes</name>
+			<direction>output</direction>
+			<query_name>five_minutes</query_name>
+		</five_minutes>
+	</fields>
+</interface>

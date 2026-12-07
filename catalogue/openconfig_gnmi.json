@@ -1,0 +1,1360 @@
+{
+  "schema": 1,
+  "provider": "openconfig_gnmi",
+  "name": "OpenConfig gNMI (via Telegraf gnmi)",
+  "version": "Telegraf 1.41.0; openconfig/public 5332708",
+  "generated_by": "curated",
+  "transports": [
+    "mqtt",
+    "amqp",
+    "https"
+  ],
+  "formats": [
+    "json",
+    "influx"
+  ],
+  "notes": [
+    "Path: Telegraf inputs.gnmi dials in to the device (gNMI Subscribe, SAMPLE or ON_CHANGE, encoding proto or json_ietf; Arista EOS, Nokia SR Linux and SR OS, Juniper Junos/Junos Evolved, Cisco IOS XR/NX-OS/IOS XE support it) and forwards with outputs.mqtt / outputs.amqp / outputs.http as JSON or line protocol to the Stream plugin.",
+    "Measurement (class): the name of the [[inputs.gnmi.subscription]] (mandatory), or the name of a matching [inputs.gnmi.aliases] entry. The names used here (ifcounters, cpu, memory, temperature, ...) are a recommended convention; ifcounters is the Telegraf sample. The plugin should also accept the path tag (origin:/path, present when the update has a prefix or path_guessing_strategy = \"subscription\") to recognise a class under another name; the plugin key of each class holds that path.",
+    "Fields: the leaf path relative to the subscription/alias path with - replaced by _ (in-octets -> in_octets, total/instant, messages/received/UPDATE); with canonical_field_names = true the full path is used instead, and trim_field_names strips the leading slash. Keep the default so the catalogue names match. The README example output still shows hyphens; the handler code converts them.",
+    "Tags: source (target address) plus every path key with - replaced by _ (interface name -> name, cpu index -> index, neighbor-address -> neighbor_address, afi-safi-name -> afi_safi_name). A repeated key name (network-instance name and protocol name) is stored as <path>/<key> for the later one; prefix_tag_key_with_path = true prefixes every key with its element (interface_name, cpu_index). class_index is the key tag named by index.",
+    "Types: gNMI TypedValue gives int/uint/float/double/bool/string but not counter semantics. OpenConfig marks counters with oc-yang:counter64 (in-octets, in-pkts, fec blocks) -> COUNTER; event counts that start from zero on a session or reset (transitions, BGP messages, ECC errors) -> DERIVE min 0; percentages, temperatures, power, optics dBm and prefix counts -> GAUGE. Timeticks64 leaves (last_clear, last_established) are nanosecond timestamps, GAUGE, rarely worth graphing.",
+    "Values: decimal64 leaves (temperature, dBm, volts) arrive as float with proto encoding; with json_ietf encoding 64 bit integers arrive as JSON strings and Telegraf only converts them when yang_model_paths is configured, so prefer encoding = \"proto\".",
+    "Juniper: Junos also streams OpenConfig via the older JTI gRPC service (OpenConfigTelemetry service, often on port 32767) read by Telegraf inputs.jti_openconfig_telemetry. That plugin names the measurement after the first word of the sensor line (or the sensor path), uses the full xpath with keys removed as field name (/interfaces/interface/state/counters/in-octets, hyphens kept) and turns keys into tags such as /interfaces/interface/@name; it also adds _sequence, _timestamp, _component_id and _subcomponent_id fields and device, system_id and path tags. Map those by stripping the subscription path prefix. Junos native UDP (GPB) sensors are not read by Telegraf.",
+    "Vendor native models over gNMI (Nokia SR OS /state/port/statistics, Arista EOS /Sysdb, Cisco native YANG) follow the same naming rules but are not catalogued here."
+  ],
+  "references": [
+    "https://github.com/influxdata/telegraf/tree/master/plugins/inputs/gnmi",
+    "https://github.com/influxdata/telegraf/tree/master/plugins/common/gnmi",
+    "https://github.com/influxdata/telegraf/tree/master/plugins/inputs/jti_openconfig_telemetry",
+    "https://github.com/openconfig/public",
+    "https://github.com/openconfig/reference/blob/master/rpc/gnmi/gnmi-specification.md"
+  ],
+  "classes": [
+    {
+      "class": "ifcounters",
+      "plugin": "openconfig-interfaces:/interfaces/interface/state/counters",
+      "category": "Network Devices",
+      "description": "Interface counters, subscription path /interfaces/interface/state/counters (Telegraf sample name ifcounters)",
+      "index": "name",
+      "tags": [
+        "source",
+        "path"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/interfaces/openconfig-interfaces.yang"
+      ],
+      "fields": [
+        {
+          "field": "in_octets",
+          "ds_name": "in_octets",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Octets received"
+        },
+        {
+          "field": "in_pkts",
+          "ds_name": "in_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets received"
+        },
+        {
+          "field": "in_unicast_pkts",
+          "ds_name": "in_ucast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unicast packets received"
+        },
+        {
+          "field": "in_broadcast_pkts",
+          "ds_name": "in_bcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets received"
+        },
+        {
+          "field": "in_multicast_pkts",
+          "ds_name": "in_mcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets received"
+        },
+        {
+          "field": "in_errors",
+          "ds_name": "in_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets with errors"
+        },
+        {
+          "field": "in_discards",
+          "ds_name": "in_discards",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets discarded"
+        },
+        {
+          "field": "in_unknown_protos",
+          "ds_name": "in_unknown_protos",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets with an unknown protocol"
+        },
+        {
+          "field": "in_fcs_errors",
+          "ds_name": "in_fcs_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound frames with FCS errors"
+        },
+        {
+          "field": "in_link_down_discards",
+          "ds_name": "in_linkdown_disc",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets discarded while the link was down"
+        },
+        {
+          "field": "in_low_ttl_discards",
+          "ds_name": "in_low_ttl_disc",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Inbound packets discarded for low TTL"
+        },
+        {
+          "field": "out_octets",
+          "ds_name": "out_octets",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Octets sent"
+        },
+        {
+          "field": "out_pkts",
+          "ds_name": "out_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Packets sent"
+        },
+        {
+          "field": "out_unicast_pkts",
+          "ds_name": "out_ucast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Unicast packets sent"
+        },
+        {
+          "field": "out_broadcast_pkts",
+          "ds_name": "out_bcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Broadcast packets sent"
+        },
+        {
+          "field": "out_multicast_pkts",
+          "ds_name": "out_mcast_pkts",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Multicast packets sent"
+        },
+        {
+          "field": "out_errors",
+          "ds_name": "out_errors",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Outbound packets with errors"
+        },
+        {
+          "field": "out_discards",
+          "ds_name": "out_discards",
+          "type": "COUNTER",
+          "unit": "packets",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Outbound packets discarded"
+        },
+        {
+          "field": "carrier_transitions",
+          "ds_name": "carrier_trans",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Carrier (oper status) transitions"
+        },
+        {
+          "field": "interface_transitions",
+          "ds_name": "interface_trans",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Interface oper state transitions"
+        },
+        {
+          "field": "link_transitions",
+          "ds_name": "link_trans",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Physical link transitions"
+        },
+        {
+          "field": "resets",
+          "ds_name": "resets",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Interface resets"
+        },
+        {
+          "field": "last_clear",
+          "ds_name": "last_clear",
+          "type": "GAUGE",
+          "unit": "nanoseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Time of the last counter clear, ns since the epoch (timeticks64)"
+        }
+      ]
+    },
+    {
+      "class": "ethernet_counters",
+      "plugin": "openconfig-if-ethernet:/interfaces/interface/ethernet/state/counters",
+      "category": "Network Devices",
+      "description": "Ethernet MAC counters, path /interfaces/interface/ethernet/state/counters",
+      "index": "name",
+      "tags": [
+        "source",
+        "path"
+      ],
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/interfaces/openconfig-if-ethernet.yang"
+      ],
+      "fields": [
+        {
+          "field": "in_crc_errors",
+          "ds_name": "in_crc_errors",
+          "type": "COUNTER",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In crc errors"
+        },
+        {
+          "field": "in_fragment_frames",
+          "ds_name": "in_fragment_frames",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In fragment frames"
+        },
+        {
+          "field": "in_jabber_frames",
+          "ds_name": "in_jabber_frames",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In jabber frames"
+        },
+        {
+          "field": "in_oversize_frames",
+          "ds_name": "in_oversize_frames",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In oversize frames"
+        },
+        {
+          "field": "in_undersize_frames",
+          "ds_name": "in_undersize_frames",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In undersize frames"
+        },
+        {
+          "field": "in_mac_pause_frames",
+          "ds_name": "in_mac_pause",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In mac pause frames"
+        },
+        {
+          "field": "in_mac_control_frames",
+          "ds_name": "in_mac_control",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In mac control frames"
+        },
+        {
+          "field": "in_8021q_frames",
+          "ds_name": "in_8021q_frames",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In 8021q frames"
+        },
+        {
+          "field": "in_block_errors",
+          "ds_name": "in_block_errors",
+          "type": "COUNTER",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In block errors"
+        },
+        {
+          "field": "in_symbol_error",
+          "ds_name": "in_symbol_error",
+          "type": "COUNTER",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In symbol error"
+        },
+        {
+          "field": "in_maxsize_exceeded",
+          "ds_name": "in_maxsize_exceeded",
+          "type": "COUNTER",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In maxsize exceeded"
+        },
+        {
+          "field": "in_mac_errors_rx",
+          "ds_name": "in_mac_errors_rx",
+          "type": "COUNTER",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "In mac errors rx"
+        },
+        {
+          "field": "out_mac_pause_frames",
+          "ds_name": "out_mac_pause",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Out mac pause frames"
+        },
+        {
+          "field": "out_mac_control_frames",
+          "ds_name": "out_mac_control",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Out mac control frames"
+        },
+        {
+          "field": "out_8021q_frames",
+          "ds_name": "out_8021q_frames",
+          "type": "COUNTER",
+          "unit": "frames",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Out 8021q frames"
+        },
+        {
+          "field": "out_mac_errors_tx",
+          "ds_name": "out_mac_errors_tx",
+          "type": "COUNTER",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Out mac errors tx"
+        },
+        {
+          "field": "fec_corrected_blocks",
+          "ds_name": "fec_corrected",
+          "type": "COUNTER",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Fec corrected blocks"
+        },
+        {
+          "field": "fec_uncorrectable_blocks",
+          "ds_name": "fec_uncorrectable",
+          "type": "COUNTER",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Fec uncorrectable blocks"
+        }
+      ]
+    },
+    {
+      "class": "cpu",
+      "plugin": "openconfig-system:/system/cpus/cpu/state",
+      "category": "Network Devices",
+      "description": "CPU utilisation per CPU, path /system/cpus/cpu/state; index is the CPU number or ALL",
+      "index": "index",
+      "tags": [
+        "source",
+        "path"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/system/openconfig-system.yang"
+      ],
+      "fields": [
+        {
+          "field": "total/instant",
+          "ds_name": "total_instant",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU total percent, instant over the interval"
+        },
+        {
+          "field": "total/avg",
+          "ds_name": "total_avg",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU total percent, avg over the interval"
+        },
+        {
+          "field": "total/min",
+          "ds_name": "total_min",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU total percent, min over the interval"
+        },
+        {
+          "field": "total/max",
+          "ds_name": "total_max",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU total percent, max over the interval"
+        },
+        {
+          "field": "user/instant",
+          "ds_name": "user_instant",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU user percent, instant over the interval"
+        },
+        {
+          "field": "user/avg",
+          "ds_name": "user_avg",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU user percent, avg over the interval"
+        },
+        {
+          "field": "kernel/instant",
+          "ds_name": "kernel_instant",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU kernel percent, instant over the interval"
+        },
+        {
+          "field": "kernel/avg",
+          "ds_name": "kernel_avg",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU kernel percent, avg over the interval"
+        },
+        {
+          "field": "nice/instant",
+          "ds_name": "nice_instant",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU nice percent, instant over the interval"
+        },
+        {
+          "field": "nice/avg",
+          "ds_name": "nice_avg",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU nice percent, avg over the interval"
+        },
+        {
+          "field": "idle/instant",
+          "ds_name": "idle_instant",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU idle percent, instant over the interval"
+        },
+        {
+          "field": "idle/avg",
+          "ds_name": "idle_avg",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU idle percent, avg over the interval"
+        },
+        {
+          "field": "wait/instant",
+          "ds_name": "wait_instant",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU wait percent, instant over the interval"
+        },
+        {
+          "field": "wait/avg",
+          "ds_name": "wait_avg",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU wait percent, avg over the interval"
+        },
+        {
+          "field": "hardware_interrupt/instant",
+          "ds_name": "hwirq_instant",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU hardware interrupt percent, instant over the interval"
+        },
+        {
+          "field": "hardware_interrupt/avg",
+          "ds_name": "hwirq_avg",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU hardware interrupt percent, avg over the interval"
+        },
+        {
+          "field": "software_interrupt/instant",
+          "ds_name": "swirq_instant",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU software interrupt percent, instant over the interval"
+        },
+        {
+          "field": "software_interrupt/avg",
+          "ds_name": "swirq_avg",
+          "type": "GAUGE",
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "value_type": "integer",
+          "description": "CPU software interrupt percent, avg over the interval"
+        }
+      ]
+    },
+    {
+      "class": "memory",
+      "plugin": "openconfig-system:/system/memory/state",
+      "category": "Network Devices",
+      "description": "System memory, path /system/memory/state",
+      "index": "",
+      "tags": [
+        "source",
+        "path"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/system/openconfig-system.yang"
+      ],
+      "fields": [
+        {
+          "field": "physical",
+          "ds_name": "physical",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Installed physical memory"
+        },
+        {
+          "field": "reserved",
+          "ds_name": "reserved",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Memory reserved for the system"
+        },
+        {
+          "field": "used",
+          "ds_name": "used",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Memory in use"
+        },
+        {
+          "field": "free",
+          "ds_name": "free",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Free memory"
+        },
+        {
+          "field": "available",
+          "ds_name": "available",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Memory available for new processes"
+        },
+        {
+          "field": "counters/correctable_ecc_errors",
+          "ds_name": "ecc_correctable",
+          "type": "DERIVE",
+          "unit": "errors",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Correctable ECC errors"
+        },
+        {
+          "field": "counters/uncorrectable_ecc_errors",
+          "ds_name": "ecc_uncorrectable",
+          "type": "DERIVE",
+          "unit": "errors",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Uncorrectable ECC errors"
+        },
+        {
+          "field": "counters/total_ecc_errors",
+          "ds_name": "ecc_total",
+          "type": "DERIVE",
+          "unit": "errors",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Total ECC errors"
+        }
+      ]
+    },
+    {
+      "class": "temperature",
+      "plugin": "openconfig-platform:/components/component/state/temperature",
+      "category": "Network Devices",
+      "description": "Component temperature, path /components/component/state/temperature",
+      "index": "name",
+      "tags": [
+        "source",
+        "path"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/platform/openconfig-platform.yang"
+      ],
+      "fields": [
+        {
+          "field": "instant",
+          "ds_name": "instant",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Current temperature"
+        },
+        {
+          "field": "avg",
+          "ds_name": "avg",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Average over the interval"
+        },
+        {
+          "field": "min",
+          "ds_name": "min",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Minimum over the interval"
+        },
+        {
+          "field": "max",
+          "ds_name": "max",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Maximum over the interval"
+        },
+        {
+          "field": "alarm_status",
+          "ds_name": "alarm_status",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Temperature alarm raised"
+        },
+        {
+          "field": "alarm_threshold",
+          "ds_name": "alarm_threshold",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "integer",
+          "description": "Alarm threshold"
+        }
+      ]
+    },
+    {
+      "class": "component_power",
+      "plugin": "openconfig-platform:/components/component/state",
+      "category": "Network Devices",
+      "description": "Component power budget and memory, path /components/component/state (only the numeric leaves)",
+      "index": "name",
+      "tags": [
+        "source",
+        "path"
+      ],
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/platform/openconfig-platform.yang"
+      ],
+      "fields": [
+        {
+          "field": "allocated_power",
+          "ds_name": "allocated_power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Power allocated to the component"
+        },
+        {
+          "field": "used_power",
+          "ds_name": "used_power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Power used by the component"
+        },
+        {
+          "field": "memory/available",
+          "ds_name": "memory_available",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Component memory available"
+        },
+        {
+          "field": "memory/utilized",
+          "ds_name": "memory_utilized",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Component memory utilised"
+        }
+      ]
+    },
+    {
+      "class": "power_supply",
+      "plugin": "openconfig-platform-psu:/components/component/power-supply/state",
+      "category": "Network Devices",
+      "description": "Power supply readings, path /components/component/power-supply/state",
+      "index": "name",
+      "tags": [
+        "source",
+        "path"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/platform/openconfig-platform-psu.yang"
+      ],
+      "fields": [
+        {
+          "field": "capacity",
+          "ds_name": "capacity",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Maximum power capacity"
+        },
+        {
+          "field": "input_current",
+          "ds_name": "input_current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Input current"
+        },
+        {
+          "field": "input_voltage",
+          "ds_name": "input_voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Input voltage"
+        },
+        {
+          "field": "output_current",
+          "ds_name": "output_current",
+          "type": "GAUGE",
+          "unit": "amps",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Output current"
+        },
+        {
+          "field": "output_voltage",
+          "ds_name": "output_voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Output voltage"
+        },
+        {
+          "field": "output_power",
+          "ds_name": "output_power",
+          "type": "GAUGE",
+          "unit": "watts",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Output power"
+        }
+      ]
+    },
+    {
+      "class": "fan",
+      "plugin": "openconfig-platform-fan:/components/component/fan/state",
+      "category": "Network Devices",
+      "description": "Fan speed, path /components/component/fan/state",
+      "index": "name",
+      "tags": [
+        "source",
+        "path"
+      ],
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/platform/openconfig-platform-fan.yang"
+      ],
+      "fields": [
+        {
+          "field": "speed",
+          "ds_name": "speed",
+          "type": "GAUGE",
+          "unit": "rpm",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Fan speed"
+        }
+      ]
+    },
+    {
+      "class": "transceiver_channel",
+      "plugin": "openconfig-platform-transceiver:/components/component/transceiver/physical-channels/channel/state",
+      "category": "Network Devices",
+      "description": "Optics per physical channel, path /components/component/transceiver/physical-channels/channel/state",
+      "index": "name",
+      "tags": [
+        "index",
+        "source",
+        "path"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/platform/openconfig-platform-transceiver.yang"
+      ],
+      "fields": [
+        {
+          "field": "input_power/instant",
+          "ds_name": "rx_pwr_instant",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Input power, instant"
+        },
+        {
+          "field": "input_power/avg",
+          "ds_name": "rx_pwr_avg",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Input power, avg"
+        },
+        {
+          "field": "input_power/min",
+          "ds_name": "rx_pwr_min",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Input power, min"
+        },
+        {
+          "field": "input_power/max",
+          "ds_name": "rx_pwr_max",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Input power, max"
+        },
+        {
+          "field": "output_power/instant",
+          "ds_name": "tx_pwr_instant",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Output power, instant"
+        },
+        {
+          "field": "output_power/avg",
+          "ds_name": "tx_pwr_avg",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Output power, avg"
+        },
+        {
+          "field": "output_power/min",
+          "ds_name": "tx_pwr_min",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Output power, min"
+        },
+        {
+          "field": "output_power/max",
+          "ds_name": "tx_pwr_max",
+          "type": "GAUGE",
+          "unit": "dBm",
+          "value_type": "float",
+          "description": "Output power, max"
+        },
+        {
+          "field": "laser_bias_current/instant",
+          "ds_name": "bias_instant",
+          "type": "GAUGE",
+          "unit": "mA",
+          "value_type": "float",
+          "description": "Laser bias current, instant"
+        },
+        {
+          "field": "laser_bias_current/avg",
+          "ds_name": "bias_avg",
+          "type": "GAUGE",
+          "unit": "mA",
+          "value_type": "float",
+          "description": "Laser bias current, avg"
+        },
+        {
+          "field": "laser_bias_current/min",
+          "ds_name": "bias_min",
+          "type": "GAUGE",
+          "unit": "mA",
+          "value_type": "float",
+          "description": "Laser bias current, min"
+        },
+        {
+          "field": "laser_bias_current/max",
+          "ds_name": "bias_max",
+          "type": "GAUGE",
+          "unit": "mA",
+          "value_type": "float",
+          "description": "Laser bias current, max"
+        },
+        {
+          "field": "laser_temperature/instant",
+          "ds_name": "laser_temp",
+          "type": "GAUGE",
+          "unit": "celsius",
+          "value_type": "float",
+          "description": "Laser temperature"
+        }
+      ]
+    },
+    {
+      "class": "transceiver",
+      "plugin": "openconfig-platform-transceiver:/components/component/transceiver/state",
+      "category": "Network Devices",
+      "description": "Optics module state, path /components/component/transceiver/state",
+      "index": "name",
+      "tags": [
+        "source",
+        "path"
+      ],
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/platform/openconfig-platform-transceiver.yang"
+      ],
+      "fields": [
+        {
+          "field": "supply_voltage/instant",
+          "ds_name": "supply_voltage",
+          "type": "GAUGE",
+          "unit": "volts",
+          "value_type": "float",
+          "description": "Module supply voltage"
+        },
+        {
+          "field": "fec_corrected_bytes",
+          "ds_name": "fec_corrected_b",
+          "type": "COUNTER",
+          "unit": "bytes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "FEC corrected bytes"
+        },
+        {
+          "field": "fec_corrected_bits",
+          "ds_name": "fec_corrected_bits",
+          "type": "COUNTER",
+          "unit": "bits",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "FEC corrected bits"
+        },
+        {
+          "field": "fec_uncorrectable_blocks",
+          "ds_name": "fec_uncorr_blocks",
+          "type": "COUNTER",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "FEC uncorrectable blocks"
+        },
+        {
+          "field": "pre_fec_ber/instant",
+          "ds_name": "pre_fec_ber",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Pre FEC bit error rate"
+        },
+        {
+          "field": "post_fec_ber/instant",
+          "ds_name": "post_fec_ber",
+          "type": "GAUGE",
+          "min": 0,
+          "max": null,
+          "value_type": "float",
+          "description": "Post FEC bit error rate"
+        },
+        {
+          "field": "fault_condition",
+          "ds_name": "fault_condition",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Transceiver fault"
+        }
+      ]
+    },
+    {
+      "class": "bgp_neighbor",
+      "plugin": "openconfig-network-instance:/network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state",
+      "category": "Network Devices",
+      "description": "BGP neighbor state counters, path /network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state (session_state is text)",
+      "index": "neighbor_address",
+      "tags": [
+        "name",
+        "identifier",
+        "source",
+        "path"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/bgp/openconfig-bgp-neighbor.yang",
+        "https://github.com/openconfig/public/blob/master/release/models/network-instance/openconfig-network-instance.yang"
+      ],
+      "fields": [
+        {
+          "field": "messages/received/UPDATE",
+          "ds_name": "rx_update",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP UPDATE messages received"
+        },
+        {
+          "field": "messages/received/NOTIFICATION",
+          "ds_name": "rx_notif",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP NOTIFICATION messages received"
+        },
+        {
+          "field": "messages/sent/UPDATE",
+          "ds_name": "tx_update",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP UPDATE messages sent"
+        },
+        {
+          "field": "messages/sent/NOTIFICATION",
+          "ds_name": "tx_notif",
+          "type": "DERIVE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "BGP NOTIFICATION messages sent"
+        },
+        {
+          "field": "queues/input",
+          "ds_name": "queue_in",
+          "type": "GAUGE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages in the input queue"
+        },
+        {
+          "field": "queues/output",
+          "ds_name": "queue_out",
+          "type": "GAUGE",
+          "unit": "messages",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Messages in the output queue"
+        },
+        {
+          "field": "established_transitions",
+          "ds_name": "estab_transitions",
+          "type": "DERIVE",
+          "unit": "count",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Transitions to ESTABLISHED"
+        },
+        {
+          "field": "last_established",
+          "ds_name": "last_established",
+          "type": "GAUGE",
+          "unit": "nanoseconds",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Time the session last became ESTABLISHED, ns since the epoch"
+        }
+      ]
+    },
+    {
+      "class": "bgp_prefixes",
+      "plugin": "openconfig-network-instance:/network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/afi-safis/afi-safi/state/prefixes",
+      "category": "Network Devices",
+      "description": "BGP prefix counts per neighbor and AFI/SAFI, path .../bgp/neighbors/neighbor/afi-safis/afi-safi/state/prefixes",
+      "index": "neighbor_address",
+      "tags": [
+        "afi_safi_name",
+        "name",
+        "identifier",
+        "source",
+        "path"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/openconfig/public/blob/master/release/models/bgp/openconfig-bgp-neighbor.yang"
+      ],
+      "fields": [
+        {
+          "field": "received",
+          "ds_name": "received",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes received after import policy"
+        },
+        {
+          "field": "received_pre_policy",
+          "ds_name": "received_pre_pol",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes received before import policy"
+        },
+        {
+          "field": "sent",
+          "ds_name": "sent",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes advertised"
+        },
+        {
+          "field": "installed",
+          "ds_name": "installed",
+          "type": "GAUGE",
+          "unit": "prefixes",
+          "min": 0,
+          "max": null,
+          "value_type": "integer",
+          "description": "Prefixes installed in the RIB"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2025 The Cacti Group                                 |
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -28,7 +28,6 @@ pcntl_async_signals(true);
 
 chdir('../../../');
 require_once('./include/cli_check.php');
-require(__DIR__ . '/../vendor/autoload.php');
 require_once('./plugins/stream/includes/functions.php');
 
 use PhpMqtt\Client\ConnectionSettings;

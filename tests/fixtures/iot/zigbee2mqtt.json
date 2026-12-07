@@ -1,0 +1,34 @@
+[
+	{
+		"topic": "zigbee2mqtt/living_room/climate",
+		"payload": "{\"battery\": 100, \"humidity\": 58.1, \"linkquality\": 69, \"power_outage_count\": 5, \"pressure\": 1009.4, \"temperature\": 22.33, \"voltage\": 3015}"
+	},
+	{
+		"topic": "zigbee2mqtt/kitchen_plug",
+		"payload": "{\"current\": 0.11, \"energy\": 3.92, \"linkquality\": 120, \"power\": 13, \"power_on_behavior\": \"previous\", \"state\": \"ON\", \"voltage\": 231}"
+	},
+	{
+		"topic": "zigbee2mqtt/hall_motion",
+		"payload": "{\"battery\": 100, \"illuminance\": 11, \"linkquality\": 87, \"occupancy\": false, \"temperature\": 20.1, \"update\": {\"state\": \"idle\"}}"
+	},
+	{
+		"topic": "zigbee2mqtt/front_door",
+		"payload": "{\"battery\": 100, \"contact\": true, \"linkquality\": 102, \"voltage\": 3025}"
+	},
+	{
+		"topic": "zigbee2mqtt/office_trv",
+		"payload": "{\"battery\": 80, \"linkquality\": 44, \"local_temperature\": 20.5, \"occupied_heating_setpoint\": 21, \"pi_heating_demand\": 35, \"system_mode\": \"heat\"}"
+	},
+	{
+		"topic": "zigbee2mqtt/bedroom_air",
+		"payload": "{\"co2\": 612, \"humidity\": 41.2, \"linkquality\": 150, \"pm25\": 7, \"temperature\": 21.1, \"voc\": 112}"
+	},
+	{
+		"topic": "zigbee2mqtt/hall_motion/availability",
+		"payload": "{\"state\": \"online\"}"
+	},
+	{
+		"topic": "zigbee2mqtt/bridge/state",
+		"payload": "{\"state\": \"online\"}"
+	}
+]

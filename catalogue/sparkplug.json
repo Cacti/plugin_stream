@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "provider": "sparkplug",
+  "name": "Eclipse Sparkplug B (MQTT)",
+  "version": "Sparkplug 3.0.0 (spBv1.0 namespace)",
+  "generated_by": "curated",
+  "transports": [
+    "mqtt"
+  ],
+  "formats": [
+    "protobuf"
+  ],
+  "notes": [
+    "Topics: spBv1.0/<group_id>/<message_type>/<edge_node_id>[/<device_id>] with message_type NBIRTH, NDEATH, NDATA, NCMD (edge node) and DBIRTH, DDEATH, DDATA, DCMD (device); spBv1.0/STATE/<host_id> carries the host application state as JSON (3.0; 2.2 used STATE/<host_id> with ONLINE/OFFLINE text). Subscribe to spBv1.0/# (read only: never publish NCMD/DCMD).",
+    "Payload: Sparkplug B protobuf (org.eclipse.tahu.protobuf.Payload): timestamp, seq (0-255), uuid, body and metrics[] {name, alias, timestamp, datatype, is_historical, is_transient, is_null, metadata, properties, value oneof int_value | long_value | float_value | double_value | boolean_value | string_value | bytes_value | dataset_value | template_value}. NBIRTH/DBIRTH list every metric with name, alias and datatype; NDATA/DDATA usually carry only alias and value (report by exception), so the plugin must keep the alias -> name/datatype map per edge node from the last birth and drop data until a birth has been seen (or request one with an NCMD Node Control/Rebirth, which needs write access).",
+    "Mapping: class = node or device, class_index = <group_id>/<edge_node_id> (node) or <group_id>/<edge_node_id>/<device_id> (device), field = metric name. Metric names are user defined and may contain / as folder separators (Inputs/Temperature); the plugin should sanitise them to a ds name (last folder levels, [A-Za-z0-9_], max 19) and keep the full name as the field. Only bdSeq, Node Control/* and the payload seq are defined by the specification; properties such as engUnit, engLow, engHigh in the birth metric properties (common in Ignition) can give the unit and min/max.",
+    "Types from the datatype enum: Int8 (1), Int16 (2), Int32 (3), Int64 (4), UInt8 (5), UInt16 (6), UInt32 (7), UInt64 (8), Float (9), Double (10) -> GAUGE by default; Boolean (11) -> GAUGE 0/1; String (12), DateTime (13), Text (14), UUID (15), DataSet (16), Bytes (17), File (18), Template (19), PropertySet/PropertySetList (20, 21) and the 3.0 arrays (22-34) are not graphable. Sparkplug has no counter flag: an integer metric whose name or property says it is a total (count, total, energy, odometer, a Template with a counter member) should be DERIVE min 0, which the user has to choose; Float/Double totals chosen as DERIVE need a scale (for example 1000) because the receiver multiplies by scale and rounds to an integer for COUNTER/DERIVE.",
+    "is_historical metrics carry an older timestamp and should not be written behind newer RRD updates; is_null means unknown (U). Timestamps are ms since the epoch. Signed Int8/16/32 travel in the unsigned int_value (uint32) and Int64 in long_value (uint64) as two's complement, so the plugin must sign-convert them using the datatype from the birth certificate.",
+    "Auth: MQTT username/password or client certificates and TLS as configured on the broker (Sparkplug brokers are often MQTT 3.1.1/5 with TLS on 8883). There is no HTTPS transport."
+  ],
+  "references": [
+    "https://sparkplug.eclipse.org/specification/",
+    "https://sparkplug.eclipse.org/specification/version/3.0/documents/sparkplug-specification-3.0.0.pdf",
+    "https://github.com/eclipse-tahu/tahu/blob/master/sparkplug_b/sparkplug_b.proto",
+    "https://github.com/eclipse-tahu/tahu"
+  ],
+  "classes": [
+    {
+      "class": "node",
+      "plugin": "Sparkplug B edge node",
+      "category": "IoT",
+      "description": "Edge node metrics from NBIRTH / NDATA / NDEATH on spBv1.0/<group_id>/<type>/<edge_node_id>; user metrics are added as fields named after the metric",
+      "index": "edge_node",
+      "tags": [
+        "group_id"
+      ],
+      "popular": true,
+      "references": [
+        "https://sparkplug.eclipse.org/specification/version/3.0/documents/sparkplug-specification-3.0.0.pdf",
+        "https://github.com/eclipse-tahu/tahu/blob/master/sparkplug_b/sparkplug_b.proto"
+      ],
+      "fields": [
+        {
+          "field": "bdSeq",
+          "ds_name": "bdSeq",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Birth/death sequence (UInt64, 0-255) in NBIRTH and NDEATH; a change means a new MQTT session"
+        },
+        {
+          "field": "Node Control/Rebirth",
+          "ds_name": "rebirth",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Rebirth request flag published in NBIRTH (false), written by NCMD"
+        },
+        {
+          "field": "seq",
+          "ds_name": "seq",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Payload sequence number 0-255 (payload field, not a metric); gaps mean lost messages"
+        }
+      ]
+    },
+    {
+      "class": "device",
+      "plugin": "Sparkplug B device",
+      "category": "IoT",
+      "description": "Device metrics from DBIRTH / DDATA / DDEATH on spBv1.0/<group_id>/<type>/<edge_node_id>/<device_id>; user metrics are added as fields named after the metric",
+      "index": "edge_node_device",
+      "tags": [
+        "group_id",
+        "edge_node_id",
+        "device_id"
+      ],
+      "popular": true,
+      "references": [
+        "https://sparkplug.eclipse.org/specification/version/3.0/documents/sparkplug-specification-3.0.0.pdf",
+        "https://github.com/eclipse-tahu/tahu/blob/master/sparkplug_b/sparkplug_b.proto"
+      ],
+      "fields": [
+        {
+          "field": "seq",
+          "ds_name": "seq",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 255,
+          "value_type": "integer",
+          "description": "Payload sequence number 0-255, shared with the edge node"
+        }
+      ]
+    },
+    {
+      "class": "STATE",
+      "plugin": "Sparkplug B host application",
+      "category": "Monitoring",
+      "description": "Primary host application state on spBv1.0/STATE/<host_id> (Sparkplug 3.0 JSON {\"online\":true,\"timestamp\":...})",
+      "index": "host_id",
+      "references": [
+        "https://sparkplug.eclipse.org/specification/version/3.0/documents/sparkplug-specification-3.0.0.pdf"
+      ],
+      "fields": [
+        {
+          "field": "online",
+          "ds_name": "online",
+          "type": "GAUGE",
+          "min": 0,
+          "max": 1,
+          "value_type": "boolean",
+          "description": "Host application online"
+        }
+      ]
+    }
+  ]
+}

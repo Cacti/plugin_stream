@@ -1,0 +1,45 @@
+<interface>
+	<name>StatsD - Timers</name>
+	<description>The Timers that a StatsD stream reports</description>
+	<stream>
+		<provider>statsd</provider>
+		<catalogue>statsd</catalogue>
+		<class>statsd_timer</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>metric</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<metric>
+			<name>Metric</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</metric>
+		<lower>
+			<name>Smallest value received in the flush interval</name>
+			<direction>output</direction>
+			<query_name>lower</query_name>
+		</lower>
+		<mean>
+			<name>Mean of the values received in the flush interval</name>
+			<direction>output</direction>
+			<query_name>mean</query_name>
+		</mean>
+		<upper_90>
+			<name>90th percentile: the largest value of the lowest 90% of values</name>
+			<direction>output</direction>
+			<query_name>upper_90</query_name>
+		</upper_90>
+		<upper>
+			<name>Largest value received in the flush interval</name>
+			<direction>output</direction>
+			<query_name>upper</query_name>
+		</upper>
+		<count_ps>
+			<name>count divided by the flush interval in seconds</name>
+			<direction>output</direction>
+			<query_name>count_ps</query_name>
+		</count_ps>
+	</fields>
+</interface>

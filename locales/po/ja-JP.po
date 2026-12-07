@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2025-01-18 20:53-0500\n"
+"POT-Creation-Date: 2026-12-07 10:28-0500\n"
 "PO-Revision-Date: 2024-11-12 14:46-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,922 +18,1778 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 3.4.4\n"
 
-#: functions.php:28
+#: includes/attach.php
+msgid "Hostname, Description or SNMP System Name"
+msgstr "ホスト名、説明、または SNMP システム名"
+
+#: includes/attach.php stream_rules.php
+msgid "Hostname"
+msgstr "ホスト名"
+
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "説明"
+
+#: includes/attach.php
+msgid "SNMP System Name"
+msgstr "SNMP システム名"
+
+#: includes/attach.php
 #, php-format
-msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Cacti ストリームの送信元 %s が複数のデバイスに一致します"
+
+#: includes/collectors.php
+msgid "OK"
+msgstr "正常"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "移動中"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "2つのコレクターを確認中"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "2つのコレクターに報告中"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "同名の2つの送信元"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "共有ブローカートピック"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "移動回数過多"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "コレクター無効"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "不明なコレクター"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "移動が必要"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "コレクター待機中"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "コレクター未稼働"
+
+#: includes/collectors.php
+#, php-format
+msgid "Cacti Stream Device %s needs attention: %s"
+msgstr "Cacti ストリームデバイス %s に対応が必要です: %s"
+
+#: includes/collectors.php
+#, php-format
+msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
+msgstr "ストリームデバイス %s (デバイスID %d、データコレクター %d) に対応が必要です。"
+
+#: includes/collectors.php
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "この問題が解決されるまで、このデバイスのデータコレクター自動移動は停止します。データストリーム > デバイス を参照してください。"
+
+#: includes/core.php
+#, php-format
+msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: setup.php:31
+#: includes/functions.php
+msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgstr ""
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr "%d 分"
+
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d 分"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hour"
+msgstr "%d 時間"
+
+#: includes/status.php
+#, php-format
+msgid "%d Hours"
+msgstr "%d 時間"
+
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 時間"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 日"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d 日"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 週間"
+
+#: setup.php
 msgid "Data Stream Administration"
 msgstr "データストリーム管理"
 
-#: setup.php:94
+#: setup.php
 msgid "Data Collection"
-msgstr "サーベイ"
+msgstr "データ収集"
 
-#: setup.php:95 setup.php:96 setup.php:97 setup.php:98 setup.php:99
-#: setup.php:108
+#: setup.php
 msgid "Data Streams"
 msgstr "データストリーム"
 
-#: setup.php:95 stream_providers.php:371 stream_templates.php:339
+#: setup.php stream_providers.php
 msgid "Providers"
 msgstr "プロバイダ"
 
-#: setup.php:96 stream_receivers.php:455
+#: setup.php stream_receivers.php
 msgid "Receivers"
-msgstr "受信者"
+msgstr "レシーバー"
 
-#: setup.php:97 stream_devices.php:183 stream_providers.php:506
-#: stream_receivers.php:584
+#: setup.php stream_devices.php stream_providers.php stream_receivers.php
 msgid "Devices"
 msgstr "デバイス"
 
-#: setup.php:98
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "データソース"
+
+#: setup.php
+msgid "Device Rules"
+msgstr "デバイスルール"
+
+#: setup.php stream_templates.php
 msgid "Templates"
 msgstr "テンプレート"
 
-#: setup.php:99 stream_devices.php:352 stream_metrics.php:183
-#: stream_receivers.php:594
+#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Metrics"
-msgstr "統計"
+msgstr "メトリクス"
 
-#: setup.php:105
+#: setup.php
 msgid "System Administration"
-msgstr "2. システム管理"
+msgstr "システム管理"
 
-#: setup.php:124 stream_providers.php:356 stream_receivers.php:440
+#: setup.php stream_providers.php stream_receivers.php
 msgid "Stream Providers"
 msgstr "ストリームプロバイダー"
 
-#: setup.php:131 setup.php:152
+#: setup.php
 msgid "(view)"
 msgstr "(表示)"
 
-#: setup.php:138 setup.php:159
-#, fuzzy
+#: setup.php
 msgid "(save)"
-msgstr "保存"
+msgstr "(保存)"
 
-#: setup.php:145 stream_receivers.php:623
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "ストリームデータソース"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "ストリームデバイスルール"
+
+#: setup.php
+msgid "(edit)"
+msgstr "(編集)"
+
+#: setup.php
+msgid "Actions"
+msgstr "操作"
+
+#: setup.php stream_receivers.php
 msgid "Stream Receivers"
 msgstr "ストリームレシーバー"
 
-#: setup.php:174
+#: setup.php
 msgid "Stream Settings"
-msgstr "Stream設定"
+msgstr "ストリーム設定"
 
-#: setup.php:178
+#: setup.php
 msgid "Enable Device Automation"
-msgstr ""
+msgstr "デバイス自動化を有効にする"
 
-#: setup.php:179
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
-msgstr ""
+#: setup.php
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "ストリームデバイスを Cacti に追加する場合は、このチェックボックスをオンにします。新しいデバイスのデバイステンプレート、サイト、場所などの値は データストリーム > デバイスルール で決定され、送信元を無視することもできます。"
 
-#: setup.php:184
-msgid "Stream Device Automation Tag Mapping"
-msgstr ""
+#: setup.php
+msgid "Create Graphs from Stream Data"
+msgstr "ストリームデータからグラフを作成"
 
-#: setup.php:188
-msgid "Enable Device Tag Detection"
-msgstr ""
+#: setup.php
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "デバイステンプレートの内容にかかわらず、表示するデータが届いた時点でデバイスのグラフを作成します。ストリームデータグラフは各データソースのフィールドを1つずつ受信した時点で、ストリームデータクエリのグラフは報告してくる各インスタンスについて作成されます。削除されたグラフは再作成されません。グラフはストリーム Poller がメインサーバー上で作成し、ポーリングサイクルごとに数百台のデバイスを処理します。"
 
-#: setup.php:189
-msgid "If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below."
-msgstr ""
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "最新のメトリクス値を保持"
 
-#: setup.php:194
+#: setup.php
+msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "各メトリクスの最新値は、デバイス、メトリクス、データクエリの各ページ用に保持されます。届かなくなった値はこの期間の経過後に削除されます。報告を停止したストリームデータクエリのインスタンスはその時点でインデックスを失い、そのグラフは、消えた SNMP インデックスの場合と同様に孤立します。"
+
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "ストリーム値をしきい値プラグインに渡す"
+
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Cacti の Poller と同様に、ストリームデータソースに書き込まれたすべての値を、thold などのポーリング値を読み取るプラグインに渡します。そのようなプラグインがない高負荷のシステムでは、チェックを外して処理を節約できます。"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "ストリームデバイスのダウンタイムアウト"
+
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgstr "この時間データが届かない場合、ストリームデバイスはダウンとみなされます。各デバイスで上書きできます。ポーリング対象のデバイスと同様に、その後は 設定 > Poller の Ping 失敗回数と回復回数が、ポーリングサイクルごとに1回のチェックとして適用されます。"
+
+#: setup.php
+msgid "Existing Devices"
+msgstr "既存のデバイス"
+
+#: setup.php
+msgid "Attach to Existing Devices"
+msgstr "既存のデバイスに関連付ける"
+
+#: setup.php
 #, fuzzy
-msgid "Site Tag Name"
-msgstr "ページ名"
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
+msgstr "ストリームデバイスではないデバイス (テレメトリもストリーミングする SNMP ポーリング対象のルーターなど) に名前が一致する新しい送信元は、専用のストリームデバイスではなく、そのデバイスにデータを保存します。デバイスはデバイステンプレート、可用性の方式、データコレクターをそのまま保持し、送信元のデバイステンプレートのデータクエリが追加されます。ホスト名または SNMP システム名は、完全修飾名の先頭部分としても一致します。複数のデバイスが一致する場合は、どれも選択されません。デバイスルールを使うと、他の名前で送信元を関連付けられます。"
 
-#: setup.php:195
-msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
-msgstr ""
+#: setup.php
+msgid "Never, Only Stream Devices"
+msgstr "しない、ストリームデバイスのみ"
 
-#: setup.php:202
-msgid "Location Tag Name"
-msgstr ""
+#: setup.php
+msgid "By Hostname or Address"
+msgstr "ホスト名またはアドレスで"
 
-#: setup.php:203
-msgid "If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process."
-msgstr ""
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "ホスト名、アドレス、説明、または SNMP システム名で"
 
-#: setup.php:210
-msgid "External ID Tag Name"
-msgstr ""
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "重複するインターフェイスグラフを作成"
 
-#: setup.php:211
-msgid "If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process."
-msgstr ""
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "SNMP インターフェイスグラフを既に持つデバイスに送信元が関連付けられた場合、自動化は重複となる送信元のインターフェイスグラフを作成しません。データクエリは追加されるため、グラフの作成 ページでグラフを作成できます。自動化でも作成するにはチェックを入れてください。"
 
-#: setup.php:218
+#: setup.php
+msgid "Data Collectors"
+msgstr "データコレクター"
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "ストリームデバイスを自動的に移動"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "ストリームデバイスは、そのデータを受信するストリームレシーバーのデータコレクターに属し、手動で移動することはできません。送信元が別のデータコレクターへの報告を開始したときは、デバイスをそちらへ移動します。チェックを外すと、代わりにそのようなデバイスは データストリーム > デバイス でフラグ付けされます。"
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "1日あたりの移動回数"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "1日にこの回数移動したデバイスは、送信元がデータコレクターを変更し続けているため、移動を停止して対応が必要な状態になります。"
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "エスカレーションメール"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "ストリームデバイスに対応が必要になったとき (送信元が同時に2つのデータコレクターに報告している場合など) に通知するメールアドレス (カンマ区切り)。空欄の場合はログに記録するだけです。"
+
+#: setup.php
 msgid "Stream"
 msgstr "ストリーム"
 
-#: stream.php:75
+#: setup.php
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgstr "この時間データが届かない場合、ストリームデバイスはダウンとみなされます。送信元からもデータを受け取るポーリング対象のデバイスでは、この時間が経過するとそれらのデータソースは無応答となり、thold では利用不可と表示されます。デバイスが稼働中かどうかは引き続き Poller が判断します。"
+
+#: setup.php
+#, php-format
+msgid "Stream Setting (%s)"
+msgstr "ストリーム設定 (%s)"
+
+#: stream.php
 msgid "Unsupported Stream Feed"
-msgstr ""
+msgstr "サポートされていないストリームフィード"
 
-#: stream.php:84 stream.php:92
+#: stream.php
 msgid "Cacti Stream Receiver"
-msgstr "サボテンストリームレシーバー"
+msgstr "Cacti ストリームレシーバー"
 
-#: stream.php:96
+#: stream.php
 msgid "Stream Plugin is Not Enabled"
-msgstr ""
+msgstr "Stream プラグインが有効になっていません"
 
-#: stream.php:97
+#: stream.php
 msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr ""
+msgstr "続行するには、Cacti のプラグイン管理画面で Stream プラグインを有効にしてください!"
 
-#: stream.php:99
+#: stream.php
 #, php-format
 msgid "Agent not Supported: '%s'"
-msgstr ""
+msgstr "サポートされていないエージェント: '%s'"
 
-#: stream.php:100
-#, fuzzy
+#: stream.php
 msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "このエンドポイントは、ストリーム データ ソース用に設計されています。 この場所を指すようにストリームプロバイダーを設定し、JSON 出力形式を使用します。"
+msgstr "このエンドポイントは HTTP[S] ベースのストリームデータソース用です。下の HTTP[S] リストにあるストリームプロバイダーを、この場所を指し JSON 出力形式を使用するように設定してください。"
 
-#: stream.php:101
-#, fuzzy
+#: stream.php
 msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "その際、Cacti Stream プラグインはデータ型を検出し、Stream Data Input メソッドを利用するデータソースとグラフを作成できます。"
+msgstr "そうすると、Cacti Stream プラグインがストリームのデータタイプを検出し、これらのストリームから Cacti のデバイス、グラフ、データソースを作成します。"
 
-#: stream.php:104
+#: stream.php
 msgid "The following Stream Protocols are currently Supported:"
-msgstr ""
+msgstr "現在サポートされているストリームプロトコルは次のとおりです:"
 
-#: stream.php:106
+#: stream.php
 msgid "Telegraf MQTT"
-msgstr ""
+msgstr "Telegraf MQTT"
 
-#: stream.php:107
+#: stream.php
 msgid "Telegraf HTTP"
-msgstr ""
+msgstr "Telegraf HTTP"
 
-#: stream.php:110
-msgid "The following Stream Protocols are currently under Development:"
-msgstr ""
-
-#: stream.php:112
-msgid "Collectd MQTT"
-msgstr ""
-
-#: stream.php:113
+#: stream.php
 msgid "Collectd HTTP"
-msgstr ""
+msgstr "Collectd HTTP"
 
-#: stream.php:114
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "現在開発中のストリームプロトコルは次のとおりです:"
+
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
 msgid "Statsd MQTT"
-msgstr ""
+msgstr "Statsd MQTT"
 
-#: stream.php:115
+#: stream.php
 msgid "Statsd HTTP"
-msgstr ""
+msgstr "Statsd HTTP"
 
-#: stream_devices.php:52 stream_metrics.php:52
-#, php-format
-msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-msgstr ""
-
-#: stream_devices.php:110
-#, fuzzy
-msgid "Stream Devices"
-msgstr "ストリームプロバイダー"
-
-#: stream_devices.php:119 stream_metrics.php:119 stream_providers.php:365
-#: stream_receivers.php:449 stream_templates.php:333
-msgid "Search"
-msgstr "検索"
-
-#: stream_devices.php:125 stream_metrics.php:125
-#, fuzzy
-msgid "Device"
-msgstr "デバイス"
-
-#: stream_devices.php:129 stream_devices.php:146 stream_devices.php:170
-#: stream_metrics.php:129 stream_metrics.php:146 stream_metrics.php:170
-#: stream_templates.php:343
-#, fuzzy
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_templates.php
 msgid "All"
 msgstr "すべて"
 
-#: stream_devices.php:142 stream_metrics.php:142
-#, fuzzy
-msgid "Receiver"
-msgstr "受信者"
+#: stream_data_sources.php
+msgid "Receiving"
+msgstr "受信中"
 
-#: stream_devices.php:166 stream_metrics.php:166 stream_metrics.php:356
-msgid "Class"
-msgstr ""
+#: stream_data_sources.php
+msgid "Silent"
+msgstr "無応答"
 
-#: stream_devices.php:187 stream_metrics.php:187 stream_providers.php:375
-#: stream_receivers.php:459
+#: stream_data_sources.php
+msgid "Never Received"
+msgstr "未受信"
+
+#: stream_data_sources.php
+msgid "Device Down"
+msgstr "デバイスダウン"
+
+#: stream_data_sources.php
+msgid "Device Disabled"
+msgstr "デバイス無効"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
+msgid "Search"
+msgstr "検索"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
+msgid "Device"
+msgstr "デバイス"
+
+#: stream_data_sources.php
+msgid "State"
+msgstr "状態"
+
+#: stream_data_sources.php stream_templates.php
+msgid "Rows"
+msgstr "行"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Default"
 msgstr "デフォルト"
 
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
-#: stream_receivers.php:477 stream_templates.php:361
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Go"
 msgstr "Go"
 
-#: stream_devices.php:199 stream_metrics.php:199 stream_providers.php:393
-#: stream_receivers.php:477 stream_templates.php:361
-#, fuzzy
-msgid "Set/Refresh Filters"
-msgstr "フィルタの設定/更新"
-
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
-#: stream_receivers.php:478 stream_templates.php:362
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Clear"
 msgstr "クリア"
 
-#: stream_devices.php:200 stream_metrics.php:200 stream_providers.php:394
-#: stream_receivers.php:478 stream_templates.php:362
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "受信中: %s、無応答: %s、未受信: %s、デバイスダウン: %s、デバイス無効: %s。データソースは、デバイスのストリームデバイスのダウンタイムアウト (デフォルトは %s) より長く値を受信していない場合に無応答となります。無効なデバイスの値は破棄されます。送信元がまだ報告しているかどうかは データストリーム > デバイス で確認できます。"
+
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "データソース"
+
+#: stream_data_sources.php
+msgid "Data Template"
+msgstr "データテンプレート"
+
+#: stream_data_sources.php
+msgid "Last Received"
+msgstr "最終受信"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "このデータコレクターがこのデータソースの値を最後に受信した時刻。"
+
+#: stream_data_sources.php
+msgid "Last Sample"
+msgstr "最終サンプル"
+
+#: stream_data_sources.php
+msgid "The time the sender gave its newest value."
+msgstr "送信元が最新の値に付けたタイムスタンプ。"
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr "無応答期間"
+
+#: stream_data_sources.php
+msgid "Timeout"
+msgstr "タイムアウト"
+
+#: stream_data_sources.php stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "なし"
+
+#: stream_data_sources.php
+msgid "No Stream Data Sources"
+msgstr "ストリームデータソースはありません"
+
+#: stream_devices.php
+msgid "The sender is no longer reporting."
+msgstr "送信元は報告を停止しています。"
+
+#: stream_devices.php stream_metrics.php
+#, php-format
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "ストリームメトリクスのレコード %s 件をパージしました (受信が %s を超えて途絶えていたもの)。"
+
+#: stream_devices.php
+#, php-format
+msgid "Detach Sender %s"
+msgstr "送信元 %s の関連付けを解除"
+
+#: stream_devices.php
+#, php-format
+msgid "Link Sender %s to a Device"
+msgstr "送信元 %s をデバイスに関連付け"
+
+#: stream_devices.php
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "この送信元のデータを、ストリームデバイスではない既存のデバイス (テレメトリもストリーミングする SNMP ポーリング対象のルーターなど) に保存します。デバイスはデバイステンプレート、可用性の方式、データコレクターをそのまま保持し、次のデータ受信時に送信元のデバイステンプレートのデータクエリが追加されます。レシーバーが変更を認識するまで最大5分かかります。これまで送信元がデータを送っていたストリームデバイスは受信を停止し、その後削除できます。"
+
+#: stream_devices.php
+msgid "The Device to store the sender's data on."
+msgstr "送信元のデータを保存するデバイス。"
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "この送信元のデータをデバイスに保存するのを停止します。送信元が再びデバイスに関連付けられることはありません。デバイス自動化が有効な場合、次のデータで専用のストリームデバイスが作成されます。デバイスは送信元がデータを送っていたグラフとデータソースを保持しますが、それらは受信を停止します。レシーバーが変更を認識するまで最大5分かかります。"
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "送信元 %s の関連付けを解除しました。"
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "ストリームデバイスではないデバイスを選択してください。"
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "送信元 %s を関連付けました。次のデータ受信時に、そのデバイスに送信元のデータクエリが追加されます。"
+
+#: stream_devices.php
+msgid "Stream Devices"
+msgstr "ストリームデバイス"
+
+#: stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "レシーバー"
+
+#: stream_devices.php stream_metrics.php
+msgid "Class"
+msgstr "クラス"
+
+#: stream_devices.php
+msgid "Collector State"
+msgstr "コレクター状態"
+
+#: stream_devices.php
+msgid "Needs Attention"
+msgstr "要対応"
+
+#: stream_devices.php
+msgid "Disabled, Still Receiving"
+msgstr "無効 (受信継続中)"
+
+#: stream_devices.php
+msgid "Attached to Polled Devices"
+msgstr "ポーリング対象のデバイスに関連付け済み"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
+msgid "Set/Refresh Filters"
+msgstr "フィルターを設定/更新"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
 msgid "Clear Filters"
 msgstr "絞り込み条件を解除する"
 
-#: stream_devices.php:201 stream_metrics.php:201
-#, fuzzy
+#: stream_devices.php stream_metrics.php
 msgid "Purge"
 msgstr "パージ"
 
-#: stream_devices.php:201 stream_metrics.php:201
-#, fuzzy
+#: stream_devices.php stream_metrics.php
 msgid "Purge Filters"
-msgstr "絞り込み条件を解除する"
+msgstr "フィルター条件でパージ"
 
-#: stream_devices.php:316 stream_metrics.php:326 stream_receivers.php:205
-#: stream_receivers.php:564
+#: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
-msgstr "受信者名"
+msgstr "レシーバー名"
 
-#: stream_devices.php:319 stream_metrics.php:329 stream_receivers.php:567
+#: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "The name of this Stream Receiver."
 msgstr "このストリーム レシーバーの名前。"
 
-#: stream_devices.php:322
+#: stream_devices.php
+msgid "Received By"
+msgstr "受信側"
+
+#: stream_devices.php
+msgid "The Data Collector that last received data from this sender."
+msgstr "この送信元からのデータを最後に受信したデータコレクター。"
+
+#: stream_devices.php
+msgid "Data Collector"
+msgstr "データコレクター"
+
+#: stream_devices.php
+msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgstr "Cacti デバイスのデータコレクター。ストリームデバイスは、そのデータを受信するデータコレクターへ自動的に移動します。"
+
+#: stream_devices.php
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "デバイスが別のデータコレクターへ移動中か、受信しているデータコレクター間で不一致があるため対応が必要かを示します。詳細はカーソルを合わせると表示されます。"
+
+#: stream_devices.php
 msgid "Device (hostname)"
-msgstr ""
+msgstr "デバイス (ホスト名)"
 
-#: stream_devices.php:325 stream_metrics.php:335
-#, fuzzy
+#: stream_devices.php stream_metrics.php
 msgid "The hostname of this Device."
-msgstr "このストリーム プロバイダの名前。"
+msgstr "このデバイスのホスト名。"
 
-#: stream_devices.php:328 stream_providers.php:481
+#: stream_devices.php stream_providers.php
 msgid "ID"
-msgstr ""
+msgstr "ID"
 
-#: stream_devices.php:331 stream_metrics.php:341
+#: stream_devices.php stream_metrics.php
 msgid "The Cacti Device ID of this Device."
-msgstr ""
+msgstr "このデバイスの Cacti デバイスID。"
 
-#: stream_devices.php:334
-#, fuzzy
+#: stream_devices.php
 msgid "Device Tags"
-msgstr "デバイス"
+msgstr "デバイスタグ"
 
-#: stream_devices.php:337
+#: stream_devices.php
 msgid "The user defined Device Tags detected."
-msgstr ""
+msgstr "検出されたユーザー定義のデバイスタグ。"
 
-#: stream_devices.php:340 stream_providers.php:516
+#: stream_devices.php stream_providers.php
 msgid "Records"
-msgstr ""
+msgstr "レコード"
 
-#: stream_devices.php:343
-#, fuzzy
+#: stream_devices.php
 msgid "The number of records stored per interval."
-msgstr "このプロバイダを使用しているグラフの数。"
+msgstr "間隔ごとに保存されているレコード数。"
 
-#: stream_devices.php:346 stream_providers.php:511 stream_receivers.php:589
-#, fuzzy
+#: stream_devices.php stream_providers.php stream_receivers.php
 msgid "Classes"
-msgstr "データ・クラス"
+msgstr "クラス"
 
-#: stream_devices.php:349
-#, fuzzy
+#: stream_devices.php
 msgid "The number of current classes stored per interval."
-msgstr "このストリーム プロバイダからの観測クラスの数。"
+msgstr "間隔ごとに保存されている現在のクラス数。"
 
-#: stream_devices.php:355
-#, fuzzy
-msgid "The number of current metrics stored per interval."
-msgstr "このストリーム プロバイダーに現在入ってくるフィードの数。"
+#: stream_devices.php
+msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgstr "間隔ごとに保存されている現在のメトリクス数と、そのうちどのグラフテンプレートにも使用されていない数（データストリーム > メトリクス に一覧表示されます）。"
 
-#: stream_devices.php:358
-#, fuzzy
+#: stream_devices.php
 msgid "Class Names"
-msgstr "データ・クラス"
+msgstr "クラス名"
 
-#: stream_devices.php:361
-#, fuzzy
+#: stream_devices.php
 msgid "The Class Names being fed to the Receiver."
-msgstr "このレシーバが受信しているデータクラスの数。"
+msgstr "レシーバーに送られているクラス名。"
 
-#: stream_devices.php:364 stream_metrics.php:386 stream_providers.php:526
-#: stream_receivers.php:614
+#: stream_devices.php stream_metrics.php stream_providers.php
+#: stream_receivers.php
 msgid "Last Observed"
 msgstr "最後に観測されたデータ"
 
-#: stream_devices.php:367 stream_metrics.php:389 stream_providers.php:529
+#: stream_devices.php stream_metrics.php stream_providers.php
 msgid "The last time this Stream Provider inserted records into Cacti."
 msgstr "このストリーム プロバイダーが最後にレコードを Cacti に挿入した時刻。"
 
-#: stream_devices.php:373 stream_metrics.php:395 stream_providers.php:535
-#: stream_templates.php:526
+#: stream_devices.php
+msgid "Link"
+msgstr "関連付け"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "送信元を既存のデバイス (テレメトリもストリーミングする SNMP ポーリング対象のルーターなど) に関連付けるか、関連付けを解除します。"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
 msgid "Streams"
 msgstr "ストリーム"
 
-#: stream_devices.php:391
+#: stream_devices.php
 msgid "Device is not already in Cacti"
-msgstr ""
+msgstr "デバイスはまだ Cacti に登録されていません"
 
-#: stream_devices.php:394
+#: stream_devices.php
 msgid "Device is already in Cacti"
-msgstr ""
+msgstr "デバイスは既に Cacti に登録されています"
 
-#: stream_devices.php:412
-#, fuzzy
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "デバイス %s がこの送信元に一致するため、データは保存されません。いずれかに関連付けてください。"
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "複数のデバイスが一致"
+
+#: stream_devices.php
+msgid "Detached"
+msgstr "関連付け解除"
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "テレメトリ無応答"
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgstr "%s の間何も受信していません。デバイスが稼働中かどうかは引き続き Poller が判断します。"
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "関連付け済み、別の場所で受信"
+
+#: stream_devices.php
+#, php-format
+msgid "The Device is polled by %s, and its sender reports to %s.  Its data is stored all the same, but if %s cannot reach the main server, the data is lost until it can.  Point the sender at the Device's own Data Collector to avoid that."
+msgstr "このデバイスは %s によってポーリングされ、その送信元は %s に報告しています。データはそのまま保存されますが、%s がメインサーバーに到達できない場合、到達できるようになるまでデータは失われます。これを避けるには、送信元の送信先をデバイス自身のデータコレクターにしてください。"
+
+#: stream_devices.php
+msgid "Attached"
+msgstr "関連付け済み"
+
+#: stream_devices.php
+msgid "The sender's data is stored on this polled Device."
+msgstr "送信元のデータはこのポーリング対象のデバイスに保存されます。"
+
+#: stream_devices.php
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "%s 件の値を破棄、最後は %s 前"
+
+#: stream_devices.php
+msgid "Disabled"
+msgstr "無効"
+
+#: stream_devices.php
+#, php-format
+msgid "%d without a template"
+msgstr "テンプレートなし %d 件"
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "どのグラフテンプレートにも使用されていないメトリクス"
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "デバイスとの関連付けを解除"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "既存のデバイスに関連付け"
+
+#: stream_devices.php
 msgid "No Stream Devices Found"
-msgstr "監査ログイベントが見つかりません"
+msgstr "ストリームデバイスが見つかりません"
 
-#: stream_metrics.php:110
-#, fuzzy
+#: stream_metrics.php
 msgid "Stream Metrics"
-msgstr "データメトリクス"
+msgstr "ストリームメトリクス"
 
-#: stream_metrics.php:332
-#, fuzzy
+#: stream_metrics.php
+msgid "Template"
+msgstr "テンプレート"
+
+#: stream_metrics.php
 msgid "Device Hostname"
-msgstr "デバイス"
+msgstr "デバイスホスト名"
 
-#: stream_metrics.php:338
-#, fuzzy
+#: stream_metrics.php
 msgid "Device ID"
-msgstr "デバイス"
+msgstr "デバイスID"
 
-#: stream_metrics.php:344
+#: stream_metrics.php
 msgid "Interval"
-msgstr ""
+msgstr "間隔"
 
-#: stream_metrics.php:347
-#, fuzzy
+#: stream_metrics.php
 msgid "The stream interval provided by the stream provider."
-msgstr "このストリーム プロバイダーが最後にデータを受信した時刻。"
+msgstr "ストリームプロバイダーが提供するストリーム間隔。"
 
-#: stream_metrics.php:350
-#, fuzzy
+#: stream_metrics.php
 msgid "Data Source Type"
-msgstr "アクティブ・データ・ソース"
+msgstr "データソースタイプ"
 
-#: stream_metrics.php:353
-#, fuzzy
+#: stream_metrics.php
 msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "このストリーム プロバイダーが最後にデータを受信した時刻。"
+msgstr "ストリームプロバイダーが提供するデータソースの格納タイプ。"
 
-#: stream_metrics.php:359
+#: stream_metrics.php
 msgid "The Data Class for the Metric."
-msgstr ""
+msgstr "メトリクスのデータクラス。"
 
-#: stream_metrics.php:362
+#: stream_metrics.php
 msgid "Index"
-msgstr ""
+msgstr "インデックス"
 
-#: stream_metrics.php:365
+#: stream_metrics.php
 msgid "The Class Index of this Metric."
-msgstr ""
+msgstr "このメトリクスのクラスインデックス。"
 
-#: stream_metrics.php:368
-#, fuzzy
+#: stream_metrics.php
 msgid "Field Name"
-msgstr "ユーザー名"
+msgstr "フィールド名"
 
-#: stream_metrics.php:371
-#, fuzzy
+#: stream_metrics.php
 msgid "The Field Name for this Metric."
-msgstr "このプロバイダの名前。"
+msgstr "このメトリクスのフィールド名。"
 
-#: stream_metrics.php:374
+#: stream_metrics.php
 msgid "Tags"
-msgstr ""
+msgstr "タグ"
 
-#: stream_metrics.php:377
+#: stream_metrics.php
 msgid "The Tags being provided by this Metric."
-msgstr ""
+msgstr "このメトリクスが提供するタグ。"
 
-#: stream_metrics.php:380
-#, fuzzy
+#: stream_metrics.php
 msgid "Value"
 msgstr "値"
 
-#: stream_metrics.php:383
-#, fuzzy
+#: stream_metrics.php
 msgid "The Value that was stored for the Metric."
-msgstr "接続のユーザー・パスワード (存在する場合)。"
+msgstr "メトリクスに保存された値。"
 
-#: stream_metrics.php:431
-#, fuzzy
+#: stream_metrics.php
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgstr "このメトリクスを保存するグラフテンプレートがあるかどうか、およびそれが データストリーム > テンプレート でプロバイダーに関連付けられているかどうか。ストリームポーラーはポーリングサイクルごとに 1 回、新しいメトリクスを確認します。"
+
+#: stream_metrics.php
 msgid "No Stream Metrics Found"
-msgstr "監査ログイベントが見つかりません"
+msgstr "ストリームメトリクスが見つかりません"
 
-#: stream_providers.php:29 stream_receivers.php:29 stream_templates.php:29
+#: stream_metrics.php
+msgid "No Graph Template"
+msgstr "グラフテンプレートなし"
+
+#: stream_metrics.php
+msgid "Template Not Associated"
+msgstr "テンプレート未関連付け"
+
+#: stream_metrics.php
+msgid "Graphed"
+msgstr "グラフ作成済み"
+
+#: stream_metrics.php
+msgid "No Device"
+msgstr "デバイスなし"
+
+#: stream_metrics.php
+msgid "Not Checked Yet"
+msgstr "未確認"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Delete"
 msgstr "削除"
 
-#: stream_providers.php:30 stream_receivers.php:30
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Disable"
 msgstr "無効"
 
-#: stream_providers.php:31 stream_receivers.php:31
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enable"
 msgstr "有効"
 
-#: stream_providers.php:152 stream_templates.php:148
+#: stream_providers.php
+#, php-format
+msgid "The %s Provider cannot receive data over %s."
+msgstr "%s プロバイダーは %s でデータを受信できません。"
+
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "[続行]をクリックして、次のストリームプロバイダーを削除します。"
 
-#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
-#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
-#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Cancel"
 msgstr "取り消し"
 
-#: stream_providers.php:157 stream_providers.php:166 stream_providers.php:175
-#: stream_receivers.php:153 stream_receivers.php:162 stream_receivers.php:171
-#: stream_templates.php:153 stream_templates.php:162 stream_templates.php:171
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Continue"
 msgstr "続ける"
 
-#: stream_providers.php:157 stream_templates.php:153
+#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "ストリーム プロバイダーの削除"
 
-#: stream_providers.php:161 stream_templates.php:157
+#: stream_providers.php
 msgid "Click 'Continue' to Disable the following Stream Provider."
 msgid_plural "Click 'Continue' to Disable all following Stream Providers."
 msgstr[0] "[続行]をクリックして、次のストリームプロバイダーを無効にします。"
 
-#: stream_providers.php:166 stream_templates.php:162
+#: stream_providers.php
 msgid "Disable Stream Provider"
 msgid_plural "Disable Stream Providers"
 msgstr[0] "ストリームプロバイダーの無効化"
 
-#: stream_providers.php:170 stream_templates.php:166
+#: stream_providers.php
 msgid "Click 'Continue' to Enable the following Stream Provider."
 msgid_plural "Click 'Continue' to Enable all following Stream Providers."
 msgstr[0] "[続行]をクリックして、次のストリームプロバイダーを有効にします。"
 
-#: stream_providers.php:175 stream_templates.php:171
+#: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "ストリームプロバイダーを有効にする"
 
-#: stream_providers.php:207 stream_providers.php:476 stream_receivers.php:221
-#: stream_templates.php:203 stream_templates.php:492
+#: stream_providers.php stream_receivers.php
 msgid "Provider Name"
 msgstr "プロバイダ名"
 
-#: stream_providers.php:208 stream_receivers.php:206 stream_templates.php:204
+#: stream_providers.php stream_receivers.php
 msgid "The Name for this Provider."
 msgstr "このプロバイダの名前。"
 
-#: stream_providers.php:212 stream_receivers.php:210 stream_templates.php:208
+#: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "新しいストリームプロバイダー"
 
-#: stream_providers.php:216
-#, fuzzy
+#: stream_providers.php stream_rules.php stream_templates.php
 msgid "Provider"
-msgstr "プロバイダ"
+msgstr "プロバイダー"
 
-#: stream_providers.php:217
+#: stream_providers.php
 msgid "The Provider plugin to use to process incoming data."
-msgstr ""
+msgstr "受信データの処理に使用するプロバイダープラグイン。"
 
-#: stream_providers.php:219
-#, fuzzy
-msgid "Collectd"
-msgstr "サーベイ"
-
-#: stream_providers.php:219
+#: stream_providers.php
 msgid "Telegraf"
-msgstr ""
+msgstr "Telegraf"
 
-#: stream_providers.php:224
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
+
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
+
+#: stream_providers.php
+msgid "Shelly"
+msgstr "Shelly"
+
+#: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
+msgid "Sparkplug B"
+msgstr "Sparkplug B"
+
+#: stream_providers.php
 msgid "Method"
-msgstr ""
+msgstr "方式"
 
-#: stream_providers.php:225
-#, fuzzy
+#: stream_providers.php
 msgid "The method used to receive data by this receiver."
-msgstr "このレシーバが受信しているデータクラスの数。"
+msgstr "このレシーバーがデータの受信に使用する方式。"
 
-#: stream_providers.php:227
+#: stream_providers.php
 msgid "HTTP/HTTPS"
-msgstr ""
+msgstr "HTTP/HTTPS"
 
-#: stream_providers.php:227
+#: stream_providers.php
 msgid "MQTT"
-msgstr ""
+msgstr "MQTT"
 
-#: stream_providers.php:232 stream_providers.php:491 stream_receivers.php:228
-#: stream_receivers.php:574 stream_templates.php:212
-#, fuzzy
+#: stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enabled"
 msgstr "有効"
 
-#: stream_providers.php:233 stream_receivers.php:229 stream_templates.php:213
-#, fuzzy
+#: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "このプロバイダーからのすべてのストリームフィードを一時的に無効にする場合は、このチェックボックスをオンにします。"
+msgstr "このプロバイダーからのすべてのストリームを一時的に無効にする場合は、このチェックボックスをオフにします。"
 
-#: stream_providers.php:239 stream_receivers.php:275 stream_templates.php:219
+#: stream_providers.php stream_receivers.php
 msgid "Number of Classes Observed"
 msgstr "観測されたクラスの数"
 
-#: stream_providers.php:240 stream_receivers.php:276 stream_templates.php:220
+#: stream_providers.php stream_receivers.php
 msgid "The number of Observed Classes from this Stream Provider."
 msgstr "このストリーム プロバイダからの観測クラスの数。"
 
-#: stream_providers.php:245 stream_templates.php:225
+#: stream_providers.php
 msgid "Number of Feeds Observed"
 msgstr "観測されたフィードの数"
 
-#: stream_providers.php:246 stream_templates.php:226
-#, fuzzy
+#: stream_providers.php
 msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "このストリーム プロバイダーに現在入ってくるフィードの数。"
+msgstr "このストリームプロバイダーに現在流入しているフィードの数。"
 
-#: stream_providers.php:251 stream_receivers.php:293 stream_templates.php:231
+#: stream_providers.php stream_receivers.php
 msgid "Number of Data Sources Created"
 msgstr "作成されたデータソースの数"
 
-#: stream_providers.php:252 stream_receivers.php:294 stream_templates.php:232
+#: stream_providers.php stream_receivers.php
 msgid "The number of Data Sources mapped to this Stream Provider."
 msgstr "このストリーム プロバイダにマップされているデータ ソースの数。"
 
-#: stream_providers.php:257 stream_receivers.php:299 stream_templates.php:237
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed Active"
 msgstr "最後に観測されたアクティブ"
 
-#: stream_providers.php:258 stream_receivers.php:300 stream_templates.php:238
+#: stream_providers.php stream_receivers.php
 msgid "The last time that data was received by this Stream provider."
 msgstr "このストリーム プロバイダーが最後にデータを受信した時刻。"
 
-#: stream_providers.php:281
+#: stream_providers.php
 #, php-format
 msgid "Stream Provider [edit: %s]"
 msgstr "ストリームプロバイダー[編集:%s]"
 
-#: stream_providers.php:283
+#: stream_providers.php
 msgid "Stream Provider [new]"
 msgstr "ストリームプロバイダー [新規]"
 
-#: stream_providers.php:287 stream_providers.php:556 stream_receivers.php:642
-msgid "Never"
-msgstr "決して"
-
-#: stream_providers.php:388 stream_receivers.php:472 stream_templates.php:356
-#, fuzzy
+#: stream_providers.php stream_receivers.php
 msgid "In Use"
-msgstr "ユーザー名は既に使用されています。"
+msgstr "使用中"
 
-#: stream_providers.php:479 stream_templates.php:495
+#: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "このストリーム プロバイダの名前。"
 
-#: stream_providers.php:484
-#, fuzzy
+#: stream_providers.php
 msgid "The Provider id"
-msgstr "プロバイダ"
+msgstr "プロバイダーID"
 
-#: stream_providers.php:487 stream_receivers.php:570
+#: stream_providers.php stream_receivers.php
 msgid "Deletable"
 msgstr "削除可能"
 
-#: stream_providers.php:489
+#: stream_providers.php
 msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
 msgstr "使用中のプロバイダーは削除できません。 使用中のプロバイダーは削除できません。 プロバイダーを削除する前に、ストリーム グラフを削除してください。"
 
-#: stream_providers.php:494
-#, fuzzy
+#: stream_providers.php
 msgid "Is this Stream Provider Enabled?"
-msgstr "このストリーム プロバイダーは無効になっていますか?"
+msgstr "このストリームプロバイダーを有効にしますか?"
 
-#: stream_providers.php:496 stream_receivers.php:580
+#: stream_providers.php stream_receivers.php
 msgid "Built-in"
 msgstr "内蔵"
 
-#: stream_providers.php:499
+#: stream_providers.php
 msgid "Built-in Providers can not be Deleted."
 msgstr "ビルトインプロバイダーは削除できません。"
 
-#: stream_providers.php:501
+#: stream_providers.php
 msgid "Feeds"
-msgstr ""
+msgstr "フィード"
 
-#: stream_providers.php:504 stream_providers.php:514
+#: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "このストリーム プロバイダーを利用しているフィードの数。"
 
-#: stream_providers.php:509
-#, fuzzy
+#: stream_providers.php
 msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "このストリーム プロバイダーに現在入ってくるデバイスの数。"
+msgstr "このストリームプロバイダーで直近1分間に追加されたデバイスの数。"
 
-#: stream_providers.php:519
-#, fuzzy
+#: stream_providers.php
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
-msgstr "このストリーム プロバイダーを利用しているフィードの数。"
+msgstr "このストリームプロバイダーで直近1分間に追加されたレコードの数。"
 
-#: stream_providers.php:521
-#, fuzzy
-msgid "Data Sources"
-msgstr "アクティブ・データ・ソース"
-
-#: stream_providers.php:524
+#: stream_providers.php
 msgid "The number of Graphs Templates using this Provider."
 msgstr "このプロバイダを使用しているグラフ テンプレートの数。"
 
-#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
-#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "No"
 msgstr "いいえ"
 
-#: stream_providers.php:562 stream_providers.php:563 stream_providers.php:564
-#: stream_receivers.php:647 stream_receivers.php:648 stream_receivers.php:649
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "はい"
 
-#: stream_providers.php:575
-#, fuzzy
+#: stream_providers.php
 msgid "No Stream Providers Found"
-msgstr "監査ログイベントが見つかりません"
+msgstr "ストリームプロバイダーが見つかりません"
 
-#: stream_receivers.php:148
-#, fuzzy
+#: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "ストリームレシーバー[編集:%s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgstr ""
+
+#: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
 msgid_plural "Click 'Continue' to delete all following Stream Receivers."
-msgstr[0] "[続行]をクリックして、次のストリームプロバイダーを削除します。"
+msgstr[0] "[続行] をクリックして、次のストリームレシーバーを削除します。"
 
-#: stream_receivers.php:153
-#, fuzzy
+#: stream_receivers.php
 msgid "Delete Stream Receiver"
 msgid_plural "Delete Stream Receiver"
-msgstr[0] "サボテンストリームレシーバー"
+msgstr[0] "ストリームレシーバーの削除"
 
-#: stream_receivers.php:157
-#, fuzzy
+#: stream_receivers.php
 msgid "Click 'Continue' to Disable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "[続行]をクリックして、次のストリームプロバイダーを無効にします。"
+msgstr[0] "[続行] をクリックして、次のストリームレシーバーを無効にします。"
 
-#: stream_receivers.php:162
-#, fuzzy
+#: stream_receivers.php
 msgid "Disable Stream Receiver"
 msgid_plural "Disable Stream Receiver"
-msgstr[0] "ストリームプロバイダーの無効化"
+msgstr[0] "ストリームレシーバーの無効化"
 
-#: stream_receivers.php:166
-#, fuzzy
+#: stream_receivers.php
 msgid "Click 'Continue' to Enable the following Stream Receiver."
 msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "[続行]をクリックして、次のストリームプロバイダーを有効にします。"
+msgstr[0] "[続行] をクリックして、次のストリームレシーバーを有効にします。"
 
-#: stream_receivers.php:171
-#, fuzzy
+#: stream_receivers.php
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
-msgstr[0] "サボテンストリームレシーバー"
+msgstr[0] "ストリームレシーバーの有効化"
 
-#: stream_receivers.php:214
-#, fuzzy
+#: stream_receivers.php
 msgid "Poller Name"
-msgstr "プロバイダ名"
+msgstr "ポーラー名"
 
-#: stream_receivers.php:215
-#, fuzzy
+#: stream_receivers.php
 msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "このストリーム レシーバーの名前。"
+msgstr "ストリームレシーバーサービスを実行する Cacti のポーラー。"
 
-#: stream_receivers.php:222
+#: stream_receivers.php
 msgid "The Stream Provider sending data to Cacti"
 msgstr "Cacti にデータを送信するストリーム プロバイダー"
 
-#: stream_receivers.php:235
+#: stream_receivers.php
 msgid "Server Name"
 msgstr "サーバー名"
 
-#: stream_receivers.php:236
-msgid "The server hostname to connect to."
-msgstr "接続するサーバーのホスト名。"
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "接続先のサーバーのホスト名。UDP レシーバーの場合は待ち受けるローカルアドレスで、0.0.0.0 はすべての IPv4 アドレス、:: はすべてのアドレスで待ち受けます。"
 
-#: stream_receivers.php:243
+#: stream_receivers.php
 msgid "Port Number"
 msgstr "ポート番号"
 
-#: stream_receivers.php:244
-msgid "The server port to connect to."
-msgstr "接続先のサーバー・ポート。"
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "接続先のサーバーポート。UDP レシーバーの場合は待ち受けるポートで、statsd は 8125 を使用します。"
 
-#: stream_receivers.php:251
+#: stream_receivers.php
 msgid "User Name"
 msgstr "ユーザー名"
 
-#: stream_receivers.php:252
+#: stream_receivers.php
 msgid "The user name for the connection if any."
 msgstr "接続のユーザー名 (存在する場合)。"
 
-#: stream_receivers.php:259
+#: stream_receivers.php
 msgid "User Password"
 msgstr "ユーザーパスワード"
 
-#: stream_receivers.php:260
-msgid "The users password for the connection if any."
-msgstr "接続のユーザー・パスワード (存在する場合)。"
+#: stream_receivers.php
+msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgstr ""
 
-#: stream_receivers.php:267
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
+
+#: stream_receivers.php
 msgid "Connection Topic"
 msgstr "接続トピック"
 
-#: stream_receivers.php:268
-msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
-msgstr "MQTT、Reddis、Kafka などの AMQP Type ソースの場合、トピック名。"
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "MQTT ではトピックで、レシーバーは <topic>/# をサブスクライブします。AMQP ではエクスチェンジで、レシーバーは # でキューをバインドします。"
 
-#: stream_receivers.php:281
+#: stream_receivers.php
+msgid "Bearer Token"
+msgstr "Bearer トークン"
+
+#: stream_receivers.php
+#, fuzzy
+msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
+msgstr "HTTP/HTTPS プロバイダーの場合、すべてのリクエストが 'Authorization: Bearer <token>' ヘッダーで提示する必要があるオプションのトークン。空欄の場合、トークンなしのリクエストを受け付けます。"
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd がレートを送信"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "このレシーバーで collectd の StoreRates オプションが true の場合 (カウンターが毎秒レートとして届く場合) はチェックします。collectd のデフォルトは write_http と AMQP では false、MQTT では true です。"
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "フラッシュ間隔"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "statsd の値を集計して保存する頻度で、statsd デーモンの flushInterval に相当します。データソースプロファイルに合わせてください (ストリームデバイステンプレートでは1分)。HTTP/HTTPS レシーバーは代わりにポーリングサイクルごとにフラッシュします。"
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d 秒"
+
+#: stream_receivers.php
 msgid "Number of Metrics Observed"
 msgstr "観測されたメトリクスの数"
 
-#: stream_receivers.php:282
+#: stream_receivers.php
 msgid "The number of Observed Metrics from this Stream Provider."
 msgstr "このストリーム プロバイダーからの観測メトリクスの数。"
 
-#: stream_receivers.php:287
+#: stream_receivers.php
 msgid "Number of Devices Observed"
 msgstr "観察されたデバイスの数"
 
-#: stream_receivers.php:288
-#, fuzzy
+#: stream_receivers.php
 msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "このストリーム プロバイダーに現在入ってくるデバイスの数。"
+msgstr "このストリームプロバイダーに現在流入しているデバイスの数。"
 
-#: stream_receivers.php:319
+#: stream_receivers.php
 #, php-format
 msgid "Stream Receiver [edit: %s]"
 msgstr "ストリームレシーバー[編集:%s]"
 
-#: stream_receivers.php:321
+#: stream_receivers.php
 msgid "Stream Receiver [new]"
 msgstr "ストリームレシーバー [新規]"
 
-#: stream_receivers.php:572
+#: stream_receivers.php
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
 msgstr "使用中のプロバイダーは削除できません。 使用中とは、グラフまたはグラフテンプレートによって参照されるものとして定義されます。"
 
-#: stream_receivers.php:577
-#, fuzzy
+#: stream_receivers.php
 msgid "Is this Stream Receiver Enabled?"
-msgstr "このストリーム プロバイダーは無効になっていますか?"
+msgstr "このストリームレシーバーを有効にしますか?"
 
-#: stream_receivers.php:582
+#: stream_receivers.php
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
 msgstr "レシーバーが内蔵の場合、削除することはできません。 編集はできますが、削除することはできません。"
 
-#: stream_receivers.php:587 stream_receivers.php:602
+#: stream_receivers.php
 msgid "The number of Graphs using this Provider."
 msgstr "このプロバイダを使用しているグラフの数。"
 
-#: stream_receivers.php:592
-#, fuzzy
+#: stream_receivers.php
 msgid "The number of Classes being received by this Receiver."
-msgstr "このレシーバが受信しているデータクラスの数。"
+msgstr "このレシーバーが受信しているクラスの数。"
 
-#: stream_receivers.php:597
-#, fuzzy
+#: stream_receivers.php
 msgid "The number of Metrics being received by this Receiver."
-msgstr "このレシーバーが受信しているデータメトリクスの数。"
+msgstr "このレシーバーが受信しているメトリクスの数。"
 
-#: stream_receivers.php:599
+#: stream_receivers.php
 msgid "Graphs Using"
-msgstr "グラフ"
+msgstr "使用中のグラフ"
 
-#: stream_receivers.php:604
+#: stream_receivers.php
 msgid "Mapped Metrics"
 msgstr "マッピングされたメトリクス"
 
-#: stream_receivers.php:607
+#: stream_receivers.php
 msgid "The number of Class Metrics Mapped to a Cacti Data Source."
 msgstr "Cacti データ ソースにマップされたクラス メトリックの数。"
 
-#: stream_receivers.php:609
+#: stream_receivers.php
 msgid "Graph Templates"
 msgstr "グラフテンプレート"
 
-#: stream_receivers.php:612 stream_receivers.php:617
+#: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "このレシーバーを使用しているグラフテンプレートの数。"
 
-#: stream_receivers.php:661
+#: stream_receivers.php
+msgid "Yes, Blocked"
+msgstr ""
+
+#: stream_receivers.php
 msgid "No Stream Receivers"
 msgstr "ストリームレシーバーなし"
 
-#: stream_templates.php:30
+#: stream_rules.php
+msgid "Duplicate"
+msgstr "複製"
+
+#: stream_rules.php
+msgid "Apply to Existing Stream Devices"
+msgstr "既存のストリームデバイスに適用"
+
+#: stream_rules.php
+msgid "Stream Setting"
+msgstr "ストリーム設定"
+
+#: stream_rules.php
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "置換: |host|、|host:N| (ホスト名パターンの N 番目のキャプチャ)、|address|、|provider|、|tag:name|。空欄の場合は Cacti のデフォルトを使用します。"
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "ルール"
+
+#: stream_rules.php
+msgid "Name"
+msgstr "名前"
+
+#: stream_rules.php
+msgid "A name for this rule."
+msgstr "このルールの名前。"
+
+#: stream_rules.php
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "ルールは順番にチェックされ、新しい送信元に一致する最初の有効なルールがそのデバイスを決定します。"
+
+#: stream_rules.php
+msgid "Match"
+msgstr "一致"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "このプロバイダーの送信元のみに一致します。"
+
+#: stream_rules.php
+msgid "Any"
+msgstr "任意"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "ホスト名の照合方法"
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "ホスト名パターンの解釈方法。ワイルドカードは * と ? を使用し、それぞれ |host:N| として使用できます。正規表現は大文字と小文字を区別せず、^ と $ を使用しない限りアンカーされません。"
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "任意のホスト名"
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "ワイルドカード"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "正規表現"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "ホスト名パターン"
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "報告されたホスト名が一致する必要があるパターン。例: web-* または ^(nyc|lon)-r(\\d+)-。"
+
+#: stream_rules.php
+msgid "Address Networks"
+msgstr "アドレスネットワーク"
+
+#: stream_rules.php
+msgid "Addresses and CIDR networks, separated by commas or spaces, that the sender must be in.  For HTTPS this is the address the data came from; MQTT and AMQP only reveal their broker, so their hostname is resolved instead."
+msgstr "送信元が含まれている必要があるアドレスと CIDR ネットワーク (カンマまたはスペース区切り)。HTTPS ではデータの送信元アドレスが使われます。MQTT と AMQP ではブローカーしか分からないため、代わりにホスト名が名前解決されます。"
+
+#: stream_rules.php
+msgid "Tag Name"
+msgstr "タグ名"
+
+#: stream_rules.php
+msgid "A tag the sender must have, such as datacenter."
+msgstr "送信元が持つ必要のあるタグ (例: datacenter)。"
+
+#: stream_rules.php
+msgid "Tag Value Pattern"
+msgstr "タグ値パターン"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "タグの値が一致する必要がある正規表現 (大文字と小文字を区別しない)。空欄の場合はタグの存在のみを必須とします。"
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "送信元を無視"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "一致する送信元のデバイスを作成しません。データは引き続き受信され、データストリームに表示されます。"
+
+#: stream_rules.php
+msgid "Attach To Existing Device"
+msgstr "既存のデバイスに関連付け"
+
+#: stream_rules.php
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "送信元のデータを、この列で見つかった、ストリームデバイスではない既存のデバイス (テレメトリもストリーミングする SNMP ポーリング対象のルーターなど) に保存します。デバイスはデバイステンプレート、可用性の方式、データコレクターをそのまま保持し、送信元のデバイステンプレートのデータクエリが追加されます。複数のデバイスが一致する場合はどれも選択されず、送信元は データストリーム > デバイス で対応が必要になります。一致するデバイスがない場合は、以下のとおり新しいデバイスが作成されます。"
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "いいえ、既存のデバイスに関連付ける 設定を使用"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "既存のデバイス名"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "検索する名前。ホスト名または SNMP システム名は、完全修飾名の先頭部分としても一致します。"
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "新しいデバイス"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "デバイステンプレート"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "新しいデバイスのデバイステンプレート (およびそれに伴うデバイスクラス)。"
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "プロバイダーのデフォルト"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "デバイスの説明。"
+
+#: stream_rules.php
+msgid "Site"
+msgstr "サイト"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "サイト名。新しい名前を指定するとサイトが作成されます。"
+
+#: stream_rules.php
+msgid "Location"
+msgstr "場所"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "デバイスの場所。"
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "外部ID"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "デバイスの外部ID。"
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "デバイスがダウンとみなされるまでにデータなしで経過できる時間。"
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "ホスト名パターンが有効なパターンではありません。"
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "タグ値パターンが有効な正規表現ではありません。"
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "アドレスネットワークは IP アドレスまたは CIDR ネットワークである必要があります。"
+
+#: stream_rules.php
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (コピー)"
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "%d 件のストリームデバイスを更新しました。"
+
+#: stream_rules.php
+msgid "Click 'Continue' to delete the following Stream Device Rule."
+msgid_plural "Click 'Continue' to delete the following Stream Device Rules."
+msgstr[0] "[続行] をクリックして、次のストリームデバイスルールを削除します。"
+
+#: stream_rules.php
+msgid "Click 'Continue' to disable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
+msgstr[0] "[続行] をクリックして、次のストリームデバイスルールを無効にします。"
+
+#: stream_rules.php
+msgid "Click 'Continue' to enable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
+msgstr[0] "[続行] をクリックして、次のストリームデバイスルールを有効にします。"
+
+#: stream_rules.php
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "[続行] をクリックして、次のストリームデバイスルールを複製します。コピーは無効になります。"
+
+#: stream_rules.php
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "[続行] をクリックすると、次のルールを、それが最初に一致するルールである既存のストリームデバイスに適用します。ルールが設定する値は、手動で編集した値も含め、デバイスの現在の値を上書きします。無視ルールは既存のデバイスを変更しません。"
+
+#: stream_rules.php
+#, php-format
+msgid "Stream Device Rule [edit: %s]"
+msgstr "ストリームデバイスルール [編集: %s]"
+
+#: stream_rules.php
+msgid "Stream Device Rule [new]"
+msgstr "ストリームデバイスルール [新規]"
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "このルールに一致する送信元"
+
+#: stream_rules.php
+msgid "Sender"
+msgstr "送信元"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "アドレス"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "無視"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "%s に関連付け"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "複数のデバイスが一致: %s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "新規"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "このルールに一致する報告中の送信元はありません。"
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "さらに %d 件の送信元が一致しますが、それより前のルールが先に一致します。"
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "正規表現"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "設定 > ストリーム でデバイス自動化が有効な場合、ルールは新しい送信元を Cacti デバイスにする方法を決定します。ルールは順番にチェックされ、最初に一致した有効なルールが適用されます。どのルールにも一致しない送信元には、そのプロバイダーのデフォルトが適用されます。"
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "ルール名"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "ネットワーク"
+
+#: stream_rules.php
+msgid "Tag"
+msgstr "タグ"
+
+#: stream_rules.php
+msgid "Order"
+msgstr "順序"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach by %s"
+msgstr "%s で関連付け"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "下へ移動"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "上へ移動"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "ストリームデバイスルールはありません"
+
+#: stream_templates.php
 msgid "Associate"
-msgstr ""
+msgstr "関連付け"
 
-#: stream_templates.php:31
+#: stream_templates.php
 msgid "Disassociate"
-msgstr ""
+msgstr "関連付け解除"
 
-#: stream_templates.php:257
-#, fuzzy, php-format
-msgid "Stream Template [edit: %s]"
-msgstr "ストリームレシーバー[編集:%s]"
+#: stream_templates.php
+#, php-format
+msgid "%d Graph Templates associated.  The Stream poller creates their graphs where their data has arrived."
+msgstr "%d 件のグラフテンプレートを関連付けました。ストリームポーラーは、データが到着した場所でそれらのグラフを作成します。"
 
-#: stream_templates.php:259
-#, fuzzy
-msgid "Stream Template [new]"
-msgstr "ストリームレシーバー [新規]"
+#: stream_templates.php
+#, php-format
+msgid "%d Graph Templates disassociated.  No new graphs are created of them; existing graphs are kept."
+msgstr "%d 件のグラフテンプレートの関連付けを解除しました。それらから新しいグラフは作成されません。既存のグラフは保持されます。"
 
-#: stream_templates.php:324
-#, fuzzy
-msgid "Stream Provider Templates"
-msgstr "ストリームプロバイダー"
+#: stream_templates.php
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "「続ける」をクリックすると、次のグラフテンプレートがそれぞれのプロバイダーに関連付けられます。その後、ストリームポーラーは、それらのデータが到着したすべてのデバイスでグラフを作成します。"
 
-#: stream_templates.php:498
-#, fuzzy
-msgid "Template Association"
-msgstr "テンプレート"
+#: stream_templates.php
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "「続ける」をクリックすると、次のグラフテンプレートとそれぞれのプロバイダーとの関連付けが解除されます。それらから新しいグラフは作成されません。既存のグラフは保持されます。"
 
-#: stream_templates.php:500
-msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-msgstr ""
-
-#: stream_templates.php:503
-#, fuzzy
-msgid "Detected Class"
-msgstr "データ・クラス"
-
-#: stream_templates.php:505
-msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-msgstr ""
-
-#: stream_templates.php:507
-#, fuzzy
+#: stream_templates.php
 msgid "Graph Template"
 msgstr "グラフテンプレート"
 
-#: stream_templates.php:510
-#, fuzzy
-msgid "The name of the Graph Template that is mapped to this Stream Provider."
-msgstr "このストリーム プロバイダにマップされているデータ ソースの数。"
+#: stream_templates.php
+msgid "Data Template or Data Query"
+msgstr "データテンプレートまたはデータクエリ"
 
-#: stream_templates.php:512
-#, fuzzy
-msgid "Data Template"
-msgstr "テンプレート"
+#: stream_templates.php
+msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
+msgstr "関連付けられたグラフテンプレートは、そのデータが到着したすべてのデバイスでグラフが作成されます。作成中のグラフテンプレートは未関連付けのままにしてください。"
 
-#: stream_templates.php:515
-#, fuzzy
-msgid "The name of the Data Template that is mapped to this Stream Provider."
-msgstr "このストリーム プロバイダにマップされているデータ ソースの数。"
+#: stream_templates.php
+msgid "Association"
+msgstr "関連付け状態"
 
-#: stream_templates.php:517
-#, fuzzy
-msgid "Data Source Names"
-msgstr "データストリーム"
+#: stream_templates.php
+msgid "Set By"
+msgstr "設定元"
 
-#: stream_templates.php:520
-msgid "The Data Sources/Fields that are includes from this Stream Class"
-msgstr ""
+#: stream_templates.php
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "同梱: プラグイン独自のデバイステンプレートに含まれるグラフテンプレートで、インポート時に関連付けられます。手動: このページで設定されたもの。"
 
-#: stream_templates.php:546
-msgid "Unmapped"
-msgstr ""
+#: stream_templates.php
+msgid "Graphs"
+msgstr "グラフ"
 
-#: stream_templates.php:551
+#: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Cacti 内のこのグラフテンプレートのグラフ。"
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "ストリームテンプレート"
+
+#: stream_templates.php
+msgid "Associated"
+msgstr "関連付け済み"
+
+#: stream_templates.php
 msgid "Not Associated"
-msgstr ""
+msgstr "未関連付け"
 
-#: stream_templates.php:568
-msgid "No Data"
-msgstr ""
+#: stream_templates.php
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgstr "ストリームポーラーはデータが到着するとデバイスのグラフを作成しますが、対象はここでプロバイダーに関連付けられたグラフテンプレートのみです。作成中のグラフテンプレートは未関連付けのままにし、準備ができたら関連付けてください。プラグイン独自のデバイステンプレートのグラフテンプレートは、インポート時に関連付けられます。データストリーム > メトリクス には、どのグラフテンプレートにも使用されていないデータが一覧表示されます。"
 
-#: stream_templates.php:583
-#, fuzzy
-msgid "No Stream Provider Templates Found"
-msgstr "監査ログイベントが見つかりません"
+#: stream_templates.php
+msgid "Manual"
+msgstr "手動"
 
-#: stream_templates.php:648
+#: stream_templates.php
+msgid "Shipped"
+msgstr "同梱"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "ストリームデータテンプレートまたはストリームデータクエリのグラフテンプレートはありません"
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "接続のユーザー・パスワード (存在する場合)。"
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "間隔ごとに保存されている現在のメトリクス数。"
+
 #, php-format
-msgid "%s (Compatible)"
-msgstr ""
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "ストリームテンプレート [編集: %s]"
 
+#~ msgid "Stream Template [new]"
+#~ msgstr "ストリームテンプレート [新規]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "ストリームプロバイダーテンプレート"
+
+#~ msgid "Template Association"
+#~ msgstr "テンプレートの関連付け"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "このグラフテンプレートとデータテンプレートがこのストリームプロバイダーに関連付けられている場合、このテンプレートは関連付け済みとして表示されます。"
+
+#~ msgid "Detected Class"
+#~ msgstr "検出されたクラス"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "受信データストリームに基づき、このグラフテンプレートに適合するクラス。"
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "このストリームプロバイダーにマッピングされているグラフテンプレートの名前。"
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "このストリームプロバイダーにマッピングされているデータテンプレートの名前。"
+
+#~ msgid "Data Source Names"
+#~ msgstr "データソース名"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "このストリームクラスに含まれるデータソース/フィールド"
+
+#~ msgid "Unmapped"
+#~ msgstr "未マッピング"
+
+#~ msgid "No Data"
+#~ msgstr "データなし"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "ストリームプロバイダーテンプレートが見つかりません"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (互換)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "期限切れの未管理ストリームメトリクスレコードを %s 件パージしました。期限切れとは、1日以上データをストリーミングしていないことを意味します。"
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "この時間データが届かない場合、ストリームデバイスはダウンとみなされます。"
+
+#~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+#~ msgstr "MQTT、Reddis、Kafka などの AMQP Type ソースの場合、トピック名。"
+
+#~ msgid "The server hostname to connect to."
+#~ msgstr "接続するサーバーのホスト名。"
+
+#~ msgid "The server port to connect to."
+#~ msgstr "接続先のサーバー・ポート。"

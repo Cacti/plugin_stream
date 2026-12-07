@@ -7,8 +7,16 @@
  | modify it under the terms of the GNU General Public License             |
  | as published by the Free Software Foundation; either version 2          |
  | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
  +-------------------------------------------------------------------------+
  | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
  +-------------------------------------------------------------------------+
  | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
@@ -52,8 +60,12 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 		expect($hooks[$expected]['file'])->toBe('setup.php');
 	}
 
+	expect($hooks)->toHaveKey('run_data_query');
+	expect($hooks['run_data_query']['function'])->toBe('stream_run_data_query');
+	expect($hooks['run_data_query']['file'])->toBe('includes/data_query.php');
+
 	expect($GLOBALS['__test_registered_realms'])->toHaveCount(1);
-	expect($GLOBALS['__test_registered_realms'][0]['file'])->toBe('stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php');
+	expect($GLOBALS['__test_registered_realms'][0]['file'])->toBe('stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_templates.php');
 
 	$createdTables = array_values(array_unique(array_map(function ($call) {
 		return $call['table'];
@@ -64,10 +76,18 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 	expect($createdTables)->toEqualCanonicalizing(array(
 		'stream_providers',
 		'stream_receivers',
-		'stream_providers_templates',
+		'stream_template_associations',
 		'stream_metrics',
 		'stream_metrics_last',
+		'stream_graphs',
 		'stream_hosts',
 		'stream_classes_detected',
+		'stream_data_source_status',
+		'stream_host_collectors',
+		'stream_collector_state',
+		'stream_collector_events',
+		'stream_statsd_state',
+		'stream_device_rules',
+		'stream_host_links',
 	));
 });

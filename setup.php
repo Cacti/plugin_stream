@@ -1,7 +1,7 @@
 <?php
 /*
  +-------------------------------------------------------------------------+
- | Copyright (C) 2004-2025 The Cacti Group                                 |
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
  |                                                                         |
  | This program is free software; you can redistribute it and/or           |
  | modify it under the terms of the GNU General Public License             |
@@ -13,7 +13,7 @@
  | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
  | GNU General Public License for more details.                            |
  +-------------------------------------------------------------------------+
- | Cacti: The Complete RRDTool-based Graphing Solution                     |
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
  +-------------------------------------------------------------------------+
  | This code is designed, written, and maintained by the Cacti Group. See  |
  | about.php and/or the AUTHORS file for specific developer information.   |
@@ -21,6 +21,8 @@
  | http://www.cacti.net/                                                   |
  +-------------------------------------------------------------------------+
 */
+
+require_once(__DIR__ . '/includes/core.php');
 
 /**
  * Return the CSP nonce attribute for inline <script> tags, safely across
@@ -45,46 +47,117 @@ function plugin_stream_csp_nonce(): string {
  * stream_devices.php/stream_metrics.php/stream_templates.php, and
  * creates its database tables. Invoked by Cacti's plugin architecture
  * when an administrator installs this plugin from Console > Plugin
- * Management.
+ * Management.  A Cacti without Stream Device support is refused, with a
+ * message saying what it lacks, before anything is created.
  *
- * @return void
+ * @return bool|null False when Cacti lacks Stream Device support.
  */
 function plugin_stream_install() {
 	global $config;
 
+	$error = stream_core_support_error(stream_core_missing());
+
+	if ($error !== '') {
+		cacti_log('ERROR: Stream plugin not installed.  ' . $error, false, 'STREAM');
+		raise_message('stream_core_support', $error, MESSAGE_LEVEL_ERROR);
+
+		return false;
+	}
+
 	require_once($config['base_path'] . '/plugins/stream/includes/database.php');
 
-	api_plugin_register_hook('stream', 'config_arrays',         'stream_config_arrays',        'setup.php');
-	api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigation_text', 'setup.php');
-	api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
-	api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
+	stream_setup_hooks();
 
-	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
+	stream_setup_realm();
 
 	stream_setup_table();
 }
 
 /**
- * Uninstalls the Stream plugin; currently a no-op placeholder (this
- * plugin's tables/settings are left in place rather than being dropped
- * on uninstall). Invoked by Cacti's plugin architecture when an
- * administrator uninstalls this plugin from Console > Plugin Management.
+ * Registers the realm of the plugin's pages.  Registering again with more
+ * pages updates the realm, so it also runs on upgrade.
+ *
+ * @return void
+ */
+function stream_setup_realm() {
+	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
+}
+
+/**
+ * Registers the Cacti hooks the plugin implements.  Registration skips hooks
+ * that already exist, so it also runs on upgrade to add new hooks.
+ *
+ * @return void
+ */
+function stream_setup_hooks() {
+	api_plugin_register_hook('stream', 'config_arrays',         'stream_config_arrays',        'setup.php');
+	api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigation_text', 'setup.php');
+	api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
+	api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
+	api_plugin_register_hook('stream', 'run_data_query',        'stream_run_data_query',       'includes/data_query.php');
+	api_plugin_register_hook('stream', 'config_form',           'stream_config_form',          'setup.php');
+	api_plugin_register_hook('stream', 'api_device_save',       'stream_api_device_save',      'setup.php');
+	api_plugin_register_hook('stream', 'host_edit_bottom',      'stream_host_edit_bottom',     'setup.php');
+}
+
+/**
+ * Uninstalls the Stream plugin.  Cacti drops the plugin's tables and the
+ * host.stream_timeout column itself; this removes the plugin's settings,
+ * and its two data input methods unless data sources still use them.
+ * Devices, graphs, data sources and the templates they use are kept, as
+ * they hold the data received so far.  Invoked by Cacti's plugin
+ * architecture when an administrator uninstalls this plugin from Console >
+ * Plugin Management.
  *
  * @return void
  */
 function plugin_stream_uninstall() {
-	// Do any extra Uninstall stuff here
+	db_execute("DELETE FROM settings
+		WHERE name LIKE 'stream\\_%'");
+
+	// Stream Data and Stream Data (Indexed)
+	foreach (array('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16') as $hash) {
+		$id = (int) db_fetch_cell_prepared('SELECT id
+			FROM data_input
+			WHERE hash = ?',
+			array($hash));
+
+		if ($id > 0 && !db_fetch_cell_prepared('SELECT COUNT(*)
+			FROM data_template_data
+			WHERE data_input_id = ?',
+			array($id))) {
+			db_execute_prepared('DELETE FROM data_input_fields
+				WHERE data_input_id = ?',
+				array($id));
+
+			db_execute_prepared('DELETE FROM data_input
+				WHERE id = ?',
+				array($id));
+		}
+	}
 }
 
 /**
- * Verifies the plugin's configuration by triggering its upgrade check.
- * Invoked by Cacti's plugin architecture on relevant page loads.
+ * Verifies that Cacti supports Stream Devices, which Cacti checks before it
+ * installs or enables the plugin, then runs the upgrade check.
  *
- * @return bool Always returns true.
+ * @return bool False when Cacti lacks Stream Device support.
  */
 function plugin_stream_check_config() {
-	// Here we will check to ensure everything is configured
+	$error = stream_core_support_error(stream_core_missing());
+
+	if ($error !== '') {
+		cacti_log('ERROR: Stream plugin cannot be enabled.  ' . $error, false, 'STREAM');
+
+		if (function_exists('raise_message')) {
+			raise_message('stream_core_support', $error, MESSAGE_LEVEL_ERROR);
+		}
+
+		return false;
+	}
+
 	plugin_stream_check_upgrade();
+
 	return true;
 }
 
@@ -143,6 +216,15 @@ function plugin_stream_check_upgrade() {
 		);
 
 		stream_setup_table();
+
+		stream_setup_hooks();
+
+		stream_setup_realm();
+
+		// Hooks added by an upgrade start disabled
+		if (api_plugin_is_enabled('stream')) {
+			api_plugin_enable_hooks('stream');
+		}
 
 		// Remove files tombstoned in manifest.json plus the dev-only tests/ tree.
 		stream_prune_files();
@@ -207,6 +289,8 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_providers.php'] = __('Providers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_receivers.php'] = __('Receivers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_devices.php']   = __('Devices', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_data_sources.php'] = __('Data Sources', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_rules.php']     = __('Device Rules', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_templates.php'] = __('Templates', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Metrics', 'stream');
 		}
@@ -214,7 +298,7 @@ function stream_config_arrays() {
 	$menu = $menu2;
 
 	if (function_exists('auth_augment_roles')) {
-		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_metrics.php'));
+		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_data_sources.php', 'stream_rules.php', 'stream_metrics.php'));
 	}
 
 	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';
@@ -222,10 +306,6 @@ function stream_config_arrays() {
 	/* we will update this for SIGHUP handling in the future. */
 	$stream_sighup_settings = array(
 		'stream_host_automation',
-		'stream_tag_mapping_enabled',
-		'stream_tag_site',
-		'stream_tag_location',
-		'stream_tag_external_id',
 	);
 
 	plugin_stream_check_upgrade();
@@ -263,6 +343,34 @@ function stream_draw_navigation_text($nav) {
 		'title' => __('(save)', 'stream'),
 		'mapping' => 'stream_providers.php:',
 		'url' => 'stream_providers.php',
+		'level' => '1'
+	);
+
+	$nav['stream_data_sources.php:'] = array(
+		'title' => __('Stream Data Sources', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_data_sources.php',
+		'level' => '0'
+	);
+
+	$nav['stream_rules.php:'] = array(
+		'title' => __('Stream Device Rules', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_rules.php',
+		'level' => '0'
+	);
+
+	$nav['stream_rules.php:edit'] = array(
+		'title' => __('(edit)', 'stream'),
+		'mapping' => 'index.php:,stream_rules.php:',
+		'url' => 'stream_rules.php',
+		'level' => '1'
+	);
+
+	$nav['stream_rules.php:actions'] = array(
+		'title' => __('Actions', 'stream'),
+		'mapping' => 'index.php:,stream_rules.php:',
+		'url' => 'stream_rules.php',
 		'level' => '1'
 	);
 
@@ -306,7 +414,9 @@ function stream_draw_navigation_text($nav) {
  *                         here with the 'stream' tab label.
  */
 function stream_config_settings() {
-	global $settings, $tabs;
+	global $config, $settings, $tabs;
+
+	include_once($config['base_path'] . '/plugins/stream/includes/status.php');
 
 	$temp = array(
 		'stream_header' => array(
@@ -316,42 +426,80 @@ function stream_config_settings() {
 		'stream_host_automation' => array(
 			'method' => 'checkbox',
 			'friendly_name' => __('Enable Device Automation', 'stream'),
-			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.', 'stream'),
+			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders.', 'stream'),
 			'default' => ''
 		),
-		'stream_device_automation' => array(
-			'method' => 'spacer',
-			'friendly_name' => __('Stream Device Automation Tag Mapping', 'stream'),
-		),
-		'stream_tag_mapping_enabled' => array(
+		'stream_graph_automation' => array(
 			'method' => 'checkbox',
-			'friendly_name' => __('Enable Device Tag Detection', 'stream'),
-			'description' => __('If you wish the Stream service to set key Cacti Device metadata, check this box and set the tag names below.', 'stream'),
+			'friendly_name' => __('Create Graphs from Stream Data', 'stream'),
+			'description' => __('Create a Device\'s graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle.', 'stream'),
+			'default' => 'on'
+		),
+		'stream_metrics_retention' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Keep Latest Metric Values', 'stream'),
+			'description' => __('The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does.', 'stream'),
+			'default' => '86400',
+			'array' => stream_metrics_retention_options()
+		),
+		'stream_poller_output' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Pass Stream Values to Threshold Plugins', 'stream'),
+			'description' => __('Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti\'s poller does.  Uncheck to save the work on busy systems without such plugins.', 'stream'),
+			'default' => 'on'
+		),
+		'stream_down_timeout' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Stream Device Down Timeout', 'stream'),
+			'description' => __('A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.', 'stream'),
+			'default' => '300',
+			'array' => stream_timeout_options()
+		),
+		'stream_attach_header' => array(
+			'method' => 'spacer',
+			'friendly_name' => __('Existing Devices', 'stream'),
+		),
+		'stream_attach' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Attach to Existing Devices', 'stream'),
+			'description' => __('A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender\'s Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled.', 'stream'),
+			'default' => 'off',
+			'array' => array(
+				'off'      => __('Never, Only Stream Devices', 'stream'),
+				'hostname' => __('By Hostname or Address', 'stream'),
+				'extended' => __('By Hostname, Address, Description or SNMP System Name', 'stream'),
+			)
+		),
+		'stream_attach_duplicates' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Create Duplicate Interface Graphs', 'stream'),
+			'description' => __('When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender\'s interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too.', 'stream'),
 			'default' => ''
 		),
-		'stream_tag_site' => array(
-			'method' => 'textbox',
-			'friendly_name' => __('Site Tag Name', 'stream'),
-			'description' => __('If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process.', 'stream'),
-			'default' => 'site',
-			'size' => '20',
-			'max_length' => '20'
+		'stream_collector_header' => array(
+			'method' => 'spacer',
+			'friendly_name' => __('Data Collectors', 'stream'),
 		),
-		'stream_tag_location' => array(
-			'method' => 'textbox',
-			'friendly_name' => __('Location Tag Name', 'stream'),
-			'description' => __('If you wish to automatically set the Cacti Location, this tag name will be used to automation the Location creation and mapping process.', 'stream'),
-			'default' => 'location',
-			'size' => '20',
-			'max_length' => '20'
+		'stream_auto_move' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Move Stream Devices Automatically', 'stream'),
+			'description' => __('A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead.', 'stream'),
+			'default' => 'on'
 		),
-		'stream_tag_external_id' => array(
+		'stream_move_limit' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Moves per Day', 'stream'),
+			'description' => __('A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors.', 'stream'),
+			'default' => '3',
+			'array' => array(1 => '1', 2 => '2', 3 => '3', 5 => '5', 10 => '10')
+		),
+		'stream_escalation_email' => array(
 			'method' => 'textbox',
-			'friendly_name' => __('External ID Tag Name', 'stream'),
-			'description' => __('If you wish to automatically set the Cacti External ID, this tag name will be used to automation the External ID creation and mapping process.', 'stream'),
-			'default' => 'external_id',
-			'size' => '20',
-			'max_length' => '20'
+			'friendly_name' => __('Escalation Email', 'stream'),
+			'description' => __('Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it.', 'stream'),
+			'default' => '',
+			'max_length' => '255',
+			'size' => '60'
 		),
 	);
 
@@ -362,6 +510,96 @@ function stream_config_settings() {
 	} else {
 		$settings['stream'] = $temp;
 	}
+}
+
+/**
+ * Hook implementation for Cacti's 'config_form' hook.  Adds the Stream
+ * Device Down Timeout to the Device form, after the Availability Method.
+ *
+ * @return void
+ */
+function stream_config_form() {
+	global $config, $fields_host_edit;
+
+	include_once($config['base_path'] . '/plugins/stream/includes/status.php');
+
+	$default = read_config_option('stream_down_timeout');
+	$options = stream_timeout_options();
+	$label   = isset($options[$default]) ? $options[$default] : $options[300];
+
+	$field = array(
+		'method' => 'drop_array',
+		'friendly_name' => __('Stream Device Down Timeout', 'stream'),
+		'description' => __('A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up.', 'stream'),
+		'value' => '|arg1:stream_timeout|',
+		'default' => '0',
+		'array' => array(0 => __('Stream Setting (%s)', $label, 'stream')) + $options,
+	);
+
+	$fields = array();
+
+	foreach ($fields_host_edit as $name => $value) {
+		$fields[$name] = $value;
+
+		if ($name == 'availability_method') {
+			$fields['stream_timeout'] = $field;
+		}
+	}
+
+	if (!isset($fields['stream_timeout'])) {
+		$fields['stream_timeout'] = $field;
+	}
+
+	$fields_host_edit = $fields;
+}
+
+/**
+ * Hook implementation for Cacti's 'api_device_save' filter.  Saves the
+ * Stream Device Down Timeout from the Device form.
+ *
+ * @param array $save The Device being saved.
+ *
+ * @return array The Device with its timeout.
+ */
+function stream_api_device_save($save) {
+	// A Stream Device created by a receiver gets its Device Template without Cacti's graph automation
+	if (empty($save['id']) && function_exists('stream_device_template_pending') && stream_device_template_pending() > 0) {
+		$save['host_template_id'] = stream_device_template_pending();
+	}
+
+	// Only the Device form sets it; other callers, such as stream.php, must not take it from a request
+	if (basename(get_current_page()) == 'host.php' && isset_request_var('stream_timeout')) {
+		$save['stream_timeout'] = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+$', true, 3);
+	}
+
+	return $save;
+}
+
+/**
+ * Hook implementation for Cacti's 'host_edit_bottom' hook.  Shows the Stream
+ * Device Down Timeout for Stream Devices, and for polled Devices that Stream
+ * senders are attached to.
+ *
+ * @return void
+ */
+function stream_host_edit_bottom() {
+	$attached = isset_request_var('id') && db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM stream_host_links
+		WHERE host_id = ?',
+		array(get_filter_request_var('id'))) > 0;
+
+	?>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
+	$(function() {
+		function streamTimeoutRow() {
+			$('#row_stream_timeout').toggle(<?php print $attached ? 'true' : 'false'; ?> || $('#availability_method').val() == '<?php print AVAIL_STREAM; ?>');
+		}
+
+		$('#availability_method').on('change', streamTimeoutRow);
+		streamTimeoutRow();
+	});
+	</script>
+	<?php
 }
 
 /**

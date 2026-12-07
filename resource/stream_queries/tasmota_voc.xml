@@ -1,0 +1,32 @@
+<interface>
+	<name>Tasmota - VOC Sensors</name>
+	<description>The VOC Sensors that a Tasmota stream reports</description>
+	<stream>
+		<provider>tasmota</provider>
+		<catalogue>tasmota</catalogue>
+		<catalogue_class>SGP30</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^SGP30(-.+)?$</class_match>
+		<requires>TVOC</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<eCO2>
+			<name>Equivalent CO2</name>
+			<direction>output</direction>
+			<query_name>eCO2</query_name>
+		</eCO2>
+		<TVOC>
+			<name>Total volatile organic compounds</name>
+			<direction>output</direction>
+			<query_name>TVOC</query_name>
+		</TVOC>
+	</fields>
+</interface>

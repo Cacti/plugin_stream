@@ -1,0 +1,31 @@
+<interface>
+	<name>Cisco NX-OS - Memory</name>
+	<description>The Memory that a Cisco NX-OS stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>sys/procsys</class>
+		<index_source>class_index</index_source>
+		<requires>curr</requires>
+	</stream>
+	<index_order>dn</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<dn>
+			<name>Object</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</dn>
+		<curr>
+			<name>Current value of sysmemused, sysmemfree or sysmemusage, the dn tells which</name>
+			<direction>output</direction>
+			<query_name>curr</query_name>
+		</curr>
+		<total>
+			<name>Total memory (procSysMem)</name>
+			<direction>output</direction>
+			<query_name>total</query_name>
+		</total>
+	</fields>
+</interface>

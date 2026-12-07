@@ -1,0 +1,27 @@
+<interface>
+	<name>Shelly Gen1 - Temperature</name>
+	<description>The Temperature that a Shelly Gen1 stream reports</description>
+	<stream>
+		<provider>shelly</provider>
+		<catalogue>shelly</catalogue>
+		<catalogue_class>sensor</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^sensor$</class_match>
+		<requires>temperature</requires>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<temperature>
+			<name>Temperature</name>
+			<direction>output</direction>
+			<query_name>temperature</query_name>
+		</temperature>
+	</fields>
+</interface>

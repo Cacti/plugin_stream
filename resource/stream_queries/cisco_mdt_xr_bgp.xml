@@ -1,0 +1,45 @@
+<interface>
+	<name>Cisco IOS XR - BGP Neighbors</name>
+	<description>The BGP Neighbors that a Cisco IOS XR stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XR-ipv4-bgp-oper:bgp/instances/instance/instance-active/default-vrf/neighbors/neighbor</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>neighbor_address</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<neighbor_address>
+			<name>Neighbor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</neighbor_address>
+		<af_data_prefixes_accepted>
+			<name>Prefixes accepted (af-data is a list, see notes)</name>
+			<direction>output</direction>
+			<query_name>af_data/prefixes_accepted</query_name>
+		</af_data_prefixes_accepted>
+		<af_data_prefixes_advertised>
+			<name>Prefixes advertised</name>
+			<direction>output</direction>
+			<query_name>af_data/prefixes_advertised</query_name>
+		</af_data_prefixes_advertised>
+		<update_messages_in>
+			<name>Update messages received</name>
+			<direction>output</direction>
+			<query_name>update_messages_in</query_name>
+		</update_messages_in>
+		<update_messages_out>
+			<name>Update messages sent</name>
+			<direction>output</direction>
+			<query_name>update_messages_out</query_name>
+		</update_messages_out>
+		<messages_received>
+			<name>Messages received</name>
+			<direction>output</direction>
+			<query_name>messages_received</query_name>
+		</messages_received>
+	</fields>
+</interface>

@@ -1,0 +1,61 @@
+<interface>
+	<name>Tasmota - Energy Monitor</name>
+	<description>The Energy Monitor that a Tasmota stream reports</description>
+	<stream>
+		<provider>tasmota</provider>
+		<catalogue>tasmota</catalogue>
+		<catalogue_class>ENERGY</catalogue_class>
+		<index_source>class</index_source>
+		<class_match>^ENERGY$</class_match>
+	</stream>
+	<index_order>sensor</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<sensor>
+			<name>Sensor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</sensor>
+		<Power>
+			<name>Active power</name>
+			<direction>output</direction>
+			<query_name>Power</query_name>
+		</Power>
+		<ApparentPower>
+			<name>Apparent power</name>
+			<direction>output</direction>
+			<query_name>ApparentPower</query_name>
+		</ApparentPower>
+		<ReactivePower>
+			<name>Reactive power</name>
+			<direction>output</direction>
+			<query_name>ReactivePower</query_name>
+		</ReactivePower>
+		<Voltage>
+			<name>Voltage</name>
+			<direction>output</direction>
+			<query_name>Voltage</query_name>
+		</Voltage>
+		<Current>
+			<name>Current</name>
+			<direction>output</direction>
+			<query_name>Current</query_name>
+		</Current>
+		<Factor>
+			<name>Power factor</name>
+			<direction>output</direction>
+			<query_name>Factor</query_name>
+		</Factor>
+		<Total>
+			<name>Total energy since TotalStartTime; cumulative meter kept in flash, reset with EnergyTotal 0. Sent in kWh, stored x1000 as Wh</name>
+			<direction>output</direction>
+			<query_name>Total</query_name>
+		</Total>
+		<Today>
+			<name>Energy used today, resets at midnight; graph as a gauge or derive from Total</name>
+			<direction>output</direction>
+			<query_name>Today</query_name>
+		</Today>
+	</fields>
+</interface>

@@ -1,0 +1,30 @@
+<interface>
+	<name>Cisco IOS XE - PoE Ports</name>
+	<description>The PoE Ports that a Cisco IOS XE stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>cisco_mdt</catalogue>
+		<class>Cisco-IOS-XE-poe-oper:poe-oper-data/poe-port-detail</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>intf_name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<intf_name>
+			<name>Port</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</intf_name>
+		<power_used>
+			<name>Power used by the port</name>
+			<direction>output</direction>
+			<query_name>power_used</query_name>
+		</power_used>
+		<power_admin_max>
+			<name>Administrative maximum power</name>
+			<direction>output</direction>
+			<query_name>power_admin_max</query_name>
+		</power_admin_max>
+	</fields>
+</interface>
