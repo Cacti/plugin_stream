@@ -503,8 +503,9 @@ function stream_telegraf_index_tag(string $class, array $tags, string $catalogue
  * miss, for five minutes so busy streams do not repeat the lookup or the
  * name resolution.  A sender attached to an existing Device finds it
  * first; otherwise a Device whose hostname is the host or its address, a
- * Stream Device before a polled one.  With Attach to Existing Devices off,
- * or for a sender detached by hand, only Stream Devices are found.
+ * Stream Device before a polled one.  With Attach to Existing Devices or
+ * Device Automation off, or for a sender detached by hand, only Stream
+ * Devices are found.
  *
  * @param string   $host     The host name or address that the stream reports.
  * @param int|null $remember A Device just created for the host, recorded in
@@ -535,8 +536,8 @@ function stream_lookup_host_id(string $host, ?int $remember = null): int {
 
 		$ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : gethostbyname($host);
 
-		// With attaching off, or for a sender detached by hand, polled Devices of the same name are left alone
-		$stream_only = stream_attach_mode() == 'off' || ($link['source'] ?? '') == 'detached';
+		// With attaching or Device Automation off, or for a sender detached by hand, polled Devices of the same name are left alone
+		$stream_only = stream_attach_mode() == 'off' || read_config_option('stream_host_automation') != 'on' || ($link['source'] ?? '') == 'detached';
 
 		return (int) db_fetch_cell_prepared('SELECT id
 			FROM host
@@ -678,6 +679,13 @@ function stream_detect_templates_and_store(&$saves) {
 					continue;
 				}
 
+				// Attaching to an existing Device is part of Device Automation, so while it is off no sender changes a Device
+				if (!$automation) {
+					stream_cache_set('added', (string) $s['host'], 0, 300);
+
+					continue;
+				}
+
 				// A polled Device of the same name, such as an SNMP router streaming telemetry, takes the data
 				$link   = stream_attach_link_row((string) $s['host']);
 				$attach = stream_attach_resolve((string) $s['host'], $device, stream_attach_mode(), (string) ($link['source'] ?? ''), 'stream_attach_candidates');
@@ -693,10 +701,6 @@ function stream_detect_templates_and_store(&$saves) {
 
 					stream_cache_set('added', (string) $s['host'], 0, 300);
 					$s['host_id']              = 0;
-
-					continue;
-				} elseif (!$automation) {
-					stream_cache_set('added', (string) $s['host'], 0, 300);
 
 					continue;
 				} else {
@@ -1252,8 +1256,8 @@ function stream_request_bearer_token(): string {
 
 /**
  * Determines whether the current request may post to an HTTP/HTTPS receiver:
- * a receiver without a token accepts every request, otherwise the request
- * must present the same bearer token.
+ * the request must present the receiver's bearer token.  A receiver without
+ * a token accepts nothing, so a sender can never post unauthenticated.
  *
  * @param array $receiver The receiver row from stream_http_receiver().
  *
@@ -1263,10 +1267,117 @@ function stream_http_request_authorized(array $receiver): bool {
 	$token = (string) ($receiver['token'] ?? '');
 
 	if ($token === '') {
-		return true;
+		return false;
 	}
 
 	return hash_equals($token, stream_request_bearer_token());
+}
+
+/**
+ * Tells why a receiver may not accept data.  An HTTP/HTTPS receiver needs a
+ * bearer token and an MQTT or AMQP receiver broker credentials other than
+ * the well known guest/guest, so no receiver takes data from senders that
+ * did not authenticate.  A UDP statsd receiver cannot authenticate its
+ * senders; it is created disabled and listening on 127.0.0.1 only.
+ *
+ * @param array $receiver The receiver with its provider's method, token,
+ *                        username and password.
+ *
+ * @return string Why it may not accept data, or '' when it may.
+ */
+function stream_receiver_auth_problem(array $receiver): string {
+	switch ($receiver['method'] ?? '') {
+		case 'http':
+			if ((string) ($receiver['token'] ?? '') === '') {
+				return __('An HTTP/HTTPS receiver needs a Bearer Token before it accepts data.', 'stream');
+			}
+
+			break;
+		case 'mqtt':
+		case 'amqp':
+			$username = (string) ($receiver['username'] ?? '');
+			$password = (string) ($receiver['password'] ?? '');
+
+			if ($username === '' || $password === '') {
+				return __('An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data.', 'stream');
+			}
+
+			if ($username === 'guest' && $password === 'guest') {
+				return __('An MQTT or AMQP receiver may not use the default guest/guest broker credentials.', 'stream');
+			}
+
+			break;
+	}
+
+	return '';
+}
+
+/**
+ * The value to save for a password field drawn with 'secret' set, which
+ * never holds the stored value: a typed value replaces it, a blank field
+ * keeps it, and the field's clear checkbox blanks it.
+ *
+ * @param string $field  The field name.
+ * @param string $stored The stored value.
+ *
+ * @return string The value to save.
+ */
+function stream_form_secret(string $field, string $stored): string {
+	if (function_exists('form_secret_value')) {
+		return form_secret_value($field, $stored);
+	}
+
+	$submitted = (string) get_nfilter_request_var($field);
+
+	if ($submitted !== '') {
+		return $submitted;
+	}
+
+	return isset_request_var($field . '_clear') ? '' : $stored;
+}
+
+/**
+ * The enabled MQTT, UDP and AMQP receivers of a Data Collector that the
+ * receiver service runs.  A receiver without the credentials it needs is
+ * left out, and its children are stopped, with the reason logged once an hour.
+ *
+ * @param int $poller_id The Data Collector.
+ *
+ * @return array|false The receivers, with their provider's method, or false
+ *                     when they could not be read.
+ */
+function stream_daemon_receivers(int $poller_id) {
+	$streams = db_fetch_assoc_prepared('SELECT sr.*, sp.provider, sp.method
+		FROM stream_receivers AS sr
+		INNER JOIN stream_providers AS sp
+		ON sp.id = sr.provider_id
+		WHERE sr.enabled = "on"
+		AND sp.enabled = "on"
+		AND sp.method IN ("mqtt", "udp", "amqp")
+		AND sr.poller_id = ?',
+		array($poller_id));
+
+	if ($streams === false) {
+		return false;
+	}
+
+	$runnable = array();
+
+	foreach ((array) $streams as $stream) {
+		$problem = stream_receiver_auth_problem($stream);
+
+		if ($problem !== '') {
+			if (debounce_run_notification('stream_receiver_auth_' . $stream['id'], 3600)) {
+				cacti_log(sprintf('ERROR: Stream Receiver %d (%s) is not started.  %s  Set it under Data Streams > Receivers.', $stream['id'], $stream['name'], $problem), false, 'STREAM');
+			}
+
+			continue;
+		}
+
+		$runnable[] = $stream;
+	}
+
+	return $runnable;
 }
 
 /**

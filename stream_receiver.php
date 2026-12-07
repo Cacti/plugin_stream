@@ -128,6 +128,15 @@ $receiver  = db_fetch_row_prepared('SELECT sr.*, sp.provider, sp.method
 	array($stream_id, $config['poller_id']));
 
 if (cacti_sizeof($receiver)) {
+	// A receiver takes data only from senders that authenticated to its broker
+	$problem = stream_receiver_auth_problem($receiver);
+
+	if ($problem !== '') {
+		cacti_log("ERROR: Stream Receiver child:$stream_id is not started.  $problem  Set it under Data Streams > Receivers.", false, 'STREAM');
+
+		exit(1);
+	}
+
 	/**
 	 * Register the master process
 	 */

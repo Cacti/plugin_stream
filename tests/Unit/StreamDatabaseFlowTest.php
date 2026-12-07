@@ -352,8 +352,41 @@ it('leaves a new sender without a Device while Device Automation is off', functi
 	expect($GLOBALS['__flow_calls']['api_device_save'] ?? array())->toBeEmpty();
 });
 
+it('attaches no sender to a polled Device while Device Automation is off, whatever the attach setting', function () {
+	$GLOBALS['__test_config'] = array('stream_attach' => 'extended');
+
+	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes(array(
+		array('/FROM stream_host_links\s+WHERE host = \?/', array()),
+		array('/SELECT h\.id\s+FROM host AS h/', array(array('id' => 845))),
+		array('/SELECT availability_method FROM host/', 2),
+	));
+
+	$saves = array(stream_flow_save('flow-pe2'));
+
+	stream_detect_templates_and_store($saves);
+
+	expect($saves[0]['host_id'])->toBe(0);
+	expect(stream_flow_writes('/INTO stream_host_links/'))->toBeEmpty();
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_snmp_query/'))->toBeEmpty();
+
+	// Nor does the hostname lookup find polled Devices then
+	stream_lookup_host_id('flow-pe2');
+
+	$lookup = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => strpos($call['sql'], 'WHERE hostname IN') !== false));
+
+	expect($lookup[0]['sql'])->toContain('AND availability_method = ' . AVAIL_STREAM);
+});
+
+it('defaults Attach to Existing Devices to off', function () {
+	expect(stream_attach_mode())->toBe('off');
+
+	$GLOBALS['__test_config'] = array('stream_attach' => 'bogus');
+
+	expect(stream_attach_mode())->toBe('off');
+});
+
 it('attaches a sender to the polled Device of its name and adds the telemetry data queries', function () {
-	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on');
+	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on', 'stream_attach' => 'extended');
 
 	$GLOBALS['__flow_returns']['get_data_query_array'] = array('stream' => array('overlaps' => 'snmp_interface'));
 
@@ -389,7 +422,7 @@ it('attaches a sender to the polled Device of its name and adds the telemetry da
 });
 
 it('stores nothing for a sender that several Devices match, and tells the escalation addresses', function () {
-	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on', 'stream_escalation_email' => 'noc@example.com');
+	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on', 'stream_attach' => 'extended', 'stream_escalation_email' => 'noc@example.com');
 
 	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes(array(
 		array('/FROM stream_host_links\s+WHERE host = \?/', array()),

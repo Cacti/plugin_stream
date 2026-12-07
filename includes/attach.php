@@ -51,7 +51,9 @@ require_once(__DIR__ . '/graphs.php');
  */
 
 /**
- * How senders find existing Devices that are not Stream Devices.
+ * How senders find existing Devices that are not Stream Devices.  Off
+ * unless an administrator chose otherwise, as attaching gives a sender's
+ * data, data queries and Graph Templates to a Device someone else manages.
  *
  * @return string 'off', 'hostname' (hostname or address) or 'extended'
  *                (also description and SNMP system name).
@@ -59,7 +61,7 @@ require_once(__DIR__ . '/graphs.php');
 function stream_attach_mode(): string {
 	$mode = (string) read_config_option('stream_attach');
 
-	return in_array($mode, array('off', 'hostname', 'extended'), true) ? $mode : 'extended';
+	return in_array($mode, array('off', 'hostname', 'extended'), true) ? $mode : 'off';
 }
 
 /**

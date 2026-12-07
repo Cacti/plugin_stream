@@ -233,16 +233,23 @@ function stream_setup_table() {
 		INNER JOIN stream_receivers AS keep
 		ON keep.provider_id = sr.provider_id
 		AND keep.name = sr.name
+		AND keep.poller_id = sr.poller_id
 		AND keep.id < sr.id
 		WHERE sr.provider_id IN (1, 2, 3, 4)
+		AND sr.poller_id = 1
 		AND sr.name IN ('Telegraf HTTP/HTTPS', 'Telegraf MQTT (Localhost)', 'Collectd HTTP/HTTPS (Localhost)', 'Collectd MQTT (Localhost)')");
 
-	// Built-in receivers, inserted only when missing
+	/**
+	 * Built-in receivers, inserted only when missing.  They start disabled and
+	 * without credentials: an HTTP/HTTPS receiver needs a Bearer Token and an
+	 * MQTT or AMQP receiver broker credentials before it accepts data (see
+	 * stream_receiver_auth_problem()).
+	 */
 	$receivers = array(
-		array(1, 1, 1, 'Telegraf HTTP/HTTPS',             'on', '',          0,    '',      '',      '',         ''),
-		array(2, 1, 2, 'Telegraf MQTT (Localhost)',       'on', 'localhost', 1883, 'guest', 'guest', 'telegraf', ''),
-		array(3, 1, 3, 'Collectd HTTP/HTTPS (Localhost)', 'on', '',          0,    '',      '',      '',         ''),
-		array(4, 1, 4, 'Collectd MQTT (Localhost)',       'on', 'localhost', 1883, 'guest', 'guest', 'collectd', 'on'),
+		array(1, 1, 1, 'Telegraf HTTP/HTTPS',             '', '',          0,    '', '', '',         ''),
+		array(2, 1, 2, 'Telegraf MQTT (Localhost)',       '', 'localhost', 1883, '', '', 'telegraf', ''),
+		array(3, 1, 3, 'Collectd HTTP/HTTPS (Localhost)', '', '',          0,    '', '', '',         ''),
+		array(4, 1, 4, 'Collectd MQTT (Localhost)',       '', 'localhost', 1883, '', '', 'collectd', 'on'),
 	);
 
 	foreach ($receivers as $receiver) {
@@ -252,22 +259,22 @@ function stream_setup_table() {
 			$receiver);
 	}
 
-	// Receivers of providers added later, inserted when their provider has none
+	// Receivers of providers added later, inserted disabled and without credentials when their provider has none
 	$receivers = array(
-		// The UDP listener opens a port, so it waits until an administrator enables it
-		array('statsd_udp',  'StatsD UDP',              '',   '0.0.0.0',   8125, '',      '',      ''),
-		array('statsd_http', 'StatsD HTTP/HTTPS',       'on', '',          0,    '',      '',      ''),
-		array('statsd_mqtt', 'StatsD MQTT (Localhost)', 'on', 'localhost', 1883, 'guest', 'guest', 'statsd'),
+		// UDP cannot authenticate its senders, so it listens on this server only until an administrator changes it
+		array('statsd_udp',  'StatsD UDP',              '', '127.0.0.1', 8125, '', '', ''),
+		array('statsd_http', 'StatsD HTTP/HTTPS',       '', '',          0,    '', '', ''),
+		array('statsd_mqtt', 'StatsD MQTT (Localhost)', '', 'localhost', 1883, '', '', 'statsd'),
 		// For AMQP the topic is the exchange
-		array('telegraf_amqp', 'Telegraf AMQP (Localhost)', 'on', 'localhost', 5672, 'guest', 'guest', 'telegraf'),
-		array('collectd_amqp', 'Collectd AMQP (Localhost)', 'on', 'localhost', 5672, 'guest', 'guest', 'collectd'),
-		array('statsd_amqp',   'StatsD AMQP (Localhost)',   'on', 'localhost', 5672, 'guest', 'guest', 'statsd'),
-		// IoT receivers wait until an administrator enables the ones in use; a topic can list several subscriptions
-		array('tasmota_mqtt',     'Tasmota MQTT (Localhost)',     '', 'localhost', 1883, 'guest', 'guest', 'tele'),
-		array('shelly_mqtt',      'Shelly MQTT (Localhost)',      '', 'localhost', 1883, 'guest', 'guest', 'shellies, +/status/+, +/events/rpc'),
-		array('zigbee2mqtt_mqtt', 'Zigbee2MQTT MQTT (Localhost)', '', 'localhost', 1883, 'guest', 'guest', 'zigbee2mqtt'),
-		array('esphome_mqtt',     'ESPHome MQTT (Localhost)',     '', 'localhost', 1883, 'guest', 'guest', 'homeassistant, esphome'),
-		array('sparkplug_mqtt',   'Sparkplug B MQTT (Localhost)', '', 'localhost', 1883, 'guest', 'guest', 'spBv1.0'),
+		array('telegraf_amqp', 'Telegraf AMQP (Localhost)', '', 'localhost', 5672, '', '', 'telegraf'),
+		array('collectd_amqp', 'Collectd AMQP (Localhost)', '', 'localhost', 5672, '', '', 'collectd'),
+		array('statsd_amqp',   'StatsD AMQP (Localhost)',   '', 'localhost', 5672, '', '', 'statsd'),
+		// A topic can list several subscriptions
+		array('tasmota_mqtt',     'Tasmota MQTT (Localhost)',     '', 'localhost', 1883, '', '', 'tele'),
+		array('shelly_mqtt',      'Shelly MQTT (Localhost)',      '', 'localhost', 1883, '', '', 'shellies, +/status/+, +/events/rpc'),
+		array('zigbee2mqtt_mqtt', 'Zigbee2MQTT MQTT (Localhost)', '', 'localhost', 1883, '', '', 'zigbee2mqtt'),
+		array('esphome_mqtt',     'ESPHome MQTT (Localhost)',     '', 'localhost', 1883, '', '', 'homeassistant, esphome'),
+		array('sparkplug_mqtt',   'Sparkplug B MQTT (Localhost)', '', 'localhost', 1883, '', '', 'spBv1.0'),
 	);
 
 	foreach ($receivers as $receiver) {
@@ -587,7 +594,7 @@ function stream_setup_table() {
 	}
 
 	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_attach'")) {
-		set_config_option('stream_attach', 'extended');
+		set_config_option('stream_attach', 'off');
 	}
 
 

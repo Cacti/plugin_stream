@@ -437,8 +437,8 @@ function stream_config_settings() {
 		'stream_attach' => array(
 			'method' => 'drop_array',
 			'friendly_name' => __('Attach to Existing Devices', 'stream'),
-			'description' => __('A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender\'s Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.', 'stream'),
-			'default' => 'extended',
+			'description' => __('A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender\'s Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled.', 'stream'),
+			'default' => 'off',
 			'array' => array(
 				'off'      => __('Never, Only Stream Devices', 'stream'),
 				'hostname' => __('By Hostname or Address', 'stream'),

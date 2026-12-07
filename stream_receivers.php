@@ -24,6 +24,7 @@
 
 chdir('../../');
 require('./include/auth.php');
+require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 
 $stream_actions = array(
 	1 => __('Delete', 'streams'),
@@ -77,14 +78,37 @@ function form_save() {
 		$save['server']      = form_input_validate(get_nfilter_request_var('server'), 'server', '', true, 3);
 		$save['port']        = form_input_validate(get_nfilter_request_var('port'), 'port', '^[0-9]+$', true, 3);
 		$save['username']    = form_input_validate(get_nfilter_request_var('username'), 'username', '', true, 3);
-		$save['password']    = form_input_validate(get_nfilter_request_var('password'), 'password', '', true, 3);
 		$save['topic']       = form_input_validate(get_nfilter_request_var('topic'), 'topic', '', true, 3);
-		$save['token']       = form_input_validate(get_nfilter_request_var('token'), 'token', '^[A-Za-z0-9._~+\/=-]*$', true, 3);
 		$save['store_rates'] = isset_request_var('store_rates') ? 'on':'';
 		$save['flush_interval'] = form_input_validate(get_nfilter_request_var('flush_interval'), 'flush_interval', '^[0-9]+$', true, 3);
 
+		// The page never holds the stored password or token, so a blank field keeps them
+		$stored = $save['id'] > 0 ? db_fetch_row_prepared('SELECT password, token
+			FROM stream_receivers
+			WHERE id = ?',
+			array($save['id'])) : array();
+
+		$save['password'] = stream_form_secret('password', (string) ($stored['password'] ?? ''));
+		$save['token']    = form_input_validate(stream_form_secret('token', (string) ($stored['token'] ?? '')), 'token', '^[A-Za-z0-9._~+\/=-]*$', true, 3);
+
 		if (empty($save['flush_interval'])) {
 			$save['flush_interval'] = 60;
+		}
+
+		// A receiver without its token or credentials would take data from anyone, so it is saved disabled
+		if ($save['enabled'] == 'on') {
+			$method  = db_fetch_cell_prepared('SELECT method
+				FROM stream_providers
+				WHERE id = ?',
+				array($save['provider_id']));
+
+			$problem = stream_receiver_auth_problem($save + array('method' => $method));
+
+			if ($problem !== '') {
+				$save['enabled'] = '';
+
+				raise_message('stream_receiver_auth', __('The Stream Receiver was saved disabled.  %s', $problem, 'stream'), MESSAGE_LEVEL_ERROR);
+			}
 		}
 
 		if (!is_error_message()) {
@@ -133,7 +157,29 @@ function form_actions() {
 			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
 				db_execute('UPDATE stream_receivers SET enabled = "" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
-				db_execute('UPDATE stream_receivers SET enabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
+				// Only receivers with their token or credentials may be enabled
+				$receivers = db_fetch_assoc('SELECT sr.*, sp.method
+					FROM stream_receivers AS sr
+					INNER JOIN stream_providers AS sp
+					ON sp.id = sr.provider_id
+					WHERE ' . array_to_sql_or($selected_items, 'sr.id'));
+
+				$refused = array();
+
+				foreach ($receivers as $receiver) {
+					if (stream_receiver_auth_problem($receiver) === '') {
+						db_execute_prepared('UPDATE stream_receivers
+							SET enabled = "on"
+							WHERE id = ?',
+							array($receiver['id']));
+					} else {
+						$refused[] = $receiver['name'];
+					}
+				}
+
+				if (cacti_sizeof($refused)) {
+					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s', implode(', ', $refused), 'stream'), MESSAGE_LEVEL_ERROR);
+				}
 			}
 		}
 
@@ -301,9 +347,11 @@ function receiver_edit() {
 		'password' => array(
 			'method'        => 'textbox_password',
 			'friendly_name' => __('User Password', 'stream'),
-			'description'   => __('The users password for the connection if any.', 'stream'),
+			'description'   => __('The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it.', 'stream'),
 			'value'         => '|arg1:password|',
-			'max_length'    => '30',
+			'secret'        => true,
+			'form_id'       => '|arg1:id|',
+			'max_length'    => '64',
 			'size'          => '20',
 		),
 		'topic' => array(
@@ -317,8 +365,10 @@ function receiver_edit() {
 		'token' => array(
 			'method'        => 'textbox_password',
 			'friendly_name' => __('Bearer Token', 'stream'),
-			'description'   => __('For HTTP/HTTPS providers, an optional token that every request must present in an \'Authorization: Bearer <token>\' header.  Leave blank to accept requests without a token.', 'stream'),
+			'description'   => __('For HTTP/HTTPS providers, the token that every request must present in an \'Authorization: Bearer <token>\' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it.', 'stream'),
 			'value'         => '|arg1:token|',
+			'secret'        => true,
+			'form_id'       => '|arg1:id|',
 			'max_length'    => '128',
 			'size'          => '60',
 		),
@@ -651,7 +701,7 @@ function receivers() {
 	$sql_order = get_order_string();
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$receivers = db_fetch_assoc("SELECT sr.*, sp.system
+	$receivers = db_fetch_assoc("SELECT sr.*, sp.system, sp.method
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sr.provider_id = sp.id
@@ -745,7 +795,15 @@ function receivers() {
 			form_alternate_row('line' . $r['id'], false, $disabled);
 			form_selectable_cell(filter_value($r['name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $r['id']), $r['id']);
 			form_selectable_cell($disabled ? __('No', 'stream'):__('Yes', 'stream'), $r['id'], '', 'right');
-			form_selectable_cell($r['enabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
+
+			// An enabled receiver without its token or credentials accepts nothing until they are set
+			$problem = $r['enabled'] == 'on' ? stream_receiver_auth_problem($r) : '';
+
+			if ($problem !== '') {
+				form_selectable_ecell(__('Yes, Blocked', 'stream'), $r['id'], '', 'right deviceDown', $problem);
+			} else {
+				form_selectable_cell($r['enabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
+			}
 			form_selectable_cell(is_system_receiver($r) ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['devices'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['classes'], '-1'), $r['id'], '', 'right');

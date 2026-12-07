@@ -41,7 +41,9 @@ $agent    = $_SERVER['HTTP_USER_AGENT'] ?? '';
 
 // collectd's write_http sends its Command (PUTVAL) format unless Format "JSON" is set
 if ($enabled && stripos($agent, 'collectd') !== false && !is_json($raw_post)) {
-	process_collectd($raw_post, $host, 0, 0);
+	$receiver = stream_http_accept('collectd', $host);
+
+	process_collectd($raw_post, $host, $receiver['id'], $receiver['provider_id']);
 
 	http_response_code(400);
 
@@ -161,7 +163,11 @@ function stream_http_accept(string $provider, string $host): array {
 
 	if (!stream_http_request_authorized($receiver)) {
 		if (debounce_run_notification('stream_unauthorized_' . $receiver['id'] . '_' . $host, 3600)) {
-			cacti_log("WARNING: Rejected a $provider stream from $host without a valid bearer token for Stream Receiver {$receiver['id']}", false, 'STREAM');
+			if ((string) ($receiver['token'] ?? '') === '') {
+				cacti_log("WARNING: Rejected a $provider stream from $host: Stream Receiver {$receiver['id']} has no Bearer Token, so it accepts nothing.  Set one under Data Streams > Receivers and configure the sender to present it.", false, 'STREAM');
+			} else {
+				cacti_log("WARNING: Rejected a $provider stream from $host without a valid bearer token for Stream Receiver {$receiver['id']}", false, 'STREAM');
+			}
 		}
 
 		header('WWW-Authenticate: Bearer');

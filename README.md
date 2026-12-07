@@ -260,9 +260,12 @@ The plugin recognises the provider from its User-Agent and stores the data
 with that provider's enabled HTTP/HTTPS Stream Receiver on the Data
 Collector that received the request.
 
-Give the receiver a **Bearer Token** to accept only requests that send it in
-an `Authorization: Bearer <token>` header. Without a token, the receiver
-accepts every request. Some Apache configurations do not pass the
+Give the receiver a **Bearer Token**: it accepts only requests that send it
+in an `Authorization: Bearer <token>` header, and a receiver without a token
+accepts nothing. The built-in HTTP/HTTPS receivers are created disabled and
+without a token; set one and enable the receiver. The stored token is never
+written into the edit form; leave the field blank to keep it. Some Apache
+configurations do not pass the
 Authorization header on to PHP; add `CGIPassAuth On` (or the equivalent
 `SetEnvIf Authorization` rule) for the Cacti directory when requests are
 rejected even though the token is right.
@@ -296,6 +299,11 @@ MQTT receivers subscribe to `<topic>/#` on their broker. Telegraf publishes
 `<topic>/<host>/<measurement>` with `data_format = "json"`; collectd's MQTT
 plugin publishes `<topic>/<host>/<plugin>[-<instance>]/<type>[-<instance>]`.
 
+MQTT and AMQP receivers need a broker **User Name** and **Password**, other
+than the well known `guest`/`guest`, before they start; the broker decides
+who may publish to their topic or exchange. The built-in MQTT and AMQP
+receivers are created disabled and without credentials.
+
 ### StatsD
 
 The plugin is its own statsd server. Senders send raw events
@@ -324,7 +332,10 @@ A sender is its `host` (or `hostname`) tag when it sends one. Otherwise it
 is the address the data came from, or for MQTT, the host in the topic.
 
 * **UDP** - the native statsd transport. Enable the **StatsD UDP** receiver
-  and set the address and port to listen on (8125 by default). The Stream
+  and set the address and port to listen on (127.0.0.1 and 8125 by
+  default). UDP cannot authenticate its senders, so anyone who can reach the
+  address can send metrics; listen on a wider address only on a trusted
+  network. The Stream
   receiver service runs it and flushes every **Flush Interval**, 1 minute by
   default to match the Stream Device Templates.
 * **HTTPS** - post the lines to `stream.php`, as `text/plain`. They are
@@ -492,27 +503,28 @@ For every batch, a sender is matched to a Device in this order:
    uses the Device in its link (`stream_host_links`).
 2. **Its hostname.** A Device whose hostname is the sender's name or its
    resolved address. A Stream Device is preferred over a polled one. Polled
-   Devices are skipped when **Attach to Existing Devices** is Never, or when
-   the sender was detached by hand.
+   Devices are skipped when **Attach to Existing Devices** is Never, when
+   Device Automation is off, or when the sender was detached by hand.
 3. **A Device Rule.** With Device Automation on, the first matching rule
    applies. A rule that ignores the sender ends the search. A rule with
    **Attach To Existing Device** looks for a polled Device by the column it
    names (Hostname, Description, SNMP System Name, or any of them) and the
    name it gives, which can use substitutions such as `|host:1|.example.com`.
-4. **The setting.** With **Attach to Existing Devices** set to the default,
-   By Hostname, Address, Description or SNMP System Name, a polled Device
+4. **The setting.** With **Attach to Existing Devices** set to By Hostname,
+   Address, Description or SNMP System Name, a polled Device
    whose description is the sender's name, or whose hostname or SNMP system
    name is the sender's name or starts with it followed by a dot, so
-   `asr9k-pe1` finds `asr9k-pe1.example.com`. This step works whether or not
-   Device Automation is on.
+   `asr9k-pe1` finds `asr9k-pe1.example.com`. Like steps 2 and 3, this step
+   only runs while Device Automation is on, so no sender changes an existing
+   Device unless an administrator turned automation on.
 5. **A new Stream Device**, when Device Automation is on and nothing
    matched.
 
 | Attach to Existing Devices | Polled Devices a new sender finds |
 |----------------------------|-----------------------------------|
-| Never, Only Stream Devices | none; senders only find Stream Devices |
+| Never, Only Stream Devices (default) | none; senders only find Stream Devices |
 | By Hostname or Address | hostname is the sender's name or address (step 2) |
-| By Hostname, Address, Description or SNMP System Name (default) | as above, plus description, SNMP system name and fully qualified names (step 4) |
+| By Hostname, Address, Description or SNMP System Name | as above, plus description, SNMP system name and fully qualified names (step 4) |
 
 Only the main Cacti server attaches senders. A sender that reaches only a
 Data Collector that cannot reach the main server is attached once it can.

@@ -148,15 +148,7 @@ function start($systemd = true, $supervise = false) {
 
 	print 'NOTE: Starting Stream Collection' . PHP_EOL;
 
-	$streams = db_fetch_assoc_prepared('SELECT sr.* 
-		FROM stream_receivers AS sr
-		INNER JOIN stream_providers AS sp
-		ON sp.id = sr.provider_id
-		WHERE sr.enabled = "on" 
-		AND sp.enabled = "on" 
-		AND sp.method IN ("mqtt", "udp", "amqp")
-		AND sr.poller_id = ?',
-		array($config['poller_id']));
+	$streams = stream_daemon_receivers((int) $config['poller_id']);
 
 	if (!empty($streams)) {
 		foreach ($streams as $stream) {
@@ -188,15 +180,8 @@ function check_processes() {
 
 	print 'NOTE: Checking for new or gone stream receivers' . PHP_EOL;
 
-	$streams = db_fetch_assoc_prepared('SELECT sr.* 
-		FROM stream_receivers AS sr
-		INNER JOIN stream_providers AS sp
-		ON sp.id = sr.provider_id
-		WHERE sr.enabled = "on" 
-		AND sp.enabled = "on" 
-		AND sp.method IN ("mqtt", "udp", "amqp")
-		AND sr.poller_id = ?',
-		array($config['poller_id']));
+	// Receivers without the credentials they need are left out, so their children are stopped
+	$streams = stream_daemon_receivers((int) $config['poller_id']);
 
 	// A failed lookup is retried next cycle; it must not look like every receiver was disabled
 	if ($streams === false) {
