@@ -532,7 +532,7 @@ function stream_statsd_store(array $rows, string $host, string $address, int $re
 	stream_sender_address($address);
 
 	$saves   = array();
-	$host_id = stream_lookup_host_id($host);
+	$host_id = stream_receiver_lookup_host_id($receiver_id, $host);
 
 	foreach ($rows as $row) {
 		$value = stream_numeric_value($row['value']);
