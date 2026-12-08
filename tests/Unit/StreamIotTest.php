@@ -42,6 +42,13 @@ beforeEach(function () {
 	$GLOBALS['__test_db_calls'] = array();
 });
 
+afterEach(function () {
+	// A test that sets a receiver policy must not leave it to the next test
+	$GLOBALS['__test_db_routes'] = array();
+
+	stream_cache_delete('receiver_policy', '13');
+});
+
 /**
  * The messages of a fixture file.
  */
@@ -309,7 +316,8 @@ it('changes no stored ESPHome values of a Device the receiver does not allow', f
 	process_esphome('esphome/attic/sensor/total_daily_energy/state', '1.200', 13, 25);
 
 	foreach (stream_iot_fixture('esphome.json') as $message) {
-		process_esphome(str_replace('livingroom', 'attic', $message['topic']), $message['payload'], 13, 25);
+		// The discovery configs name their device in the payload too, so both must move to the refused Device
+		process_esphome(str_replace('livingroom', 'attic', $message['topic']), str_replace('livingroom', 'attic', $message['payload']), 13, 25);
 	}
 
 	$removed = array_filter($GLOBALS['__test_db_calls'], function ($call) {
