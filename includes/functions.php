@@ -1414,7 +1414,9 @@ function stream_receiver_cache_forget(array $receiver_ids = array()): void {
  * @return array Its non empty entries.
  */
 function stream_list_split(string $list): array {
-	return array_values(array_filter(array_map('trim', (array) preg_split('/[\s,]+/', $list)), 'strlen'));
+	return array_values(array_filter(array_map('trim', (array) preg_split('/[\s,]+/', $list)), function (string $entry): bool {
+		return $entry !== '';
+	}));
 }
 
 /**
