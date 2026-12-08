@@ -44,6 +44,14 @@ it('runs the save and bulk actions of the admin pages only on a POST', function 
 	expect(plugin_test_read_source('stream_templates.php'))->toMatch("/case 'actions':\s*\/\/[^\n]*\n\s*if \(!stream_request_is_post\(\)\) \{/");
 });
 
+it('keeps no copy of a newly typed API Key in the session', function () {
+	$source = plugin_test_read_source('stream_receivers.php');
+
+	expect(strpos($source, "unset(\$_SESSION[defined('SESS_FIELD_VALUES') ? SESS_FIELD_VALUES : 'sess_field_values']['token']);"))
+		->not->toBeFalse()
+		->toBeGreaterThan(strpos($source, "form_input_validate(\$token, 'token'"));
+});
+
 it('purges metrics only on a POST that carries the CSRF token', function () {
 	foreach (array('stream_devices.php', 'stream_metrics.php') as $page) {
 		$source = plugin_test_read_source($page);

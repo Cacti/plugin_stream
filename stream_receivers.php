@@ -134,6 +134,9 @@ function form_save() {
 		// A kept hash is not what was typed, so only a newly entered key is checked against the pattern
 		$save['token'] = $token !== $stored_token ? form_input_validate($token, 'token', stream_receiver_token_pattern($method), true, 3) : $token;
 
+		// form_input_validate() keeps what was typed in the session to refill the form, which a secret field never does
+		unset($_SESSION[defined('SESS_FIELD_VALUES') ? SESS_FIELD_VALUES : 'sess_field_values']['token']);
+
 		if ($method == 'http') {
 			// HTTP/HTTPS senders' secrets are only checked, so only their hashes are kept
 			foreach (array('token' => $stored_token, 'password' => (string) ($stored['password'] ?? '')) as $field => $kept) {
