@@ -101,7 +101,7 @@ function stream_iot_row(array $base, string $catalogue, string $field, $value, a
 
 	$row['sequence']    = 0;
 	$row['class_index'] = substr((string) $base['class_index'], 0, STREAM_IOT_NAME_LENGTH);
-	$row['host_id']     = stream_lookup_host_id($base['host']);
+	$row['host_id']     = stream_receiver_lookup_host_id((int) ($base['receiver_id'] ?? 0), (string) $base['host']);
 	$row['field']       = $field;
 	$row['value']       = $value;
 	$row['dstype']      = $override['dstype'] ?? strtolower($entry['type'] ?? 'gauge');
@@ -572,8 +572,9 @@ function process_esphome(string $topic, string $payload, int $receiver_id, int $
 			$override = array('dstype' => 'derive', 'scale' => isset($scaled[$unit]) ? 1000 : 1);
 			$unit     = $scaled[$unit] ?? $unit;
 
-			// A retained state can arrive before its discovery config and be stored as a sensor; it is a total
-			if (!isset($totals[$receiver_id][$host . '/' . $object_id])) {
+			// A retained state can arrive before its discovery config and be stored as a sensor; it is a total.
+			// Only a Device the receiver allows has its stored values changed
+			if (!isset($totals[$receiver_id][$host . '/' . $object_id]) && stream_receiver_host_allowed((int) $receiver_id, (string) $host)) {
 				if (!isset($totals[$receiver_id])) {
 					$totals[$receiver_id] = array();
 				}

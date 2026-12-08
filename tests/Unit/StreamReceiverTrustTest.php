@@ -106,6 +106,21 @@ it('drops the values of Device names and senders a receiver does not allow', fun
 	expect(implode("\n", $GLOBALS['__test_cacti_log']))->not->toContain("\nWARNING: forged");
 });
 
+it('never looks up a Device name the receiver does not allow', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT allowed_hosts, allowed_networks/', array('allowed_hosts' => 'web*', 'allowed_networks' => '')),
+	);
+
+	expect(stream_receiver_host_allowed(0, 'anything'))->toBeTrue()
+		->and(stream_receiver_host_allowed(7, 'web1'))->toBeTrue()
+		->and(stream_receiver_host_allowed(7, 'mail.example.com'))->toBeFalse();
+
+	$before = count($GLOBALS['__test_db_calls'] ?? array());
+
+	expect(stream_receiver_lookup_host_id(7, 'mail.example.com'))->toBe(0)
+		->and(count($GLOBALS['__test_db_calls'] ?? array()))->toBe($before);
+});
+
 it('never looks up names that are not host names', function () {
 	expect(stream_resolve_host('192.0.2.1'))->toBe('192.0.2.1')
 		->and(stream_resolve_host('not a host name'))->toBe('not a host name')
