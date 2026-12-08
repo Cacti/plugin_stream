@@ -222,7 +222,7 @@ function stream_collectd_saves(array $list, array $values, bool $rates): array {
 			'provider_id'   => $list['provider_id'],
 			'receiver_id'   => $list['receiver_id'],
 			'host'          => $list['host'],
-			'host_id'       => stream_lookup_host_id($list['host']),
+			'host_id'       => stream_receiver_lookup_host_id((int) $list['receiver_id'], (string) $list['host']),
 			// The Unix time decides where the value goes; the local time string repeats an hour when DST ends
 			'time'          => $time,
 			'date_observed' => date('Y-m-d H:i:s', $time),
@@ -400,7 +400,7 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 			'provider_id'   => $provider_id,
 			'receiver_id'   => $receiver_id,
 			'host'          => $metric_host,
-			'host_id'       => stream_lookup_host_id($metric_host),
+			'host_id'       => stream_receiver_lookup_host_id((int) $receiver_id, (string) $metric_host),
 			'class'         => $class,
 			'class_index'   => $class_index,
 			'tags'          => json_encode($tags),
@@ -1599,6 +1599,37 @@ function stream_host_allowed(string $host, string $patterns): bool {
 	}
 
 	return false;
+}
+
+/**
+ * Tells whether a receiver's Allowed Devices cover a Device name.  Parsers
+ * check it before anything that looks the name up or changes stored data,
+ * as well as when the values are stored.
+ *
+ * @param int    $receiver_id The receiver, or 0 to allow every name.
+ * @param string $host        The Device name the sender reports.
+ *
+ * @return bool True when the name is allowed.
+ */
+function stream_receiver_host_allowed(int $receiver_id, string $host): bool {
+	if ($receiver_id <= 0) {
+		return true;
+	}
+
+	return stream_host_allowed($host, (string) (stream_receiver_policy($receiver_id)['allowed_hosts'] ?? ''));
+}
+
+/**
+ * Looks up the Device of a sender only when the receiver allows the name, so
+ * a refused name never triggers a host lookup, including DNS.
+ *
+ * @param int    $receiver_id The receiver.
+ * @param string $host        The Device name the sender reports.
+ *
+ * @return int The Device, or 0 for none or a refused name.
+ */
+function stream_receiver_lookup_host_id(int $receiver_id, string $host): int {
+	return stream_receiver_host_allowed($receiver_id, $host) ? stream_lookup_host_id($host) : 0;
 }
 
 /**
