@@ -429,6 +429,14 @@ function stream_config_settings() {
 			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders.', 'stream'),
 			'default' => ''
 		),
+		'stream_max_new_devices' => array(
+			'method' => 'textbox',
+			'friendly_name' => __('Maximum New Devices per Hour', 'stream'),
+			'description' => __('The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit.', 'stream'),
+			'default' => '0',
+			'max_length' => '6',
+			'size' => '6'
+		),
 		'stream_graph_automation' => array(
 			'method' => 'checkbox',
 			'friendly_name' => __('Create Graphs from Stream Data', 'stream'),
@@ -624,7 +632,7 @@ function stream_poller_bottom() {
 		$command_string = 'php';
 	}
 
-	$extra_args = ' -q ' . $config['base_path'] . '/plugins/stream/poller_stream.php';
+	$extra_args = ' -q ' . cacti_escapeshellarg($config['base_path'] . '/plugins/stream/poller_stream.php');
 
 	exec_background($command_string, $extra_args);
 }

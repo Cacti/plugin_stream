@@ -366,7 +366,7 @@ function stream_rule_sender(array $s, string $address = ''): array {
 	$tags = json_decode((string) ($s['tags'] ?? ''), true);
 
 	if ($address == '') {
-		$address = filter_var($s['host'], FILTER_VALIDATE_IP) ? $s['host'] : gethostbyname($s['host']);
+		$address = stream_resolve_host((string) $s['host']);
 	}
 
 	return array(

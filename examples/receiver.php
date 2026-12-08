@@ -36,12 +36,13 @@ use PhpMqtt\Client\Exceptions\MqttClientException;
 use PhpMqtt\Client\MqttClient;
 use Psr\Log\LogLevel;
 
-$server    = '192.168.11.198';
-$port      = 1883;
+// Connection details come from the environment, so no credentials live in this file
+$server    = getenv('STREAM_MQTT_SERVER') ?: 'localhost';
+$port      = (int) (getenv('STREAM_MQTT_PORT') ?: 1883);
 $id        = 'streams';
-$username  = 'guest';
-$password  = 'guest';
-$subtopic  = 'telegraf';
+$username  = getenv('STREAM_MQTT_USERNAME') ?: null;
+$password  = getenv('STREAM_MQTT_PASSWORD') ?: null;
+$subtopic  = getenv('STREAM_MQTT_TOPIC') ?: 'telegraf';
 $debug     = true;
 
 try {

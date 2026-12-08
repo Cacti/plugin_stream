@@ -42,6 +42,13 @@ set_default_action();
 
 switch (get_request_var('action')) {
 	case 'actions':
+		// The bulk actions change state, so they take a POST, which Cacti's CSRF protection covers
+		if (!stream_request_is_post()) {
+			header('Location: stream_templates.php?header=false');
+
+			break;
+		}
+
 		stream_templates_actions();
 
 		break;

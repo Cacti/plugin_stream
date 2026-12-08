@@ -81,9 +81,12 @@ if (is_json($raw_post)) {
 
 		exit(0);
 	} else {
-		if (debounce_run_notification('stream_unknown_' . $host, 14410)) {
-			$log_message[] = "WARNING: The stream protocol detected but not supported.  Stream protocol is $agent and the host is $host";
-			$email_message = __("WARNING: The stream protocol detected but not supported.  Stream protocol is $agent and the host is $host", 'stream');
+		// One key for the endpoint, so unauthenticated senders cannot add a settings row per address
+		if (debounce_run_notification('stream_unknown', 14410)) {
+			$safe_agent = stream_log_safe($agent, 200);
+
+			$log_message[] = "WARNING: The stream protocol detected but not supported.  Stream protocol is $safe_agent and the host is $host";
+			$email_message = html_escape(__('WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s', $safe_agent, $host, 'stream'));
 
 			foreach($log_message as $message) {
 				cacti_log($message, false, 'STREAM');
@@ -153,7 +156,7 @@ function stream_http_accept(string $provider, string $host): array {
 	$receiver = stream_http_receiver($provider, (int) $config['poller_id']);
 
 	if (!cacti_sizeof($receiver)) {
-		if (debounce_run_notification('stream_no_receiver_' . $provider . '_' . $host, 14410)) {
+		if (debounce_run_notification('stream_no_receiver_' . $provider, 14410)) {
 			cacti_log("WARNING: A $provider stream from $host arrived, but $provider has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
 		}
 
@@ -165,7 +168,7 @@ function stream_http_accept(string $provider, string $host): array {
 	$problem = stream_receiver_auth_problem($receiver);
 
 	if ($problem !== '' || !stream_http_request_authorized($receiver)) {
-		if (debounce_run_notification('stream_unauthorized_' . $receiver['id'] . '_' . $host, 3600)) {
+		if (debounce_run_notification('stream_unauthorized_' . $receiver['id'], 3600)) {
 			if ($problem !== '') {
 				cacti_log("WARNING: Rejected a $provider stream from $host: Stream Receiver {$receiver['id']} accepts nothing.  $problem  Set it under Data Streams > Receivers and configure the sender to present it.", false, 'STREAM');
 			} else {
@@ -180,6 +183,16 @@ function stream_http_accept(string $provider, string $host): array {
 		}
 
 		http_response_code(401);
+
+		exit(0);
+	}
+
+	if (!stream_address_allowed($host, (string) ($receiver['allowed_networks'] ?? ''))) {
+		if (debounce_run_notification('stream_refused_network_' . $receiver['id'], 3600)) {
+			cacti_log("WARNING: Rejected a $provider stream from $host, which is outside the Allowed Networks of Stream Receiver {$receiver['id']}", false, 'STREAM');
+		}
+
+		http_response_code(403);
 
 		exit(0);
 	}

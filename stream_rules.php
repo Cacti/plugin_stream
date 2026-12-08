@@ -39,17 +39,25 @@ set_default_action();
 
 switch (get_request_var('action')) {
 	case 'save':
-		rule_save();
-
-		break;
 	case 'actions':
-		rule_actions();
+		// Saving and the bulk actions change state, so they take a POST, which Cacti's CSRF protection covers
+		if (!stream_request_is_post()) {
+			header('Location: stream_rules.php?header=false');
+
+			break;
+		}
+
+		if (get_request_var('action') == 'save') {
+			rule_save();
+		} else {
+			rule_actions();
+		}
 
 		break;
 	case 'move_up':
 	case 'move_down':
 		// Reordering changes state, so it takes a POST, which Cacti's CSRF protection covers
-		if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+		if (stream_request_is_post()) {
 			rule_move(get_request_var('action') == 'move_up' ? -1 : 1);
 		}
 

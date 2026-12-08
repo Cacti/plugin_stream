@@ -45,9 +45,10 @@ This will start the service.
 * First, copy the file stream-receiver.service into /etc/systemd/system
 
 * Then, edit the file and ensure that the path to the stream-receiver script is
-  accurate.  To choose the account the receivers run as, uncomment `User=` or
-  `Environment=STREAM_SERVICE_USER=` and set it to the account of the Web
-  Server.
+  accurate, and that `User=` and `Group=` name the account of the Web Server
+  (`apache` by default; `www-data` on Debian and Ubuntu).  systemd then never
+  runs the plugin's PHP as root, which matters because that account can
+  usually change the plugin's files.
 
 * Then, run 'systemctl daemon-reload'
 

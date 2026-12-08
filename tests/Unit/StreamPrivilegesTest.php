@@ -138,6 +138,7 @@ it('drops privileges in every service script before Cacti is loaded, without a h
 		expect($source)->not->toContain('$webuser')->not->toContain('posix_seteuid');
 	}
 
-	expect(plugin_test_read_source('service/stream-receiver.service'))->not->toMatch('/^User=/m');
+	// Like Cacti core's cactid.service, systemd starts it as the web account, so no plugin PHP ever runs as root
+	expect(plugin_test_read_source('service/stream-receiver.service'))->toMatch('/^User=\S+$/m')->toMatch('/^Group=\S+$/m');
 	expect(plugin_test_read_source('service/cacti-stream-receiver'))->toContain('--user=${cacti_stream_receiver_account}');
 });

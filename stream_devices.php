@@ -31,9 +31,12 @@ set_default_action();
 
 switch (get_request_var('action')) {
 	case 'purge':
-		stream_metrics_purge();
+		// Purging deletes data, so it takes a POST, which Cacti's CSRF protection covers
+		if (stream_request_is_post()) {
+			stream_metrics_purge();
+		}
 
-		header('Location: stream_devices.php');
+		header('Location: stream_devices.php?header=false');
 
 		break;
 	case 'ajax_hosts':
@@ -42,7 +45,7 @@ switch (get_request_var('action')) {
 		break;
 	case 'save':
 		// csrf-magic only checks POST requests
-		if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+		if (stream_request_is_post()) {
 			stream_link_save();
 		}
 
@@ -385,9 +388,12 @@ function stream_metrics() {
 			}
 
 			function purgeDevices() {
-				strURL = 'stream_devices.php?action=purge&header=false';
-
-				loadIt(strURL);
+				$.post('stream_devices.php', {
+					action: 'purge',
+					__csrf_magic: csrfMagicToken
+				}).always(function() {
+					loadIt('stream_devices.php?header=false');
+				});
 			}
 
 			function clearFilter() {

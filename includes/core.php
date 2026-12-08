@@ -23,6 +23,17 @@
 */
 
 /**
+ * Tells whether the current request is a POST.  Cacti's CSRF protection
+ * (csrf-magic) only checks POST requests, so every page action that changes
+ * state must refuse anything else.
+ *
+ * @return bool True for a POST request.
+ */
+function stream_request_is_post(): bool {
+	return ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+}
+
+/**
  * Lists what the Stream plugin needs from Cacti but the running Cacti
  * lacks.  Stream Devices and their data sources need core support:
  * the AVAIL_STREAM availability method, the Stream data input types and
