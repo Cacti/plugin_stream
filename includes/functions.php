@@ -652,12 +652,22 @@ function is_json($string) {
 function stream_detect_templates_and_store(&$saves) {
 	global $config;
 
+	stream_accepted_senders(array());
+
 	if (!cacti_sizeof($saves)) {
 		return true;
 	}
 
 	// A receiver's key or broker login is trusted only for the Device names and networks the receiver allows
 	$saves = stream_receiver_policy_filter($saves, stream_sender_address());
+
+	$accepted = array();
+
+	foreach ($saves as $s) {
+		$accepted[] = (int) ($s['provider_id'] ?? 0) . '|' . $s['host'];
+	}
+
+	stream_accepted_senders($accepted);
 
 	// Values timed far from this server's clock would block their RRD file or fail the batch
 	$saves = stream_sample_times_filter($saves);
@@ -1214,8 +1224,8 @@ function stream_sender_address(?string $address = null): string {
 function stream_track_device_status($host, $provider_id = 0) {
 	global $config;
 
-	// A sender the receiver policy refused must not keep a Device up with data that was never stored
-	if (stream_receiver_refused((int) $provider_id . '|' . $host)) {
+	// Only a sender whose values were just stored may keep a Device up
+	if (!isset(stream_accepted_senders()[(int) $provider_id . '|' . $host])) {
 		return true;
 	}
 
@@ -1326,7 +1336,8 @@ function stream_http_receiver_row(string $provider, int $poller_id): array {
 		LIMIT 1',
 		array($provider, $poller_id));
 
-	return is_array($receiver) ? stream_receiver_hash_secrets($receiver) : array();
+	// No receiver stays an empty array, so the request is answered 404 rather than 401
+	return is_array($receiver) && cacti_sizeof($receiver) ? stream_receiver_hash_secrets($receiver) : array();
 }
 
 /**
@@ -1416,6 +1427,50 @@ function stream_receiver_cache_forget(array $receiver_ids = array(), array $prov
 	foreach ($receiver_ids as $receiver_id) {
 		stream_cache_delete('receiver_policy', (string) (int) $receiver_id);
 	}
+}
+
+/**
+ * Converts the stored secrets of a provider's receivers when the provider's
+ * transport changes.  HTTP/HTTPS receivers keep only hashes, so their
+ * cleartext secrets are hashed; a broker needs the secrets themselves, so
+ * hashes it could never send are cleared and those receivers disabled until
+ * their credentials are entered again.
+ *
+ * @param int    $provider_id The provider.
+ * @param string $method      Its new transport: http, mqtt, amqp or udp.
+ *
+ * @return int The receivers disabled for want of their credentials.
+ */
+function stream_provider_secrets_convert(int $provider_id, string $method): int {
+	$hashed = "'^sha256:[0-9a-f]{64}$'";
+
+	if ($method == 'http') {
+		db_execute_prepared("UPDATE stream_receivers
+			SET token = IF(token != '' AND token NOT REGEXP $hashed, CONCAT('sha256:', SHA2(token, 256)), token),
+			password = IF(password != '' AND password NOT REGEXP $hashed, CONCAT('sha256:', SHA2(password, 256)), password)
+			WHERE provider_id = ?",
+			array($provider_id));
+
+		return 0;
+	}
+
+	$disabled = (int) db_fetch_cell_prepared("SELECT COUNT(*)
+		FROM stream_receivers
+		WHERE provider_id = ?
+		AND (token REGEXP $hashed OR password REGEXP $hashed)",
+		array($provider_id));
+
+	if ($disabled > 0) {
+		db_execute_prepared("UPDATE stream_receivers
+			SET enabled = '',
+			token = IF(token REGEXP $hashed, '', token),
+			password = IF(password REGEXP $hashed, '', password)
+			WHERE provider_id = ?
+			AND (token REGEXP $hashed OR password REGEXP $hashed)",
+			array($provider_id));
+	}
+
+	return $disabled;
 }
 
 /**
@@ -1603,7 +1658,6 @@ function stream_receiver_policy_filter(array $saves, string $address): array {
 			$refused[$receiver_id][(string) $s['host']] = true;
 		}
 
-		stream_receiver_refused((int) ($s['provider_id'] ?? 0) . '|' . $s['host'], !$allowed);
 	}
 
 	foreach ($refused as $receiver_id => $hosts) {
@@ -1616,25 +1670,24 @@ function stream_receiver_policy_filter(array $saves, string $address): array {
 }
 
 /**
- * Remembers which senders the receiver policy last refused in this process,
- * so their Device status is not refreshed by data that was never stored.
- * The parsers track status after storing, from their own list of senders.
+ * The senders whose values the latest batch stored after the receiver
+ * policy, as provider id and sender joined by '|'.  The parsers refresh
+ * Device status right after storing a batch, and only for these, so a
+ * refused sender, or one whose message held no values, never keeps a Device
+ * up.  Only the latest batch is kept, so memory stays bounded.
  *
- * @param string    $key     The provider id and sender, joined by '|'.
- * @param bool|null $refused Whether it was refused, or null to ask.
+ * @param array|null $keys The senders of a new batch, or null to read them.
  *
- * @return bool Whether it was refused.
+ * @return array Sender => true.
  */
-function stream_receiver_refused(string $key, ?bool $refused = null): bool {
-	static $senders = array();
+function stream_accepted_senders(?array $keys = null): array {
+	static $accepted = array();
 
-	if ($refused === true) {
-		$senders[$key] = true;
-	} elseif ($refused === false) {
-		unset($senders[$key]);
+	if ($keys !== null) {
+		$accepted = array_fill_keys($keys, true);
 	}
 
-	return isset($senders[$key]);
+	return $accepted;
 }
 
 /**

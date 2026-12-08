@@ -111,11 +111,25 @@ function form_save() {
 		}
 
 		if (!is_error_message()) {
+			$previous = $save['id'] > 0 ? db_fetch_row_prepared('SELECT provider, method
+				FROM stream_providers
+				WHERE id = ?',
+				array($save['id'])) : array();
+
 			$id = sql_save($save, 'stream_providers');
 
 			if ($id) {
+				// Receivers keep only hashes over HTTP/HTTPS, and a broker needs the secrets themselves
+				if (cacti_sizeof($previous) && ($previous['method'] == 'http') !== ($save['method'] == 'http')) {
+					$disabled = stream_provider_secrets_convert((int) $id, $save['method']);
+
+					if ($disabled > 0) {
+						raise_message('stream_provider_secrets', __('%d Stream Receivers of this Provider were disabled: only hashes of their HTTP/HTTPS credentials are kept, and a broker needs the credentials themselves.  Enter them again under Data Streams > Receivers.', $disabled, 'stream'), MESSAGE_LEVEL_WARN);
+					}
+				}
+
 				// HTTP/HTTPS requests see a disabled or changed provider now, not when their cached receiver expires
-				stream_receiver_cache_forget();
+				stream_receiver_cache_forget(array(), cacti_sizeof($previous) ? array($previous['provider']) : array());
 
 				raise_message(1);
 			} else {

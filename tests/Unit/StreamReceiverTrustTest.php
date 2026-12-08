@@ -137,27 +137,48 @@ it('stops creating Devices once the hourly maximum is reached, counting per minu
 	unset($GLOBALS['__test_config']['stream_max_new_devices'], $GLOBALS['__test_config']['stream_device_creations']);
 });
 
-it('keeps the Device status of refused senders from being refreshed', function () {
+it('refreshes Device status only for senders whose values the latest batch stored', function () {
 	$GLOBALS['__test_db_routes'] = array(
 		array('/SELECT allowed_hosts, allowed_networks/', array('allowed_hosts' => 'web*', 'allowed_networks' => '')),
 	);
 
-	stream_receiver_policy_filter(array(array('receiver_id' => 8, 'provider_id' => 3, 'host' => 'core1')), '');
+	$saves = array(array('receiver_id' => 8, 'provider_id' => 3, 'host' => 'core1', 'class' => 'cpu', 'time' => time()));
+	stream_detect_templates_and_store($saves);
 
-	expect(stream_receiver_refused('3|core1'))->toBeTrue();
+	expect(stream_accepted_senders())->toBe(array());
 
 	$before = count($GLOBALS['__test_db_calls'] ?? array());
 	stream_track_device_status('core1', 3);
 	expect(count($GLOBALS['__test_db_calls'] ?? array()))->toBe($before);
 
-	// Allowed again once the policy covers it
-	stream_cache_reset();
-	$GLOBALS['__test_db_routes'] = array(
-		array('/SELECT allowed_hosts, allowed_networks/', array('allowed_hosts' => '', 'allowed_networks' => '')),
-	);
+	// A message without values stores nothing, so it refreshes nothing either, and only the latest batch is kept
+	$empty = array();
+	stream_detect_templates_and_store($empty);
+	expect(stream_accepted_senders())->toBe(array());
 
-	stream_receiver_policy_filter(array(array('receiver_id' => 8, 'provider_id' => 3, 'host' => 'core1')), '');
-	expect(stream_receiver_refused('3|core1'))->toBeFalse();
+	stream_accepted_senders(array('3|web1'));
+	expect(stream_accepted_senders())->toBe(array('3|web1' => true));
+});
+
+it('answers a request for a provider without a receiver as missing, not unauthorized', function () {
+	$GLOBALS['__test_db_routes'] = array(array('/FROM stream_receivers AS sr/', array()));
+
+	expect(stream_http_receiver_row('telegraf', 1))->toBe(array());
+});
+
+it('converts the secrets of a provider\'s receivers when its transport changes', function () {
+	stream_provider_secrets_convert(5, 'http');
+
+	expect(end($GLOBALS['__test_db_calls'])['sql'])->toContain("CONCAT('sha256:', SHA2(token, 256))");
+
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT COUNT\(\*\)\s+FROM stream_receivers/', 2));
+
+	expect(stream_provider_secrets_convert(5, 'mqtt'))->toBe(2)
+		->and(end($GLOBALS['__test_db_calls'])['sql'])->toContain("SET enabled = ''");
+
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT COUNT\(\*\)\s+FROM stream_receivers/', 0));
+
+	expect(stream_provider_secrets_convert(5, 'amqp'))->toBe(0);
 });
 
 it('checks the Allowed Networks of a UDP statsd receiver for each packet before merging it', function () {
