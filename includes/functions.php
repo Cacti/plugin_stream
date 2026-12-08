@@ -2208,7 +2208,7 @@ function stream_amqp_dispatch(array $receiver, string $body, string $routing_key
 				$statsd_states = array();
 			}
 
-			return stream_statsd_collect($statsd_states, $body, $routing_key !== '' ? $routing_key : 'amqp', '', time());
+			return stream_statsd_collect($statsd_states, $body, $routing_key !== '' ? $routing_key : 'amqp', '', time(), (int) $receiver['id']);
 	}
 
 	return 0;

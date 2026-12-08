@@ -581,6 +581,42 @@ function stream_statsd_sender(array $event, string $default): string {
 }
 
 /**
+ * Groups statsd events by sender, leaving out senders the receiver's
+ * Allowed Devices do not cover, so they never take one of the
+ * STREAM_STATSD_MAX_SENDERS aggregation slots.  Storing checks the
+ * receiver policy again.
+ *
+ * @param array  $events      The parsed events.
+ * @param string $default     The sender of events without a host tag.
+ * @param int    $receiver_id The receiver, or 0 to allow every sender.
+ *
+ * @return array Sender => events.
+ */
+function stream_statsd_allowed_groups(array $events, string $default, int $receiver_id): array {
+	$patterns = $receiver_id > 0 ? (string) (stream_receiver_policy($receiver_id)['allowed_hosts'] ?? '') : '';
+	$groups   = array();
+	$refused  = array();
+
+	foreach ($events as $e) {
+		$host = stream_statsd_sender($e, $default);
+
+		if (isset($refused[$host]) || !stream_host_allowed($host, $patterns)) {
+			$refused[$host] = true;
+
+			continue;
+		}
+
+		$groups[$host][] = $e;
+	}
+
+	if (cacti_sizeof($refused) && debounce_run_notification('stream_refused_' . $receiver_id, 3600)) {
+		cacti_log(sprintf('WARNING: Stream Receiver %d dropped statsd events of %d Device names that its Allowed Devices do not cover, such as %s', $receiver_id, cacti_sizeof($refused), stream_log_safe((string) key($refused))), false, 'STREAM');
+	}
+
+	return $groups;
+}
+
+/**
  * Aggregates statsd lines in memory for the UDP and MQTT receivers.
  *
  * @param array  $states  Sender => state, updated.
@@ -604,11 +640,7 @@ function stream_statsd_collect(array &$states, string $payload, string $sender, 
 	}
 
 	$events = stream_statsd_parse($payload);
-	$groups = array();
-
-	foreach ($events as $e) {
-		$groups[stream_statsd_sender($e, $sender)][] = $e;
-	}
+	$groups = stream_statsd_allowed_groups($events, $sender, $receiver_id);
 
 	$dropped = 0;
 	$senders = 0;
@@ -677,11 +709,7 @@ function stream_statsd_flush_all(array &$states, int $receiver_id, int $provider
 function stream_statsd_http(string $payload, string $address, array $receiver): int {
 	$now    = time();
 	$events = stream_statsd_parse($payload);
-	$groups = array();
-
-	foreach ($events as $e) {
-		$groups[stream_statsd_sender($e, $address)][] = $e;
-	}
+	$groups = stream_statsd_allowed_groups($events, $address, (int) $receiver['id']);
 
 	$dropped = 0;
 	$senders = 0;

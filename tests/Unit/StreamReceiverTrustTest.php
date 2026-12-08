@@ -196,6 +196,26 @@ it('checks the Allowed Networks of a UDP statsd receiver for each packet before 
 		->and($states['web1']['address'])->toBe('10.0.0.9');
 });
 
+it('never gives statsd senders outside Allowed Devices an aggregation slot', function () {
+	require_once __DIR__ . '/../../includes/statsd.php';
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT allowed_hosts, allowed_networks/', array('allowed_hosts' => 'web1', 'allowed_networks' => '')),
+	);
+
+	$lines = '';
+
+	for ($i = 0; $i < STREAM_STATSD_MAX_SENDERS + 5; $i++) {
+		$lines .= "a:1|c|#host:intruder$i\n";
+	}
+
+	$states = array();
+
+	stream_statsd_collect($states, $lines . 'a:1|c|#host:web1', 'broker', '', 1000, 9);
+
+	expect(array_keys($states))->toBe(array('web1'));
+});
+
 it('forgets the cached receivers of providers that were just deleted', function () {
 	$GLOBALS['__test_db_routes'] = array(
 		array('/SELECT DISTINCT provider FROM stream_providers/', array()),
