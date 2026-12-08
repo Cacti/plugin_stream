@@ -540,7 +540,7 @@ function stream_lookup_host_id(string $host, ?int $remember = null): int {
 			return (int) $link['host_id'];
 		}
 
-		$ip = filter_var($host, FILTER_VALIDATE_IP) ? $host : gethostbyname($host);
+		$ip = stream_resolve_host($host);
 
 		// With attaching or Device Automation off, or for a sender detached by hand, polled Devices of the same name are left alone
 		$stream_only = stream_attach_mode() == 'off' || read_config_option('stream_host_automation') != 'on' || ($link['source'] ?? '') == 'detached';
@@ -652,9 +652,22 @@ function is_json($string) {
 function stream_detect_templates_and_store(&$saves) {
 	global $config;
 
+	stream_accepted_senders(array());
+
 	if (!cacti_sizeof($saves)) {
 		return true;
 	}
+
+	// A receiver's key or broker login is trusted only for the Device names and networks the receiver allows
+	$saves = stream_receiver_policy_filter($saves, stream_sender_address());
+
+	$accepted = array();
+
+	foreach ($saves as $s) {
+		$accepted[] = (int) ($s['provider_id'] ?? 0) . '|' . $s['host'];
+	}
+
+	stream_accepted_senders($accepted);
 
 	// Values timed far from this server's clock would block their RRD file or fail the batch
 	$saves = stream_sample_times_filter($saves);
@@ -759,11 +772,20 @@ function stream_detect_templates_and_store(&$saves) {
 				}
 			}
 
+			// The hourly maximum is checked and its slot taken atomically, so concurrent workers cannot exceed it
+			if ($create && !stream_device_creation_reserve()) {
+				db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array($lock));
+
+				stream_cache_set('added', (string) $s['host'], 0, 300);
+
+				continue;
+			}
+
 			if ($create) {
 				stream_require_device_libraries();
 
 				$template_id = $device['host_template_id'] > 0 ? $device['host_template_id'] : stream_device_template_id($sender['provider'], $s, $batch_classes[$s['host']] ?? array());
-				$hostname    = filter_var($s['host'], FILTER_VALIDATE_IP) ? $s['host'] : gethostbyname($s['host']);
+				$hostname    = stream_resolve_host((string) $s['host']);
 
 				// The template is set by stream_api_device_save(), so Cacti's automation does not create its graphs; data does
 				stream_device_template_pending($template_id);
@@ -1202,6 +1224,11 @@ function stream_sender_address(?string $address = null): string {
 function stream_track_device_status($host, $provider_id = 0) {
 	global $config;
 
+	// Only a sender whose values were just stored may keep a Device up
+	if (!isset(stream_accepted_senders()[(int) $provider_id . '|' . $host])) {
+		return true;
+	}
+
 	// Once a minute per sender, however many workers receive it
 	if (!stream_cache_once('status', $provider_id . '|' . $host, 60)) {
 		return true;
@@ -1296,7 +1323,7 @@ function stream_http_receiver(string $provider, int $poller_id): array {
  * @return array The receiver row, or an empty array.
  */
 function stream_http_receiver_row(string $provider, int $poller_id): array {
-	$receiver = db_fetch_row_prepared('SELECT sr.id, sr.provider_id, sr.auth_method, sr.token, sr.username, sr.password, sp.method
+	$receiver = db_fetch_row_prepared('SELECT sr.id, sr.provider_id, sr.auth_method, sr.token, sr.username, sr.password, sr.allowed_networks, sp.method
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sr.provider_id
@@ -1309,7 +1336,474 @@ function stream_http_receiver_row(string $provider, int $poller_id): array {
 		LIMIT 1',
 		array($provider, $poller_id));
 
-	return is_array($receiver) ? $receiver : array();
+	// No receiver stays an empty array, so the request is answered 404 rather than 401
+	return is_array($receiver) && cacti_sizeof($receiver) ? stream_receiver_hash_secrets($receiver) : array();
+}
+
+/**
+ * The stored form of an HTTP/HTTPS receiver's API Key or password.  These
+ * only need to be checked, never sent on, so only their SHA-256 hash is
+ * kept.  MQTT and AMQP receivers log in to their broker with theirs, so
+ * those stay as entered.
+ *
+ * @param string $secret The secret, or its stored form.
+ *
+ * @return string 'sha256:' and the hash, or '' for no secret.
+ */
+function stream_secret_hash(string $secret): string {
+	if ($secret === '' || stream_secret_is_hashed($secret)) {
+		return $secret;
+	}
+
+	return 'sha256:' . hash('sha256', $secret);
+}
+
+/**
+ * Tells whether a stored secret is a hash from stream_secret_hash().
+ *
+ * @param string $stored The stored secret.
+ *
+ * @return bool True for a hash.
+ */
+function stream_secret_is_hashed(string $stored): bool {
+	return preg_match('/^sha256:[0-9a-f]{64}$/', $stored) === 1;
+}
+
+/**
+ * Compares a presented secret with a stored one, hashed or not, in constant
+ * time.
+ *
+ * @param string $stored    The stored secret.
+ * @param string $presented The secret the sender presented.
+ *
+ * @return bool True when they match.
+ */
+function stream_secret_matches(string $stored, string $presented): bool {
+	if (stream_secret_is_hashed($stored)) {
+		// Always hash what was presented, so presenting the stored hash itself never matches
+		return hash_equals($stored, 'sha256:' . hash('sha256', $presented));
+	}
+
+	return hash_equals($stored, $presented);
+}
+
+/**
+ * Hashes a receiver's API Key and password, so the copy kept in the shared
+ * APCu cache holds no cleartext secret even before an upgrade hashed them.
+ *
+ * @param array $receiver The receiver row.
+ *
+ * @return array The receiver.
+ */
+function stream_receiver_hash_secrets(array $receiver): array {
+	foreach (array('token', 'password') as $field) {
+		$receiver[$field] = stream_secret_hash((string) ($receiver[$field] ?? ''));
+	}
+
+	return $receiver;
+}
+
+/**
+ * Forgets the cached HTTP/HTTPS receivers and receiver policies, so a
+ * disabled, deleted or changed receiver or provider takes effect at once
+ * rather than when its cache entry expires.
+ *
+ * @param array $receiver_ids The receivers whose policies changed.
+ * @param array $providers    Provider names to forget as well, such as those
+ *                            of providers just deleted.
+ *
+ * @return void
+ */
+function stream_receiver_cache_forget(array $receiver_ids = array(), array $providers = array()): void {
+	$providers = array_unique(array_merge($providers, array_column((array) db_fetch_assoc('SELECT DISTINCT provider FROM stream_providers'), 'provider')));
+	$pollers   = array_column((array) db_fetch_assoc('SELECT id FROM poller'), 'id');
+
+	foreach ($providers as $provider) {
+		foreach ($pollers as $poller_id) {
+			stream_cache_delete('receiver', $provider . '|' . $poller_id);
+		}
+	}
+
+	foreach ($receiver_ids as $receiver_id) {
+		stream_cache_delete('receiver_policy', (string) (int) $receiver_id);
+	}
+}
+
+/**
+ * Converts the stored secrets of a provider's receivers when the provider's
+ * transport changes.  HTTP/HTTPS receivers keep only hashes, so their
+ * cleartext secrets are hashed; a broker needs the secrets themselves, so
+ * hashes it could never send are cleared and those receivers disabled until
+ * their credentials are entered again.
+ *
+ * @param int    $provider_id The provider.
+ * @param string $method      Its new transport: http, mqtt, amqp or udp.
+ *
+ * @return int The receivers disabled for want of their credentials.
+ */
+function stream_provider_secrets_convert(int $provider_id, string $method): int {
+	$hashed = "'^sha256:[0-9a-f]{64}$'";
+
+	if ($method == 'http') {
+		db_execute_prepared("UPDATE stream_receivers
+			SET token = IF(token != '' AND token NOT REGEXP $hashed, CONCAT('sha256:', SHA2(token, 256)), token),
+			password = IF(password != '' AND password NOT REGEXP $hashed, CONCAT('sha256:', SHA2(password, 256)), password)
+			WHERE provider_id = ?",
+			array($provider_id));
+
+		return 0;
+	}
+
+	$disabled = (int) db_fetch_cell_prepared("SELECT COUNT(*)
+		FROM stream_receivers
+		WHERE provider_id = ?
+		AND (token REGEXP $hashed OR password REGEXP $hashed)",
+		array($provider_id));
+
+	if ($disabled > 0) {
+		db_execute_prepared("UPDATE stream_receivers
+			SET enabled = '',
+			token = IF(token REGEXP $hashed, '', token),
+			password = IF(password REGEXP $hashed, '', password)
+			WHERE provider_id = ?
+			AND (token REGEXP $hashed OR password REGEXP $hashed)",
+			array($provider_id));
+	}
+
+	return $disabled;
+}
+
+/**
+ * Splits an allow-list of a receiver, separated by commas or white space.
+ *
+ * @param string $list The list.
+ *
+ * @return array Its non empty entries.
+ */
+function stream_list_split(string $list): array {
+	return array_values(array_filter(array_map('trim', (array) preg_split('/[\s,]+/', $list)), function (string $entry): bool {
+		return $entry !== '';
+	}));
+}
+
+/**
+ * Converts an address or network address to its binary form, treating an
+ * IPv4-mapped IPv6 address as the IPv4 address it holds.
+ *
+ * @param string $address The address.
+ *
+ * @return string|false The packed address, or false when it is not one.
+ */
+function stream_address_pack(string $address) {
+	$packed = @inet_pton($address);
+
+	if ($packed !== false && strlen($packed) == 16 && substr($packed, 0, 12) === str_repeat("\0", 10) . "\xff\xff") {
+		return substr($packed, 12);
+	}
+
+	return $packed;
+}
+
+/**
+ * Tells whether an entry of an Allowed Networks list is an address or a
+ * network in CIDR notation.
+ *
+ * @param string $network The entry.
+ *
+ * @return bool True when it is valid.
+ */
+function stream_network_valid(string $network): bool {
+	$parts  = explode('/', $network, 2);
+	$packed = stream_address_pack($parts[0]);
+
+	if ($packed === false) {
+		return false;
+	}
+
+	return !isset($parts[1]) || (ctype_digit($parts[1]) && (int) $parts[1] <= strlen($packed) * 8);
+}
+
+/**
+ * Tells whether an address is in a receiver's Allowed Networks.  An empty
+ * list allows every address.
+ *
+ * @param string $address  The sender's address.
+ * @param string $networks The Allowed Networks: addresses and CIDR networks.
+ *
+ * @return bool True when the address is allowed.
+ */
+function stream_address_allowed(string $address, string $networks): bool {
+	$list = stream_list_split($networks);
+
+	if (!cacti_sizeof($list)) {
+		return true;
+	}
+
+	$ip = stream_address_pack($address);
+
+	if ($ip === false) {
+		return false;
+	}
+
+	foreach ($list as $network) {
+		if (!stream_network_valid($network)) {
+			continue;
+		}
+
+		$parts = explode('/', $network, 2);
+		$net   = stream_address_pack($parts[0]);
+
+		if (strlen($net) !== strlen($ip)) {
+			continue;
+		}
+
+		$bits  = isset($parts[1]) ? (int) $parts[1] : strlen($net) * 8;
+		$bytes = intdiv($bits, 8);
+		$rest  = $bits % 8;
+
+		if (substr($ip, 0, $bytes) !== substr($net, 0, $bytes)) {
+			continue;
+		}
+
+		if ($rest > 0 && ((ord($ip[$bytes]) ^ ord($net[$bytes])) & (0xFF << (8 - $rest)) & 0xFF)) {
+			continue;
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+/**
+ * Tells whether a Device name is covered by a receiver's Allowed Devices,
+ * shell wildcard patterns compared without regard to case.  An empty list
+ * allows every name.
+ *
+ * @param string $host     The Device name the sender reports.
+ * @param string $patterns The Allowed Devices.
+ *
+ * @return bool True when the name is allowed.
+ */
+function stream_host_allowed(string $host, string $patterns): bool {
+	$list = stream_list_split($patterns);
+
+	if (!cacti_sizeof($list)) {
+		return true;
+	}
+
+	foreach ($list as $pattern) {
+		if (fnmatch(strtolower($pattern), strtolower($host), FNM_NOESCAPE)) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * The Allowed Devices and Allowed Networks of a receiver, cached for a
+ * minute.
+ *
+ * @param int $receiver_id The receiver.
+ *
+ * @return array allowed_hosts and allowed_networks, or an empty array.
+ */
+function stream_receiver_policy(int $receiver_id): array {
+	if ($receiver_id <= 0) {
+		return array();
+	}
+
+	return stream_cache_get('receiver_policy', (string) $receiver_id, 60, function () use ($receiver_id) {
+		$policy = db_fetch_row_prepared('SELECT allowed_hosts, allowed_networks
+			FROM stream_receivers
+			WHERE id = ?',
+			array($receiver_id));
+
+		return is_array($policy) ? $policy : array();
+	});
+}
+
+/**
+ * Drops the values of Device names a receiver's Allowed Devices do not
+ * cover, and every value when the sender's address is outside its Allowed
+ * Networks.  Only HTTP/HTTPS and UDP know the sender's address; over MQTT
+ * and AMQP it is the broker, so Allowed Networks do not apply there.
+ *
+ * @param array  $saves   The normalized values, each with its receiver_id.
+ * @param string $address The sender's address, or '' when unknown.
+ *
+ * @return array The values that may be stored.
+ */
+function stream_receiver_policy_filter(array $saves, string $address): array {
+	$policies = array();
+	$kept     = array();
+	$refused  = array();
+
+	foreach ($saves as $s) {
+		$receiver_id = (int) ($s['receiver_id'] ?? 0);
+
+		if (!isset($policies[$receiver_id])) {
+			$policies[$receiver_id] = stream_receiver_policy($receiver_id);
+		}
+
+		$policy = $policies[$receiver_id];
+
+		$allowed = stream_host_allowed((string) $s['host'], (string) ($policy['allowed_hosts'] ?? ''))
+			&& ($address === '' || stream_address_allowed($address, (string) ($policy['allowed_networks'] ?? '')));
+
+		if ($allowed) {
+			$kept[] = $s;
+		} else {
+			$refused[$receiver_id][(string) $s['host']] = true;
+		}
+
+	}
+
+	foreach ($refused as $receiver_id => $hosts) {
+		if (debounce_run_notification('stream_refused_' . $receiver_id, 3600)) {
+			cacti_log(sprintf('WARNING: Stream Receiver %d dropped the values of %d Device names from %s that its Allowed Devices or Allowed Networks do not cover, such as %s', $receiver_id, cacti_sizeof($hosts), $address !== '' ? $address : 'its broker', stream_log_safe((string) key($hosts))), false, 'STREAM');
+		}
+	}
+
+	return $kept;
+}
+
+/**
+ * The senders whose values the latest batch stored after the receiver
+ * policy, as provider id and sender joined by '|'.  The parsers refresh
+ * Device status right after storing a batch, and only for these, so a
+ * refused sender, or one whose message held no values, never keeps a Device
+ * up.  Only the latest batch is kept, so memory stays bounded.
+ *
+ * @param array|null $keys The senders of a new batch, or null to read them.
+ *
+ * @return array Sender => true.
+ */
+function stream_accepted_senders(?array $keys = null): array {
+	static $accepted = array();
+
+	if ($keys !== null) {
+		$accepted = array_fill_keys($keys, true);
+	}
+
+	return $accepted;
+}
+
+/**
+ * Makes text a sender chose safe to log: no control characters, which could
+ * forge log lines, and at most $length characters.
+ *
+ * @param string $text   The text.
+ * @param int    $length The longest text kept.
+ *
+ * @return string The text.
+ */
+function stream_log_safe(string $text, int $length = 100): string {
+	return substr((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $text), 0, $length);
+}
+
+/**
+ * Tells whether a broker address is this server, where credentials never
+ * cross the network.
+ *
+ * @param string $server The broker's host name or address.
+ *
+ * @return bool True for localhost or a loopback address.
+ */
+function stream_server_is_local(string $server): bool {
+	$server = strtolower(trim($server, " \t[]"));
+
+	if ($server === '' || $server === 'localhost' || $server === '::1') {
+		return true;
+	}
+
+	return filter_var($server, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && strncmp($server, '127.', 4) === 0;
+}
+
+/**
+ * Resolves a sender's name to an address.  Names a sender chose that are not
+ * valid host names are never looked up in DNS.
+ *
+ * @param string $host The name or address.
+ *
+ * @return string The address, or the name when it does not resolve.
+ */
+function stream_resolve_host(string $host): string {
+	if (filter_var($host, FILTER_VALIDATE_IP)) {
+		return $host;
+	}
+
+	if (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+		return $host;
+	}
+
+	return gethostbyname($host);
+}
+
+/**
+ * Takes one of the Stream setting Maximum New Devices per Hour, which caps
+ * how many Devices senders can make Device Automation create.  The check
+ * and the count are made under one lock shared by every worker and
+ * receiver, so concurrent creations cannot exceed the maximum.  A slot is
+ * taken before the Device is created, so a failed creation still counts.
+ *
+ * @return bool True when a Device may be created; 0 means no limit.
+ */
+function stream_device_creation_reserve(): bool {
+	$limit = (int) read_config_option('stream_max_new_devices', true);
+
+	if ($limit <= 0) {
+		return true;
+	}
+
+	if ((int) db_fetch_cell_prepared('SELECT GET_LOCK(?, 10)', array('cacti_stream_device_quota')) !== 1) {
+		return false;
+	}
+
+	$minute  = intdiv(time(), 60);
+	$buckets = stream_device_creation_buckets($minute);
+	$created = (int) array_sum($buckets);
+
+	if ($created < $limit) {
+		$buckets[$minute] = ($buckets[$minute] ?? 0) + 1;
+
+		set_config_option('stream_device_creations', (string) json_encode($buckets));
+	}
+
+	db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array('cacti_stream_device_quota'));
+
+	if ($created < $limit) {
+		return true;
+	}
+
+	if (debounce_run_notification('stream_device_limit', 3600)) {
+		cacti_log(sprintf('WARNING: Stream Device Automation created %d Devices in the last hour, the Maximum New Devices per Hour.  New senders wait until the hour has passed.', $created), false, 'STREAM');
+	}
+
+	return false;
+}
+
+/**
+ * The Devices Device Automation created in each of the last 60 minutes.
+ * One count per minute keeps the setting small whatever the maximum is,
+ * well inside the 4096 characters Cacti allows a setting.
+ *
+ * @param int $minute The current minute, Unix time divided by 60.
+ *
+ * @return array Minute => Devices created.
+ */
+function stream_device_creation_buckets(int $minute): array {
+	$stored  = json_decode((string) read_config_option('stream_device_creations', true), true);
+	$buckets = array();
+
+	foreach (is_array($stored) ? $stored : array() as $at => $count) {
+		if ((int) $at > $minute - 60 && (int) $at <= $minute) {
+			$buckets[(int) $at] = (int) $count;
+		}
+	}
+
+	return $buckets;
 }
 
 /**
@@ -1502,7 +1996,7 @@ function stream_http_request_authorized(array $receiver): bool {
 
 			// Compare both, so the time taken does not tell which one was wrong
 			$user_ok = hash_equals($username, (string) $credentials[0]);
-			$pass_ok = hash_equals($password, (string) $credentials[1]);
+			$pass_ok = stream_secret_matches($password, (string) $credentials[1]);
 
 			return $user_ok && $pass_ok;
 		case 'token':
@@ -1512,7 +2006,7 @@ function stream_http_request_authorized(array $receiver): bool {
 				return false;
 			}
 
-			return hash_equals($token, stream_request_bearer_token());
+			return stream_secret_matches($token, stream_request_bearer_token());
 	}
 
 	return false;
@@ -1554,7 +2048,7 @@ function stream_receiver_auth_problem(array $receiver): string {
 				return __('A receiver using a User Name and Password needs both before it accepts data.', 'stream');
 			}
 
-			if ($username === 'guest' && $password === 'guest') {
+			if ($username === 'guest' && stream_secret_matches($password, 'guest')) {
 				return __('A receiver may not use the default guest/guest credentials.', 'stream');
 			}
 
@@ -1714,7 +2208,7 @@ function stream_amqp_dispatch(array $receiver, string $body, string $routing_key
 				$statsd_states = array();
 			}
 
-			return stream_statsd_collect($statsd_states, $body, $routing_key !== '' ? $routing_key : 'amqp', '', time());
+			return stream_statsd_collect($statsd_states, $body, $routing_key !== '' ? $routing_key : 'amqp', '', time(), (int) $receiver['id']);
 	}
 
 	return 0;

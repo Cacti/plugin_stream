@@ -294,7 +294,7 @@ function start_mqtt_receiver($receiver) {
 						} elseif ($receiver['provider'] == 'collectd') {
 							return process_collectd_mqtt($topic, $message, $receiver['id'], $receiver['provider_id']);
 						} elseif ($receiver['provider'] == 'statsd') {
-							return stream_statsd_collect($statsd_states, $message, $host, '', time());
+							return stream_statsd_collect($statsd_states, $message, $host, '', time(), (int) $receiver['id']);
 						}
 
 						return stream_iot_dispatch($receiver, $topic, $message);
@@ -441,8 +441,8 @@ function start_udp_receiver($receiver) {
 				if (is_receiver_enabled($receiver['id'])) {
 					$address = stream_statsd_peer_address((string) $peer);
 
-					stream_receiver_guard((int) $receiver['id'], $address, function () use (&$statsd_states, $data, $address) {
-						return stream_statsd_collect($statsd_states, $data, $address, $address, time());
+					stream_receiver_guard((int) $receiver['id'], $address, function () use (&$statsd_states, $data, $address, $receiver) {
+						return stream_statsd_collect($statsd_states, $data, $address, $address, time(), (int) $receiver['id']);
 					});
 				}
 			}

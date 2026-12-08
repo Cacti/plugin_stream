@@ -37,11 +37,19 @@ set_default_action();
 
 switch (get_request_var('action')) {
 	case 'save':
-		form_save();
-
-		break;
 	case 'actions':
-		form_actions();
+		// Saving and the bulk actions change state, so they take a POST, which Cacti's CSRF protection covers
+		if (!stream_request_is_post()) {
+			header('Location: stream_providers.php?header=false');
+
+			break;
+		}
+
+		if (get_request_var('action') == 'save') {
+			form_save();
+		} else {
+			form_actions();
+		}
 
 		break;
 	case 'edit':
@@ -103,9 +111,26 @@ function form_save() {
 		}
 
 		if (!is_error_message()) {
+			$previous = $save['id'] > 0 ? db_fetch_row_prepared('SELECT provider, method
+				FROM stream_providers
+				WHERE id = ?',
+				array($save['id'])) : array();
+
 			$id = sql_save($save, 'stream_providers');
 
 			if ($id) {
+				// Receivers keep only hashes over HTTP/HTTPS, and a broker needs the secrets themselves
+				if (cacti_sizeof($previous) && ($previous['method'] == 'http') !== ($save['method'] == 'http')) {
+					$disabled = stream_provider_secrets_convert((int) $id, $save['method']);
+
+					if ($disabled > 0) {
+						raise_message('stream_provider_secrets', __('%d Stream Receivers of this Provider were disabled: only hashes of their HTTP/HTTPS credentials are kept, and a broker needs the credentials themselves.  Enter them again under Data Streams > Receivers.', $disabled, 'stream'), MESSAGE_LEVEL_WARN);
+					}
+				}
+
+				// HTTP/HTTPS requests see a disabled or changed provider now, not when their cached receiver expires
+				stream_receiver_cache_forget(array(), cacti_sizeof($previous) ? array($previous['provider']) : array());
+
 				raise_message(1);
 			} else {
 				raise_message(2);
@@ -144,6 +169,9 @@ function form_actions() {
 		$selected_items = sanitize_unserialize_selected_items(get_nfilter_request_var('selected_items'));
 
 		if ($selected_items != false) {
+			// Captured first, so a provider deleted below still has its cached receivers forgotten
+			$names = array_column((array) db_fetch_assoc('SELECT DISTINCT provider FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id')), 'provider');
+
 			if (get_nfilter_request_var('drp_action') == '1') { /* delete */
 				db_execute('DELETE FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
@@ -151,6 +179,9 @@ function form_actions() {
 			} elseif (get_nfilter_request_var('drp_action') == '3') { /* enable */
 				db_execute('UPDATE stream_providers SET enabled = "on" WHERE ' . array_to_sql_or($selected_items, 'id'));
 			}
+
+			// HTTP/HTTPS requests see a disabled or deleted provider now, not when their cached receiver expires
+			stream_receiver_cache_forget(array(), $names);
 		}
 
 		header('Location: stream_providers.php?header=false');
@@ -583,27 +614,32 @@ function providers() {
 	html_end_box();
 
 	/* form the 'where' clause for our main sql query */
-	$sql_where = '';
+	$sql_where  = '';
+	$sql_params = array();
+
 	if (get_request_var('filter') != '') {
-		$sql_where = 'WHERE (name LIKE ' . db_qstr('%' . get_request_var('filter') . '%');
+		$sql_where    = 'WHERE name LIKE ?';
+		$sql_params[] = '%' . get_request_var('filter') . '%';
 	}
 
 	if (get_request_var('inuse') == 'true') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . 'data_sources > 0';
 	}
 
-	$total_rows = db_fetch_cell("SELECT COUNT(*)
+	$total_rows = db_fetch_cell_prepared("SELECT COUNT(*)
 		FROM stream_providers AS sp
-		$sql_where");
+		$sql_where",
+		$sql_params);
 
 	$sql_order = get_order_string();
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$providers = db_fetch_assoc("SELECT *
+	$providers = db_fetch_assoc_prepared("SELECT *
 		FROM stream_providers AS sp
 		$sql_where
 		$sql_order
-		$sql_limit");
+		$sql_limit",
+		$sql_params);
 
 	$display_text = array(
 		'name' => array(

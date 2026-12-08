@@ -55,6 +55,14 @@ function stream_create_definition($data) {
  * @return void
  */
 function stream_widen_column(string $table, string $column, int $length, string $definition): void {
+	// Identifiers cannot be bound, so only plain ones reach the ALTER TABLE
+	if (!preg_match('/^[a-z0-9_]+$/i', $table) || !preg_match('/^[a-z0-9_]+$/i', $column)
+		|| !preg_match('/^varchar\(\d+\)( NOT NULL)?( DEFAULT \'[^\'\\\\]*\')?$/i', $definition)) {
+		cacti_log(sprintf('ERROR: Refusing to widen %s.%s with an invalid definition', $table, $column), false, 'STREAM');
+
+		return;
+	}
+
 	$current = (int) db_fetch_cell_prepared('SELECT CHARACTER_MAXIMUM_LENGTH
 		FROM information_schema.COLUMNS
 		WHERE TABLE_SCHEMA = DATABASE()
@@ -175,10 +183,12 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'port', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'auth_method', 'type' => 'varchar(16)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'password', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'topic', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'token', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'store_rates', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'allowed_hosts', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'allowed_networks', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -230,6 +240,26 @@ function stream_setup_table() {
 	if (!db_column_exists('stream_receivers', 'auth_method')) {
 		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'auth_method', 'type' => 'varchar(16)', 'NULL' => false, 'default' => '', 'after' => 'port'));
 	}
+
+	// The Device names and sender networks a receiver's key or broker login is trusted for; empty allows all
+	if (!db_column_exists('stream_receivers', 'allowed_hosts')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'allowed_hosts', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '', 'after' => 'tls'));
+	}
+
+	if (!db_column_exists('stream_receivers', 'allowed_networks')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'allowed_networks', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '', 'after' => 'allowed_hosts'));
+	}
+
+	// An HTTP/HTTPS password is kept as its 71 character hash
+	stream_widen_column('stream_receivers', 'password', 128, "varchar(128) NOT NULL DEFAULT ''");
+
+	// HTTP/HTTPS API Keys and passwords are only checked, so only their hashes are kept (stream_secret_hash())
+	db_execute("UPDATE stream_receivers AS sr
+		INNER JOIN stream_providers AS sp
+		ON sp.id = sr.provider_id
+		SET sr.token = IF(sr.token != '' AND sr.token NOT REGEXP '^sha256:[0-9a-f]{64}$', CONCAT('sha256:', SHA2(sr.token, 256)), sr.token),
+		sr.password = IF(sr.password != '' AND sr.password NOT REGEXP '^sha256:[0-9a-f]{64}$', CONCAT('sha256:', SHA2(sr.password, 256)), sr.password)
+		WHERE sp.method = 'http'");
 
 	/**
 	 * Earlier versions inserted the built-in receivers again on every upgrade

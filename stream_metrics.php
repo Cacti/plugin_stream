@@ -31,9 +31,12 @@ set_default_action();
 
 switch (get_request_var('action')) {
 	case 'purge':
-		stream_metrics_purge();
+		// Purging deletes data, so it takes a POST, which Cacti's CSRF protection covers
+		if (stream_request_is_post()) {
+			stream_metrics_purge();
+		}
 
-		header('Location: stream_metrics.php');
+		header('Location: stream_metrics.php?header=false');
 
 		break;
 	default:
@@ -258,9 +261,12 @@ function stream_metrics() {
 			}
 
 			function purgeMetrics() {
-				strURL = 'stream_metrics.php?action=purge&header=false';
-
-				loadIt(strURL);
+				$.post('stream_metrics.php', {
+					action: 'purge',
+					__csrf_magic: csrfMagicToken
+				}).always(function() {
+					loadIt('stream_metrics.php?header=false');
+				});
 			}
 
 			function clearFilter() {

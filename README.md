@@ -287,6 +287,31 @@ Authorization header on to PHP; add `CGIPassAuth On` (or the equivalent
 `SetEnvIf Authorization` rule) for the Cacti directory when requests are
 rejected even though the key is right.
 
+An HTTP/HTTPS receiver only checks its API Key and password, so Cacti
+stores only their SHA-256 hashes; upgrading hashes the ones already stored.
+Over MQTT and AMQP the receiver logs in to the broker with them, so those
+are stored as entered, and moving a receiver from HTTP/HTTPS to a broker
+needs them entered again.
+
+#### Which senders a receiver trusts
+
+A receiver's API Key or broker login covers every Device name a sender
+reports, so anyone holding it could report data for any Device, including
+existing polled ones, and make Device Automation create Devices. Limit it
+with the receiver's:
+
+* **Allowed Devices** - the Device names it accepts, with `*` and `?`
+  wildcards, for example `web*.example.com, db01`. Values for other names are
+  dropped and logged.
+* **Allowed Networks** - the addresses and CIDR networks that may send, for
+  example `10.1.0.0/16, 2001:db8::/32`. HTTP/HTTPS requests from elsewhere are
+  refused with 403. It applies to HTTP/HTTPS and UDP only, because over MQTT
+  and AMQP the sender Cacti sees is the broker.
+
+Both are empty by default, which accepts every name and address. The Stream
+setting **Maximum New Devices per Hour** caps how many Devices automation
+creates.
+
 Telegraf:
 
 ```toml
@@ -323,6 +348,8 @@ without credentials. Check **Use TLS** to
 connect to the broker over TLS, verifying its certificate against the
 system's trusted authorities, usually on port 8883 (MQTT) or 5671 (AMQP).
 Without TLS the credentials, and any token, cross the network in clear text.
+New receivers have **Use TLS** checked, and saving a receiver that logs in to
+a broker on another host without TLS shows a warning.
 
 #### MQTT broker authentication
 
@@ -702,6 +729,9 @@ The **Stream** tab under Settings holds the device automation options:
 
 * **Enable Device Automation** - add Stream Devices to Cacti automatically.
   Device Rules decide what new Devices get.
+* **Maximum New Devices per Hour** - the most Stream Devices automation
+  creates in an hour (default 0, no limit); see
+  [Which senders a receiver trusts](#which-senders-a-receiver-trusts).
 * **Create Graphs from Stream Data** - create each Device's graphs once their
   data arrives (default on); see [Graphs follow the data](#graphs-follow-the-data).
 * **Keep Latest Metric Values** - how long the latest value of a metric that
@@ -956,6 +986,12 @@ sudo systemctl restart stream-receiver
 
 (or the equivalent `service`/`init.d` command on non-systemd systems). See the README in the `service` folder for the initial service setup.
 
+Version 1.2.1 adds each receiver's Allowed Devices and Allowed Networks, and
+replaces the stored API Keys and passwords of HTTP/HTTPS receivers with their
+hashes; senders keep using the same keys. The systemd unit now sets `User=`
+and `Group=` to `apache`; on systems without that account, such as Debian and
+Ubuntu (`www-data`), change both before copying the unit into place.
+
 ## Roadmap
 
 Planned after the first release:
@@ -1020,6 +1056,15 @@ The stream plugin has been initially developed by Cacti group members. Chief amo
 
 --- develop ---
 
+* security: Accept page saves, bulk actions and metric purges only over POST, so Cacti's CSRF protection covers them (#4)
+* security: Load the receiver service only from a real Cacti tree, escape the paths of background commands, and validate the identifiers of dynamic ALTER TABLE statements (#4)
+* security: Add per-receiver Allowed Devices and Allowed Networks, and a Maximum New Devices per Hour setting, so a receiver's key is not trusted for every Device name
+* security: Store only hashes of HTTP/HTTPS receiver API Keys and passwords, and keep no cleartext secret in the shared cache
+* security: Stop disabled or deleted receivers and providers from accepting data until their cache entry expires
+* security: Escape the sender's User-Agent in the unsupported-feed email and log, and stop keying its notifications by client address
+* security: Ship the systemd unit with User= and Group= set, so the service never runs the plugin's PHP as root
+* security: Check Use TLS for new receivers and warn when broker credentials would be sent in clear text
+* issue: Fix the SQL error the search filter of the Providers and Receivers pages raised
 * feature: Add Device Templates, Graph Templates and Stream Data Queries for Telegraf, collectd and StatsD streams, and assign them to Devices that automation creates
 * feature: Add a data source catalogue of the names, types and units that popular Stream providers publish
 * feature: Use the MQTT client from Cacti's own Composer dependencies (Cacti 1.2.32 and later) and stop shipping a plugin composer.json and vendor/ directory

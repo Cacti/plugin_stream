@@ -31,9 +31,45 @@
 it('reorders Device Rules only on a POST, which Cacti\'s CSRF protection covers', function () {
 	$source = plugin_test_read_source('stream_rules.php');
 
-	expect($source)->toMatch("/case 'move_down':\s*\/\/[^\n]*\n\s*if \(\(\\\$_SERVER\['REQUEST_METHOD'\] \?\? ''\) === 'POST'\) \{\s*rule_move\(/");
+	expect($source)->toMatch("/case 'move_down':\s*\/\/[^\n]*\n\s*if \(stream_request_is_post\(\)\) \{\s*rule_move\(/");
 	expect($source)->not->toContain("stream_rules.php?action=move_");
 	expect($source)->toContain('__csrf_magic: csrfMagicToken');
+});
+
+it('runs the save and bulk actions of the admin pages only on a POST', function () {
+	foreach (array('stream_providers.php', 'stream_receivers.php', 'stream_rules.php') as $page) {
+		expect(plugin_test_read_source($page))->toMatch("/case 'save':\s*case 'actions':\s*\/\/[^\n]*\n\s*if \(!stream_request_is_post\(\)\) \{/");
+	}
+
+	expect(plugin_test_read_source('stream_templates.php'))->toMatch("/case 'actions':\s*\/\/[^\n]*\n\s*if \(!stream_request_is_post\(\)\) \{/");
+});
+
+it('keeps no copy of a newly typed API Key in the session', function () {
+	$source = plugin_test_read_source('stream_receivers.php');
+
+	expect(strpos($source, "unset(\$_SESSION[defined('SESS_FIELD_VALUES') ? SESS_FIELD_VALUES : 'sess_field_values']['token']);"))
+		->not->toBeFalse()
+		->toBeGreaterThan(strpos($source, "form_input_validate(\$token, 'token'"));
+});
+
+it('purges metrics only on a POST that carries the CSRF token', function () {
+	foreach (array('stream_devices.php', 'stream_metrics.php') as $page) {
+		$source = plugin_test_read_source($page);
+
+		expect($source)->toMatch("/case 'purge':\s*\/\/[^\n]*\n\s*if \(stream_request_is_post\(\)\) \{\s*stream_metrics_purge\(\);/");
+		expect($source)->not->toContain('action=purge');
+		expect($source)->toContain('__csrf_magic: csrfMagicToken');
+	}
+});
+
+it('loads the receiver service only from a real Cacti tree holding the plugin', function () {
+	foreach (array('service/stream-receiver', 'service/stream-receiver-freebsd') as $script) {
+		$source = plugin_test_read_source($script);
+
+		expect($source)->toContain("is_file(\$base . '/plugins/stream/includes/privileges.php')");
+		expect($source)->not->toMatch('/file_exists\(\$cacti_base\) \|\| is_dir/');
+		expect($source)->not->toMatch("/' -q ' \. (\\\$cacti_base|__FILE__)/");
+	}
 });
 
 it('runs export_templates.php only from the command line', function () {

@@ -37,11 +37,19 @@ set_default_action();
 
 switch (get_request_var('action')) {
 	case 'save':
-		form_save();
-
-		break;
 	case 'actions':
-		form_actions();
+		// Saving and the bulk actions change state, so they take a POST, which Cacti's CSRF protection covers
+		if (!stream_request_is_post()) {
+			header('Location: stream_receivers.php?header=false');
+
+			break;
+		}
+
+		if (get_request_var('action') == 'save') {
+			form_save();
+		} else {
+			form_actions();
+		}
 
 		break;
 	case 'edit':
@@ -83,6 +91,17 @@ function form_save() {
 		$save['topic']       = form_input_validate(get_nfilter_request_var('topic'), 'topic', '', true, 3);
 		$save['store_rates'] = isset_request_var('store_rates') ? 'on':'';
 		$save['flush_interval'] = form_input_validate(get_nfilter_request_var('flush_interval'), 'flush_interval', '^[0-9]+$', true, 3);
+		$save['allowed_hosts']    = form_input_validate(trim(get_nfilter_request_var('allowed_hosts')), 'allowed_hosts', '^[A-Za-z0-9.*?_:\[\]!@\/\s,-]{0,1024}$', true, 3);
+		$save['allowed_networks'] = form_input_validate(trim(get_nfilter_request_var('allowed_networks')), 'allowed_networks', '^[0-9A-Fa-f.:\/\s,]{0,1024}$', true, 3);
+
+		foreach (stream_list_split($save['allowed_networks']) as $network) {
+			if (!stream_network_valid($network)) {
+				raise_message('stream_allowed_networks', __('%s is not an address or a network in CIDR notation.', $network, 'stream'), MESSAGE_LEVEL_ERROR);
+				$_SESSION['sess_error_fields']['allowed_networks'] = 'allowed_networks';
+
+				break;
+			}
+		}
 
 		// The page never holds the stored password or token, so a blank field keeps them
 		$stored = $save['id'] > 0 ? db_fetch_row_prepared('SELECT password, token
@@ -104,14 +123,53 @@ function form_save() {
 		$method = $provider['method'] ?? '';
 
 		// An HTTP/HTTPS API Key is a bearer token; MQTT brokers may issue any printable token, up to 1024 characters
-		$token = stream_form_secret('token', (string) ($stored['token'] ?? ''));
+		$stored_token = (string) ($stored['token'] ?? '');
+		$token        = stream_form_secret('token', $stored_token);
 
 		if (strlen($token) > 1024) {
 			raise_message('stream_token_length', __('The API Key may be at most 1024 characters long.', 'stream'), MESSAGE_LEVEL_ERROR);
 			$_SESSION['sess_error_fields']['token'] = 'token';
 		}
 
-		$save['token'] = form_input_validate($token, 'token', stream_receiver_token_pattern($method), true, 3);
+		// A kept hash is not what was typed, so only a newly entered key is checked against the pattern
+		$save['token'] = $token !== $stored_token ? form_input_validate($token, 'token', stream_receiver_token_pattern($method), true, 3) : $token;
+
+		// form_input_validate() keeps what was typed in the session to refill the form, which a secret field never does
+		unset($_SESSION[defined('SESS_FIELD_VALUES') ? SESS_FIELD_VALUES : 'sess_field_values']['token']);
+
+		if ($method == 'http') {
+			// HTTP/HTTPS senders' secrets are only checked, so only their hashes are kept
+			foreach (array('token' => $stored_token, 'password' => (string) ($stored['password'] ?? '')) as $field => $kept) {
+				if ($save[$field] === $kept) {
+					$save[$field] = stream_secret_hash($kept);
+				} elseif ($save[$field] !== '') {
+					// A newly typed secret is always hashed, even one that looks like a stored hash
+					$save[$field] = 'sha256:' . hash('sha256', $save[$field]);
+				}
+			}
+		} else {
+			// A broker needs the secret itself, which a hash kept from an HTTP/HTTPS receiver cannot give back
+			$needed = array('userpass' => 'password', 'token' => 'token');
+
+			foreach (array('token' => __('API Key', 'stream'), 'password' => __('Password', 'stream')) as $field => $label) {
+				if (!stream_secret_is_hashed($save[$field])) {
+					continue;
+				}
+
+				if (($needed[$save['auth_method']] ?? '') === $field) {
+					raise_message('stream_secret_' . $field, __('Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself.', $label, $label, 'stream'), MESSAGE_LEVEL_ERROR);
+					$_SESSION['sess_error_fields'][$field] = $field;
+				} else {
+					// A hash the selected Authentication Method does not use can never be sent to a broker
+					$save[$field] = '';
+				}
+			}
+
+			// Broker credentials cross the network in clear text without TLS
+			if ($save['tls'] != 'on' && $save['auth_method'] != 'none' && !stream_server_is_local((string) $save['server'])) {
+				raise_message('stream_tls_off', __('This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted.', $save['server'], 'stream'), MESSAGE_LEVEL_WARN);
+			}
+		}
 
 		// Each transport supports only some of the Authentication Methods
 		if (!is_error_message() && !in_array($save['auth_method'], stream_receiver_auth_methods($method), true)) {
@@ -138,6 +196,8 @@ function form_save() {
 				if (cacti_sizeof($provider)) {
 					stream_cache_delete('receiver', $provider['provider'] . '|' . $save['poller_id']);
 				}
+
+				stream_cache_delete('receiver_policy', (string) $id);
 
 				raise_message(1);
 			} else {
@@ -205,6 +265,9 @@ function form_actions() {
 					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s', implode(', ', $refused), 'stream'), MESSAGE_LEVEL_ERROR);
 				}
 			}
+
+			// A disabled or deleted receiver must stop accepting data now, not when its cached copy expires
+			stream_receiver_cache_forget($selected_items);
 		}
 
 		header('Location: stream_receivers.php?header=false');
@@ -395,6 +458,24 @@ function receiver_edit() {
 			'value'         => '|arg1:tls|',
 			'default'       => '',
 		),
+		'allowed_hosts' => array(
+			'method'        => 'textarea',
+			'friendly_name' => __('Allowed Devices', 'stream'),
+			'description'   => __('The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver\'s API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name.', 'stream'),
+			'value'         => '|arg1:allowed_hosts|',
+			'textarea_rows' => '3',
+			'textarea_cols' => '60',
+			'max_length'    => '1024',
+		),
+		'allowed_networks' => array(
+			'method'        => 'textarea',
+			'friendly_name' => __('Allowed Networks', 'stream'),
+			'description'   => __('The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address.', 'stream'),
+			'value'         => '|arg1:allowed_networks|',
+			'textarea_rows' => '3',
+			'textarea_cols' => '60',
+			'max_length'    => '1024',
+		),
 		'topic' => array(
 			'method'        => 'textbox',
 			'friendly_name' => __('Connection Topic', 'stream'),
@@ -482,6 +563,9 @@ function receiver_edit() {
 
 		// Receivers saved before the Authentication Method existed show the one they use
 		$receiver['auth_method'] = stream_receiver_auth_method($receiver + array('method' => $method));
+	} else {
+		// Only a new receiver starts with TLS; a checkbox default would also tick it on existing plain text receivers
+		$fields_receiver_edit['tls']['value'] = 'on';
 	}
 
 	$fields_receiver_edit['password']['value'] = stream_secret_field_html('password', (string) ($receiver['password'] ?? '') !== '', 64, 20);
@@ -765,31 +849,36 @@ function receivers() {
 	html_end_box();
 
 	/* form the 'where' clause for our main sql query */
-	$sql_where = '';
+	$sql_where  = '';
+	$sql_params = array();
+
 	if (get_request_var('filter') != '') {
-		$sql_where = 'WHERE (sr.name LIKE ' . db_qstr('%' . get_request_var('filter') . '%');
+		$sql_where    = 'WHERE sr.name LIKE ?';
+		$sql_params[] = '%' . get_request_var('filter') . '%';
 	}
 
 	if (get_request_var('inuse') == 'true') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . '(sr.devices OR sr.graphs > 0 OR sr.templates > 0)';
 	}
 
-	$total_rows = db_fetch_cell("SELECT COUNT(sr.id)
+	$total_rows = db_fetch_cell_prepared("SELECT COUNT(sr.id)
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sr.provider_id = sp.id
-		$sql_where");
+		$sql_where",
+		$sql_params);
 
 	$sql_order = get_order_string();
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$receivers = db_fetch_assoc("SELECT sr.*, sp.system, sp.method
+	$receivers = db_fetch_assoc_prepared("SELECT sr.*, sp.system, sp.method
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sr.provider_id = sp.id
 		$sql_where
 		$sql_order
-		$sql_limit");
+		$sql_limit",
+		$sql_params);
 
 	$display_text = array(
 		'name' => array(
