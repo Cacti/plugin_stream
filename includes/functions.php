@@ -656,11 +656,11 @@ function stream_detect_templates_and_store(&$saves) {
 		return true;
 	}
 
-	// Values timed far from this server's clock would block their RRD file or fail the batch
-	$saves = stream_sample_times_filter($saves);
-
 	// A receiver's key or broker login is trusted only for the Device names and networks the receiver allows
 	$saves = stream_receiver_policy_filter($saves, stream_sender_address());
+
+	// Values timed far from this server's clock would block their RRD file or fail the batch
+	$saves = stream_sample_times_filter($saves);
 
 	if (!cacti_sizeof($saves)) {
 		return true;
@@ -734,12 +734,8 @@ function stream_detect_templates_and_store(&$saves) {
 					$s['host_id']              = 0;
 
 					continue;
-				} elseif (stream_device_creation_allowed()) {
-					$create = true;
 				} else {
-					stream_cache_set('added', (string) $s['host'], 0, 300);
-
-					continue;
+					$create = true;
 				}
 			}
 
@@ -764,6 +760,15 @@ function stream_detect_templates_and_store(&$saves) {
 					$s['host_id'] = $existing;
 					$create       = false;
 				}
+			}
+
+			// The hourly maximum is checked and its slot taken atomically, so concurrent workers cannot exceed it
+			if ($create && !stream_device_creation_reserve()) {
+				db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array($lock));
+
+				stream_cache_set('added', (string) $s['host'], 0, 300);
+
+				continue;
 			}
 
 			if ($create) {
@@ -796,8 +801,6 @@ function stream_detect_templates_and_store(&$saves) {
 				stream_cache_set('added', (string) $s['host'], $host_id, 300);
 
 				if ($host_id > 0) {
-					stream_device_creation_record();
-
 					if ($template_id > 0) {
 						stream_associate_template($host_id, $template_id);
 
@@ -1211,6 +1214,11 @@ function stream_sender_address(?string $address = null): string {
 function stream_track_device_status($host, $provider_id = 0) {
 	global $config;
 
+	// A sender the receiver policy refused must not keep a Device up with data that was never stored
+	if (stream_receiver_refused((int) $provider_id . '|' . $host)) {
+		return true;
+	}
+
 	// Once a minute per sender, however many workers receive it
 	if (!stream_cache_once('status', $provider_id . '|' . $host, 60)) {
 		return true;
@@ -1347,7 +1355,7 @@ function stream_secret_hash(string $secret): string {
  * @return bool True for a hash.
  */
 function stream_secret_is_hashed(string $stored): bool {
-	return strncmp($stored, 'sha256:', 7) === 0 && strlen($stored) == 71;
+	return preg_match('/^sha256:[0-9a-f]{64}$/', $stored) === 1;
 }
 
 /**
@@ -1390,11 +1398,13 @@ function stream_receiver_hash_secrets(array $receiver): array {
  * rather than when its cache entry expires.
  *
  * @param array $receiver_ids The receivers whose policies changed.
+ * @param array $providers    Provider names to forget as well, such as those
+ *                            of providers just deleted.
  *
  * @return void
  */
-function stream_receiver_cache_forget(array $receiver_ids = array()): void {
-	$providers = array_column((array) db_fetch_assoc('SELECT DISTINCT provider FROM stream_providers'), 'provider');
+function stream_receiver_cache_forget(array $receiver_ids = array(), array $providers = array()): void {
+	$providers = array_unique(array_merge($providers, array_column((array) db_fetch_assoc('SELECT DISTINCT provider FROM stream_providers'), 'provider')));
 	$pollers   = array_column((array) db_fetch_assoc('SELECT id FROM poller'), 'id');
 
 	foreach ($providers as $provider) {
@@ -1592,6 +1602,8 @@ function stream_receiver_policy_filter(array $saves, string $address): array {
 		} else {
 			$refused[$receiver_id][(string) $s['host']] = true;
 		}
+
+		stream_receiver_refused((int) ($s['provider_id'] ?? 0) . '|' . $s['host'], !$allowed);
 	}
 
 	foreach ($refused as $receiver_id => $hosts) {
@@ -1601,6 +1613,28 @@ function stream_receiver_policy_filter(array $saves, string $address): array {
 	}
 
 	return $kept;
+}
+
+/**
+ * Remembers which senders the receiver policy last refused in this process,
+ * so their Device status is not refreshed by data that was never stored.
+ * The parsers track status after storing, from their own list of senders.
+ *
+ * @param string    $key     The provider id and sender, joined by '|'.
+ * @param bool|null $refused Whether it was refused, or null to ask.
+ *
+ * @return bool Whether it was refused.
+ */
+function stream_receiver_refused(string $key, ?bool $refused = null): bool {
+	static $senders = array();
+
+	if ($refused === true) {
+		$senders[$key] = true;
+	} elseif ($refused === false) {
+		unset($senders[$key]);
+	}
+
+	return isset($senders[$key]);
 }
 
 /**
@@ -1655,20 +1689,36 @@ function stream_resolve_host(string $host): string {
 }
 
 /**
- * Tells whether Device Automation may create another Stream Device: the
- * Stream setting Maximum New Devices per Hour caps how many Devices senders
- * can make Cacti create.  0 means no limit.
+ * Takes one of the Stream setting Maximum New Devices per Hour, which caps
+ * how many Devices senders can make Device Automation create.  The check
+ * and the count are made under one lock shared by every worker and
+ * receiver, so concurrent creations cannot exceed the maximum.  A slot is
+ * taken before the Device is created, so a failed creation still counts.
  *
- * @return bool True when another Device may be created.
+ * @return bool True when a Device may be created; 0 means no limit.
  */
-function stream_device_creation_allowed(): bool {
-	$limit = (int) read_config_option('stream_max_new_devices');
+function stream_device_creation_reserve(): bool {
+	$limit = (int) read_config_option('stream_max_new_devices', true);
 
 	if ($limit <= 0) {
 		return true;
 	}
 
-	$created = cacti_sizeof(stream_device_creations());
+	if ((int) db_fetch_cell_prepared('SELECT GET_LOCK(?, 10)', array('cacti_stream_device_quota')) !== 1) {
+		return false;
+	}
+
+	$minute  = intdiv(time(), 60);
+	$buckets = stream_device_creation_buckets($minute);
+	$created = (int) array_sum($buckets);
+
+	if ($created < $limit) {
+		$buckets[$minute] = ($buckets[$minute] ?? 0) + 1;
+
+		set_config_option('stream_device_creations', (string) json_encode($buckets));
+	}
+
+	db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array('cacti_stream_device_quota'));
 
 	if ($created < $limit) {
 		return true;
@@ -1682,35 +1732,25 @@ function stream_device_creation_allowed(): bool {
 }
 
 /**
- * The times Device Automation created a Stream Device in the last hour.
- * They are kept in a setting rather than read from the host table, whose
- * created column Cacti 1.2 lacks, and are shared by every receiver process.
+ * The Devices Device Automation created in each of the last 60 minutes.
+ * One count per minute keeps the setting small whatever the maximum is,
+ * well inside the 4096 characters Cacti allows a setting.
  *
- * @return array Unix times, oldest first.
- */
-function stream_device_creations(): array {
-	$since = time() - 3600;
-
-	return array_values(array_filter(array_map('intval', explode(',', (string) read_config_option('stream_device_creations', true))), function (int $time) use ($since): bool {
-		return $time > $since;
-	}));
-}
-
-/**
- * Records that Device Automation created a Stream Device, for the Maximum
- * New Devices per Hour.
+ * @param int $minute The current minute, Unix time divided by 60.
  *
- * @return void
+ * @return array Minute => Devices created.
  */
-function stream_device_creation_record(): void {
-	if ((int) read_config_option('stream_max_new_devices') <= 0) {
-		return;
+function stream_device_creation_buckets(int $minute): array {
+	$stored  = json_decode((string) read_config_option('stream_device_creations', true), true);
+	$buckets = array();
+
+	foreach (is_array($stored) ? $stored : array() as $at => $count) {
+		if ((int) $at > $minute - 60 && (int) $at <= $minute) {
+			$buckets[(int) $at] = (int) $count;
+		}
 	}
 
-	$times   = stream_device_creations();
-	$times[] = time();
-
-	set_config_option('stream_device_creations', implode(',', array_slice($times, -10000)));
+	return $buckets;
 }
 
 /**

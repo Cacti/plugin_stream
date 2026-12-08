@@ -136,14 +136,29 @@ function form_save() {
 
 		if ($method == 'http') {
 			// HTTP/HTTPS senders' secrets are only checked, so only their hashes are kept
-			$save['token']    = stream_secret_hash($save['token']);
-			$save['password'] = stream_secret_hash($save['password']);
+			foreach (array('token' => $stored_token, 'password' => (string) ($stored['password'] ?? '')) as $field => $kept) {
+				if ($save[$field] === $kept) {
+					$save[$field] = stream_secret_hash($kept);
+				} elseif ($save[$field] !== '') {
+					// A newly typed secret is always hashed, even one that looks like a stored hash
+					$save[$field] = 'sha256:' . hash('sha256', $save[$field]);
+				}
+			}
 		} else {
 			// A broker needs the secret itself, which a hash kept from an HTTP/HTTPS receiver cannot give back
+			$needed = array('userpass' => 'password', 'token' => 'token');
+
 			foreach (array('token' => __('API Key', 'stream'), 'password' => __('Password', 'stream')) as $field => $label) {
-				if (stream_secret_is_hashed($save[$field])) {
+				if (!stream_secret_is_hashed($save[$field])) {
+					continue;
+				}
+
+				if (($needed[$save['auth_method']] ?? '') === $field) {
 					raise_message('stream_secret_' . $field, __('Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself.', $label, $label, 'stream'), MESSAGE_LEVEL_ERROR);
 					$_SESSION['sess_error_fields'][$field] = $field;
+				} else {
+					// A hash the selected Authentication Method does not use can never be sent to a broker
+					$save[$field] = '';
 				}
 			}
 

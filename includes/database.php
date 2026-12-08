@@ -257,8 +257,8 @@ function stream_setup_table() {
 	db_execute("UPDATE stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sr.provider_id
-		SET sr.token = IF(sr.token != '' AND sr.token NOT LIKE 'sha256:%', CONCAT('sha256:', SHA2(sr.token, 256)), sr.token),
-		sr.password = IF(sr.password != '' AND sr.password NOT LIKE 'sha256:%', CONCAT('sha256:', SHA2(sr.password, 256)), sr.password)
+		SET sr.token = IF(sr.token != '' AND sr.token NOT REGEXP '^sha256:[0-9a-f]{64}$', CONCAT('sha256:', SHA2(sr.token, 256)), sr.token),
+		sr.password = IF(sr.password != '' AND sr.password NOT REGEXP '^sha256:[0-9a-f]{64}$', CONCAT('sha256:', SHA2(sr.password, 256)), sr.password)
 		WHERE sp.method = 'http'");
 
 	/**

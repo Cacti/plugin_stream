@@ -986,6 +986,12 @@ sudo systemctl restart stream-receiver
 
 (or the equivalent `service`/`init.d` command on non-systemd systems). See the README in the `service` folder for the initial service setup.
 
+Version 1.2.1 adds each receiver's Allowed Devices and Allowed Networks, and
+replaces the stored API Keys and passwords of HTTP/HTTPS receivers with their
+hashes; senders keep using the same keys. The systemd unit now sets `User=`
+and `Group=` to `apache`; on systems without that account, such as Debian and
+Ubuntu (`www-data`), change both before copying the unit into place.
+
 ## Roadmap
 
 Planned after the first release:

@@ -112,24 +112,89 @@ it('never looks up names that are not host names', function () {
 		->and(stream_resolve_host(str_repeat('a', 300)))->toBe(str_repeat('a', 300));
 });
 
-it('stops creating Devices once the hourly maximum is reached', function () {
+it('stops creating Devices once the hourly maximum is reached, counting per minute under a shared lock', function () {
 	$GLOBALS['__test_config']['stream_max_new_devices'] = '';
-	stream_device_creation_record();
-	expect(stream_device_creation_allowed())->toBeTrue()
+	expect(stream_device_creation_reserve())->toBeTrue()
 		->and($GLOBALS['__test_config'])->not->toHaveKey('stream_device_creations');
 
-	$GLOBALS['__test_config']['stream_max_new_devices'] = '2';
-	$GLOBALS['__test_config']['stream_device_creations'] = (string) (time() - 7200);
-	expect(stream_device_creation_allowed())->toBeTrue();
+	$minute = intdiv(time(), 60);
 
-	stream_device_creation_record();
-	expect(stream_device_creation_allowed())->toBeTrue();
+	$GLOBALS['__test_db_routes'] = array(array('/GET_LOCK/', 1));
+	$GLOBALS['__test_config']['stream_max_new_devices']  = '2';
+	$GLOBALS['__test_config']['stream_device_creations'] = json_encode(array($minute - 90 => 50));
 
-	stream_device_creation_record();
-	expect(stream_device_creation_allowed())->toBeFalse()
-		->and(stream_device_creations())->toHaveCount(2);
+	expect(stream_device_creation_reserve())->toBeTrue()
+		->and(stream_device_creation_reserve())->toBeTrue()
+		->and(stream_device_creation_reserve())->toBeFalse()
+		->and(stream_device_creation_buckets($minute))->toBe(array($minute => 2))
+		->and(strlen($GLOBALS['__test_config']['stream_device_creations']))->toBeLessThan(4096);
+
+	// Without the lock nothing is created
+	$GLOBALS['__test_config']['stream_device_creations'] = '';
+	$GLOBALS['__test_db_routes'] = array(array('/GET_LOCK/', 0));
+	expect(stream_device_creation_reserve())->toBeFalse();
 
 	unset($GLOBALS['__test_config']['stream_max_new_devices'], $GLOBALS['__test_config']['stream_device_creations']);
+});
+
+it('keeps the Device status of refused senders from being refreshed', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT allowed_hosts, allowed_networks/', array('allowed_hosts' => 'web*', 'allowed_networks' => '')),
+	);
+
+	stream_receiver_policy_filter(array(array('receiver_id' => 8, 'provider_id' => 3, 'host' => 'core1')), '');
+
+	expect(stream_receiver_refused('3|core1'))->toBeTrue();
+
+	$before = count($GLOBALS['__test_db_calls'] ?? array());
+	stream_track_device_status('core1', 3);
+	expect(count($GLOBALS['__test_db_calls'] ?? array()))->toBe($before);
+
+	// Allowed again once the policy covers it
+	stream_cache_reset();
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT allowed_hosts, allowed_networks/', array('allowed_hosts' => '', 'allowed_networks' => '')),
+	);
+
+	stream_receiver_policy_filter(array(array('receiver_id' => 8, 'provider_id' => 3, 'host' => 'core1')), '');
+	expect(stream_receiver_refused('3|core1'))->toBeFalse();
+});
+
+it('checks the Allowed Networks of a UDP statsd receiver for each packet before merging it', function () {
+	require_once __DIR__ . '/../../includes/statsd.php';
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT allowed_hosts, allowed_networks/', array('allowed_hosts' => '', 'allowed_networks' => '10.0.0.0/8')),
+	);
+
+	$states = array();
+
+	expect(stream_statsd_collect($states, "a:100|c|#host:web1", '198.51.100.9', '198.51.100.9', 1000, 9))->toBe(0)
+		->and($states)->toBe(array())
+		->and(stream_statsd_collect($states, "a:1|c|#host:web1", '10.0.0.9', '10.0.0.9', 1000, 9))->toBe(1)
+		->and($states['web1']['address'])->toBe('10.0.0.9');
+});
+
+it('forgets the cached receivers of providers that were just deleted', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT DISTINCT provider FROM stream_providers/', array()),
+		array('/SELECT id FROM poller/', array(array('id' => 1))),
+	);
+
+	stream_cache_set('receiver', 'telegraf|1', array('id' => 1), 60);
+
+	stream_receiver_cache_forget(array(), array('telegraf'));
+
+	stream_cache_fetch('receiver', 'telegraf|1', $found);
+	expect($found)->toBeFalse();
+});
+
+it('treats only a complete stored hash as hashed', function () {
+	expect(stream_secret_is_hashed('sha256:' . hash('sha256', 'x')))->toBeTrue()
+		->and(stream_secret_is_hashed('sha256:old-password'))->toBeFalse()
+		->and(stream_secret_hash('sha256:old-password'))->toBe('sha256:' . hash('sha256', 'sha256:old-password'));
+
+	expect(plugin_test_read_source('includes/database.php'))->toContain("NOT REGEXP '^sha256:[0-9a-f]{64}$'")->not->toContain("NOT LIKE 'sha256:%'");
 });
 
 it('tells brokers on this server from remote ones', function () {

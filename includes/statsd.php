@@ -588,10 +588,21 @@ function stream_statsd_sender(array $event, string $default): string {
  * @param string $sender  The default sender (address or topic host).
  * @param string $address The address the lines came from, or ''.
  * @param int    $now     The time they arrived.
+ * @param int    $receiver_id The UDP receiver, whose Allowed Networks are
+ *                            checked for each packet before it is merged.
  *
  * @return int The number of events.
  */
-function stream_statsd_collect(array &$states, string $payload, string $sender, string $address, int $now): int {
+function stream_statsd_collect(array &$states, string $payload, string $sender, string $address, int $now, int $receiver_id = 0): int {
+	// Aggregates keep only the latest address, so a packet is checked before it is merged
+	if ($address !== '' && $receiver_id > 0 && !stream_address_allowed($address, (string) (stream_receiver_policy($receiver_id)['allowed_networks'] ?? ''))) {
+		if (debounce_run_notification('stream_refused_network_' . $receiver_id, 3600)) {
+			cacti_log(sprintf('WARNING: Stream Receiver %d dropped statsd packets from %s, which is outside its Allowed Networks', $receiver_id, $address), false, 'STREAM');
+		}
+
+		return 0;
+	}
+
 	$events = stream_statsd_parse($payload);
 	$groups = array();
 

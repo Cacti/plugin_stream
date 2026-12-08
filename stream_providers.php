@@ -155,6 +155,9 @@ function form_actions() {
 		$selected_items = sanitize_unserialize_selected_items(get_nfilter_request_var('selected_items'));
 
 		if ($selected_items != false) {
+			// Captured first, so a provider deleted below still has its cached receivers forgotten
+			$names = array_column((array) db_fetch_assoc('SELECT DISTINCT provider FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id')), 'provider');
+
 			if (get_nfilter_request_var('drp_action') == '1') { /* delete */
 				db_execute('DELETE FROM stream_providers WHERE ' . array_to_sql_or($selected_items, 'id'));
 			} elseif (get_nfilter_request_var('drp_action') == '2') { /* disable */
@@ -164,7 +167,7 @@ function form_actions() {
 			}
 
 			// HTTP/HTTPS requests see a disabled or deleted provider now, not when their cached receiver expires
-			stream_receiver_cache_forget();
+			stream_receiver_cache_forget(array(), $names);
 		}
 
 		header('Location: stream_providers.php?header=false');

@@ -441,8 +441,8 @@ function start_udp_receiver($receiver) {
 				if (is_receiver_enabled($receiver['id'])) {
 					$address = stream_statsd_peer_address((string) $peer);
 
-					stream_receiver_guard((int) $receiver['id'], $address, function () use (&$statsd_states, $data, $address) {
-						return stream_statsd_collect($statsd_states, $data, $address, $address, time());
+					stream_receiver_guard((int) $receiver['id'], $address, function () use (&$statsd_states, $data, $address, $receiver) {
+						return stream_statsd_collect($statsd_states, $data, $address, $address, time(), (int) $receiver['id']);
 					});
 				}
 			}
