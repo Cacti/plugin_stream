@@ -438,7 +438,7 @@ function receiver_edit() {
 			'friendly_name' => __('Use TLS', 'stream'),
 			'description'   => __('Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system\'s trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP).', 'stream'),
 			'value'         => '|arg1:tls|',
-			'default'       => 'on',
+			'default'       => '',
 		),
 		'allowed_hosts' => array(
 			'method'        => 'textarea',
@@ -545,6 +545,9 @@ function receiver_edit() {
 
 		// Receivers saved before the Authentication Method existed show the one they use
 		$receiver['auth_method'] = stream_receiver_auth_method($receiver + array('method' => $method));
+	} else {
+		// Only a new receiver starts with TLS; a checkbox default would also tick it on existing plain text receivers
+		$fields_receiver_edit['tls']['value'] = 'on';
 	}
 
 	$fields_receiver_edit['password']['value'] = stream_secret_field_html('password', (string) ($receiver['password'] ?? '') !== '', 64, 20);

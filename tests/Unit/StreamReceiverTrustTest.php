@@ -114,16 +114,22 @@ it('never looks up names that are not host names', function () {
 
 it('stops creating Devices once the hourly maximum is reached', function () {
 	$GLOBALS['__test_config']['stream_max_new_devices'] = '';
+	stream_device_creation_record();
+	expect(stream_device_creation_allowed())->toBeTrue()
+		->and($GLOBALS['__test_config'])->not->toHaveKey('stream_device_creations');
+
+	$GLOBALS['__test_config']['stream_max_new_devices'] = '2';
+	$GLOBALS['__test_config']['stream_device_creations'] = (string) (time() - 7200);
 	expect(stream_device_creation_allowed())->toBeTrue();
 
-	$GLOBALS['__test_config']['stream_max_new_devices'] = '5';
-	$GLOBALS['__test_db_routes'] = array(array('/FROM host\s+WHERE availability_method = \?\s+AND created >/', 5));
-	expect(stream_device_creation_allowed())->toBeFalse();
-
-	$GLOBALS['__test_db_routes'] = array(array('/FROM host\s+WHERE availability_method = \?\s+AND created >/', 4));
+	stream_device_creation_record();
 	expect(stream_device_creation_allowed())->toBeTrue();
 
-	unset($GLOBALS['__test_config']['stream_max_new_devices']);
+	stream_device_creation_record();
+	expect(stream_device_creation_allowed())->toBeFalse()
+		->and(stream_device_creations())->toHaveCount(2);
+
+	unset($GLOBALS['__test_config']['stream_max_new_devices'], $GLOBALS['__test_config']['stream_device_creations']);
 });
 
 it('tells brokers on this server from remote ones', function () {

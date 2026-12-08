@@ -796,6 +796,8 @@ function stream_detect_templates_and_store(&$saves) {
 				stream_cache_set('added', (string) $s['host'], $host_id, 300);
 
 				if ($host_id > 0) {
+					stream_device_creation_record();
+
 					if ($template_id > 0) {
 						stream_associate_template($host_id, $template_id);
 
@@ -1666,11 +1668,7 @@ function stream_device_creation_allowed(): bool {
 		return true;
 	}
 
-	$created = (int) db_fetch_cell_prepared('SELECT COUNT(*)
-		FROM host
-		WHERE availability_method = ?
-		AND created > NOW() - INTERVAL 1 HOUR',
-		array(AVAIL_STREAM));
+	$created = cacti_sizeof(stream_device_creations());
 
 	if ($created < $limit) {
 		return true;
@@ -1681,6 +1679,38 @@ function stream_device_creation_allowed(): bool {
 	}
 
 	return false;
+}
+
+/**
+ * The times Device Automation created a Stream Device in the last hour.
+ * They are kept in a setting rather than read from the host table, whose
+ * created column Cacti 1.2 lacks, and are shared by every receiver process.
+ *
+ * @return array Unix times, oldest first.
+ */
+function stream_device_creations(): array {
+	$since = time() - 3600;
+
+	return array_values(array_filter(array_map('intval', explode(',', (string) read_config_option('stream_device_creations', true))), function (int $time) use ($since): bool {
+		return $time > $since;
+	}));
+}
+
+/**
+ * Records that Device Automation created a Stream Device, for the Maximum
+ * New Devices per Hour.
+ *
+ * @return void
+ */
+function stream_device_creation_record(): void {
+	if ((int) read_config_option('stream_max_new_devices') <= 0) {
+		return;
+	}
+
+	$times   = stream_device_creations();
+	$times[] = time();
+
+	set_config_option('stream_device_creations', implode(',', array_slice($times, -10000)));
 }
 
 /**
