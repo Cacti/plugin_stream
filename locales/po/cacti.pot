@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-07 13:37-0500\n"
+"POT-Creation-Date: 2026-12-08 13:28-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -279,6 +279,14 @@ msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Da
 msgstr ""
 
 #: setup.php
+msgid "Maximum New Devices per Hour"
+msgstr ""
+
+#: setup.php
+msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgstr ""
+
+#: setup.php
 msgid "Create Graphs from Stream Data"
 msgstr ""
 
@@ -381,6 +389,11 @@ msgstr ""
 #: setup.php
 #, php-format
 msgid "Stream Setting (%s)"
+msgstr ""
+
+#: stream.php
+#, php-format
+msgid "WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s"
 msgstr ""
 
 #: stream.php
@@ -1160,7 +1173,26 @@ msgid "No Stream Providers Found"
 msgstr ""
 
 #: stream_receivers.php
+#, php-format
+msgid "%s is not an address or a network in CIDR notation."
+msgstr ""
+
+#: stream_receivers.php
 msgid "The API Key may be at most 1024 characters long."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Password"
+msgstr ""
+
+#: stream_receivers.php
+#, php-format
+msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
+msgstr ""
+
+#: stream_receivers.php
+#, php-format
+msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
 msgstr ""
 
 #: stream_receivers.php
@@ -1254,10 +1286,6 @@ msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs 
 msgstr ""
 
 #: stream_receivers.php
-msgid "Password"
-msgstr ""
-
-#: stream_receivers.php
 msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
 msgstr ""
 
@@ -1271,6 +1299,22 @@ msgstr ""
 
 #: stream_receivers.php
 msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Allowed Devices"
+msgstr ""
+
+#: stream_receivers.php
+msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Allowed Networks"
+msgstr ""
+
+#: stream_receivers.php
+msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
 msgstr ""
 
 #: stream_receivers.php
