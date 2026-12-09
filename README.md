@@ -119,7 +119,7 @@ and Row Lock graphs, stays empty:
 ```sql
 CREATE USER 'telegraf'@'localhost' IDENTIFIED BY '...';
 GRANT PROCESS, REPLICATION CLIENT ON *.* TO 'telegraf'@'localhost';
--- MariaDB 10.5 and later, for gather_slave_status
+-- MariaDB 10.5 and later, for the replica status
 GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
 ```
 
@@ -130,7 +130,11 @@ GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
   gather_innodb_metrics = true
   ## MariaDB only
   mariadb_dialect = true
-  ## On replicas, for the Replication Lag graph
+  ## On replicas, for the Replication Lag graph: SHOW REPLICA STATUS on
+  ## MySQL 8.0.22 and later (8.4 removed SHOW SLAVE STATUS), SHOW ALL
+  ## REPLICAS STATUS on MariaDB 10.5 and later
+  # gather_replica_status = true
+  ## Older MySQL and MariaDB: SHOW SLAVE STATUS instead
   # gather_slave_status = true
 ```
 
@@ -141,7 +145,9 @@ GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
   `log_lsn_checkpoint_age` and `log_max_modified_age_async` INNODB_METRICS
   counters; enable them with `innodb_monitor_enable` if the server does not.
 * Replication Lag appears on replicas that Telegraf reads the replica status
-  of, and the Galera graphs on servers whose wsrep provider is loaded.
+  of: `slave_seconds_behind_source` from MySQL's SHOW REPLICA STATUS, or
+  `slave_seconds_behind_master` from MariaDB and SHOW SLAVE STATUS. The
+  Galera graphs appear on servers whose wsrep provider is loaded.
   Telegraf sends `Slave_IO_Running` and `Slave_SQL_Running` as text, which
   cannot be graphed.
 * There are no Query Cache or Insert (Change) Buffer graphs: MySQL 8.0
