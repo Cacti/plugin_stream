@@ -140,7 +140,8 @@ def field_key(name):
 # the catalogued class and fields it stores and the graphs drawn from them.
 # Graph items are (kind, field, color, label[, cdef]); every item gets a
 # Current, Average and Maximum legend.  'include' names Device Templates whose
-# data templates and queries a Device Template also carries, by reference.
+# data templates and queries a Device Template also carries, by reference; an
+# included template cannot include others.
 # --------------------------------------------------------------------------
 
 def area(field, color, label, cdef=None):
@@ -1447,13 +1448,32 @@ def resource_xml(dev, q):
 	return out
 
 
+def included_devices(dev):
+	"""The Device Templates that dev includes.  An include is one level deep, so a
+	typo or a nested include would lose objects without notice; both are errors."""
+	parts = []
+
+	for key in dev.get('include', []):
+		found = [d for d in DEVICES if d['key'] == key]
+
+		if not found:
+			raise ValueError('%s includes the unknown Device Template %s' % (dev['key'], key))
+
+		if found[0].get('include'):
+			raise ValueError('%s includes %s, which includes others; includes are one level deep' % (dev['key'], key))
+
+		parts.append(found[0])
+
+	return parts
+
+
 def host_template(dev):
 	hash32  = h('host_template', dev['key'])
 	graphs  = []
 	queries = []
 
 	# A Device Template that includes another refers to that template's objects instead of copying them
-	for part in [d for key in dev.get('include', []) for d in DEVICES if d['key'] == key] + [dev]:
+	for part in included_devices(dev) + [dev]:
 		graphs  += [ref('graph_template', h('graph_template', '%s:%s:%s' % (part['key'], dt['key'], g['key']))) for dt in part['data'] for g in dt['graphs']]
 		queries += [ref('data_query', h('data_query', '%s:%s' % (part['key'], q['key']))) for q in part['queries']]
 
