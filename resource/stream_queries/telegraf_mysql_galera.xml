@@ -1,0 +1,41 @@
+<interface>
+	<name>Telegraf - MySQL Galera Cluster</name>
+	<description>The MySQL Galera Cluster that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+		<requires>wsrep_local_recv_queue</requires>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<wsrep_cluster_size>
+			<name>wsrep_cluster_size</name>
+			<direction>output</direction>
+			<query_name>wsrep_cluster_size</query_name>
+		</wsrep_cluster_size>
+		<wsrep_local_recv_queue>
+			<name>wsrep_local_recv_queue</name>
+			<direction>output</direction>
+			<query_name>wsrep_local_recv_queue</query_name>
+		</wsrep_local_recv_queue>
+		<wsrep_local_send_queue>
+			<name>wsrep_local_send_queue</name>
+			<direction>output</direction>
+			<query_name>wsrep_local_send_queue</query_name>
+		</wsrep_local_send_queue>
+		<wsrep_flow_control_paused>
+			<name>wsrep_flow_control_paused</name>
+			<direction>output</direction>
+			<query_name>wsrep_flow_control_paused</query_name>
+		</wsrep_flow_control_paused>
+	</fields>
+</interface>

@@ -46079,6 +46079,56 @@
           "inferred": false
         },
         {
+          "field": "access_denied_errors",
+          "ds_name": "access_denied_err",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Connections and statements refused for missing privileges (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "aria_pagecache_read_requests",
+          "ds_name": "aria_pgcch_rd_req",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Aria page cache read requests (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "aria_pagecache_reads",
+          "ds_name": "aria_pagecache_rd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Aria page cache reads from disk (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "aria_pagecache_write_requests",
+          "ds_name": "aria_pgcch_wr_req",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Aria page cache write requests (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "aria_pagecache_writes",
+          "ds_name": "aria_pagecache_wr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Aria page cache writes to disk (MariaDB)",
+          "inferred": false
+        },
+        {
           "field": "binary_files_count",
           "ds_name": "binary_files_count",
           "type": "GAUGE",
@@ -46127,6 +46177,15 @@
           "inferred": false
         },
         {
+          "field": "com_call_procedure",
+          "ds_name": "com_call_procedure",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_commit",
           "ds_name": "com_commit",
           "type": "DERIVE",
@@ -46145,6 +46204,15 @@
           "inferred": false
         },
         {
+          "field": "com_delete_multi",
+          "ds_name": "com_delete_multi",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_insert",
           "ds_name": "com_insert",
           "type": "DERIVE",
@@ -46154,8 +46222,35 @@
           "inferred": false
         },
         {
+          "field": "com_insert_select",
+          "ds_name": "com_insert_select",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_load",
+          "ds_name": "com_load",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_replace",
           "ds_name": "com_replace",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_replace_select",
+          "ds_name": "com_replace_select",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46181,12 +46276,68 @@
           "inferred": false
         },
         {
+          "field": "com_stmt_close",
+          "ds_name": "com_stmt_close",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_stmt_execute",
+          "ds_name": "com_stmt_execute",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_stmt_prepare",
+          "ds_name": "com_stmt_prepare",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_update",
           "ds_name": "com_update",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
           "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_update_multi",
+          "ds_name": "com_update_multi",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "connection_errors_internal",
+          "ds_name": "conn_err_internal",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Connections refused by internal server errors",
+          "inferred": false
+        },
+        {
+          "field": "connection_errors_max_connections",
+          "ds_name": "conn_err_max_conn",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Connections refused because max_connections was reached",
           "inferred": false
         },
         {
@@ -46245,6 +46396,15 @@
           "inferred": false
         },
         {
+          "field": "handler_prepare",
+          "ds_name": "handler_prepare",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "handler_read_first",
           "ds_name": "handler_read_first",
           "type": "DERIVE",
@@ -46263,8 +46423,26 @@
           "inferred": false
         },
         {
+          "field": "handler_read_last",
+          "ds_name": "handler_read_last",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "handler_read_next",
           "ds_name": "handler_read_next",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_read_prev",
+          "ds_name": "handler_read_prev",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46292,6 +46470,24 @@
         {
           "field": "handler_rollback",
           "ds_name": "handler_rollback",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_savepoint",
+          "ds_name": "handler_savepoint",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_savepoint_rollback",
+          "ds_name": "hndlr_svpnt_rllbck",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46373,6 +46569,26 @@
           "inferred": false
         },
         {
+          "field": "innodb_buffer_pool_read_ahead",
+          "ds_name": "inndb_buf_pl_rd_ahd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Pages read into the buffer pool by the read ahead background thread",
+          "inferred": false
+        },
+        {
+          "field": "innodb_buffer_pool_read_ahead_evicted",
+          "ds_name": "inn_buf_pl_rd_ah_ev",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Pages read ahead and evicted without ever being accessed",
+          "inferred": false
+        },
+        {
           "field": "innodb_buffer_pool_read_requests",
           "ds_name": "inndb_buf_pl_rd_req",
           "type": "DERIVE",
@@ -46409,9 +46625,58 @@
           "inferred": false
         },
         {
+          "field": "innodb_checkpoint_age",
+          "ds_name": "innodb_chckpnt_age",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Redo written since the last checkpoint (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "innodb_checkpoint_max_age",
+          "ds_name": "inndb_chckp_max_age",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Checkpoint age at which InnoDB flushes synchronously (MariaDB)",
+          "inferred": false
+        },
+        {
           "field": "innodb_data_fsyncs",
           "ds_name": "innodb_data_fsyncs",
           "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_data_pending_fsyncs",
+          "ds_name": "inndb_dt_pnd_fsyncs",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_data_pending_reads",
+          "ds_name": "innodb_data_pend_rd",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_data_pending_writes",
+          "ds_name": "innodb_data_pend_wr",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46465,6 +46730,15 @@
           "inferred": false
         },
         {
+          "field": "innodb_log_write_requests",
+          "ds_name": "innodb_log_wr_req",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "innodb_log_writes",
           "ds_name": "innodb_log_writes",
           "type": "DERIVE",
@@ -46478,6 +46752,33 @@
           "ds_name": "innodb_os_log_wr",
           "type": "DERIVE",
           "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_pages_created",
+          "ds_name": "innodb_pages_crtd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_pages_read",
+          "ds_name": "innodb_pages_read",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_pages_written",
+          "ds_name": "innodb_pages_wr",
+          "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46611,8 +46912,28 @@
           "inferred": false
         },
         {
+          "field": "memory_used",
+          "ds_name": "memory_used",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Memory allocated by the server (MariaDB)",
+          "inferred": false
+        },
+        {
           "field": "open_files",
           "ds_name": "open_files",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "open_table_definitions",
+          "ds_name": "open_table_dfntns",
           "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
@@ -46631,6 +46952,15 @@
         {
           "field": "opened_files",
           "ds_name": "opened_files",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "opened_table_definitions",
+          "ds_name": "opened_table_dfntns",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46731,8 +47061,26 @@
           "inferred": false
         },
         {
+          "field": "select_full_range_join",
+          "ds_name": "select_full_rng_jn",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "select_range",
           "ds_name": "select_range",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "select_range_check",
+          "ds_name": "select_range_check",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46756,6 +47104,17 @@
           "value_type": "integer",
           "min": null,
           "max": null,
+          "inferred": false
+        },
+        {
+          "field": "slave_seconds_behind_source",
+          "ds_name": "slave_s_behind_src",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "value_type": "integer",
+          "min": null,
+          "max": null,
+          "description": "Replication lag reported by SHOW REPLICA STATUS (gather_replica_status)",
           "inferred": false
         },
         {
@@ -46795,8 +47154,26 @@
           "inferred": false
         },
         {
+          "field": "sort_range",
+          "ds_name": "sort_range",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "sort_rows",
           "ds_name": "sort_rows",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "sort_scan",
+          "ds_name": "sort_scan",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46815,6 +47192,33 @@
         {
           "field": "table_locks_waited",
           "ds_name": "table_locks_waited",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "table_open_cache_hits",
+          "ds_name": "table_open_c_hits",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "table_open_cache_misses",
+          "ds_name": "table_open_c_misses",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "table_open_cache_overflows",
+          "ds_name": "table_opn_c_ovrflws",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -47085,6 +47489,17 @@
           "inferred": false
         },
         {
+          "field": "lock_row_lock_time",
+          "ds_name": "lock_row_lock_time",
+          "type": "DERIVE",
+          "unit": "milliseconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Time spent waiting for row locks",
+          "inferred": false
+        },
+        {
           "field": "lock_row_lock_waits",
           "ds_name": "lock_row_lock_waits",
           "type": "DERIVE",
@@ -47100,6 +47515,28 @@
           "value_type": "integer",
           "min": 0,
           "max": null,
+          "inferred": false
+        },
+        {
+          "field": "log_lsn_checkpoint_age",
+          "ds_name": "log_lsn_chckpnt_age",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Current LSN minus the LSN of the last checkpoint (MySQL, module_log)",
+          "inferred": false
+        },
+        {
+          "field": "log_max_modified_age_async",
+          "ds_name": "log_max_mdf_age_asy",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Checkpoint age at which InnoDB starts asynchronous flushing (MySQL, module_log)",
           "inferred": false
         },
         {
@@ -47145,6 +47582,16 @@
           "value_type": "integer",
           "min": 0,
           "max": null,
+          "inferred": false
+        },
+        {
+          "field": "trx_rseg_history_len",
+          "ds_name": "trx_rseg_hstry_len",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Undo log entries not yet purged: the InnoDB history list length",
           "inferred": false
         }
       ]

@@ -1,0 +1,70 @@
+<interface>
+	<name>Telegraf - MySQL Connections</name>
+	<description>The MySQL Connections that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<threads_connected>
+			<name>threads_connected</name>
+			<direction>output</direction>
+			<query_name>threads_connected</query_name>
+		</threads_connected>
+		<max_used_connections>
+			<name>max_used_connections</name>
+			<direction>output</direction>
+			<query_name>max_used_connections</query_name>
+		</max_used_connections>
+		<connections>
+			<name>Connection attempts since start</name>
+			<direction>output</direction>
+			<query_name>connections</query_name>
+		</connections>
+		<aborted_clients>
+			<name>Connections aborted because the client died</name>
+			<direction>output</direction>
+			<query_name>aborted_clients</query_name>
+		</aborted_clients>
+		<aborted_connects>
+			<name>Failed attempts to connect</name>
+			<direction>output</direction>
+			<query_name>aborted_connects</query_name>
+		</aborted_connects>
+		<access_denied_errors>
+			<name>Connections and statements refused for missing privileges (MariaDB)</name>
+			<direction>output</direction>
+			<query_name>access_denied_errors</query_name>
+		</access_denied_errors>
+		<connection_errors_max_connections>
+			<name>Connections refused because max_connections was reached</name>
+			<direction>output</direction>
+			<query_name>connection_errors_max_connections</query_name>
+		</connection_errors_max_connections>
+		<connection_errors_internal>
+			<name>Connections refused by internal server errors</name>
+			<direction>output</direction>
+			<query_name>connection_errors_internal</query_name>
+		</connection_errors_internal>
+		<threads_cached>
+			<name>threads_cached</name>
+			<direction>output</direction>
+			<query_name>threads_cached</query_name>
+		</threads_cached>
+		<threads_created>
+			<name>threads_created</name>
+			<direction>output</direction>
+			<query_name>threads_created</query_name>
+		</threads_created>
+	</fields>
+</interface>

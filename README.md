@@ -71,6 +71,7 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 |-----------------|--------------|--------|
 | Telegraf Linux Host | Linux Related | Memory, Swap, Load Average, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections; per CPU, mount point, disk and interface: CPU Utilization, Disk Space, Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
 | Telegraf Windows Host | Windows Related | Memory, Paging Activity, Context Switches and System Calls, Processor Queue Length; per processor, volume, disk, adapter and paging file: CPU Utilization, Volume Free Space, Volume Busy Time, Disk Throughput, Disk Operations, Disk Queue Length, Interface Traffic, Packets, Errors and Discards, Paging File Usage |
+| Telegraf MariaDB/MySQL Server | Database Related | Everything Telegraf Linux Host has; per server: MySQL Connections, Connection Attempts, Thread Cache, Select Types, Sorts, Temporary Objects, Table Locks, Read, Write and Transaction Handlers, Transactions, Other Write Commands, Prepared Statements, Open Files and Tables, File and Table Openings, Table Open Cache, InnoDB Buffer Pool Data, Page Activity, Read Ahead and Free Page Waits, Data Throughput, Data Operations, Redo Log Written, Redo Log Operations, Pending I/O, History List Length, Deadlocks and Lock Timeouts, Row Lock Waits, Row Lock Time, MyISAM Key Cache; when reported: InnoDB Row Operations and Checkpoint Age (MySQL), InnoDB Checkpoint Age, Memory Used and Aria Page Cache (MariaDB), Replication Lag, Galera Cluster Size, Queues and Flow Control |
 | collectd Linux Host | Linux Related | Load Average, Memory, Swap, Swap I/O, Processes, Process Forks, Logged in Users, Available Entropy, Context Switches; per CPU, filesystem, disk and interface: CPU Usage, Filesystem Usage, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
 | StatsD Application | Application Related | per metric: Counter, Gauge, Timer Latency, Timer Rate, Set Size |
 | Telegraf StatsD Application | Application Related | per metric: Counter, Gauge, Timing Latency, Timing Rate, Set Size |
@@ -84,7 +85,8 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 | Cisco IOS XR Telemetry Router | Network Router | per interface: Interface Traffic, Packets, Errors and Drops, Interface Data Rate; per node: CPU Utilization, Memory; per BGP neighbor, optics port and sensor: BGP Prefixes, BGP Messages, Optical Power, Optics Temperature, Environment Sensor |
 | Cisco NX-OS Telemetry Switch | Network Switch | CPU Utilization, Memory, Load Average; per interface direction: Interface Traffic, Packets; per sensor, fan, power supply and BGP peer: Temperature, Fan Speed, Power Supply, BGP Prefixes, BGP Messages |
 
-Both Telegraf host templates also carry application data queries. A query
+Both Telegraf host templates and the Telegraf MariaDB/MySQL Server template
+also carry application data queries. A query
 whose application does not report on the host finds nothing and creates no
 graphs, so the graphs appear on the hosts that run the application:
 
@@ -103,13 +105,57 @@ objects and counters of Telegraf's sample configuration (Processor as
 Interface as `win_net`, System as `win_system`, Memory as `win_mem` and Paging
 File as `win_swap`), with formatted values.
 
+### MariaDB and MySQL servers
+
+The Telegraf MariaDB/MySQL Server template adds about forty graphs to those
+of the mysql application query, chosen from what dashboards such as Percona
+PMM's MySQL Instance Summary and InnoDB Details show. Configure Telegraf's
+mysql input on the database server with `metric_version = 2` (version 1 names
+the command counters `commands_*`, which the templates do not read) and
+`gather_innodb_metrics = true`, and give its account the PROCESS privilege,
+without which INNODB_METRICS, and with it the History List Length, Deadlocks
+and Row Lock graphs, stays empty:
+
+```sql
+CREATE USER 'telegraf'@'localhost' IDENTIFIED BY '...';
+GRANT PROCESS, REPLICATION CLIENT ON *.* TO 'telegraf'@'localhost';
+-- MariaDB 10.5 and later, for gather_slave_status
+GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
+```
+
+```toml
+[[inputs.mysql]]
+  servers = ["telegraf:...@tcp(127.0.0.1:3306)/?tls=false"]
+  metric_version = 2
+  gather_innodb_metrics = true
+  ## MariaDB only
+  mariadb_dialect = true
+  ## On replicas, for the Replication Lag graph
+  # gather_slave_status = true
+```
+
+* MariaDB and MySQL report different status variables, and a graph is only
+  made once one of its values arrives, so each server gets the graphs of its
+  flavor: InnoDB Checkpoint Age, Memory Used and Aria Page Cache on MariaDB,
+  InnoDB Row Operations on MySQL. MySQL's InnoDB Checkpoint Age reads the
+  `log_lsn_checkpoint_age` and `log_max_modified_age_async` INNODB_METRICS
+  counters; enable them with `innodb_monitor_enable` if the server does not.
+* Replication Lag appears on replicas that Telegraf reads the replica status
+  of, and the Galera graphs on servers whose wsrep provider is loaded.
+  Telegraf sends `Slave_IO_Running` and `Slave_SQL_Running` as text, which
+  cannot be graphed.
+* There are no Query Cache or Insert (Change) Buffer graphs: MySQL 8.0
+  removed the query cache and MariaDB disables it by default, MariaDB 11.0
+  removed the change buffer and MySQL 8.4 disables it by default.
+
 When **Enable Device Automation** creates a Device, it gets the template of
 its provider: collectd Linux Host for collectd, Telegraf StatsD Application
 when the first Telegraf metric carries a statsd `metric_type` tag, and
 Telegraf Windows Host when the first batch includes a Windows `win_*`
 measurement, a Cisco telemetry template when the batch includes a Cisco
 encoding path (`Cisco-IOS-XE-...` for IOS XE, `Cisco-IOS-XR-...` for IOS XR,
-other catalogued paths for NX-OS), and Telegraf Linux Host for other Telegraf metrics. IoT
+other catalogued paths for NX-OS), Telegraf MariaDB/MySQL Server when the
+first batch includes the `mysql` input, and Telegraf Linux Host for other Telegraf metrics. IoT
 providers get their own template, Shelly by the generation of its topics.
 The template gives the Device its data queries and Graph Templates; its
 graphs follow the data, as described next.

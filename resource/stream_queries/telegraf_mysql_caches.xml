@@ -1,0 +1,60 @@
+<interface>
+	<name>Telegraf - MySQL MyISAM and Aria Caches</name>
+	<description>The MySQL MyISAM and Aria Caches that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<key_read_requests>
+			<name>key_read_requests</name>
+			<direction>output</direction>
+			<query_name>key_read_requests</query_name>
+		</key_read_requests>
+		<key_reads>
+			<name>key_reads</name>
+			<direction>output</direction>
+			<query_name>key_reads</query_name>
+		</key_reads>
+		<key_write_requests>
+			<name>key_write_requests</name>
+			<direction>output</direction>
+			<query_name>key_write_requests</query_name>
+		</key_write_requests>
+		<key_writes>
+			<name>key_writes</name>
+			<direction>output</direction>
+			<query_name>key_writes</query_name>
+		</key_writes>
+		<aria_pagecache_read_requests>
+			<name>Aria page cache read requests (MariaDB)</name>
+			<direction>output</direction>
+			<query_name>aria_pagecache_read_requests</query_name>
+		</aria_pagecache_read_requests>
+		<aria_pagecache_reads>
+			<name>Aria page cache reads from disk (MariaDB)</name>
+			<direction>output</direction>
+			<query_name>aria_pagecache_reads</query_name>
+		</aria_pagecache_reads>
+		<aria_pagecache_write_requests>
+			<name>Aria page cache write requests (MariaDB)</name>
+			<direction>output</direction>
+			<query_name>aria_pagecache_write_requests</query_name>
+		</aria_pagecache_write_requests>
+		<aria_pagecache_writes>
+			<name>Aria page cache writes to disk (MariaDB)</name>
+			<direction>output</direction>
+			<query_name>aria_pagecache_writes</query_name>
+		</aria_pagecache_writes>
+	</fields>
+</interface>
