@@ -1083,6 +1083,13 @@ function stream_device_template_key(string $provider, array $s, array $classes =
 				}
 			}
 
+			// A database server's agent sends its host metrics and the mysql input together
+			foreach (array_merge(array((string) $s['class']), $classes) as $class) {
+				if ((string) $class === 'mysql' || strpos((string) $class, 'mysql_') === 0) {
+					return 'telegraf_mysql';
+				}
+			}
+
 			return 'telegraf_linux';
 		case 'collectd':
 			return 'collectd_linux';

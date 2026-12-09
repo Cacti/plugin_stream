@@ -196,7 +196,7 @@ function stream_test_stored_fields(array $rows): array {
 	return $fields;
 }
 
-it('ships fourteen Device Templates with Device Classes and the 1.2.32 hash version', function () {
+it('ships fifteen Device Templates with Device Classes and the 1.2.32 hash version', function () {
 	$devices = array();
 
 	foreach (stream_test_templates()['02'] as $hash => $node) {
@@ -207,6 +207,7 @@ it('ships fourteen Device Templates with Device Classes and the 1.2.32 hash vers
 
 	expect($devices)->toEqualCanonicalizing(array(
 		'Telegraf Linux Host'         => 'linux',
+		'Telegraf MariaDB/MySQL Server' => 'database',
 		'collectd Linux Host'         => 'linux',
 		'Telegraf Windows Host'       => 'windows',
 		'StatsD Application'          => 'application',
@@ -273,6 +274,7 @@ it('ships one file per Device Template, named and self contained as Cacti export
 		'cacti_host_template_statsd_application.xml'           => 'StatsD Application',
 		'cacti_host_template_tasmota_device.xml'               => 'Tasmota Device',
 		'cacti_host_template_telegraf_linux_host.xml'          => 'Telegraf Linux Host',
+		'cacti_host_template_telegraf_mariadbmysql_server.xml' => 'Telegraf MariaDB/MySQL Server',
 		'cacti_host_template_telegraf_statsd_application.xml'  => 'Telegraf StatsD Application',
 		'cacti_host_template_telegraf_windows_host.xml'        => 'Telegraf Windows Host',
 		'cacti_host_template_zigbee2mqtt_device.xml'           => 'Zigbee2MQTT Device',
@@ -295,7 +297,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(104);
+	expect($queries)->toHaveCount(116);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
@@ -373,6 +375,18 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 		'Telegraf - Interface'                 => array('eth0'),
 		'Telegraf - Nginx'                     => array('localhost'),
 		'Telegraf - MySQL'                     => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Connections'         => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Query Execution'     => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Handlers'            => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Command Counters'    => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Files and Tables'    => array('127.0.0.1:3306'),
+		'Telegraf - MySQL InnoDB Buffer Pool'  => array('127.0.0.1:3306'),
+		'Telegraf - MySQL InnoDB I/O'          => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Server Specific'     => array('127.0.0.1:3306'),
+		'Telegraf - MySQL InnoDB Metrics'      => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Replication'         => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Galera Cluster'      => array('127.0.0.1:3306'),
+		'Telegraf - MySQL MyISAM and Aria Caches' => array('127.0.0.1:3306'),
 		'Telegraf - Redis'                     => array('localhost'),
 		'Telegraf - Redis Keyspace'            => array('db1'),
 		'Telegraf - Container CPU'             => array('zen_ritchie'),
@@ -508,6 +522,7 @@ it('picks the Device Template of new Devices by provider and the metric that fou
 	$cases = array(
 		array('telegraf', array('class' => 'cpu', 'tags' => '{}'), 'telegraf_linux', 'Telegraf Linux Host'),
 		array('telegraf', array('class' => 'win_cpu', 'tags' => '{}'), 'telegraf_windows', 'Telegraf Windows Host'),
+		array('telegraf', array('class' => 'mysql', 'tags' => '{}'), 'telegraf_mysql', 'Telegraf MariaDB/MySQL Server'),
 		array('telegraf', array('class' => 'api_requests', 'tags' => '{"metric_type":"counter"}'), 'telegraf_statsd_application', 'Telegraf StatsD Application'),
 		array('collectd', array('class' => 'cpu', 'tags' => ''), 'collectd_linux', 'collectd Linux Host'),
 		array('statsd', array('class' => 'statsd_counter', 'tags' => ''), 'statsd_application', 'StatsD Application'),
@@ -520,7 +535,31 @@ it('picks the Device Template of new Devices by provider and the metric that fou
 
 	// A Windows agent may send the cpu input before its win_* measurements in the same batch
 	expect(stream_device_template_key('telegraf', array('class' => 'cpu', 'tags' => '{}'), array('cpu', 'win_mem')))->toBe('telegraf_windows')
+		->and(stream_device_template_key('telegraf', array('class' => 'cpu', 'tags' => '{}'), array('cpu', 'mysql_innodb')))->toBe('telegraf_mysql')
+		->and(stream_device_template_key('telegraf', array('class' => 'cpu', 'tags' => '{}'), array('win_cpu', 'mysql')))->toBe('telegraf_windows')
+		->and(stream_device_template_key('telegraf', array('class' => 'cpu', 'tags' => '{}'), array('cpu', 'mysqlx_status')))->toBe('telegraf_linux')
 		->and(stream_device_template_key('unknown', array('class' => 'cpu', 'tags' => '')))->toBe('');
+});
+
+it('makes the MariaDB/MySQL Server template carry the Linux host and application templates by reference', function () {
+	$templates = stream_test_templates();
+	$host      = null;
+	$linux     = null;
+
+	foreach ($templates['02'] as $node) {
+		if ((string) $node->name == 'Telegraf MariaDB/MySQL Server') {
+			$host = $node;
+		} elseif ((string) $node->name == 'Telegraf Linux Host') {
+			$linux = $node;
+		}
+	}
+
+	$graphs  = explode('|', (string) $host->graph_templates);
+	$queries = explode('|', (string) $host->data_queries);
+
+	expect(array_diff(explode('|', (string) $linux->graph_templates), $graphs))->toBe(array())
+		->and(array_diff(explode('|', (string) $linux->data_queries), $queries))->toBe(array())
+		->and($queries)->toHaveCount(count(explode('|', (string) $linux->data_queries)) + 12);
 });
 
 it('lists for each IoT device only the instances of the readings it sends', function () {

@@ -1,0 +1,60 @@
+<interface>
+	<name>Telegraf - MySQL InnoDB Buffer Pool</name>
+	<description>The MySQL InnoDB Buffer Pool that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<innodb_buffer_pool_bytes_data>
+			<name>innodb_buffer_pool_bytes_data</name>
+			<direction>output</direction>
+			<query_name>innodb_buffer_pool_bytes_data</query_name>
+		</innodb_buffer_pool_bytes_data>
+		<innodb_buffer_pool_bytes_dirty>
+			<name>innodb_buffer_pool_bytes_dirty</name>
+			<direction>output</direction>
+			<query_name>innodb_buffer_pool_bytes_dirty</query_name>
+		</innodb_buffer_pool_bytes_dirty>
+		<innodb_pages_created>
+			<name>innodb_pages_created</name>
+			<direction>output</direction>
+			<query_name>innodb_pages_created</query_name>
+		</innodb_pages_created>
+		<innodb_pages_read>
+			<name>innodb_pages_read</name>
+			<direction>output</direction>
+			<query_name>innodb_pages_read</query_name>
+		</innodb_pages_read>
+		<innodb_pages_written>
+			<name>innodb_pages_written</name>
+			<direction>output</direction>
+			<query_name>innodb_pages_written</query_name>
+		</innodb_pages_written>
+		<innodb_buffer_pool_read_ahead>
+			<name>Pages read into the buffer pool by the read ahead background thread</name>
+			<direction>output</direction>
+			<query_name>innodb_buffer_pool_read_ahead</query_name>
+		</innodb_buffer_pool_read_ahead>
+		<innodb_buffer_pool_read_ahead_evicted>
+			<name>Pages read ahead and evicted without ever being accessed</name>
+			<direction>output</direction>
+			<query_name>innodb_buffer_pool_read_ahead_evicted</query_name>
+		</innodb_buffer_pool_read_ahead_evicted>
+		<innodb_buffer_pool_wait_free>
+			<name>innodb_buffer_pool_wait_free</name>
+			<direction>output</direction>
+			<query_name>innodb_buffer_pool_wait_free</query_name>
+		</innodb_buffer_pool_wait_free>
+	</fields>
+</interface>

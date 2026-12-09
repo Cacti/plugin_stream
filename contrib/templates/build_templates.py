@@ -139,7 +139,9 @@ def field_key(name):
 # and its Stream data queries ('queries', one instance per index).  Each names
 # the catalogued class and fields it stores and the graphs drawn from them.
 # Graph items are (kind, field, color, label[, cdef]); every item gets a
-# Current, Average and Maximum legend.
+# Current, Average and Maximum legend.  'include' names Device Templates whose
+# data templates and queries a Device Template also carries, by reference; an
+# included template cannot include others.
 # --------------------------------------------------------------------------
 
 def area(field, color, label, cdef=None):
@@ -965,6 +967,187 @@ APPS = {
 
 
 # --------------------------------------------------------------------------
+# MariaDB/MySQL servers.  A Telegraf agent on a database server sends its host
+# metrics and its mysql input together, so the Device Template carries the
+# Telegraf Linux Host's templates ('include') and the application queries
+# besides the database graphs.  Telegraf's mysql input with metric_version = 2
+# sends SHOW GLOBAL STATUS as the mysql class and, with gather_innodb_metrics
+# and the PROCESS privilege, INFORMATION_SCHEMA.INNODB_METRICS as mysql_innodb.
+# Status variables differ between MariaDB and MySQL; a graph is only made
+# where one of its fields arrives, so a graph of the other flavor's fields
+# stays away.  The graphs complement the six graphs of the Telegraf - MySQL
+# application query, which they do not repeat.
+# --------------------------------------------------------------------------
+
+def mysql_query(key, name, cls, fields, graphs, requires=None):
+	q = {'key': key, 'name': name, 'class': cls, 'index': 'server', 'index_title': 'Server', 'fields': fields, 'graphs': graphs}
+
+	if requires:
+		q['requires'] = requires
+
+	return q
+
+
+def mysql_graph(key, name, label, items, **settings):
+	graph = {'key': key, 'name': name, 'gclass': 'mysql', 'label': label, 'items': items}
+	graph.update(settings)
+
+	return graph
+
+
+DEVICES.append({
+	'key': 'telegraf_mysql', 'name': 'Telegraf MariaDB/MySQL Server', 'class': 'database', 'provider': 'telegraf', 'prefix': 'Telegraf',
+	'include': ['telegraf_linux'], 'apps': True,
+	'data': [],
+	'queries': [
+		mysql_query('mysql_connections', 'MySQL Connections', 'mysql',
+			['threads_connected', 'max_used_connections', 'connections', 'aborted_clients', 'aborted_connects', 'access_denied_errors',
+				'connection_errors_max_connections', 'connection_errors_internal', 'threads_cached', 'threads_created'],
+			[mysql_graph('mysql_connections', 'MySQL Connections', 'connections', [
+				area('threads_connected', C['blue'], 'Connected'), line2('max_used_connections', C['red'], 'Most Used Since Start')]),
+			mysql_graph('mysql_connection_rate', 'MySQL Connection Attempts', 'per second', [
+				area('connections', C['green'], 'Attempts'), line2('aborted_clients', C['dorange'], 'Aborted Clients'),
+				line2('aborted_connects', C['red'], 'Aborted Connects'), line1('access_denied_errors', C['purple'], 'Access Denied'),
+				line1('connection_errors_max_connections', C['pink'], 'Refused at Max Connections'),
+				line1('connection_errors_internal', C['slate'], 'Internal Errors')]),
+			mysql_graph('mysql_thread_cache', 'MySQL Thread Cache', 'threads', [
+				area('threads_cached', C['teal'], 'Cached'), line2('threads_created', C['red'], 'Created per Second')])]),
+		mysql_query('mysql_query_execution', 'MySQL Query Execution', 'mysql',
+			['select_full_join', 'select_full_range_join', 'select_range', 'select_range_check', 'select_scan',
+				'sort_rows', 'sort_range', 'sort_merge_passes', 'sort_scan',
+				'created_tmp_tables', 'created_tmp_disk_tables', 'created_tmp_files', 'table_locks_immediate', 'table_locks_waited'],
+			[mysql_graph('mysql_select_types', 'MySQL Select Types', 'per second', [
+				area('select_range', C['green'], 'Range'), stack('select_scan', C['yellow'], 'Full Scan'),
+				stack('select_full_join', C['red'], 'Full Join'), stack('select_full_range_join', C['dorange'], 'Full Range Join'),
+				stack('select_range_check', C['purple'], 'Range Check')]),
+			mysql_graph('mysql_sorts', 'MySQL Sorts', 'per second', [
+				area('sort_rows', C['blue'], 'Rows Sorted'), line2('sort_range', C['green'], 'Range Sorts'),
+				line2('sort_scan', C['yellow'], 'Scan Sorts'), line2('sort_merge_passes', C['red'], 'Merge Passes')]),
+			mysql_graph('mysql_temporary_objects', 'MySQL Temporary Objects', 'per second', [
+				area('created_tmp_tables', C['blue'], 'Temporary Tables'), line2('created_tmp_disk_tables', C['red'], 'On Disk Tables'),
+				line1('created_tmp_files', C['dorange'], 'Temporary Files')]),
+			mysql_graph('mysql_table_locks', 'MySQL Table Locks', 'per second', [
+				area('table_locks_immediate', C['green'], 'Granted Immediately'), line2('table_locks_waited', C['red'], 'Waited')])]),
+		mysql_query('mysql_handlers', 'MySQL Handlers', 'mysql',
+			['handler_read_key', 'handler_read_next', 'handler_read_prev', 'handler_read_first', 'handler_read_last', 'handler_read_rnd',
+				'handler_read_rnd_next', 'handler_write', 'handler_update', 'handler_delete',
+				'handler_commit', 'handler_rollback', 'handler_savepoint', 'handler_savepoint_rollback', 'handler_prepare'],
+			[mysql_graph('mysql_read_handlers', 'MySQL Read Handlers', 'rows per second', [
+				area('handler_read_key', C['green'], 'Index Lookup'), stack('handler_read_next', C['blue'], 'Index Next'),
+				stack('handler_read_prev', C['teal'], 'Index Previous'), stack('handler_read_first', C['purple'], 'Index First'),
+				stack('handler_read_last', C['gray'], 'Index Last'), stack('handler_read_rnd', C['dorange'], 'Position'),
+				stack('handler_read_rnd_next', C['red'], 'Table Scan')]),
+			mysql_graph('mysql_write_handlers', 'MySQL Write Handlers', 'rows per second', [
+				area('handler_write', C['green'], 'Insert'), stack('handler_update', C['yellow'], 'Update'), stack('handler_delete', C['red'], 'Delete')]),
+			mysql_graph('mysql_transaction_handlers', 'MySQL Transaction Handlers', 'per second', [
+				area('handler_commit', C['green'], 'Commit'), line2('handler_rollback', C['red'], 'Rollback'),
+				line1('handler_savepoint', C['blue'], 'Savepoint'), line1('handler_savepoint_rollback', C['dorange'], 'Savepoint Rollback'),
+				line1('handler_prepare', C['purple'], 'Prepare')])]),
+		mysql_query('mysql_command_counters', 'MySQL Command Counters', 'mysql',
+			['com_begin', 'com_commit', 'com_rollback', 'com_replace', 'com_insert_select', 'com_replace_select', 'com_update_multi',
+				'com_delete_multi', 'com_load', 'com_call_procedure', 'com_stmt_prepare', 'com_stmt_execute', 'com_stmt_close'],
+			[mysql_graph('mysql_transactions', 'MySQL Transactions', 'per second', [
+				area('com_commit', C['green'], 'Commit'), line2('com_rollback', C['red'], 'Rollback'), line1('com_begin', C['blue'], 'Begin')]),
+			mysql_graph('mysql_other_commands', 'MySQL Other Write Commands', 'per second', [
+				area('com_replace', C['blue'], 'Replace'), stack('com_insert_select', C['green'], 'Insert Select'),
+				stack('com_replace_select', C['teal'], 'Replace Select'), stack('com_update_multi', C['yellow'], 'Multi Table Update'),
+				stack('com_delete_multi', C['red'], 'Multi Table Delete'), stack('com_load', C['purple'], 'Load Data'),
+				line1('com_call_procedure', C['slate'], 'Procedure Calls')]),
+			mysql_graph('mysql_prepared_statements', 'MySQL Prepared Statements', 'per second', [
+				area('com_stmt_execute', C['green'], 'Execute'), line2('com_stmt_prepare', C['blue'], 'Prepare'),
+				line1('com_stmt_close', C['gray'], 'Close')])]),
+		mysql_query('mysql_files_tables', 'MySQL Files and Tables', 'mysql',
+			['open_files', 'open_tables', 'open_table_definitions', 'opened_files', 'opened_tables', 'opened_table_definitions',
+				'table_open_cache_hits', 'table_open_cache_misses', 'table_open_cache_overflows'],
+			[mysql_graph('mysql_open_objects', 'MySQL Open Files and Tables', 'open', [
+				area('open_tables', C['blue'], 'Tables'), line2('open_table_definitions', C['green'], 'Table Definitions'),
+				line2('open_files', C['dorange'], 'Files')]),
+			mysql_graph('mysql_openings', 'MySQL File and Table Openings', 'per second', [
+				area('opened_tables', C['blue'], 'Tables'), line2('opened_table_definitions', C['green'], 'Table Definitions'),
+				line2('opened_files', C['dorange'], 'Files')]),
+			mysql_graph('mysql_table_open_cache', 'MySQL Table Open Cache', 'lookups per second', [
+				area('table_open_cache_hits', C['green'], 'Hits'), stack('table_open_cache_misses', C['red'], 'Misses'),
+				line2('table_open_cache_overflows', C['purple'], 'Overflows')])]),
+		mysql_query('mysql_innodb_buffer', 'MySQL InnoDB Buffer Pool', 'mysql',
+			['innodb_buffer_pool_bytes_data', 'innodb_buffer_pool_bytes_dirty', 'innodb_pages_created', 'innodb_pages_read', 'innodb_pages_written',
+				'innodb_buffer_pool_read_ahead', 'innodb_buffer_pool_read_ahead_evicted', 'innodb_buffer_pool_wait_free'],
+			[mysql_graph('mysql_innodb_buffer_memory', 'MySQL InnoDB Buffer Pool Data', 'bytes', [
+				area('innodb_buffer_pool_bytes_data', C['blue'], 'Data'), line2('innodb_buffer_pool_bytes_dirty', C['red'], 'Dirty')], base=1024),
+			mysql_graph('mysql_innodb_page_activity', 'MySQL InnoDB Page Activity', 'pages per second', [
+				area('innodb_pages_read', C['in'], 'Read'), line2('innodb_pages_written', C['out'], 'Written'),
+				line1('innodb_pages_created', C['dorange'], 'Created')]),
+			mysql_graph('mysql_innodb_read_ahead', 'MySQL InnoDB Read Ahead and Free Page Waits', 'per second', [
+				area('innodb_buffer_pool_read_ahead', C['green'], 'Pages Read Ahead'),
+				line2('innodb_buffer_pool_read_ahead_evicted', C['dorange'], 'Evicted Unused'),
+				line2('innodb_buffer_pool_wait_free', C['red'], 'Free Page Waits')])]),
+		mysql_query('mysql_innodb_io', 'MySQL InnoDB I/O', 'mysql',
+			['innodb_data_read', 'innodb_data_written', 'innodb_data_reads', 'innodb_data_writes', 'innodb_data_fsyncs', 'innodb_os_log_written',
+				'innodb_log_write_requests', 'innodb_log_writes', 'innodb_log_waits',
+				'innodb_data_pending_reads', 'innodb_data_pending_writes', 'innodb_data_pending_fsyncs'],
+			[mysql_graph('mysql_innodb_data_bytes', 'MySQL InnoDB Data Throughput', 'bytes per second', [
+				area('innodb_data_read', C['in'], 'Read'), line2('innodb_data_written', C['out'], 'Written')], base=1024),
+			mysql_graph('mysql_innodb_data_ops', 'MySQL InnoDB Data Operations', 'operations per second', [
+				area('innodb_data_reads', C['in'], 'Reads'), line2('innodb_data_writes', C['out'], 'Writes'),
+				line2('innodb_data_fsyncs', C['dorange'], 'Fsyncs')]),
+			mysql_graph('mysql_innodb_redo_bytes', 'MySQL InnoDB Redo Log Written', 'bytes per second', [
+				area('innodb_os_log_written', C['purple'], 'Redo Written')], base=1024),
+			mysql_graph('mysql_innodb_redo_ops', 'MySQL InnoDB Redo Log Operations', 'per second', [
+				area('innodb_log_write_requests', C['blue'], 'Write Requests'), line2('innodb_log_writes', C['green'], 'Writes'),
+				line2('innodb_log_waits', C['red'], 'Log Buffer Waits')]),
+			mysql_graph('mysql_innodb_pending_io', 'MySQL InnoDB Pending I/O', 'operations', [
+				area('innodb_data_pending_reads', C['in'], 'Reads'), stack('innodb_data_pending_writes', C['out'], 'Writes'),
+				stack('innodb_data_pending_fsyncs', C['dorange'], 'Fsyncs')])]),
+		mysql_query('mysql_server_flavor', 'MySQL Server Specific', 'mysql',
+			['innodb_rows_read', 'innodb_rows_inserted', 'innodb_rows_updated', 'innodb_rows_deleted',
+				'innodb_checkpoint_age', 'innodb_checkpoint_max_age', 'memory_used'],
+			[mysql_graph('mysql_innodb_rows', 'MySQL InnoDB Row Operations', 'rows per second', [
+				area('innodb_rows_read', C['green'], 'Read'), line2('innodb_rows_inserted', C['blue'], 'Inserted'),
+				line2('innodb_rows_updated', C['yellow'], 'Updated'), line2('innodb_rows_deleted', C['red'], 'Deleted')]),
+			mysql_graph('mariadb_checkpoint_age', 'MariaDB InnoDB Checkpoint Age', 'bytes', [
+				area('innodb_checkpoint_age', C['blue'], 'Checkpoint Age'), line2('innodb_checkpoint_max_age', C['red'], 'Maximum')], base=1024),
+			mysql_graph('mariadb_memory', 'MariaDB Memory Used', 'bytes', [area('memory_used', C['teal'], 'Memory Used')], base=1024)]),
+		mysql_query('mysql_innodb_metrics', 'MySQL InnoDB Metrics', 'mysql_innodb',
+			['trx_rseg_history_len', 'lock_deadlocks', 'lock_timeouts', 'lock_row_lock_current_waits', 'lock_row_lock_waits', 'lock_row_lock_time',
+				'log_lsn_checkpoint_age', 'log_max_modified_age_async'],
+			[mysql_graph('mysql_innodb_history', 'MySQL InnoDB History List Length', 'undo log entries', [
+				area('trx_rseg_history_len', C['dorange'], 'History List Length')]),
+			mysql_graph('mysql_innodb_deadlocks', 'MySQL InnoDB Deadlocks and Lock Timeouts', 'per second', [
+				line2('lock_deadlocks', C['red'], 'Deadlocks'), line2('lock_timeouts', C['purple'], 'Lock Wait Timeouts')]),
+			mysql_graph('mysql_innodb_row_lock_waits', 'MySQL InnoDB Row Lock Waits', 'waits', [
+				area('lock_row_lock_current_waits', C['yellow'], 'Waiting Now'), line2('lock_row_lock_waits', C['red'], 'Waits per Second')]),
+			mysql_graph('mysql_innodb_row_lock_time', 'MySQL InnoDB Row Lock Time', 'milliseconds per second', [
+				area('lock_row_lock_time', C['red'], 'Time Waited')]),
+			mysql_graph('mysql_innodb_checkpoint_age', 'MySQL InnoDB Checkpoint Age', 'bytes', [
+				area('log_lsn_checkpoint_age', C['blue'], 'Checkpoint Age'), line2('log_max_modified_age_async', C['red'], 'Async Flush Point')],
+				base=1024)]),
+		mysql_query('mysql_replication', 'MySQL Replication', 'mysql',
+			['slave_seconds_behind_master', 'slave_seconds_behind_source'],
+			[mysql_graph('mysql_replication_lag', 'MySQL Replication Lag', 'seconds', [
+				area('slave_seconds_behind_master', C['dorange'], 'Behind Primary'),
+				area('slave_seconds_behind_source', C['red'], 'Behind Source')])],
+			requires='slave_seconds_behind_master|slave_seconds_behind_source'),
+		mysql_query('mysql_galera', 'MySQL Galera Cluster', 'mysql',
+			['wsrep_cluster_size', 'wsrep_local_recv_queue', 'wsrep_local_send_queue', 'wsrep_flow_control_paused'],
+			[mysql_graph('mysql_galera_size', 'MySQL Galera Cluster Size', 'nodes', [line2('wsrep_cluster_size', C['blue'], 'Nodes')]),
+			mysql_graph('mysql_galera_queues', 'MySQL Galera Queues', 'write sets', [
+				area('wsrep_local_recv_queue', C['in'], 'Receive Queue'), line2('wsrep_local_send_queue', C['out'], 'Send Queue')]),
+			mysql_graph('mysql_galera_flow_control', 'MySQL Galera Flow Control', 'fraction of time paused', [
+				area('wsrep_flow_control_paused', C['red'], 'Paused')], upper=1)],
+			requires='wsrep_local_recv_queue'),
+		mysql_query('mysql_caches', 'MySQL MyISAM and Aria Caches', 'mysql',
+			['key_read_requests', 'key_reads', 'key_write_requests', 'key_writes',
+				'aria_pagecache_read_requests', 'aria_pagecache_reads', 'aria_pagecache_write_requests', 'aria_pagecache_writes'],
+			[mysql_graph('mysql_key_cache', 'MySQL MyISAM Key Cache', 'blocks per second', [
+				area('key_read_requests', C['green'], 'Read Requests'), line2('key_reads', C['red'], 'Disk Reads'),
+				line1('key_write_requests', C['blue'], 'Write Requests'), line1('key_writes', C['dorange'], 'Disk Writes')]),
+			mysql_graph('mariadb_aria_cache', 'MariaDB Aria Page Cache', 'pages per second', [
+				area('aria_pagecache_read_requests', C['green'], 'Read Requests'), line2('aria_pagecache_reads', C['red'], 'Disk Reads'),
+				line1('aria_pagecache_write_requests', C['blue'], 'Write Requests'), line1('aria_pagecache_writes', C['dorange'], 'Disk Writes')])]),
+	],
+})
+
+
+# --------------------------------------------------------------------------
 # XML writers, in Cacti's template export layout
 # --------------------------------------------------------------------------
 
@@ -1265,10 +1448,34 @@ def resource_xml(dev, q):
 	return out
 
 
+def included_devices(dev):
+	"""The Device Templates that dev includes.  An include is one level deep, so a
+	typo or a nested include would lose objects without notice; both are errors."""
+	parts = []
+
+	for key in dev.get('include', []):
+		found = [d for d in DEVICES if d['key'] == key]
+
+		if not found:
+			raise ValueError('%s includes the unknown Device Template %s' % (dev['key'], key))
+
+		if found[0].get('include'):
+			raise ValueError('%s includes %s, which includes others; includes are one level deep' % (dev['key'], key))
+
+		parts.append(found[0])
+
+	return parts
+
+
 def host_template(dev):
 	hash32  = h('host_template', dev['key'])
-	graphs  = [ref('graph_template', h('graph_template', '%s:%s:%s' % (dev['key'], dt['key'], g['key']))) for dt in dev['data'] for g in dt['graphs']]
-	queries = [ref('data_query', h('data_query', '%s:%s' % (dev['key'], q['key']))) for q in dev['queries']]
+	graphs  = []
+	queries = []
+
+	# A Device Template that includes another refers to that template's objects instead of copying them
+	for part in included_devices(dev) + [dev]:
+		graphs  += [ref('graph_template', h('graph_template', '%s:%s:%s' % (part['key'], dt['key'], g['key']))) for dt in part['data'] for g in dt['graphs']]
+		queries += [ref('data_query', h('data_query', '%s:%s' % (part['key'], q['key']))) for q in part['queries']]
 
 	if dev.get('apps'):
 		queries += [ref('data_query', h('data_query', '%s:%s' % (APPS['key'], q['key']))) for q in APPS['queries']]

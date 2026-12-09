@@ -1,0 +1,55 @@
+<interface>
+	<name>Telegraf - MySQL Server Specific</name>
+	<description>The MySQL Server Specific that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<innodb_rows_read>
+			<name>innodb_rows_read</name>
+			<direction>output</direction>
+			<query_name>innodb_rows_read</query_name>
+		</innodb_rows_read>
+		<innodb_rows_inserted>
+			<name>innodb_rows_inserted</name>
+			<direction>output</direction>
+			<query_name>innodb_rows_inserted</query_name>
+		</innodb_rows_inserted>
+		<innodb_rows_updated>
+			<name>innodb_rows_updated</name>
+			<direction>output</direction>
+			<query_name>innodb_rows_updated</query_name>
+		</innodb_rows_updated>
+		<innodb_rows_deleted>
+			<name>innodb_rows_deleted</name>
+			<direction>output</direction>
+			<query_name>innodb_rows_deleted</query_name>
+		</innodb_rows_deleted>
+		<innodb_checkpoint_age>
+			<name>Redo written since the last checkpoint (MariaDB)</name>
+			<direction>output</direction>
+			<query_name>innodb_checkpoint_age</query_name>
+		</innodb_checkpoint_age>
+		<innodb_checkpoint_max_age>
+			<name>Checkpoint age at which InnoDB flushes synchronously (MariaDB)</name>
+			<direction>output</direction>
+			<query_name>innodb_checkpoint_max_age</query_name>
+		</innodb_checkpoint_max_age>
+		<memory_used>
+			<name>Memory allocated by the server (MariaDB)</name>
+			<direction>output</direction>
+			<query_name>memory_used</query_name>
+		</memory_used>
+	</fields>
+</interface>

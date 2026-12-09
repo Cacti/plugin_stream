@@ -1,0 +1,60 @@
+<interface>
+	<name>Telegraf - MySQL InnoDB Metrics</name>
+	<description>The MySQL InnoDB Metrics that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql_innodb</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<trx_rseg_history_len>
+			<name>Undo log entries not yet purged: the InnoDB history list length</name>
+			<direction>output</direction>
+			<query_name>trx_rseg_history_len</query_name>
+		</trx_rseg_history_len>
+		<lock_deadlocks>
+			<name>lock_deadlocks</name>
+			<direction>output</direction>
+			<query_name>lock_deadlocks</query_name>
+		</lock_deadlocks>
+		<lock_timeouts>
+			<name>lock_timeouts</name>
+			<direction>output</direction>
+			<query_name>lock_timeouts</query_name>
+		</lock_timeouts>
+		<lock_row_lock_current_waits>
+			<name>lock_row_lock_current_waits</name>
+			<direction>output</direction>
+			<query_name>lock_row_lock_current_waits</query_name>
+		</lock_row_lock_current_waits>
+		<lock_row_lock_waits>
+			<name>lock_row_lock_waits</name>
+			<direction>output</direction>
+			<query_name>lock_row_lock_waits</query_name>
+		</lock_row_lock_waits>
+		<lock_row_lock_time>
+			<name>Time spent waiting for row locks</name>
+			<direction>output</direction>
+			<query_name>lock_row_lock_time</query_name>
+		</lock_row_lock_time>
+		<log_lsn_checkpoint_age>
+			<name>Current LSN minus the LSN of the last checkpoint (MySQL, module_log)</name>
+			<direction>output</direction>
+			<query_name>log_lsn_checkpoint_age</query_name>
+		</log_lsn_checkpoint_age>
+		<log_max_modified_age_async>
+			<name>Checkpoint age at which InnoDB starts asynchronous flushing (MySQL, module_log)</name>
+			<direction>output</direction>
+			<query_name>log_max_modified_age_async</query_name>
+		</log_max_modified_age_async>
+	</fields>
+</interface>

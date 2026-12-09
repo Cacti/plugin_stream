@@ -1,0 +1,31 @@
+<interface>
+	<name>Telegraf - MySQL Replication</name>
+	<description>The MySQL Replication that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+		<requires>slave_seconds_behind_master|slave_seconds_behind_source</requires>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<slave_seconds_behind_master>
+			<name>slave_seconds_behind_master</name>
+			<direction>output</direction>
+			<query_name>slave_seconds_behind_master</query_name>
+		</slave_seconds_behind_master>
+		<slave_seconds_behind_source>
+			<name>Replication lag reported by SHOW REPLICA STATUS (gather_replica_status)</name>
+			<direction>output</direction>
+			<query_name>slave_seconds_behind_source</query_name>
+		</slave_seconds_behind_source>
+	</fields>
+</interface>
