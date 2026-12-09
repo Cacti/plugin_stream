@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-07 10:28-0500\n"
+"POT-Creation-Date: 2026-12-08 13:59-0500\n"
 "PO-Revision-Date: 2024-11-12 14:49-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -107,15 +107,54 @@ msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti
 msgstr ""
 
 #: includes/functions.php
-msgid "An HTTP/HTTPS receiver needs a Bearer Token before it accepts data."
+msgid "None"
+msgstr ""
+
+#: includes/functions.php stream_receivers.php
+msgid "API Key"
 msgstr ""
 
 #: includes/functions.php
-msgid "An MQTT or AMQP receiver needs a broker User Name and Password before it accepts data."
+#, fuzzy
+#| msgid "User Password"
+msgid "User Name and Password"
+msgstr "사용자 암호"
+
+#: includes/functions.php stream_receivers.php
+#, php-format
+msgid "A %s receiver cannot use the %s Authentication Method."
 msgstr ""
 
 #: includes/functions.php
-msgid "An MQTT or AMQP receiver may not use the default guest/guest broker credentials."
+msgid "A receiver using an API Key needs the API Key before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver using a User Name and Password needs both before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver may not use the default guest/guest credentials."
+msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+#| msgid "Silent"
+msgid "Set"
+msgstr "무응답"
+
+#: includes/functions.php
+msgid "Clear the stored value"
+msgstr ""
+
+#: includes/functions.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_providers.php stream_receivers.php
+#: stream_templates.php
+msgid "Clear"
+msgstr "지우기"
+
+#: includes/functions.php
+msgid "Not Set"
 msgstr ""
 
 #: includes/status.php stream_receivers.php
@@ -244,6 +283,14 @@ msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Da
 msgstr "스트림 장치를 Cacti에 추가하려면 이 확인란을 선택하십시오.  데이터 스트림 > 장치 규칙에서 새 장치의 장치 템플릿, 사이트, 위치 및 기타 값을 결정하거나 송신자를 무시합니다."
 
 #: setup.php
+msgid "Maximum New Devices per Hour"
+msgstr ""
+
+#: setup.php
+msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgstr ""
+
+#: setup.php
 msgid "Create Graphs from Stream Data"
 msgstr "스트림 데이터에서 그래프 생성"
 
@@ -348,6 +395,11 @@ msgstr "이 시간 동안 데이터가 도착하지 않으면 스트림 장치�
 #, php-format
 msgid "Stream Setting (%s)"
 msgstr "스트림 설정(%s)"
+
+#: stream.php
+#, php-format
+msgid "WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s"
+msgstr ""
 
 #: stream.php
 msgid "Unsupported Stream Feed"
@@ -462,11 +514,6 @@ msgstr "기본값"
 #: stream_providers.php stream_receivers.php stream_templates.php
 msgid "Go"
 msgstr "가기"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
-msgid "Clear"
-msgstr "지우기"
 
 #: stream_data_sources.php
 #, php-format
@@ -896,6 +943,11 @@ msgid "The %s Provider cannot receive data over %s."
 msgstr "%s 공급자는 %s(으)로 데이터를 받을 수 없습니다."
 
 #: stream_providers.php
+#, php-format
+msgid "%d Stream Receivers of this Provider were disabled: only hashes of their HTTP/HTTPS credentials are kept, and a broker needs the credentials themselves.  Enter them again under Data Streams > Receivers."
+msgstr ""
+
+#: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "'계속'을 클릭하여 다음 스트림 공급자를 삭제합니다."
@@ -1125,13 +1177,38 @@ msgid "No Stream Providers Found"
 msgstr "스트림 공급자를 찾을 수 없습니다"
 
 #: stream_receivers.php
+#, php-format
+msgid "%s is not an address or a network in CIDR notation."
+msgstr ""
+
+#: stream_receivers.php
+msgid "The API Key may be at most 1024 characters long."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+#| msgid "User Password"
+msgid "Password"
+msgstr "사용자 암호"
+
+#: stream_receivers.php
+#, php-format
+msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
+msgstr ""
+
+#: stream_receivers.php
+#, php-format
+msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
+msgstr ""
+
+#: stream_receivers.php
 #, fuzzy, php-format
 msgid "The Stream Receiver was saved disabled.  %s"
 msgstr "스트림 수신기 [편집: %s]"
 
 #: stream_receivers.php
 #, php-format
-msgid "These Stream Receivers stay disabled until they have a Bearer Token or broker credentials: %s"
+msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
 msgstr ""
 
 #: stream_receivers.php
@@ -1193,19 +1270,27 @@ msgid "The server port to connect to.  For a UDP receiver, the port to listen on
 msgstr "연결할 서버 포트입니다.  UDP 수신기의 경우 수신 대기할 포트이며, statsd는 8125를 사용합니다."
 
 #: stream_receivers.php
+msgid "Authentication Method"
+msgstr ""
+
+#: stream_receivers.php
+msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
+msgstr ""
+
+#: stream_receivers.php
 msgid "User Name"
 msgstr "사용자 이름"
 
 #: stream_receivers.php
-msgid "The user name for the connection if any."
-msgstr "연결의 사용자 이름(있는 경우)입니다."
+msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
+msgstr ""
 
 #: stream_receivers.php
-msgid "User Password"
-msgstr "사용자 암호"
+msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
+msgstr ""
 
 #: stream_receivers.php
-msgid "The broker password.  MQTT and AMQP receivers need a User Name and Password, other than guest/guest, before they accept data.  The stored password is never shown; leave the field blank to keep it."
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
 msgstr ""
 
 #: stream_receivers.php
@@ -1217,21 +1302,32 @@ msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate ag
 msgstr ""
 
 #: stream_receivers.php
+#, fuzzy
+#| msgid "No Device"
+msgid "Allowed Devices"
+msgstr "장치 없음"
+
+#: stream_receivers.php
+msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+#| msgid "Address Networks"
+msgid "Allowed Networks"
+msgstr "주소 네트워크"
+
+#: stream_receivers.php
+msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
+msgstr ""
+
+#: stream_receivers.php
 msgid "Connection Topic"
 msgstr "연결 토픽"
 
 #: stream_receivers.php
 msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
 msgstr "MQTT의 경우 토픽이며 수신기는 <topic>/#을 구독합니다.  AMQP의 경우 익스체인지이며 수신기는 #으로 큐를 바인딩합니다."
-
-#: stream_receivers.php
-msgid "Bearer Token"
-msgstr "Bearer 토큰"
-
-#: stream_receivers.php
-#, fuzzy
-msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
-msgstr "HTTP/HTTPS 공급자의 경우 모든 요청이 'Authorization: Bearer <token>' 헤더로 제시해야 하는 선택적 토큰입니다.  비워 두면 토큰 없는 요청을 허용합니다."
 
 #: stream_receivers.php
 msgid "collectd Sends Rates"
@@ -1724,6 +1820,16 @@ msgstr "기본 제공"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "스트림 데이터 템플릿 또는 스트림 데이터 쿼리의 그래프 템플릿이 없습니다"
+
+#~ msgid "The user name for the connection if any."
+#~ msgstr "연결의 사용자 이름(있는 경우)입니다."
+
+#~ msgid "Bearer Token"
+#~ msgstr "Bearer 토큰"
+
+#, fuzzy
+#~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
+#~ msgstr "HTTP/HTTPS 공급자의 경우 모든 요청이 'Authorization: Bearer <token>' 헤더로 제시해야 하는 선택적 토큰입니다.  비워 두면 토큰 없는 요청을 허용합니다."
 
 #~ msgid "The users password for the connection if any."
 #~ msgstr "연결에 대한 사용자 암호(있는 경우)입니다."
