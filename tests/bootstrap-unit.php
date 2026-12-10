@@ -135,7 +135,7 @@ if (!function_exists('stream_test_reset_db')) {
 		$GLOBALS['__test_columns'] = array();
 		$GLOBALS['__test_request'] = array();
 
-		unset($GLOBALS['__test_db_affected_rows']);
+		unset($GLOBALS['__test_db_affected_rows'], $GLOBALS['__test_theme'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_allowed_devices_call'], $GLOBALS['__test_filter_request']);
 
 		// Answers cached by the plugin must not carry from one test to the next
 		if (function_exists('stream_cache_reset')) {
@@ -324,6 +324,34 @@ if (!function_exists('html_escape')) {
 	}
 }
 
+// The theme, and the Devices get_allowed_devices() returns, a test sets in
+// $GLOBALS['__test_theme'] and $GLOBALS['__test_allowed_devices']
+if (!function_exists('get_selected_theme')) {
+	function get_selected_theme() {
+		return $GLOBALS['__test_theme'] ?? 'modern';
+	}
+}
+
+if (!function_exists('get_allowed_devices')) {
+	function get_allowed_devices($sql_where = '', $sql_order = 'description', $sql_limit = '', &$total_rows = 0) {
+		$GLOBALS['__test_allowed_devices_call'] = array('where' => $sql_where, 'order' => $sql_order, 'limit' => $sql_limit);
+
+		return $GLOBALS['__test_allowed_devices'] ?? array();
+	}
+}
+
+if (!function_exists('strip_domain')) {
+	function strip_domain($hostname) {
+		return $hostname;
+	}
+}
+
+if (!function_exists('db_qstr')) {
+	function db_qstr($string) {
+		return "'" . addslashes((string) $string) . "'";
+	}
+}
+
 if (!function_exists('__')) {
 	function __($text, ...$args) {
 		return $text;
@@ -420,8 +448,9 @@ if (!function_exists('get_md5_include_css')) {
 }
 
 if (!function_exists('get_filter_request_var')) {
+	// Filtered request variables a test sends, kept apart from $GLOBALS['__test_request']
 	function get_filter_request_var($name) {
-		return '';
+		return $GLOBALS['__test_filter_request'][$name] ?? '';
 	}
 }
 

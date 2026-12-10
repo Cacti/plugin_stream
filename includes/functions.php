@@ -2441,10 +2441,14 @@ function stream_status_styles(): void {
  * as html_host_filter() decides: always on Cacti 1.3, and on 1.2 unless the
  * Classic theme, which has no select2, or the Autocomplete setting is off.
  *
+ * @param string|null $version The Cacti version, CACTI_VERSION when null.
+ *
  * @return bool True for the autocomplete dropdown.
  */
-function stream_autocomplete_enabled(): bool {
-	if (version_compare(CACTI_VERSION, '1.3.0', '>=')) {
+function stream_autocomplete_enabled(?string $version = null): bool {
+	$version = $version ?? (defined('CACTI_VERSION') ? CACTI_VERSION : '1.3.0');
+
+	if (version_compare($version, '1.3.0', '>=')) {
 		return true;
 	}
 
@@ -2457,17 +2461,19 @@ function stream_autocomplete_enabled(): bool {
  * $action for the matches of what is typed; otherwise a dropdown of every
  * value $options returns.
  *
- * @param string   $id       The element id and request variable.
- * @param string   $action   The page action that prints the matches as JSON.
- * @param string   $selected The chosen value, -1 for All.
- * @param string   $label    The label of the chosen value.
- * @param callable $options  Returns value => label of every choice, only
- *                           called without autocomplete.
+ * @param string    $id           The element id and request variable.
+ * @param string    $action       The page action that prints the matches as JSON.
+ * @param string    $selected     The chosen value, -1 for All.
+ * @param string    $label        The label of the chosen value.
+ * @param callable  $options      Returns value => label of every choice, only
+ *                                called without autocomplete.
+ * @param bool|null $autocomplete Whether to autocomplete, as
+ *                                stream_autocomplete_enabled() decides when null.
  *
  * @return void
  */
-function stream_device_filter(string $id, string $action, string $selected, string $label, callable $options): void {
-	if (stream_autocomplete_enabled()) {
+function stream_device_filter(string $id, string $action, string $selected, string $label, callable $options, ?bool $autocomplete = null): void {
+	if ($autocomplete ?? stream_autocomplete_enabled()) {
 		print "<select id='" . html_escape($id) . "' name='" . html_escape($id) . "' class='select2-callback' data-action='" . html_escape($action) . "'>";
 		print "<option value='" . html_escape($selected) . "' selected>" . html_escape($selected == '-1' ? __('All', 'stream') : $label) . '</option>';
 		print '</select>';
