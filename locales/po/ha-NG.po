@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-08 13:59-0500\n"
+"POT-Creation-Date: 2026-12-09 21:41-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Hausa <developers@cacti.net>\n"
@@ -105,11 +105,11 @@ msgstr "Matsar da wannan Na'ura ta kai tsaye tsakanin Masu Tattara Bayanai zai t
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: includes/functions.php
+#: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
 
-#: includes/functions.php stream_receivers.php
+#: includes/functions.php stream_api_keys.php stream_receivers.php
 msgid "API Key"
 msgstr ""
 
@@ -147,13 +147,94 @@ msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_providers.php stream_receivers.php
-#: stream_templates.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Clear"
 msgstr "Share"
 
 #: includes/functions.php
 msgid "Not Set"
+msgstr ""
+
+#: includes/functions.php
+msgid "Device Automation is off, so new senders do not become Devices and Device Rules are not used."
+msgstr ""
+
+#: includes/functions.php
+msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "An kashe"
+
+#: includes/functions.php
+msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
+msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Provider Disabled"
+msgstr "An Kashe Na'ura"
+
+#: includes/functions.php
+msgid "Blocked"
+msgstr ""
+
+#: includes/functions.php
+msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+msgstr ""
+
+#: includes/functions.php
+msgid "Standby"
+msgstr ""
+
+#: includes/functions.php
+msgid "The web server receives its streams, so it is up while the web server is."
+msgstr ""
+
+#: includes/functions.php
+msgid "Up"
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Running"
+msgstr ""
+
+#: includes/functions.php
+msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Responding"
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Process %s has not reported for %s."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Process %s, running since %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/install.php
+#, php-format
+msgid "The Stream Data Query files could not be copied to Cacti's resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes."
+msgstr ""
+
+#: includes/install.php
+msgid "The Stream Device Templates are being imported in the background.  They appear under Templates > Device in a few minutes, and the Cacti log tells when the import ends."
+msgstr ""
+
+#: includes/install.php
+msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
 #: includes/status.php stream_receivers.php
@@ -175,6 +256,14 @@ msgstr "Awa %d"
 #, php-format
 msgid "%d Hours"
 msgstr "Awanni %d"
+
+#: includes/status.php
+msgid "And - Down when its Stream data is silent"
+msgstr ""
+
+#: includes/status.php
+msgid "Or - Up while its Stream data arrives"
+msgstr ""
 
 #: includes/status.php
 msgid "1 Hour"
@@ -209,11 +298,12 @@ msgstr "Rafukan Bayanai"
 msgid "Providers"
 msgstr "Masu Ba da Sabis"
 
-#: setup.php stream_receivers.php
+#: setup.php stream_api_keys.php stream_receivers.php
 msgid "Receivers"
 msgstr "Masu Karɓa"
 
-#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+#: setup.php stream_devices.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php
 msgid "Devices"
 msgstr "Na'urori"
 
@@ -221,23 +311,35 @@ msgstr "Na'urori"
 msgid "Data Sources"
 msgstr "Tusoshin Bayanai"
 
-#: setup.php
-msgid "Device Rules"
-msgstr "Ƙa'idojin Na'ura"
-
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Samfura"
 
-#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Metrics"
+#: setup.php
+msgid "Device Rules"
+msgstr "Ƙa'idojin Na'ura"
+
+#: setup.php
+#, fuzzy
+#| msgid "Device Rules"
+msgid "Device Metrics"
+msgstr "Ƙa'idojin Na'ura"
+
+#: setup.php
+#, fuzzy
+#| msgid "Metrics"
+msgid "All Metrics"
 msgstr "Ma'aunai"
+
+#: setup.php
+msgid "API Keys"
+msgstr ""
 
 #: setup.php
 msgid "System Administration"
 msgstr "Gudanar da Tsari"
 
-#: setup.php stream_providers.php stream_receivers.php
+#: setup.php stream_providers.php
 msgid "Stream Providers"
 msgstr "Masu Ba da Sabis na Rafi"
 
@@ -264,6 +366,24 @@ msgstr "(gyara)"
 #: setup.php
 msgid "Actions"
 msgstr "Ayyuka"
+
+#: setup.php stream_metrics.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Stream Device Metrics"
+msgstr "Ƙa'idojin Na'urar Rafi"
+
+#: setup.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Metrics"
+msgid "All Stream Metrics"
+msgstr "Ma'aunan Rafi"
+
+#: setup.php stream_api_keys.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream API Keys"
+msgstr "Masu Ba da Sabis na Rafi"
 
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
@@ -302,7 +422,9 @@ msgid "Keep Latest Metric Values"
 msgstr "Ajiye Sabbin Ƙimomin Ma'auni"
 
 #: setup.php
-msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+#, fuzzy
+#| msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
 msgstr "Ana ajiye sabuwar ƙimar kowane ma'auni don shafukan Na'urori, Ma'aunai da tambayoyin bayanai.  Ƙimomin da suka daina isowa ana cire su bayan wannan tsawon lokaci.  Misalin Tambayar Bayanan Rafi da ya daina aika rahoto yana rasa fihirisarsa a lokacin, kuma jadawalansa su zama marayu, kamar yadda yake idan fihirisar SNMP ta ɓace."
 
 #: setup.php
@@ -318,7 +440,9 @@ msgid "Stream Device Down Timeout"
 msgstr "Ƙarewar Lokaci na Rashin Aikin Na'urar Rafi"
 
 #: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
 msgstr "Na'urar Rafi ba ta aiki idan ba a karɓi wani bayani daga gare ta ba na tsawon wannan lokaci.  Kowace Na'ura za ta iya maye gurbin wannan.  Kamar yadda yake ga Na'urorin da ake tattarawa, Adadin Gazawar Ping da na Farfaɗowa a ƙarƙashin Saituna > Mai Tattara Bayanai za su yi aiki, bincike ɗaya a kowane zagayen tattarawa."
 
 #: setup.php
@@ -387,13 +511,23 @@ msgid "Stream"
 msgstr "Rafi (Stream)"
 
 #: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
 msgstr "Na'urar Rafi ba ta aiki idan ba a karɓi wani bayani daga gare ta ba na tsawon wannan lokaci.  A kan Na'urar da ake tattarawa wadda masu aikawa ke ciyar da ita ma, tushen bayanansu za su yi shiru bayan wannan lokaci, abin da thold ke nunawa a matsayin rashin samuwa; mai tattarawa (poller) ne har yanzu ke yanke hukunci ko Na'urar tana aiki."
 
 #: setup.php
 #, php-format
 msgid "Stream Setting (%s)"
 msgstr "Saitin Rafi (%s)"
+
+#: setup.php
+msgid "Stream Availability"
+msgstr ""
+
+#: setup.php
+msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
+msgstr ""
 
 #: stream.php
 #, php-format
@@ -461,8 +595,119 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
+#: stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: stream_api_keys.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Delete"
+msgstr "Share"
+
+#: stream_api_keys.php
+msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgstr[0] "Danna 'Ci gaba' don kwafin wannan Ƙa'idar Na'urar Rafi da ke ƙasa.  Kwafin zai kasance a kashe."
+msgstr[1] "Danna 'Ci gaba' don kwafin waɗannan Ƙa'idojin Na'urar Rafi da ke ƙasa.  Kwafe-kwafen za su kasance a kashe."
+
+#: stream_api_keys.php
+msgid "Refresh one API Key at a time, as its new key is shown only once."
+msgstr ""
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Cancel"
+msgstr "Soke"
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Continue"
+msgstr "Ci gaba"
+
+#: stream_api_keys.php
+#, php-format
+msgid "New API Key: %s"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Senders present it as a bearer token, for example in Telegraf:"
+msgstr ""
+
+#: stream_api_keys.php stream_rules.php
+msgid "Name"
+msgstr "Suna"
+
+#: stream_api_keys.php
+msgid "A name for this key, such as the senders that use it."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "API Key [edit: %s]"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "API Key [new]"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The key is generated when you save, and shown once."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Key"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Created By"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Created"
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Refreshed"
+msgstr "Karɓa na Ƙarshe"
+
+#: stream_api_keys.php stream_data_sources.php stream_providers.php
+#: stream_receivers.php
+msgid "Never"
+msgstr "Ba a Taɓa Ba"
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Stream API Keys"
+msgstr "Babu Tusoshin Bayanai na Rafi"
+
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_templates.php
+#: stream_metrics_inbound.php stream_templates.php
 msgid "All"
 msgstr "Duka"
 
@@ -487,7 +732,8 @@ msgid "Device Disabled"
 msgstr "An Kashe Na'ura"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Search"
 msgstr "Bincika"
 
@@ -505,12 +751,14 @@ msgid "Rows"
 msgstr "Layuka"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Default"
 msgstr "Na Asali"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Go"
 msgstr "Tafi"
 
@@ -550,10 +798,6 @@ msgstr "Shiru na Tsawon"
 #: stream_data_sources.php
 msgid "Timeout"
 msgstr "Ƙarewar Lokaci"
-
-#: stream_data_sources.php stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Ba a Taɓa Ba"
 
 #: stream_data_sources.php
 msgid "No Stream Data Sources"
@@ -612,7 +856,7 @@ msgstr "Na'urorin Rafi"
 msgid "Receiver"
 msgstr "Mai Karɓa"
 
-#: stream_devices.php stream_metrics.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
 msgid "Class"
 msgstr "Aji"
 
@@ -632,13 +876,13 @@ msgstr "An Kashe, Ana Ci Gaba da Karɓa"
 msgid "Attached to Polled Devices"
 msgstr "An Haɗa da Na'urorin da Ake Tattarawa"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Set/Refresh Filters"
 msgstr "Saita/Sabunta Matatu"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Clear Filters"
 msgstr "Share Matatu"
 
@@ -649,6 +893,14 @@ msgstr "Sharewa Gaba Ɗaya"
 #: stream_devices.php stream_metrics.php
 msgid "Purge Filters"
 msgstr "Share Matatu Gaba Ɗaya"
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Na'ura (sunan mai masauki)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Sunan mai masauki na wannan Na'ura."
 
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
@@ -677,14 +929,6 @@ msgstr "Mai Tattara Bayanai na Na'urar Cacti.  Na'urar Rafi tana matsar da kanta
 #: stream_devices.php
 msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
 msgstr "Ko Na'urar tana matsawa zuwa wani Mai Tattara Bayanai, ko tana buƙatar kulawa saboda Masu Tattara Bayanai da ke karɓarta ba su yarda da juna ba.  Ɗora siginan linzami a kai don ganin cikakken bayani."
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Na'ura (sunan mai masauki)"
-
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Sunan mai masauki na wannan Na'ura."
 
 #: stream_devices.php stream_providers.php
 msgid "ID"
@@ -718,8 +962,15 @@ msgstr "Ajujuwa"
 msgid "The number of current classes stored per interval."
 msgstr "Adadin ajujuwa na yanzu da aka adana a kowace tazara."
 
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_receivers.php
+msgid "Metrics"
+msgstr "Ma'aunai"
+
 #: stream_devices.php
-msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+#, fuzzy
+#| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
 msgstr "Adadin ma'aunai na yanzu da ake adanawa a kowace tazara, da nawa ne babu Samfurin Jadawali da ke amfani da su, waɗanda Rafukan Bayanai > Ma'aunai ke jerawa."
 
 #: stream_devices.php
@@ -730,8 +981,8 @@ msgstr "Sunayen Ajujuwa"
 msgid "The Class Names being fed to the Receiver."
 msgstr "Sunayen Ajujuwan da ake ciyarwa zuwa Mai Karɓa."
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed"
 msgstr "Kallo na Ƙarshe"
 
@@ -769,6 +1020,12 @@ msgid "Several Devices Match"
 msgstr "Na'urori da Yawa Sun Dace"
 
 #: stream_devices.php
+#, fuzzy
+#| msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgid "A new Device for this sender is created on the Data Collector that receives it."
+msgstr "Mai Tattara Bayanai na Na'urar Cacti.  Na'urar Rafi tana matsar da kanta zuwa Mai Tattara Bayanai da ke karɓar bayananta."
+
+#: stream_devices.php
 msgid "Detached"
 msgstr "An Raba"
 
@@ -777,8 +1034,20 @@ msgid "Telemetry Silent"
 msgstr "Telemetry Ta Yi Shiru"
 
 #: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
+msgstr "Ba a karɓi komai ba na tsawon %s.  Mai tattarawa (poller) ne har yanzu ke yanke hukunci ko Na'urar tana aiki."
+
+#: stream_devices.php
 #, php-format
-msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
 msgstr "Ba a karɓi komai ba na tsawon %s.  Mai tattarawa (poller) ne har yanzu ke yanke hukunci ko Na'urar tana aiki."
 
 #: stream_devices.php
@@ -804,17 +1073,24 @@ msgid "%s values discarded, the last %s ago"
 msgstr "An watsar da ƙimomi %s, na ƙarshe %s da suka wuce"
 
 #: stream_devices.php
-msgid "Disabled"
-msgstr "An kashe"
-
-#: stream_devices.php
-#, php-format
-msgid "%d without a template"
-msgstr "%d ba tare da samfuri ba"
+#, fuzzy, php-format
+#| msgid "Template"
+msgid "%d No Template"
+msgstr "Samfuri"
 
 #: stream_devices.php
 msgid "Metrics no Graph Template uses"
 msgstr "Ma'aunai da babu Samfurin Jadawali da ke amfani da su"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Ignored"
+msgid "%d Ignored"
+msgstr "An Yi Watsi"
+
+#: stream_devices.php
+msgid "Metrics ignored on Data Streams > All Metrics"
+msgstr ""
 
 #: stream_devices.php
 msgid "Detach from its Device"
@@ -829,8 +1105,15 @@ msgid "No Stream Devices Found"
 msgstr "Ba a Samu Na'urorin Rafi Ba"
 
 #: stream_metrics.php
-msgid "Stream Metrics"
-msgstr "Ma'aunan Rafi"
+#, fuzzy
+#| msgid "Field Name"
+msgid "Field"
+msgstr "Sunan Fili"
+
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Mai Ba da Sabis"
 
 #: stream_metrics.php
 msgid "Template"
@@ -852,7 +1135,7 @@ msgstr "Tazara"
 msgid "The stream interval provided by the stream provider."
 msgstr "Tazarar rafi da mai ba da sabis na rafi ya bayar."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Data Source Type"
 msgstr "Nau'in Tushen Bayanai"
 
@@ -872,7 +1155,7 @@ msgstr "Fihirisa"
 msgid "The Class Index of this Metric."
 msgstr "Fihirisar Aji ta wannan Ma'auni."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Field Name"
 msgstr "Sunan Fili"
 
@@ -897,36 +1180,117 @@ msgid "The Value that was stored for the Metric."
 msgstr "Ƙimar da aka adana don wannan Ma'auni."
 
 #: stream_metrics.php
-msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+#, fuzzy
+#| msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates, or whether it is ignored on Data Streams > All Metrics.  The Stream poller checks new metrics once a polling cycle."
 msgstr "Ko akwai Samfurin Jadawali da ke adana wannan ma'auni, da ko an haɗa shi da mai ba da sabis a Rafukan Bayanai > Samfura.  Mai tattarawa na Rafi yana duba sababbin ma'aunai sau ɗaya a kowane zagayen tattarawa."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Stream Metrics Found"
 msgstr "Ba a Samu Ma'aunan Rafi Ba"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Graph Template"
 msgstr "Babu Samfurin Jadawali"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "Tusoshin Bayanai na Rafi"
+
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Template Not Associated"
 msgstr "Ba a Haɗa Samfuri Ba"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Graphed"
 msgstr "An Yi Jadawali"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Device"
 msgstr "Babu Na'ura"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Not Checked Yet"
 msgstr "Ba a Duba Ba Tukuna"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Delete"
-msgstr "Share"
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Ignored"
+msgid "Ignore"
+msgstr "An Yi Watsi"
+
+#: stream_metrics_inbound.php
+msgid "Stop Ignoring"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Click 'Continue' to ignore the following Metric on every Device.  It is shown as an Ignored Data Source instead of No Graph Template."
+msgid_plural "Click 'Continue' to ignore the following Metrics on every Device.  They are shown as an Ignored Data Source instead of No Graph Template."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Click 'Continue' to Delete the following Stream Provider."
+#| msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgid "Click 'Continue' to stop ignoring the following Metric."
+msgid_plural "Click 'Continue' to stop ignoring the following Metrics."
+msgstr[0] "Danna 'Ci gaba' don Share wannan Mai Ba da Sabis na Rafi da ke ƙasa."
+msgstr[1] "Danna 'Ci gaba' don Share duka waɗannan Masu Ba da Sabis na Rafi da ke ƙasa."
+
+#: stream_metrics_inbound.php
+msgid "The provider that sends this metric, whichever Receiver it arrives on."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "The Data Class of the metric, such as a Telegraf measurement."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Field Name for this Metric."
+msgid "The Field Name of the metric."
+msgstr "Sunan Fili na wannan Ma'auni."
+
+#: stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: stream_metrics_inbound.php
+msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The storage type for the Data Source provided by the stream provider."
+msgid "The storage type the provider gives the metric."
+msgstr "Nau'in ajiya na Tushen Bayanai da mai ba da sabis na rafi ya bayar."
+
+#: stream_metrics_inbound.php
+msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Instances"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Class Index of this Metric."
+msgid "The last time any sender reported this metric."
+msgstr "Fihirisar Aji ta wannan Ma'auni."
+
+#: stream_metrics_inbound.php
+msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
+msgstr ""
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Disable"
@@ -951,16 +1315,6 @@ msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Danna 'Ci gaba' don Share wannan Mai Ba da Sabis na Rafi da ke ƙasa."
 msgstr[1] "Danna 'Ci gaba' don Share duka waɗannan Masu Ba da Sabis na Rafi da ke ƙasa."
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Cancel"
-msgstr "Soke"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Continue"
-msgstr "Ci gaba"
 
 #: stream_providers.php
 msgid "Delete Stream Provider"
@@ -1003,10 +1357,6 @@ msgstr "Sunan wannan Mai Ba da Sabis."
 #: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Sabon Mai Ba da Sabis na Rafi"
-
-#: stream_providers.php stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "Mai Ba da Sabis"
 
 #: stream_providers.php
 msgid "The Provider plugin to use to process incoming data."
@@ -1120,6 +1470,10 @@ msgstr "Mai Ba da Sabis na Rafi [sabo]"
 #: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "Ana Amfani da Shi"
+
+#: stream_providers.php
+msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
+msgstr ""
 
 #: stream_providers.php
 msgid "The name of this Stream Provider."
@@ -1301,7 +1655,7 @@ msgid "The password that goes with the User Name; it may not be guest when the U
 msgstr ""
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
 msgstr ""
 
 #: stream_receivers.php
@@ -1387,12 +1741,25 @@ msgid "Stream Receiver [new]"
 msgstr "Mai Karɓar Rafi [sabo]"
 
 #: stream_receivers.php
+#, php-format
+msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
+msgstr ""
+
+#: stream_receivers.php
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
 msgstr "Ba za a iya share Masu Ba da Sabis da ake amfani da su ba.  Ana amfani da shi na nufin cewa wani Jadawali ko Samfurin Jadawali yana nuni zuwa gare shi."
 
 #: stream_receivers.php
 msgid "Is this Stream Receiver Enabled?"
 msgstr "Shin An Kunna wannan Mai Karɓar Rafi?"
+
+#: stream_receivers.php
+msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
+msgstr ""
 
 #: stream_receivers.php
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
@@ -1457,10 +1824,6 @@ msgstr "Maye gurbi: |host|, |host:N| (kama ta N ta tsarin sunan mai masauki), |a
 #: stream_rules.php
 msgid "Rule"
 msgstr "Ƙa'ida"
-
-#: stream_rules.php
-msgid "Name"
-msgstr "Suna"
 
 #: stream_rules.php
 msgid "A name for this rule."
@@ -1676,6 +2039,12 @@ msgid "Senders This Rule Matches"
 msgstr "Masu Aikawa da Wannan Ƙa'ida Ta Dace da Su"
 
 #: stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "Mai Aikawa"
+
+#: stream_rules.php
 msgid "Sender"
 msgstr "Mai Aikawa"
 
@@ -1822,7 +2191,9 @@ msgid "Not Associated"
 msgstr "Ba a Haɗa Ba"
 
 #: stream_templates.php
-msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+#, fuzzy
+#| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "Mai tattarawa na Rafi yana ƙirƙirar jadawalan Na'ura da zarar bayanansu sun iso, amma sai na Samfuran Jadawalai da aka haɗa da mai ba da sabis a nan kawai.  Bar Samfurin Jadawali da kake ci gaba da ginawa a matsayin Ba a Haɗa Ba, sannan ka Haɗa shi idan ya shirya.  Ana haɗa Samfuran Jadawalai na Samfuran Na'ura na ƙarin manhajar kanta lokacin da aka shigo da su.  Rafukan Bayanai > Ma'aunai yana jera bayanan da babu Samfurin Jadawali da ke amfani da su."
 
 #: stream_templates.php
@@ -1836,6 +2207,10 @@ msgstr "Na Asali"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "Babu Samfuran Jadawalai na Samfuran Bayanan Rafi ko Tambayoyin Bayanan Rafi"
+
+#, php-format
+#~ msgid "%d without a template"
+#~ msgstr "%d ba tare da samfuri ba"
 
 #~ msgid "The user name for the connection if any."
 #~ msgstr "Sunan mai amfani don haɗin idan akwai."
