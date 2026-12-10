@@ -69,8 +69,14 @@ Over MQTT and AMQP the receiver logs in to the broker with them, so those
 are stored as entered, and moving a receiver from HTTP/HTTPS to a broker
 needs them entered again.
 
-**Data Streams > API Keys** generates HTTP/HTTPS API Keys, as Cacti has no
-key store of its own. Add a key, name it and choose its Receivers; saving
+To set a key on the Receiver itself, which works on every version,
+generate a random one, for example with `openssl rand -base64 32`. An
+HTTP/HTTPS key may use letters, digits and `._~+/=-`. Enter it in the
+Receiver's **API Key** field with Authentication Method **API Key**, and
+give the same key to the senders.
+
+From plugin 1.2.3, **Data Streams > API Keys** generates HTTP/HTTPS API
+Keys, as Cacti has no key store of its own. Add a key, name it and choose its Receivers; saving
 shows the key once, with a Copy button and a Telegraf `outputs.http`
 example, and keeps only its hash, which it gives to those Receivers. The
 list shows each key's prefix (`cacti_stream_<prefix>_…`) to tell keys apart.

@@ -61,8 +61,9 @@ what it looks like, take [a tour of the Data Streams pages](#a-tour-of-the-data-
 ### Secure intake
 
 * HTTP/HTTPS senders authenticate with an API Key or a user name and
-  password; Cacti stores only their hashes. **Data Streams > API Keys**
-  generates keys and gives them to Receivers. See [HTTPS](docs/RECEIVERS.md#https).
+  password; Cacti stores only their hashes. From plugin 1.2.3, **Data
+  Streams > API Keys** generates keys and gives them to Receivers. See
+  [HTTPS](docs/RECEIVERS.md#https).
 * Each Receiver can be limited to some Device names and some networks, and
   Device Automation to a number of new Devices per hour. See
   [Which senders a receiver trusts](docs/RECEIVERS.md#which-senders-a-receiver-trusts).
@@ -257,9 +258,14 @@ enabled, and the other Providers left disabled until they are needed.
    finish (`STREAM IMPORT` in the Cacti log).
 2. On **Data Streams > Providers**, select **Telegraf HTTP/HTTPS** and
    enable it.
-3. On **Data Streams > API Keys**, add a key, name it, and choose the
-   **Telegraf HTTP/HTTPS** Receiver. Saving shows the key once, with a
-   **Copy** button and a Telegraf example; Cacti keeps only its hash.
+3. Give the Receiver an API Key; Cacti keeps only its hash.
+   * Plugin 1.2.3 and later: on **Data Streams > API Keys**, add a key,
+     name it, and choose the **Telegraf HTTP/HTTPS** Receiver. Saving shows
+     the key once, with a **Copy** button and a Telegraf example.
+   * Any version: generate a key, for example with `openssl rand -base64 32`
+     (HTTP/HTTPS keys may use letters, digits and `._~+/=-`), and enter it
+     in the **API Key** field of **Telegraf HTTP/HTTPS** on **Data Streams >
+     Receivers**, with Authentication Method **API Key**.
 4. On **Data Streams > Receivers**, enable **Telegraf HTTP/HTTPS**. Its
    Status becomes **Up**. Optionally, set its **Allowed Devices** and
    **Allowed Networks**.
@@ -282,7 +288,8 @@ enable its Receiver, and see [Configuring Receivers](docs/RECEIVERS.md).
 
 ## A tour of the Data Streams pages
 
-The **Data Streams** menu holds every page of the plugin:
+The **Data Streams** menu holds every page of the plugin. The screenshots
+are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 
 | Page | What it is for |
 |------|----------------|
@@ -292,9 +299,9 @@ The **Data Streams** menu holds every page of the plugin:
 | Data Sources | The Stream data sources and whether their data arrives. |
 | Templates | Associate Graph Templates with Providers, so their graphs are created. See [Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data). |
 | Device Rules | Decide what new senders become. See [Device Rules](docs/DEVICES.md#device-rules). |
-| Device Metrics | Each metric each sender reports, and what it is used for. |
-| All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. |
-| API Keys | Generate API Keys for HTTP/HTTPS Receivers. See [HTTPS](docs/RECEIVERS.md#https). |
+| Device Metrics | Each metric each sender reports, and what it is used for. Called Metrics before 1.2.3. |
+| All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. 1.2.3. |
+| API Keys | Generate API Keys for HTTP/HTTPS Receivers. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
 
 **Data Streams > Receivers** shows whether each Receiver takes data now.
 
