@@ -40,8 +40,9 @@ what it looks like, take [a tour of the Data Streams pages](#a-tour-of-the-data-
   the plugin is installed. See [Templates, Graphs and Metrics](docs/TEMPLATES.md).
 * Creates only the graphs whose data arrives, so a host that sends only nginx
   metrics gets no CPU graphs. See [Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data).
-* Shows every metric received, whether a Graph Template uses it, and lets you
-  ignore the ones you do not want graphed. See
+* Shows every metric received and whether a Graph Template uses it, and lets
+  you ignore the ones you never mean to graph, so they stop showing as
+  missing a template. See
   [A tour of the Data Streams pages](#a-tour-of-the-data-streams-pages).
 
 ### Works with the Devices you already poll
@@ -148,6 +149,9 @@ Installing also prepares Cacti for the plugin:
 * It adds a **Default Device Rule**: new Devices take their Site and Location
   from the sender's `site` and `location` tags, and a sender attaches to an
   existing Device whose hostname, description or SNMP System Name it shares.
+  The rule attaches whatever the **Attach to Existing Devices** setting is;
+  edit or disable it to keep senders off polled Devices. See
+  [How a sender finds its Device](docs/DEVICES.md#how-a-sender-finds-its-device).
 * **Enable Device Automation** is on, so senders become Devices as soon as a
   Receiver takes their data.
 * It creates the [built-in Providers and Receivers](#built-in-providers), all
@@ -289,7 +293,7 @@ The **Data Streams** menu holds every page of the plugin:
 | Templates | Associate Graph Templates with Providers, so their graphs are created. See [Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data). |
 | Device Rules | Decide what new senders become. See [Device Rules](docs/DEVICES.md#device-rules). |
 | Device Metrics | Each metric each sender reports, and what it is used for. |
-| All Metrics | Each metric once, across all senders; ignore the ones you do not want graphed. |
+| All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. |
 | API Keys | Generate API Keys for HTTP/HTTPS Receivers. See [HTTPS](docs/RECEIVERS.md#https). |
 
 **Data Streams > Receivers** shows whether each Receiver takes data now.
@@ -314,8 +318,12 @@ graph.
 
 ![Data Streams > All Metrics, listing the metrics no Graph Template uses](docs/images/all-metrics.png)
 
-Select metrics you do not want graphed and choose **Ignore**; they are no
+Select metrics you never mean to graph and choose **Ignore**; they are no
 longer counted as missing a template, for every Device of that Provider.
+Ignoring changes only how a metric is listed: an associated Graph Template
+that stores it still graphs it. To stop graphs, disassociate the Graph
+Template on Data Streams > Templates. See
+[Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data).
 
 ![Ignoring two metrics from Data Streams > All Metrics](docs/images/all-metrics-ignore.png)
 

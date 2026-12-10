@@ -157,11 +157,18 @@ For every batch, a sender is matched to a Device in this order:
 5. **A new Stream Device**, when Device Automation is on and nothing
    matched.
 
-| Attach to Existing Devices | Polled Devices a new sender finds |
+| Attach to Existing Devices | Polled Devices a new sender finds through the setting |
 |----------------------------|-----------------------------------|
-| Never, Only Stream Devices (default) | none; senders only find Stream Devices |
+| Never, Only Stream Devices (default) | none by the setting; Device Rules still apply |
 | By Hostname or Address | hostname is the sender's name or address (step 2) |
 | By Hostname, Address, Description or SNMP System Name | as above, plus description, SNMP system name and fully qualified names (step 4) |
+
+A Device Rule with **Attach To Existing Device** (step 3) applies whatever
+this setting is. The **Default Device Rule** that installing the plugin
+adds attaches by any column to `|host|`, so on a new install senders
+attach to polled Devices whose hostname, description or SNMP System Name
+they share, even with the setting at Never. Edit or disable that rule on
+Data Streams > Device Rules to keep senders off polled Devices.
 
 Only the main Cacti server attaches senders. A sender that reaches only a
 Data Collector that cannot reach the main server is attached once it can.
