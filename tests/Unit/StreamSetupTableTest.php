@@ -109,6 +109,17 @@ it('widens the field columns that older installs created 40 characters wide', fu
 	));
 });
 
+it('looks again at the metrics graphed before their template state was recorded', function () {
+	stream_setup_table();
+
+	$resets = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] === 'db_execute' && strpos($call['sql'], 'UPDATE stream_metrics_last') !== false;
+	}));
+
+	expect($resets)->toHaveCount(1);
+	expect(preg_replace('/\s+/', ' ', $resets[0]['sql']))->toBe('UPDATE stream_metrics_last SET graphed = 0 WHERE host_id > 0 AND graphed = 1 AND template_state = 0');
+});
+
 it('creates every table with the expected primary key', function () {
 	stream_setup_table();
 

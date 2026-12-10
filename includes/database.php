@@ -444,6 +444,13 @@ function stream_setup_table() {
 		api_plugin_db_add_column('stream', 'stream_metrics_last', array('name' => 'template_state', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0', 'after' => 'graphed'));
 	}
 
+	// Metrics looked at before template_state existed are looked at again, or they stay Not Checked Yet
+	db_execute('UPDATE stream_metrics_last
+		SET graphed = 0
+		WHERE host_id > 0
+		AND graphed = 1
+		AND template_state = 0');
+
 	// Graph creation, purging and the statistics read the table by these, not by its primary key
 	foreach (array('graphed_host_id' => 'graphed, host_id', 'host_id' => 'host_id', 'last_observed' => 'last_observed') as $index => $columns) {
 		if (!db_index_exists('stream_metrics_last', $index)) {

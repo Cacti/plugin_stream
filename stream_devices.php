@@ -41,7 +41,11 @@ switch (get_request_var('action')) {
 
 		break;
 	case 'ajax_hosts':
-		get_allowed_ajax_hosts(false, 'applyFilter', 'availability_method != ' . AVAIL_STREAM);
+		stream_ajax_devices('h.availability_method != ' . AVAIL_STREAM, false);
+
+		break;
+	case 'ajax_senders':
+		stream_ajax_senders('stream_hosts');
 
 		break;
 	case 'save':
@@ -277,18 +281,11 @@ function stream_metrics() {
 						<?php print __('Device', 'stream');?>
 					</td>
 					<td>
-						<select id='host' name='host'>
-							<option value='-1'<?php print (get_request_var('host') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
-							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT host FROM stream_hosts ORDER BY host');
-
-							if (cacti_sizeof($hosts)) {
-								foreach ($hosts as $h) {
-									print "<option value='" . html_escape($h['host']) . "'"; if (get_request_var('host') == $h['host']) { print ' selected'; } print '>' . html_escape($h['host']) . '</option>';
-								}
-							}
-							?>
-						</select>
+						<?php
+						stream_device_filter('host', 'ajax_senders', (string) get_request_var('host'), (string) get_request_var('host'), function () {
+							return array_column(db_fetch_assoc('SELECT DISTINCT host FROM stream_hosts ORDER BY host'), 'host', 'host');
+						});
+						?>
 					</td>
 					<td>
 						<?php print __('Receiver', 'stream');?>

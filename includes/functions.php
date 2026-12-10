@@ -2409,21 +2409,21 @@ function stream_receiver_status(array $r, array $primary, array $processes): arr
 }
 
 /**
- * Draws a status as a pill, coloured by the Cacti device status class the
- * status pages already give it.
+ * Draws a status as Cacti's own device status pill (deviceStatus and a
+ * device state class), so each theme draws it as it draws a Device's status.
  *
  * @param string $text  The label.
- * @param string $class deviceUp, deviceRecovering, deviceDown, deviceDisabled,
- *                      deviceUnknown or empty.
+ * @param string $class deviceUp, deviceRecovering, deviceDown, deviceError,
+ *                      deviceDisabled, deviceUnknown or empty.
  * @param string $title The tooltip.
  *
  * @return string The pill HTML.
  */
 function stream_status_pill(string $text, string $class, string $title = ''): string {
-	$severities = array('deviceUp' => 'up', 'deviceRecovering' => 'warn', 'deviceDown' => 'down');
-	$severity   = $severities[$class] ?? 'none';
+	$states = array('deviceUp', 'deviceRecovering', 'deviceDown', 'deviceError', 'deviceDisabled', 'deviceUnknown');
+	$state  = in_array($class, $states, true) ? $class : 'deviceUnknown';
 
-	return '<span class="ccPill ccPill--' . $severity . '"' . ($title != '' ? ' title="' . html_escape($title) . '"' : '') . '>' . html_escape($text) . '</span>';
+	return '<span class="deviceStatus streamPill ' . $state . '"' . ($title != '' ? ' title="' . html_escape($title) . '"' : '') . '>' . html_escape($text) . '</span>';
 }
 
 /**
@@ -2434,6 +2434,133 @@ function stream_status_pill(string $text, string $class, string $title = ''): st
  */
 function stream_status_styles(): void {
 	print get_md5_include_css('plugins/stream/css/stream.css');
+}
+
+/**
+ * Tells whether Device filters are drawn as Cacti's autocomplete dropdown,
+ * as html_host_filter() decides: always on Cacti 1.3, and on 1.2 unless the
+ * Classic theme, which has no select2, or the Autocomplete setting is off.
+ *
+ * @param string|null $version The Cacti version, CACTI_VERSION when null.
+ *
+ * @return bool True for the autocomplete dropdown.
+ */
+function stream_autocomplete_enabled(?string $version = null): bool {
+	$version = $version ?? (defined('CACTI_VERSION') ? CACTI_VERSION : '1.3.0');
+
+	if (version_compare($version, '1.3.0', '>=')) {
+		return true;
+	}
+
+	return get_selected_theme() != 'classic' && read_config_option('autocomplete_enabled') !== '0';
+}
+
+/**
+ * Prints a Device filter dropdown.  With autocomplete it is Cacti's select2
+ * callback dropdown holding only the chosen value, which asks the page's
+ * $action for the matches of what is typed; otherwise a dropdown of every
+ * value $options returns.
+ *
+ * @param string    $id           The element id and request variable.
+ * @param string    $action       The page action that prints the matches as JSON.
+ * @param string    $selected     The chosen value, -1 for All.
+ * @param string    $label        The label of the chosen value.
+ * @param callable  $options      Returns value => label of every choice, only
+ *                                called without autocomplete.
+ * @param bool|null $autocomplete Whether to autocomplete, as
+ *                                stream_autocomplete_enabled() decides when null.
+ *
+ * @return void
+ */
+function stream_device_filter(string $id, string $action, string $selected, string $label, callable $options, ?bool $autocomplete = null): void {
+	if ($autocomplete ?? stream_autocomplete_enabled()) {
+		print "<select id='" . html_escape($id) . "' name='" . html_escape($id) . "' class='select2-callback' data-action='" . html_escape($action) . "'>";
+		print "<option value='" . html_escape($selected) . "' selected>" . html_escape($selected == '-1' ? __('All', 'stream') : $label) . '</option>';
+		print '</select>';
+
+		return;
+	}
+
+	print "<select id='" . html_escape($id) . "' name='" . html_escape($id) . "'>";
+	print "<option value='-1'" . ($selected == '-1' ? ' selected' : '') . '>' . __('All', 'stream') . '</option>';
+
+	foreach ($options() as $value => $text) {
+		print "<option value='" . html_escape((string) $value) . "'" . ((string) $value === $selected ? ' selected' : '') . '>' . html_escape($text) . '</option>';
+	}
+
+	print '</select>';
+}
+
+/**
+ * The text typed into an autocomplete dropdown, and how many matches it shows.
+ *
+ * @return array The search term and the row limit.
+ */
+function stream_autocomplete_term(): array {
+	$term  = (string) get_filter_request_var('term', FILTER_CALLBACK, array('options' => 'sanitize_search_string'));
+	$limit = (int) read_config_option('autocomplete_rows');
+
+	return array($term, $limit > 0 ? $limit : 30);
+}
+
+/**
+ * Prints, as the JSON Cacti's autocomplete dropdown reads, the sender
+ * hostnames of a table that match the typed text, after All when nothing is
+ * typed.  Labels are escaped, as Cacti's dropdown decodes them once.
+ *
+ * @param string $table stream_metrics_last or stream_hosts.
+ *
+ * @return void
+ */
+function stream_ajax_senders(string $table): void {
+	$table = $table == 'stream_hosts' ? 'stream_hosts' : 'stream_metrics_last';
+
+	list($term, $limit) = stream_autocomplete_term();
+
+	$return = $term == '' ? array(array('label' => __('All', 'stream'), 'value' => __('All', 'stream'), 'id' => '-1')) : array();
+
+	$hosts = db_fetch_assoc_prepared("SELECT DISTINCT host
+		FROM $table
+		WHERE host LIKE ?
+		ORDER BY host
+		LIMIT " . $limit,
+		array('%' . $term . '%'));
+
+	foreach (is_array($hosts) ? $hosts : array() as $host) {
+		$return[] = array('label' => html_escape($host['host']), 'value' => html_escape($host['host']), 'id' => $host['host']);
+	}
+
+	print json_encode($return);
+}
+
+/**
+ * Prints, as the JSON Cacti's autocomplete dropdown reads, the Devices the
+ * user may see that match the typed text and $sql_where, as
+ * get_allowed_ajax_hosts() does on Cacti 1.2.  Cacti 1.3's version returns
+ * them instead of printing, so the plugin prints its own.
+ *
+ * @param string $sql_where   Conditions on host AS h.
+ * @param bool   $include_all True to start with All when nothing is typed.
+ *
+ * @return void
+ */
+function stream_ajax_devices(string $sql_where, bool $include_all): void {
+	list($term, $limit) = stream_autocomplete_term();
+
+	if ($term != '') {
+		$sql_where .= ($sql_where != '' ? ' AND ' : '') . '(h.hostname LIKE ' . db_qstr("%$term%") . ' OR h.description LIKE ' . db_qstr("%$term%") . ')';
+	}
+
+	$return = $term == '' && $include_all ? array(array('label' => __('All', 'stream'), 'value' => __('All', 'stream'), 'id' => '-1')) : array();
+
+	$total_rows = -1;
+	$hosts      = get_allowed_devices($sql_where, 'description', (string) $limit, $total_rows);
+
+	foreach (is_array($hosts) ? $hosts : array() as $host) {
+		$return[] = array('label' => html_escape(strip_domain($host['description'])), 'value' => html_escape($host['description']), 'id' => $host['id']);
+	}
+
+	print json_encode($return);
 }
 
 /**

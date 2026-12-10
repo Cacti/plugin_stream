@@ -1,36 +1,12 @@
-/* Status pills, drawn like the device status pills of Cacti's newer themes.  Solid backgrounds with white text keep at least 4.5:1 contrast on light and dark themes */
-.ccPill {
+/* The status pills are Cacti's own device status pills (deviceStatus and a device state class), which each theme draws as it draws a Device's status.  This only shapes them, tinted from the theme's text color of the state, where a theme or Cacti version has no .deviceStatus; :where() keeps it below every theme rule */
+:where(.streamPill) {
 	display: inline-block;
 	padding: 1px 9px;
-	border: 1px solid transparent;
+	border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
 	border-radius: 10px;
+	background-color: color-mix(in srgb, currentColor 16%, transparent);
 	font-size: 11px;
 	font-weight: 600;
 	line-height: 16px;
 	white-space: nowrap;
-	color: #ffffff;
-}
-
-/* white on #2e7d32 is 5.1:1 */
-.ccPill--up {
-	background: #2e7d32;
-	border-color: #1b5e20;
-}
-
-/* white on #a14d00 is 5.9:1 */
-.ccPill--warn {
-	background: #a14d00;
-	border-color: #7a3a00;
-}
-
-/* white on #c62828 is 5.6:1 */
-.ccPill--down {
-	background: #c62828;
-	border-color: #8e1c1c;
-}
-
-/* white on #616161 is 6.2:1 */
-.ccPill--none {
-	background: #616161;
-	border-color: #424242;
 }

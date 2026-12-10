@@ -32,11 +32,56 @@ require('./include/auth.php');
 require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 require_once($config['base_path'] . '/plugins/stream/includes/status.php');
 
+// The Device filter's autocomplete: the Devices with Stream data sources
+if (get_request_var('action') == 'ajax_hosts') {
+	stream_ajax_devices(stream_data_source_devices_where(), true);
+
+	exit;
+}
+
 top_header();
 
 stream_data_sources();
 
 bottom_footer();
+
+/**
+ * The data input methods of Stream data sources, Stream Data and Stream Data
+ * (Indexed), as a list for IN ().
+ *
+ * @return string The ids, or 0 when neither is installed.
+ */
+function stream_data_source_inputs(): string {
+	$inputs = array_column(db_fetch_assoc("SELECT id FROM data_input WHERE hash IN ('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16')"), 'id');
+
+	return cacti_sizeof($inputs) ? implode(', ', array_map('intval', $inputs)) : '0';
+}
+
+/**
+ * The condition, on host AS h, of the Devices that have Stream data sources.
+ *
+ * @return string The SQL condition.
+ */
+function stream_data_source_devices_where(): string {
+	return 'h.id IN (SELECT dl.host_id
+		FROM data_local AS dl
+		INNER JOIN data_template_data AS dtd
+		ON dtd.local_data_id = dl.id
+		WHERE dtd.data_input_id IN (' . stream_data_source_inputs() . '))';
+}
+
+/**
+ * The first Device, by description, that has Stream data sources and that
+ * the user may see, so the page opens on one Device's data sources.
+ *
+ * @return int The Device id, or 0 when there is none.
+ */
+function stream_data_source_first_device(): int {
+	$total_rows = -1;
+	$devices    = get_allowed_devices(stream_data_source_devices_where(), 'description', '1', $total_rows);
+
+	return cacti_sizeof($devices) ? (int) $devices[0]['id'] : 0;
+}
 
 /**
  * The SQL that works out a data source's state: device_disabled, never,
@@ -103,6 +148,15 @@ function stream_data_sources() {
 		),
 	);
 
+	// The first visit shows one Device's data sources instead of all of them, which is slow on large systems
+	if (!isset_request_var('host_id') && !isset($_SESSION['sess_stream_ds_host_id']) && !isset_request_var('clear')) {
+		$first = stream_data_source_first_device();
+
+		if ($first > 0) {
+			set_request_var('host_id', $first);
+		}
+	}
+
 	validate_store_request_vars($filters, 'sess_stream_ds');
 
 	$rows    = get_request_var('rows') == '-1' ? read_config_option('num_rows_table') : get_request_var('rows');
@@ -110,8 +164,7 @@ function stream_data_sources() {
 	$default = $default > 0 ? $default : 300;
 	$state   = stream_data_source_state_sql($default);
 
-	$inputs = array_column(db_fetch_assoc("SELECT id FROM data_input WHERE hash IN ('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16')"), 'id');
-	$inputs = cacti_sizeof($inputs) ? implode(', ', array_map('intval', $inputs)) : '0';
+	$inputs = stream_data_source_inputs();
 
 	$states = array(
 		'all'         => __('All', 'stream'),
@@ -155,10 +208,12 @@ function stream_data_sources() {
 
 	html_start_box(__('Stream Data Sources', 'stream'), '100%', '', '3', 'center', '');
 
-	$devices = db_fetch_assoc("SELECT DISTINCT h.id, h.description
-		$from
-		WHERE dtd.data_input_id IN ($inputs)
-		ORDER BY h.description");
+	$device_options = function () use ($from, $inputs) {
+		return array_column(db_fetch_assoc("SELECT DISTINCT h.id, h.description
+			$from
+			WHERE dtd.data_input_id IN ($inputs)
+			ORDER BY h.description"), 'description', 'id');
+	};
 
 	?>
 	<tr class='even'>
@@ -170,12 +225,11 @@ function stream_data_sources() {
 					<td><input type='text' class='ui-state-default ui-corner-all' id='filter' size='25' value='<?php print html_escape_request_var('filter');?>'></td>
 					<td><?php print __('Device', 'stream');?></td>
 					<td>
-						<select id='host_id'>
-							<option value='-1'<?php print get_request_var('host_id') == '-1' ? ' selected' : '';?>><?php print __('All', 'stream');?></option>
-							<?php foreach ($devices as $d) { ?>
-							<option value='<?php print $d['id'];?>'<?php print get_request_var('host_id') == $d['id'] ? ' selected' : '';?>><?php print html_escape($d['description']);?></option>
-							<?php } ?>
-						</select>
+						<?php
+						$host_id = (string) get_request_var('host_id');
+
+						stream_device_filter('host_id', 'ajax_hosts', $host_id, $host_id > 0 ? (string) db_fetch_cell_prepared('SELECT description FROM host WHERE id = ?', array($host_id)) : '', $device_options);
+						?>
 					</td>
 					<td><?php print __('State', 'stream');?></td>
 					<td>

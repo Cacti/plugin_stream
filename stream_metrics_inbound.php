@@ -99,13 +99,14 @@ function stream_metrics_inbound_states(): array {
 /**
  * The filter of the list, on the given provider, class and field columns.
  *
- * @param string $provider The provider column.
- * @param string $class    The class column.
- * @param string $field    The field column.
+ * @param string $provider   The provider column.
+ * @param string $class      The class column.
+ * @param string $field      The field column.
+ * @param bool   $with_class False to leave out the Class filter.
  *
  * @return array The conditions, joined by AND, and their parameters.
  */
-function stream_metrics_inbound_where(string $provider, string $class, string $field): array {
+function stream_metrics_inbound_where(string $provider, string $class, string $field, bool $with_class = true): array {
 	$where  = array();
 	$params = array();
 
@@ -120,7 +121,7 @@ function stream_metrics_inbound_where(string $provider, string $class, string $f
 		$params[] = get_request_var('provider');
 	}
 
-	if (get_request_var('class') != '-1' && get_request_var('class') != '') {
+	if ($with_class && get_request_var('class') != '-1' && get_request_var('class') != '') {
 		$where[]  = "$class = ?";
 		$params[] = get_request_var('class');
 	}
@@ -134,11 +135,13 @@ function stream_metrics_inbound_where(string $provider, string $class, string $f
  * sender reports any more are listed too, with no Devices, so they can still
  * be un-ignored.
  *
+ * @param bool $with_class False to leave out the Class filter, for the Class list.
+ *
  * @return array The query and its parameters.
  */
-function stream_metrics_inbound_sql(): array {
-	list($received_where, $received_params) = stream_metrics_inbound_where('sp.provider', 'smu.class', 'smu.field');
-	list($ignored_where, $ignored_params)   = stream_metrics_inbound_where('smi.provider', 'smi.class', 'smi.field');
+function stream_metrics_inbound_sql(bool $with_class = true): array {
+	list($received_where, $received_params) = stream_metrics_inbound_where('sp.provider', 'smu.class', 'smu.field', $with_class);
+	list($ignored_where, $ignored_params)   = stream_metrics_inbound_where('smi.provider', 'smi.class', 'smi.field', $with_class);
 
 	$sql = 'SELECT m.*,
 		CASE
@@ -514,10 +517,27 @@ function stream_metrics_inbound() {
 						<select id='class' name='class'>
 							<option value='-1'<?php print (get_request_var('class') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
 							<?php
-							$classes = db_fetch_assoc('SELECT class FROM stream_metrics_last UNION SELECT class FROM stream_metrics_ignored ORDER BY class');
+							// The classes of the metrics the other filters, Status among them, leave
+							list($class_sql, $class_params) = stream_metrics_inbound_sql(false);
 
-							foreach (is_array($classes) ? $classes : array() as $c) {
-								print "<option value='" . html_escape($c['class']) . "'" . (get_request_var('class') == $c['class'] ? ' selected' : '') . '>' . html_escape($c['class']) . '</option>';
+							if (get_request_var('state') != 'all') {
+								$class_sql      = "SELECT * FROM ($class_sql) AS c WHERE state = ?";
+								$class_params[] = get_request_var('state');
+							}
+
+							$classes = array_rekey(db_fetch_assoc_prepared("SELECT class, COUNT(*) AS total
+								FROM ($class_sql) AS s
+								GROUP BY class
+								ORDER BY class",
+								$class_params), 'class', 'total');
+
+							if (get_request_var('class') != '-1' && !isset($classes[get_request_var('class')])) {
+								$classes[get_request_var('class')] = 0;
+								ksort($classes);
+							}
+
+							foreach ($classes as $class_name => $count) {
+								print "<option value='" . html_escape($class_name) . "'" . (get_request_var('class') == $class_name ? ' selected' : '') . '>' . html_escape($class_name) . ' (' . number_format_i18n($count) . ')</option>';
 							}
 							?>
 						</select>
@@ -526,7 +546,7 @@ function stream_metrics_inbound() {
 						<?php print __('Status', 'stream');?>
 					</td>
 					<td>
-						<select id='state' name='state'>
+						<select id='state' name='state' title='<?php print __esc('Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices.', 'stream');?>'>
 							<?php
 							foreach (stream_metrics_inbound_states() as $key => $label) {
 								$count = $key == 'all' ? array_sum($state_counts) : ($state_counts[$key] ?? 0);
@@ -605,11 +625,6 @@ function stream_metrics_inbound() {
 			});
 
 			</script>
-		</td>
-	</tr>
-	<tr class='even'>
-		<td>
-			<?php print __('Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices.', 'stream');?>
 		</td>
 	</tr>
 	<?php

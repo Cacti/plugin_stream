@@ -30,6 +30,10 @@ require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 set_default_action();
 
 switch (get_request_var('action')) {
+	case 'ajax_senders':
+		stream_ajax_senders('stream_metrics_last');
+
+		break;
 	case 'purge':
 		// Purging deletes data, so it takes a POST, which Cacti's CSRF protection covers
 		if (stream_request_is_post()) {
@@ -140,6 +144,15 @@ function stream_metrics() {
 		)
 	);
 
+	// The first visit shows one sender instead of every metric, which is slow on large systems
+	if (!isset_request_var('host') && !isset($_SESSION['sess_streamm_host']) && !isset_request_var('clear')) {
+		$first = stream_metrics_first_sender();
+
+		if ($first != '') {
+			set_request_var('host', $first);
+		}
+	}
+
 	validate_store_request_vars($filters, 'sess_streamm');
 	/* ================= input validation ================= */
 
@@ -167,18 +180,11 @@ function stream_metrics() {
 						<?php print __('Device', 'stream');?>
 					</td>
 					<td>
-						<select id='host' name='host'>
-							<option value='-1'<?php print (get_request_var('host') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
-							<?php
-							$hosts = db_fetch_assoc('SELECT DISTINCT host FROM stream_metrics_last ORDER BY host');
-
-							if (cacti_sizeof($hosts)) {
-								foreach ($hosts as $h) {
-									print "<option value='" . html_escape($h['host']) . "'"; if (get_request_var('host') == $h['host']) { print ' selected'; } print '>' . html_escape($h['host']) . '</option>';
-								}
-							}
-							?>
-						</select>
+						<?php
+						stream_device_filter('host', 'ajax_senders', (string) get_request_var('host'), (string) get_request_var('host'), function () {
+							return array_column(db_fetch_assoc('SELECT DISTINCT host FROM stream_metrics_last ORDER BY host'), 'host', 'host');
+						});
+						?>
 					</td>
 					<td>
 						<?php print __('Receiver', 'stream');?>
@@ -619,4 +625,26 @@ function stream_metrics_template_counts(): array {
 		ON sp.id = smu.provider_id
 		' . stream_metrics_ignored_join() . '
 		GROUP BY 1'), 'state', 'total');
+}
+
+/**
+ * The first sender, by hostname, whose Device the user may see, so the page
+ * opens on one sender's metrics.  Senders not attached to a Device yet are
+ * only chosen when no attached one is allowed.
+ *
+ * @return string The sender's hostname, or '' when there is none.
+ */
+function stream_metrics_first_sender(): string {
+	$senders = db_fetch_assoc('SELECT host, host_id
+		FROM stream_hosts
+		ORDER BY host_id = 0, host
+		LIMIT 200');
+
+	foreach (is_array($senders) ? $senders : array() as $sender) {
+		if ($sender['host_id'] == 0 || is_device_allowed((int) $sender['host_id'])) {
+			return (string) $sender['host'];
+		}
+	}
+
+	return '';
 }

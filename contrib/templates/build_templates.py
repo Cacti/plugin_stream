@@ -25,19 +25,29 @@ database and exports each Device Template again, so the shipped
 templates/cacti_host_template_<name>.xml files are genuine Cacti 1.2.32 export
 output, one per Device Template with its dependencies.
 Every object's hash is derived from a stable key, so rebuilding never changes
-a hash and an updated package imports over the previous one.
+a hash and an updated package imports over the previous one.  Graph item
+hashes are first taken from the shipped templates/*.xml, matched by what the
+item draws, so inserting an item does not renumber the items after it, and the
+build fails when a hash the shipped templates use would be lost.
 
-Usage: build_templates.py BUILD_DIR
+Usage: build_templates.py [--allow-removed] BUILD_DIR
+
+--allow-removed  Build although hashes of the shipped templates are missing,
+                 for objects that were deliberately removed.
 """
 
 import hashlib
+import glob
 import json
 import os
+import re
 import sys
+import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
 PLUGIN_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 QUERY_DIR  = os.path.join(PLUGIN_DIR, 'resource', 'stream_queries')
+SHIPPED    = os.path.join(PLUGIN_DIR, 'templates', 'cacti_host_template_*.xml')
 # The query files are drafted in the plugin and will move to Cacti's resource directory, where
 # the Device Templates already look for them
 QUERY_PATH = '<path_cacti>/resource/stream_queries/'
@@ -96,6 +106,62 @@ def h(kind, key):
 
 def ref(kind, hash32):
 	return 'hash_%s%s%s' % (TYPE_CODES[kind], VERSION, hash32)
+
+
+HASH_RE = re.compile(r'hash_([0-9]{2})[0-9]{4}([0-9a-f]{32})')
+
+
+def shipped_graph_items():
+	"""The item hashes of the shipped Graph Templates: graph template hash =>
+	(task item hash, graph type, consolidation function, occurrence) => item hash."""
+	items = {}
+
+	for file in sorted(glob.glob(SHIPPED)):
+		for gt in ET.parse(file).getroot():
+			match = HASH_RE.fullmatch(gt.tag)
+
+			if not match or match.group(1) != TYPE_CODES['graph_template'] or gt.find('items') is None:
+				continue
+
+			kept = items.setdefault(match.group(2), {})
+			seen = {}
+
+			for item in sorted(gt.find('items'), key=lambda i: int(i.findtext('sequence') or 0)):
+				task     = HASH_RE.fullmatch(item.findtext('task_item_id') or '')
+				identity = (task.group(2) if task else '', item.findtext('graph_type_id'), item.findtext('consolidation_function_id'))
+				seen[identity] = seen.get(identity, 0) + 1
+				kept.setdefault(identity + (seen[identity],), HASH_RE.fullmatch(item.tag).group(2))
+
+	return items
+
+
+SHIPPED_ITEMS = shipped_graph_items()
+
+
+def shipped_hashes(body):
+	"""Every object definition of the shipped templates that the build must
+	emit again, and the definitions the build emits.  Only definitions count:
+	a hash a removed object is still referred to by would hide its loss.
+	Cacti's own objects, such as Turn Bytes into Bits, are only referred to,
+	so they are left out by name."""
+	core    = {(TYPE_CODES['cdef'], CDEF_BITS), (TYPE_CODES['gprint_preset'], GPRINT_NORMAL), (TYPE_CODES['data_source_profile'], PROFILE_1MIN)}
+	defined = set(re.findall(r'<hash_([0-9]{2})[0-9]{4}([0-9a-f]{32})>', body))
+	hashes  = set()
+
+	for file in glob.glob(SHIPPED):
+		for obj in ET.parse(file).getroot():
+			own = HASH_RE.fullmatch(obj.tag)
+
+			if not own or own.groups() in core:
+				continue
+
+			for element in obj.iter():
+				match = HASH_RE.fullmatch(element.tag)
+
+				if match:
+					hashes.add(match.groups())
+
+	return hashes, defined
 
 
 def load_catalogue(provider):
@@ -872,7 +938,7 @@ DEVICES += [
 					area('pOut', C['green'], 'Output'), line2('pIn', C['orange'], 'Input')]}], 'pOut'),
 			indexed('nx_bgp', 'BGP Peers', 'sys/bgp', 'dn', 'Peer', ['acceptedPaths', 'pfxSent', 'updateRcvd', 'updateSent', 'msgRcvd'],
 				bgp_graphs('nx_bgp', [('acceptedPaths', 'Accepted'), ('pfxSent', 'Sent')],
-					[('updateRcvd', 'Updates Received'), ('updateSent', 'Updates Sent'), ('msgRcvd', 'All Messages Received')]), 'msgRcvd'),
+					[('updateRcvd', 'Updates Received'), ('updateSent', 'Updates Sent'), ('msgRcvd', 'All Messages Received')]), 'msgRcvd|acceptedPaths'),
 			single('nx_resources', 'System Resources', 'show system resources',
 				['cpu_state_user', 'cpu_state_kernel', 'memory_usage_used', 'memory_usage_free', 'load_avg_1min', 'load_avg_5min', 'load_avg_15min'],
 				[{'key': 'nx_resources_cpu', 'name': 'CPU Utilization', 'gclass': 'cpu', 'label': 'percent', 'upper': 100, 'items': [
@@ -1300,6 +1366,9 @@ def graph_template(dev, dt, graph, indexed):
 	width  = max(len(i[3]) for i in graph['items'])
 	seq    = 0
 	inputs = {}
+	kept   = SHIPPED_ITEMS.get(hash32, {})
+	taken  = set(kept.values())
+	seen   = {}
 
 	for kind, field, color, label, cdef in graph['items']:
 		spec_field(dev, dt, field)
@@ -1321,7 +1390,18 @@ def graph_template(dev, dt, graph, indexed):
 
 		for gtype, gcolor, cf, text, hard_return, line_width in rows:
 			seq += 1
-			ihash = h('graph_template_item', '%s:%d' % (key, seq))
+			identity = (task[-32:], str(gtype), str(cf))
+			seen[identity] = seen.get(identity, 0) + 1
+			ihash = kept.get(identity + (seen[identity],))
+
+			# A new item must not take the hash a shipped item of this graph already has
+			if ihash is None:
+				ihash = h('graph_template_item', '%s:%d' % (key, seq))
+
+				if ihash in taken:
+					ihash = h('graph_template_item', '%s:%s:%s:%s:%d' % ((key,) + identity + (seen[identity],)))
+
+			taken.add(ihash)
 			inputs.setdefault(field, []).append(ihash)
 
 			out += '\t\t\t<%s>\n' % ref('graph_template_item', ihash)
@@ -1377,6 +1457,12 @@ def data_query(dev, q):
 		shash = ref('data_query_sv_graph', h('data_query_sv_graph', gkey))
 		out += '\t\t\t\t\t<%s>\n' % shash + x('field_name', 'title', 6) + x('sequence', 1, 6)
 		out += x('text', '|host_description| - %s' % graph['name'] + index_suffix(q, True), 6) + '\t\t\t\t\t</%s>\n' % shash
+
+		# A label naming a query field, such as |query_unit|, is only filled in through a suggested value
+		if '|query_' in graph['label']:
+			lhash = ref('data_query_sv_graph', h('data_query_sv_graph', gkey + ':vertical_label'))
+			out += '\t\t\t\t\t<%s>\n' % lhash + x('field_name', 'vertical_label', 6) + x('sequence', 1, 6)
+			out += x('text', graph['label'], 6) + '\t\t\t\t\t</%s>\n' % lhash
 		out += '\t\t\t\t</sv_graph>\n\t\t\t\t<sv_data_source>\n'
 		dhash = ref('data_query_sv_data_source', h('data_query_sv_data_source', gkey))
 		out += '\t\t\t\t\t<%s>\n' % dhash + x('field_name', 'name', 6)
@@ -1487,10 +1573,14 @@ def host_template(dev):
 
 
 def main():
-	if len(sys.argv) != 2:
+	args          = sys.argv[1:]
+	allow_removed = '--allow-removed' in args
+	args          = [a for a in args if a != '--allow-removed']
+
+	if len(args) != 1:
 		sys.exit(__doc__)
 
-	build = sys.argv[1]
+	build = args[0]
 	os.makedirs(build, exist_ok=True)
 	os.makedirs(QUERY_DIR, exist_ok=True)
 
@@ -1517,6 +1607,16 @@ def main():
 
 		if dev is not APPS:
 			body += host_template(dev)
+
+	# Cacti matches imported objects by hash, so a lost hash orphans what was imported with it
+	shipped, defined = shipped_hashes(body)
+	missing          = shipped - defined
+
+	if missing and not allow_removed:
+		for code, hash32 in sorted(missing):
+			print('build_templates.py: hash_%s%s%s of the shipped templates is no longer built' % (code, VERSION, hash32), file=sys.stderr)
+
+		sys.exit('build_templates.py: %d shipped hashes would be lost; restore their objects or rerun with --allow-removed' % len(missing))
 
 	with open(os.path.join(build, 'stream_device_templates.import.xml'), 'w') as fh:
 		fh.write('<cacti>\n' + body + '</cacti>\n')
