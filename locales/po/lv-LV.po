@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-08 13:59-0500\n"
+"POT-Creation-Date: 2026-12-09 21:41-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Latvian <https://translate.cacti.net/projects/cacti/core/lv/>\n"
@@ -105,11 +105,11 @@ msgstr "Šīs ierīces automātiska pārvietošana uz citu datu apkopotāju ir a
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: includes/functions.php
+#: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
 
-#: includes/functions.php stream_receivers.php
+#: includes/functions.php stream_api_keys.php stream_receivers.php
 msgid "API Key"
 msgstr ""
 
@@ -147,13 +147,94 @@ msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_providers.php stream_receivers.php
-#: stream_templates.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Clear"
 msgstr "Notīrīt"
 
 #: includes/functions.php
 msgid "Not Set"
+msgstr ""
+
+#: includes/functions.php
+msgid "Device Automation is off, so new senders do not become Devices and Device Rules are not used."
+msgstr ""
+
+#: includes/functions.php
+msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "Atspējots"
+
+#: includes/functions.php
+msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
+msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Provider Disabled"
+msgstr "Ierīce atspējota"
+
+#: includes/functions.php
+msgid "Blocked"
+msgstr ""
+
+#: includes/functions.php
+msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+msgstr ""
+
+#: includes/functions.php
+msgid "Standby"
+msgstr ""
+
+#: includes/functions.php
+msgid "The web server receives its streams, so it is up while the web server is."
+msgstr ""
+
+#: includes/functions.php
+msgid "Up"
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Running"
+msgstr ""
+
+#: includes/functions.php
+msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Responding"
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Process %s has not reported for %s."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Process %s, running since %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/install.php
+#, php-format
+msgid "The Stream Data Query files could not be copied to Cacti's resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes."
+msgstr ""
+
+#: includes/install.php
+msgid "The Stream Device Templates are being imported in the background.  They appear under Templates > Device in a few minutes, and the Cacti log tells when the import ends."
+msgstr ""
+
+#: includes/install.php
+msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
 #: includes/status.php stream_receivers.php
@@ -175,6 +256,14 @@ msgstr "%d stunda"
 #, php-format
 msgid "%d Hours"
 msgstr "%d stundas"
+
+#: includes/status.php
+msgid "And - Down when its Stream data is silent"
+msgstr ""
+
+#: includes/status.php
+msgid "Or - Up while its Stream data arrives"
+msgstr ""
 
 #: includes/status.php
 msgid "1 Hour"
@@ -209,11 +298,12 @@ msgstr "Datu plūsmas"
 msgid "Providers"
 msgstr "Piegādātāji"
 
-#: setup.php stream_receivers.php
+#: setup.php stream_api_keys.php stream_receivers.php
 msgid "Receivers"
 msgstr "Uztvērēji"
 
-#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+#: setup.php stream_devices.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php
 msgid "Devices"
 msgstr "Ierīces"
 
@@ -221,23 +311,35 @@ msgstr "Ierīces"
 msgid "Data Sources"
 msgstr "Datu avoti"
 
-#: setup.php
-msgid "Device Rules"
-msgstr "Ierīču kārtulas"
-
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Veidnes"
 
-#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Metrics"
+#: setup.php
+msgid "Device Rules"
+msgstr "Ierīču kārtulas"
+
+#: setup.php
+#, fuzzy
+#| msgid "Device Rules"
+msgid "Device Metrics"
+msgstr "Ierīču kārtulas"
+
+#: setup.php
+#, fuzzy
+#| msgid "Metrics"
+msgid "All Metrics"
 msgstr "Metrikas"
+
+#: setup.php
+msgid "API Keys"
+msgstr ""
 
 #: setup.php
 msgid "System Administration"
 msgstr "Sistēmas pārvaldīšana"
 
-#: setup.php stream_providers.php stream_receivers.php
+#: setup.php stream_providers.php
 msgid "Stream Providers"
 msgstr "Plūsmu piegādātāji"
 
@@ -264,6 +366,24 @@ msgstr "(rediģēt)"
 #: setup.php
 msgid "Actions"
 msgstr "Darbības"
+
+#: setup.php stream_metrics.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Stream Device Metrics"
+msgstr "Plūsmas ierīču kārtulas"
+
+#: setup.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Metrics"
+msgid "All Stream Metrics"
+msgstr "Plūsmas metrikas"
+
+#: setup.php stream_api_keys.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream API Keys"
+msgstr "Plūsmu piegādātāji"
 
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
@@ -302,7 +422,9 @@ msgid "Keep Latest Metric Values"
 msgstr "Saglabāt jaunākās metriku vērtības"
 
 #: setup.php
-msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+#, fuzzy
+#| msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
 msgstr "Katras metrikas jaunākā vērtība tiek saglabāta lapām Ierīces, Metrikas un datu vaicājumi.  Vērtības, kas vairs nepienāk, tiek noņemtas pēc šī laika.  Plūsmas datu vaicājuma instance, kas pārstāj sniegt datus, tad zaudē savu indeksu, un tās grafiki kļūst par bāreņiem, tāpat kā tad, kad pazūd SNMP indekss."
 
 #: setup.php
@@ -318,7 +440,9 @@ msgid "Stream Device Down Timeout"
 msgstr "Plūsmas ierīces neaktivitātes noildze"
 
 #: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
 msgstr "Plūsmas ierīce ir neaktīva, ja no tās tik ilgi nav saņemti dati.  Katra ierīce var to ignorēt ar savu vērtību.  Tāpat kā aptaujātām ierīcēm, pēc tam tiek piemēroti ping kļūmju un atkopšanās skaiti no Iestatījumi > Aptaujātajs, viena pārbaude katrā aptaujas ciklā."
 
 #: setup.php
@@ -387,13 +511,23 @@ msgid "Stream"
 msgstr "Plūsma"
 
 #: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
 msgstr "Plūsmas ierīce ir neaktīva, ja no tās tik ilgi nav saņemti dati.  Aptaujātā ierīcē, kurai datus sniedz arī sūtītāji, to datu avoti pēc šī laika kļūst klusi, ko thold rāda kā nepieejamus; to, vai ierīce ir aktīva, joprojām nosaka aptaujātājs."
 
 #: setup.php
 #, php-format
 msgid "Stream Setting (%s)"
 msgstr "Plūsmas iestatījums (%s)"
+
+#: setup.php
+msgid "Stream Availability"
+msgstr ""
+
+#: setup.php
+msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
+msgstr ""
 
 #: stream.php
 #, php-format
@@ -461,8 +595,120 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
+#: stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: stream_api_keys.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Delete"
+msgstr "Dzēst"
+
+#: stream_api_keys.php
+msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgstr[0] "Noklikšķiniet uz 'Turpināt', lai dublētu šīs plūsmas ierīču kārtulas.  Kopijas ir atspējotas."
+msgstr[1] "Noklikšķiniet uz 'Turpināt', lai dublētu šo plūsmas ierīces kārtulu.  Kopija ir atspējota."
+msgstr[2] "Noklikšķiniet uz 'Turpināt', lai dublētu šīs plūsmas ierīču kārtulas.  Kopijas ir atspējotas."
+
+#: stream_api_keys.php
+msgid "Refresh one API Key at a time, as its new key is shown only once."
+msgstr ""
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Cancel"
+msgstr "Atcelt"
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Continue"
+msgstr "Turpināt"
+
+#: stream_api_keys.php
+#, php-format
+msgid "New API Key: %s"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Senders present it as a bearer token, for example in Telegraf:"
+msgstr ""
+
+#: stream_api_keys.php stream_rules.php
+msgid "Name"
+msgstr "Nosaukums"
+
+#: stream_api_keys.php
+msgid "A name for this key, such as the senders that use it."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "API Key [edit: %s]"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "API Key [new]"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The key is generated when you save, and shown once."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Key"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Created By"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Created"
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Refreshed"
+msgstr "Pēdējoreiz saņemts"
+
+#: stream_api_keys.php stream_data_sources.php stream_providers.php
+#: stream_receivers.php
+msgid "Never"
+msgstr "Nekad"
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Stream API Keys"
+msgstr "Nav plūsmas datu avotu"
+
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_templates.php
+#: stream_metrics_inbound.php stream_templates.php
 msgid "All"
 msgstr "Visi"
 
@@ -487,7 +733,8 @@ msgid "Device Disabled"
 msgstr "Ierīce atspējota"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Search"
 msgstr "Meklēt"
 
@@ -505,12 +752,14 @@ msgid "Rows"
 msgstr "Rindas"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Default"
 msgstr "Noklusējuma"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Go"
 msgstr "Doties"
 
@@ -550,10 +799,6 @@ msgstr "Kluss jau"
 #: stream_data_sources.php
 msgid "Timeout"
 msgstr "Noildze"
-
-#: stream_data_sources.php stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Nekad"
 
 #: stream_data_sources.php
 msgid "No Stream Data Sources"
@@ -612,7 +857,7 @@ msgstr "Plūsmas ierīces"
 msgid "Receiver"
 msgstr "Uztvērējs"
 
-#: stream_devices.php stream_metrics.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
 msgid "Class"
 msgstr "Klase"
 
@@ -632,13 +877,13 @@ msgstr "Atspējots, joprojām saņem"
 msgid "Attached to Polled Devices"
 msgstr "Piesaistīti aptaujātām ierīcēm"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Set/Refresh Filters"
 msgstr "Atlasīt/Atjaunināt filtrus"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Clear Filters"
 msgstr "Notīrīt filtrus"
 
@@ -649,6 +894,14 @@ msgstr "Iztīrīt"
 #: stream_devices.php stream_metrics.php
 msgid "Purge Filters"
 msgstr "Iztīrīšanas filtri"
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Ierīce (resursdatora nosaukums)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Šīs ierīces resursdatora nosaukums."
 
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
@@ -677,14 +930,6 @@ msgstr "Cacti ierīces datu apkopotājs.  Plūsmas ierīce pati pārvietojas uz 
 #: stream_devices.php
 msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
 msgstr "Vai ierīce tiek pārvietota uz citu datu apkopotāju vai tai nepieciešama uzmanība, jo datu apkopotāji, kas to saņem, nav vienisprātis.  Novietojiet kursoru, lai skatītu detaļas."
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Ierīce (resursdatora nosaukums)"
-
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Šīs ierīces resursdatora nosaukums."
 
 #: stream_devices.php stream_providers.php
 msgid "ID"
@@ -718,8 +963,15 @@ msgstr "Klases"
 msgid "The number of current classes stored per interval."
 msgstr "Pašreizējo klašu skaits, kas tiek saglabāts vienā intervālā."
 
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_receivers.php
+msgid "Metrics"
+msgstr "Metrikas"
+
 #: stream_devices.php
-msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+#, fuzzy
+#| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
 msgstr "Pašreizējo metriku skaits, kas tiek saglabāts katrā intervālā, un cik no tām neizmanto neviena grafika veidne; tās uzskaitītas sadaļā Datu plūsmas > Metrikas."
 
 #: stream_devices.php
@@ -730,8 +982,8 @@ msgstr "Klašu nosaukumi"
 msgid "The Class Names being fed to the Receiver."
 msgstr "Uztvērējam padoto klašu nosaukumi."
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed"
 msgstr "Pēdējoreiz novērots"
 
@@ -769,6 +1021,12 @@ msgid "Several Devices Match"
 msgstr "Atbilst vairākas ierīces"
 
 #: stream_devices.php
+#, fuzzy
+#| msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgid "A new Device for this sender is created on the Data Collector that receives it."
+msgstr "Cacti ierīces datu apkopotājs.  Plūsmas ierīce pati pārvietojas uz datu apkopotāju, kas saņem tās datus."
+
+#: stream_devices.php
 msgid "Detached"
 msgstr "Atsaistīts"
 
@@ -777,8 +1035,20 @@ msgid "Telemetry Silent"
 msgstr "Telemetrija klusē"
 
 #: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
+msgstr "Nekas nav saņemts %s.  To, vai ierīce ir aktīva, joprojām nosaka aptaujātājs."
+
+#: stream_devices.php
 #, php-format
-msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
 msgstr "Nekas nav saņemts %s.  To, vai ierīce ir aktīva, joprojām nosaka aptaujātājs."
 
 #: stream_devices.php
@@ -804,17 +1074,24 @@ msgid "%s values discarded, the last %s ago"
 msgstr "Atmestas vērtības: %s, pēdējā pirms %s"
 
 #: stream_devices.php
-msgid "Disabled"
-msgstr "Atspējots"
-
-#: stream_devices.php
-#, php-format
-msgid "%d without a template"
-msgstr "%d bez veidnes"
+#, fuzzy, php-format
+#| msgid "Template"
+msgid "%d No Template"
+msgstr "Veidne"
 
 #: stream_devices.php
 msgid "Metrics no Graph Template uses"
 msgstr "Metrikas, kuras neizmanto neviena grafika veidne"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Ignored"
+msgid "%d Ignored"
+msgstr "Ignorēts"
+
+#: stream_devices.php
+msgid "Metrics ignored on Data Streams > All Metrics"
+msgstr ""
 
 #: stream_devices.php
 msgid "Detach from its Device"
@@ -829,8 +1106,15 @@ msgid "No Stream Devices Found"
 msgstr "Plūsmas ierīces nav atrastas"
 
 #: stream_metrics.php
-msgid "Stream Metrics"
-msgstr "Plūsmas metrikas"
+#, fuzzy
+#| msgid "Field Name"
+msgid "Field"
+msgstr "Lauka nosaukums"
+
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Piegādātājs"
 
 #: stream_metrics.php
 msgid "Template"
@@ -852,7 +1136,7 @@ msgstr "Intervāls"
 msgid "The stream interval provided by the stream provider."
 msgstr "Plūsmas piegādātāja norādītais plūsmas intervāls."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Data Source Type"
 msgstr "Datu avota veids"
 
@@ -872,7 +1156,7 @@ msgstr "Indekss"
 msgid "The Class Index of this Metric."
 msgstr "Šīs metrikas klases indekss."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Field Name"
 msgstr "Lauka nosaukums"
 
@@ -897,36 +1181,119 @@ msgid "The Value that was stored for the Metric."
 msgstr "Metrikai saglabātā vērtība."
 
 #: stream_metrics.php
-msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+#, fuzzy
+#| msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates, or whether it is ignored on Data Streams > All Metrics.  The Stream poller checks new metrics once a polling cycle."
 msgstr "Vai šo metriku saglabā kāda grafika veidne un vai tā ir piesaistīta piegādātājam sadaļā Datu plūsmas > Veidnes.  Plūsmas aptaujātājs jaunas metrikas pārbauda reizi aptaujas ciklā."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Stream Metrics Found"
 msgstr "Plūsmas metrikas nav atrastas"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Graph Template"
 msgstr "Nav grafika veidnes"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "Plūsmas datu avoti"
+
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Template Not Associated"
 msgstr "Veidne nav piesaistīta"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Graphed"
 msgstr "Attēlota grafikā"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Device"
 msgstr "Nav ierīces"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Not Checked Yet"
 msgstr "Vēl nav pārbaudīta"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Delete"
-msgstr "Dzēst"
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Ignored"
+msgid "Ignore"
+msgstr "Ignorēts"
+
+#: stream_metrics_inbound.php
+msgid "Stop Ignoring"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Click 'Continue' to ignore the following Metric on every Device.  It is shown as an Ignored Data Source instead of No Graph Template."
+msgid_plural "Click 'Continue' to ignore the following Metrics on every Device.  They are shown as an Ignored Data Source instead of No Graph Template."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Click 'Continue' to Delete the following Stream Provider."
+#| msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgid "Click 'Continue' to stop ignoring the following Metric."
+msgid_plural "Click 'Continue' to stop ignoring the following Metrics."
+msgstr[0] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu piegādātājus."
+msgstr[1] "Noklikšķiniet uz 'Turpināt', lai dzēstu šo plūsmas piegādātāju."
+msgstr[2] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu piegādātājus."
+
+#: stream_metrics_inbound.php
+msgid "The provider that sends this metric, whichever Receiver it arrives on."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "The Data Class of the metric, such as a Telegraf measurement."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Field Name for this Metric."
+msgid "The Field Name of the metric."
+msgstr "Šīs metrikas lauka nosaukums."
+
+#: stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: stream_metrics_inbound.php
+msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The storage type for the Data Source provided by the stream provider."
+msgid "The storage type the provider gives the metric."
+msgstr "Plūsmas piegādātāja norādītais datu avota glabāšanas veids."
+
+#: stream_metrics_inbound.php
+msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Instances"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Class Index of this Metric."
+msgid "The last time any sender reported this metric."
+msgstr "Šīs metrikas klases indekss."
+
+#: stream_metrics_inbound.php
+msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
+msgstr ""
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Disable"
@@ -952,16 +1319,6 @@ msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu piegādātājus."
 msgstr[1] "Noklikšķiniet uz 'Turpināt', lai dzēstu šo plūsmas piegādātāju."
 msgstr[2] "Noklikšķiniet uz 'Turpināt', lai dzēstu visus šos plūsmu piegādātājus."
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Cancel"
-msgstr "Atcelt"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Continue"
-msgstr "Turpināt"
 
 #: stream_providers.php
 msgid "Delete Stream Provider"
@@ -1009,10 +1366,6 @@ msgstr "Šī piegādātāja nosaukums."
 #: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Jauns plūsmas piegādātājs"
-
-#: stream_providers.php stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "Piegādātājs"
 
 #: stream_providers.php
 msgid "The Provider plugin to use to process incoming data."
@@ -1126,6 +1479,10 @@ msgstr "Plūsmas piegādātājs [jauns]"
 #: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "Tiek izmantots"
+
+#: stream_providers.php
+msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
+msgstr ""
 
 #: stream_providers.php
 msgid "The name of this Stream Provider."
@@ -1313,7 +1670,7 @@ msgid "The password that goes with the User Name; it may not be guest when the U
 msgstr ""
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
 msgstr ""
 
 #: stream_receivers.php
@@ -1399,12 +1756,25 @@ msgid "Stream Receiver [new]"
 msgstr "Plūsmas uztvērējs [jauns]"
 
 #: stream_receivers.php
+#, php-format
+msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
+msgstr ""
+
+#: stream_receivers.php
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
 msgstr "Piegādātājus, kas tiek izmantoti, nevar dzēst. Par izmantotu tiek uzskatīts piegādātājs, uz kuru atsaucas grafiks vai grafika veidne."
 
 #: stream_receivers.php
 msgid "Is this Stream Receiver Enabled?"
 msgstr "Vai šis plūsmas uztvērējs ir iespējots?"
+
+#: stream_receivers.php
+msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
+msgstr ""
 
 #: stream_receivers.php
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
@@ -1469,10 +1839,6 @@ msgstr "Aizstājumi: |host|, |host:N| (resursdatora nosaukuma šablona N-tā tve
 #: stream_rules.php
 msgid "Rule"
 msgstr "Kārtula"
-
-#: stream_rules.php
-msgid "Name"
-msgstr "Nosaukums"
 
 #: stream_rules.php
 msgid "A name for this rule."
@@ -1693,6 +2059,12 @@ msgid "Senders This Rule Matches"
 msgstr "Sūtītāji, kuriem atbilst šī kārtula"
 
 #: stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "Sūtītājs"
+
+#: stream_rules.php
 msgid "Sender"
 msgstr "Sūtītājs"
 
@@ -1839,7 +2211,9 @@ msgid "Not Associated"
 msgstr "Nav piesaistīta"
 
 #: stream_templates.php
-msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+#, fuzzy
+#| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "Plūsmas aptaujātājs izveido ierīces grafikus, tiklīdz pienāk to dati, bet tikai no tām grafiku veidnēm, kas šeit piesaistītas piegādātājam.  Grafika veidni, kuru vēl veidojat, atstājiet nepiesaistītu un piesaistiet, kad tā ir gatava.  Spraudņa paša ierīču veidņu grafiku veidnes tiek piesaistītas, kad tās tiek importētas.  Sadaļā Datu plūsmas > Metrikas ir uzskaitīti dati, ko neizmanto neviena grafika veidne."
 
 #: stream_templates.php
@@ -1853,6 +2227,10 @@ msgstr "Piegādāta"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "Nav plūsmas datu veidņu vai plūsmas datu vaicājumu grafiku veidņu"
+
+#, php-format
+#~ msgid "%d without a template"
+#~ msgstr "%d bez veidnes"
 
 #~ msgid "The user name for the connection if any."
 #~ msgstr "Lietotājvārds savienojumam, ja nepieciešams."
