@@ -1,0 +1,288 @@
+# Templates, Graphs and Metrics
+
+The Device Templates the plugin ships, how Stream Devices get their graphs,
+and the pages that show what the received data is used for.
+
+## Contents
+
+* [Device Templates](#device-templates)
+  * [MariaDB and MySQL servers](#mariadb-and-mysql-servers)
+  * [Graphs follow the data](#graphs-follow-the-data)
+  * [Stream Data Queries](#stream-data-queries)
+
+## Device Templates
+
+`templates/` holds one file per Device Template, as Cacti's **Export
+Templates** writes them: `cacti_host_template_<name>.xml`, each with its
+Graph Templates, Data Templates, Stream Data Queries, the Stream data input
+methods and everything else it needs, in Cacti 1.2.32 format. Import the
+ones you want from **Import/Export > Import Templates**, or all of them with
+
+```shell
+for file in plugins/stream/templates/cacti_host_template_*.xml; do
+  php cli/import_template.php --profile-id=N --filename=$file
+done
+```
+
+Objects that several Device Templates share, such as the application data
+queries, are in each of their files and import as the same object.
+
+Cacti gives imported Data Templates the Data Source Profile chosen at import
+time, not the one in the file. Choose **1 Minute Collection** (`--profile-id`
+is its id, 3 on a stock install), which the templates are built for; the
+system default is usually 5 minutes. Stream data sources take every value a
+sender reports, so senders that report more often than the profile step,
+such as Telegraf's default 10 seconds, are averaged into each step.
+
+| Device Template | Device Class | Graphs |
+|-----------------|--------------|--------|
+| Telegraf Linux Host | Linux Related | Memory, Swap, Load Average, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections; per CPU, mount point, disk and interface: CPU Utilization, Disk Space, Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
+| Telegraf Windows Host | Windows Related | Memory, Paging Activity, Context Switches and System Calls, Processor Queue Length; per processor, volume, disk, adapter and paging file: CPU Utilization, Volume Free Space, Volume Busy Time, Disk Throughput, Disk Operations, Disk Queue Length, Interface Traffic, Packets, Errors and Discards, Paging File Usage |
+| Telegraf MariaDB/MySQL Server | Database Related | Everything Telegraf Linux Host has; per server: MySQL Connections, Connection Attempts, Thread Cache, Select Types, Sorts, Temporary Objects, Table Locks, Read, Write and Transaction Handlers, Transactions, Other Write Commands, Prepared Statements, Open Files and Tables, File and Table Openings, Table Open Cache, InnoDB Buffer Pool Data, Page Activity, Read Ahead and Free Page Waits, Data Throughput, Data Operations, Redo Log Written, Redo Log Operations, Pending I/O, History List Length, Deadlocks and Lock Timeouts, Row Lock Waits, Row Lock Time, MyISAM Key Cache; when reported: InnoDB Row Operations and Checkpoint Age (MySQL), InnoDB Checkpoint Age, Memory Used and Aria Page Cache (MariaDB), Replication Lag, Galera Cluster Size, Queues and Flow Control |
+| collectd Linux Host | Linux Related | Load Average, Memory, Swap, Swap I/O, Processes, Process Forks, Logged in Users, Available Entropy, Context Switches; per CPU, filesystem, disk and interface: CPU Usage, Filesystem Usage, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
+| StatsD Application | Application Related | per metric: Counter, Gauge, Timer Latency, Timer Rate, Set Size |
+| Telegraf StatsD Application | Application Related | per metric: Counter, Gauge, Timing Latency, Timing Rate, Set Size |
+| Tasmota Device | Power Related | Wi-Fi Signal, Wi-Fi Link Quality, Free Heap, Main Loop Load; when reported: Power, Voltage, Current, Power Factor, Energy Use, Energy Today, Pulse Counters; per sensor: Temperature, Humidity, Air Pressure, Carbon Dioxide, Equivalent CO2, Total VOC, Particulate Matter, Illuminance |
+| Shelly Gen2+ Device | Power Related | Free Memory, Wi-Fi Signal; per switch, cover, meter or light: Power, Voltage, Current, Energy Use, Device Temperature, Cover Position, Brightness, Three Phase Power, Voltage, Current and Energy Use; per sensor: Temperature, Humidity, Illuminance, Battery |
+| Shelly Gen1 Device | Power Related | per relay, meter, roller or light: Power, Voltage, Current, Energy Use, Roller Position; when reported: Temperature, Humidity, Battery, Illuminance, Device Temperature |
+| Zigbee2MQTT Device | Facilities Related | when reported: Link Quality, Battery, Temperature, Humidity, Air Pressure, Illuminance, Carbon Dioxide, Volatile Organic Compounds, Particulate Matter, Power, Current, Energy Use, Occupancy, Contact, Thermostat, Heating Demand |
+| ESPHome Node | Facilities Related | per sensor, total, binary sensor and switch, labelled with its unit |
+| Sparkplug B Device | Generic Device | per edge node or device metric, labelled with its engineering unit |
+| Cisco IOS XE Telemetry Device | Network Switch | CPU Utilization; per interface: Interface Traffic, Packets, Errors and Drops; per memory pool, sensor, transceiver, BGP neighbor and PoE port: Memory Pool, Environment Sensor, Optical Power, Transceiver Temperature, BGP Prefixes, BGP Messages, PoE Power |
+| Cisco IOS XR Telemetry Router | Network Router | per interface: Interface Traffic, Packets, Errors and Drops, Interface Data Rate; per node: CPU Utilization, Memory; per BGP neighbor, optics port and sensor: BGP Prefixes, BGP Messages, Optical Power, Optics Temperature, Environment Sensor |
+| Cisco NX-OS Telemetry Switch | Network Switch | CPU Utilization, Memory, Load Average; per interface direction: Interface Traffic, Packets; per sensor, fan, power supply and BGP peer: Temperature, Fan Speed, Power Supply, BGP Prefixes, BGP Messages |
+
+Both Telegraf host templates and the Telegraf MariaDB/MySQL Server template
+also carry application data queries. A query
+whose application does not report on the host finds nothing and creates no
+graphs, so the graphs appear on the hosts that run the application:
+
+| Telegraf input | Indexed by | Graphs |
+|----------------|------------|--------|
+| nginx | server | Nginx Requests, Nginx Connections |
+| mysql | server | MySQL Commands, Threads, Traffic, InnoDB Buffer Pool, InnoDB Buffer Pool Reads, Slow Queries and Aborted Connects |
+| redis | server, and database for the keyspace | Redis Clients, Memory, Operations, Keyspace Hits and Misses, Evictions and Expirations, Traffic, Keys |
+| docker | container name | Container CPU, Memory, Traffic, Packets, Disk Throughput, Disk Operations |
+
+Docker sends a row per CPU, network and block device as well as a total; the
+catalogue's `filter` keeps only the `cpu-total` and `total` rows, which the
+graphs use. The Windows template expects `inputs.win_perf_counters` with the
+objects and counters of Telegraf's sample configuration (Processor as
+`win_cpu`, LogicalDisk as `win_disk`, PhysicalDisk as `win_diskio`, Network
+Interface as `win_net`, System as `win_system`, Memory as `win_mem` and Paging
+File as `win_swap`), with formatted values.
+
+### MariaDB and MySQL servers
+
+The Telegraf MariaDB/MySQL Server template adds about forty graphs to those
+of the mysql application query, chosen from what dashboards such as Percona
+PMM's MySQL Instance Summary and InnoDB Details show. Configure Telegraf's
+mysql input on the database server with `metric_version = 2` (version 1 names
+the command counters `commands_*`, which the templates do not read) and
+`gather_innodb_metrics = true`, and give its account the PROCESS privilege,
+without which INNODB_METRICS, and with it the History List Length, Deadlocks
+and Row Lock graphs, stays empty:
+
+```sql
+CREATE USER 'telegraf'@'localhost' IDENTIFIED BY '...';
+GRANT PROCESS, REPLICATION CLIENT ON *.* TO 'telegraf'@'localhost';
+-- MariaDB 10.5 and later, for the replica status
+GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
+```
+
+```toml
+[[inputs.mysql]]
+  servers = ["telegraf:...@tcp(127.0.0.1:3306)/?tls=false"]
+  metric_version = 2
+  gather_innodb_metrics = true
+  ## MariaDB only
+  mariadb_dialect = true
+  ## On replicas, for the Replication Lag graph: SHOW REPLICA STATUS on
+  ## MySQL 8.0.22 and later (8.4 removed SHOW SLAVE STATUS), SHOW ALL
+  ## REPLICAS STATUS on MariaDB 10.5 and later
+  # gather_replica_status = true
+  ## Older MySQL and MariaDB: SHOW SLAVE STATUS instead
+  # gather_slave_status = true
+```
+
+* MariaDB and MySQL report different status variables, and a graph is only
+  made once one of its values arrives, so each server gets the graphs of its
+  flavor: InnoDB Checkpoint Age, Memory Used and Aria Page Cache on MariaDB,
+  InnoDB Row Operations on MySQL. MySQL's InnoDB Checkpoint Age reads the
+  `log_lsn_checkpoint_age` and `log_max_modified_age_async` INNODB_METRICS
+  counters; enable them with `innodb_monitor_enable` if the server does not.
+* Replication Lag appears on replicas that Telegraf reads the replica status
+  of: `slave_seconds_behind_source` from MySQL's SHOW REPLICA STATUS, or
+  `slave_seconds_behind_master` from MariaDB and SHOW SLAVE STATUS. The
+  Galera graphs appear on servers whose wsrep provider is loaded.
+  Telegraf sends `Slave_IO_Running` and `Slave_SQL_Running` as text, which
+  cannot be graphed.
+* There are no Query Cache or Insert (Change) Buffer graphs: MySQL 8.0
+  removed the query cache and MariaDB disables it by default, MariaDB 11.0
+  removed the change buffer and MySQL 8.4 disables it by default.
+
+When **Enable Device Automation** creates a Device, it gets the template of
+its provider: collectd Linux Host for collectd, Telegraf StatsD Application
+when the first Telegraf metric carries a statsd `metric_type` tag, and
+Telegraf Windows Host when the first batch includes a Windows `win_*`
+measurement, a Cisco telemetry template when the batch includes a Cisco
+encoding path (`Cisco-IOS-XE-...` for IOS XE, `Cisco-IOS-XR-...` for IOS XR,
+other catalogued paths for NX-OS), Telegraf MariaDB/MySQL Server when the
+first batch includes the `mysql` input, and Telegraf Linux Host for other Telegraf metrics. IoT
+providers get their own template, Shelly by the generation of its topics.
+The template gives the Device its data queries and Graph Templates; its
+graphs follow the data, as described next.
+
+### Graphs follow the data
+
+A Stream Device gets a graph because the data the graph shows has arrived,
+not because its Device Template lists the Graph Template. Cacti's own
+automation, which creates every Graph Template's graph as soon as a Device
+gets its template, is not used for Stream Devices: the plugin creates the
+Device without a template and sets the template itself, so a Telegraf Linux
+Host that only reports nginx gets no memory or CPU graphs.
+
+Every polling cycle, the Stream poller on the main server looks at the
+Devices whose metrics are new since it last looked
+(`stream_metrics_last.graphed = 0`) and creates:
+
+* a **Stream Data graph** when, for every Data Template the Graph Template
+  uses, a field that one of its data sources stores has arrived. The Data
+  Template's `provider` and `class` input fields and its data source names
+  decide which fields those are;
+* the graphs of a **Stream Data Query** whose provider the Device sends, for
+  each index the query finds, on the same rule per index. The query is added
+  to the Device if its template did not list it.
+
+Whether a field belongs to a data source is decided exactly as Boost decides
+where to write it, so a graph is only made where values will be stored, from
+any provider whose Stream Data Templates or Data Queries match the data.
+
+Only Graph Templates **associated** with the provider on **Data Streams >
+Templates** get graphs, so a template still being built does not spray
+half-finished graphs over every Device sending its data:
+
+* The page lists each provider with the Graph Templates that can show its
+  data: those of Stream Data templates whose `provider` input names it, and
+  those of the Stream Data Queries reading it. **Associate** and
+  **Disassociate** act on the selected rows, and the Stream poller looks at
+  every Device again on its next cycle. Disassociating keeps the graphs that
+  exist; it only stops new ones.
+* **Shipped** templates, the Graph Templates of the plugin's own Device
+  Templates, are associated when they are imported. They are recognized by
+  the hashes in `templates/*.xml`, so a template built locally, or imported
+  from elsewhere, starts **Not Associated**. A shipped template that was
+  disassociated stays that way, even when it is imported again. Editing a
+  shipped template does not disassociate it; do that by hand while you work
+  on it.
+* Associations are per provider (Telegraf, collectd, StatsD, Tasmota, ...),
+  whatever transport the data came in on.
+
+**Data Streams > Device Metrics** shows what the received data is used for,
+one row per sender, metric and instance. Its **Template** filter and column
+put every metric in one of these states, which the Stream poller records
+each time it looks at the Device:
+
+| Template | Meaning |
+|----------|---------|
+| Graphed | An associated Graph Template stores the metric. |
+| Template Not Associated | A Graph Template would store it, but is not associated yet. |
+| No Graph Template | No Graph Template stores it: data that a new template could graph. |
+| Ignored Data Source | Ignored on Data Streams > All Metrics, so it is not counted as missing a template. |
+| No Device | The sender has no Device. |
+| Not Checked Yet | The Stream poller has not looked at the Device since the metric arrived. |
+
+![Data Streams > Device Metrics, showing Graphed and No Graph Template states](images/device-metrics.png)
+
+**Data Streams > All Metrics** lists each metric once, by provider, class and
+field, whichever Devices send it, with how many Devices and instances report
+it. It opens on the metrics with **No Graph Template**. Select metrics you
+do not want graphed and choose **Ignore**: they become an Ignored Data
+Source for every Device of that provider, now and later, until you choose
+**Stop Ignoring**. Ignoring changes only how the metric is listed; an
+associated Graph Template that stores it still graphs it, and it is then
+shown as Graphed. The Devices count links to the metric on Device Metrics.
+
+![Data Streams > All Metrics, listing the metrics no Graph Template uses](images/all-metrics.png)
+
+![Ignoring two metrics from Data Streams > All Metrics](images/all-metrics-ignore.png)
+
+Data Streams > Devices shows, next to each sender's metric count, how many
+no Graph Template uses and how many are ignored, each linked to that list
+on Device Metrics.
+
+![Data Streams > Devices, with each sender's metric count and how many no Graph Template uses](images/devices.png)
+
+* **Timing.** A Device's graphs appear within a polling cycle of its data.
+  Values that arrive before their data source exists are not stored, so
+  each graph starts with the next sample after it is created.
+* **Deleted graphs stay deleted.** A graph created this way is recorded in
+  `stream_graphs`; deleting it does not make it come back. Create it again
+  on the Create Graphs page, which lists the Device's data queries and Graph
+  Templates as usual.
+* **New templates.** Importing or removing Graph Templates, Data Templates or
+  data query graphs makes the Stream poller look at every Device again, so
+  data that arrived before its template gets its graphs.
+* **Polled Devices.** The same rule applies to Devices that senders are
+  attached to, except that interface graphs repeating the Device's SNMP ones
+  are left out; see [Devices that are also polled](DEVICES.md#devices-that-are-also-polled).
+* **Rate.** At most 200 Devices are looked at per polling cycle; the rest
+  wait for the next cycle.
+* **Off.** Uncheck **Create Graphs from Stream Data** under Settings > Stream
+  to create the graphs by hand instead.
+* **Graph Rules.** Cacti's Graph Rules still run when a data query is re-run,
+  as for any Device. The stock rules only cover SNMP interfaces; a rule made
+  for a Stream Data Query creates graphs for every index it matches.
+
+Graph Templates carry a class (cpu, mem, net, disk, diskio, ...) that Cacti
+1.3 and later store; Cacti 1.2.x ignores it.
+
+### Stream Data Queries
+
+Telegraf and collectd send a complete table every interval: one metric per
+CPU, mount point, disk and interface, tagged with the instance. Those classes
+use Stream Data Queries. A `<stream>` block in each data query file names the
+provider and the class whose instances are the indexes, or for Telegraf's
+statsd metrics, the `metric_type` tag that selects them; the plugin answers
+the queries from the data it received.
+
+IoT devices differ from one to the next even within a provider, so all their
+optional readings are Stream Data Queries too, and a Device only gets the
+graphs of what it reports. The `<stream>` block can also index:
+
+* class names matching a `<class_match>` regular expression, such as
+  Tasmota's sensors (`BME280`, `DS18B20-1`, `SHT3X-0x44`);
+* the field names of a class (`<index_source>field</index_source>`), for
+  ESPHome sensors and Sparkplug B metrics, which their users name, with an
+  input field `tag:unit` that labels each graph with its unit;
+* only instances that report a `<requires>` field, so a Zigbee2MQTT sensor
+  without a battery gets no Battery graph.  Alternatives are separated by
+  `|`: NX-OS reports a BGP peer's message counters and its prefix counts on
+  different objects, so its query requires `msgRcvd|acceptedPaths`.
+
+Interface queries carry `<overlaps>snmp_interface</overlaps>`: on a Device
+that is also polled and already has an SNMP interface query, graph creation
+leaves their graphs out (see [Devices that are also polled](DEVICES.md#devices-that-are-also-polled)).
+
+The data query files are drafted in the plugin's `resource/stream_queries`
+directory. They belong in Cacti's own `resource/stream_queries` directory,
+where the Device Templates look for them, and will move there, likely as
+Device Packages. Until then, installing the plugin copies them there when the
+web server can write to that directory; otherwise copy them yourself:
+
+```shell
+mkdir -p <cacti>/resource/stream_queries
+cp <cacti>/plugins/stream/resource/stream_queries/*.xml <cacti>/resource/stream_queries/
+```
+
+Stream Devices are not polled, so Cacti's re-index methods do not apply: the
+plugin sets them to None and re-runs a Device's Stream Data Queries from its
+poller whenever the instances it streams change. An instance that stops
+reporting keeps its index until its latest values are purged, after **Keep
+Latest Metric Values** (a day by default); after that its graphs and data
+sources become orphans, which Cacti lists as usual.
+
+Both the template file and the data query files are generated by
+`contrib/templates/build_templates.sh`, which imports them into a scratch
+Cacti 1.2.32 and exports them with Cacti's own export code; object hashes are
+derived from stable names, so a rebuilt file imports over an older one.

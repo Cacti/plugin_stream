@@ -74,3 +74,22 @@
 - Fix the receiver landing page to list Collectd HTTP as supported instead of under development, matching the implemented `process_collectd()` handler.
 - dev: Run the CI poller with the shared runner group so RRD files and structured directories pass permission verification
 - Remove MQTT credentials from receiver debug output (#24).
+
+## Earlier changes
+
+Moved here from the README's former ChangeLog section.
+
+- security: Accept page saves, bulk actions and metric purges only over POST, so Cacti's CSRF protection covers them (#4)
+- security: Load the receiver service only from a real Cacti tree, escape the paths of background commands, and validate the identifiers of dynamic ALTER TABLE statements (#4)
+- security: Add per-receiver Allowed Devices and Allowed Networks, and a Maximum New Devices per Hour setting, so a receiver's key is not trusted for every Device name
+- security: Store only hashes of HTTP/HTTPS receiver API Keys and passwords, and keep no cleartext secret in the shared cache
+- security: Stop disabled or deleted receivers and providers from accepting data until their cache entry expires
+- security: Escape the sender's User-Agent in the unsupported-feed email and log, and stop keying its notifications by client address
+- security: Ship the systemd unit with User= and Group= set, so the service never runs the plugin's PHP as root
+- security: Check Use TLS for new receivers and warn when broker credentials would be sent in clear text
+- issue: Fix the SQL error the search filter of the Providers and Receivers pages raised
+- feature: Add Device Templates, Graph Templates and Stream Data Queries for Telegraf, collectd and StatsD streams, and assign them to Devices that automation creates
+- feature: Add a data source catalogue of the names, types and units that popular Stream providers publish
+- feature: Use the MQTT client from Cacti's own Composer dependencies (Cacti 1.2.32 and later) and stop shipping a plugin composer.json and vendor/ directory
+- security: Replace the confirmation pages' inline `onClick='cactiReturnTo()'` Cancel buttons with the CSP-safe `cactiReturnTo` class so the pages no longer trip Cacti's Content-Security-Policy script-src-attr directive
+- Initial release
