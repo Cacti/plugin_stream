@@ -2409,21 +2409,21 @@ function stream_receiver_status(array $r, array $primary, array $processes): arr
 }
 
 /**
- * Draws a status as a pill, coloured by the Cacti device status class the
- * status pages already give it.
+ * Draws a status as Cacti's own device status pill (deviceStatus and a
+ * device state class), so each theme draws it as it draws a Device's status.
  *
  * @param string $text  The label.
- * @param string $class deviceUp, deviceRecovering, deviceDown, deviceDisabled,
- *                      deviceUnknown or empty.
+ * @param string $class deviceUp, deviceRecovering, deviceDown, deviceError,
+ *                      deviceDisabled, deviceUnknown or empty.
  * @param string $title The tooltip.
  *
  * @return string The pill HTML.
  */
 function stream_status_pill(string $text, string $class, string $title = ''): string {
-	$severities = array('deviceUp' => 'up', 'deviceRecovering' => 'warn', 'deviceDown' => 'down');
-	$severity   = $severities[$class] ?? 'none';
+	$states = array('deviceUp', 'deviceRecovering', 'deviceDown', 'deviceError', 'deviceDisabled', 'deviceUnknown');
+	$state  = in_array($class, $states, true) ? $class : 'deviceUnknown';
 
-	return '<span class="ccPill ccPill--' . $severity . '"' . ($title != '' ? ' title="' . html_escape($title) . '"' : '') . '>' . html_escape($text) . '</span>';
+	return '<span class="deviceStatus streamPill ' . $state . '"' . ($title != '' ? ' title="' . html_escape($title) . '"' : '') . '>' . html_escape($text) . '</span>';
 }
 
 /**

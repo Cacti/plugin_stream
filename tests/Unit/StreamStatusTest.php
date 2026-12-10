@@ -54,11 +54,12 @@ it('marks Stream Devices down once no data arrived within their timeout', functi
 	expect($rows[4]['message'])->toBe('Stream data received 0 seconds ago');
 });
 
-it('draws a status as a pill coloured by its device status class', function () {
+it('draws a status as Cacti\'s device status pill of its device status class', function () {
 	require_once __DIR__ . '/../../includes/functions.php';
 
-	expect(stream_status_pill('Running', 'deviceUp', 'Process <1>'))->toBe('<span class="ccPill ccPill--up" title="Process &lt;1&gt;">Running</span>');
-	expect(stream_status_pill('Standby', 'deviceRecovering'))->toBe('<span class="ccPill ccPill--warn">Standby</span>');
-	expect(stream_status_pill('Blocked', 'deviceDown'))->toContain('ccPill--down');
-	expect(stream_status_pill('<b>Disabled</b>', 'deviceDisabled'))->toBe('<span class="ccPill ccPill--none">&lt;b&gt;Disabled&lt;/b&gt;</span>');
+	expect(stream_status_pill('Running', 'deviceUp', 'Process <1>'))->toBe('<span class="deviceStatus streamPill deviceUp" title="Process &lt;1&gt;">Running</span>');
+	expect(stream_status_pill('Standby', 'deviceRecovering'))->toBe('<span class="deviceStatus streamPill deviceRecovering">Standby</span>');
+	expect(stream_status_pill('<b>Disabled</b>', 'deviceDisabled'))->toBe('<span class="deviceStatus streamPill deviceDisabled">&lt;b&gt;Disabled&lt;/b&gt;</span>');
+	expect(stream_status_pill('Unchecked', ''))->toBe('<span class="deviceStatus streamPill deviceUnknown">Unchecked</span>');
+	expect(stream_status_pill('Odd', 'x" onclick="y'))->toBe('<span class="deviceStatus streamPill deviceUnknown">Odd</span>');
 });

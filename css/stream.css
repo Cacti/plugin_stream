@@ -1,30 +1,12 @@
-/* Status pills read like GitHub labels, as the other plugins' pills do: a translucent hue carries the status in the background and border, while the text keeps the theme's own foreground color, so contrast holds on light and dark themes */
-.ccPill {
-	--pill-hue: #8b9690;
+/* The status pills are Cacti's own device status pills (deviceStatus and a device state class), which each theme draws as it draws a Device's status.  This only shapes them, tinted from the theme's text color of the state, where a theme or Cacti version has no .deviceStatus; :where() keeps it below every theme rule */
+:where(.streamPill) {
 	display: inline-block;
 	padding: 1px 9px;
-	border: 1px solid color-mix(in srgb, var(--pill-hue) 48%, transparent);
+	border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
 	border-radius: 10px;
-	background: color-mix(in srgb, var(--pill-hue) 20%, transparent);
-	color: inherit;
+	background-color: color-mix(in srgb, currentColor 16%, transparent);
 	font-size: 11px;
 	font-weight: 600;
 	line-height: 16px;
 	white-space: nowrap;
-}
-
-.ccPill--up {
-	--pill-hue: #3f9b4b;
-}
-
-.ccPill--warn {
-	--pill-hue: #d9a406;
-}
-
-.ccPill--down {
-	--pill-hue: #e5484d;
-}
-
-.ccPill--none {
-	--pill-hue: #8b9690;
 }
