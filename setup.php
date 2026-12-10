@@ -65,12 +65,16 @@ function plugin_stream_install() {
 	}
 
 	require_once($config['base_path'] . '/plugins/stream/includes/database.php');
+	require_once($config['base_path'] . '/plugins/stream/includes/install.php');
 
 	stream_setup_hooks();
 
 	stream_setup_realm();
 
 	stream_setup_table();
+
+	// Without packages, a new install copies its data query files into Cacti and imports its Device Templates
+	stream_install_resources();
 }
 
 /**
@@ -80,7 +84,7 @@ function plugin_stream_install() {
  * @return void
  */
 function stream_setup_realm() {
-	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
+	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_metrics_inbound.php,stream_templates.php,stream_api_keys.php', __('Data Stream Administration', 'stream'), 1);
 }
 
 /**
@@ -290,15 +294,17 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_receivers.php'] = __('Receivers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_devices.php']   = __('Devices', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_data_sources.php'] = __('Data Sources', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_rules.php']     = __('Device Rules', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_templates.php'] = __('Templates', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Metrics', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_rules.php']     = __('Device Rules', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Device Metrics', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_metrics_inbound.php'] = __('All Metrics', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_api_keys.php']  = __('API Keys', 'stream');
 		}
 	}
 	$menu = $menu2;
 
 	if (function_exists('auth_augment_roles')) {
-		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_data_sources.php', 'stream_rules.php', 'stream_metrics.php'));
+		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_data_sources.php', 'stream_rules.php', 'stream_metrics.php', 'stream_metrics_inbound.php', 'stream_api_keys.php'));
 	}
 
 	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';
@@ -374,6 +380,48 @@ function stream_draw_navigation_text($nav) {
 		'level' => '1'
 	);
 
+	$nav['stream_metrics.php:'] = array(
+		'title' => __('Stream Device Metrics', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_metrics.php',
+		'level' => '0'
+	);
+
+	$nav['stream_metrics_inbound.php:'] = array(
+		'title' => __('All Stream Metrics', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_metrics_inbound.php',
+		'level' => '0'
+	);
+
+	$nav['stream_metrics_inbound.php:actions'] = array(
+		'title' => __('Actions', 'stream'),
+		'mapping' => 'index.php:,stream_metrics_inbound.php:',
+		'url' => 'stream_metrics_inbound.php',
+		'level' => '1'
+	);
+
+	$nav['stream_api_keys.php:'] = array(
+		'title' => __('Stream API Keys', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_api_keys.php',
+		'level' => '0'
+	);
+
+	$nav['stream_api_keys.php:edit'] = array(
+		'title' => __('(edit)', 'stream'),
+		'mapping' => 'index.php:,stream_api_keys.php:',
+		'url' => 'stream_api_keys.php',
+		'level' => '1'
+	);
+
+	$nav['stream_api_keys.php:actions'] = array(
+		'title' => __('Actions', 'stream'),
+		'mapping' => 'index.php:,stream_api_keys.php:',
+		'url' => 'stream_api_keys.php',
+		'level' => '1'
+	);
+
 	$nav['stream_receivers.php:'] = array(
 		'title' => __('Stream Receivers', 'stream'),
 		'mapping' => 'index.php:',
@@ -427,7 +475,7 @@ function stream_config_settings() {
 			'method' => 'checkbox',
 			'friendly_name' => __('Enable Device Automation', 'stream'),
 			'description' => __('If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders.', 'stream'),
-			'default' => ''
+			'default' => 'on'
 		),
 		'stream_max_new_devices' => array(
 			'method' => 'textbox',
@@ -446,7 +494,7 @@ function stream_config_settings() {
 		'stream_metrics_retention' => array(
 			'method' => 'drop_array',
 			'friendly_name' => __('Keep Latest Metric Values', 'stream'),
-			'description' => __('The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does.', 'stream'),
+			'description' => __('The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does.', 'stream'),
 			'default' => '86400',
 			'array' => stream_metrics_retention_options()
 		),
@@ -459,7 +507,7 @@ function stream_config_settings() {
 		'stream_down_timeout' => array(
 			'method' => 'drop_array',
 			'friendly_name' => __('Stream Device Down Timeout', 'stream'),
-			'description' => __('A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.', 'stream'),
+			'description' => __('A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent.', 'stream'),
 			'default' => '300',
 			'array' => stream_timeout_options()
 		),
@@ -538,7 +586,7 @@ function stream_config_form() {
 	$field = array(
 		'method' => 'drop_array',
 		'friendly_name' => __('Stream Device Down Timeout', 'stream'),
-		'description' => __('A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up.', 'stream'),
+		'description' => __('A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down.', 'stream'),
 		'value' => '|arg1:stream_timeout|',
 		'default' => '0',
 		'array' => array(0 => __('Stream Setting (%s)', $label, 'stream')) + $options,
@@ -546,10 +594,23 @@ function stream_config_form() {
 
 	$fields = array();
 
+	$availability = stream_availability_supported() ? array(
+		'method' => 'drop_array',
+		'friendly_name' => __('Stream Availability', 'stream'),
+		'description' => __('How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And.', 'stream'),
+		'value' => '|arg1:stream_availability|',
+		'default' => STREAM_AVAIL_NONE,
+		'array' => stream_availability_options(),
+	) : array();
+
 	foreach ($fields_host_edit as $name => $value) {
 		$fields[$name] = $value;
 
 		if ($name == 'availability_method') {
+			if (cacti_sizeof($availability)) {
+				$fields['stream_availability'] = $availability;
+			}
+
 			$fields['stream_timeout'] = $field;
 		}
 	}
@@ -563,13 +624,17 @@ function stream_config_form() {
 
 /**
  * Hook implementation for Cacti's 'api_device_save' filter.  Saves the
- * Stream Device Down Timeout from the Device form.
+ * Stream Device Down Timeout and Stream Availability from the Device form.
  *
  * @param array $save The Device being saved.
  *
  * @return array The Device with its timeout.
  */
 function stream_api_device_save($save) {
+	global $config;
+
+	include_once($config['base_path'] . '/plugins/stream/includes/status.php');
+
 	// A Stream Device created by a receiver gets its Device Template without Cacti's graph automation
 	if (empty($save['id']) && function_exists('stream_device_template_pending') && stream_device_template_pending() > 0) {
 		$save['host_template_id'] = stream_device_template_pending();
@@ -578,6 +643,10 @@ function stream_api_device_save($save) {
 	// Only the Device form sets it; other callers, such as stream.php, must not take it from a request
 	if (basename(get_current_page()) == 'host.php' && isset_request_var('stream_timeout')) {
 		$save['stream_timeout'] = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+$', true, 3);
+	}
+
+	if (basename(get_current_page()) == 'host.php' && isset_request_var('stream_availability') && stream_availability_supported()) {
+		$save['stream_availability'] = form_input_validate(get_nfilter_request_var('stream_availability'), 'stream_availability', '^[0-2]$', false, 3);
 	}
 
 	return $save;
@@ -600,10 +669,14 @@ function stream_host_edit_bottom() {
 	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
 	$(function() {
 		function streamTimeoutRow() {
-			$('#row_stream_timeout').toggle(<?php print $attached ? 'true' : 'false'; ?> || $('#availability_method').val() == '<?php print AVAIL_STREAM; ?>');
+			var stream = $('#availability_method').val() == '<?php print AVAIL_STREAM; ?>';
+
+			// A Stream Device's status comes from its Stream data alone, so Stream Availability does not apply
+			$('#row_stream_availability').toggle(!stream);
+			$('#row_stream_timeout').toggle(<?php print $attached ? 'true' : 'false'; ?> || stream || ($('#stream_availability').val() || '0') != '0');
 		}
 
-		$('#availability_method').on('change', streamTimeoutRow);
+		$('#availability_method, #stream_availability').on('change', streamTimeoutRow);
 		streamTimeoutRow();
 	});
 	</script>

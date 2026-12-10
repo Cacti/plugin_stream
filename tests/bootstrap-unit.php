@@ -132,6 +132,7 @@ if (!function_exists('stream_test_reset_db')) {
 		$GLOBALS['__test_db_fetch_row_prepared_return'] = array();
 		$GLOBALS['__test_db_fetch_cell_prepared_return'] = '';
 		$GLOBALS['__test_db_execute_result'] = true;
+		$GLOBALS['__test_columns'] = array();
 
 		unset($GLOBALS['__test_db_affected_rows']);
 
@@ -237,7 +238,7 @@ if (!function_exists('db_index_exists')) {
 
 if (!function_exists('db_column_exists')) {
 	function db_column_exists($table, $column) {
-		return false;
+		return $GLOBALS['__test_columns'][$table . '.' . $column] ?? false;
 	}
 }
 
@@ -457,6 +458,14 @@ if (!defined('POLLER_VERBOSITY_NONE')) {
 
 if (!defined('MESSAGE_LEVEL_ERROR')) {
 	define('MESSAGE_LEVEL_ERROR', 1);
+}
+
+if (!defined('MESSAGE_LEVEL_INFO')) {
+	define('MESSAGE_LEVEL_INFO', 1);
+}
+
+if (!defined('MESSAGE_LEVEL_WARN')) {
+	define('MESSAGE_LEVEL_WARN', 2);
 }
 
 if (!defined('HOST_DOWN')) {

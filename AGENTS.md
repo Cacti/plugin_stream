@@ -42,7 +42,9 @@ stream/                                        # Repository root (install to plu
 ├── stream.php                                 # HTTPS receiver endpoint
 ├── stream_data_sources.php                    # Stream data source status (silence)
 ├── stream_devices.php                         # Senders, collector state, attach/link
-├── stream_metrics.php                         # Metric administration
+├── stream_import_templates.php                # Imports templates/ in the background after install (CLI)
+├── stream_metrics.php                         # Device Metrics: each sender's latest metric values
+├── stream_metrics_inbound.php                 # All Metrics: each metric once, with Ignore / Stop Ignoring
 ├── stream_providers.php                       # Stream provider administration
 ├── stream_receiver.php / stream_receivers.php # Receiver daemon + administration
 ├── stream_rules.php                           # Stream Device Rules
@@ -123,14 +125,14 @@ api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigat
 api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
 api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
 
-api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
+api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_metrics_inbound.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
 ```
 
 ### Auto-Discovery
 Stream data can automatically create Cacti Devices; keep this gated behind `stream_host_automation` and the Stream Device Rules (`includes/rules.php`) rather than unconditionally auto-creating objects. Attaching senders to existing polled Devices (`includes/attach.php`) is gated by `stream_attach`; never change the availability method, status or Data Collector of a polled Device.
 
 ### Graph Creation
-Graphs follow the data, not the Device Template (`includes/graphs.php`). Never call Cacti's `api_device_update_host_template()` or `automation_execute_graph_template()` for Stream Devices: they create every Graph Template's graph whether or not its data arrives. Create Stream Devices through `api_device_save()` with template 0 and `stream_device_template_pending()`, change their template with `stream_device_set_template()`, and add a template's queries and Graph Templates with `stream_associate_template()`. `poller_stream.php` creates graphs on the main server for Devices whose `stream_metrics_last.graphed = 0`; readiness reuses Boost's `stream_build_data_source_map()`, so a graph is only made where values will be stored. A graph recorded in `stream_graphs` is never created again. Only Graph Templates associated with the provider in `stream_template_associations` (Data Streams > Templates) are created; shipped ones are associated on import by the hashes in `templates/*.xml`, and an existing association row, including a disassociation, is never overwritten automatically. Every metric a Device pass looks at gets a `template_state`, which Data Streams > Metrics shows. Anything that changes associations or templates must reset `graphed` so Devices are looked at again. Anything that changes the Device of stored metrics must reset `graphed` (assign it before `host_id` in `ON DUPLICATE KEY UPDATE`, as MySQL assigns left to right).
+Graphs follow the data, not the Device Template (`includes/graphs.php`). Never call Cacti's `api_device_update_host_template()` or `automation_execute_graph_template()` for Stream Devices: they create every Graph Template's graph whether or not its data arrives. Create Stream Devices through `api_device_save()` with template 0 and `stream_device_template_pending()`, change their template with `stream_device_set_template()`, and add a template's queries and Graph Templates with `stream_associate_template()`. `poller_stream.php` creates graphs on the main server for Devices whose `stream_metrics_last.graphed = 0`; readiness reuses Boost's `stream_build_data_source_map()`, so a graph is only made where values will be stored. A graph recorded in `stream_graphs` is never created again. Only Graph Templates associated with the provider in `stream_template_associations` (Data Streams > Templates) are created; shipped ones are associated on import by the hashes in `templates/*.xml`, and an existing association row, including a disassociation, is never overwritten automatically. Every metric a Device pass looks at gets a `template_state`, which Data Streams > All Metrics and Device Metrics show; `stream_metrics_ignored` (provider, class, field) marks metrics an administrator ignored, shown as Ignored Data Source unless an associated template graphs them. Anything that changes associations or templates must reset `graphed` so Devices are looked at again. Anything that changes the Device of stored metrics must reset `graphed` (assign it before `host_id` in `ON DUPLICATE KEY UPDATE`, as MySQL assigns left to right).
 
 ### Hot Paths and Scaling
 The receive path runs for every batch: `stream.php` once per HTTPS POST in a web worker, `stream_receiver.php` per MQTT/AMQP/UDP message. Keep it free of per-metric queries and of anything that belongs in `poller_stream.php` (graph creation, re-indexing, statistics, purging).

@@ -250,6 +250,26 @@ function stream_setup_table() {
 		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'allowed_networks', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '', 'after' => 'allowed_hosts'));
 	}
 
+	// The Data Streams > API Keys key whose hash the receiver's token holds; 0 for a key entered on the receiver
+	if (!db_column_exists('stream_receivers', 'api_key_id')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'api_key_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0', 'after' => 'token'));
+	}
+
+	$data = array();
+	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
+	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(100)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'prefix', 'type' => 'varchar(16)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'hash', 'type' => 'varchar(128)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'created_by', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['columns'][] = array('name' => 'refreshed', 'type' => 'timestamp', 'NULL' => true, 'default' => null);
+	$data['primary'] = ['id'];
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'API Keys of HTTP/HTTPS Stream Receivers; only their hashes are kept';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_api_keys', stream_create_definition($data));
+
 	// An HTTP/HTTPS password is kept as its 71 character hash
 	stream_widen_column('stream_receivers', 'password', 128, "varchar(128) NOT NULL DEFAULT ''");
 
@@ -445,6 +465,19 @@ function stream_setup_table() {
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_graphs', stream_create_definition($data));
 
+	// No charset, so it joins stream_metrics_last and stream_providers without a collation mismatch
+	$data = array();
+	$data['columns'][] = array('name' => 'provider', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'ignored_by', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'ignored', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['provider', 'class', 'field'];
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'Metrics an administrator chose not to graph, for every Device of the provider';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_metrics_ignored', stream_create_definition($data));
+
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'receiver_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -487,6 +520,11 @@ function stream_setup_table() {
 	if (!db_column_exists('host', 'stream_timeout')) {
 		api_plugin_db_add_column('stream', 'host', array('name' => 'stream_timeout', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0', 'after' => 'availability_method'));
 	}
+
+	// Cacti's own Stream Availability columns, on a Cacti whose poller combines them but whose upgrade ran before they existed
+	require_once(__DIR__ . '/status.php');
+
+	stream_availability_columns();
 
 	$data = array();
 	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -628,6 +666,8 @@ function stream_setup_table() {
 
 	stream_migrate_tag_mapping();
 
+	stream_default_device_rule();
+
 	// On unless an administrator turned it off; plugin settings have no default until saved
 	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_poller_output'")) {
 		set_config_option('stream_poller_output', 'on');
@@ -643,6 +683,14 @@ function stream_setup_table() {
 
 	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_attach'")) {
 		set_config_option('stream_attach', 'off');
+	}
+
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_host_automation'")) {
+		set_config_option('stream_host_automation', 'on');
+	}
+
+	if (!db_fetch_cell("SELECT COUNT(*) FROM settings WHERE name = 'stream_graph_automation'")) {
+		set_config_option('stream_graph_automation', 'on');
 	}
 
 
@@ -862,4 +910,27 @@ function stream_migrate_tag_mapping() {
 	db_execute("DELETE FROM settings WHERE name IN ('stream_tag_mapping_enabled', 'stream_tag_site', 'stream_tag_location', 'stream_tag_external_id', 'stream_device_automation')");
 
 	set_config_option('stream_rules_migrated', 'on');
+}
+
+/**
+ * Adds a starting Stream Device Rule, once, when there are no rules: new
+ * Devices take their Site and Location from the sender's site and location
+ * tags, and a sender whose name matches an existing Device's hostname,
+ * description or SNMP System Name attaches to it.
+ *
+ * @return void
+ */
+function stream_default_device_rule() {
+	if (read_config_option('stream_default_rule_added') == 'on') {
+		return;
+	}
+
+	if (!db_fetch_cell('SELECT COUNT(*) FROM stream_device_rules')) {
+		db_execute_prepared('INSERT INTO stream_device_rules
+			(sequence, name, enabled, site, location, attach_match, attach_value)
+			VALUES (?, ?, ?, ?, ?, ?, ?)',
+			array(1, 'Default Device Rule', 'on', '|tag:site|', '|tag:location|', 'any', '|host|'));
+	}
+
+	set_config_option('stream_default_rule_added', 'on');
 }

@@ -388,7 +388,7 @@ function stream_templates() {
 	</tr>
 	<tr class='even'>
 		<td>
-			<?php print __('The Stream poller creates a Device\'s graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin\'s own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses.', 'stream');?>
+			<?php print __('The Stream poller creates a Device\'s graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin\'s own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses.', 'stream');?>
 		</td>
 	</tr>
 	<?php

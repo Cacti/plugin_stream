@@ -77,6 +77,13 @@ if (defined('CACTI_CLI_ONLY') && !CACTI_CLI) {
 	die('<br><strong>This script is only meant to run at the command line.</strong>');
 }
 
+/*
+ * The receiver has no session.  Cacti functions it calls, such as
+ * api_device_save(), raise messages, which would start a session without the
+ * cookie options this file never sets, and fail.
+ */
+$no_http_headers = true;
+
 /* Default database settings*/
 $database_type     = 'mysql';
 $database_default  = 'cacti';

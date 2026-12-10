@@ -211,20 +211,40 @@ half-finished graphs over every Device sending its data:
 * Associations are per provider (Telegraf, collectd, StatsD, Tasmota, ...),
   whatever transport the data came in on.
 
-**Data Streams > Metrics** shows what the received data is used for. Its
-**Template** filter and column put every metric in one of these states,
-which the Stream poller records each time it looks at the Device:
+**Data Streams > Device Metrics** shows what the received data is used for,
+one row per sender, metric and instance. Its **Template** filter and column
+put every metric in one of these states, which the Stream poller records
+each time it looks at the Device:
 
 | Template | Meaning |
 |----------|---------|
 | Graphed | An associated Graph Template stores the metric. |
 | Template Not Associated | A Graph Template would store it, but is not associated yet. |
 | No Graph Template | No Graph Template stores it: data that a new template could graph. |
+| Ignored Data Source | Ignored on Data Streams > All Metrics, so it is not counted as missing a template. |
 | No Device | The sender has no Device. |
 | Not Checked Yet | The Stream poller has not looked at the Device since the metric arrived. |
 
+![Data Streams > Device Metrics, showing Graphed and No Graph Template states](docs/images/device-metrics.png)
+
+**Data Streams > All Metrics** lists each metric once, by provider, class and
+field, whichever Devices send it, with how many Devices and instances report
+it. It opens on the metrics with **No Graph Template**. Select metrics you
+do not want graphed and choose **Ignore**: they become an Ignored Data
+Source for every Device of that provider, now and later, until you choose
+**Stop Ignoring**. Ignoring changes only how the metric is listed; an
+associated Graph Template that stores it still graphs it, and it is then
+shown as Graphed. The Devices count links to the metric on Device Metrics.
+
+![Data Streams > All Metrics, listing the metrics no Graph Template uses](docs/images/all-metrics.png)
+
+![Ignoring two metrics from Data Streams > All Metrics](docs/images/all-metrics-ignore.png)
+
 Data Streams > Devices shows, next to each sender's metric count, how many
-no Graph Template uses, linked to that list.
+no Graph Template uses and how many are ignored, each linked to that list
+on Device Metrics.
+
+![Data Streams > Devices, with each sender's metric count and how many no Graph Template uses](docs/images/devices.png)
 
 * **Timing.** A Device's graphs appear within a polling cycle of its data.
   Values that arrive before their data source exists are not stored, so
@@ -280,7 +300,8 @@ leaves their graphs out (see [Devices that are also polled](#devices-that-are-al
 The data query files are drafted in the plugin's `resource/stream_queries`
 directory. They belong in Cacti's own `resource/stream_queries` directory,
 where the Device Templates look for them, and will move there, likely as
-Device Packages. Until then, copy them there to use the templates:
+Device Packages. Until then, installing the plugin copies them there when the
+web server can write to that directory; otherwise copy them yourself:
 
 ```shell
 mkdir -p <cacti>/resource/stream_queries
@@ -303,6 +324,22 @@ derived from stable names, so a rebuilt file imports over an older one.
 
 To install the stream plugin, simply copy the plugin_stream directory to Cacti's plugins directory and rename it to simply 'stream'. Once you have done this,go to Cacti's Plugin Management page, and Install and Enable the plugin.
 
+Installing also prepares Cacti for the plugin:
+
+* It copies the Stream Data Query files into Cacti's `resource/stream_queries`
+  directory, when the web server can write there. Otherwise a message says
+  so, and you copy them as [above](#stream-data-queries).
+* It imports every Device Template in `templates/` in the background, with
+  the 1 Minute Collection Data Source Profile when there is one, and says so
+  when the Install button returns. The Cacti log has a `STREAM IMPORT` line
+  when it ends. Run `php plugins/stream/stream_import_templates.php` to
+  import them again, for example after an upgrade.
+* It adds a **Default Device Rule**: new Devices take their Site and Location
+  from the sender's `site` and `location` tags, and a sender attaches to an
+  existing Device whose hostname, description or SNMP System Name it shares.
+* **Enable Device Automation** is on, so senders become Devices as soon as a
+  Receiver takes their data.
+
 The plugin refuses to install or enable on a Cacti without Stream Device
 support, and says what that Cacti lacks.
 
@@ -311,6 +348,13 @@ uses them, its two data input methods. Devices, graphs, data sources and the
 templates they use are kept, as they hold the data received so far.
 
 ## Configuring providers
+
+Data Streams > Receivers lists each receiver with a **Status** pill telling
+whether it takes data now: Up (or Standby) for HTTP/HTTPS receivers, and
+Running, Not Running or Not Responding for the MQTT, AMQP and UDP service
+processes, besides Disabled, Provider Disabled and Blocked.
+
+![Data Streams > Receivers with its Status pills](docs/images/receivers.png)
 
 ### HTTPS
 
@@ -344,6 +388,17 @@ stores only their SHA-256 hashes; upgrading hashes the ones already stored.
 Over MQTT and AMQP the receiver logs in to the broker with them, so those
 are stored as entered, and moving a receiver from HTTP/HTTPS to a broker
 needs them entered again.
+
+**Data Streams > API Keys** generates HTTP/HTTPS API Keys, as Cacti has no
+key store of its own. Add a key, name it and choose its Receivers; saving
+shows the key once, with a Copy button and a Telegraf `outputs.http`
+example, and keeps only its hash, which it gives to those Receivers. The
+list shows each key's prefix (`cacti_stream_<prefix>_…`) to tell keys apart.
+**Refresh** replaces a key on all its Receivers at once, so senders using the
+old one are refused; **Delete**, or no longer choosing a Receiver, leaves the
+Receiver without a key and disabled. Entering or clearing a key on the
+Receiver itself replaces the one from API Keys. MQTT and AMQP brokers issue
+their own keys, which are entered on the Receiver.
 
 #### Which senders a receiver trusts
 
@@ -671,8 +726,11 @@ Data Collector that cannot reach the main server is attached once it can.
 
 ### When several Devices match
 
-The plugin never guesses. When steps 3 or 4 find more than one Device, the
-sender attaches to none and its data is not stored. It is shown as **Several
+When steps 3 or 4 find more than one Device, and exactly one of them has the
+sender's own address as its hostname, the sender attaches to that one: a
+host polled by its address that also runs Telegraf is the sender, while a
+copy of it named by hostname is not. Otherwise the plugin does not guess:
+the sender attaches to none and its data is not stored. It is shown as **Several
 Devices Match**, listing the Device IDs, under **Needs Attention** on Data
 Streams > Devices, logged, and emailed to the Escalation Email addresses
 once a day. Link it by hand, or make the names unique; it is looked at again
@@ -726,7 +784,42 @@ that long without data:
   show the reading as unknown instead of the last value;
 * Data Streams > Devices shows **Telemetry Silent**, and Data Streams > Data
   Sources shows the data sources as Silent;
-* the Device stays up as long as the poller reaches it.
+* the Cacti log says once that the Device's Stream data stopped arriving, and
+  once when it arrives again;
+* the Device's **Stream Availability** decides whether that changes its
+  status, as below.
+
+#### Stream Availability
+
+On Cacti 1.2.32 and 1.3.0 and later, the Device form has a **Stream
+Availability** next to Downed Device Detection. It combines the Device's own
+check, such as SNMP Uptime or Ping, with its Stream data:
+
+| Stream Availability | The Device is |
+|---------------------|---------------|
+| And | Down when its own check fails, or when its Stream data is silent. |
+| Or | Up while its own check passes, or while its Stream data arrives. |
+| None | Up or down by its own check alone, whatever its Stream data does. |
+
+![Stream Availability on the Device form of a polled Device with a sender attached](docs/images/device-stream-availability.png)
+
+Attaching a sender to a Device sets **And**, unless the Device already has a
+Stream Availability. After an upgrade, the first polling cycle gives **And**
+to the Devices that senders were attached to before, once; a Device you set
+back to None stays that way. Each polling cycle the Stream poller records in
+`host.stream_state` whether the Device's Stream data arrives, and Cacti's
+poller, `cmd.php` or spine, combines it with the Device's own check, so the
+Ping Failure and Recovery Counts, availability statistics and Device DOWN
+events apply as usual. A Device downed this way reports "No Stream data has
+arrived within the Stream timeout". Stream Devices ignore the setting; their
+status always comes from their Stream data. Spine needs the same release as
+Cacti to use it.
+
+The Stream poller also stamps `host.stream_state_time` every cycle. Cacti and
+spine ignore a state older than two polling intervals, so disabling the
+plugin, or a poller run that fails, returns each Device to its own check
+instead of leaving it down or up. If Cacti was already upgraded to 1.2.32
+before it had these columns, the plugin adds them.
 
 ### States on Data Streams > Devices
 
@@ -734,9 +827,11 @@ that long without data:
 |-------|---------|
 | Attached | The sender's data is stored on this polled Device. |
 | Attached, Received Elsewhere | The sender reports to a Data Collector other than the one that polls its Device. Its data is stored all the same; see below. |
-| Telemetry Silent | Nothing has arrived for longer than the Device's timeout. The poller still decides whether the Device is up. |
+| Telemetry Silent | Nothing has arrived for longer than the Device's timeout. With a Stream Availability of And, the poller marks the Device down. |
 | Several Devices Match | More than one Device matches the sender, so its data is not stored. |
 | Detached | The sender was detached by hand and has no Device yet; with Device Automation on, its next data makes a Stream Device of its own, which then shows its usual state. |
+
+![A polled Device whose Telemetry is silent on Data Streams > Devices](docs/images/devices-telemetry-silent.png)
 
 ### Data Collectors
 
@@ -779,8 +874,9 @@ stream providers, receivers, devices, metrics and templates.
 
 The **Stream** tab under Settings holds the device automation options:
 
-* **Enable Device Automation** - add Stream Devices to Cacti automatically.
-  Device Rules decide what new Devices get.
+* **Enable Device Automation** - add Stream Devices to Cacti automatically
+  (default on). Device Rules decide what new Devices get. While it is off,
+  Data Streams > Device Rules and Devices say so and link to this setting.
 * **Maximum New Devices per Hour** - the most Stream Devices automation
   creates in an hour (default 0, no limit); see
   [Which senders a receiver trusts](#which-senders-a-receiver-trusts).
@@ -837,7 +933,8 @@ Location `Rack |host:2|` puts `nyc-r12-web01` in Site `nyc`, Location
 `agent_host`, `hostname`) are available as `|host|`, not as tags.
 
 The edit page lists the senders already reporting that the rule matches, and
-what their Devices would get. Rules apply when Devices are created. To bring
+what their Devices would get, a page at a time, with a search on the
+sender's hostname or address. Rules apply when Devices are created. To bring
 existing Stream Devices in line, select rules and choose **Apply to Existing
 Stream Devices**. It changes the Devices whose first matching rule is one of
 those selected, and overwrites the values the rule sets, including values
@@ -845,7 +942,8 @@ edited by hand. Ignore rules never change existing Devices.
 
 Earlier versions set Site, Location and External ID from the **Device Tag
 Detection** settings. Upgrading turns those settings into an equivalent
-catch-all rule.
+catch-all rule. An install, or an upgrade, with no rules gets the **Default
+Device Rule** described under [Installation](#installation).
 
 ## Thresholds (thold)
 
@@ -1096,7 +1194,7 @@ Current limitations:
   by hand while it is being changed.
 * Metric template states are recorded when the Stream poller looks at a
   Device, so a template imported or associated since shows on Data Streams
-  > Metrics after the next polling cycle.
+  > All Metrics and Device Metrics after the next polling cycle.
 
 Bug and feature enhancements for the stream plugin are handled in GitHub. If you find a first search the Cacti forums for a solution before creating an issue in GitHub.
 

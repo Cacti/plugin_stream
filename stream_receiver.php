@@ -262,10 +262,18 @@ function start_mqtt_receiver($receiver) {
 				});
 			}
 
+			// The loop runs while no messages arrive, so a quiet but connected receiver still shows as running
+			$client->registerLoopEventHandler(function ($client, $elapsed) use ($poller_id, $taskname) {
+				static $last_beat = 0;
+
+				if (time() - $last_beat >= 60) {
+					heartbeat_process('stream', $taskname, $poller_id, getmypid());
+					$last_beat = time();
+				}
+			});
+
 			$handler = function(string $topic, string $message, bool $retained) use (&$receiver, $poller_id, $taskname) {
 				global $reload, $statsd_states;
-
-				static $last_update = false;
 
 				if ($reload) {
 					$receiver = db_fetch_row_prepared('SELECT sr.*, sp.provider
@@ -301,13 +309,6 @@ function start_mqtt_receiver($receiver) {
 					});
 				} else {
 					debug('WARNING: Inbound Stream but Receiver or Plugin is Disabled');
-				}
-
-				$end = time();
-
-				if ($last_update == false || $end - $last_update > 60) {
-					heartbeat_process('stream', $taskname, $poller_id, getmypid());
-					$last_update = $end;
 				}
 			};
 

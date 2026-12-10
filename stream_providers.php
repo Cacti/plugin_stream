@@ -499,11 +499,16 @@ function providers() {
 		),
 		'inuse' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
-			'options' => array('options' => array('regexp' => '(true|false)')),
+			'options' => array('options' => array('regexp' => '/^(true|false)$/')),
 			'pageset' => true,
-			'default' => read_config_option('default_has') == 'on' ? 'true':'false'
+			'default' => 'true'
 		)
 	);
+
+	// Opening the page checks In Use again; paging, sorting and filtering keep the choice
+	if (!stream_list_request_has(array('inuse', 'page', 'sort_column', 'filter', 'rows', 'clear'))) {
+		set_request_var('inuse', 'true');
+	}
 
 	validate_store_request_vars($filters, 'sess_streamp');
 	/* ================= input validation ================= */
@@ -546,7 +551,7 @@ function providers() {
 					<td>
 						<span>
 							<input type='checkbox' id='inuse' <?php print (get_request_var('inuse') == 'true' ? 'checked':'');?>>
-							<label for='inuse'><?php print __('In Use', 'stream');?></label>
+							<label for='inuse' title='<?php print __esc('Only show Providers with an enabled Receiver, or that senders reported to in the last week.', 'stream');?>'><?php print __('In Use', 'stream');?></label>
 						</span>
 					</td>
 					<td>
@@ -622,8 +627,10 @@ function providers() {
 		$sql_params[] = '%' . get_request_var('filter') . '%';
 	}
 
+	// In use: an enabled Receiver, or senders that reported in the last week (the Stream poller prunes older ones)
 	if (get_request_var('inuse') == 'true') {
-		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . 'data_sources > 0';
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . '(EXISTS (SELECT 1 FROM stream_receivers AS sr WHERE sr.provider_id = sp.id AND sr.enabled = "on")
+			OR EXISTS (SELECT 1 FROM stream_hosts AS sh WHERE sh.provider_id = sp.id))';
 	}
 
 	$total_rows = db_fetch_cell_prepared("SELECT COUNT(*)

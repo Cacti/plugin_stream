@@ -48,6 +48,7 @@ it('does not log broker credentials and still authenticates with them', function
 			public function __construct($server, $port, $id) {}
 			public function connect($settings, $clean) { $GLOBALS['receiver_test_credentials'] = array($settings->username, $settings->password); }
 			public function subscribe($topic, $callback) {}
+			public function registerLoopEventHandler($callback) {}
 			public function loop($block) {}
 			public function disconnect() {}
 		}

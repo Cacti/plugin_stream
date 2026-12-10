@@ -1,0 +1,35 @@
+/* Status pills, drawn like the device status pills of Cacti's newer themes; mid-tone colours read on light and dark themes */
+.ccPill {
+	display: inline-block;
+	padding: 1px 9px;
+	border: 1px solid transparent;
+	border-radius: 10px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 16px;
+	white-space: nowrap;
+}
+
+.ccPill--up {
+	background: rgba(46, 125, 50, 0.16);
+	border-color: rgba(46, 125, 50, 0.55);
+	color: #43a047;
+}
+
+.ccPill--warn {
+	background: rgba(230, 126, 34, 0.16);
+	border-color: rgba(230, 126, 34, 0.55);
+	color: #ef8c00;
+}
+
+.ccPill--down {
+	background: rgba(198, 40, 40, 0.16);
+	border-color: rgba(198, 40, 40, 0.55);
+	color: #e53935;
+}
+
+.ccPill--none {
+	background: rgba(97, 97, 97, 0.16);
+	border-color: rgba(97, 97, 97, 0.5);
+	color: #9e9e9e;
+}

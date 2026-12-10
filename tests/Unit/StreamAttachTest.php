@@ -54,6 +54,14 @@ it('attaches to the one Device that matches, by a rule first and then by the set
 	// Several Devices: none is chosen
 	expect(stream_attach_resolve('twin', $none, 'extended', '', $finder))->toBe(array('host_id' => 0, 'ids' => array(5, 9), 'rule' => false, 'ambiguous' => true));
 
+	// ...unless exactly one of them is polled at the sender's own address
+	$hostnames = function ($ids) {
+		return array(5 => 'twin', 9 => '192.0.2.9');
+	};
+
+	expect(stream_attach_resolve('twin', $none, 'extended', '', $finder, '192.0.2.9', $hostnames))->toBe(array('host_id' => 9, 'ids' => array(5, 9), 'rule' => false, 'ambiguous' => false));
+	expect(stream_attach_resolve('twin', $none, 'extended', '', $finder, '192.0.2.7', $hostnames)['ambiguous'])->toBeTrue();
+
 	// No match leaves the sender to become a Stream Device
 	expect(stream_attach_resolve('web01', $none, 'extended', '', $finder)['host_id'])->toBe(0);
 	expect(stream_attach_resolve('web01', $none, 'extended', '', $finder)['ambiguous'])->toBeFalse();

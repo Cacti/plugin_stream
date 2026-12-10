@@ -51,6 +51,7 @@ it('creates every stream table via the plugin table-creation API', function () {
 		'stream_metrics',
 		'stream_metrics_last',
 		'stream_graphs',
+		'stream_metrics_ignored',
 		'stream_hosts',
 		'stream_classes_detected',
 		'stream_data_source_status',
@@ -60,6 +61,7 @@ it('creates every stream table via the plugin table-creation API', function () {
 		'stream_statsd_state',
 		'stream_device_rules',
 		'stream_host_links',
+		'stream_api_keys',
 	));
 
 	foreach ($GLOBALS['__test_db_calls'] as $call) {
@@ -127,10 +129,12 @@ it('creates every table with the expected primary key', function () {
 	expect($primaries)->toBe(array(
 		'stream_providers'            => 'id',
 		'stream_receivers'            => 'id',
+		'stream_api_keys'             => 'id',
 		'stream_template_associations' => 'provider`,`graph_template_id',
 		'stream_metrics'              => 'sequence',
 		'stream_metrics_last'         => 'provider_id`,`receiver_id`,`host`,`class`,`class_index`,`field',
 		'stream_graphs'               => 'host_id`,`graph_template_id`,`snmp_query_id`,`snmp_index',
+		'stream_metrics_ignored'      => 'provider`,`class`,`field',
 		'stream_hosts'                => 'provider_id`,`host',
 		'stream_classes_detected'     => 'provider_id`,`class',
 		'stream_data_source_status'   => 'local_data_id',
@@ -141,4 +145,47 @@ it('creates every table with the expected primary key', function () {
 		'stream_device_rules'         => 'id',
 		'stream_host_links'           => 'host',
 	));
+});
+
+it('adds the Default Device Rule once, and only when there are no rules', function () {
+	$saved = $GLOBALS['__test_config'] ?? array();
+	$GLOBALS['__test_config'] = array();
+
+	$seeds = function () {
+		return array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+			return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_device_rules') !== false;
+		}));
+	};
+
+	try {
+		stream_setup_table();
+
+		expect($seeds())->toHaveCount(1)
+			->and($seeds()[0]['params'])->toBe(array(1, 'Default Device Rule', 'on', '|tag:site|', '|tag:location|', 'any', '|host|'))
+			->and($GLOBALS['__test_config']['stream_host_automation'])->toBe('on');
+
+		$GLOBALS['__test_db_calls'] = array();
+		stream_setup_table();
+
+		expect($seeds())->toHaveCount(0);
+	} finally {
+		$GLOBALS['__test_config'] = $saved;
+	}
+});
+
+it('copies the Stream Data Query files into Cacti, leaving identical ones alone', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$source = __DIR__ . '/../../resource/stream_queries';
+	$target = sys_get_temp_dir() . '/stream_queries_' . getmypid();
+	$count  = count(glob($source . '/*.xml'));
+
+	try {
+		expect(stream_install_queries($source, $target))->toBe(array('copied' => $count, 'error' => ''))
+			->and(stream_install_queries($source, $target))->toBe(array('copied' => 0, 'error' => ''))
+			->and(stream_install_queries($source, '/nonexistent/stream_queries')['error'])->not->toBe('');
+	} finally {
+		array_map('unlink', glob($target . '/*.xml') ?: array());
+		@rmdir($target);
+	}
 });

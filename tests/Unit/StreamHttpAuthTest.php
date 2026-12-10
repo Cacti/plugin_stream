@@ -233,3 +233,39 @@ it('never draws a stored credential into the page, only whether one is set', fun
 		->and($unset)->not->toContain('_clear')
 		->and($_SESSION['sess_field_values'])->not->toHaveKey('password');
 });
+
+it('tells whether each receiver takes data now', function () {
+	$http = array('id' => 1, 'enabled' => 'on', 'provider_enabled' => 'on', 'method' => 'http', 'token' => 's3cr3t', 'poller_id' => 1);
+	$mqtt = array('id' => 2, 'enabled' => 'on', 'provider_enabled' => 'on', 'method' => 'mqtt', 'username' => 'cacti', 'password' => 'pw', 'poller_id' => 1);
+
+	$status = function (array $r, array $processes = array(), int $poller_id = 1) {
+		return stream_receiver_status($r, array(1 => 0), $processes, $poller_id)[0];
+	};
+
+	expect($status(array('enabled' => '') + $http))->toBe('Disabled')
+		->and($status(array('provider_enabled' => '') + $http))->toBe('Provider Disabled')
+		->and($status(array('token' => '') + $http))->toBe('Blocked')
+		->and($status($http))->toBe('Up')
+		->and($status(array('id' => 5) + $http))->toBe('Standby')
+		->and($status($mqtt))->toBe('Not Running')
+		->and($status($mqtt, array('child:2' => array('pid' => 10, 'started' => '', 'age' => 400))))->toBe('Not Responding')
+		->and($status($mqtt, array('child:2' => array('pid' => 10, 'started' => '', 'age' => 30))))->toBe('Running')
+		->and($status(array('poller_id' => 2) + $mqtt))->toBe('Unknown');
+});
+it('generates API Keys that HTTP/HTTPS receivers check by their hash alone', function () {
+	require_once __DIR__ . '/../../includes/api_keys.php';
+
+	$key   = stream_api_key_generate();
+	$other = stream_api_key_generate();
+
+	expect($key['token'])->toStartWith('cacti_stream_' . $key['prefix'] . '_')
+		->and($key['token'])->toMatch('/^[A-Za-z0-9._~+\/=-]+$/')
+		->and($key['hash'])->not->toContain($key['token'])
+		->and($key['token'])->not->toBe($other['token']);
+
+	$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $key['token'];
+	expect(stream_http_request_authorized(array('auth_method' => 'token', 'token' => $key['hash'])))->toBeTrue();
+
+	$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $other['token'];
+	expect(stream_http_request_authorized(array('auth_method' => 'token', 'token' => $key['hash'])))->toBeFalse();
+});

@@ -161,6 +161,17 @@ if (stream_use_main_database()) {
 
 	stream_mirror_device_status((int) $config['poller_id']);
 
+	/* polled devices with senders attached record whether their stream data arrives, which their Stream Availability combines with the poller's check */
+	if ($config['poller_id'] == 1) {
+		stream_availability_columns();
+
+		stream_availability_backfill();
+
+		stream_update_stream_state();
+	}
+
+	stream_mirror_stream_state((int) $config['poller_id']);
+
 	/* thresholds of data sources that stopped receiving values show them as unknown */
 	$silent = stream_poller_output_silent((int) $config['poller_id']);
 } else {
