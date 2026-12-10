@@ -65,8 +65,9 @@ switch (get_request_var('action')) {
 }
 
 /**
- * The id of a metric: a checkbox needs a number, so it is the CRC32 of the
- * provider, class and field.
+ * The id of a metric: a checkbox needs a number, so it is the first 60 bits
+ * of the MD5 of the provider, class and field.  The actions refuse an id that
+ * names more than one metric, so a collision never changes another metric.
  *
  * @param string $provider The provider column.
  * @param string $class    The class column.
@@ -75,7 +76,7 @@ switch (get_request_var('action')) {
  * @return string The SQL expression.
  */
 function stream_metrics_inbound_id_sql(string $provider, string $class, string $field): string {
-	return "CRC32(CONCAT_WS(CHAR(0), $provider, $class, $field))";
+	return "CAST(CONV(SUBSTRING(MD5(CONCAT_WS(CHAR(0), $provider, $class, $field)), 1, 15), 16, 10) AS UNSIGNED)";
 }
 
 /**
@@ -96,16 +97,50 @@ function stream_metrics_inbound_states(): array {
 }
 
 /**
- * The query of one row per metric, with its state.  Graphed on any Device
- * wins, then ignored, then the best state of its Devices.
+ * The filter of the list, on the given provider, class and field columns.
  *
- * @param string $sql_where The WHERE clause on stream_metrics_last AS smu
- *                          and stream_providers AS sp.
+ * @param string $provider The provider column.
+ * @param string $class    The class column.
+ * @param string $field    The field column.
  *
- * @return string The query.
+ * @return array The conditions, joined by AND, and their parameters.
  */
-function stream_metrics_inbound_sql(string $sql_where): string {
-	return 'SELECT m.*,
+function stream_metrics_inbound_where(string $provider, string $class, string $field): array {
+	$where  = array();
+	$params = array();
+
+	if (get_request_var('filter') != '') {
+		$where[]  = "($class LIKE ? OR $field LIKE ?)";
+		$params[] = '%' . get_request_var('filter') . '%';
+		$params[] = '%' . get_request_var('filter') . '%';
+	}
+
+	if (get_request_var('provider') != '-1' && get_request_var('provider') != '') {
+		$where[]  = "$provider = ?";
+		$params[] = get_request_var('provider');
+	}
+
+	if (get_request_var('class') != '-1' && get_request_var('class') != '') {
+		$where[]  = "$class = ?";
+		$params[] = get_request_var('class');
+	}
+
+	return array(implode(' AND ', $where), $params);
+}
+
+/**
+ * The query of one row per metric, with its state.  Graphed on any Device
+ * wins, then ignored, then the best state of its Devices.  Ignored metrics no
+ * sender reports any more are listed too, with no Devices, so they can still
+ * be un-ignored.
+ *
+ * @return array The query and its parameters.
+ */
+function stream_metrics_inbound_sql(): array {
+	list($received_where, $received_params) = stream_metrics_inbound_where('sp.provider', 'smu.class', 'smu.field');
+	list($ignored_where, $ignored_params)   = stream_metrics_inbound_where('smi.provider', 'smi.class', 'smi.field');
+
+	$sql = 'SELECT m.*,
 		CASE
 			WHEN m.best_state = ' . STREAM_TEMPLATE_ASSOCIATED . ' THEN "associated"
 			WHEN m.is_ignored = 1 THEN "ignored"
@@ -126,15 +161,33 @@ function stream_metrics_inbound_sql(string $sql_where): string {
 			FROM stream_metrics_last AS smu
 			INNER JOIN stream_providers AS sp
 			ON sp.id = smu.provider_id
-			' . stream_metrics_ignored_join() . "
-			$sql_where
+			' . stream_metrics_ignored_join() . '
+			' . ($received_where != '' ? "WHERE $received_where" : '') . '
 			GROUP BY sp.provider, smu.class, smu.field
-		) AS m";
+			UNION ALL
+			SELECT ' . stream_metrics_inbound_id_sql('smi.provider', 'smi.class', 'smi.field') . ' AS id,
+				smi.provider, smi.class, smi.field, "" AS dstype, 0 AS devices, 0 AS instances,
+				NULL AS last_observed, 1 AS is_ignored, NULL AS best_state
+			FROM stream_metrics_ignored AS smi
+			WHERE NOT EXISTS (
+				SELECT 1
+				FROM stream_metrics_last AS smu
+				INNER JOIN stream_providers AS sp
+				ON sp.id = smu.provider_id
+				WHERE sp.provider = smi.provider
+				AND smu.class = smi.class
+				AND smu.field = smi.field
+			)
+			' . ($ignored_where != '' ? "AND $ignored_where" : '') . '
+		) AS m';
+
+	return array($sql, array_merge($received_params, $ignored_params));
 }
 
 /**
  * Names the metrics of the given ids, whether still received or only
- * ignored.
+ * ignored.  An id that names more than one metric is left out, so an action
+ * never changes a metric that was not selected.
  *
  * @param array $ids Metric ids.
  *
@@ -149,19 +202,24 @@ function stream_metrics_inbound_by_id(array $ids): array {
 
 	$in = implode(', ', array_fill(0, count($ids), '?'));
 
-	$rows = db_fetch_assoc_prepared('SELECT DISTINCT sp.provider, smu.class, smu.field
+	$rows = db_fetch_assoc_prepared('SELECT DISTINCT ' . stream_metrics_inbound_id_sql('sp.provider', 'smu.class', 'smu.field') . ' AS id, sp.provider, smu.class, smu.field
 		FROM stream_metrics_last AS smu
 		INNER JOIN stream_providers AS sp
 		ON sp.id = smu.provider_id
 		WHERE ' . stream_metrics_inbound_id_sql('sp.provider', 'smu.class', 'smu.field') . " IN ($in)
 		UNION
-		SELECT provider, class, field
+		SELECT " . stream_metrics_inbound_id_sql('provider', 'class', 'field') . " AS id, provider, class, field
 		FROM stream_metrics_ignored
 		WHERE " . stream_metrics_inbound_id_sql('provider', 'class', 'field') . " IN ($in)
 		ORDER BY provider, class, field",
 		array_merge($ids, $ids));
 
-	return is_array($rows) ? $rows : array();
+	$rows  = is_array($rows) ? $rows : array();
+	$names = array_count_values(array_column($rows, 'id'));
+
+	return array_values(array_filter($rows, function ($row) use ($names) {
+		return $names[$row['id']] == 1;
+	}));
 }
 
 /**
@@ -328,27 +386,8 @@ function stream_metrics_inbound() {
 		$rows = get_request_var('rows');
 	}
 
-	/* form the 'where' clause; the state is worked out per metric, so it is filtered after grouping */
-	$sql_where  = '';
-	$sql_params = array();
-
-	if (get_request_var('filter') != '') {
-		$sql_where    = 'WHERE (smu.class LIKE ? OR smu.field LIKE ?)';
-		$sql_params[] = '%' . get_request_var('filter') . '%';
-		$sql_params[] = '%' . get_request_var('filter') . '%';
-	}
-
-	if (get_request_var('provider') != '-1' && get_request_var('provider') != '') {
-		$sql_where .= ($sql_where != '' ? ' AND ' : 'WHERE ') . 'sp.provider = ?';
-		$sql_params[] = get_request_var('provider');
-	}
-
-	if (get_request_var('class') != '-1' && get_request_var('class') != '') {
-		$sql_where .= ($sql_where != '' ? ' AND ' : 'WHERE ') . 'smu.class = ?';
-		$sql_params[] = get_request_var('class');
-	}
-
-	$metrics_sql = stream_metrics_inbound_sql($sql_where);
+	// The state is worked out per metric, so it is filtered after grouping
+	list($metrics_sql, $sql_params) = stream_metrics_inbound_sql();
 
 	$state_counts = array_rekey(db_fetch_assoc_prepared("SELECT state, COUNT(*) AS total
 		FROM ($metrics_sql) AS s
@@ -453,11 +492,14 @@ function stream_metrics_inbound() {
 						<select id='provider' name='provider'>
 							<option value='-1'<?php print (get_request_var('provider') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
 							<?php
-							$providers = db_fetch_assoc('SELECT DISTINCT sp.provider
+							$providers = db_fetch_assoc('SELECT sp.provider
 								FROM stream_providers AS sp
 								INNER JOIN stream_metrics_last AS smu
 								ON smu.provider_id = sp.id
-								ORDER BY sp.provider');
+								UNION
+								SELECT provider
+								FROM stream_metrics_ignored
+								ORDER BY provider');
 
 							foreach (is_array($providers) ? $providers : array() as $p) {
 								print "<option value='" . html_escape($p['provider']) . "'" . (get_request_var('provider') == $p['provider'] ? ' selected' : '') . '>' . html_escape($p['provider']) . '</option>';
@@ -472,7 +514,7 @@ function stream_metrics_inbound() {
 						<select id='class' name='class'>
 							<option value='-1'<?php print (get_request_var('class') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
 							<?php
-							$classes = db_fetch_assoc('SELECT DISTINCT class FROM stream_metrics_last ORDER BY class');
+							$classes = db_fetch_assoc('SELECT class FROM stream_metrics_last UNION SELECT class FROM stream_metrics_ignored ORDER BY class');
 
 							foreach (is_array($classes) ? $classes : array() as $c) {
 								print "<option value='" . html_escape($c['class']) . "'" . (get_request_var('class') == $c['class'] ? ' selected' : '') . '>' . html_escape($c['class']) . '</option>';
@@ -602,7 +644,8 @@ function stream_metrics_inbound() {
 			form_selectable_cell(stream_status_pill($states[$m['state']] ?? '', $state_classes[$m['state']] ?? ''), $id, '', 'center');
 			form_selectable_ecell(ucwords($m['dstype']), $id);
 
-			$url = 'stream_metrics.php?header=false&host=-1&receiver=-1&template=all&class=' . urlencode($m['class']) . '&filter=' . urlencode($m['field']);
+			// The exact metric of this row, on whichever Devices send it
+			$url = 'stream_metrics.php?header=false&host=-1&receiver=-1&template=all&filter=&provider=' . urlencode($m['provider']) . '&class=' . urlencode($m['class']) . '&field=' . urlencode($m['field']);
 
 			form_selectable_cell("<a class='linkEditMain' href='" . html_escape($url) . "'>" . number_format_i18n($m['devices']) . '</a>', $id, '', 'right');
 			form_selectable_cell(number_format_i18n($m['instances']), $id, '', 'right');

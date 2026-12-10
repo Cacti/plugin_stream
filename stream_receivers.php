@@ -141,6 +141,11 @@ function form_save() {
 			$save['api_key_id'] = 0;
 		}
 
+		// Only an HTTP/HTTPS receiver checking an API Key takes a managed key, so refreshing or deleting it must not touch any other
+		if ($method != 'http' || ($save['auth_method'] ?? '') != 'token') {
+			$save['api_key_id'] = 0;
+		}
+
 		// form_input_validate() keeps what was typed in the session to refill the form, which a secret field never does
 		unset($_SESSION[defined('SESS_FIELD_VALUES') ? SESS_FIELD_VALUES : 'sess_field_values']['token']);
 
@@ -911,12 +916,11 @@ function receivers() {
 
 	$processes = array();
 
+	// Receivers on remote Data Collectors register on the main server too, under their own receiver id
 	if (db_table_exists('processes')) {
-		foreach (db_fetch_assoc_prepared('SELECT taskname, pid, started, TIMESTAMPDIFF(SECOND, last_update, NOW()) AS age
+		foreach (db_fetch_assoc('SELECT taskname, pid, started, TIMESTAMPDIFF(SECOND, last_update, NOW()) AS age
 			FROM processes
-			WHERE tasktype = "stream"
-			AND taskid = ?',
-			array($config['poller_id'])) as $p) {
+			WHERE tasktype = "stream"') as $p) {
 			$processes[$p['taskname']] = $p;
 		}
 	}
@@ -1022,7 +1026,7 @@ function receivers() {
 				form_selectable_cell($r['enabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			}
 
-			list($status, $status_class, $status_title) = stream_receiver_status($r, $primary, $processes, (int) $config['poller_id']);
+			list($status, $status_class, $status_title) = stream_receiver_status($r, $primary, $processes);
 			form_selectable_cell(stream_status_pill($status, $status_class, $status_title), $r['id'], '', 'center');
 			form_selectable_cell(is_system_receiver($r) ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['devices'], '-1'), $r['id'], '', 'right');

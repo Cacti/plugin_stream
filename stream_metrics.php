@@ -105,6 +105,18 @@ function stream_metrics() {
 			'default' => '-1',
 			'options' => array('options' => 'sanitize_search_string')
 		),
+		'provider' => array(
+			'filter' => FILTER_CALLBACK,
+			'pageset' => true,
+			'default' => '-1',
+			'options' => array('options' => 'sanitize_search_string')
+		),
+		'field' => array(
+			'filter' => FILTER_CALLBACK,
+			'pageset' => true,
+			'default' => '-1',
+			'options' => array('options' => 'sanitize_search_string')
+		),
 		'template' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
 			'options' => array('options' => array('regexp' => '/^(all|no_device|no_template|ignored|not_associated|associated|unchecked)$/')),
@@ -210,6 +222,43 @@ function stream_metrics() {
 						</select>
 					</td>
 					<td>
+						<?php print __('Field', 'stream');?>
+					</td>
+					<td>
+						<select id='field' name='field'>
+							<option value='-1'<?php print (get_request_var('field') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
+							<?php
+							// The fields of the chosen class, as All Metrics links to one exact metric
+							if (get_request_var('class') != '-1' && get_request_var('class') != '') {
+								$fields = db_fetch_assoc_prepared('SELECT DISTINCT field FROM stream_metrics_last WHERE class = ? ORDER BY field', array(get_request_var('class')));
+
+								foreach (is_array($fields) ? $fields : array() as $f) {
+									print "<option value='" . html_escape($f['field']) . "'" . (get_request_var('field') == $f['field'] ? ' selected' : '') . '>' . html_escape($f['field']) . '</option>';
+								}
+							}
+							?>
+						</select>
+					</td>
+					<td>
+						<?php print __('Provider', 'stream');?>
+					</td>
+					<td>
+						<select id='provider' name='provider'>
+							<option value='-1'<?php print (get_request_var('provider') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
+							<?php
+							$providers = db_fetch_assoc('SELECT DISTINCT sp.provider
+								FROM stream_providers AS sp
+								INNER JOIN stream_metrics_last AS smu
+								ON smu.provider_id = sp.id
+								ORDER BY sp.provider');
+
+							foreach (is_array($providers) ? $providers : array() as $p) {
+								print "<option value='" . html_escape($p['provider']) . "'" . (get_request_var('provider') == $p['provider'] ? ' selected' : '') . '>' . html_escape($p['provider']) . '</option>';
+							}
+							?>
+						</select>
+					</td>
+					<td>
 						<?php print __('Template', 'stream');?>
 					</td>
 					<td>
@@ -255,6 +304,8 @@ function stream_metrics() {
 				strURL += '&host='+encodeURIComponent($('#host').val());
 				strURL += '&receiver='+$('#receiver').val();
 				strURL += '&class='+encodeURIComponent($('#class').val());
+				strURL += '&field='+encodeURIComponent($('#field').val());
+				strURL += '&provider='+encodeURIComponent($('#provider').val());
 				strURL += '&template='+$('#template').val();
 				strURL += '&filter='+encodeURIComponent($('#filter').val());
 				strURL += '&rows='+$('#rows').val();
@@ -290,7 +341,13 @@ function stream_metrics() {
 					applyFilter();
 				});
 
-				$('#host, #receiver, #rows, #class, #template').change(function() {
+				// A field belongs to its class, so choosing another class shows all of its fields
+				$('#class').change(function() {
+					$('#field').val('-1');
+					applyFilter();
+				});
+
+				$('#host, #receiver, #rows, #field, #provider, #template').change(function() {
 					applyFilter();
 				});
 
@@ -339,6 +396,16 @@ function stream_metrics() {
 	if (get_request_var('class') != '-1' && get_request_var('class') != '') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' smu.class = ?';
 		$sql_params[] = get_request_var('class');
+	}
+
+	if (get_request_var('field') != '-1' && get_request_var('field') != '') {
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' smu.field = ?';
+		$sql_params[] = get_request_var('field');
+	}
+
+	if (get_request_var('provider') != '-1' && get_request_var('provider') != '') {
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' sp.provider = ?';
+		$sql_params[] = get_request_var('provider');
 	}
 
 	if (get_request_var('template') != 'all') {
@@ -531,8 +598,8 @@ function stream_metrics_template_states(): array {
  */
 function stream_metrics_template_sql(): string {
 	return 'CASE
+		WHEN smi.provider IS NOT NULL AND (smu.host_id = 0 OR smu.template_state <> ' . STREAM_TEMPLATE_ASSOCIATED . ') THEN "ignored"
 		WHEN smu.host_id = 0 THEN "no_device"
-		WHEN smi.provider IS NOT NULL AND smu.template_state <> ' . STREAM_TEMPLATE_ASSOCIATED . ' THEN "ignored"
 		WHEN smu.template_state = ' . STREAM_TEMPLATE_NONE . ' THEN "no_template"
 		WHEN smu.template_state = ' . STREAM_TEMPLATE_UNASSOCIATED . ' THEN "not_associated"
 		WHEN smu.template_state = ' . STREAM_TEMPLATE_ASSOCIATED . ' THEN "associated"

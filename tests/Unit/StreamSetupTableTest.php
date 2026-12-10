@@ -189,3 +189,81 @@ it('copies the Stream Data Query files into Cacti, leaving identical ones alone'
 		@rmdir($target);
 	}
 });
+it('reports what it could not copy, and copies nothing when there is nothing to copy', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$empty  = sys_get_temp_dir() . '/stream_empty_' . getmypid();
+	$source = sys_get_temp_dir() . '/stream_source_' . getmypid();
+	$target = sys_get_temp_dir() . '/stream_target_' . getmypid();
+
+	@mkdir($empty);
+	@mkdir($source);
+	@mkdir($target);
+	file_put_contents($source . '/query.xml', '<query/>');
+	// A directory where the file would go cannot be written over
+	@mkdir($target . '/query.xml');
+
+	try {
+		expect(stream_install_queries($empty, $target))->toBe(array('copied' => 0, 'error' => ''))
+			->and(stream_install_queries($source, $target)['error'])->toContain('cannot be written');
+	} finally {
+		@rmdir($target . '/query.xml');
+		@unlink($source . '/query.xml');
+		array_map('rmdir', array($empty, $source, $target));
+	}
+});
+
+it('imports every Device Template with Cacti\'s import_template.php, logging those that fail', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$base  = sys_get_temp_dir() . '/stream_cacti_' . getmypid();
+	$saved = $GLOBALS['config']['base_path'];
+
+	@mkdir($base . '/cli', 0755, true);
+	// The fake import fails for one template, and passes the profile through
+	file_put_contents($base . '/cli/import_template.php', '<?php foreach ($argv as $a) { if (strpos($a, "tasmota") !== false) { echo "bad template"; exit(1); } } exit(0);');
+
+	$GLOBALS['config']['base_path'] = $base;
+	$GLOBALS['__test_db_routes']    = array(array('/FROM data_source_profiles\s+WHERE step = 60/', 3));
+	$GLOBALS['__test_cacti_log']    = array();
+
+	try {
+		expect(stream_import_profile_id())->toBe(3);
+
+		$result = stream_import_templates(PHP_BINARY);
+		$all    = count(glob(__DIR__ . '/../../templates/cacti_host_template_*.xml'));
+
+		expect($result['failed'])->toBe(array('cacti_host_template_tasmota_device.xml'))
+			->and(count($result['imported']))->toBe($all - 1)
+			->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('could not import cacti_host_template_tasmota_device.xml: bad template');
+	} finally {
+		$GLOBALS['config']['base_path'] = $saved;
+		@unlink($base . '/cli/import_template.php');
+		@rmdir($base . '/cli');
+		@rmdir($base);
+	}
+});
+
+it('imports the Device Templates in the background after an install, or says how to do it by hand', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$GLOBALS['__test_config'] = array('path_php_binary' => '');
+
+	expect(stream_import_templates_start())->toBeFalse();
+
+	stream_install_resources();
+
+	$GLOBALS['__test_config'] = array('path_php_binary' => PHP_BINARY);
+	$GLOBALS['__test_db_calls'] = array();
+
+	expect(stream_import_templates_start())->toBeTrue();
+
+	stream_install_resources();
+
+	$background = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] === 'exec_background';
+	}));
+
+	expect($background)->toHaveCount(2)
+		->and($background[0]['args'])->toContain('stream_import_templates.php');
+});

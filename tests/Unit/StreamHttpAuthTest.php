@@ -238,8 +238,8 @@ it('tells whether each receiver takes data now', function () {
 	$http = array('id' => 1, 'enabled' => 'on', 'provider_enabled' => 'on', 'method' => 'http', 'token' => 's3cr3t', 'poller_id' => 1);
 	$mqtt = array('id' => 2, 'enabled' => 'on', 'provider_enabled' => 'on', 'method' => 'mqtt', 'username' => 'cacti', 'password' => 'pw', 'poller_id' => 1);
 
-	$status = function (array $r, array $processes = array(), int $poller_id = 1) {
-		return stream_receiver_status($r, array(1 => 0), $processes, $poller_id)[0];
+	$status = function (array $r, array $processes = array()) {
+		return stream_receiver_status($r, array(1 => 0), $processes)[0];
 	};
 
 	expect($status(array('enabled' => '') + $http))->toBe('Disabled')
@@ -250,7 +250,9 @@ it('tells whether each receiver takes data now', function () {
 		->and($status($mqtt))->toBe('Not Running')
 		->and($status($mqtt, array('child:2' => array('pid' => 10, 'started' => '', 'age' => 400))))->toBe('Not Responding')
 		->and($status($mqtt, array('child:2' => array('pid' => 10, 'started' => '', 'age' => 30))))->toBe('Running')
-		->and($status(array('poller_id' => 2) + $mqtt))->toBe('Unknown');
+		// A remote Data Collector's receiver registers on the main server as well
+		->and($status(array('poller_id' => 2) + $mqtt))->toBe('Not Running')
+		->and($status(array('poller_id' => 2) + $mqtt, array('child:2' => array('pid' => 11, 'started' => '', 'age' => 30))))->toBe('Running');
 });
 it('generates API Keys that HTTP/HTTPS receivers check by their hash alone', function () {
 	require_once __DIR__ . '/../../includes/api_keys.php';

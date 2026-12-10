@@ -133,6 +133,7 @@ if (!function_exists('stream_test_reset_db')) {
 		$GLOBALS['__test_db_fetch_cell_prepared_return'] = '';
 		$GLOBALS['__test_db_execute_result'] = true;
 		$GLOBALS['__test_columns'] = array();
+		$GLOBALS['__test_request'] = array();
 
 		unset($GLOBALS['__test_db_affected_rows']);
 
@@ -399,9 +400,22 @@ if (!function_exists('get_request_var')) {
 	}
 }
 
+// $GLOBALS['__test_request'] holds the request variables a test sends
 if (!function_exists('get_nfilter_request_var')) {
 	function get_nfilter_request_var($name) {
-		return '';
+		return $GLOBALS['__test_request'][$name] ?? '';
+	}
+}
+
+if (!function_exists('isset_request_var')) {
+	function isset_request_var($name) {
+		return isset($GLOBALS['__test_request'][$name]);
+	}
+}
+
+if (!function_exists('get_md5_include_css')) {
+	function get_md5_include_css($path) {
+		return "<link href='" . $path . "' type='text/css' rel='stylesheet'>";
 	}
 }
 

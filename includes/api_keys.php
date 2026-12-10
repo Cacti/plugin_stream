@@ -73,6 +73,11 @@ function stream_api_key_receiver_choices(): array {
  * @return void
  */
 function stream_api_key_assign(int $key_id, string $hash, array $receiver_ids): void {
+	// 0 marks the receivers whose key was typed in by hand, which no API Key manages
+	if ($key_id <= 0) {
+		return;
+	}
+
 	$receiver_ids = array_values(array_intersect(array_map('intval', $receiver_ids), array_keys(stream_api_key_receiver_choices())));
 	$previous     = array_map('intval', array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($key_id)), 'id'));
 
@@ -104,7 +109,7 @@ function stream_api_key_assign(int $key_id, string $hash, array $receiver_ids): 
  * @return string The new key, to be shown once, or '' when there is no such key.
  */
 function stream_api_key_refresh(int $key_id): string {
-	if (!db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_api_keys WHERE id = ?', array($key_id))) {
+	if ($key_id <= 0 || !db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_api_keys WHERE id = ?', array($key_id))) {
 		return '';
 	}
 
@@ -130,7 +135,9 @@ function stream_api_key_refresh(int $key_id): string {
  * @return void
  */
 function stream_api_key_delete(array $key_ids): void {
-	foreach (array_map('intval', $key_ids) as $key_id) {
+	foreach (array_filter(array_map('intval', $key_ids), function ($id) {
+		return $id > 0;
+	}) as $key_id) {
 		stream_api_key_assign($key_id, '', array());
 
 		db_execute_prepared('DELETE FROM stream_api_keys WHERE id = ?', array($key_id));

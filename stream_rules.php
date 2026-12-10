@@ -648,15 +648,13 @@ function rule_preview(array $rule) {
 	}
 	unset($r);
 
-	// Matching only needs tags when a rule matches on one, so the shown page fetches its own otherwise
-	$match_tags = false;
+	// Matching only needs tags, or a resolved address, when a rule matches on one, so the shown page fetches its own otherwise
+	$match_tags    = false;
+	$match_address = false;
 
 	foreach ($rules as $r) {
-		if ($r['tag_name'] != '') {
-			$match_tags = true;
-
-			break;
-		}
+		$match_tags    = $match_tags || $r['tag_name'] != '';
+		$match_address = $match_address || $r['address_match'] != '';
 	}
 
 	$tags_sql = 'SELECT sml.tags
@@ -687,7 +685,8 @@ function rule_preview(array $rule) {
 	$earlier = 0;
 
 	foreach ($senders as $s) {
-		$sender = stream_rule_sender($s, (string) $s['address']);
+		// MQTT and AMQP senders have no stored address, and resolving each by DNS is slow, so only a rule matching on addresses waits for it
+		$sender = stream_rule_sender($s, (string) $s['address'], $match_address);
 
 		if (stream_rule_matches($rule, $sender) === null) {
 			continue;

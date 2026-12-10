@@ -626,8 +626,10 @@ it('records whether the Stream data of polled Devices arrives, and logs when it 
 	$GLOBALS['__test_columns'] = stream_flow_availability_columns();
 
 	$GLOBALS['__test_db_routes'] = array(
-		array('/FROM host AS h\s+INNER JOIN stream_hosts AS sh/', array(
+		array('/FROM host AS h\s+INNER JOIN \(\s+SELECT host_id FROM stream_hosts WHERE host_id > 0\s+UNION\s+SELECT host_id FROM stream_host_links/', array(
 			array('id' => 941, 'description' => 'quiet', 'stream_timeout' => 0, 'stream_state' => STREAM_STATE_RECEIVING, 'age' => 900),
+			// attached, but its sender was pruned after a week of silence
+			array('id' => 945, 'description' => 'pruned', 'stream_timeout' => 0, 'stream_state' => STREAM_STATE_SILENT, 'age' => null),
 			array('id' => 942, 'description' => 'back', 'stream_timeout' => 0, 'stream_state' => STREAM_STATE_SILENT, 'age' => 30),
 			array('id' => 943, 'description' => 'steady', 'stream_timeout' => 0, 'stream_state' => STREAM_STATE_RECEIVING, 'age' => 30),
 			array('id' => 944, 'description' => 'slow', 'stream_timeout' => 3600, 'stream_state' => STREAM_STATE_UNKNOWN, 'age' => 900),
@@ -641,7 +643,7 @@ it('records whether the Stream data of polled Devices arrives, and logs when it 
 		return $call['params'];
 	}, stream_flow_writes('/UPDATE host\s+SET stream_state = \?, stream_state_time = UNIX_TIMESTAMP\(\)/'));
 
-	expect($updates)->toEqualCanonicalizing(array(array(STREAM_STATE_SILENT, 941), array(STREAM_STATE_RECEIVING, 942, 943, 944)));
+	expect($updates)->toEqualCanonicalizing(array(array(STREAM_STATE_SILENT, 941, 945), array(STREAM_STATE_RECEIVING, 942, 943, 944)));
 	expect(stream_flow_logged('/Device\[941\] quiet stopped arriving/'))->toBe(1);
 	expect(stream_flow_logged('/Device\[942\] back arrives again/'))->toBe(1);
 	expect(stream_flow_logged('/Device\[944\]/'))->toBe(0);

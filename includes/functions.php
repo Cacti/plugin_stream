@@ -2365,14 +2365,14 @@ function stream_automation_notice(int $colspan = 1): void {
  *                         and provider_enabled.
  * @param array $primary   The ids of the HTTP/HTTPS receivers that take
  *                         their provider's streams, as keys.
- * @param array $processes This Data Collector's receiver processes, keyed by
- *                         task name, with pid, started and age (seconds since
- *                         the last heartbeat).
- * @param int   $poller_id The Data Collector showing the page.
+ * @param array $processes The receiver processes of every Data Collector,
+ *                         which register on the main server, keyed by task
+ *                         name, with pid, started and age (seconds since the
+ *                         last heartbeat).
  *
  * @return array The label, the CSS class and the tooltip.
  */
-function stream_receiver_status(array $r, array $primary, array $processes, int $poller_id): array {
+function stream_receiver_status(array $r, array $primary, array $processes): array {
 	if ($r['enabled'] != 'on') {
 		return array(__('Disabled', 'stream'), 'deviceDisabled', '');
 	}
@@ -2393,11 +2393,6 @@ function stream_receiver_status(array $r, array $primary, array $processes, int 
 		}
 
 		return array(__('Up', 'stream'), 'deviceUp', __('The web server receives its streams, so it is up while the web server is.', 'stream'));
-	}
-
-	// A remote Data Collector keeps its process table to itself
-	if ((int) $r['poller_id'] != $poller_id) {
-		return array(__('Unknown', 'stream'), '', __('The receiver runs on another Data Collector, which keeps its status.', 'stream'));
 	}
 
 	$process = $processes['child:' . $r['id']] ?? null;

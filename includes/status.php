@@ -266,18 +266,19 @@ function stream_availability_options(): array {
  *
  * @param array $devices         Rows of id, stream_timeout (0 uses the
  *                               default) and age: the seconds since data
- *                               last arrived, or null if none ever has.
+ *                               last arrived, or null when the sender's row
+ *                               was pruned after a week of silence.
  * @param int   $default_timeout The Stream setting, in seconds.
  *
- * @return array Device id => STREAM_STATE_RECEIVING, STREAM_STATE_SILENT or,
- *               when no data ever arrived, STREAM_STATE_UNKNOWN.
+ * @return array Device id => STREAM_STATE_RECEIVING or STREAM_STATE_SILENT.
  */
 function stream_state_rows(array $devices, int $default_timeout): array {
 	$states = array();
 
 	foreach ($devices as $device) {
+		// A sender silent for a week is pruned but stays attached, and is still silent
 		if ($device['age'] === null || $device['age'] === '') {
-			$states[(int) $device['id']] = STREAM_STATE_UNKNOWN;
+			$states[(int) $device['id']] = STREAM_STATE_SILENT;
 
 			continue;
 		}
@@ -307,10 +308,17 @@ function stream_update_stream_state(): int {
 		return 0;
 	}
 
+	// Attached Devices stay in the list after their sender is pruned, so their state keeps being refreshed
 	$devices = db_fetch_assoc_prepared('SELECT h.id, h.description, h.stream_timeout, h.stream_state,
 		TIMESTAMPDIFF(SECOND, MAX(sh.last_received), NOW()) AS age
 		FROM host AS h
-		INNER JOIN stream_hosts AS sh
+		INNER JOIN (
+			SELECT host_id FROM stream_hosts WHERE host_id > 0
+			UNION
+			SELECT host_id FROM stream_host_links WHERE host_id > 0
+		) AS a
+		ON a.host_id = h.id
+		LEFT JOIN stream_hosts AS sh
 		ON sh.host_id = h.id
 		WHERE h.availability_method != ?
 		AND h.deleted = ""

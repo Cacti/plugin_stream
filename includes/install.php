@@ -58,7 +58,8 @@ function stream_install_queries(string $source, string $target): array {
 			continue;
 		}
 
-		if (!@copy($file, $dest)) {
+		// A directory or read-only file in the way is reported, as copy() over it would only warn
+		if (is_dir($dest) || (is_file($dest) && !is_writable($dest)) || !@copy($file, $dest)) {
 			return array('copied' => $copied, 'error' => sprintf('%s cannot be written', $dest));
 		}
 
