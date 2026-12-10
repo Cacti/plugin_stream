@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-08 13:59-0500\n"
+"POT-Creation-Date: 2026-12-09 21:41-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Malagasy <developers@cacti.net>\n"
@@ -105,11 +105,11 @@ msgstr "Hijanona ny fifindran'ity Fitaovana ity ho azy eo amin'ny Mpanangona ang
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: includes/functions.php
+#: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
 
-#: includes/functions.php stream_receivers.php
+#: includes/functions.php stream_api_keys.php stream_receivers.php
 msgid "API Key"
 msgstr ""
 
@@ -147,13 +147,94 @@ msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_providers.php stream_receivers.php
-#: stream_templates.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Clear"
 msgstr "Fafao"
 
 #: includes/functions.php
 msgid "Not Set"
+msgstr ""
+
+#: includes/functions.php
+msgid "Device Automation is off, so new senders do not become Devices and Device Rules are not used."
+msgstr ""
+
+#: includes/functions.php
+msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "Tsy mavitrika"
+
+#: includes/functions.php
+msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
+msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Provider Disabled"
+msgstr "Tsy Mavitrika ny Fitaovana"
+
+#: includes/functions.php
+msgid "Blocked"
+msgstr ""
+
+#: includes/functions.php
+msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+msgstr ""
+
+#: includes/functions.php
+msgid "Standby"
+msgstr ""
+
+#: includes/functions.php
+msgid "The web server receives its streams, so it is up while the web server is."
+msgstr ""
+
+#: includes/functions.php
+msgid "Up"
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Running"
+msgstr ""
+
+#: includes/functions.php
+msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Responding"
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Process %s has not reported for %s."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Process %s, running since %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/install.php
+#, php-format
+msgid "The Stream Data Query files could not be copied to Cacti's resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes."
+msgstr ""
+
+#: includes/install.php
+msgid "The Stream Device Templates are being imported in the background.  They appear under Templates > Device in a few minutes, and the Cacti log tells when the import ends."
+msgstr ""
+
+#: includes/install.php
+msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
 #: includes/status.php stream_receivers.php
@@ -175,6 +256,14 @@ msgstr "Ora %d"
 #, php-format
 msgid "%d Hours"
 msgstr "Ora %d"
+
+#: includes/status.php
+msgid "And - Down when its Stream data is silent"
+msgstr ""
+
+#: includes/status.php
+msgid "Or - Up while its Stream data arrives"
+msgstr ""
 
 #: includes/status.php
 msgid "1 Hour"
@@ -209,11 +298,12 @@ msgstr "Fikorianan'angona"
 msgid "Providers"
 msgstr "Mpamatsy"
 
-#: setup.php stream_receivers.php
+#: setup.php stream_api_keys.php stream_receivers.php
 msgid "Receivers"
 msgstr "Mpandray"
 
-#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+#: setup.php stream_devices.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php
 msgid "Devices"
 msgstr "Fitaovana"
 
@@ -221,23 +311,35 @@ msgstr "Fitaovana"
 msgid "Data Sources"
 msgstr "Loharanon'angona"
 
-#: setup.php
-msgid "Device Rules"
-msgstr "Fitsipiky ny Fitaovana"
-
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Modely"
 
-#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Metrics"
+#: setup.php
+msgid "Device Rules"
+msgstr "Fitsipiky ny Fitaovana"
+
+#: setup.php
+#, fuzzy
+#| msgid "Device Rules"
+msgid "Device Metrics"
+msgstr "Fitsipiky ny Fitaovana"
+
+#: setup.php
+#, fuzzy
+#| msgid "Metrics"
+msgid "All Metrics"
 msgstr "Metrika"
+
+#: setup.php
+msgid "API Keys"
+msgstr ""
 
 #: setup.php
 msgid "System Administration"
 msgstr "Fitantanana ny rafitra"
 
-#: setup.php stream_providers.php stream_receivers.php
+#: setup.php stream_providers.php
 msgid "Stream Providers"
 msgstr "Mpamatsy Fikoriana"
 
@@ -264,6 +366,24 @@ msgstr "(ovao)"
 #: setup.php
 msgid "Actions"
 msgstr "Hetsika"
+
+#: setup.php stream_metrics.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Stream Device Metrics"
+msgstr "Fitsipiky ny Fitaovana Fikoriana"
+
+#: setup.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Metrics"
+msgid "All Stream Metrics"
+msgstr "Metrika Fikoriana"
+
+#: setup.php stream_api_keys.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream API Keys"
+msgstr "Mpamatsy Fikoriana"
 
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
@@ -302,7 +422,9 @@ msgid "Keep Latest Metric Values"
 msgstr "Tehirizo ny Sandan'ny Metrika Farany"
 
 #: setup.php
-msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+#, fuzzy
+#| msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
 msgstr "Tehirizina ho an'ny pejy Fitaovana, Metrika ary fangatahana angona ny sanda farany amin'ny metrika tsirairay.  Esorina aorian'io faharetana io ny sanda tsy tonga intsony.  Ny tranga iray amin'ny Fangatahana Angona Fikoriana izay mitsahatra mitatitra dia very ny tondrony amin'izay, ary lasa kamboty ny kisariny, toy ny rehefa manjavona ny tondro SNMP iray."
 
 #: setup.php
@@ -318,7 +440,9 @@ msgid "Stream Device Down Timeout"
 msgstr "Fetr'andro Tsy Fandehanan'ny Fitaovana Fikoriana"
 
 #: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
 msgstr "Tsy mandeha ny Fitaovana Fikoriana raha tsy nisy angona tonga avy aminy nandritra izao faharetany izao.  Afaka manova izany ny Fitaovana tsirairay.  Toy ny amin'ny Fitaovana anangonana, dia ampiharina ny Isan'ny Tsy Fahombiazan'ny Ping sy ny Fiverenana ao amin'ny Fandrindrana > Poller, fanamarinana iray isaky ny fihodinam-panangonana."
 
 #: setup.php
@@ -387,13 +511,23 @@ msgid "Stream"
 msgstr "Fikoriana"
 
 #: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
 msgstr "Tsy mandeha ny Fitaovana Fikoriana raha tsy nisy angona tonga avy aminy nandritra izao faharetany izao.  Amin'ny Fitaovana angonin'ny poller izay omen'ny mpandefa angona ihany koa, dia mangina ny loharanon'angon'izy ireo aorian'izao faharetany izao, ka asehon'ny thold ho tsy misy; ny poller foana no manapaka raha mandeha ny Fitaovana."
 
 #: setup.php
 #, php-format
 msgid "Stream Setting (%s)"
 msgstr "Fandrindrana Fikoriana (%s)"
+
+#: setup.php
+msgid "Stream Availability"
+msgstr ""
+
+#: setup.php
+msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
+msgstr ""
 
 #: stream.php
 #, php-format
@@ -461,8 +595,119 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
+#: stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: stream_api_keys.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Delete"
+msgstr "Fafao"
+
+#: stream_api_keys.php
+msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgstr[0] "Tsindrio ny 'Tohizo' handikana ity Fitsipiky ny Fitaovana Fikoriana manaraka ity.  Tsy mavitrika ny dika."
+msgstr[1] "Tsindrio ny 'Tohizo' handikana ireto Fitsipiky ny Fitaovana Fikoriana manaraka ireto.  Tsy mavitrika ireo dika."
+
+#: stream_api_keys.php
+msgid "Refresh one API Key at a time, as its new key is shown only once."
+msgstr ""
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Cancel"
+msgstr "Foano"
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Continue"
+msgstr "Tohizo"
+
+#: stream_api_keys.php
+#, php-format
+msgid "New API Key: %s"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Senders present it as a bearer token, for example in Telegraf:"
+msgstr ""
+
+#: stream_api_keys.php stream_rules.php
+msgid "Name"
+msgstr "Anarana"
+
+#: stream_api_keys.php
+msgid "A name for this key, such as the senders that use it."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "API Key [edit: %s]"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "API Key [new]"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The key is generated when you save, and shown once."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Key"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Created By"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Created"
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Refreshed"
+msgstr "Voaray Farany"
+
+#: stream_api_keys.php stream_data_sources.php stream_providers.php
+#: stream_receivers.php
+msgid "Never"
+msgstr "Tsy mihitsy"
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Stream API Keys"
+msgstr "Tsy misy Loharanon'angona Fikoriana"
+
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_templates.php
+#: stream_metrics_inbound.php stream_templates.php
 msgid "All"
 msgstr "Rehetra"
 
@@ -487,7 +732,8 @@ msgid "Device Disabled"
 msgstr "Tsy Mavitrika ny Fitaovana"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Search"
 msgstr "Fikarohana"
 
@@ -505,12 +751,14 @@ msgid "Rows"
 msgstr "Andalana"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Default"
 msgstr "Voafaritra mialoha"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Go"
 msgstr "Alefa"
 
@@ -550,10 +798,6 @@ msgstr "Mangina Nandritra"
 #: stream_data_sources.php
 msgid "Timeout"
 msgstr "Fetr'andro"
-
-#: stream_data_sources.php stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Tsy mihitsy"
 
 #: stream_data_sources.php
 msgid "No Stream Data Sources"
@@ -612,7 +856,7 @@ msgstr "Fitaovana Fikoriana"
 msgid "Receiver"
 msgstr "Mpandray"
 
-#: stream_devices.php stream_metrics.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
 msgid "Class"
 msgstr "Sokajy"
 
@@ -632,13 +876,13 @@ msgstr "Tsy Mavitrika, Mbola Mandray"
 msgid "Attached to Polled Devices"
 msgstr "Mifandray amin'ny Fitaovana Angonin'ny Poller"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Set/Refresh Filters"
 msgstr "Hametraka/Hanavao sivana"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Clear Filters"
 msgstr "Esory ny sivana"
 
@@ -649,6 +893,14 @@ msgstr "Diovy tanteraka"
 #: stream_devices.php stream_metrics.php
 msgid "Purge Filters"
 msgstr "Diovy tanteraka ny Sivana"
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Fitaovana (anaran'ny mpampiantrano)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Ny anaran'ny mpampiantranon'ity Fitaovana ity."
 
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
@@ -677,14 +929,6 @@ msgstr "Ny Mpanangona angona an'ny Fitaovana Cacti.  Mifindra ho azy any amin'ny
 #: stream_devices.php
 msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
 msgstr "Na mifindra any amin'ny Mpanangona angona hafa ny Fitaovana, na mila fiheverana satria tsy mifanaraka ireo Mpanangona angona mandray azy.  Apetraho eo amboniny ny totozy raha hahita antsipiriany."
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Fitaovana (anaran'ny mpampiantrano)"
-
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Ny anaran'ny mpampiantranon'ity Fitaovana ity."
 
 #: stream_devices.php stream_providers.php
 msgid "ID"
@@ -718,8 +962,15 @@ msgstr "Sokajy"
 msgid "The number of current classes stored per interval."
 msgstr "Ny isan'ny sokajy ankehitriny voatahiry isaky ny elanelana."
 
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_receivers.php
+msgid "Metrics"
+msgstr "Metrika"
+
 #: stream_devices.php
-msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+#, fuzzy
+#| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
 msgstr "Ny isan'ny metrika ankehitriny voatahiry isaky ny elanelam-potoana, sy ny isan'ireo tsy ampiasain'ny Modely kisary, izay asehon'ny Fikorianan'angona > Metrika."
 
 #: stream_devices.php
@@ -730,8 +981,8 @@ msgstr "Anaran'ny Sokajy"
 msgid "The Class Names being fed to the Receiver."
 msgstr "Ny Anaran'ny Sokajy alefa any amin'ny Mpandray."
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed"
 msgstr "Hita Farany"
 
@@ -769,6 +1020,12 @@ msgid "Several Devices Match"
 msgstr "Fitaovana Maromaro no Mifanaraka"
 
 #: stream_devices.php
+#, fuzzy
+#| msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgid "A new Device for this sender is created on the Data Collector that receives it."
+msgstr "Ny Mpanangona angona an'ny Fitaovana Cacti.  Mifindra ho azy any amin'ny Mpanangona angona mandray ny angony ny Fitaovana Fikoriana."
+
+#: stream_devices.php
 msgid "Detached"
 msgstr "Voasaraka"
 
@@ -777,8 +1034,20 @@ msgid "Telemetry Silent"
 msgstr "Mangina ny Telemetry"
 
 #: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
+msgstr "Tsy nisy voaray nandritra ny %s.  Ny poller foana no manapaka raha mandeha ny Fitaovana."
+
+#: stream_devices.php
 #, php-format
-msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
 msgstr "Tsy nisy voaray nandritra ny %s.  Ny poller foana no manapaka raha mandeha ny Fitaovana."
 
 #: stream_devices.php
@@ -804,17 +1073,24 @@ msgid "%s values discarded, the last %s ago"
 msgstr "Sanda %s no nariana, ny farany %s lasa izay"
 
 #: stream_devices.php
-msgid "Disabled"
-msgstr "Tsy mavitrika"
-
-#: stream_devices.php
-#, php-format
-msgid "%d without a template"
-msgstr "%d tsy misy modely"
+#, fuzzy, php-format
+#| msgid "Template"
+msgid "%d No Template"
+msgstr "Modely"
 
 #: stream_devices.php
 msgid "Metrics no Graph Template uses"
 msgstr "Metrika tsy ampiasain'ny Modely kisary"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Ignored"
+msgid "%d Ignored"
+msgstr "Tsy Noraharahiana"
+
+#: stream_devices.php
+msgid "Metrics ignored on Data Streams > All Metrics"
+msgstr ""
 
 #: stream_devices.php
 msgid "Detach from its Device"
@@ -829,8 +1105,15 @@ msgid "No Stream Devices Found"
 msgstr "Tsy nisy Fitaovana Fikoriana hita"
 
 #: stream_metrics.php
-msgid "Stream Metrics"
-msgstr "Metrika Fikoriana"
+#, fuzzy
+#| msgid "Field Name"
+msgid "Field"
+msgstr "Anaran'ny saha"
+
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Mpamatsy"
 
 #: stream_metrics.php
 msgid "Template"
@@ -852,7 +1135,7 @@ msgstr "Elanelana"
 msgid "The stream interval provided by the stream provider."
 msgstr "Ny elanelam-pikoriana omen'ny mpamatsy fikoriana."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Data Source Type"
 msgstr "Karazana Loharanon'angona"
 
@@ -872,7 +1155,7 @@ msgstr "Tondro"
 msgid "The Class Index of this Metric."
 msgstr "Ny Tondron'ny Sokajy an'ity Metrika ity."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Field Name"
 msgstr "Anaran'ny saha"
 
@@ -897,36 +1180,117 @@ msgid "The Value that was stored for the Metric."
 msgstr "Ny Sanda notehirizina ho an'ny Metrika."
 
 #: stream_metrics.php
-msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+#, fuzzy
+#| msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates, or whether it is ignored on Data Streams > All Metrics.  The Stream poller checks new metrics once a polling cycle."
 msgstr "Raha misy Modely kisary mitahiry ity metrika ity, sy raha ampifandraisina amin'ny mpamatsy ao amin'ny Fikorianan'angona > Modely izy.  Ny poller Fikoriana dia manamarina ny metrika vaovao indray mandeha isaky ny tsingerin'ny fanangonana."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Stream Metrics Found"
 msgstr "Tsy nisy Metrika Fikoriana hita"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Graph Template"
 msgstr "Tsy misy Modely kisary"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "Loharanon'angona Fikoriana"
+
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Template Not Associated"
 msgstr "Modely Tsy Ampifandraisina"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Graphed"
 msgstr "Misy kisary"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Device"
 msgstr "Tsy misy Fitaovana"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Not Checked Yet"
 msgstr "Mbola Tsy Voamarina"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Delete"
-msgstr "Fafao"
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Ignored"
+msgid "Ignore"
+msgstr "Tsy Noraharahiana"
+
+#: stream_metrics_inbound.php
+msgid "Stop Ignoring"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Click 'Continue' to ignore the following Metric on every Device.  It is shown as an Ignored Data Source instead of No Graph Template."
+msgid_plural "Click 'Continue' to ignore the following Metrics on every Device.  They are shown as an Ignored Data Source instead of No Graph Template."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Click 'Continue' to Delete the following Stream Provider."
+#| msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgid "Click 'Continue' to stop ignoring the following Metric."
+msgid_plural "Click 'Continue' to stop ignoring the following Metrics."
+msgstr[0] "Tsindrio ny 'Tohizo' hamafana ity Mpamatsy Fikoriana manaraka ity."
+msgstr[1] "Tsindrio ny 'Tohizo' hamafana ireto Mpamatsy Fikoriana rehetra manaraka ireto."
+
+#: stream_metrics_inbound.php
+msgid "The provider that sends this metric, whichever Receiver it arrives on."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "The Data Class of the metric, such as a Telegraf measurement."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Field Name for this Metric."
+msgid "The Field Name of the metric."
+msgstr "Ny Anaran'ny Saha ho an'ity Metrika ity."
+
+#: stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: stream_metrics_inbound.php
+msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The storage type for the Data Source provided by the stream provider."
+msgid "The storage type the provider gives the metric."
+msgstr "Ny karazana fitahirizana ho an'ny Loharanon'angona omen'ny mpamatsy fikoriana."
+
+#: stream_metrics_inbound.php
+msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Instances"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Class Index of this Metric."
+msgid "The last time any sender reported this metric."
+msgstr "Ny Tondron'ny Sokajy an'ity Metrika ity."
+
+#: stream_metrics_inbound.php
+msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
+msgstr ""
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Disable"
@@ -951,16 +1315,6 @@ msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Tsindrio ny 'Tohizo' hamafana ity Mpamatsy Fikoriana manaraka ity."
 msgstr[1] "Tsindrio ny 'Tohizo' hamafana ireto Mpamatsy Fikoriana rehetra manaraka ireto."
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Cancel"
-msgstr "Foano"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Continue"
-msgstr "Tohizo"
 
 #: stream_providers.php
 msgid "Delete Stream Provider"
@@ -1003,10 +1357,6 @@ msgstr "Ny Anarana ho an'ity Mpamatsy ity."
 #: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Mpamatsy Fikoriana Vaovao"
-
-#: stream_providers.php stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "Mpamatsy"
 
 #: stream_providers.php
 msgid "The Provider plugin to use to process incoming data."
@@ -1120,6 +1470,10 @@ msgstr "Mpamatsy Fikoriana [vaovao]"
 #: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "Ampiasaina"
+
+#: stream_providers.php
+msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
+msgstr ""
 
 #: stream_providers.php
 msgid "The name of this Stream Provider."
@@ -1301,7 +1655,7 @@ msgid "The password that goes with the User Name; it may not be guest when the U
 msgstr ""
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
 msgstr ""
 
 #: stream_receivers.php
@@ -1387,12 +1741,25 @@ msgid "Stream Receiver [new]"
 msgstr "Mpandray Fikoriana [vaovao]"
 
 #: stream_receivers.php
+#, php-format
+msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
+msgstr ""
+
+#: stream_receivers.php
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
 msgstr "Tsy azo fafana ny Mpamatsy ampiasaina.  Ny hoe ampiasaina dia midika fa tondroin'ny Kisary na Modely Kisary."
 
 #: stream_receivers.php
 msgid "Is this Stream Receiver Enabled?"
 msgstr "Mavitrika ve ity Mpandray Fikoriana ity?"
+
+#: stream_receivers.php
+msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
+msgstr ""
 
 #: stream_receivers.php
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
@@ -1457,10 +1824,6 @@ msgstr "Fanoloana: |host|, |host:N| (ny ampahany faha-N azon'ny lasitry ny anara
 #: stream_rules.php
 msgid "Rule"
 msgstr "Fitsipika"
-
-#: stream_rules.php
-msgid "Name"
-msgstr "Anarana"
 
 #: stream_rules.php
 msgid "A name for this rule."
@@ -1676,6 +2039,12 @@ msgid "Senders This Rule Matches"
 msgstr "Mpandefa Mifanaraka amin'ity Fitsipika ity"
 
 #: stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "Mpandefa"
+
+#: stream_rules.php
 msgid "Sender"
 msgstr "Mpandefa"
 
@@ -1822,7 +2191,9 @@ msgid "Not Associated"
 msgstr "Tsy Ampifandraisina"
 
 #: stream_templates.php
-msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+#, fuzzy
+#| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "Ny poller Fikoriana dia mamorona ny kisarin'ny Fitaovana rehefa tonga ny angona, saingy avy amin'ireo Modely kisary ampifandraisina amin'ny mpamatsy eto ihany.  Avelao ho Tsy Ampifandraisina ny Modely kisary mbola amboarinao, dia Ampifandraiso rehefa vonona izy.  Ny Modely kisary avy amin'ireo Modely fitaovana an'ny fanitarana mihitsy dia ampifandraisina rehefa nafarana.  Ny Fikorianan'angona > Metrika dia mampiseho ny angona tsy ampiasain'ny Modely kisary."
 
 #: stream_templates.php
@@ -1836,6 +2207,10 @@ msgstr "Natolotra"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "Tsy misy Modely kisary avy amin'ny Lasitra Angona Fikoriana na Fangatahana Angona Fikoriana"
+
+#, php-format
+#~ msgid "%d without a template"
+#~ msgstr "%d tsy misy modely"
 
 #~ msgid "The user name for the connection if any."
 #~ msgstr "Ny anaran'ny mpampiasa ho an'ny fifandraisana raha misy."
