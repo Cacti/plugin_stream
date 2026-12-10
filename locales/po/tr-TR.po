@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-08 13:59-0500\n"
+"POT-Creation-Date: 2026-12-09 21:41-0500\n"
 "PO-Revision-Date: 2024-11-12 14:52-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -106,11 +106,11 @@ msgstr "Bu sorun çözülene kadar bu Cihazın otomatik Veri Toplayıcı taşım
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: includes/functions.php
+#: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
 
-#: includes/functions.php stream_receivers.php
+#: includes/functions.php stream_api_keys.php stream_receivers.php
 msgid "API Key"
 msgstr ""
 
@@ -148,13 +148,94 @@ msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_providers.php stream_receivers.php
-#: stream_templates.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Clear"
 msgstr "Temizle"
 
 #: includes/functions.php
 msgid "Not Set"
+msgstr ""
+
+#: includes/functions.php
+msgid "Device Automation is off, so new senders do not become Devices and Device Rules are not used."
+msgstr ""
+
+#: includes/functions.php
+msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "Devre dışı"
+
+#: includes/functions.php
+msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
+msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Provider Disabled"
+msgstr "Cihaz Devre Dışı"
+
+#: includes/functions.php
+msgid "Blocked"
+msgstr ""
+
+#: includes/functions.php
+msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+msgstr ""
+
+#: includes/functions.php
+msgid "Standby"
+msgstr ""
+
+#: includes/functions.php
+msgid "The web server receives its streams, so it is up while the web server is."
+msgstr ""
+
+#: includes/functions.php
+msgid "Up"
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Running"
+msgstr ""
+
+#: includes/functions.php
+msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Responding"
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Process %s has not reported for %s."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Process %s, running since %s."
+msgstr ""
+
+#: includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/install.php
+#, php-format
+msgid "The Stream Data Query files could not be copied to Cacti's resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes."
+msgstr ""
+
+#: includes/install.php
+msgid "The Stream Device Templates are being imported in the background.  They appear under Templates > Device in a few minutes, and the Cacti log tells when the import ends."
+msgstr ""
+
+#: includes/install.php
+msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
 #: includes/status.php stream_receivers.php
@@ -176,6 +257,14 @@ msgstr "%d Saat"
 #, php-format
 msgid "%d Hours"
 msgstr "%d Saat"
+
+#: includes/status.php
+msgid "And - Down when its Stream data is silent"
+msgstr ""
+
+#: includes/status.php
+msgid "Or - Up while its Stream data arrives"
+msgstr ""
 
 #: includes/status.php
 msgid "1 Hour"
@@ -210,11 +299,12 @@ msgstr "Veri Akışları"
 msgid "Providers"
 msgstr "Sağlayıcılar"
 
-#: setup.php stream_receivers.php
+#: setup.php stream_api_keys.php stream_receivers.php
 msgid "Receivers"
 msgstr "Alıcılar"
 
-#: setup.php stream_devices.php stream_providers.php stream_receivers.php
+#: setup.php stream_devices.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php
 msgid "Devices"
 msgstr "Cihazlar"
 
@@ -222,23 +312,35 @@ msgstr "Cihazlar"
 msgid "Data Sources"
 msgstr "Veri Kaynakları"
 
-#: setup.php
-msgid "Device Rules"
-msgstr "Cihaz Kuralları"
-
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Şablonlar"
 
-#: setup.php stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Metrics"
+#: setup.php
+msgid "Device Rules"
+msgstr "Cihaz Kuralları"
+
+#: setup.php
+#, fuzzy
+#| msgid "Device Rules"
+msgid "Device Metrics"
+msgstr "Cihaz Kuralları"
+
+#: setup.php
+#, fuzzy
+#| msgid "Metrics"
+msgid "All Metrics"
 msgstr "Ölçümler"
+
+#: setup.php
+msgid "API Keys"
+msgstr ""
 
 #: setup.php
 msgid "System Administration"
 msgstr "Sistem Yönetimi"
 
-#: setup.php stream_providers.php stream_receivers.php
+#: setup.php stream_providers.php
 msgid "Stream Providers"
 msgstr "Akış Sağlayıcıları"
 
@@ -265,6 +367,24 @@ msgstr "(düzenle)"
 #: setup.php
 msgid "Actions"
 msgstr "Eylemler"
+
+#: setup.php stream_metrics.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Stream Device Metrics"
+msgstr "Akış Cihazı Kuralları"
+
+#: setup.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Metrics"
+msgid "All Stream Metrics"
+msgstr "Akış Metrikleri"
+
+#: setup.php stream_api_keys.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream API Keys"
+msgstr "Akış Sağlayıcıları"
 
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
@@ -303,7 +423,9 @@ msgid "Keep Latest Metric Values"
 msgstr "En Son Ölçüm Değerlerini Sakla"
 
 #: setup.php
-msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+#, fuzzy
+#| msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
 msgstr "Her ölçümün en son değeri Cihazlar, Ölçümler ve veri sorgusu sayfaları için saklanır.  Gelmeyi bırakan değerler bu süreden sonra kaldırılır.  Rapor vermeyi bırakan bir Akış Veri Sorgusu örneği o zaman dizinini kaybeder ve grafikleri, kaybolan bir SNMP dizininde olduğu gibi sahipsiz kalır."
 
 #: setup.php
@@ -319,7 +441,9 @@ msgid "Stream Device Down Timeout"
 msgstr "Akış Cihazı Kapalı Zaman Aşımı"
 
 #: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
 msgstr "Bu süre boyunca kendisinden hiç veri gelmeyen bir Akış Cihazı kapalı sayılır.  Her Cihaz bu değeri geçersiz kılabilir.  Yoklanan Cihazlarda olduğu gibi, ardından Ayarlar > Poller altındaki Ping Hatası ve Kurtarma Sayıları, yoklama döngüsü başına bir kontrol olarak uygulanır."
 
 #: setup.php
@@ -388,13 +512,23 @@ msgid "Stream"
 msgstr "Akış"
 
 #: setup.php
-msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
 msgstr "Bu süre boyunca kendisinden hiç veri gelmeyen bir Akış Cihazı kapalı sayılır.  Göndericilerin de veri sağladığı yoklanan bir Cihazda, bu sürenin sonunda onların veri kaynakları sessiz kalır ve thold bunları kullanılamaz olarak gösterir; Cihazın çalışır olup olmadığına yine poller karar verir."
 
 #: setup.php
 #, php-format
 msgid "Stream Setting (%s)"
 msgstr "Akış Ayarı (%s)"
+
+#: setup.php
+msgid "Stream Availability"
+msgstr ""
+
+#: setup.php
+msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
+msgstr ""
 
 #: stream.php
 #, php-format
@@ -462,8 +596,119 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
+#: stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: stream_api_keys.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Delete"
+msgstr "Sil"
+
+#: stream_api_keys.php
+msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgstr[0] "Aşağıdaki Akış Cihazı Kuralını çoğaltmak için 'Devam'ı tıklayın.  Kopya devre dışıdır."
+msgstr[1] "Aşağıdaki Akış Cihazı Kurallarını çoğaltmak için 'Devam'ı tıklayın.  Kopyalar devre dışıdır."
+
+#: stream_api_keys.php
+msgid "Refresh one API Key at a time, as its new key is shown only once."
+msgstr ""
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Cancel"
+msgstr "İptal"
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Continue"
+msgstr "Devam et"
+
+#: stream_api_keys.php
+#, php-format
+msgid "New API Key: %s"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Senders present it as a bearer token, for example in Telegraf:"
+msgstr ""
+
+#: stream_api_keys.php stream_rules.php
+msgid "Name"
+msgstr "İsim"
+
+#: stream_api_keys.php
+msgid "A name for this key, such as the senders that use it."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "API Key [edit: %s]"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "API Key [new]"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The key is generated when you save, and shown once."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Key"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Created By"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Created"
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Refreshed"
+msgstr "Son Alınan"
+
+#: stream_api_keys.php stream_data_sources.php stream_providers.php
+#: stream_receivers.php
+msgid "Never"
+msgstr "Asla"
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Stream API Keys"
+msgstr "Akış Veri Kaynağı Yok"
+
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_templates.php
+#: stream_metrics_inbound.php stream_templates.php
 msgid "All"
 msgstr "Tümü"
 
@@ -488,7 +733,8 @@ msgid "Device Disabled"
 msgstr "Cihaz Devre Dışı"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Search"
 msgstr "Arama"
 
@@ -506,12 +752,14 @@ msgid "Rows"
 msgstr "Satırlar"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Default"
 msgstr "Varsayılan"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_providers.php stream_receivers.php stream_templates.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Go"
 msgstr "Git"
 
@@ -551,10 +799,6 @@ msgstr "Sessizlik Süresi"
 #: stream_data_sources.php
 msgid "Timeout"
 msgstr "Zaman Aşımı"
-
-#: stream_data_sources.php stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Asla"
 
 #: stream_data_sources.php
 msgid "No Stream Data Sources"
@@ -613,7 +857,7 @@ msgstr "Akış Cihazları"
 msgid "Receiver"
 msgstr "Alıcı"
 
-#: stream_devices.php stream_metrics.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
 msgid "Class"
 msgstr "Sınıf"
 
@@ -633,13 +877,13 @@ msgstr "Devre Dışı, Hâlâ Alınıyor"
 msgid "Attached to Polled Devices"
 msgstr "Yoklanan Cihazlara Bağlı"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Set/Refresh Filters"
 msgstr "Filtreleri Ayarla / Yenile"
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Clear Filters"
 msgstr "Filtreleri Temizle"
 
@@ -650,6 +894,14 @@ msgstr "Tamamen Temizle"
 #: stream_devices.php stream_metrics.php
 msgid "Purge Filters"
 msgstr "Temizleme Filtreleri"
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Cihaz (sunucu adı)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Bu Cihazın sunucu adı."
 
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
@@ -678,14 +930,6 @@ msgstr "Cacti Cihazının Veri Toplayıcısı.  Bir Akış Cihazı kendini veril
 #: stream_devices.php
 msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
 msgstr "Cihazın başka bir Veri Toplayıcısına taşınıp taşınmadığı ya da onu alan Veri Toplayıcıları uyuşmadığı için müdahale gerektirip gerektirmediği.  Ayrıntılar için üzerine gelin."
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Cihaz (sunucu adı)"
-
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Bu Cihazın sunucu adı."
 
 #: stream_devices.php stream_providers.php
 msgid "ID"
@@ -719,8 +963,15 @@ msgstr "Sınıflar"
 msgid "The number of current classes stored per interval."
 msgstr "Aralık başına depolanan güncel sınıf sayısı."
 
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_receivers.php
+msgid "Metrics"
+msgstr "Ölçümler"
+
 #: stream_devices.php
-msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+#, fuzzy
+#| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
 msgstr "Aralık başına depolanan mevcut ölçüm sayısı ve bunlardan kaçını hiçbir Grafik Şablonunun kullanmadığı; bunları Veri Akışları > Ölçümler listeler."
 
 #: stream_devices.php
@@ -731,8 +982,8 @@ msgstr "Sınıf Adları"
 msgid "The Class Names being fed to the Receiver."
 msgstr "Alıcıya beslenen Sınıf Adları."
 
-#: stream_devices.php stream_metrics.php stream_providers.php
-#: stream_receivers.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php
 msgid "Last Observed"
 msgstr "Son Gözlemlenen"
 
@@ -770,6 +1021,12 @@ msgid "Several Devices Match"
 msgstr "Birden Çok Cihaz Eşleşiyor"
 
 #: stream_devices.php
+#, fuzzy
+#| msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgid "A new Device for this sender is created on the Data Collector that receives it."
+msgstr "Cacti Cihazının Veri Toplayıcısı.  Bir Akış Cihazı kendini verilerini alan Veri Toplayıcısına taşır."
+
+#: stream_devices.php
 msgid "Detached"
 msgstr "Ayrıldı"
 
@@ -778,8 +1035,20 @@ msgid "Telemetry Silent"
 msgstr "Telemetri Sessiz"
 
 #: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
+msgstr "%s boyunca hiçbir şey alınmadı.  Cihazın çalışır olup olmadığına yine poller karar verir."
+
+#: stream_devices.php
 #, php-format
-msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
 msgstr "%s boyunca hiçbir şey alınmadı.  Cihazın çalışır olup olmadığına yine poller karar verir."
 
 #: stream_devices.php
@@ -805,17 +1074,24 @@ msgid "%s values discarded, the last %s ago"
 msgstr "%s değer atıldı, sonuncusu %s önce"
 
 #: stream_devices.php
-msgid "Disabled"
-msgstr "Devre dışı"
-
-#: stream_devices.php
-#, php-format
-msgid "%d without a template"
-msgstr "Şablonu olmayan %d"
+#, fuzzy, php-format
+#| msgid "Template"
+msgid "%d No Template"
+msgstr "Şablon"
 
 #: stream_devices.php
 msgid "Metrics no Graph Template uses"
 msgstr "Hiçbir Grafik Şablonunun kullanmadığı ölçümler"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Ignored"
+msgid "%d Ignored"
+msgstr "Yok Sayıldı"
+
+#: stream_devices.php
+msgid "Metrics ignored on Data Streams > All Metrics"
+msgstr ""
 
 #: stream_devices.php
 msgid "Detach from its Device"
@@ -830,8 +1106,15 @@ msgid "No Stream Devices Found"
 msgstr "Akış Cihazı Bulunamadı"
 
 #: stream_metrics.php
-msgid "Stream Metrics"
-msgstr "Akış Metrikleri"
+#, fuzzy
+#| msgid "Field Name"
+msgid "Field"
+msgstr "Alan Adı"
+
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Sağlayıcı"
 
 #: stream_metrics.php
 msgid "Template"
@@ -853,7 +1136,7 @@ msgstr "Aralık"
 msgid "The stream interval provided by the stream provider."
 msgstr "Akış sağlayıcısının sağladığı akış aralığı."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Data Source Type"
 msgstr "Veri Kaynağı Türü"
 
@@ -873,7 +1156,7 @@ msgstr "Dizin"
 msgid "The Class Index of this Metric."
 msgstr "Bu Metriğin Sınıf Dizini."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Field Name"
 msgstr "Alan Adı"
 
@@ -898,36 +1181,117 @@ msgid "The Value that was stored for the Metric."
 msgstr "Metrik için depolanan Değer."
 
 #: stream_metrics.php
-msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+#, fuzzy
+#| msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
+msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates, or whether it is ignored on Data Streams > All Metrics.  The Stream poller checks new metrics once a polling cycle."
 msgstr "Bir Grafik Şablonunun bu ölçümü depolayıp depolamadığı ve Veri Akışları > Şablonlar sayfasında sağlayıcıyla ilişkili olup olmadığı.  Akış poller'ı yeni ölçümleri her yoklama döngüsünde bir kez kontrol eder."
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Stream Metrics Found"
 msgstr "Akış Metriği Bulunamadı"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Graph Template"
 msgstr "Grafik Şablonu Yok"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "Akış Veri Kaynakları"
+
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Template Not Associated"
 msgstr "Şablon İlişkili Değil"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Graphed"
 msgstr "Grafiklendi"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Device"
 msgstr "Cihaz Yok"
 
-#: stream_metrics.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "Not Checked Yet"
 msgstr "Henüz Kontrol Edilmedi"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Delete"
-msgstr "Sil"
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Ignored"
+msgid "Ignore"
+msgstr "Yok Sayıldı"
+
+#: stream_metrics_inbound.php
+msgid "Stop Ignoring"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Click 'Continue' to ignore the following Metric on every Device.  It is shown as an Ignored Data Source instead of No Graph Template."
+msgid_plural "Click 'Continue' to ignore the following Metrics on every Device.  They are shown as an Ignored Data Source instead of No Graph Template."
+msgstr[0] ""
+msgstr[1] ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Click 'Continue' to Delete the following Stream Provider."
+#| msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgid "Click 'Continue' to stop ignoring the following Metric."
+msgid_plural "Click 'Continue' to stop ignoring the following Metrics."
+msgstr[0] "Aşağıdaki Akış Sağlayıcısını Silmek için 'Devam'ı tıklayın."
+msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını Silmek için 'Devam'ı tıklayın."
+
+#: stream_metrics_inbound.php
+msgid "The provider that sends this metric, whichever Receiver it arrives on."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "The Data Class of the metric, such as a Telegraf measurement."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Field Name for this Metric."
+msgid "The Field Name of the metric."
+msgstr "Bu Metriğin Alan Adı."
+
+#: stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: stream_metrics_inbound.php
+msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The storage type for the Data Source provided by the stream provider."
+msgid "The storage type the provider gives the metric."
+msgstr "Akış sağlayıcısının sağladığı Veri Kaynağının depolama türü."
+
+#: stream_metrics_inbound.php
+msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Instances"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Class Index of this Metric."
+msgid "The last time any sender reported this metric."
+msgstr "Bu Metriğin Sınıf Dizini."
+
+#: stream_metrics_inbound.php
+msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
+msgstr ""
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Disable"
@@ -952,16 +1316,6 @@ msgid "Click 'Continue' to Delete the following Stream Provider."
 msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Aşağıdaki Akış Sağlayıcısını Silmek için 'Devam'ı tıklayın."
 msgstr[1] "Aşağıdaki tüm Akış Sağlayıcılarını Silmek için 'Devam'ı tıklayın."
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Cancel"
-msgstr "İptal"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
-msgid "Continue"
-msgstr "Devam et"
 
 #: stream_providers.php
 msgid "Delete Stream Provider"
@@ -1004,10 +1358,6 @@ msgstr "Bu Sağlayıcının Adı."
 #: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Yeni Akış Sağlayıcısı"
-
-#: stream_providers.php stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "Sağlayıcı"
 
 #: stream_providers.php
 msgid "The Provider plugin to use to process incoming data."
@@ -1121,6 +1471,10 @@ msgstr "Akış Sağlayıcı [yeni]"
 #: stream_providers.php stream_receivers.php
 msgid "In Use"
 msgstr "Kullanımda"
+
+#: stream_providers.php
+msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
+msgstr ""
 
 #: stream_providers.php
 msgid "The name of this Stream Provider."
@@ -1302,7 +1656,7 @@ msgid "The password that goes with the User Name; it may not be guest when the U
 msgstr ""
 
 #: stream_receivers.php
-msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
 msgstr ""
 
 #: stream_receivers.php
@@ -1388,12 +1742,25 @@ msgid "Stream Receiver [new]"
 msgstr "Akış Alıcısı [yeni]"
 
 #: stream_receivers.php
+#, php-format
+msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
+msgstr ""
+
+#: stream_receivers.php
 msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
 msgstr "Kullanımda olan sağlayıcılar silinemez.  Kullanımda, bir Grafik veya Grafik Şablonu tarafından başvurulması olarak tanımlanır."
 
 #: stream_receivers.php
 msgid "Is this Stream Receiver Enabled?"
 msgstr "Bu Akış Alıcısı Etkin mi?"
+
+#: stream_receivers.php
+msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
+msgstr ""
 
 #: stream_receivers.php
 msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
@@ -1458,10 +1825,6 @@ msgstr "Değişkenler: |host|, |host:N| (sunucu adı deseninin N. yakalaması), 
 #: stream_rules.php
 msgid "Rule"
 msgstr "Kural"
-
-#: stream_rules.php
-msgid "Name"
-msgstr "İsim"
 
 #: stream_rules.php
 msgid "A name for this rule."
@@ -1677,6 +2040,12 @@ msgid "Senders This Rule Matches"
 msgstr "Bu Kuralın Eşleştiği Göndericiler"
 
 #: stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "Gönderici"
+
+#: stream_rules.php
 msgid "Sender"
 msgstr "Gönderici"
 
@@ -1823,7 +2192,9 @@ msgid "Not Associated"
 msgstr "İlişkili Değil"
 
 #: stream_templates.php
-msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+#, fuzzy
+#| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "Akış poller'ı bir Cihazın grafiklerini verileri geldiğinde oluşturur, ancak yalnızca burada sağlayıcıyla ilişkilendirilmiş Grafik Şablonlarından.  Hâlâ oluşturmakta olduğunuz bir Grafik Şablonunu İlişkili Değil olarak bırakın, hazır olduğunda İlişkilendirin.  Eklentinin kendi Cihaz Şablonlarına ait Grafik Şablonları içe aktarıldıklarında ilişkilendirilir.  Veri Akışları > Ölçümler, hiçbir Grafik Şablonunun kullanmadığı verileri listeler."
 
 #: stream_templates.php
@@ -1837,6 +2208,10 @@ msgstr "Hazır"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "Akış Veri Şablonlarına veya Akış Veri Sorgularına ait Grafik Şablonu yok"
+
+#, php-format
+#~ msgid "%d without a template"
+#~ msgstr "Şablonu olmayan %d"
 
 #~ msgid "The user name for the connection if any."
 #~ msgstr "Varsa, bağlantının kullanıcı adı."
