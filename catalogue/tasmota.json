@@ -361,7 +361,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         }
       ]
     },
@@ -385,7 +385,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         },
         {
           "field": "Humidity",
@@ -413,7 +413,7 @@
           "min": 0,
           "max": null,
           "value_type": "float",
-          "description": "Air pressure in PressureUnit (hPa by default, mmHg/inHg with SetOption24)"
+          "description": "Air pressure in hPa (mmHg and inHg are converted)"
         },
         {
           "field": "SeaPressure",
@@ -446,7 +446,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         },
         {
           "field": "Pressure",
@@ -456,7 +456,7 @@
           "min": 0,
           "max": null,
           "value_type": "float",
-          "description": "Air pressure in PressureUnit (hPa by default, mmHg/inHg with SetOption24)"
+          "description": "Air pressure in hPa (mmHg and inHg are converted)"
         },
         {
           "field": "SeaPressure",
@@ -489,7 +489,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         },
         {
           "field": "Humidity",
@@ -517,7 +517,7 @@
           "min": 0,
           "max": null,
           "value_type": "float",
-          "description": "Air pressure in PressureUnit (hPa by default, mmHg/inHg with SetOption24)"
+          "description": "Air pressure in hPa (mmHg and inHg are converted)"
         },
         {
           "field": "Gas",
@@ -551,7 +551,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         },
         {
           "field": "Humidity",
@@ -593,7 +593,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         },
         {
           "field": "Humidity",
@@ -635,7 +635,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         },
         {
           "field": "Humidity",
@@ -676,7 +676,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         },
         {
           "field": "Humidity",
@@ -777,7 +777,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         }
       ]
     },
@@ -820,7 +820,7 @@
           "type": "GAUGE",
           "unit": "celsius",
           "value_type": "float",
-          "description": "Temperature in TempUnit (C by default, F with SetOption8 1)"
+          "description": "Temperature in degrees C (F is converted)"
         },
         {
           "field": "Humidity",

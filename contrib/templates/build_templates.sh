@@ -19,6 +19,9 @@
 # imported once more on its own to prove it is complete and stable.
 #
 # Usage: contrib/templates/build_templates.sh CACTI_DIR
+#
+# The build stops when a hash of the shipped templates would be lost; set
+# ALLOW_REMOVED=1 only when objects were removed on purpose.
 
 set -euo pipefail
 
@@ -28,7 +31,7 @@ BUILD_DIR=$(mktemp -d)
 
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
-python3 "$PLUGIN_DIR/contrib/templates/build_templates.py" "$BUILD_DIR"
+python3 "$PLUGIN_DIR/contrib/templates/build_templates.py" ${ALLOW_REMOVED:+--allow-removed} "$BUILD_DIR"
 
 cd "$CACTI_DIR"
 

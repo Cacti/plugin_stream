@@ -1,36 +1,30 @@
-/* Status pills, drawn like the device status pills of Cacti's newer themes.  Solid backgrounds with white text keep at least 4.5:1 contrast on light and dark themes */
+/* Status pills read like GitHub labels, as the other plugins' pills do: a translucent hue carries the status in the background and border, while the text keeps the theme's own foreground color, so contrast holds on light and dark themes */
 .ccPill {
+	--pill-hue: #8b9690;
 	display: inline-block;
 	padding: 1px 9px;
-	border: 1px solid transparent;
+	border: 1px solid color-mix(in srgb, var(--pill-hue) 48%, transparent);
 	border-radius: 10px;
+	background: color-mix(in srgb, var(--pill-hue) 20%, transparent);
+	color: inherit;
 	font-size: 11px;
 	font-weight: 600;
 	line-height: 16px;
 	white-space: nowrap;
-	color: #ffffff;
 }
 
-/* white on #2e7d32 is 5.1:1 */
 .ccPill--up {
-	background: #2e7d32;
-	border-color: #1b5e20;
+	--pill-hue: #3f9b4b;
 }
 
-/* white on #a14d00 is 5.9:1 */
 .ccPill--warn {
-	background: #a14d00;
-	border-color: #7a3a00;
+	--pill-hue: #d9a406;
 }
 
-/* white on #c62828 is 5.6:1 */
 .ccPill--down {
-	background: #c62828;
-	border-color: #8e1c1c;
+	--pill-hue: #e5484d;
 }
 
-/* white on #616161 is 6.2:1 */
 .ccPill--none {
-	background: #616161;
-	border-color: #424242;
+	--pill-hue: #8b9690;
 }
