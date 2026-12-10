@@ -321,8 +321,9 @@ graph.
 Select metrics you never mean to graph and choose **Ignore**; they are no
 longer counted as missing a template, for every Device of that Provider.
 Ignoring changes only how a metric is listed: an associated Graph Template
-that stores it still graphs it. To stop graphs, disassociate the Graph
-Template on Data Streams > Templates. See
+that stores it still graphs it. Disassociating the Graph Template on Data
+Streams > Templates stops new graphs, but graphs that exist keep receiving
+data until you delete them. See
 [Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data).
 
 ![Ignoring two metrics from Data Streams > All Metrics](docs/images/all-metrics-ignore.png)
