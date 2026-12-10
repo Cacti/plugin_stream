@@ -29,6 +29,7 @@ When generating code for this repository:
 stream/                                        # Repository root (install to plugins/stream/ in Cacti)
 ├── catalogue/                                 # Data source catalogue per provider (JSON)
 ├── contrib/                                   # Catalogue and template builders, research notes
+├── docs/                                      # User documentation linked from README.md; screenshots in docs/images/
 ├── examples/                                  # Sample stream provider payloads/configs
 ├── includes/                                  # Parsers, Boost, rules, status, collectors, attach, data queries,
 │                                              # graphs (data-driven creation), cache (shared), sql (chunked writes)

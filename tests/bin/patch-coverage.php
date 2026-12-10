@@ -183,6 +183,8 @@ $unmeasured_allowlist = [
 	'locales/index.php',      // directory placeholder that only redirects; no logic
 	'locales/LC_MESSAGES/index.php', // directory placeholder that only redirects; no logic
 	'service/index.php',      // directory placeholder that only redirects; no logic
+	'docs/index.php',         // directory placeholder that only redirects; no logic
+	'docs/images/index.php',  // directory placeholder that only redirects; no logic
 	'contrib/templates/export_templates.php', // template build tool, run by build_templates.sh inside a scratch Cacti
 	'stream_receiver.php',    // receiver daemon entry point; not loadable in the isolated unit process
 	'examples/receiver.php',  // example script; not part of the runtime plugin
