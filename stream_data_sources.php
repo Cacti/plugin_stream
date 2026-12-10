@@ -34,11 +34,7 @@ require_once($config['base_path'] . '/plugins/stream/includes/status.php');
 
 // The Device filter's autocomplete: the Devices with Stream data sources
 if (get_request_var('action') == 'ajax_hosts') {
-	stream_ajax_devices('h.id IN (SELECT dl.host_id
-		FROM data_local AS dl
-		INNER JOIN data_template_data AS dtd
-		ON dtd.local_data_id = dl.id
-		WHERE dtd.data_input_id IN (' . stream_data_source_inputs() . '))', true);
+	stream_ajax_devices(stream_data_source_devices_where(), true);
 
 	exit;
 }
@@ -59,6 +55,32 @@ function stream_data_source_inputs(): string {
 	$inputs = array_column(db_fetch_assoc("SELECT id FROM data_input WHERE hash IN ('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16')"), 'id');
 
 	return cacti_sizeof($inputs) ? implode(', ', array_map('intval', $inputs)) : '0';
+}
+
+/**
+ * The condition, on host AS h, of the Devices that have Stream data sources.
+ *
+ * @return string The SQL condition.
+ */
+function stream_data_source_devices_where(): string {
+	return 'h.id IN (SELECT dl.host_id
+		FROM data_local AS dl
+		INNER JOIN data_template_data AS dtd
+		ON dtd.local_data_id = dl.id
+		WHERE dtd.data_input_id IN (' . stream_data_source_inputs() . '))';
+}
+
+/**
+ * The first Device, by description, that has Stream data sources and that
+ * the user may see, so the page opens on one Device's data sources.
+ *
+ * @return int The Device id, or 0 when there is none.
+ */
+function stream_data_source_first_device(): int {
+	$total_rows = -1;
+	$devices    = get_allowed_devices(stream_data_source_devices_where(), 'description', '1', $total_rows);
+
+	return cacti_sizeof($devices) ? (int) $devices[0]['id'] : 0;
 }
 
 /**
@@ -125,6 +147,15 @@ function stream_data_sources() {
 			'options' => array('options' => 'sanitize_search_string')
 		),
 	);
+
+	// The first visit shows one Device's data sources instead of all of them, which is slow on large systems
+	if (!isset_request_var('host_id') && !isset($_SESSION['sess_stream_ds_host_id']) && !isset_request_var('clear')) {
+		$first = stream_data_source_first_device();
+
+		if ($first > 0) {
+			set_request_var('host_id', $first);
+		}
+	}
 
 	validate_store_request_vars($filters, 'sess_stream_ds');
 

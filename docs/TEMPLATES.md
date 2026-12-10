@@ -177,9 +177,17 @@ half-finished graphs over every Device sending its data:
   on it.
 * Associations are per provider (Telegraf, collectd, StatsD, Tasmota, ...),
   whatever transport the data came in on.
+* Each row's **Association** is a status pill, and its Data Template or Data
+  Query links to that template or query's edit page.
+
+![Data Streams > Templates, with each Graph Template's Association](images/templates.png)
 
 **Data Streams > Device Metrics** shows what the received data is used for,
-one row per sender, metric and instance. Its **Template** filter and column
+one row per sender, metric and instance. It opens on the first sender whose
+Device you may see, as listing every metric is slow on a large system;
+choose **All** in the **Device** filter to see them all. The Device filter,
+like those of Devices and Data Sources, is Cacti's autocomplete dropdown:
+type part of a hostname to find it. Its **Template** filter and column
 put every metric in one of these states, which the Stream poller records
 each time it looks at the Device:
 
@@ -196,7 +204,9 @@ each time it looks at the Device:
 
 **Data Streams > All Metrics** lists each metric once, by provider, class and
 field, whichever Devices send it, with how many Devices and instances report
-it. It opens on the metrics with **No Graph Template**. Select metrics you
+it. It opens on the metrics with **No Graph Template**; the **Class** list
+offers only the classes, with their counts, of the metrics the Status,
+Provider and Search filters leave. Select metrics you
 do not want graphed and choose **Ignore**: they become an Ignored Data
 Source for every Device of that provider, now and later, until you choose
 **Stop Ignoring**. Ignoring changes only how the metric is listed; an

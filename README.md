@@ -296,10 +296,10 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 | Providers | Enable or disable each kind of sender and transport, and see what it has received. See [Providers and Receivers](#providers-and-receivers). |
 | Receivers | Configure where and how each Provider's data is accepted, with a Status pill for each. See [Configuring Receivers](docs/RECEIVERS.md). |
 | Devices | Every sender, its Device, its Data Collector and its state. Link senders to polled Devices or detach them. |
-| Data Sources | The Stream data sources and whether their data arrives. |
+| Data Sources | The Stream data sources and whether their data arrives. Opens on the first Device with Stream data sources; choose All in the Device filter for every Device. |
 | Templates | Associate Graph Templates with Providers, so their graphs are created. See [Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data). |
 | Device Rules | Decide what new senders become. See [Device Rules](docs/DEVICES.md#device-rules). |
-| Device Metrics | Each metric each sender reports, and what it is used for. Called Metrics before 1.2.3. |
+| Device Metrics | Each metric each sender reports, and what it is used for. Opens on the first sender; choose All in the Device filter for every sender. Called Metrics before 1.2.3. |
 | All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. 1.2.3. |
 | API Keys | Generate API Keys for HTTP/HTTPS Receivers. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
 
