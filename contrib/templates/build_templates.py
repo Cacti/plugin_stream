@@ -139,25 +139,29 @@ SHIPPED_ITEMS = shipped_graph_items()
 
 
 def shipped_hashes(body):
-	"""Every hash the shipped templates use that the build must keep: each
-	object's own, and those within the objects the build defines.  Cacti's
-	own objects, such as Turn Bytes into Bits, are only referenced."""
-	defined = set(re.findall(r'^\t<hash_([0-9]{2})[0-9]{4}([0-9a-f]{32})>$', body, re.M))
+	"""Every object definition of the shipped templates that the build must
+	emit again, and the definitions the build emits.  Only definitions count:
+	a hash a removed object is still referred to by would hide its loss.
+	Cacti's own objects, such as Turn Bytes into Bits, are only referred to,
+	so they are left out by name."""
+	core    = {(TYPE_CODES['cdef'], CDEF_BITS), (TYPE_CODES['gprint_preset'], GPRINT_NORMAL), (TYPE_CODES['data_source_profile'], PROFILE_1MIN)}
+	defined = set(re.findall(r'<hash_([0-9]{2})[0-9]{4}([0-9a-f]{32})>', body))
 	hashes  = set()
 
 	for file in glob.glob(SHIPPED):
 		for obj in ET.parse(file).getroot():
 			own = HASH_RE.fullmatch(obj.tag)
 
-			if not own:
+			if not own or own.groups() in core:
 				continue
 
-			hashes.add(own.groups())
+			for element in obj.iter():
+				match = HASH_RE.fullmatch(element.tag)
 
-			if own.groups() in defined:
-				hashes.update(HASH_RE.findall(ET.tostring(obj, encoding='unicode')))
+				if match:
+					hashes.add(match.groups())
 
-	return hashes
+	return hashes, defined
 
 
 def load_catalogue(provider):
@@ -1605,7 +1609,8 @@ def main():
 			body += host_template(dev)
 
 	# Cacti matches imported objects by hash, so a lost hash orphans what was imported with it
-	missing = shipped_hashes(body) - set(HASH_RE.findall(body))
+	shipped, defined = shipped_hashes(body)
+	missing          = shipped - defined
 
 	if missing and not allow_removed:
 		for code, hash32 in sorted(missing):

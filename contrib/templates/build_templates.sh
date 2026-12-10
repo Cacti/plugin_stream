@@ -31,7 +31,13 @@ BUILD_DIR=$(mktemp -d)
 
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
-python3 "$PLUGIN_DIR/contrib/templates/build_templates.py" ${ALLOW_REMOVED:+--allow-removed} "$BUILD_DIR"
+ALLOW=()
+
+if [ "${ALLOW_REMOVED:-}" = 1 ]; then
+	ALLOW=(--allow-removed)
+fi
+
+python3 "$PLUGIN_DIR/contrib/templates/build_templates.py" ${ALLOW[@]+"${ALLOW[@]}"} "$BUILD_DIR"
 
 cd "$CACTI_DIR"
 

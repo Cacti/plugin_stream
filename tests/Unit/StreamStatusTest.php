@@ -63,3 +63,29 @@ it('draws a status as Cacti\'s device status pill of its device status class', f
 	expect(stream_status_pill('Unchecked', ''))->toBe('<span class="deviceStatus streamPill deviceUnknown">Unchecked</span>');
 	expect(stream_status_pill('Odd', 'x" onclick="y'))->toBe('<span class="deviceStatus streamPill deviceUnknown">Odd</span>');
 });
+
+it('lists matching senders for the Device autocomplete, All first and labels escaped, from an allowed table only', function () {
+	require_once __DIR__ . '/../../includes/functions.php';
+
+	$queries = array();
+
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT DISTINCT host/', function ($sql) use (&$queries) {
+		$queries[] = $sql;
+
+		return array(array('host' => 'r1&lab'));
+	}));
+
+	ob_start();
+	stream_ajax_senders('host; DROP TABLE host');
+	$json = json_decode(ob_get_clean(), true);
+
+	expect($json[0]['id'])->toBe('-1');
+	expect($json[1])->toBe(array('label' => 'r1&amp;lab', 'value' => 'r1&amp;lab', 'id' => 'r1&lab'));
+	expect($queries[0])->toContain('FROM stream_metrics_last');
+
+	ob_start();
+	stream_ajax_senders('stream_hosts');
+	ob_end_clean();
+
+	expect($queries[1])->toContain('FROM stream_hosts');
+});

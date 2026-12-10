@@ -32,11 +32,34 @@ require('./include/auth.php');
 require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 require_once($config['base_path'] . '/plugins/stream/includes/status.php');
 
+// The Device filter's autocomplete: the Devices with Stream data sources
+if (get_request_var('action') == 'ajax_hosts') {
+	stream_ajax_devices('h.id IN (SELECT dl.host_id
+		FROM data_local AS dl
+		INNER JOIN data_template_data AS dtd
+		ON dtd.local_data_id = dl.id
+		WHERE dtd.data_input_id IN (' . stream_data_source_inputs() . '))', true);
+
+	exit;
+}
+
 top_header();
 
 stream_data_sources();
 
 bottom_footer();
+
+/**
+ * The data input methods of Stream data sources, Stream Data and Stream Data
+ * (Indexed), as a list for IN ().
+ *
+ * @return string The ids, or 0 when neither is installed.
+ */
+function stream_data_source_inputs(): string {
+	$inputs = array_column(db_fetch_assoc("SELECT id FROM data_input WHERE hash IN ('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16')"), 'id');
+
+	return cacti_sizeof($inputs) ? implode(', ', array_map('intval', $inputs)) : '0';
+}
 
 /**
  * The SQL that works out a data source's state: device_disabled, never,
@@ -110,8 +133,7 @@ function stream_data_sources() {
 	$default = $default > 0 ? $default : 300;
 	$state   = stream_data_source_state_sql($default);
 
-	$inputs = array_column(db_fetch_assoc("SELECT id FROM data_input WHERE hash IN ('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16')"), 'id');
-	$inputs = cacti_sizeof($inputs) ? implode(', ', array_map('intval', $inputs)) : '0';
+	$inputs = stream_data_source_inputs();
 
 	$states = array(
 		'all'         => __('All', 'stream'),
@@ -155,10 +177,12 @@ function stream_data_sources() {
 
 	html_start_box(__('Stream Data Sources', 'stream'), '100%', '', '3', 'center', '');
 
-	$devices = db_fetch_assoc("SELECT DISTINCT h.id, h.description
-		$from
-		WHERE dtd.data_input_id IN ($inputs)
-		ORDER BY h.description");
+	$device_options = function () use ($from, $inputs) {
+		return array_column(db_fetch_assoc("SELECT DISTINCT h.id, h.description
+			$from
+			WHERE dtd.data_input_id IN ($inputs)
+			ORDER BY h.description"), 'description', 'id');
+	};
 
 	?>
 	<tr class='even'>
@@ -170,12 +194,11 @@ function stream_data_sources() {
 					<td><input type='text' class='ui-state-default ui-corner-all' id='filter' size='25' value='<?php print html_escape_request_var('filter');?>'></td>
 					<td><?php print __('Device', 'stream');?></td>
 					<td>
-						<select id='host_id'>
-							<option value='-1'<?php print get_request_var('host_id') == '-1' ? ' selected' : '';?>><?php print __('All', 'stream');?></option>
-							<?php foreach ($devices as $d) { ?>
-							<option value='<?php print $d['id'];?>'<?php print get_request_var('host_id') == $d['id'] ? ' selected' : '';?>><?php print html_escape($d['description']);?></option>
-							<?php } ?>
-						</select>
+						<?php
+						$host_id = (string) get_request_var('host_id');
+
+						stream_device_filter('host_id', 'ajax_hosts', $host_id, $host_id > 0 ? (string) db_fetch_cell_prepared('SELECT description FROM host WHERE id = ?', array($host_id)) : '', $device_options);
+						?>
 					</td>
 					<td><?php print __('State', 'stream');?></td>
 					<td>

@@ -55,6 +55,8 @@ switch (get_request_var('action')) {
 	default:
 		top_header();
 
+		stream_status_styles();
+
 		stream_templates();
 
 		bottom_footer();
@@ -105,12 +107,17 @@ function stream_template_rows(): array {
 		$id    = $c['graph_template_id'] * 1000 + $provider_index[$c['provider']];
 		$state = $states[$c['provider'] . '|' . $c['graph_template_id']] ?? array();
 
+		$data_template_ids   = $c['snmp_query_id'] > 0 ? array() : array_values($data_templates[$c['graph_template_id']] ?? array());
+		$data_template_names = array();
+
+		foreach ($data_template_ids as $data_template_id) {
+			$data_template_names[$data_template_id] = $template_names[$data_template_id] ?? '';
+		}
+
 		if ($c['snmp_query_id'] > 0) {
 			$source_name = $queries[$c['snmp_query_id']] ?? '';
 		} else {
-			$source_name = implode(', ', array_map(function ($id) use ($template_names) {
-				return $template_names[$id] ?? '';
-			}, $data_templates[$c['graph_template_id']] ?? array()));
+			$source_name = implode(', ', $data_template_names);
 		}
 
 		$rows[$id] = array(
@@ -119,6 +126,7 @@ function stream_template_rows(): array {
 			'graph_template_id' => $c['graph_template_id'],
 			'graph_template'    => $names[$c['graph_template_id']] ?? '',
 			'snmp_query_id'     => $c['snmp_query_id'],
+			'data_templates'    => $data_template_names,
 			'source_name'       => $source_name,
 			'associated'        => ($state['associated'] ?? '') == 'on',
 			'source'            => $state['source'] ?? '',
@@ -304,7 +312,7 @@ function stream_templates() {
 		'provider'       => array('display' => __('Provider', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
 		'graph_template' => array('display' => __('Graph Template', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
 		'source_name'    => array('display' => __('Data Template or Data Query', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
-		'associated'     => array('display' => __('Association', 'stream'), 'align' => 'left', 'sort' => 'DESC', 'tip' => __('Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated.', 'stream')),
+		'associated'     => array('display' => __('Association', 'stream'), 'align' => 'center', 'sort' => 'DESC', 'tip' => __('Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated.', 'stream')),
 		'source'         => array('display' => __('Set By', 'stream'), 'align' => 'left', 'sort' => 'ASC', 'tip' => __('Shipped: a Graph Template of the plugin\'s own Device Templates, associated when imported.  Manual: set on this page.', 'stream')),
 		'graphs'         => array('display' => __('Graphs', 'stream'), 'align' => 'right', 'sort' => 'DESC', 'tip' => __('Graphs of this Graph Template in Cacti.', 'stream')),
 	);
@@ -415,10 +423,13 @@ function stream_templates() {
 		if ($row['snmp_query_id'] > 0) {
 			form_selectable_cell(filter_value($row['source_name'], $filter, $config['url_path'] . 'data_queries.php?action=edit&id=' . $row['snmp_query_id']), $row['id']);
 		} else {
-			form_selectable_cell(filter_value($row['source_name'], $filter), $row['id']);
+			// Each Data Template the graph reads links to its own edit page, as a Data Query does
+			form_selectable_cell(implode(', ', array_map(function ($data_template_id, $name) use ($filter, $config) {
+				return filter_value($name, $filter, $config['url_path'] . 'data_templates.php?action=template_edit&id=' . $data_template_id);
+			}, array_keys($row['data_templates']), $row['data_templates'])), $row['id']);
 		}
 
-		form_selectable_cell($row['associated'] ? __('Associated', 'stream') : __('Not Associated', 'stream'), $row['id'], '', $row['associated'] ? 'deviceUp' : 'deviceRecovering');
+		form_selectable_cell(stream_status_pill($row['associated'] ? __('Associated', 'stream') : __('Not Associated', 'stream'), $row['associated'] ? 'deviceUp' : 'deviceRecovering'), $row['id'], '', 'center');
 		form_selectable_cell($sources[$row['source']] ?? '-', $row['id']);
 		form_selectable_cell(number_format_i18n($row['graphs']), $row['id'], '', 'right');
 		form_checkbox_cell($row['graph_template'], $row['id']);
