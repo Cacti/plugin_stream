@@ -65,8 +65,10 @@ what it looks like, take [a tour of the Data Streams pages](#a-tour-of-the-data-
 * Each Receiver can be limited to some Device names and some networks, and
   Device Automation to a number of new Devices per hour. See
   [Which senders a receiver trusts](docs/RECEIVERS.md#which-senders-a-receiver-trusts).
-* MQTT and AMQP Receivers log in to their broker over TLS, which new
-  Receivers use by default. The receiver service never runs as root.
+* MQTT and AMQP Receivers can log in to their broker over TLS. Receivers you
+  add have **Use TLS** checked; the built-in ones do not, so check it before
+  enabling one against a broker on another host. The receiver service never
+  runs as root.
 
 ### Built for distributed Cacti
 
@@ -202,7 +204,10 @@ them.
 ### Built-in Providers
 
 Every Provider comes with one built-in Receiver on the main Data Collector.
-All of them are installed disabled and without credentials.
+All of them are installed disabled and without credentials, and the MQTT
+and AMQP ones without **Use TLS**, as they point at a broker on
+`localhost`. Check **Use TLS** when you point one at a broker on another
+host, or its credentials cross the network in clear text.
 
 | Provider name | Providers (transport) | Built-in Receiver defaults |
 |---------------|-----------------------|----------------------------|
@@ -454,11 +459,15 @@ Cacti forums and the existing issues for a solution before opening a new one.
 
 The tests use Pest, with the plugin installed at `<cacti>/plugins/stream`;
 see [AGENTS.md](AGENTS.md) for the layout and conventions, and
-`.github/workflows/plugin-ci-workflow.yml` for how CI runs them.
+`.github/workflows/plugin-ci-workflow.yml` for how CI runs them. Cacti 1.2.x
+has no development tools of its own, so CI runs the tests there with the
+shared Pest harness from Cacti's `tests/tools/plugin-harness`
+(`$CACTI_PEST_BIN`).
 
 ```shell
-# From the Cacti base directory
-vendor/bin/pest --configuration=plugins/stream/phpunit.xml
+# From the Cacti base directory, on Cacti develop with its development
+# dependencies installed (composer install, into include/vendor)
+include/vendor/bin/pest --configuration=plugins/stream/phpunit.xml
 
 # The top-level files and directories must match manifest.json
 php plugins/stream/tests/bin/validate-manifest.php

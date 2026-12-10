@@ -135,13 +135,15 @@ without credentials. Check **Use TLS** to
 connect to the broker over TLS, verifying its certificate against the
 system's trusted authorities, usually on port 8883 (MQTT) or 5671 (AMQP).
 Without TLS the credentials, and any token, cross the network in clear text.
-New receivers have **Use TLS** checked, and saving a receiver that logs in to
-a broker on another host without TLS shows a warning.
+Receivers you add have **Use TLS** checked. The built-in receivers do not, as
+they point at a broker on `localhost`; check it when you point one at another
+host. Saving a receiver that logs in to a broker on another host without TLS
+shows a warning.
 
 #### MQTT broker authentication
 
-The receivers speak MQTT 3.1.1 through php-mqtt/client, which Cacti ships
-(v2.3.2). MQTT 3.1.1 has only a user name and a password at login, so a
+The receivers speak MQTT 3.1.1 through php-mqtt/client, which Cacti ships.
+MQTT 3.1.1 has only a user name and a password at login, so a
 broker that issues tokens or API keys takes them in one of those fields.
 MQTT 5 Enhanced Authentication (the `AUTH` packet, used for SCRAM, Kerberos
 or OAuth exchanges) is not available, since php-mqtt/client does not support
@@ -232,7 +234,8 @@ uses the Telegraf StatsD Application template instead.
 ### AMQP
 
 AMQP receivers (**Telegraf AMQP**, **Collectd AMQP** and **StatsD AMQP**) need
-the php-amqplib library described under Requirements. A receiver's **Topic**
+the php-amqplib library described under
+[Requirements](../README.md#requirements). A receiver's **Topic**
 is the exchange. The receiver declares the exchange as a durable topic
 exchange if it does not exist, and binds a durable queue,
 `cacti.stream.<poller>.<receiver>`, to it with `#`. The queue keeps messages
@@ -344,4 +347,5 @@ divide back. NX-OS DME instances are their `dn`, so interface input and output
 counters (`.../dbgIfIn` and `.../dbgIfOut`) are separate instances.
 
 A router or switch that is already a polled Cacti Device keeps its Device:
-its telemetry attaches to it, as the next section describes.
+its telemetry attaches to it, as
+[Devices that are also polled](DEVICES.md#devices-that-are-also-polled) describes.
