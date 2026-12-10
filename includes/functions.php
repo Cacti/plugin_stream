@@ -729,7 +729,7 @@ function stream_detect_templates_and_store(&$saves) {
 
 				// A polled Device of the same name, such as an SNMP router streaming telemetry, takes the data
 				$link   = stream_attach_link_row((string) $s['host']);
-				$attach = stream_attach_resolve((string) $s['host'], $device, stream_attach_mode(), (string) ($link['source'] ?? ''), 'stream_attach_candidates');
+				$attach = stream_attach_resolve((string) $s['host'], $device, stream_attach_mode(), (string) ($link['source'] ?? ''), 'stream_attach_candidates', (string) $sender['address'], 'stream_attach_hostnames');
 
 				if ($attach['host_id'] > 0) {
 					stream_attach_link((string) $s['host'], $attach['host_id'], $attach['rule'] ? 'rule' : 'match', $attach['rule'] ? $device['rule_id'] : 0);
@@ -2334,3 +2334,122 @@ function is_receiver_enabled($id) {
 	}
 }
 
+
+/**
+ * Prints a table row saying that Device Automation is off, with a link to
+ * its setting, so administrators know why senders do not become Devices.
+ * Prints nothing while it is on.
+ *
+ * @param int $colspan The columns the row spans.
+ *
+ * @return void
+ */
+function stream_automation_notice(int $colspan = 1): void {
+	global $config;
+
+	if (read_config_option('stream_host_automation') == 'on') {
+		return;
+	}
+
+	print "<tr class='even'><td colspan='" . $colspan . "'><span class='deviceDown'>" . __('Device Automation is off, so new senders do not become Devices and Device Rules are not used.', 'stream') . "</span> <a class='pic linkEditMain' href='" . html_escape($config['url_path'] . 'settings.php?tab=stream') . "'>" . __('Turn it on under Settings > Stream.', 'stream') . '</a></td></tr>';
+}
+
+/**
+ * Tells whether a Stream Receiver takes data now.  An HTTP/HTTPS receiver is
+ * up while the web server is, but only the first enabled one of a provider
+ * on a Data Collector receives its streams.  An MQTT, AMQP or UDP receiver
+ * is a service process that registers itself in Cacti's process table and
+ * beats once a minute.
+ *
+ * @param array $r         The receiver, with its provider's provider, method
+ *                         and provider_enabled.
+ * @param array $primary   The ids of the HTTP/HTTPS receivers that take
+ *                         their provider's streams, as keys.
+ * @param array $processes The receiver processes of every Data Collector,
+ *                         which register on the main server, keyed by task
+ *                         name, with pid, started and age (seconds since the
+ *                         last heartbeat).
+ *
+ * @return array The label, the CSS class and the tooltip.
+ */
+function stream_receiver_status(array $r, array $primary, array $processes): array {
+	if ($r['enabled'] != 'on') {
+		return array(__('Disabled', 'stream'), 'deviceDisabled', '');
+	}
+
+	if (($r['provider_enabled'] ?? '') != 'on') {
+		return array(__('Provider Disabled', 'stream'), 'deviceDisabled', __('Its Provider is disabled under Data Streams > Providers, so it takes no data.', 'stream'));
+	}
+
+	$problem = stream_receiver_auth_problem($r);
+
+	if ($problem !== '') {
+		return array(__('Blocked', 'stream'), 'deviceDown', $problem);
+	}
+
+	if ($r['method'] == 'http') {
+		if (!isset($primary[$r['id']])) {
+			return array(__('Standby', 'stream'), 'deviceRecovering', __('Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams.', 'stream'));
+		}
+
+		return array(__('Up', 'stream'), 'deviceUp', __('The web server receives its streams, so it is up while the web server is.', 'stream'));
+	}
+
+	$process = $processes['child:' . $r['id']] ?? null;
+
+	if ($process === null) {
+		return array(__('Not Running', 'stream'), 'deviceDown', __('The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service.', 'stream'));
+	}
+
+	if ((int) $process['age'] > 180) {
+		return array(__('Not Responding', 'stream'), 'deviceDown', __('Process %s has not reported for %s.', $process['pid'], stream_collector_duration((int) $process['age']), 'stream'));
+	}
+
+	return array(__('Running', 'stream'), 'deviceUp', __('Process %s, running since %s.', $process['pid'], $process['started'], 'stream'));
+}
+
+/**
+ * Draws a status as a pill, coloured by the Cacti device status class the
+ * status pages already give it.
+ *
+ * @param string $text  The label.
+ * @param string $class deviceUp, deviceRecovering, deviceDown, deviceDisabled,
+ *                      deviceUnknown or empty.
+ * @param string $title The tooltip.
+ *
+ * @return string The pill HTML.
+ */
+function stream_status_pill(string $text, string $class, string $title = ''): string {
+	$severities = array('deviceUp' => 'up', 'deviceRecovering' => 'warn', 'deviceDown' => 'down');
+	$severity   = $severities[$class] ?? 'none';
+
+	return '<span class="ccPill ccPill--' . $severity . '"' . ($title != '' ? ' title="' . html_escape($title) . '"' : '') . '>' . html_escape($text) . '</span>';
+}
+
+/**
+ * Prints the stylesheet of the status pills.  It is printed with the page,
+ * as a page reached through Cacti's ajax navigation keeps the head it had.
+ *
+ * @return void
+ */
+function stream_status_styles(): void {
+	print get_md5_include_css('plugins/stream/css/stream.css');
+}
+
+/**
+ * Tells whether a list page request carries any of its filter, paging or
+ * sorting variables, as opposed to opening the page.
+ *
+ * @param array $names The request variables.
+ *
+ * @return bool True when one of them is set.
+ */
+function stream_list_request_has(array $names): bool {
+	foreach ($names as $name) {
+		if (isset_request_var($name)) {
+			return true;
+		}
+	}
+
+	return false;
+}

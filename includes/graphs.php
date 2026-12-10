@@ -49,7 +49,9 @@ require_once(__DIR__ . '/sql.php');
  * the hashes in templates/*.xml, are associated when they are imported;
  * anything else starts not associated.  Every metric of a Device looked at
  * records whether a Graph Template uses it (template_state), which Data
- * Streams > Metrics shows to find data no template uses.
+ * Streams > All Metrics and Device Metrics show to find data no template uses.
+ * A metric an administrator ignores there (stream_metrics_ignored) is shown
+ * as an Ignored Data Source instead of No Graph Template.
  */
 
 /** stream_metrics_last.template_state: not looked at yet, no Graph Template uses the metric, one does but is not associated, one is associated. */
@@ -57,6 +59,19 @@ const STREAM_TEMPLATE_UNCHECKED  = 0;
 const STREAM_TEMPLATE_NONE       = 1;
 const STREAM_TEMPLATE_UNASSOCIATED = 2;
 const STREAM_TEMPLATE_ASSOCIATED = 3;
+
+/**
+ * Joins the ignored metrics onto stream_metrics_last AS smu and
+ * stream_providers AS sp; smi.provider is NULL unless the metric is ignored.
+ *
+ * @return string The LEFT JOIN clause.
+ */
+function stream_metrics_ignored_join(): string {
+	return 'LEFT JOIN stream_metrics_ignored AS smi
+		ON smi.provider = sp.provider
+		AND smi.class = smu.class
+		AND smi.field = smu.field';
+}
 
 /** Devices looked at per Stream poller run; the rest wait for the next run. */
 const STREAM_GRAPH_HOSTS_PER_RUN = 200;

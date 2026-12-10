@@ -532,19 +532,113 @@ function rule_edit() {
  * @return void
  */
 function rule_preview(array $rule) {
-	global $config;
+	global $config, $item_rows;
 
-	$senders = db_fetch_assoc('SELECT sh.provider_id, sh.host, sh.host_id, sh.address,
-		(SELECT sml.tags
-			FROM stream_metrics_last AS sml
-			WHERE sml.host = sh.host
-			AND sml.provider_id = sh.provider_id
-			AND sml.tags != ""
-			ORDER BY sml.last_observed DESC
-			LIMIT 1) AS tags
-		FROM stream_hosts AS sh
-		ORDER BY sh.host
-		LIMIT 200');
+	/* ================= input validation and session storage ================= */
+	$filters = array(
+		'rows' => array(
+			'filter' => FILTER_VALIDATE_INT,
+			'pageset' => true,
+			'default' => '-1'
+		),
+		'page' => array(
+			'filter' => FILTER_VALIDATE_INT,
+			'default' => '1'
+		),
+		'filter' => array(
+			'filter' => FILTER_DEFAULT,
+			'pageset' => true,
+			'default' => ''
+		)
+	);
+
+	validate_store_request_vars($filters, 'sess_stream_rule_senders');
+	/* ================= input validation ================= */
+
+	if (get_request_var('rows') == '-1') {
+		$rows = (int) read_config_option('num_rows_table');
+	} else {
+		$rows = (int) get_request_var('rows');
+	}
+
+	$rows = max(1, $rows);
+	$page = max(1, (int) get_request_var('page'));
+	$url  = 'stream_rules.php?action=edit&id=' . (int) $rule['id'];
+
+	html_start_box(__('Senders This Rule Matches', 'stream'), '100%', '', '3', 'center', '');
+
+	?>
+	<tr class='even'>
+		<td>
+			<form id='form_rule_senders' action='stream_rules.php'>
+			<table class='filterTable'>
+				<tr>
+					<td>
+						<?php print __('Search', 'stream');?>
+					</td>
+					<td>
+						<input type='text' class='ui-state-default ui-corner-all' id='filter' name='filter' size='25' value='<?php print html_escape_request_var('filter');?>'>
+					</td>
+					<td>
+						<?php print __('Senders', 'stream');?>
+					</td>
+					<td>
+						<select id='rows' name='rows'>
+							<option value='-1'<?php print (get_request_var('rows') == '-1' ? ' selected>':'>') . __('Default', 'stream');?></option>
+							<?php
+							if (cacti_sizeof($item_rows)) {
+								foreach ($item_rows as $key => $value) {
+									print "<option value='" . $key . "'" . (get_request_var('rows') == $key ? ' selected':'') . '>' . html_escape($value) . '</option>';
+								}
+							}
+							?>
+						</select>
+					</td>
+					<td>
+						<span>
+							<input type='button' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go', 'stream');?>' title='<?php print __esc('Set/Refresh Filters', 'stream');?>'>
+							<input type='button' class='ui-button ui-corner-all ui-widget' id='clear' value='<?php print __esc('Clear', 'stream');?>' title='<?php print __esc('Clear Filters', 'stream');?>'>
+						</span>
+					</td>
+				</tr>
+			</table>
+			</form>
+			<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
+			$(function() {
+				var senderUrl = '<?php print $url;?>&header=false';
+
+				function loadSenders(url) {
+					if (typeof loadUrl == 'function') {
+						loadUrl({ url: url });
+					} else {
+						loadPageNoHeader(url);
+					}
+				}
+
+				function applyFilter() {
+					loadSenders(senderUrl + '&filter=' + encodeURIComponent($('#filter').val()) + '&rows=' + $('#rows').val());
+				}
+
+				$('#refresh').on('click', applyFilter);
+				$('#rows').on('change', applyFilter);
+
+				$('#clear').on('click', function() {
+					loadSenders(senderUrl + '&clear=1');
+				});
+
+				$('#form_rule_senders').on('submit', function(event) {
+					event.preventDefault();
+					applyFilter();
+				});
+			});
+			</script>
+		</td>
+	</tr>
+	<?php
+
+	stream_automation_notice();
+
+	html_end_box();
 
 	// Check the rule in its place even when it is disabled
 	$rules = db_fetch_assoc_prepared('SELECT * FROM stream_device_rules WHERE enabled = "on" OR id = ? ORDER BY sequence, id', array($rule['id']));
@@ -554,27 +648,45 @@ function rule_preview(array $rule) {
 	}
 	unset($r);
 
-	$templates = array_rekey(db_fetch_assoc('SELECT id, name FROM host_template'), 'id', 'name');
+	// Matching only needs tags, or a resolved address, when a rule matches on one, so the shown page fetches its own otherwise
+	$match_tags    = false;
+	$match_address = false;
 
-	html_start_box(__('Senders This Rule Matches', 'stream'), '100%', '', '3', 'center', '');
+	foreach ($rules as $r) {
+		$match_tags    = $match_tags || $r['tag_name'] != '';
+		$match_address = $match_address || $r['address_match'] != '';
+	}
 
-	html_header(array(
-		__('Sender', 'stream'),
-		__('Provider', 'stream'),
-		__('Address', 'stream'),
-		__('Device', 'stream'),
-		__('Device Template', 'stream'),
-		__('Description', 'stream'),
-		__('Site', 'stream'),
-		__('Location', 'stream'),
-		__('External ID', 'stream'),
-	));
+	$tags_sql = 'SELECT sml.tags
+		FROM stream_metrics_last AS sml
+		WHERE sml.host = sh.host
+		AND sml.provider_id = sh.provider_id
+		AND sml.tags != ""
+		ORDER BY sml.last_observed DESC
+		LIMIT 1';
 
-	$shown   = 0;
+	$sql_where  = '';
+	$sql_params = array();
+
+	if (get_request_var('filter') != '') {
+		$sql_where    = 'WHERE (sh.host LIKE ? OR sh.address LIKE ?)';
+		$sql_params[] = '%' . get_request_var('filter') . '%';
+		$sql_params[] = '%' . get_request_var('filter') . '%';
+	}
+
+	$senders = db_fetch_assoc_prepared('SELECT sh.provider_id, sh.host, sh.host_id, sh.address,
+		' . ($match_tags ? "($tags_sql)" : "''") . " AS tags
+		FROM stream_hosts AS sh
+		$sql_where
+		ORDER BY sh.host, sh.provider_id",
+		$sql_params);
+
+	$matched = array();
 	$earlier = 0;
 
 	foreach ($senders as $s) {
-		$sender = stream_rule_sender($s, (string) $s['address']);
+		// MQTT and AMQP senders have no stored address, and resolving each by DNS is slow, so only a rule matching on addresses waits for it
+		$sender = stream_rule_sender($s, (string) $s['address'], $match_address);
 
 		if (stream_rule_matches($rule, $sender) === null) {
 			continue;
@@ -588,9 +700,56 @@ function rule_preview(array $rule) {
 			continue;
 		}
 
+		$matched[] = $s;
+	}
+
+	$total_rows = cacti_sizeof($matched);
+
+	// A stored page can be past the end when the filter or the rule changed
+	if (($page - 1) * $rows >= $total_rows) {
+		$page = max(1, (int) ceil($total_rows / $rows));
+		set_request_var('page', $page);
+	}
+
+	$templates = array_rekey(db_fetch_assoc('SELECT id, name FROM host_template'), 'id', 'name');
+
+	$nav = html_nav_bar($url . '&filter=' . urlencode(get_request_var('filter')), MAX_DISPLAY_PAGES, $page, $rows, $total_rows, 9, __('Senders', 'stream'), 'page', 'main');
+
+	print $nav;
+
+	html_start_box('', '100%', '', '3', 'center', '');
+
+	html_header(array(
+		__('Sender', 'stream'),
+		__('Provider', 'stream'),
+		__('Address', 'stream'),
+		__('Device', 'stream'),
+		__('Device Template', 'stream'),
+		__('Description', 'stream'),
+		__('Site', 'stream'),
+		__('Location', 'stream'),
+		__('External ID', 'stream'),
+	));
+
+	$shown = 0;
+
+	foreach (array_slice($matched, ($page - 1) * $rows, $rows) as $s) {
+		if (!$match_tags) {
+			$s['tags'] = db_fetch_cell_prepared('SELECT tags
+				FROM stream_metrics_last
+				WHERE host = ?
+				AND provider_id = ?
+				AND tags != ""
+				ORDER BY last_observed DESC
+				LIMIT 1',
+				array($s['host'], $s['provider_id']));
+		}
+
+		$sender = stream_rule_sender($s, (string) $s['address']);
+		$match  = stream_rule_find($rules, $sender);
 		$device = stream_rule_device($match, $sender);
 
-		$attach = $device['ignore'] ? array() : stream_attach_resolve($sender['host'], $device, stream_attach_mode(), '', 'stream_attach_candidates');
+		$attach = $device['ignore'] ? array() : stream_attach_resolve($sender['host'], $device, stream_attach_mode(), '', 'stream_attach_candidates', (string) $sender['address'], 'stream_attach_hostnames');
 
 		if ($device['ignore']) {
 			$template = __('Ignored', 'stream');
@@ -627,7 +786,11 @@ function rule_preview(array $rule) {
 		print "<tr class='tableRow'><td colspan='9'><em>" . __('%d more senders match, but an earlier rule matches them first.', $earlier, 'stream') . '</em></td></tr>';
 	}
 
-	html_end_box();
+	html_end_box(false);
+
+	if ($total_rows) {
+		print $nav;
+	}
 }
 
 /**
@@ -647,6 +810,8 @@ function rules() {
 	html_start_box(__('Stream Device Rules', 'stream'), '100%', '', '3', 'center', 'stream_rules.php?action=edit');
 
 	print "<tr class='even'><td>" . __('Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider\'s defaults.', 'stream') . '</td></tr>';
+
+	stream_automation_notice();
 
 	html_end_box();
 

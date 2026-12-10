@@ -37,11 +37,13 @@ it('reorders Device Rules only on a POST, which Cacti\'s CSRF protection covers'
 });
 
 it('runs the save and bulk actions of the admin pages only on a POST', function () {
-	foreach (array('stream_providers.php', 'stream_receivers.php', 'stream_rules.php') as $page) {
+	foreach (array('stream_providers.php', 'stream_receivers.php', 'stream_rules.php', 'stream_api_keys.php') as $page) {
 		expect(plugin_test_read_source($page))->toMatch("/case 'save':\s*case 'actions':\s*\/\/[^\n]*\n\s*if \(!stream_request_is_post\(\)\) \{/");
 	}
 
-	expect(plugin_test_read_source('stream_templates.php'))->toMatch("/case 'actions':\s*\/\/[^\n]*\n\s*if \(!stream_request_is_post\(\)\) \{/");
+	foreach (array('stream_templates.php', 'stream_metrics_inbound.php') as $page) {
+		expect(plugin_test_read_source($page))->toMatch("/case 'actions':\s*\/\/[^\n]*\n\s*if \(!stream_request_is_post\(\)\) \{/");
+	}
 });
 
 it('keeps no copy of a newly typed API Key in the session', function () {

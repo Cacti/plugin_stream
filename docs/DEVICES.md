@@ -264,6 +264,12 @@ arrived within the Stream timeout". Stream Devices ignore the setting; their
 status always comes from their Stream data. Spine needs the same release as
 Cacti to use it.
 
+The Stream poller also stamps `host.stream_state_time` every cycle. Cacti and
+spine ignore a state older than two polling intervals, so disabling the
+plugin, or a poller run that fails, returns each Device to its own check
+instead of leaving it down or up. If Cacti was already upgraded to 1.2.32
+before it had these columns, the plugin adds them.
+
 ### States on Data Streams > Devices
 
 | State | Meaning |

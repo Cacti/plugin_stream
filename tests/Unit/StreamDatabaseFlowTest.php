@@ -620,6 +620,102 @@ it('marks Stream Devices up or down through Cacti\'s Device status', function ()
 	// Only a remote Data Collector with its own database mirrors the status
 	expect(stream_mirror_device_status(1))->toBe(0);
 });
+
+it('records whether the Stream data of polled Devices arrives, and logs when it stops or resumes', function () {
+	$GLOBALS['__test_config']  = array('stream_down_timeout' => '300');
+	$GLOBALS['__test_columns'] = stream_flow_availability_columns();
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM host AS h\s+INNER JOIN \(\s+SELECT host_id FROM stream_hosts WHERE host_id > 0\s+UNION\s+SELECT host_id FROM stream_host_links/', array(
+			array('id' => 941, 'description' => 'quiet', 'stream_timeout' => 0, 'stream_state' => STREAM_STATE_RECEIVING, 'age' => 900),
+			// attached, but its sender was pruned after a week of silence
+			array('id' => 945, 'description' => 'pruned', 'stream_timeout' => 0, 'stream_state' => STREAM_STATE_SILENT, 'age' => null),
+			array('id' => 942, 'description' => 'back', 'stream_timeout' => 0, 'stream_state' => STREAM_STATE_SILENT, 'age' => 30),
+			array('id' => 943, 'description' => 'steady', 'stream_timeout' => 0, 'stream_state' => STREAM_STATE_RECEIVING, 'age' => 30),
+			array('id' => 944, 'description' => 'slow', 'stream_timeout' => 3600, 'stream_state' => STREAM_STATE_UNKNOWN, 'age' => 900),
+		)),
+	);
+
+	expect(stream_update_stream_state())->toBe(3);
+
+	// Every Device's state is written with its time each cycle, as Cacti and spine ignore a state that is not refreshed
+	$updates = array_map(function ($call) {
+		return $call['params'];
+	}, stream_flow_writes('/UPDATE host\s+SET stream_state = \?, stream_state_time = UNIX_TIMESTAMP\(\)/'));
+
+	expect($updates)->toEqualCanonicalizing(array(array(STREAM_STATE_SILENT, 941, 945), array(STREAM_STATE_RECEIVING, 942, 943, 944)));
+	expect(stream_flow_logged('/Device\[941\] quiet stopped arriving/'))->toBe(1);
+	expect(stream_flow_logged('/Device\[942\] back arrives again/'))->toBe(1);
+	expect(stream_flow_logged('/Device\[944\]/'))->toBe(0);
+});
+
+function stream_flow_availability_columns(): array {
+	return array('host.stream_availability' => true, 'host.stream_state' => true, 'host.stream_state_time' => true);
+}
+
+it('leaves the Stream state alone on a Cacti without the Stream Availability columns', function () {
+	// A Cacti that predates stream_state_time cannot tell a stale state, so none is written
+	$GLOBALS['__test_columns'] = array('host.stream_availability' => true, 'host.stream_state' => true);
+
+	expect(stream_update_stream_state())->toBe(0);
+	expect(stream_availability_backfill())->toBe(0);
+	expect($GLOBALS['__test_db_calls'])->toBeEmpty();
+});
+
+it('adds the Stream Availability columns a Cacti that combines them lacks, untracked', function () {
+	if (!function_exists('db_add_column')) {
+		function db_add_column($table, $column) {
+			$GLOBALS['__flow_calls']['db_add_column'][] = array($table, $column['name'], $column['after']);
+		}
+	}
+
+	// A Cacti whose poller does not combine them gets none
+	if (!function_exists('host_stream_availability')) {
+		expect(stream_availability_columns())->toBe(0);
+
+		function host_stream_availability($status, $host, $now, $max_age) {
+			return array($status, '', false);
+		}
+	}
+
+	$GLOBALS['__test_columns'] = array('host.stream_availability' => true);
+
+	expect(stream_availability_columns())->toBe(2);
+	expect($GLOBALS['__flow_calls']['db_add_column'])->toBe(array(
+		array('host', 'stream_state', 'stream_availability'),
+		array('host', 'stream_state_time', 'stream_state'),
+	));
+	expect($GLOBALS['__flow_calls']['api_plugin_db_add_column'] ?? array())->toBeEmpty();
+});
+
+it('gives Devices attached before the upgrade the Stream Availability And, once', function () {
+	$GLOBALS['__test_columns'] = stream_flow_availability_columns();
+	$GLOBALS['__test_db_affected_rows'] = 2;
+
+	expect(stream_availability_backfill())->toBe(2);
+	expect(stream_flow_writes('/SET stream_availability = \?\s+WHERE stream_availability = \?/')[0]['params'])->toBe(array(STREAM_AVAIL_AND, STREAM_AVAIL_NONE, AVAIL_STREAM));
+	expect($GLOBALS['__test_config']['stream_availability_defaulted'])->toBe('on');
+
+	// A Device an administrator set back to None afterwards keeps it
+	expect(stream_availability_backfill())->toBe(0);
+	expect(stream_flow_writes('/SET stream_availability/'))->toHaveCount(1);
+});
+
+it('sets the Stream Availability And when a sender is attached to a new Device, not when it is linked again', function () {
+	$GLOBALS['__test_columns'] = stream_flow_availability_columns();
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_host_links\s+WHERE host = \?/', array('host' => 'edge1', 'host_id' => 951)),
+	);
+
+	stream_attach_link('edge1', 951, 'manual');
+
+	expect(stream_flow_writes('/SET stream_availability = \?/'))->toBeEmpty();
+
+	stream_attach_link('edge1', 952, 'manual');
+
+	expect(stream_flow_writes('/SET stream_availability = \?/')[0]['params'])->toBe(array(STREAM_AVAIL_AND, 952, STREAM_AVAIL_NONE, AVAIL_STREAM));
+});
 function stream_flow_graph_routes(array $extra = array()): array {
 	return array_merge($extra, array(
 		array('/FROM graph_templates\) AS graph_templates/', array('graph_templates' => '5:45', 'data_templates' => '4:34', 'query_graphs' => '2:6')),

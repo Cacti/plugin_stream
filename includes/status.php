@@ -28,6 +28,19 @@
  * arrived for longer than its timeout.
  */
 
+// Cacti 1.2.32 and 1.3.0 define these with the host Stream Availability columns
+if (!defined('STREAM_AVAIL_NONE')) {
+	define('STREAM_AVAIL_NONE', 0);
+	define('STREAM_AVAIL_AND', 1);
+	define('STREAM_AVAIL_OR', 2);
+}
+
+if (!defined('STREAM_STATE_UNKNOWN')) {
+	define('STREAM_STATE_UNKNOWN', 0);
+	define('STREAM_STATE_RECEIVING', 1);
+	define('STREAM_STATE_SILENT', 2);
+}
+
 /**
  * The timeouts offered by the Stream setting and the Device form.
  *
@@ -176,6 +189,272 @@ function stream_mirror_device_status(int $poller_id): int {
 	}
 
 	return cacti_sizeof($devices);
+}
+
+/**
+ * The host columns of Stream Availability, which Cacti 1.2.32 and 1.3.0 add.
+ *
+ * @return array Column name => definition for db_add_column().
+ */
+function stream_availability_column_definitions(): array {
+	return array(
+		'stream_availability' => array('name' => 'stream_availability', 'type' => 'tinyint(3)', 'unsigned' => true, 'NULL' => false, 'default' => '0', 'after' => 'availability_method'),
+		'stream_state'        => array('name' => 'stream_state', 'type' => 'tinyint(3)', 'unsigned' => true, 'NULL' => false, 'default' => '0', 'after' => 'stream_availability'),
+		'stream_state_time'   => array('name' => 'stream_state_time', 'type' => 'int(10)', 'unsigned' => true, 'NULL' => false, 'default' => '0', 'after' => 'stream_state'),
+	);
+}
+
+/**
+ * Tells whether Cacti has the Stream Availability columns of the host table,
+ * which combine a polled Device's own availability check with its Stream
+ * data.
+ *
+ * @return bool True when all of them exist.
+ */
+function stream_availability_supported(): bool {
+	foreach (array_keys(stream_availability_column_definitions()) as $column) {
+		if (!db_column_exists('host', $column)) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/**
+ * Adds the Stream Availability columns a Cacti that combines them lacks, as
+ * when it was already at 1.2.32 before they were added to its upgrade.  They
+ * are Cacti's columns, so they are added untracked and stay when the plugin
+ * is uninstalled.  A Cacti whose poller does not combine them gets none.
+ *
+ * @return int The number of columns added.
+ */
+function stream_availability_columns(): int {
+	if (!function_exists('host_stream_availability') || !function_exists('db_add_column')) {
+		return 0;
+	}
+
+	$added = 0;
+
+	foreach (stream_availability_column_definitions() as $name => $column) {
+		if (!db_column_exists('host', $name)) {
+			db_add_column('host', $column);
+
+			$added++;
+		}
+	}
+
+	return $added;
+}
+
+/**
+ * The Stream Availability choices of the Device form.
+ *
+ * @return array Value => label.
+ */
+function stream_availability_options(): array {
+	return array(
+		STREAM_AVAIL_NONE => __('None', 'stream'),
+		STREAM_AVAIL_AND  => __('And - Down when its Stream data is silent', 'stream'),
+		STREAM_AVAIL_OR   => __('Or - Up while its Stream data arrives', 'stream'),
+	);
+}
+
+/**
+ * Decides whether the Stream data of polled Devices arrives, from how long
+ * ago it last did.
+ *
+ * @param array $devices         Rows of id, stream_timeout (0 uses the
+ *                               default) and age: the seconds since data
+ *                               last arrived, or null when the sender's row
+ *                               was pruned after a week of silence.
+ * @param int   $default_timeout The Stream setting, in seconds.
+ *
+ * @return array Device id => STREAM_STATE_RECEIVING or STREAM_STATE_SILENT.
+ */
+function stream_state_rows(array $devices, int $default_timeout): array {
+	$states = array();
+
+	foreach ($devices as $device) {
+		// A sender silent for a week is pruned but stays attached, and is still silent
+		if ($device['age'] === null || $device['age'] === '') {
+			$states[(int) $device['id']] = STREAM_STATE_SILENT;
+
+			continue;
+		}
+
+		$timeout = (int) $device['stream_timeout'] > 0 ? (int) $device['stream_timeout'] : $default_timeout;
+
+		$states[(int) $device['id']] = max(0, (int) $device['age']) <= $timeout ? STREAM_STATE_RECEIVING : STREAM_STATE_SILENT;
+	}
+
+	return $states;
+}
+
+/**
+ * Records, in host.stream_state, whether the Stream data of each polled
+ * Device that senders are attached to arrives, so that Cacti and spine can
+ * combine it with the Device's own check as its Stream Availability asks.
+ * Every Device's stream_state_time is refreshed too, as Cacti and spine
+ * ignore a state older than two polling cycles, such as one left by a
+ * disabled plugin.  Logs once when a Device's Stream data stops or resumes.
+ * Run once per polling cycle on the main server, which holds the senders of
+ * every Data Collector.
+ *
+ * @return int The number of Devices whose state changed.
+ */
+function stream_update_stream_state(): int {
+	if (!stream_availability_supported()) {
+		return 0;
+	}
+
+	// Attached Devices stay in the list after their sender is pruned, so their state keeps being refreshed
+	$devices = db_fetch_assoc_prepared('SELECT h.id, h.description, h.stream_timeout, h.stream_state,
+		TIMESTAMPDIFF(SECOND, MAX(sh.last_received), NOW()) AS age
+		FROM host AS h
+		INNER JOIN (
+			SELECT host_id FROM stream_hosts WHERE host_id > 0
+			UNION
+			SELECT host_id FROM stream_host_links WHERE host_id > 0
+		) AS a
+		ON a.host_id = h.id
+		LEFT JOIN stream_hosts AS sh
+		ON sh.host_id = h.id
+		WHERE h.availability_method != ?
+		AND h.deleted = ""
+		GROUP BY h.id, h.description, h.stream_timeout, h.stream_state',
+		array(AVAIL_STREAM));
+
+	$devices = is_array($devices) ? $devices : array();
+	$default = (int) read_config_option('stream_down_timeout');
+
+	if ($default <= 0) {
+		$default = 300;
+	}
+
+	$states   = stream_state_rows($devices, $default);
+	$by_state = array();
+	$count    = 0;
+
+	foreach ($devices as $device) {
+		$state = $states[(int) $device['id']];
+
+		$by_state[$state][] = (int) $device['id'];
+
+		if ($state == (int) $device['stream_state']) {
+			continue;
+		}
+
+		$count++;
+
+		if ($state == STREAM_STATE_SILENT) {
+			cacti_log(sprintf('WARNING: Stream data from Device[%d] %s stopped arriving %d seconds ago', $device['id'], $device['description'], $device['age']), false, 'STREAM');
+		} elseif ($state == STREAM_STATE_RECEIVING && (int) $device['stream_state'] == STREAM_STATE_SILENT) {
+			cacti_log(sprintf('NOTE: Stream data from Device[%d] %s arrives again', $device['id'], $device['description']), false, 'STREAM');
+		}
+	}
+
+	foreach ($by_state as $state => $ids) {
+		foreach (array_chunk($ids, 500) as $chunk) {
+			db_execute_prepared('UPDATE host
+				SET stream_state = ?, stream_state_time = UNIX_TIMESTAMP()
+				WHERE id IN (' . implode(',', array_fill(0, cacti_sizeof($chunk), '?')) . ')',
+				array_merge(array($state), $chunk));
+		}
+	}
+
+	return $count;
+}
+
+/**
+ * Copies the Stream Availability, Stream state and its time of the polled
+ * Devices of a remote Data Collector from the main server into the
+ * collector's own host table, which its poller reads.
+ *
+ * @param int $poller_id The Data Collector.
+ *
+ * @return int The number of Devices copied.
+ */
+function stream_mirror_stream_state(int $poller_id): int {
+	global $local_db_cnn_id;
+
+	if ($poller_id <= 1 || !is_object($local_db_cnn_id) || !stream_availability_supported()) {
+		return 0;
+	}
+
+	$devices = db_fetch_assoc_prepared('SELECT id, stream_availability, stream_state, stream_state_time
+		FROM host
+		WHERE poller_id = ?
+		AND availability_method != ?
+		AND (stream_availability != 0 OR stream_state != 0)
+		AND deleted = ""',
+		array($poller_id, AVAIL_STREAM));
+
+	foreach (is_array($devices) ? $devices : array() as $d) {
+		db_execute_prepared('UPDATE host
+			SET stream_availability = ?, stream_state = ?, stream_state_time = ?
+			WHERE id = ?',
+			array($d['stream_availability'], $d['stream_state'], $d['stream_state_time'], $d['id']), true, $local_db_cnn_id);
+	}
+
+	return cacti_sizeof($devices);
+}
+
+/**
+ * Gives a polled Device that a sender has just been attached to the Stream
+ * Availability And, so it goes down when its Stream data stops, unless an
+ * administrator already chose one.  Stream Devices are left alone.
+ *
+ * @param int $host_id The Device.
+ *
+ * @return void
+ */
+function stream_availability_default(int $host_id): void {
+	if (!stream_availability_supported()) {
+		return;
+	}
+
+	db_execute_prepared('UPDATE host
+		SET stream_availability = ?
+		WHERE id = ?
+		AND stream_availability = ?
+		AND availability_method != ?',
+		array(STREAM_AVAIL_AND, $host_id, STREAM_AVAIL_NONE, AVAIL_STREAM));
+}
+
+/**
+ * Gives the polled Devices that senders were attached to before Cacti had
+ * the Stream Availability columns the Stream Availability And, once, the
+ * first polling cycle the columns exist.  Devices attached later get it as
+ * they are attached, and a Device set back to None stays that way.
+ *
+ * @return int The number of Devices given And.
+ */
+function stream_availability_backfill(): int {
+	if (!stream_availability_supported() || read_config_option('stream_availability_defaulted') == 'on') {
+		return 0;
+	}
+
+	db_execute_prepared('UPDATE host
+		SET stream_availability = ?
+		WHERE stream_availability = ?
+		AND availability_method != ?
+		AND id IN (
+			SELECT host_id
+			FROM stream_host_links
+			WHERE host_id > 0
+		)',
+		array(STREAM_AVAIL_AND, STREAM_AVAIL_NONE, AVAIL_STREAM));
+
+	$count = (int) db_affected_rows();
+
+	set_config_option('stream_availability_defaulted', 'on');
+
+	if ($count > 0) {
+		cacti_log(sprintf('NOTE: Stream Availability set to And on %d polled Devices with senders attached', $count), false, 'STREAM');
+	}
+
+	return $count;
 }
 
 /**

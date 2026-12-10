@@ -24,6 +24,7 @@
 
 require_once(__DIR__ . '/cache.php');
 require_once(__DIR__ . '/graphs.php');
+require_once(__DIR__ . '/status.php');
 
 /**
  * Senders attached to existing Devices.
@@ -35,6 +36,8 @@ require_once(__DIR__ . '/graphs.php');
  * it is up, and an administrator keeps choosing its Data Collector.  Its
  * Stream data sources have no poller items, so the poller never sees them;
  * the receivers write them to Boost, and thold hears of them going silent.
+ * Attaching gives it the Stream Availability And, so on a Cacti with that
+ * setting the poller also marks it down while its Stream data is silent.
  *
  * stream_host_links records which sender feeds which existing Device:
  *
@@ -141,18 +144,23 @@ function stream_attach_candidates(string $column, string $value): array {
 /**
  * Decides whether a new sender attaches to an existing Device.  A Device
  * Rule's Attach To Existing Device comes first, then the Attach to Existing
- * Devices setting.  A sender detached by hand is never attached again.
+ * Devices setting.  A sender detached by hand is never attached again.  When
+ * several Devices match, the one whose hostname is the sender's own address
+ * is the sender, such as an SNMP polled host that also runs Telegraf, while a
+ * copy named after it is not.
  *
- * @param string   $sender     The sender's name.
- * @param array    $device     The result of stream_rule_device().
- * @param string   $mode       The Attach to Existing Devices setting.
- * @param string   $previous   The source of the sender's stream_host_links row, or ''.
- * @param callable $candidates Finds Devices: ($column, $value) => ids.
+ * @param string        $sender     The sender's name.
+ * @param array         $device     The result of stream_rule_device().
+ * @param string        $mode       The Attach to Existing Devices setting.
+ * @param string        $previous   The source of the sender's stream_host_links row, or ''.
+ * @param callable      $candidates Finds Devices: ($column, $value) => ids.
+ * @param string        $address    The sender's address, or ''.
+ * @param callable|null $hostnames  The hostnames of Devices: (ids) => hostnames keyed by id.
  *
  * @return array host_id (0 for none), ids (every Device that matched), rule
  *               (whether a rule decided) and ambiguous.
  */
-function stream_attach_resolve(string $sender, array $device, string $mode, string $previous, callable $candidates): array {
+function stream_attach_resolve(string $sender, array $device, string $mode, string $previous, callable $candidates, string $address = '', ?callable $hostnames = null): array {
 	$none = array('host_id' => 0, 'ids' => array(), 'rule' => false, 'ambiguous' => false);
 
 	if ($previous == 'detached') {
@@ -169,14 +177,45 @@ function stream_attach_resolve(string $sender, array $device, string $mode, stri
 		return $none;
 	}
 
-	$ids = array_values(array_unique(array_map('intval', $ids)));
+	$ids     = array_values(array_unique(array_map('intval', $ids)));
+	$host_id = cacti_sizeof($ids) == 1 ? $ids[0] : 0;
+
+	if (cacti_sizeof($ids) > 1 && $address != '' && $hostnames !== null) {
+		$at = array_keys(array_filter((array) $hostnames($ids), function ($hostname) use ($address) {
+			return (string) $hostname === $address;
+		}));
+
+		if (cacti_sizeof($at) == 1) {
+			$host_id = (int) $at[0];
+		}
+	}
 
 	return array(
-		'host_id'   => cacti_sizeof($ids) == 1 ? $ids[0] : 0,
+		'host_id'   => $host_id,
 		'ids'       => $ids,
 		'rule'      => $rule,
-		'ambiguous' => cacti_sizeof($ids) > 1,
+		'ambiguous' => $host_id == 0 && cacti_sizeof($ids) > 1,
 	);
+}
+
+/**
+ * The hostnames of Devices.
+ *
+ * @param array $ids The Devices.
+ *
+ * @return array The hostnames keyed by Device id.
+ */
+function stream_attach_hostnames(array $ids): array {
+	$ids = array_map('intval', $ids);
+
+	if (!cacti_sizeof($ids)) {
+		return array();
+	}
+
+	return array_rekey(db_fetch_assoc_prepared('SELECT id, hostname
+		FROM host
+		WHERE id IN (' . implode(',', array_fill(0, cacti_sizeof($ids), '?')) . ')',
+		$ids), 'id', 'hostname');
 }
 
 /**
@@ -206,6 +245,8 @@ function stream_attach_link_row(string $sender): array {
  * @return void
  */
 function stream_attach_link(string $sender, int $host_id, string $source, int $rule_id = 0): void {
+	$previous = stream_attach_link_row($sender);
+
 	db_execute_prepared('INSERT INTO stream_host_links
 		(host, host_id, source, rule_id, host_template_ids, detail, created)
 		VALUES (?, ?, ?, ?, "", "", NOW())
@@ -231,6 +272,11 @@ function stream_attach_link(string $sender, int $host_id, string $source, int $r
 		SET host_id = ?
 		WHERE host = ?',
 		array($host_id, $sender));
+
+	// Linking the sender again keeps whatever Stream Availability an administrator chose since
+	if ((int) ($previous['host_id'] ?? 0) != $host_id) {
+		stream_availability_default($host_id);
+	}
 
 	$description = db_fetch_cell_prepared('SELECT description FROM host WHERE id = ?', array($host_id));
 

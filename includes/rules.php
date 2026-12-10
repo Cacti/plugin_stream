@@ -359,13 +359,14 @@ function stream_device_rules(): array {
  *
  * @param array  $s       A stored value: provider_id, host, tags (JSON).
  * @param string $address The sender's address, or '' to resolve the host.
+ * @param bool   $resolve Whether to resolve the host when $address is ''.
  *
  * @return array The sender.
  */
-function stream_rule_sender(array $s, string $address = ''): array {
+function stream_rule_sender(array $s, string $address = '', bool $resolve = true): array {
 	$tags = json_decode((string) ($s['tags'] ?? ''), true);
 
-	if ($address == '') {
+	if ($address == '' && $resolve) {
 		$address = stream_resolve_host((string) $s['host']);
 	}
 

@@ -25,6 +25,7 @@
 chdir('../../');
 require('./include/auth.php');
 require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
+require_once($config['base_path'] . '/plugins/stream/includes/status.php');
 
 /* set default action */
 set_default_action();
@@ -71,6 +72,8 @@ switch (get_request_var('action')) {
 		break;
 	default:
 		top_header();
+
+		stream_status_styles();
 
 		stream_metrics();
 
@@ -237,7 +240,7 @@ function stream_metrics() {
 		),
 		'sort_column' => array(
 			'filter' => FILTER_CALLBACK,
-			'default' => 'receiver_name',
+			'default' => 'host',
 			'options' => array('options' => 'sanitize_search_string')
 		),
 		'sort_direction' => array(
@@ -438,6 +441,8 @@ function stream_metrics() {
 	</tr>
 	<?php
 
+	stream_automation_notice();
+
 	html_end_box();
 
 	/* form the 'where' clause for our main sql query */
@@ -504,12 +509,14 @@ function stream_metrics() {
 
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
+	// A sender with no Device yet gets one on the Data Collector that receives it
 	$hosts = db_fetch_assoc_prepared("SELECT sh.*, sr.name AS receiver_name, p.name AS poller_name,
-		dp.name AS device_poller_name, IFNULL(scs.state, '') AS collector_state, IFNULL(scs.detail, '') AS collector_detail,
+		IF(h.id IS NULL, p.name, dp.name) AS device_poller_name, IFNULL(scs.state, '') AS collector_state, IFNULL(scs.detail, '') AS collector_detail,
 		IFNULL(h.disabled, '') AS device_disabled, d.discarded, UNIX_TIMESTAMP() - d.last_discarded AS discarded_age,
 		IFNULL(h.availability_method, 0) AS availability_method, IFNULL(h.stream_timeout, 0) AS device_timeout,
+		" . (stream_availability_supported() ? 'IFNULL(h.stream_availability, 0)' : '0') . " AS stream_availability,
 		IFNULL(h.poller_id, 0) AS device_poller_id, TIMESTAMPDIFF(SECOND, sh.last_received, NOW()) AS received_age,
-		IFNULL(l.source, '') AS link_source, IFNULL(l.detail, '') AS link_detail, IFNULL(nt.no_template, 0) AS no_template
+		IFNULL(l.source, '') AS link_source, IFNULL(l.detail, '') AS link_detail, IFNULL(nt.no_template, 0) AS no_template, IFNULL(nt.ignored, 0) AS ignored
 		FROM stream_hosts sh
 		LEFT JOIN stream_receivers AS sr
 		ON sr.id = sh.receiver_id
@@ -531,11 +538,15 @@ function stream_metrics() {
 		LEFT JOIN stream_host_links AS l
 		ON l.host = sh.host
 		LEFT JOIN (
-			SELECT provider_id, host, COUNT(*) AS no_template
-			FROM stream_metrics_last
-			WHERE host_id > 0
-			AND template_state = " . STREAM_TEMPLATE_NONE . "
-			GROUP BY provider_id, host
+			SELECT smu.provider_id, smu.host,
+				SUM(smi.provider IS NULL AND smu.template_state = " . STREAM_TEMPLATE_NONE . ") AS no_template,
+				SUM(smi.provider IS NOT NULL AND smu.template_state <> " . STREAM_TEMPLATE_ASSOCIATED . ") AS ignored
+			FROM stream_metrics_last AS smu
+			LEFT JOIN stream_providers AS sp
+			ON sp.id = smu.provider_id
+			" . stream_metrics_ignored_join() . "
+			WHERE smu.host_id > 0
+			GROUP BY smu.provider_id, smu.host
 		) AS nt
 		ON nt.provider_id = sh.provider_id
 		AND nt.host = sh.host
@@ -548,6 +559,12 @@ function stream_metrics() {
 	$default_timeout  = stream_collector_default_timeout();
 
 	$display_text = array(
+		'host' => array(
+			'display' => __('Device (hostname)', 'stream'),
+			'align'   => 'left',
+			'sort'    => 'ASC',
+			'tip'     => __('The hostname of this Device.', 'stream')
+		),
 		'receiver_name' => array(
 			'display' => __('Receiver Name', 'stream'),
 			'align'   => 'left',
@@ -568,15 +585,9 @@ function stream_metrics() {
 		),
 		'collector_state' => array(
 			'display' => __('Collector State', 'stream'),
-			'align'   => 'left',
+			'align'   => 'center',
 			'sort'    => 'ASC',
 			'tip'     => __('Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details.', 'stream')
-		),
-		'host' => array(
-			'display' => __('Device (hostname)', 'stream'),
-			'align'   => 'left',
-			'sort'    => 'ASC',
-			'tip'     => __('The hostname of this Device.', 'stream')
 		),
 		'host_id' => array(
 			'display' => __('ID', 'stream'),
@@ -606,7 +617,7 @@ function stream_metrics() {
 			'display' => __('Metrics', 'stream'),
 			'align'   => 'right',
 			'sort'    => 'DESC',
-			'tip'     => __('The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists.', 'stream')
+			'tip'     => __('The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists.', 'stream')
 		),
 		'class_names' => array(
 			'display' => __('Class Names', 'stream'),
@@ -653,23 +664,31 @@ function stream_metrics() {
 				$tip = __('Device is already in Cacti', 'stream');
 			}
 
+			form_selectable_cell(filter_value($h['host'], get_request_var('filter')), $id, '', $class);
 			form_selectable_cell(filter_value($h['receiver_name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $h['receiver_id']), $id);
 			form_selectable_cell(html_escape($h['poller_name'] ?? ''), $id);
 
 			if ($h['host_id'] == 0 && $h['link_source'] == 'ambiguous') {
 				form_selectable_cell('', $id);
-				form_selectable_cell(__esc('Several Devices Match', 'stream'), $id, '', 'deviceDown', __esc('Devices %s match this sender, so its data is not stored.  Link it to one of them.', $h['link_detail'], 'stream'));
+				form_selectable_cell(stream_status_pill(__('Several Devices Match', 'stream'), 'deviceDown', __('Devices %s match this sender, so its data is not stored.  Link it to one of them.', $h['link_detail'], 'stream')), $id, '', 'center');
 			} elseif ($h['host_id'] == 0) {
-				form_selectable_cell('', $id);
-				form_selectable_cell($h['link_source'] == 'detached' ? __esc('Detached', 'stream') : '', $id);
+				form_selectable_cell(html_escape($h['device_poller_name'] ?? ''), $id, '', '', __esc('A new Device for this sender is created on the Data Collector that receives it.', 'stream'));
+				form_selectable_cell($h['link_source'] == 'detached' ? stream_status_pill(__('Detached', 'stream'), 'deviceDisabled') : '', $id, '', 'center');
 			} elseif ($h['availability_method'] != AVAIL_STREAM) {
-				// A polled Device keeps the Data Collector an administrator chose, and the poller decides whether it is up
+				// A polled Device keeps the Data Collector an administrator chose, and the poller decides whether it is up, with its Stream data when its Stream Availability says so
 				$timeout = $h['device_timeout'] > 0 ? (int) $h['device_timeout'] : $default_timeout;
 
 				if ($h['received_age'] !== null && (int) $h['received_age'] > $timeout) {
 					$label       = __('Telemetry Silent', 'stream');
-					$state_class = 'deviceDown';
-					$title       = __('Nothing received for %s.  The poller still decides whether the Device is up.', stream_collector_duration((int) $h['received_age']), 'stream');
+					$state_class = 'deviceRecovering';
+
+					if ($h['stream_availability'] == STREAM_AVAIL_AND) {
+						$title = __('Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down.', stream_collector_duration((int) $h['received_age']), 'stream');
+					} elseif ($h['stream_availability'] == STREAM_AVAIL_OR) {
+						$title = __('Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes.', stream_collector_duration((int) $h['received_age']), 'stream');
+					} else {
+						$title = __('Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up.', stream_collector_duration((int) $h['received_age']), 'stream');
+					}
 				} elseif ($h['device_poller_id'] != $h['poller_id']) {
 					$label       = __('Attached, Received Elsewhere', 'stream');
 					$state_class = 'deviceRecovering';
@@ -681,7 +700,7 @@ function stream_metrics() {
 				}
 
 				form_selectable_cell(html_escape($h['device_poller_name'] ?? ''), $id);
-				form_selectable_cell(html_escape($label), $id, '', $state_class, html_escape($title));
+				form_selectable_cell(stream_status_pill($label, $state_class != '' ? $state_class : 'deviceUp', $title), $id, '', 'center');
 			} else {
 				$state = $h['collector_state'] != '' ? $h['collector_state'] : 'ok';
 				$label = $collector_states[$state][0] ?? $state;
@@ -702,16 +721,26 @@ function stream_metrics() {
 				}
 
 				form_selectable_cell(html_escape($h['device_poller_name'] ?? ''), $id);
-				form_selectable_cell(html_escape($label), $id, '', $state_class, html_escape($title));
+				form_selectable_cell(stream_status_pill($label, $state_class != '' ? $state_class : 'deviceUp', $title), $id, '', 'center');
 			}
-			form_selectable_cell(filter_value($h['host'], get_request_var('filter')), $id, '', $class);
 			form_selectable_cell($h['host_id'], $id);
 			// Tags and class names are named by the sender, so they are escaped
 			form_selectable_ecell($h['host_tags'], $id);
 			form_selectable_cell($h['records'], $id, '', 'right');
 			form_selectable_cell($h['classes'], $id, '', 'right');
-			if ($h['no_template'] > 0) {
-				form_selectable_cell($h['metrics'] . " <a class='linkEditMain' href='" . html_escape('stream_metrics.php?header=false&host=' . urlencode($h['host']) . '&template=no_template') . "' title='" . __esc('Metrics no Graph Template uses', 'stream') . "'>(" . __('%d without a template', $h['no_template'], 'stream') . ')</a>', $id, '', 'right');
+			if ($h['no_template'] > 0 || $h['ignored'] > 0) {
+				$base  = 'stream_metrics.php?header=false&host=' . urlencode($h['host']) . '&receiver=-1&class=-1&filter=&template=';
+				$parts = array();
+
+				if ($h['no_template'] > 0) {
+					$parts[] = "<a class='linkEditMain' href='" . html_escape($base . 'no_template') . "' title='" . __esc('Metrics no Graph Template uses', 'stream') . "'>" . __('%d No Template', $h['no_template'], 'stream') . '</a>';
+				}
+
+				if ($h['ignored'] > 0) {
+					$parts[] = "<a class='linkEditMain' href='" . html_escape($base . 'ignored') . "' title='" . __esc('Metrics ignored on Data Streams > All Metrics', 'stream') . "'>" . __('%d Ignored', $h['ignored'], 'stream') . '</a>';
+				}
+
+				form_selectable_cell($h['metrics'] . ' (' . implode(', ', $parts) . ')', $id, '', 'right');
 			} else {
 				form_selectable_cell($h['metrics'], $id, '', 'right');
 			}

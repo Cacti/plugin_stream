@@ -174,15 +174,19 @@ $unmeasured_allowlist = [
 	'stream.php',             // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_devices.php',     // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_metrics.php',     // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_metrics_inbound.php', // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_providers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_receivers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_templates.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_data_sources.php', // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_rules.php',       // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_api_keys.php',    // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_import_templates.php', // CLI entry point (require cli_check.php); not loadable in the isolated unit process
 	'index.php',              // directory placeholder that only redirects; no logic
 	'locales/index.php',      // directory placeholder that only redirects; no logic
 	'locales/LC_MESSAGES/index.php', // directory placeholder that only redirects; no logic
 	'service/index.php',      // directory placeholder that only redirects; no logic
+	'css/index.php',          // directory placeholder that only redirects; no logic
 	'docs/index.php',         // directory placeholder that only redirects; no logic
 	'docs/images/index.php',  // directory placeholder that only redirects; no logic
 	'contrib/templates/export_templates.php', // template build tool, run by build_templates.sh inside a scratch Cacti

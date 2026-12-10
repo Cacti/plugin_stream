@@ -62,6 +62,8 @@ switch (get_request_var('action')) {
 	default:
 		top_header();
 
+		stream_status_styles();
+
 		receivers();
 
 		bottom_footer();
@@ -133,6 +135,16 @@ function form_save() {
 
 		// A kept hash is not what was typed, so only a newly entered key is checked against the pattern
 		$save['token'] = $token !== $stored_token ? form_input_validate($token, 'token', stream_receiver_token_pattern($method), true, 3) : $token;
+
+		// A key entered or cleared here replaces the Data Streams > API Keys key the receiver had
+		if ($token !== $stored_token) {
+			$save['api_key_id'] = 0;
+		}
+
+		// Only an HTTP/HTTPS receiver checking an API Key takes a managed key, so refreshing or deleting it must not touch any other
+		if ($method != 'http' || ($save['auth_method'] ?? '') != 'token') {
+			$save['api_key_id'] = 0;
+		}
 
 		// form_input_validate() keeps what was typed in the session to refill the form, which a secret field never does
 		unset($_SESSION[defined('SESS_FIELD_VALUES') ? SESS_FIELD_VALUES : 'sess_field_values']['token']);
@@ -448,7 +460,7 @@ function receiver_edit() {
 		'token' => array(
 			'method'        => 'custom',
 			'friendly_name' => __('API Key', 'stream'),
-			'description'   => __('For HTTP/HTTPS, the key senders present in an \'Authorization: Bearer <key>\' header: letters, digits and ._~+/=- characters.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker.', 'stream'),
+			'description'   => __('For HTTP/HTTPS, the key senders present in an \'Authorization: Bearer <key>\' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker.', 'stream'),
 			'value'         => '',
 		),
 		'tls' => array(
@@ -570,6 +582,12 @@ function receiver_edit() {
 
 	$fields_receiver_edit['password']['value'] = stream_secret_field_html('password', (string) ($receiver['password'] ?? '') !== '', 64, 20);
 	$fields_receiver_edit['token']['value']    = stream_secret_field_html('token', (string) ($receiver['token'] ?? '') !== '', 1024, 60);
+
+	if (!empty($receiver['api_key_id'])) {
+		$key_name = db_fetch_cell_prepared('SELECT name FROM stream_api_keys WHERE id = ?', array($receiver['api_key_id']));
+
+		$fields_receiver_edit['token']['description'] .= '  ' . __('This Receiver takes the API Key \'%s\' from Data Streams > API Keys; entering or clearing a key here replaces it.', html_escape((string) $key_name), 'stream');
+	}
 
 	form_start('stream_receivers.php', 'receiver');
 
@@ -704,7 +722,7 @@ function receiver_edit() {
  *                               list.
  */
 function receivers() {
-	global $stream_actions, $item_rows;
+	global $config, $stream_actions, $item_rows;
 
 	/* ================= input validation and session storage ================= */
 	$filters = array(
@@ -734,11 +752,16 @@ function receivers() {
 		),
 		'inuse' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
-			'options' => array('options' => array('regexp' => '(true|false)')),
+			'options' => array('options' => array('regexp' => '/^(true|false)$/')),
 			'pageset' => true,
-			'default' => read_config_option('default_has') == 'on' ? 'true':'false'
+			'default' => 'true'
 		)
 	);
+
+	// Opening the page checks In Use again; paging, sorting and filtering keep the choice
+	if (!stream_list_request_has(array('inuse', 'page', 'sort_column', 'filter', 'rows', 'clear'))) {
+		set_request_var('inuse', 'true');
+	}
 
 	validate_store_request_vars($filters, 'sess_streamr');
 	/* ================= input validation ================= */
@@ -749,7 +772,7 @@ function receivers() {
 		$rows = get_request_var('rows');
 	}
 
-	html_start_box(__('Stream Providers', 'stream'), '100%', '', '3', 'center', 'stream_receivers.php?action=edit');
+	html_start_box(__('Stream Receivers', 'stream'), '100%', '', '3', 'center', 'stream_receivers.php?action=edit');
 
 	?>
 	<tr class='even'>
@@ -781,7 +804,7 @@ function receivers() {
 					<td>
 						<span>
 							<input type='checkbox' id='inuse' <?php print (get_request_var('inuse') == 'true' ? 'checked':'');?>>
-							<label for='inuse'><?php print __('In Use', 'stream');?></label>
+							<label for='inuse' title='<?php print __esc('Only show Receivers that are enabled, or that senders reported to in the last week.', 'stream');?>'><?php print __('In Use', 'stream');?></label>
 						</span>
 					</td>
 					<td>
@@ -857,8 +880,9 @@ function receivers() {
 		$sql_params[] = '%' . get_request_var('filter') . '%';
 	}
 
+	// In use: enabled, or with senders that reported in the last week (the Stream poller prunes older ones)
 	if (get_request_var('inuse') == 'true') {
-		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . '(sr.devices OR sr.graphs > 0 OR sr.templates > 0)';
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . '(sr.enabled = "on" OR EXISTS (SELECT 1 FROM stream_hosts AS sh WHERE sh.receiver_id = sr.id))';
 	}
 
 	$total_rows = db_fetch_cell_prepared("SELECT COUNT(sr.id)
@@ -871,7 +895,7 @@ function receivers() {
 	$sql_order = get_order_string();
 	$sql_limit = ' LIMIT ' . ($rows*(get_request_var('page')-1)) . ',' . $rows;
 
-	$receivers = db_fetch_assoc_prepared("SELECT sr.*, sp.system, sp.method
+	$receivers = db_fetch_assoc_prepared("SELECT sr.*, sp.system, sp.method, sp.provider, sp.enabled AS provider_enabled
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sr.provider_id = sp.id
@@ -879,6 +903,27 @@ function receivers() {
 		$sql_order
 		$sql_limit",
 		$sql_params);
+
+	// Only the first enabled HTTP/HTTPS receiver of a provider on a Data Collector takes its streams
+	$primary = array_flip(array_column(db_fetch_assoc('SELECT MIN(sr.id) AS id
+		FROM stream_receivers AS sr
+		INNER JOIN stream_providers AS sp
+		ON sp.id = sr.provider_id
+		WHERE sp.method = "http"
+		AND sp.enabled = "on"
+		AND sr.enabled = "on"
+		GROUP BY sp.provider, sr.poller_id'), 'id'));
+
+	$processes = array();
+
+	// Receivers on remote Data Collectors register on the main server too, under their own receiver id
+	if (db_table_exists('processes')) {
+		foreach (db_fetch_assoc('SELECT taskname, pid, started, TIMESTAMPDIFF(SECOND, last_update, NOW()) AS age
+			FROM processes
+			WHERE tasktype = "stream"') as $p) {
+			$processes[$p['taskname']] = $p;
+		}
+	}
 
 	$display_text = array(
 		'name' => array(
@@ -896,6 +941,11 @@ function receivers() {
 			'align' => 'right',
 			'sort'  => 'DESC',
 			'tip'   => __('Is this Stream Receiver Enabled?', 'stream')
+		),
+		'nosort_status' => array(
+			'display' => __('Status', 'stream'),
+			'align' => 'center',
+			'tip'   => __('Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details.', 'stream')
 		),
 		'system' => array(
 			'display' => __('Built-in', 'stream'),
@@ -975,6 +1025,9 @@ function receivers() {
 			} else {
 				form_selectable_cell($r['enabled'] == 'on' ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			}
+
+			list($status, $status_class, $status_title) = stream_receiver_status($r, $primary, $processes);
+			form_selectable_cell(stream_status_pill($status, $status_class, $status_title), $r['id'], '', 'center');
 			form_selectable_cell(is_system_receiver($r) ? __('Yes', 'stream'):__('No', 'stream'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['devices'], '-1'), $r['id'], '', 'right');
 			form_selectable_cell(number_format_i18n($r['classes'], '-1'), $r['id'], '', 'right');

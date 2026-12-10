@@ -51,6 +51,7 @@ it('creates every stream table via the plugin table-creation API', function () {
 		'stream_metrics',
 		'stream_metrics_last',
 		'stream_graphs',
+		'stream_metrics_ignored',
 		'stream_hosts',
 		'stream_classes_detected',
 		'stream_data_source_status',
@@ -60,6 +61,7 @@ it('creates every stream table via the plugin table-creation API', function () {
 		'stream_statsd_state',
 		'stream_device_rules',
 		'stream_host_links',
+		'stream_api_keys',
 	));
 
 	foreach ($GLOBALS['__test_db_calls'] as $call) {
@@ -127,10 +129,12 @@ it('creates every table with the expected primary key', function () {
 	expect($primaries)->toBe(array(
 		'stream_providers'            => 'id',
 		'stream_receivers'            => 'id',
+		'stream_api_keys'             => 'id',
 		'stream_template_associations' => 'provider`,`graph_template_id',
 		'stream_metrics'              => 'sequence',
 		'stream_metrics_last'         => 'provider_id`,`receiver_id`,`host`,`class`,`class_index`,`field',
 		'stream_graphs'               => 'host_id`,`graph_template_id`,`snmp_query_id`,`snmp_index',
+		'stream_metrics_ignored'      => 'provider`,`class`,`field',
 		'stream_hosts'                => 'provider_id`,`host',
 		'stream_classes_detected'     => 'provider_id`,`class',
 		'stream_data_source_status'   => 'local_data_id',
@@ -141,4 +145,125 @@ it('creates every table with the expected primary key', function () {
 		'stream_device_rules'         => 'id',
 		'stream_host_links'           => 'host',
 	));
+});
+
+it('adds the Default Device Rule once, and only when there are no rules', function () {
+	$saved = $GLOBALS['__test_config'] ?? array();
+	$GLOBALS['__test_config'] = array();
+
+	$seeds = function () {
+		return array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+			return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_device_rules') !== false;
+		}));
+	};
+
+	try {
+		stream_setup_table();
+
+		expect($seeds())->toHaveCount(1)
+			->and($seeds()[0]['params'])->toBe(array(1, 'Default Device Rule', 'on', '|tag:site|', '|tag:location|', 'any', '|host|'))
+			->and($GLOBALS['__test_config']['stream_host_automation'])->toBe('on');
+
+		$GLOBALS['__test_db_calls'] = array();
+		stream_setup_table();
+
+		expect($seeds())->toHaveCount(0);
+	} finally {
+		$GLOBALS['__test_config'] = $saved;
+	}
+});
+
+it('copies the Stream Data Query files into Cacti, leaving identical ones alone', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$source = __DIR__ . '/../../resource/stream_queries';
+	$target = sys_get_temp_dir() . '/stream_queries_' . getmypid();
+	$count  = count(glob($source . '/*.xml'));
+
+	try {
+		expect(stream_install_queries($source, $target))->toBe(array('copied' => $count, 'error' => ''))
+			->and(stream_install_queries($source, $target))->toBe(array('copied' => 0, 'error' => ''))
+			->and(stream_install_queries($source, '/nonexistent/stream_queries')['error'])->not->toBe('');
+	} finally {
+		array_map('unlink', glob($target . '/*.xml') ?: array());
+		@rmdir($target);
+	}
+});
+it('reports what it could not copy, and copies nothing when there is nothing to copy', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$empty  = sys_get_temp_dir() . '/stream_empty_' . getmypid();
+	$source = sys_get_temp_dir() . '/stream_source_' . getmypid();
+	$target = sys_get_temp_dir() . '/stream_target_' . getmypid();
+
+	@mkdir($empty);
+	@mkdir($source);
+	@mkdir($target);
+	file_put_contents($source . '/query.xml', '<query/>');
+	// A directory where the file would go cannot be written over
+	@mkdir($target . '/query.xml');
+
+	try {
+		expect(stream_install_queries($empty, $target))->toBe(array('copied' => 0, 'error' => ''))
+			->and(stream_install_queries($source, $target)['error'])->toContain('cannot be written');
+	} finally {
+		@rmdir($target . '/query.xml');
+		@unlink($source . '/query.xml');
+		array_map('rmdir', array($empty, $source, $target));
+	}
+});
+
+it('imports every Device Template with Cacti\'s import_template.php, logging those that fail', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$base  = sys_get_temp_dir() . '/stream_cacti_' . getmypid();
+	$saved = $GLOBALS['config']['base_path'];
+
+	@mkdir($base . '/cli', 0755, true);
+	// The fake import fails for one template, and passes the profile through
+	file_put_contents($base . '/cli/import_template.php', '<?php foreach ($argv as $a) { if (strpos($a, "tasmota") !== false) { echo "bad template"; exit(1); } } exit(0);');
+
+	$GLOBALS['config']['base_path'] = $base;
+	$GLOBALS['__test_db_routes']    = array(array('/FROM data_source_profiles\s+WHERE step = 60/', 3));
+	$GLOBALS['__test_cacti_log']    = array();
+
+	try {
+		expect(stream_import_profile_id())->toBe(3);
+
+		$result = stream_import_templates(PHP_BINARY);
+		$all    = count(glob(__DIR__ . '/../../templates/cacti_host_template_*.xml'));
+
+		expect($result['failed'])->toBe(array('cacti_host_template_tasmota_device.xml'))
+			->and(count($result['imported']))->toBe($all - 1)
+			->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('could not import cacti_host_template_tasmota_device.xml: bad template');
+	} finally {
+		$GLOBALS['config']['base_path'] = $saved;
+		@unlink($base . '/cli/import_template.php');
+		@rmdir($base . '/cli');
+		@rmdir($base);
+	}
+});
+
+it('imports the Device Templates in the background after an install, or says how to do it by hand', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$GLOBALS['__test_config'] = array('path_php_binary' => '');
+
+	expect(stream_import_templates_start())->toBeFalse();
+
+	stream_install_resources();
+
+	$GLOBALS['__test_config'] = array('path_php_binary' => PHP_BINARY);
+	$GLOBALS['__test_db_calls'] = array();
+
+	expect(stream_import_templates_start())->toBeTrue();
+
+	stream_install_resources();
+
+	$background = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] === 'exec_background';
+	}));
+
+	expect($background)->toHaveCount(2)
+		->and($background[0]['args'])->toContain('stream_import_templates.php');
 });
