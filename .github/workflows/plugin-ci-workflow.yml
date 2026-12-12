@@ -52,6 +52,9 @@ jobs:
       php_versions: ${{ matrix.cacti == 'develop' && '["8.3", "8.4", "8.5", "8.6"]' || '["8.2"]' }}
       install_core_dev: ${{ matrix.cacti == 'develop' }}
       coverage_threshold: 80
+      # stream_prune_files() deletes phpunit.xml when the plugin is installed;
+      # restore it from the checkout so the tests can read their configuration.
+      post_install_commands: git checkout -- phpunit.xml
       plugin_checks: |
         php tests/bin/validate-manifest.php
         php tests/bin/validate-catalogue.php
