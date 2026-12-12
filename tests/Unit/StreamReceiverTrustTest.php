@@ -175,6 +175,41 @@ it('refreshes Device status only for senders whose values the latest batch store
 	expect(stream_accepted_senders())->toBe(array('3|web1' => true));
 });
 
+it('counts a sender\'s metrics once a minute without APCu, by the age of its summary row', function () {
+	if (stream_cache_shared()) {
+		$this->markTestSkipped('APCu shares the once a minute limit between processes');
+	}
+
+	$counted = 0;
+	$recent  = 1;
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_hosts\s+WHERE provider_id = \?\s+AND host = \?\s+AND last_received > NOW\(\) - INTERVAL 60 SECOND/', function ($sql, $params) use (&$recent) {
+			expect($params)->toBe(array(3, 'core1'));
+
+			return $recent;
+		}),
+		array('/FROM stream_metrics_last\s+WHERE host = \?/', function () use (&$counted) {
+			$counted++;
+
+			return array();
+		}),
+	);
+
+	stream_accepted_senders(array('3|core1'));
+
+	// Refreshed by another process less than a minute ago
+	stream_track_device_status('core1', 3);
+	expect($counted)->toBe(0);
+
+	// A new process, and the row is a minute old
+	stream_cache_reset();
+	$recent = 0;
+
+	stream_track_device_status('core1', 3);
+	expect($counted)->toBe(1);
+});
+
 it('answers a request for a provider without a receiver as missing, not unauthorized', function () {
 	$GLOBALS['__test_db_routes'] = array(array('/FROM stream_receivers AS sr/', array()));
 

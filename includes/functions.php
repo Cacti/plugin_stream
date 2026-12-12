@@ -1241,6 +1241,16 @@ function stream_track_device_status($host, $provider_id = 0) {
 		return true;
 	}
 
+	// Without APCu each HTTP request is a new process, so the summary row tells whether it is a minute old
+	if (!stream_cache_shared() && db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM stream_hosts
+		WHERE provider_id = ?
+		AND host = ?
+		AND last_received > NOW() - INTERVAL 60 SECOND',
+		array($provider_id, $host))) {
+		return true;
+	}
+
 	$tag_names = stream_rule_tag_names(stream_device_rules());
 
 	$metrics = db_fetch_row_prepared('SELECT provider_id, host,
