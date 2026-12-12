@@ -51,8 +51,11 @@ it('does nothing further when the stored version already matches', function () {
 
 	test_set_current_page('stream.php');
 	stream_test_set_db_fetch_cell_prepared_return($info['version']);
+	$GLOBALS['__test_config']['stream_schema_version'] = $info['version'];
 
 	plugin_stream_check_upgrade();
+
+	unset($GLOBALS['__test_config']['stream_schema_version']);
 
 	$writes = array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared';
@@ -71,6 +74,7 @@ it('updates plugin_config and re-runs table setup when the version drifts', func
 
 	test_set_current_page('plugins.php');
 	stream_test_set_db_fetch_cell_prepared_return('0.0.0');
+	$GLOBALS['__test_db_routes'] = array(array('/GET_LOCK/', 1));
 
 	// Sandbox base_path (a copy of the real INFO keeps the asserted params
 	// identical) so the prune runs against a throwaway tree, never the checkout.
@@ -104,4 +108,58 @@ it('updates plugin_config and re-runs table setup when the version drifts', func
 	});
 
 	expect($tableCreates)->not->toBeEmpty();
+	expect($GLOBALS['__test_config']['stream_schema_version'])->toBe($info['version']);
+
+	unset($GLOBALS['__test_config']['stream_schema_version']);
+	$GLOBALS['__test_db_routes'] = array();
+});
+
+it('runs an upgrade again when the version was stamped but the upgrade did not finish', function () {
+	$info = plugin_stream_version();
+
+	require_once $GLOBALS['config']['base_path'] . '/plugins/stream/includes/database.php';
+
+	test_set_current_page('stream.php');
+	stream_test_set_db_fetch_cell_prepared_return($info['version']);
+
+	// Another request holds the upgrade lock
+	$GLOBALS['__test_db_routes'] = array(array('/GET_LOCK/', 0));
+
+	plugin_stream_check_upgrade();
+
+	expect(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] === 'api_plugin_db_table_create';
+	}))->toBeEmpty();
+
+	// The lock is free: setup runs again, plugin_config is left as it is, and the upgrade is recorded as finished
+	$GLOBALS['__test_db_routes'] = array(array('/GET_LOCK/', 1));
+
+	$base = sys_get_temp_dir() . '/stream-upg-' . uniqid();
+	$real = $GLOBALS['config']['base_path'];
+	mkdir($base . '/plugins/stream/includes', 0777, true);
+	copy($real . '/plugins/stream/INFO', $base . '/plugins/stream/INFO');
+	file_put_contents($base . '/plugins/stream/includes/database.php', "<?php\n");
+	$GLOBALS['config']['base_path'] = $base;
+
+	try {
+		plugin_stream_check_upgrade();
+	} finally {
+		$GLOBALS['config']['base_path'] = $real;
+	}
+
+	$calls = $GLOBALS['__test_db_calls'];
+
+	expect(array_filter($calls, function ($call) {
+		return $call['fn'] === 'api_plugin_db_table_create';
+	}))->not->toBeEmpty();
+	expect(array_filter($calls, function ($call) {
+		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'UPDATE plugin_config') !== false;
+	}))->toBeEmpty();
+	expect(array_filter($calls, function ($call) {
+		return strpos($call['sql'] ?? '', 'RELEASE_LOCK') !== false;
+	}))->toHaveCount(1);
+	expect($GLOBALS['__test_config']['stream_schema_version'])->toBe($info['version']);
+
+	unset($GLOBALS['__test_config']['stream_schema_version']);
+	$GLOBALS['__test_db_routes'] = array();
 });
