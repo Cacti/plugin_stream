@@ -51,6 +51,9 @@ jobs:
       cacti_ref: ${{ matrix.cacti }}
       php_versions: ${{ matrix.cacti == 'develop' && '["8.3", "8.4", "8.5", "8.6"]' || '["8.2"]' }}
       install_core_dev: ${{ matrix.cacti == 'develop' }}
+      # php-cs-fixer and PHPStan stay off until the plugin's backlog is cleared,
+      # as in the workflow this replaces.
+      core_dev_tools: lint
       coverage_threshold: 80
       # stream_prune_files() deletes phpunit.xml and tests/ whenever the plugin
       # version changes, including on the end-to-end server's first request, so
