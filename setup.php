@@ -181,9 +181,13 @@ function plugin_stream_upgrade() {
 
 /**
  * Detects whether the installed plugin_config version differs from this
- * plugin's INFO file version and, if so, updates the stored plugin_config
- * record and re-runs the database schema setup (to add any new columns/
- * tables). Only runs on plugins.php/stream.php/index.php. Called from
+ * plugin's INFO file version, or an earlier upgrade did not finish, and if
+ * so updates the stored plugin_config record and re-runs the database
+ * schema setup (to add any new columns/tables/indexes). The
+ * stream_schema_version setting is written only once the upgrade finishes,
+ * so an upgrade cut off part way, such as by a request timeout while an
+ * index is built, runs again on the next request. One process upgrades at
+ * a time. Only runs on plugins.php/stream.php/index.php. Called from
  * plugin_stream_check_config()/plugin_stream_upgrade() and from
  * stream_config_arrays() on every relevant page load.
  *
@@ -206,6 +210,18 @@ function plugin_stream_check_upgrade() {
 		WHERE directory = ?',
 		array('stream'));
 
+	if ($current == $old && read_config_option('stream_schema_version', true) == $current) {
+		return;
+	}
+
+	// Another request is upgrading; this one carries on without waiting
+	if ((int) db_fetch_cell_prepared('SELECT GET_LOCK(?, 0)', array('cacti_stream_upgrade')) !== 1) {
+		return;
+	}
+
+	// A closed browser tab or a sender that gives up must not stop it part way
+	ignore_user_abort(true);
+
 	if ($current != $old) {
 		db_execute_prepared('UPDATE plugin_config SET
 			version = ?, name = ?, author = ?, webpage = ?
@@ -218,21 +234,25 @@ function plugin_stream_check_upgrade() {
 				$info['name']
 			)
 		);
-
-		stream_setup_table();
-
-		stream_setup_hooks();
-
-		stream_setup_realm();
-
-		// Hooks added by an upgrade start disabled
-		if (api_plugin_is_enabled('stream')) {
-			api_plugin_enable_hooks('stream');
-		}
-
-		// Remove files tombstoned in manifest.json plus the dev-only tests/ tree.
-		stream_prune_files();
 	}
+
+	stream_setup_table();
+
+	stream_setup_hooks();
+
+	stream_setup_realm();
+
+	// Hooks added by an upgrade start disabled
+	if (api_plugin_is_enabled('stream')) {
+		api_plugin_enable_hooks('stream');
+	}
+
+	// Remove files tombstoned in manifest.json plus the dev-only tests/ tree.
+	stream_prune_files();
+
+	set_config_option('stream_schema_version', $current);
+
+	db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array('cacti_stream_upgrade'));
 }
 
 /**

@@ -1,6 +1,6 @@
 [info]
 name = stream
-version = 1.2.4
+version = 1.2.5
 longname = Data Streams
 author = The Cacti Group
 email = developers@cacti.net

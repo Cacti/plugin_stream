@@ -451,8 +451,8 @@ function stream_setup_table() {
 		AND graphed = 1
 		AND template_state = 0');
 
-	// Graph creation, purging and the statistics read the table by these, not by its primary key
-	foreach (array('graphed_host_id' => 'graphed, host_id', 'host_id' => 'host_id', 'last_observed' => 'last_observed') as $index => $columns) {
+	// Graph creation, purging, the statistics and each sender's summary read the table by these, not by its primary key
+	foreach (array('graphed_host_id' => 'graphed, host_id', 'host_id' => 'host_id', 'last_observed' => 'last_observed', 'provider_host' => 'provider_id, host') as $index => $columns) {
 		if (!db_index_exists('stream_metrics_last', $index)) {
 			db_execute("ALTER TABLE stream_metrics_last ADD INDEX $index ($columns)");
 		}
