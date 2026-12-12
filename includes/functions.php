@@ -1241,14 +1241,34 @@ function stream_track_device_status($host, $provider_id = 0) {
 		return true;
 	}
 
-	// Without APCu each HTTP request is a new process, so the summary row tells whether it is a minute old
-	if (!stream_cache_shared() && db_fetch_cell_prepared('SELECT COUNT(*)
-		FROM stream_hosts
-		WHERE provider_id = ?
-		AND host = ?
-		AND last_received > NOW() - INTERVAL 60 SECOND',
-		array($provider_id, $host))) {
-		return true;
+	// Without APCu each HTTP request is a new process, so the sender's summary row is the shared marker
+	if (!stream_cache_shared()) {
+		$age = db_fetch_cell_prepared('SELECT TIMESTAMPDIFF(SECOND, last_received, NOW())
+			FROM stream_hosts
+			WHERE provider_id = ?
+			AND host = ?',
+			array($provider_id, $host));
+
+		if ($age !== '' && $age !== null && $age !== false) {
+			if ((int) $age < 60) {
+				// Look again when the row turns a minute old, not a minute from now
+				stream_cache_set('status', $provider_id . '|' . $host, true, max(1, 60 - (int) $age));
+
+				return true;
+			}
+
+			// Of the workers that found it a minute old, only the one whose update claims it counts
+			db_execute_prepared('UPDATE stream_hosts
+				SET last_received = NOW()
+				WHERE provider_id = ?
+				AND host = ?
+				AND last_received <= NOW() - INTERVAL 60 SECOND',
+				array($provider_id, $host));
+
+			if (!db_affected_rows()) {
+				return true;
+			}
+		}
 	}
 
 	$tag_names = stream_rule_tag_names(stream_device_rules());
