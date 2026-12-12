@@ -175,6 +175,67 @@ it('refreshes Device status only for senders whose values the latest batch store
 	expect(stream_accepted_senders())->toBe(array('3|web1' => true));
 });
 
+it('counts a sender\'s metrics once a minute without APCu, by the age of its summary row', function () {
+	if (stream_cache_shared()) {
+		$this->markTestSkipped('APCu shares the once a minute limit between processes');
+	}
+
+	$counted = 0;
+	$age     = 59;
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT TIMESTAMPDIFF\(SECOND, last_received, NOW\(\)\)\s+FROM stream_hosts/', function ($sql, $params) use (&$age) {
+			expect($params)->toBe(array(3, 'core1'));
+
+			return $age;
+		}),
+		array('/FROM stream_metrics_last\s+WHERE host = \?/', function () use (&$counted) {
+			$counted++;
+
+			return array();
+		}),
+	);
+
+	$claims = function () {
+		return count(array_filter($GLOBALS['__test_db_calls'] ?? array(), function ($call) {
+			return strpos($call['sql'], 'UPDATE stream_hosts') === 0 && strpos($call['sql'], 'last_received <= NOW() - INTERVAL 60 SECOND') !== false;
+		}));
+	};
+
+	stream_accepted_senders(array('3|core1'));
+
+	// Refreshed by another process 59 seconds ago: this process looks again in a second, not in a minute
+	stream_track_device_status('core1', 3);
+	expect($counted)->toBe(0)->and($claims())->toBe(0);
+
+	$store = &stream_cache_store();
+	expect($store['status']['3|core1'][1])->toBeLessThanOrEqual(time() + 1);
+
+	// A minute old, but another worker claimed it first
+	stream_cache_reset();
+	$age = 75;
+	$GLOBALS['__test_db_affected_rows'] = 0;
+
+	stream_track_device_status('core1', 3);
+	expect($counted)->toBe(0)->and($claims())->toBe(1);
+
+	// A minute old, and this worker's update claims it
+	stream_cache_reset();
+	$GLOBALS['__test_db_affected_rows'] = 1;
+
+	stream_track_device_status('core1', 3);
+	expect($counted)->toBe(1)->and($claims())->toBe(2);
+
+	// A new sender has no row to claim yet
+	stream_cache_reset();
+	$age = '';
+
+	stream_track_device_status('core1', 3);
+	expect($counted)->toBe(2)->and($claims())->toBe(2);
+
+	unset($GLOBALS['__test_db_affected_rows']);
+});
+
 it('answers a request for a provider without a receiver as missing, not unauthorized', function () {
 	$GLOBALS['__test_db_routes'] = array(array('/FROM stream_receivers AS sr/', array()));
 

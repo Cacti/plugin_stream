@@ -120,6 +120,17 @@ it('looks again at the metrics graphed before their template state was recorded'
 	expect(preg_replace('/\s+/', ' ', $resets[0]['sql']))->toBe('UPDATE stream_metrics_last SET graphed = 0 WHERE host_id > 0 AND graphed = 1 AND template_state = 0');
 });
 
+it('indexes stream_metrics_last by provider and host for each sender\'s summary', function () {
+	stream_setup_table();
+
+	$indexes = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] === 'db_execute' && strpos($call['sql'], 'ALTER TABLE stream_metrics_last ADD INDEX provider_host') === 0;
+	}));
+
+	expect($indexes)->toHaveCount(1);
+	expect($indexes[0]['sql'])->toBe('ALTER TABLE stream_metrics_last ADD INDEX provider_host (provider_id, host)');
+});
+
 it('creates every table with the expected primary key', function () {
 	stream_setup_table();
 
