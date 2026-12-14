@@ -646,7 +646,7 @@ function stream_esphome_discovery(?array &$discovery, string $payload): void {
 	);
 
 	// Entities are named by the devices, so only the most recent are remembered
-	while (count($discovery) > STREAM_IOT_MAX_ENTRIES) {
+	while (cacti_sizeof($discovery) > STREAM_IOT_MAX_ENTRIES) {
 		unset($discovery[array_key_first($discovery)]);
 	}
 }

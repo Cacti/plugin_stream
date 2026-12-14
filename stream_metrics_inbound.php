@@ -203,7 +203,7 @@ function stream_metrics_inbound_by_id(array $ids): array {
 		return array();
 	}
 
-	$in = implode(', ', array_fill(0, count($ids), '?'));
+	$in = implode(', ', array_fill(0, cacti_sizeof($ids), '?'));
 
 	$rows = db_fetch_assoc_prepared('SELECT DISTINCT ' . stream_metrics_inbound_id_sql('sp.provider', 'smu.class', 'smu.field') . ' AS id, sp.provider, smu.class, smu.field
 		FROM stream_metrics_last AS smu

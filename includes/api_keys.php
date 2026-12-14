@@ -79,7 +79,7 @@ function stream_api_key_assign(int $key_id, string $hash, array $receiver_ids): 
 	}
 
 	$receiver_ids = array_values(array_intersect(array_map('intval', $receiver_ids), array_keys(stream_api_key_receiver_choices())));
-	$previous     = array_map('intval', array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($key_id)), 'id'));
+	$previous     = array_map('intval', array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($key_id)) ?: array(), 'id'));
 
 	foreach (array_diff($previous, $receiver_ids) as $id) {
 		db_execute_prepared('UPDATE stream_receivers
@@ -120,7 +120,7 @@ function stream_api_key_refresh(int $key_id): string {
 		WHERE id = ?',
 		array($key['prefix'], $key['hash'], $key_id));
 
-	$receivers = array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($key_id)), 'id');
+	$receivers = array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($key_id)) ?: array(), 'id');
 
 	stream_api_key_assign($key_id, $key['hash'], $receivers);
 

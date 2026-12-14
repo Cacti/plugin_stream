@@ -425,7 +425,7 @@ function stream_require_device_libraries(): void {
  */
 function stream_apply_rules(array $rule_ids): int {
 	$rule_ids = array_map('intval', $rule_ids);
-	$rules    = db_fetch_assoc('SELECT * FROM stream_device_rules WHERE enabled = "on" ORDER BY sequence, id');
+	$rules    = db_fetch_assoc('SELECT * FROM stream_device_rules WHERE enabled = "on" ORDER BY sequence, id') ?: array();
 
 	$devices = db_fetch_assoc_prepared('SELECT h.id, h.hostname, h.host_template_id, sh.host, sh.provider_id, sh.address,
 		(SELECT sml.tags
@@ -441,7 +441,7 @@ function stream_apply_rules(array $rule_ids): int {
 		WHERE h.availability_method = ?
 		AND h.deleted = ""
 		ORDER BY h.id, sh.last_received DESC',
-		array(AVAIL_STREAM));
+		array(AVAIL_STREAM)) ?: array();
 
 	$changed = 0;
 	$seen    = array();

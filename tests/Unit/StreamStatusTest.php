@@ -63,6 +63,12 @@ it('marks Stream Devices down once no data arrived within their timeout', functi
 	expect($rows[4]['message'])->toBe('Stream data received 0 seconds ago');
 });
 
+it('counts no Stream Devices, instead of failing, when their query fails', function () {
+	$GLOBALS['__test_db_routes'] = array(array('/FROM host AS h/', false));
+
+	expect(stream_update_device_status(1))->toBe(array('up' => 0, 'down' => 0));
+});
+
 it('draws a status as Cacti\'s device status pill of its device status class', function () {
 	require_once __DIR__ . '/../../includes/functions.php';
 

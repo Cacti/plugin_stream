@@ -54,11 +54,11 @@ function stream_execute_rows(string $prefix, string $tuple, array $rows, string 
 			array_push($params, ...array_values($row));
 		}
 
-		if (db_execute_prepared($prefix . implode(', ', array_fill(0, count($part), $tuple)) . $suffix, $params)) {
+		if (db_execute_prepared($prefix . implode(', ', array_fill(0, cacti_sizeof($part), $tuple)) . $suffix, $params)) {
 			continue;
 		}
 
-		if (count($part) == 1) {
+		if (cacti_sizeof($part) == 1) {
 			$ok = false;
 
 			continue;

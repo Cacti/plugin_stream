@@ -486,7 +486,7 @@ function stream_collector_evaluate(): array {
 
 	$rows = array();
 
-	foreach (db_fetch_assoc('SELECT * FROM stream_host_collectors') as $row) {
+	foreach (db_fetch_assoc('SELECT * FROM stream_host_collectors') ?: array() as $row) {
 		$rows[$row['host_id']][] = $row;
 	}
 

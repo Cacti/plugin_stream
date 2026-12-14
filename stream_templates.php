@@ -78,7 +78,7 @@ function stream_template_rows(): array {
 	}
 
 	$providers = array_unique(array_merge(
-		array_column(db_fetch_assoc('SELECT DISTINCT provider FROM stream_providers'), 'provider'),
+		array_column(db_fetch_assoc('SELECT DISTINCT provider FROM stream_providers') ?: array(), 'provider'),
 		array_column($candidates, 'provider')
 	));
 
@@ -90,7 +90,7 @@ function stream_template_rows(): array {
 	$graphs         = array_rekey(db_fetch_assoc('SELECT graph_template_id, COUNT(*) AS graphs FROM graph_local GROUP BY graph_template_id'), 'graph_template_id', 'graphs');
 	$states         = array();
 
-	foreach (db_fetch_assoc('SELECT provider, graph_template_id, associated, source FROM stream_template_associations') as $row) {
+	foreach (db_fetch_assoc('SELECT provider, graph_template_id, associated, source FROM stream_template_associations') ?: array() as $row) {
 		$states[$row['provider'] . '|' . $row['graph_template_id']] = $row;
 	}
 

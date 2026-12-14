@@ -69,7 +69,7 @@ const STREAM_CACHE_MAX_ENTRIES = 10000;
 function stream_bounded_set(array &$map, $key, $value, int $max): bool {
 	$evicted = false;
 
-	if (!array_key_exists($key, $map) && count($map) >= $max) {
+	if (!array_key_exists($key, $map) && cacti_sizeof($map) >= $max) {
 		unset($map[array_key_first($map)]);
 
 		$evicted = true;
@@ -97,7 +97,7 @@ function stream_cache_put(string $name, string $key, array $entry): void {
 		$store[$name] = array();
 	}
 
-	if (!isset($store[$name][$key]) && count($store[$name]) >= STREAM_CACHE_MAX_ENTRIES) {
+	if (!isset($store[$name][$key]) && cacti_sizeof($store[$name]) >= STREAM_CACHE_MAX_ENTRIES) {
 		$now = time();
 
 		foreach ($store[$name] as $old => $held) {

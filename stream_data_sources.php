@@ -181,7 +181,7 @@ function stream_data_sources() {
 		return array_column(db_fetch_assoc("SELECT DISTINCT h.id, h.description
 			$from
 			WHERE dtd.data_input_id IN ($inputs)
-			ORDER BY h.description"), 'description', 'id');
+			ORDER BY h.description") ?: array(), 'description', 'id');
 	};
 
 	?>
@@ -286,7 +286,7 @@ function stream_data_sources() {
 		$sql_where
 		ORDER BY $sort $direction, dtd.name_cache
 		LIMIT " . (int) $offset . ', ' . (int) $rows,
-		$sql_params);
+		$sql_params) ?: array();
 
 	$nav = html_nav_bar('stream_data_sources.php', MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, cacti_sizeof($columns), __('Data Sources', 'stream'), 'page', 'main');
 

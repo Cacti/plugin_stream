@@ -283,7 +283,7 @@ function api_key_edit() {
 		return;
 	}
 
-	$receivers = $id > 0 ? array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($id)), 'id') : array();
+	$receivers = $id > 0 ? array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($id)) ?: array(), 'id') : array();
 
 	$fields = array(
 		'spacer0' => array(
@@ -346,7 +346,7 @@ function api_keys() {
 		FROM stream_api_keys AS ak
 		LEFT JOIN user_auth AS ua
 		ON ua.id = ak.created_by
-		ORDER BY ak.name');
+		ORDER BY ak.name') ?: array();
 
 	html_start_box(__('Stream API Keys', 'stream'), '100%', '', '3', 'center', 'stream_api_keys.php?action=edit');
 
