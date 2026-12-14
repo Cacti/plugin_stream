@@ -235,6 +235,23 @@ it('windows a timespan into buckets no shorter than a polling cycle, aligned so 
 	expect(stream_dashboard_window(12345, 60, $now)['span'])->toBe(86400);
 });
 
+it('colours each legend chip like the line card_multiline() drew for it', function () {
+	$series = array(
+		array('label' => 'Total', 'values' => array(1, 2, 3)),
+		array('label' => 'Idle', 'values' => array(null, 4, null)),
+		array('label' => 'MQTT', 'values' => array(3, 2, 1)),
+	);
+
+	$html = stream_dashboard_lines($series, 'Trend', stream_dashboard_window(3600, 300, 1700000000));
+
+	preg_match_all('/ccSparkLine--(s\d+)/', $html, $lines);
+	preg_match_all('/ccStackChip--(s\d+)"><\/span>([^<]+)/', $html, $chips);
+
+	expect($lines[1])->toHaveCount(2)
+		->and($chips[1])->toBe($lines[1])
+		->and($chips[2])->toBe(array('Total', 'MQTT'));
+});
+
 it('lays bucketed rows out as a series that keeps a gap where nothing was recorded', function () {
 	$rows = array(
 		array('b' => '0', 'records' => '10'),
