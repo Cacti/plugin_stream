@@ -217,7 +217,7 @@ function stream_statsd_add(array &$state, array $events, int $now): int {
 			case 's':
 				$value = (string) $e['value'];
 
-				if (!isset($state['sets'][$name][$value]) && cacti_sizeof($state['sets'][$name] ?? array()) >= STREAM_STATSD_MAX_SET_VALUES) {
+				if (!isset($state['sets'][$name][$value]) && cacti_sizeof($state['sets'][$name] ?? []) >= STREAM_STATSD_MAX_SET_VALUES) {
 					$dropped++;
 
 					break;
@@ -787,7 +787,7 @@ function stream_statsd_flush_http(int $poller_id): int {
 		INNER JOIN stream_receivers AS sr
 		ON sr.id = ss.receiver_id
 		WHERE sr.poller_id = ?',
-		array($poller_id)) ?: array();
+		[$poller_id]) ?: [];
 
 	foreach ($senders as $s) {
 		db_execute('START TRANSACTION');

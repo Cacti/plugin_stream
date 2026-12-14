@@ -50,15 +50,33 @@ function stream_api_key_generate(): array {
 /**
  * The HTTP/HTTPS receivers, which can take an API Key.
  *
- * @return array Receiver names keyed by id.
+ * @return array|null Receiver names keyed by id, or null when they cannot be read.
  */
-function stream_api_key_receiver_choices(): array {
-	return array_rekey(db_fetch_assoc('SELECT sr.id, sr.name
+function stream_api_key_receiver_choices(): ?array {
+	$rows = db_fetch_assoc('SELECT sr.id, sr.name
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sr.provider_id
 		WHERE sp.method = "http"
-		ORDER BY sr.name'), 'id', 'name');
+		ORDER BY sr.name');
+
+	return is_array($rows) ? array_rekey($rows, 'id', 'name') : null;
+}
+
+/**
+ * The receivers that take a key.
+ *
+ * A failed read is null, not an empty list, so that it is never taken for a
+ * key no receiver takes.
+ *
+ * @param int $key_id The key.
+ *
+ * @return array|null Receiver ids, or null when they cannot be read.
+ */
+function stream_api_key_receivers(int $key_id): ?array {
+	$rows = db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', [$key_id]);
+
+	return is_array($rows) ? array_map('intval', array_column($rows, 'id')) : null;
 }
 
 /**
@@ -70,16 +88,22 @@ function stream_api_key_receiver_choices(): array {
  * @param string $hash         The key's hash.
  * @param array  $receiver_ids The receivers that take the key.
  *
- * @return void
+ * @return bool false, and nothing changed, when the receivers cannot be read.
  */
-function stream_api_key_assign(int $key_id, string $hash, array $receiver_ids): void {
+function stream_api_key_assign(int $key_id, string $hash, array $receiver_ids): bool {
 	// 0 marks the receivers whose key was typed in by hand, which no API Key manages
 	if ($key_id <= 0) {
-		return;
+		return true;
 	}
 
-	$receiver_ids = array_values(array_intersect(array_map('intval', $receiver_ids), array_keys(stream_api_key_receiver_choices())));
-	$previous     = array_map('intval', array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($key_id)) ?: array(), 'id'));
+	$choices  = stream_api_key_receiver_choices();
+	$previous = stream_api_key_receivers($key_id);
+
+	if ($choices === null || $previous === null) {
+		return false;
+	}
+
+	$receiver_ids = array_values(array_intersect(array_map('intval', $receiver_ids), array_keys($choices)));
 
 	foreach (array_diff($previous, $receiver_ids) as $id) {
 		db_execute_prepared('UPDATE stream_receivers
@@ -98,6 +122,8 @@ function stream_api_key_assign(int $key_id, string $hash, array $receiver_ids): 
 
 	// Receivers must stop taking the old key now, not when their cached copy expires
 	stream_receiver_cache_forget(array_unique(array_merge($previous, $receiver_ids)));
+
+	return true;
 }
 
 /**
@@ -106,10 +132,18 @@ function stream_api_key_assign(int $key_id, string $hash, array $receiver_ids): 
  *
  * @param int $key_id The key.
  *
- * @return string The new key, to be shown once, or '' when there is no such key.
+ * @return string The new key, to be shown once, or '' when there is no such
+ *                key or its receivers cannot be read.
  */
 function stream_api_key_refresh(int $key_id): string {
-	if ($key_id <= 0 || !db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_api_keys WHERE id = ?', array($key_id))) {
+	if ($key_id <= 0 || !db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_api_keys WHERE id = ?', [$key_id])) {
+		return '';
+	}
+
+	// Read the receivers before changing the key, so a failed read leaves the old key working on them
+	$receivers = stream_api_key_receivers($key_id);
+
+	if ($receivers === null || stream_api_key_receiver_choices() === null) {
 		return '';
 	}
 
@@ -118,28 +152,37 @@ function stream_api_key_refresh(int $key_id): string {
 	db_execute_prepared('UPDATE stream_api_keys
 		SET prefix = ?, hash = ?, refreshed = NOW()
 		WHERE id = ?',
-		array($key['prefix'], $key['hash'], $key_id));
+		[$key['prefix'], $key['hash'], $key_id]);
 
-	$receivers = array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($key_id)) ?: array(), 'id');
-
-	stream_api_key_assign($key_id, $key['hash'], $receivers);
+	if (!stream_api_key_assign($key_id, $key['hash'], $receivers)) {
+		return '';
+	}
 
 	return $key['token'];
 }
 
 /**
- * Deletes keys.  Their receivers are left without a key, and disabled.
+ * Deletes keys.  Their receivers are left without a key, and disabled.  A key
+ * whose receivers cannot be read is kept, as they would still take it.
  *
  * @param array $key_ids The keys.
  *
- * @return void
+ * @return bool false when a key was kept.
  */
-function stream_api_key_delete(array $key_ids): void {
+function stream_api_key_delete(array $key_ids): bool {
+	$deleted = true;
+
 	foreach (array_filter(array_map('intval', $key_ids), function ($id) {
 		return $id > 0;
 	}) as $key_id) {
-		stream_api_key_assign($key_id, '', array());
+		if (!stream_api_key_assign($key_id, '', [])) {
+			$deleted = false;
 
-		db_execute_prepared('DELETE FROM stream_api_keys WHERE id = ?', array($key_id));
+			continue;
+		}
+
+		db_execute_prepared('DELETE FROM stream_api_keys WHERE id = ?', [$key_id]);
 	}
+
+	return $deleted;
 }

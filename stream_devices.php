@@ -283,7 +283,7 @@ function stream_metrics() {
 					<td>
 						<?php
 						stream_device_filter('host', 'ajax_senders', (string) get_request_var('host'), (string) get_request_var('host'), function () {
-							return array_column(db_fetch_assoc('SELECT DISTINCT host FROM stream_hosts ORDER BY host') ?: array(), 'host', 'host');
+							return array_column(db_fetch_assoc('SELECT DISTINCT host FROM stream_hosts ORDER BY host') ?: [], 'host', 'host');
 						});
 						?>
 					</td>

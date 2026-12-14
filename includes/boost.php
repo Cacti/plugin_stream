@@ -566,7 +566,7 @@ function stream_poller_output_silent(int $poller_id): int {
 		AND h.status = ?
 		AND h.disabled = ""
 		AND h.deleted = ""',
-		array($poller_id, HOST_UP)) ?: array();
+		[$poller_id, HOST_UP]) ?: [];
 
 	$default = (int) read_config_option('stream_down_timeout');
 	$silent  = stream_silent_data_sources($data_sources, $default > 0 ? $default : 300);
@@ -580,7 +580,7 @@ function stream_poller_output_silent(int $poller_id): int {
 
 	foreach (db_fetch_assoc('SELECT local_data_id, data_source_name
 		FROM data_template_rrd
-		WHERE local_data_id IN (' . implode(', ', array_map('intval', $silent)) . ')') ?: array() as $rrd) {
+		WHERE local_data_id IN (' . implode(', ', array_map('intval', $silent)) . ')') ?: [] as $rrd) {
 		$rows[] = array('local_data_id' => (int) $rrd['local_data_id'], 'rrd_name' => $rrd['data_source_name'], 'time' => $now, 'output' => 'U');
 	}
 

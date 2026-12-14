@@ -621,6 +621,13 @@ it('marks Stream Devices up or down through Cacti\'s Device status', function ()
 	expect(stream_mirror_device_status(1))->toBe(0);
 });
 
+it('counts no Stream Devices, instead of failing, when their query fails', function () {
+	$GLOBALS['__test_db_routes'] = [['/FROM host AS h/', false]];
+
+	expect(stream_update_device_status(1))->toBe(['up' => 0, 'down' => 0])
+		->and($GLOBALS['__flow_calls']['update_host_status'] ?? [])->toBeEmpty();
+});
+
 it('records whether the Stream data of polled Devices arrives, and logs when it stops or resumes', function () {
 	$GLOBALS['__test_config']  = array('stream_down_timeout' => '300');
 	$GLOBALS['__test_columns'] = stream_flow_availability_columns();

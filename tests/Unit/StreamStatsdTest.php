@@ -52,7 +52,7 @@ it('parses statsd lines like the statsd daemon', function () {
 it('flushes nothing, instead of warning, when the stored senders cannot be read', function () {
 	stream_test_reset_db();
 
-	$GLOBALS['__test_db_routes'] = array(array('/FROM stream_statsd_state AS ss/', false));
+	$GLOBALS['__test_db_routes'] = [['/FROM stream_statsd_state AS ss/', false]];
 
 	expect(stream_statsd_flush_http(1))->toBe(0);
 
