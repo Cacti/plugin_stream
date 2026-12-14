@@ -55,8 +55,8 @@ $start    = microtime(true);
 /* the cycle this run belongs to, from when it started, for every row of the Dashboard's trends */
 $cycle    = stream_dashboard_cycle((int) $start);
 
-/* the Dashboard's tables exist once the plugin's upgrade has run; until then its work waits */
-$dashboard = stream_dashboard_ready();
+/* the main server's Dashboard tables, which the upgrade creates; a remote collector checks when it writes, on the main database */
+$dashboard = $config['poller_id'] == 1 && stream_dashboard_ready();
 
 if (cacti_sizeof($parms)) {
 	foreach ($parms as $parameter) {
@@ -196,20 +196,15 @@ if (stream_use_main_database()) {
 
 $end = microtime(true);
 
-/* what this cycle did, for the Dashboard's trends; written where the main database is reachable */
-if ($dashboard && stream_use_main_database()) {
-	/* the stored status, after Cacti's failure and recovery counts, as the status cards show it */
-	$stored = stream_dashboard_collector_status((int) $config['poller_id']);
-
-	stream_dashboard_record_cycle($cycle, (int) $config['poller_id'], array(
+/* what this cycle did, for the Dashboard's trends; written on the main database, where readiness is checked */
+if (stream_use_main_database()) {
+	stream_dashboard_record_poller($cycle, (int) $config['poller_id'], array(
 		'runtime'       => $end - $start,
 		'statsd'        => $statsd,
 		'reindexed'     => $reindexed,
 		'graph_devices' => $graphs['hosts'],
 		'graphs'        => $graphs['graphs'],
 		'purged'        => $purged,
-		'devices_up'    => $stored['up'],
-		'devices_down'  => $stored['down'],
 		'silent'        => $silent,
 		'moved'         => $collectors['moved'],
 		'escalated'     => $collectors['escalated'],

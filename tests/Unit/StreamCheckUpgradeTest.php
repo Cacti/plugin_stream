@@ -29,6 +29,13 @@
  */
 
 beforeAll(function () {
+	// Cacti reads the realms at the start of a request; the plugin reads them again after registering its own
+	if (!function_exists('api_plugin_load_realms')) {
+		function api_plugin_load_realms() {
+			$GLOBALS['__test_realms_loaded'] = ($GLOBALS['__test_realms_loaded'] ?? 0) + 1;
+		}
+	}
+
 	require_once __DIR__ . '/../../setup.php';
 });
 
@@ -52,10 +59,11 @@ it('does nothing further when the stored version already matches', function () {
 	test_set_current_page('stream.php');
 	stream_test_set_db_fetch_cell_prepared_return($info['version']);
 	$GLOBALS['__test_config']['stream_schema_version'] = $info['version'];
+	$GLOBALS['__test_config']['stream_upgrade_code']   = $info['version'];
 
 	plugin_stream_check_upgrade();
 
-	unset($GLOBALS['__test_config']['stream_schema_version']);
+	unset($GLOBALS['__test_config']['stream_schema_version'], $GLOBALS['__test_config']['stream_upgrade_code']);
 
 	$writes = array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared';
@@ -109,8 +117,9 @@ it('updates plugin_config and re-runs table setup when the version drifts', func
 
 	expect($tableCreates)->not->toBeEmpty();
 	expect($GLOBALS['__test_config']['stream_schema_version'])->toBe($info['version']);
+	expect($GLOBALS['__test_config']['stream_upgrade_code'])->toBe($info['version']);
 
-	unset($GLOBALS['__test_config']['stream_schema_version']);
+	unset($GLOBALS['__test_config']['stream_schema_version'], $GLOBALS['__test_config']['stream_upgrade_code']);
 	$GLOBALS['__test_db_routes'] = array();
 });
 
@@ -159,8 +168,9 @@ it('runs an upgrade again when the version was stamped but the upgrade did not f
 		return strpos($call['sql'] ?? '', 'RELEASE_LOCK') !== false;
 	}))->toHaveCount(1);
 	expect($GLOBALS['__test_config']['stream_schema_version'])->toBe($info['version']);
+	expect($GLOBALS['__test_config']['stream_upgrade_code'])->toBe($info['version']);
 
-	unset($GLOBALS['__test_config']['stream_schema_version']);
+	unset($GLOBALS['__test_config']['stream_schema_version'], $GLOBALS['__test_config']['stream_upgrade_code']);
 	$GLOBALS['__test_db_routes'] = array();
 });
 
@@ -225,12 +235,6 @@ it('checks for an upgrade on every page of the plugin, not only the console', fu
 });
 
 it('reads the realms again after registering its own, so the page being opened is allowed at once', function () {
-	if (!function_exists('api_plugin_load_realms')) {
-		function api_plugin_load_realms() {
-			$GLOBALS['__test_realms_loaded'] = ($GLOBALS['__test_realms_loaded'] ?? 0) + 1;
-		}
-	}
-
 	$GLOBALS['__test_registered_realms'] = array();
 	$GLOBALS['__test_realms_loaded']     = 0;
 
@@ -239,4 +243,36 @@ it('reads the realms again after registering its own, so the page being opened i
 	expect($GLOBALS['__test_registered_realms'])->toHaveCount(1);
 	expect(explode(',', $GLOBALS['__test_registered_realms'][0]['file']))->toBe(stream_realm_files());
 	expect($GLOBALS['__test_realms_loaded'])->toBe(1);
+});
+
+it('upgrades again when older cached code stamped the version without the code marker', function () {
+	$info = plugin_stream_version();
+
+	require_once $GLOBALS['config']['base_path'] . '/plugins/stream/includes/database.php';
+
+	// what 1.2.6 code, still in the opcode cache, leaves after reading the new INFO
+	test_set_current_page('stream_dashboard.php');
+	stream_test_set_db_fetch_cell_prepared_return($info['version']);
+	$GLOBALS['__test_config']['stream_schema_version'] = $info['version'];
+	unset($GLOBALS['__test_config']['stream_upgrade_code']);
+	$GLOBALS['__test_db_routes'] = array(array('/GET_LOCK/', 1));
+
+	$real = $GLOBALS['config']['base_path'];
+	$base = sys_get_temp_dir() . '/stream-upg-' . uniqid();
+	mkdir($base . '/plugins/stream/includes', 0777, true);
+	copy($real . '/plugins/stream/INFO', $base . '/plugins/stream/INFO');
+	file_put_contents($base . '/plugins/stream/includes/database.php', "<?php\n");
+	$GLOBALS['config']['base_path'] = $base;
+
+	try {
+		plugin_stream_check_upgrade();
+	} finally {
+		$GLOBALS['config']['base_path'] = $real;
+	}
+
+	expect(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'api_plugin_db_table_create'))->not->toBeEmpty();
+	expect($GLOBALS['__test_config']['stream_upgrade_code'])->toBe($info['version']);
+
+	unset($GLOBALS['__test_config']['stream_schema_version'], $GLOBALS['__test_config']['stream_upgrade_code']);
+	$GLOBALS['__test_db_routes'] = array();
 });

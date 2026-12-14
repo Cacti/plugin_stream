@@ -598,3 +598,25 @@ it('is ready only once the upgrade has created every Dashboard table', function 
 
 	expect(stream_dashboard_ready())->toBeTrue();
 });
+
+it('checks the Dashboard tables when a collector writes its cycle, on the database it writes to', function () {
+	$GLOBALS['__test_cacti_log'] = array();
+
+	// a remote collector's local database has none of the plugin's tables
+	$GLOBALS['__test_tables'] = array();
+
+	expect(stream_dashboard_record_poller(600, 2, array('runtime' => 1.5)))->toBeFalse();
+	expect(array_filter($GLOBALS['__test_db_calls'], fn ($call) => str_contains($call['sql'] ?? '', 'stream_poller_history')))->toBeEmpty();
+	expect(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('Data Collector 2 records no Dashboard trends');
+
+	// the main database, which stream_use_main_database() switched to, has them
+	$GLOBALS['__test_tables']    = array('stream_statistics_history' => true, 'stream_poller_history' => true, 'stream_dashboard_cache' => true);
+	$GLOBALS['__test_db_routes'] = array(array('/AS up,/', array('up' => '4', 'down' => '2')));
+
+	expect(stream_dashboard_record_poller(600, 2, array('runtime' => 1.5, 'graphs' => 1)))->toBeTrue();
+
+	$cycle = end($GLOBALS['__test_db_calls']);
+
+	expect($cycle['sql'])->toContain('REPLACE INTO stream_poller_history');
+	expect($cycle['params'])->toBe(array(600, 2, 1.5, 0, 0, 0, 1, 0, 4, 2, 0, 0, 0));
+});

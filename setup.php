@@ -262,7 +262,8 @@ function plugin_stream_check_upgrade() {
 		WHERE directory = ?',
 		array('stream'));
 
-	if ($current == $old && read_config_option('stream_schema_version', true) == $current) {
+	// stream_upgrade_code is only written by code that waits for its own version, so a stamp by older cached code is upgraded again
+	if ($current == $old && read_config_option('stream_schema_version', true) == $current && read_config_option('stream_upgrade_code', true) == $current) {
 		return;
 	}
 
@@ -270,7 +271,7 @@ function plugin_stream_check_upgrade() {
 
 	if ($running['setup'] !== $current || $running['database'] !== $current) {
 		if (!function_exists('debounce_run_notification') || debounce_run_notification('stream_upgrade_stale_code', 300)) {
-			cacti_log(sprintf('NOTE: Stream plugin files are version %s, but PHP still runs the code of version %s (setup.php) and %s (includes/database.php).  The upgrade waits until PHP loads the new code.', $current, $running['setup'], $running['database']), false, 'STREAM');
+			cacti_log(sprintf('NOTE: Stream plugin files are version %s, but PHP still runs the code of version %s (setup.php) and %s (includes/database.php).  The upgrade waits until PHP loads the new code; with opcache.validate_timestamps off, reload PHP-FPM or the web server.', $current, $running['setup'], $running['database']), false, 'STREAM');
 		}
 
 		return;
@@ -317,6 +318,7 @@ function plugin_stream_check_upgrade() {
 	stream_prune_files();
 
 	set_config_option('stream_schema_version', $current);
+	set_config_option('stream_upgrade_code', $current);
 
 	db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array('cacti_stream_upgrade'));
 }
