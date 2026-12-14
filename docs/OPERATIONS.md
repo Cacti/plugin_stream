@@ -106,7 +106,7 @@ Where the work is done, and how it is kept bounded:
 |------|------|------|
 | `stream.php` | Once per HTTPS POST, in a web server worker | Receiver lookup and authentication, parsing, Device lookup, the `stream_metrics_last` upsert, Data Collector admission, the data source map, the Boost insert, the received-time upsert, and once a minute per sender the Device's `stream_hosts` row |
 | `stream_receiver.php` | Long running, per MQTT, AMQP or UDP statsd receiver | The same pipeline per message or batch |
-| `poller_stream.php` | Every polling cycle on each Data Collector | Statistics, purging, Data Collector moves, statsd flushes, re-indexing, graph creation (main server), Device status and silent data sources |
+| `poller_stream.php` | Every polling cycle on each Data Collector | Statistics, purging, Data Collector moves, statsd flushes, re-indexing, graph creation (main server), Device status, silent data sources, and the Dashboard's trends and summary |
 | Boost | Cacti's Boost schedule | RRD updates, unchanged |
 
 * **Caching.** Receivers cache what they look up for each sender and Device:
@@ -154,3 +154,13 @@ Where the work is done, and how it is kept bounded:
 * **Large sites.** For thousands of senders, prefer the long running
   receivers (MQTT, AMQP, UDP statsd) or HTTPS with APCu, and spread senders
   over Data Collectors.
+* **Dashboard.** Data Streams > Dashboard never reads all of
+  `stream_metrics_last` in a page view. The main server's Stream poller
+  rebuilds a summary of it, of the Stream data sources and of the graphs every
+  five minutes into `stream_dashboard_cache`, and records one row per
+  provider and per Data Collector each cycle in `stream_statistics_history`
+  and `stream_poller_history`, read by time and purged at midnight after a
+  little over 30 days. Every data set a card reads is cached for a minute with
+  the receivers' cache, shared by every viewer and auto-refresh with APCu, so
+  a dashboard costs a few indexed queries a minute however many people watch
+  it.

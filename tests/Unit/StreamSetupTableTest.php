@@ -62,6 +62,9 @@ it('creates every stream table via the plugin table-creation API', function () {
 		'stream_device_rules',
 		'stream_host_links',
 		'stream_api_keys',
+		'stream_statistics_history',
+		'stream_poller_history',
+		'stream_dashboard_cache',
 	));
 
 	foreach ($GLOBALS['__test_db_calls'] as $call) {
@@ -166,6 +169,9 @@ it('creates every table with the expected primary key', function () {
 		'stream_statsd_state'         => 'receiver_id`,`host',
 		'stream_device_rules'         => 'id',
 		'stream_host_links'           => 'host',
+		'stream_statistics_history'   => 'time`,`provider_id',
+		'stream_poller_history'       => 'time`,`poller_id',
+		'stream_dashboard_cache'      => 'name',
 	));
 });
 

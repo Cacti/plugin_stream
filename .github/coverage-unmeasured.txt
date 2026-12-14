@@ -1,0 +1,15 @@
+# Production PHP files a unit process cannot load, so they never appear in the
+# Clover report. The shared plugin CI workflow exempts them from its changed-line
+# coverage gate. One path or glob per line, relative to the plugin root.
+
+global.php                     # plugin bootstrap loaded by Cacti core on page load
+includes/database.php          # install/upgrade schema bootstrap, only runs during a real install/upgrade
+poller_stream.php              # CLI poller entry point (require cli_check.php)
+stream_import_templates.php    # CLI entry point (require cli_check.php)
+stream_receiver.php            # receiver daemon entry point
+stream.php                     # HTTPS receiver entry point (chdir + require global.php)
+stream_*.php                   # web UI entry points (chdir + require auth.php); stream_dashboard.php's cards are rendered by StreamDashboardTest through includes/dashboard.php
+index.php                      # directory placeholder that only redirects
+**/index.php                   # directory placeholders that only redirect
+contrib/templates/export_templates.php # template build tool, run inside a scratch Cacti
+examples/receiver.php          # example script, not part of the runtime plugin

@@ -72,7 +72,9 @@ it('removes its settings and unused data input methods on uninstall, keeping tho
 	$writes = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => strpos($call['sql'], 'DELETE') === 0));
 
 	expect($writes[0]['sql'])->toContain("name LIKE 'stream\\_%'");
-	expect(array_column(array_slice($writes, 1), 'params'))->toBe(array(array(32), array(32)));
+	expect($writes[1]['sql'])->toContain('FROM settings_user');
+	expect($writes[1]['sql'])->toContain("name LIKE 'stream\\_dashboard\\_%'");
+	expect(array_column(array_slice($writes, 2), 'params'))->toBe(array(array(32), array(32)));
 
 	stream_test_reset_db();
 });

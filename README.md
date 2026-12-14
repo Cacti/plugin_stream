@@ -91,6 +91,7 @@ what it looks like, take [a tour of the Data Streams pages](#a-tour-of-the-data-
   * [How data finds its Receiver](#how-data-finds-its-receiver)
 * [Quick start: Telegraf over HTTPS](#quick-start-telegraf-over-https)
 * [A tour of the Data Streams pages](#a-tour-of-the-data-streams-pages)
+  * [The Dashboard](#the-dashboard)
 * [Permissions and settings](#permissions-and-settings)
 * [Documentation pages](#documentation-pages)
 * [Upgrading](#upgrading)
@@ -293,6 +294,7 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 
 | Page | What it is for |
 |------|----------------|
+| Dashboard | Cards of senders, Stream Devices, series, Receivers, data sources and the Stream poller, with trends over a timespan. 1.2.6. See [The Dashboard](#the-dashboard). |
 | Providers | Enable or disable each kind of sender and transport, and see what it has received. See [Providers and Receivers](#providers-and-receivers). |
 | Receivers | Configure where and how each Provider's data is accepted, with a Status pill for each. See [Configuring Receivers](docs/RECEIVERS.md). |
 | Devices | Every sender, its Device, its Data Collector and its state. Link senders to polled Devices or detach them. |
@@ -302,6 +304,40 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 | Device Metrics | Each metric each sender reports, and what it is used for. Opens on the first sender; choose All in the Device filter for every sender. Called Metrics before 1.2.3. |
 | All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. 1.2.3. |
 | API Keys | Generate API Keys for HTTP/HTTPS Receivers. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
+
+### The Dashboard
+
+**Data Streams > Dashboard**, the first page of the menu, shows the whole
+plugin at a glance on the Card API that Cacti 1.2.32 and later provide, so it
+follows the Cacti theme. Choose a **Provider** to see only its senders and
+series, a **Timespan** for the trends, and how often the cards **Refresh**.
+Drag cards to reorder them, remove the ones you do not need and add them back
+from **Add Card**; the layout is kept for each user. **Details** under a card
+opens the page it summarizes.
+
+| Card | Shows |
+|------|-------|
+| Overview | Senders, Stream Devices and those down, active and stored series, graphs, silent data sources and Receivers up |
+| Stream Devices | Stream Devices by status, and whether the Stream data of attached polled Devices arrives |
+| Sender Freshness | Senders by how long ago their data last arrived |
+| Graph Coverage | Stored series by whether a Graph Template graphs them |
+| Data Source Health | Stream data sources receiving, silent or never received |
+| Active Series, Active Senders | Trends per provider over the timespan |
+| Devices Up and Down | Stream Devices up and down after each Stream poller cycle |
+| Stream Poller | The Stream poller's run time against the polling interval, and each Data Collector's last cycle |
+| Receivers | Each Receiver's status, senders and series |
+| Senders by Provider, Series by Transport, Series Types | Breakdowns by provider (or by Receiver for one provider), transport, data source type and sender interval |
+| Device Automation | Whether Devices, graphs and attaching are automatic, Devices created this hour against the limit, and senders linked to existing Devices |
+| Top Classes, Top Senders | The classes with the most series, and the senders with the most metrics |
+| Graph Creation | Graphs created from Stream data, over the timespan and per Graph Template |
+| Data Collectors, Collector Events | Senders per Data Collector, Devices moving or needing attention, and moves and escalations over the timespan |
+| Late and Discarded Data | Batches that arrived late and values thrown away, and the Devices they came from |
+
+The trends start once the upgrade to 1.2.6 has run: the Stream poller records
+each cycle and keeps a little over 30 days. The cards that count every stored
+series read a summary the Stream poller rebuilds every five minutes, shown as
+"as of" in their description. See
+[Performance and scaling](docs/OPERATIONS.md#performance-and-scaling).
 
 **Data Streams > Receivers** shows whether each Receiver takes data now.
 
