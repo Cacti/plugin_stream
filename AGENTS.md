@@ -33,7 +33,8 @@ stream/                                        # Repository root (install to plu
 ├── examples/                                  # Sample stream provider payloads/configs
 ├── includes/                                  # Parsers, Boost, rules, status, collectors, attach, data queries,
 │                                              # graphs (data-driven creation), cache (shared), sql (chunked writes),
-│                                              # dashboard (cards) and dashboard_data (cached data, poller snapshot)
+│                                              # dashboard (cards), dashboard_data (cached data, poller snapshot)
+│                                              # and intropage (the cards as Intropage panels)
 ├── js/                                        # Dashboard adapter for Cacti's Card API controller (CactiCards)
 ├── locales/                                   # POT, .po and .mo files
 ├── resource/stream_queries/                   # Draft Stream Data Query XML (moves to Cacti's resource/)

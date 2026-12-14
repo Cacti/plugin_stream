@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-13 19:07-0500\n"
+"POT-Creation-Date: 2026-12-13 21:54-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -879,6 +879,27 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
+#: includes/intropage.php
+#, php-format
+msgid "The %s card of the Data Streams Dashboard."
+msgstr ""
+
+#: includes/intropage.php
+msgid "This Data Streams panel is no longer available."
+msgstr ""
+
+#: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
+msgstr ""
+
+#: includes/intropage.php setup.php stream_dashboard.php
+msgid "Data Streams Dashboard"
+msgstr ""
+
+#: includes/intropage.php
+msgid "You need the Data Stream Administration permission to view this panel."
+msgstr ""
+
 #: includes/status.php stream_receivers.php
 #, php-format
 msgid "%d Minute"
@@ -961,10 +982,6 @@ msgstr ""
 
 #: setup.php
 msgid "System Administration"
-msgstr ""
-
-#: setup.php
-msgid "Data Streams Dashboard"
 msgstr ""
 
 #: setup.php stream_providers.php
@@ -1299,6 +1316,10 @@ msgstr ""
 
 #: stream_api_keys.php
 msgid "No Stream API Keys"
+msgstr ""
+
+#: stream_dashboard.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
 msgstr ""
 
 #: stream_dashboard.php

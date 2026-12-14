@@ -31,6 +31,7 @@ require_once(__DIR__ . '/includes/data_query.php');
 require_once(__DIR__ . '/includes/graphs.php');
 require_once(__DIR__ . '/includes/status.php');
 require_once(__DIR__ . '/includes/dashboard_data.php');
+require_once(__DIR__ . '/includes/intropage.php');
 
 stream_require_core_support('The Stream poller');
 
@@ -53,6 +54,9 @@ $start    = microtime(true);
 
 /* the cycle this run belongs to, from when it started, for every row of the Dashboard's trends */
 $cycle    = stream_dashboard_cycle((int) $start);
+
+/* the main server's Dashboard tables, which the upgrade creates; a remote collector checks when it writes, on the main database */
+$dashboard = $config['poller_id'] == 1 && stream_dashboard_ready();
 
 if (cacti_sizeof($parms)) {
 	foreach ($parms as $parameter) {
@@ -115,7 +119,7 @@ if ($config['poller_id'] == 1) {
 
 	set_config_option('stream_poller_laststart', $start);
 
-	update_stream_statistics($cycle);
+	update_stream_statistics($dashboard ? $cycle : 0);
 
 	/* latest values of metrics that stopped arriving */
 	$purged = stream_metrics_last_purge();
@@ -180,8 +184,11 @@ if (stream_use_main_database()) {
 	$silent = stream_poller_output_silent((int) $config['poller_id']);
 
 	/* the Dashboard's whole-table aggregates, so its page views do not scan the tables */
-	if ($config['poller_id'] == 1) {
+	if ($config['poller_id'] == 1 && $dashboard) {
 		stream_dashboard_snapshot_refresh();
+
+		/* the Dashboard's Intropage panels stay registered; nothing is written while they are unchanged */
+		stream_intropage_sync();
 	}
 } else {
 	cacti_log(sprintf('NOTE: Data Collector %d is %s, so Stream Device status and data queries wait until it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
@@ -189,20 +196,15 @@ if (stream_use_main_database()) {
 
 $end = microtime(true);
 
-/* what this cycle did, for the Dashboard's trends; written where the main database is reachable */
+/* what this cycle did, for the Dashboard's trends; written on the main database, where readiness is checked */
 if (stream_use_main_database()) {
-	/* the stored status, after Cacti's failure and recovery counts, as the status cards show it */
-	$stored = stream_dashboard_collector_status((int) $config['poller_id']);
-
-	stream_dashboard_record_cycle($cycle, (int) $config['poller_id'], array(
+	stream_dashboard_record_poller($cycle, (int) $config['poller_id'], array(
 		'runtime'       => $end - $start,
 		'statsd'        => $statsd,
 		'reindexed'     => $reindexed,
 		'graph_devices' => $graphs['hosts'],
 		'graphs'        => $graphs['graphs'],
 		'purged'        => $purged,
-		'devices_up'    => $stored['up'],
-		'devices_down'  => $stored['down'],
 		'silent'        => $silent,
 		'moved'         => $collectors['moved'],
 		'escalated'     => $collectors['escalated'],
@@ -248,7 +250,9 @@ function stream_maintenance() {
 		WHERE time < UNIX_TIMESTAMP() - 2592000');
 
 	/* the Dashboard's trends beyond its longest timespan */
-	stream_dashboard_purge();
+	if (stream_dashboard_ready()) {
+		stream_dashboard_purge();
+	}
 
 	/* graphs of deleted Devices; a deleted graph of an existing Device stays recorded, so it is not created again */
 	db_execute('DELETE g

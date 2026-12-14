@@ -83,6 +83,24 @@ function stream_dashboard_interval(): int {
 }
 
 /**
+ * Whether the Dashboard's tables exist.  They are created by the plugin's
+ * upgrade, which runs from a web page, so until then the Stream poller
+ * records no trends and the Dashboard shows no cards, instead of failing on
+ * the missing tables.
+ *
+ * @return bool True when all of them exist.
+ */
+function stream_dashboard_ready(): bool {
+	foreach (array('stream_statistics_history', 'stream_poller_history', 'stream_dashboard_cache') as $table) {
+		if (!db_table_exists($table)) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/**
  * The cycle a time belongs to: the start of its polling interval, so the
  * rows every Data Collector records for one cycle share their time.
  *
@@ -954,6 +972,40 @@ function stream_dashboard_record_statistics(int $time, array $stats): void {
 			devices_unmanaged = VALUES(devices_unmanaged),
 			classes = VALUES(classes),
 			metrics = VALUES(metrics)');
+}
+
+/**
+ * Records a Data Collector's Stream poller cycle, with the stored status of
+ * its Stream Devices.  Readiness is checked here, on the database the row is
+ * written to: a remote collector's CLI only reaches the main server after
+ * stream_use_main_database() switched it, and the plugin's tables are not
+ * replicated to collectors.  Until the upgrade has created the tables,
+ * nothing is written and a note is logged once an hour.
+ *
+ * @param int   $cycle     The cycle, aligned to the polling interval.
+ * @param int   $poller_id The Data Collector.
+ * @param array $data      What the cycle did (see stream_dashboard_record_cycle()).
+ *
+ * @return bool True when the cycle was recorded.
+ */
+function stream_dashboard_record_poller(int $cycle, int $poller_id, array $data): bool {
+	if (!stream_dashboard_ready()) {
+		if (!function_exists('debounce_run_notification') || debounce_run_notification('stream_dashboard_not_ready_' . $poller_id, 3600)) {
+			cacti_log(sprintf('NOTE: The Data Streams Dashboard tables do not exist yet, so Data Collector %d records no Dashboard trends until the plugin upgrade runs.  Opening any Data Streams page runs it.', $poller_id), false, 'STREAM');
+		}
+
+		return false;
+	}
+
+	// the stored status, after Cacti's failure and recovery counts, as the status cards show it
+	$stored = stream_dashboard_collector_status($poller_id);
+
+	stream_dashboard_record_cycle($cycle, $poller_id, array_merge($data, array(
+		'devices_up'   => $stored['up'],
+		'devices_down' => $stored['down'],
+	)));
+
+	return true;
 }
 
 /**

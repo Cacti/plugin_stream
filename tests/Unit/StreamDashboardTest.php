@@ -158,6 +158,7 @@ function stream_test_dashboard_data(): void {
 		array('/FROM stream_providers\s+ORDER BY name/', array(
 			array('id' => '1', 'name' => 'Telegraf HTTP/HTTPS', 'provider' => 'telegraf', 'method' => 'http', 'enabled' => 'on'),
 			array('id' => '2', 'name' => 'Tasmota MQTT', 'provider' => 'tasmota', 'method' => 'mqtt', 'enabled' => 'on'),
+			array('id' => '3', 'name' => 'StatsD UDP', 'provider' => 'statsd', 'method' => 'udp', 'enabled' => ''),
 		)),
 		array('/FROM stream_hosts\s+GROUP BY provider_id/', array(
 			array('provider_id' => '1', 'poller_id' => '1', 'receiver_id' => '1', 'managed' => '1', 'fresh' => 'm1', 'senders' => '5', 'metrics' => '200', 'records' => '200'),
@@ -493,6 +494,9 @@ it('prints the toolbar, the user\'s cards and the controller start-up', function
 	expect($html)->toContain('data-provider="1"')->toContain('data-span="3600"')->toContain('data-refresh="60"');
 	expect($html)->toContain('<option value="devices">Stream Devices</option>');
 	expect($html)->toContain('<option value="1" selected>Telegraf HTTP/HTTPS</option>');
+	expect($html)->toContain('<option value="2">Tasmota MQTT</option>');
+	expect($html)->not->toContain('StatsD UDP');
+	expect($html)->toMatch('/<div class="ccRefresh"><label[^>]*for="stream_dashboard_refresh"[^>]*>Refresh<\/label><select id="stream_dashboard_refresh"[^>]*>.*<\/select><button type="button" id="stream_dashboard_refresh_now"/s');
 	expect($html)->toContain('streamDashboardInit({');
 	expect($html)->toContain('stream_dashboard.js?v=');
 });
@@ -583,4 +587,36 @@ it('leaves out the Devices the viewer may not see from the lists that name them'
 	expect(stream_dashboard_render_card('senders', $ctx))->toContain('plug7');
 	expect(stream_dashboard_render_card('ingest', $ctx))->not->toContain('streamDashTable');
 	expect(stream_dashboard_render_card('events', $ctx))->toContain('#9');
+});
+
+it('is ready only once the upgrade has created every Dashboard table', function () {
+	$GLOBALS['__test_tables'] = array('stream_statistics_history' => true, 'stream_poller_history' => true);
+
+	expect(stream_dashboard_ready())->toBeFalse();
+
+	$GLOBALS['__test_tables']['stream_dashboard_cache'] = true;
+
+	expect(stream_dashboard_ready())->toBeTrue();
+});
+
+it('checks the Dashboard tables when a collector writes its cycle, on the database it writes to', function () {
+	$GLOBALS['__test_cacti_log'] = array();
+
+	// a remote collector's local database has none of the plugin's tables
+	$GLOBALS['__test_tables'] = array();
+
+	expect(stream_dashboard_record_poller(600, 2, array('runtime' => 1.5)))->toBeFalse();
+	expect(array_filter($GLOBALS['__test_db_calls'], fn ($call) => str_contains($call['sql'] ?? '', 'stream_poller_history')))->toBeEmpty();
+	expect(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('Data Collector 2 records no Dashboard trends');
+
+	// the main database, which stream_use_main_database() switched to, has them
+	$GLOBALS['__test_tables']    = array('stream_statistics_history' => true, 'stream_poller_history' => true, 'stream_dashboard_cache' => true);
+	$GLOBALS['__test_db_routes'] = array(array('/AS up,/', array('up' => '4', 'down' => '2')));
+
+	expect(stream_dashboard_record_poller(600, 2, array('runtime' => 1.5, 'graphs' => 1)))->toBeTrue();
+
+	$cycle = end($GLOBALS['__test_db_calls']);
+
+	expect($cycle['sql'])->toContain('REPLACE INTO stream_poller_history');
+	expect($cycle['params'])->toBe(array(600, 2, 1.5, 0, 0, 0, 1, 0, 4, 2, 0, 0, 0));
 });
