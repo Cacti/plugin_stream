@@ -32,7 +32,9 @@ stream/                                        # Repository root (install to plu
 ├── docs/                                      # User documentation linked from README.md; screenshots in docs/images/
 ├── examples/                                  # Sample stream provider payloads/configs
 ├── includes/                                  # Parsers, Boost, rules, status, collectors, attach, data queries,
-│                                              # graphs (data-driven creation), cache (shared), sql (chunked writes)
+│                                              # graphs (data-driven creation), cache (shared), sql (chunked writes),
+│                                              # dashboard (cards) and dashboard_data (cached data, poller snapshot)
+├── js/                                        # Dashboard adapter for Cacti's Card API controller (CactiCards)
 ├── locales/                                   # POT, .po and .mo files
 ├── resource/stream_queries/                   # Draft Stream Data Query XML (moves to Cacti's resource/)
 ├── service/                                   # Receiver service/process management assets
@@ -41,6 +43,7 @@ stream/                                        # Repository root (install to plu
 ├── global.php                                 # Shared bootstrap/constants
 ├── poller_stream.php                          # Per-cycle Stream poller (CLI)
 ├── stream.php                                 # HTTPS receiver endpoint
+├── stream_dashboard.php                       # Dashboard: Card API cards and their ajax endpoints
 ├── stream_data_sources.php                    # Stream data source status (silence)
 ├── stream_devices.php                         # Senders, collector state, attach/link
 ├── stream_import_templates.php                # Imports templates/ in the background after install (CLI)
@@ -126,7 +129,7 @@ api_plugin_register_hook('stream', 'draw_navigation_text',  'stream_draw_navigat
 api_plugin_register_hook('stream', 'config_settings',       'stream_config_settings',      'setup.php');
 api_plugin_register_hook('stream', 'poller_bottom',         'stream_poller_bottom',        'setup.php');
 
-api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_metrics_inbound.php,stream_templates.php', __('Data Stream Administration', 'stream'), 1);
+api_plugin_register_realm('stream', 'stream_dashboard.php,stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_metrics_inbound.php,stream_templates.php,stream_api_keys.php', __('Data Stream Administration', 'stream'), 1);
 ```
 
 ### Auto-Discovery
@@ -143,6 +146,7 @@ The receive path runs for every batch: `stream.php` once per HTTPS POST in a web
 - **Index** what the poller reads: `stream_metrics_last` is read by `graphed, host_id`, `host_id` and `last_observed`, never by full scans each cycle. Bound growth with the purge (`stream_metrics_last_purge()`, chunked `DELETE ... LIMIT`) and keep whole-table work hourly or daily.
 - **Know who sees a change.** A web request can clear APCu entries for web workers; a CLI process and a long running receiver read their own memory first, so their changes, and changes they must see, wait for the TTL. Keep TTLs short where a stale answer drops data.
 - **Bound per-cycle work**: graph creation looks at no more than `STREAM_GRAPH_HOSTS_PER_RUN` Devices per cycle.
+- **Dashboard reads are cached**: a Data Streams > Dashboard card never scans `stream_metrics_last` or the data sources itself. Whole-table aggregates go in `stream_dashboard_snapshot_build()` (`includes/dashboard_data.php`), which the main server's Stream poller rebuilds every `STREAM_DASHBOARD_SNAPSHOT_INTERVAL` into `stream_dashboard_cache`; trends read `stream_statistics_history` / `stream_poller_history` by time; and every data set a card reads goes through `stream_cache_get()` with `STREAM_DASHBOARD_TTL`. Charts use Cacti's `card_*()` helpers, which Cacti 1.2.32 and develop ship, rather than plugin copies.
 - **Serialize Device creation** per sender with `GET_LOCK()`, and look the sender up again inside the lock.
 - Boost stores every sample; a 10 second sender into a 1 minute data source is six Boost rows per minute. Mention it wherever sender intervals are documented.
 

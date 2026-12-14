@@ -181,12 +181,14 @@ $unmeasured_allowlist = [
 	'stream_data_sources.php', // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_rules.php',       // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_api_keys.php',    // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_dashboard.php',   // web UI entry point (chdir + require auth.php); its cards are rendered by StreamDashboardTest through includes/dashboard.php
 	'stream_import_templates.php', // CLI entry point (require cli_check.php); not loadable in the isolated unit process
 	'index.php',              // directory placeholder that only redirects; no logic
 	'locales/index.php',      // directory placeholder that only redirects; no logic
 	'locales/LC_MESSAGES/index.php', // directory placeholder that only redirects; no logic
 	'service/index.php',      // directory placeholder that only redirects; no logic
 	'css/index.php',          // directory placeholder that only redirects; no logic
+	'js/index.php',           // directory placeholder that only redirects; no logic
 	'docs/index.php',         // directory placeholder that only redirects; no logic
 	'docs/images/index.php',  // directory placeholder that only redirects; no logic
 	'contrib/templates/export_templates.php', // template build tool, run by build_templates.sh inside a scratch Cacti

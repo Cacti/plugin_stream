@@ -55,6 +55,7 @@ it('splices the Data Streams submenu in right after Data Collection', function (
 		->toBe(array_search(__('Data Collection'), $keys) + 1);
 
 	expect($menu[__('Data Streams')])->toHaveKey('plugins/stream/stream_providers.php');
+	expect(array_key_first($menu[__('Data Streams')]))->toBe('plugins/stream/stream_dashboard.php');
 	expect($menu_glyphs[__('Data Streams', 'stream')])->toBe('fa fa-water');
 });
 
@@ -67,6 +68,7 @@ it('augments roles with every stream admin page', function () {
 
 	expect($GLOBALS['__test_auth_augment_roles_calls'])->toHaveCount(1);
 	expect($GLOBALS['__test_auth_augment_roles_calls'][0]['files'])->toEqualCanonicalizing(array(
+		'stream_dashboard.php',
 		'stream_receivers.php',
 		'stream_providers.php',
 		'stream_templates.php',

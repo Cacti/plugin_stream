@@ -596,24 +596,6 @@ function stream_metrics_template_states(): array {
 }
 
 /**
- * The SQL expression of a metric's template state.  An ignored metric that
- * a Graph Template graphs anyway is still shown as Graphed.
- *
- * @return string The expression, on stream_metrics_last AS smu joined by
- *                stream_metrics_ignored_join().
- */
-function stream_metrics_template_sql(): string {
-	return 'CASE
-		WHEN smi.provider IS NOT NULL AND (smu.host_id = 0 OR smu.template_state <> ' . STREAM_TEMPLATE_ASSOCIATED . ') THEN "ignored"
-		WHEN smu.host_id = 0 THEN "no_device"
-		WHEN smu.template_state = ' . STREAM_TEMPLATE_NONE . ' THEN "no_template"
-		WHEN smu.template_state = ' . STREAM_TEMPLATE_UNASSOCIATED . ' THEN "not_associated"
-		WHEN smu.template_state = ' . STREAM_TEMPLATE_ASSOCIATED . ' THEN "associated"
-		ELSE "unchecked"
-		END';
-}
-
-/**
  * How many metrics are in each template state.
  *
  * @return array State => count.
