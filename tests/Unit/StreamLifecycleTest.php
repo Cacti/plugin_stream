@@ -47,6 +47,14 @@ it('parses the plugin INFO file into an info array', function () {
 	expect($info['name'])->toBe('stream');
 });
 
+it('declares the Cacti floor in INFO as a bare version that Cacti 1.2 can compare', function () {
+	// Cacti 1.2 passes compat straight to cacti_version_compare(), which does not
+	// parse an operator, so ">=1.2.32" read as lower than every release.
+	$info = parse_ini_file(__DIR__ . '/../../INFO', true, INI_SCANNER_RAW);
+
+	expect($info['info']['compat'])->toBe('1.2.32');
+});
+
 it('does not error on uninstall', function () {
 	expect(fn () => plugin_stream_uninstall())->not->toThrow(Throwable::class);
 });
