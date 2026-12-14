@@ -22,6 +22,14 @@
  +-------------------------------------------------------------------------+
 */
 
+/*
+ * The version of the schema this file creates, which must equal the version
+ * in INFO.  plugin_stream_check_upgrade() only upgrades when it does, so a
+ * request still running the previous version's schema code from PHP's
+ * opcode cache cannot record the new version as upgraded.
+ */
+const STREAM_DATABASE_VERSION = '1.2.7';
+
 /**
  * Returns a copy of a table definition with its array primary key
  * normalized to the backtick-joined scalar form that

@@ -83,6 +83,24 @@ function stream_dashboard_interval(): int {
 }
 
 /**
+ * Whether the Dashboard's tables exist.  They are created by the plugin's
+ * upgrade, which runs from a web page, so until then the Stream poller
+ * records no trends and the Dashboard shows no cards, instead of failing on
+ * the missing tables.
+ *
+ * @return bool True when all of them exist.
+ */
+function stream_dashboard_ready(): bool {
+	foreach (array('stream_statistics_history', 'stream_poller_history', 'stream_dashboard_cache') as $table) {
+		if (!db_table_exists($table)) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/**
  * The cycle a time belongs to: the start of its polling interval, so the
  * rows every Data Collector records for one cycle share their time.
  *

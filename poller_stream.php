@@ -54,6 +54,9 @@ $start    = microtime(true);
 /* the cycle this run belongs to, from when it started, for every row of the Dashboard's trends */
 $cycle    = stream_dashboard_cycle((int) $start);
 
+/* the Dashboard's tables exist once the plugin's upgrade has run; until then its work waits */
+$dashboard = stream_dashboard_ready();
+
 if (cacti_sizeof($parms)) {
 	foreach ($parms as $parameter) {
 		if (strpos($parameter, '=')) {
@@ -115,7 +118,7 @@ if ($config['poller_id'] == 1) {
 
 	set_config_option('stream_poller_laststart', $start);
 
-	update_stream_statistics($cycle);
+	update_stream_statistics($dashboard ? $cycle : 0);
 
 	/* latest values of metrics that stopped arriving */
 	$purged = stream_metrics_last_purge();
@@ -180,7 +183,7 @@ if (stream_use_main_database()) {
 	$silent = stream_poller_output_silent((int) $config['poller_id']);
 
 	/* the Dashboard's whole-table aggregates, so its page views do not scan the tables */
-	if ($config['poller_id'] == 1) {
+	if ($config['poller_id'] == 1 && $dashboard) {
 		stream_dashboard_snapshot_refresh();
 	}
 } else {
@@ -190,7 +193,7 @@ if (stream_use_main_database()) {
 $end = microtime(true);
 
 /* what this cycle did, for the Dashboard's trends; written where the main database is reachable */
-if (stream_use_main_database()) {
+if ($dashboard && stream_use_main_database()) {
 	/* the stored status, after Cacti's failure and recovery counts, as the status cards show it */
 	$stored = stream_dashboard_collector_status((int) $config['poller_id']);
 
@@ -248,7 +251,9 @@ function stream_maintenance() {
 		WHERE time < UNIX_TIMESTAMP() - 2592000');
 
 	/* the Dashboard's trends beyond its longest timespan */
-	stream_dashboard_purge();
+	if (stream_dashboard_ready()) {
+		stream_dashboard_purge();
+	}
 
 	/* graphs of deleted Devices; a deleted graph of an existing Device stays recorded, so it is not created again */
 	db_execute('DELETE g

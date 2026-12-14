@@ -24,6 +24,36 @@
 
 require_once(__DIR__ . '/includes/core.php');
 
+/*
+ * The version of the code in this file, which must equal the version in INFO.
+ * The upgrade only runs when it does, so a request that still runs the code
+ * of the previous version from PHP's opcode cache, or from a copy still in
+ * progress, cannot record the new version as upgraded.
+ */
+const STREAM_SETUP_VERSION = '1.2.7';
+
+/**
+ * The plugin's web pages, which make up its realm.  Each of them, besides
+ * Cacti's console and plugin pages, runs the upgrade check, so the first
+ * page opened after new files are copied in upgrades the plugin.
+ *
+ * @return array The page file names.
+ */
+function stream_realm_files(): array {
+	return array(
+		'stream_dashboard.php',
+		'stream_providers.php',
+		'stream_receivers.php',
+		'stream_devices.php',
+		'stream_data_sources.php',
+		'stream_rules.php',
+		'stream_metrics.php',
+		'stream_metrics_inbound.php',
+		'stream_templates.php',
+		'stream_api_keys.php',
+	);
+}
+
 /**
  * Return the CSP nonce attribute for inline <script> tags, safely across
  * Cacti versions. Newer Cacti releases enforce a Content-Security-Policy that
@@ -84,7 +114,12 @@ function plugin_stream_install() {
  * @return void
  */
 function stream_setup_realm() {
-	api_plugin_register_realm('stream', 'stream_dashboard.php,stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_metrics_inbound.php,stream_templates.php,stream_api_keys.php', __('Data Stream Administration', 'stream'), 1);
+	api_plugin_register_realm('stream', implode(',', stream_realm_files()), __('Data Stream Administration', 'stream'), 1);
+
+	// Cacti read the realms at the start of this request; read them again so the page being opened is in it
+	if (function_exists('api_plugin_load_realms')) {
+		api_plugin_load_realms();
+	}
 }
 
 /**
@@ -192,7 +227,11 @@ function plugin_stream_upgrade() {
  * stream_schema_version setting is written only once the upgrade finishes,
  * so an upgrade cut off part way, such as by a request timeout while an
  * index is built, runs again on the next request. One process upgrades at
- * a time. Only runs on plugins.php/stream.php/index.php. Called from
+ * a time. It only runs when the code PHP runs is the version INFO names: a
+ * request still running the previous version's code from the opcode cache,
+ * or from a copy in progress, leaves the upgrade to a later request instead
+ * of recording the new version over the old schema. Runs on plugins.php,
+ * index.php, stream.php and every page of the plugin. Called from
  * plugin_stream_check_config()/plugin_stream_upgrade() and from
  * stream_config_arrays() on every relevant page load.
  *
@@ -201,7 +240,7 @@ function plugin_stream_upgrade() {
 function plugin_stream_check_upgrade() {
 	global $config;
 
-	$files = array('plugins.php', 'stream.php', 'index.php');
+	$files = array_merge(array('plugins.php', 'stream.php', 'index.php'), stream_realm_files());
 	if (!in_array(basename(get_current_page()), $files)) {
 		return;
 	}
@@ -216,6 +255,16 @@ function plugin_stream_check_upgrade() {
 		array('stream'));
 
 	if ($current == $old && read_config_option('stream_schema_version', true) == $current) {
+		return;
+	}
+
+	$running = stream_running_versions();
+
+	if ($running['setup'] !== $current || $running['database'] !== $current) {
+		if (!function_exists('debounce_run_notification') || debounce_run_notification('stream_upgrade_stale_code', 300)) {
+			cacti_log(sprintf('NOTE: Stream plugin files are version %s, but PHP still runs the code of version %s (setup.php) and %s (includes/database.php).  The upgrade waits until PHP loads the new code.', $current, $running['setup'], $running['database']), false, 'STREAM');
+		}
+
 		return;
 	}
 
@@ -258,6 +307,20 @@ function plugin_stream_check_upgrade() {
 	set_config_option('stream_schema_version', $current);
 
 	db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array('cacti_stream_upgrade'));
+}
+
+/**
+ * The versions of the upgrade code PHP runs: setup.php's, and that of
+ * includes/database.php, which holds the schema.  A file PHP still runs
+ * from before these versions existed has none, shown as 'unknown'.
+ *
+ * @return array setup and database.
+ */
+function stream_running_versions(): array {
+	return array(
+		'setup'    => STREAM_SETUP_VERSION,
+		'database' => defined('STREAM_DATABASE_VERSION') ? (string) STREAM_DATABASE_VERSION : 'unknown',
+	);
 }
 
 /**
@@ -330,7 +393,7 @@ function stream_config_arrays() {
 	$menu = $menu2;
 
 	if (function_exists('auth_augment_roles')) {
-		auth_augment_roles(__('System Administration'), array('stream_dashboard.php', 'stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_data_sources.php', 'stream_rules.php', 'stream_metrics.php', 'stream_metrics_inbound.php', 'stream_api_keys.php'));
+		auth_augment_roles(__('System Administration'), stream_realm_files());
 	}
 
 	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';

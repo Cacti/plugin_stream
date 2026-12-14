@@ -55,6 +55,27 @@ if (!isset(stream_dashboard_spans()[$span])) {
 	$span = 86400;
 }
 
+// Its tables are created by the plugin's upgrade, which a request still running the old code leaves to a later one
+if (!stream_dashboard_ready()) {
+	$message = __('The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds.', 'stream');
+
+	if (get_request_var('action') != '') {
+		stream_dashboard_json(array('error' => $message));
+
+		exit;
+	}
+
+	top_header();
+
+	html_start_box(__('Data Streams Dashboard', 'stream'), '100%', '', '3', 'center', '');
+	print '<tr><td><em>' . html_escape($message) . '</em></td></tr>';
+	html_end_box();
+
+	bottom_footer();
+
+	exit;
+}
+
 switch (get_request_var('action')) {
 	case 'card':
 		stream_dashboard_json(stream_dashboard_ajax_card($provider, $span));

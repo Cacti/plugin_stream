@@ -584,3 +584,13 @@ it('leaves out the Devices the viewer may not see from the lists that name them'
 	expect(stream_dashboard_render_card('ingest', $ctx))->not->toContain('streamDashTable');
 	expect(stream_dashboard_render_card('events', $ctx))->toContain('#9');
 });
+
+it('is ready only once the upgrade has created every Dashboard table', function () {
+	$GLOBALS['__test_tables'] = array('stream_statistics_history' => true, 'stream_poller_history' => true);
+
+	expect(stream_dashboard_ready())->toBeFalse();
+
+	$GLOBALS['__test_tables']['stream_dashboard_cache'] = true;
+
+	expect(stream_dashboard_ready())->toBeTrue();
+});
