@@ -51,6 +51,9 @@ $debug    = false;
 $force    = false;
 $start    = microtime(true);
 
+/* the cycle this run belongs to, from when it started, for every row of the Dashboard's trends */
+$cycle    = stream_dashboard_cycle((int) $start);
+
 if (cacti_sizeof($parms)) {
 	foreach ($parms as $parameter) {
 		if (strpos($parameter, '=')) {
@@ -112,7 +115,7 @@ if ($config['poller_id'] == 1) {
 
 	set_config_option('stream_poller_laststart', $start);
 
-	update_stream_statistics(stream_dashboard_cycle($start));
+	update_stream_statistics($cycle);
 
 	/* latest values of metrics that stopped arriving */
 	$purged = stream_metrics_last_purge();
@@ -188,15 +191,18 @@ $end = microtime(true);
 
 /* what this cycle did, for the Dashboard's trends; written where the main database is reachable */
 if (stream_use_main_database()) {
-	stream_dashboard_record_cycle(stream_dashboard_cycle(time()), (int) $config['poller_id'], array(
+	/* the stored status, after Cacti's failure and recovery counts, as the status cards show it */
+	$stored = stream_dashboard_collector_status((int) $config['poller_id']);
+
+	stream_dashboard_record_cycle($cycle, (int) $config['poller_id'], array(
 		'runtime'       => $end - $start,
 		'statsd'        => $statsd,
 		'reindexed'     => $reindexed,
 		'graph_devices' => $graphs['hosts'],
 		'graphs'        => $graphs['graphs'],
 		'purged'        => $purged,
-		'devices_up'    => $status['up'],
-		'devices_down'  => $status['down'],
+		'devices_up'    => $stored['up'],
+		'devices_down'  => $stored['down'],
 		'silent'        => $silent,
 		'moved'         => $collectors['moved'],
 		'escalated'     => $collectors['escalated'],

@@ -51,6 +51,12 @@ beforeAll(function () {
 		}
 	}
 
+	if (!function_exists('is_device_allowed')) {
+		function is_device_allowed($host_id, $user = 0) {
+			return !in_array((int) $host_id, $GLOBALS['__test_denied_devices'] ?? array(), true);
+		}
+	}
+
 	require_once __DIR__ . '/../../setup.php';
 	require_once __DIR__ . '/../../includes/dashboard.php';
 
@@ -205,7 +211,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-	unset($GLOBALS['__test_tables'], $GLOBALS['__test_user_settings']);
+	unset($GLOBALS['__test_tables'], $GLOBALS['__test_user_settings'], $GLOBALS['__test_denied_devices']);
 
 	stream_test_reset_db();
 });
@@ -489,4 +495,92 @@ it('prints the toolbar, the user\'s cards and the controller start-up', function
 	expect($html)->toContain('<option value="1" selected>Telegraf HTTP/HTTPS</option>');
 	expect($html)->toContain('streamDashboardInit({');
 	expect($html)->toContain('stream_dashboard.js?v=');
+});
+
+it('classifies series with the template state All Metrics and Device Metrics use, ignored before No Device', function () {
+	$seen = '';
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/AS fresh,\s+COUNT\(\*\) AS total/', function ($sql) use (&$seen) {
+			$seen = $sql;
+
+			return array();
+		}),
+	);
+
+	stream_dashboard_snapshot_build();
+
+	expect($seen)->toContain(stream_metrics_template_sql() . ' AS state');
+	expect(strpos($seen, '"ignored"'))->toBeLessThan(strpos($seen, '"no_device"'));
+});
+
+it('leaves Devices marked for deletion out of the status counts and the data source health', function () {
+	$queries = array();
+
+	$GLOBALS['__test_columns'] = array('host.stream_availability' => true, 'host.stream_state' => true, 'host.stream_state_time' => true);
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM host AS h|FROM data_local AS dl/', function ($sql) use (&$queries) {
+			$queries[] = $sql;
+
+			return array();
+		}),
+	);
+
+	stream_dashboard_devices(0);
+	stream_dashboard_snapshot_build();
+
+	expect($queries)->toHaveCount(3);
+
+	foreach ($queries as $sql) {
+		expect($sql)->toMatch('/h\.deleted = ["\']{2}/');
+	}
+});
+
+it('records the stored status of a Data Collector\'s Stream Devices, not the raw receive checks', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/AS up,\s+COALESCE\(SUM\(status = \?\), 0\) AS down\s+FROM host/', function ($sql, $params) {
+			expect($params)->toBe(array(HOST_UP, HOST_DOWN, 2, AVAIL_STREAM));
+			expect($sql)->toContain('deleted = ""');
+
+			return array('up' => '7', 'down' => '1');
+		}),
+	);
+
+	expect(stream_dashboard_collector_status(2))->toBe(array('up' => 7, 'down' => 1));
+
+	$GLOBALS['__test_db_routes'] = array();
+
+	expect(stream_dashboard_collector_status(2))->toBe(array('up' => 0, 'down' => 0));
+});
+
+it('keeps the translated Receiver statuses apart per language', function () {
+	stream_test_dashboard_data();
+
+	stream_dashboard_receivers();
+
+	$locale = defined('CACTI_LOCALE') ? (string) CACTI_LOCALE : '';
+
+	stream_cache_fetch('dashboard', 'receivers:' . $locale, $found);
+
+	expect($found)->toBeTrue();
+
+	stream_cache_fetch('dashboard', 'receivers', $unkeyed);
+
+	expect($unkeyed)->toBeFalse();
+});
+
+it('leaves out the Devices the viewer may not see from the lists that name them', function () {
+	stream_test_dashboard_data();
+
+	$GLOBALS['__test_denied_devices'] = array(3);
+
+	$ctx = stream_dashboard_context(0, 86400);
+
+	foreach (array('senders', 'events', 'ingest') as $key) {
+		expect(stream_dashboard_render_card($key, $ctx))->not->toContain('Web &lt;1&gt;');
+	}
+
+	expect(stream_dashboard_render_card('senders', $ctx))->toContain('plug7');
+	expect(stream_dashboard_render_card('ingest', $ctx))->not->toContain('streamDashTable');
+	expect(stream_dashboard_render_card('events', $ctx))->toContain('#9');
 });

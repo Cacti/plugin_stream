@@ -232,6 +232,20 @@ function stream_dashboard_method_name(string $method): string {
 }
 
 /**
+ * Whether the viewer may see a Device by name.  The ranked lists are cached
+ * once for every viewer, so the rows of Devices a viewer may not see are left
+ * out when the card is drawn, as Device Metrics and Data Sources do; a sender
+ * without a Device has no Device permission to check.
+ *
+ * @param mixed $host_id The Device, 0 for none.
+ *
+ * @return bool True when the row may be shown.
+ */
+function stream_dashboard_device_allowed($host_id): bool {
+	return (int) $host_id <= 0 || is_device_allowed((int) $host_id);
+}
+
+/**
  * A table inside a card.
  *
  * @param array $headers Header => true for a numeric column.
@@ -977,6 +991,10 @@ function stream_dashboard_body_senders(array $ctx): string {
 	$rows    = array();
 
 	foreach ($senders as $s) {
+		if (!stream_dashboard_device_allowed($s['host_id'])) {
+			continue;
+		}
+
 		$age    = (int) $s['age'];
 		$rows[] = array(
 			'label'    => (string) ($s['description'] ?? '') !== '' ? (string) $s['description'] : (string) $s['host'],
@@ -1095,6 +1113,10 @@ function stream_dashboard_body_events(array $ctx): string {
 		$rows    = array();
 
 		foreach ($data['recent'] as $e) {
+			if (!stream_dashboard_device_allowed($e['host_id'])) {
+				continue;
+			}
+
 			$event  = $e['event'] == 'move' ? __('Moved', 'stream') : ($e['event'] == 'resolved' ? __('Resolved', 'stream') : ($states[$e['event']][0] ?? $e['event']));
 			$rows[] = array(
 				html_escape(date('M j H:i', (int) $e['time'])),
@@ -1104,7 +1126,7 @@ function stream_dashboard_body_events(array $ctx): string {
 			);
 		}
 
-		$html .= stream_dashboard_table(array(__('Time', 'stream') => false, __('Device', 'stream') => false, __('Event', 'stream') => false, __('To', 'stream') => false), $rows);
+		$html .= cacti_sizeof($rows) ? stream_dashboard_table(array(__('Time', 'stream') => false, __('Device', 'stream') => false, __('Event', 'stream') => false, __('To', 'stream') => false), $rows) : '';
 	}
 
 	return $html;
@@ -1135,6 +1157,10 @@ function stream_dashboard_body_ingest(array $ctx): string {
 		$rows    = array();
 
 		foreach ($data['offenders'] as $o) {
+			if (!stream_dashboard_device_allowed($o['host_id'])) {
+				continue;
+			}
+
 			$rows[] = array(
 				html_escape((string) ($o['description'] ?? '') !== '' ? (string) $o['description'] : '#' . $o['host_id']),
 				html_escape($pollers[$o['poller_id']] ?? '#' . $o['poller_id']),
@@ -1143,7 +1169,7 @@ function stream_dashboard_body_ingest(array $ctx): string {
 			);
 		}
 
-		$html .= stream_dashboard_table(array(__('Device', 'stream') => false, __('Data Collector', 'stream') => false, __('Late', 'stream') => true, __('Discarded', 'stream') => true), $rows);
+		$html .= cacti_sizeof($rows) ? stream_dashboard_table(array(__('Device', 'stream') => false, __('Data Collector', 'stream') => false, __('Late', 'stream') => true, __('Discarded', 'stream') => true), $rows) : '';
 	}
 
 	return $html;

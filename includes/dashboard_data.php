@@ -353,6 +353,7 @@ function stream_dashboard_devices(int $provider): array {
 		$stream = db_fetch_assoc_prepared("SELECT h.status, h.disabled, COUNT(*) AS total
 			FROM host AS h
 			WHERE h.availability_method = ?
+			AND h.deleted = ''
 			$sql_where
 			GROUP BY h.status, h.disabled",
 			$sql_params);
@@ -369,6 +370,7 @@ function stream_dashboard_devices(int $provider): array {
 			$attached = array_rekey(db_fetch_assoc_prepared('SELECT h.stream_state, COUNT(*) AS total
 				FROM host AS h
 				WHERE h.availability_method != ?
+				AND h.deleted = ""
 				AND h.id IN (
 					SELECT host_id
 					FROM stream_hosts
@@ -391,7 +393,10 @@ function stream_dashboard_devices(int $provider): array {
  *               records, age, status, status_class and status_title.
  */
 function stream_dashboard_receivers(): array {
-	return stream_cache_get('dashboard', 'receivers', STREAM_DASHBOARD_TTL, function () {
+	// the statuses are translated, so each language has its own entry
+	$locale = defined('CACTI_LOCALE') ? (string) CACTI_LOCALE : '';
+
+	return stream_cache_get('dashboard', stream_dashboard_key('receivers', array($locale)), STREAM_DASHBOARD_TTL, function () {
 		$receivers = db_fetch_assoc('SELECT sr.*, sp.method, sp.provider, sp.enabled AS provider_enabled,
 			TIMESTAMPDIFF(SECOND, sr.last_observed, NOW()) AS age
 			FROM stream_receivers AS sr
@@ -717,14 +722,7 @@ function stream_dashboard_snapshot_build(): array {
 	$snapshot['time'] = time();
 
 	$rows = db_fetch_assoc('SELECT smu.provider_id,
-		CASE
-			WHEN smu.host_id = 0 THEN "no_device"
-			WHEN smu.template_state = ' . STREAM_TEMPLATE_ASSOCIATED . ' THEN "associated"
-			WHEN smi.provider IS NOT NULL THEN "ignored"
-			WHEN smu.template_state = ' . STREAM_TEMPLATE_UNASSOCIATED . ' THEN "not_associated"
-			WHEN smu.template_state = ' . STREAM_TEMPLATE_NONE . ' THEN "no_template"
-			ELSE "unchecked"
-		END AS state,
+		' . stream_metrics_template_sql() . ' AS state,
 		IF(smu.dstype = "", "UNKNOWN", UPPER(smu.dstype)) AS dstype,
 		smu.interval_time,
 		CASE
@@ -785,6 +783,7 @@ function stream_dashboard_snapshot_build(): array {
 		LEFT JOIN stream_data_source_status AS s
 		ON s.local_data_id = dl.id
 		WHERE dtd.data_input_id IN (' . stream_data_source_inputs() . ')
+		AND h.deleted = ""
 		GROUP BY 1'), 'state', 'total'));
 
 	$graphs = db_fetch_row('SELECT COUNT(*) AS total,
@@ -955,6 +954,31 @@ function stream_dashboard_record_statistics(int $time, array $stats): void {
 			devices_unmanaged = VALUES(devices_unmanaged),
 			classes = VALUES(classes),
 			metrics = VALUES(metrics)');
+}
+
+/**
+ * The stored status of a Data Collector's enabled Stream Devices: host.status
+ * after Cacti's failure and recovery counts, which the status cards show,
+ * rather than this cycle's raw receive checks.
+ *
+ * @param int $poller_id The Data Collector.
+ *
+ * @return array up and down.
+ */
+function stream_dashboard_collector_status(int $poller_id): array {
+	$row = db_fetch_row_prepared('SELECT COALESCE(SUM(status = ?), 0) AS up,
+		COALESCE(SUM(status = ?), 0) AS down
+		FROM host
+		WHERE poller_id = ?
+		AND availability_method = ?
+		AND disabled = ""
+		AND deleted = ""',
+		array(HOST_UP, HOST_DOWN, $poller_id, AVAIL_STREAM));
+
+	return array(
+		'up'   => (int) ($row['up'] ?? 0),
+		'down' => (int) ($row['down'] ?? 0),
+	);
 }
 
 /**
