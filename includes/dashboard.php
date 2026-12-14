@@ -201,6 +201,29 @@ function stream_dashboard_lines(array $series, string $label, array $window): st
 }
 
 /**
+ * The providers in use, as Data Streams > Providers counts them: with an
+ * enabled Receiver, or with senders that reported in the last week (the
+ * Stream poller prunes older ones).
+ *
+ * @return array Provider id => true.
+ */
+function stream_dashboard_providers_in_use(): array {
+	$in_use = array();
+
+	foreach (stream_dashboard_receivers() as $r) {
+		if ($r['enabled'] == 'on') {
+			$in_use[$r['provider_id']] = true;
+		}
+	}
+
+	foreach (array_keys(stream_dashboard_fold(stream_dashboard_senders(), 'provider_id', 'senders')) as $id) {
+		$in_use[(int) $id] = true;
+	}
+
+	return $in_use;
+}
+
+/**
  * The name of a provider.
  *
  * @param int $id The provider.
@@ -1403,8 +1426,13 @@ function stream_dashboard_toolbar(array $ctx, int $refresh, array $absent): void
 	print '<select id="stream_dashboard_provider" class="streamDashFilter">';
 	print '<option value="0"' . ($ctx['provider'] == 0 ? ' selected' : '') . '>' . __esc('All', 'stream') . '</option>';
 
+	$in_use = stream_dashboard_providers_in_use();
+
 	foreach (stream_dashboard_providers() as $id => $p) {
-		print '<option value="' . $id . '"' . ($ctx['provider'] == $id ? ' selected' : '') . '>' . html_escape($p['name']) . '</option>';
+		// the chosen provider stays listed after it falls out of use
+		if (isset($in_use[$id]) || $ctx['provider'] == $id) {
+			print '<option value="' . $id . '"' . ($ctx['provider'] == $id ? ' selected' : '') . '>' . html_escape($p['name']) . '</option>';
+		}
 	}
 
 	print '</select>';
@@ -1418,15 +1446,6 @@ function stream_dashboard_toolbar(array $ctx, int $refresh, array $absent): void
 
 	print '</select>';
 
-	print '<label class="ccToolbarLabel" for="stream_dashboard_refresh">' . __esc('Refresh', 'stream') . '</label>';
-	print '<select id="stream_dashboard_refresh" class="streamDashFilter">';
-
-	foreach (stream_dashboard_refresh_intervals() as $seconds => $label) {
-		print '<option value="' . $seconds . '"' . ($refresh == $seconds ? ' selected' : '') . '>' . html_escape($label) . '</option>';
-	}
-
-	print '</select>';
-
 	print '<label class="ccToolbarLabel" for="stream_dashboard_add">' . __esc('Add Card', 'stream') . '</label>';
 	print '<select id="stream_dashboard_add" class="ccAdd streamDashFilter"><option value="">' . __esc('Add a card...', 'stream') . '</option>';
 
@@ -1435,9 +1454,20 @@ function stream_dashboard_toolbar(array $ctx, int $refresh, array $absent): void
 	}
 
 	print '</select>';
-
-	print '<button type="button" id="stream_dashboard_refresh_now" class="ccTool" aria-label="' . __esc('Refresh all cards', 'stream') . '" title="' . __esc('Refresh all cards', 'stream') . '"><i class="fa fa-sync-alt" aria-hidden="true"></i></button>';
 	print '<span class="streamDashStatus" role="status" aria-live="polite"></span>';
+
+	// the refresh controls sit at the right of the toolbar, as on Cacti's other Card API dashboards
+	print '<div class="ccRefresh">';
+	print '<label class="ccToolbarLabel" for="stream_dashboard_refresh">' . __esc('Refresh', 'stream') . '</label>';
+	print '<select id="stream_dashboard_refresh" class="ccRefreshInterval streamDashFilter">';
+
+	foreach (stream_dashboard_refresh_intervals() as $seconds => $label) {
+		print '<option value="' . $seconds . '"' . ($refresh == $seconds ? ' selected' : '') . '>' . html_escape($label) . '</option>';
+	}
+
+	print '</select>';
+	print '<button type="button" id="stream_dashboard_refresh_now" class="ccTool" aria-label="' . __esc('Refresh all cards', 'stream') . '" title="' . __esc('Refresh all cards', 'stream') . '"><i class="fa fa-sync-alt" aria-hidden="true"></i></button>';
+	print '</div>';
 	print '</div>';
 }
 

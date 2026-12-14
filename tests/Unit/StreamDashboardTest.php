@@ -158,6 +158,7 @@ function stream_test_dashboard_data(): void {
 		array('/FROM stream_providers\s+ORDER BY name/', array(
 			array('id' => '1', 'name' => 'Telegraf HTTP/HTTPS', 'provider' => 'telegraf', 'method' => 'http', 'enabled' => 'on'),
 			array('id' => '2', 'name' => 'Tasmota MQTT', 'provider' => 'tasmota', 'method' => 'mqtt', 'enabled' => 'on'),
+			array('id' => '3', 'name' => 'StatsD UDP', 'provider' => 'statsd', 'method' => 'udp', 'enabled' => ''),
 		)),
 		array('/FROM stream_hosts\s+GROUP BY provider_id/', array(
 			array('provider_id' => '1', 'poller_id' => '1', 'receiver_id' => '1', 'managed' => '1', 'fresh' => 'm1', 'senders' => '5', 'metrics' => '200', 'records' => '200'),
@@ -493,6 +494,9 @@ it('prints the toolbar, the user\'s cards and the controller start-up', function
 	expect($html)->toContain('data-provider="1"')->toContain('data-span="3600"')->toContain('data-refresh="60"');
 	expect($html)->toContain('<option value="devices">Stream Devices</option>');
 	expect($html)->toContain('<option value="1" selected>Telegraf HTTP/HTTPS</option>');
+	expect($html)->toContain('<option value="2">Tasmota MQTT</option>');
+	expect($html)->not->toContain('StatsD UDP');
+	expect($html)->toMatch('/<div class="ccRefresh"><label[^>]*for="stream_dashboard_refresh"[^>]*>Refresh<\/label><select id="stream_dashboard_refresh"[^>]*>.*<\/select><button type="button" id="stream_dashboard_refresh_now"/s');
 	expect($html)->toContain('streamDashboardInit({');
 	expect($html)->toContain('stream_dashboard.js?v=');
 });
