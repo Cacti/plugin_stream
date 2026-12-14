@@ -31,6 +31,7 @@ require_once(__DIR__ . '/includes/data_query.php');
 require_once(__DIR__ . '/includes/graphs.php');
 require_once(__DIR__ . '/includes/status.php');
 require_once(__DIR__ . '/includes/dashboard_data.php');
+require_once(__DIR__ . '/includes/intropage.php');
 
 stream_require_core_support('The Stream poller');
 
@@ -185,6 +186,9 @@ if (stream_use_main_database()) {
 	/* the Dashboard's whole-table aggregates, so its page views do not scan the tables */
 	if ($config['poller_id'] == 1 && $dashboard) {
 		stream_dashboard_snapshot_refresh();
+
+		/* the Dashboard's Intropage panels stay registered; nothing is written while they are unchanged */
+		stream_intropage_sync();
 	}
 } else {
 	cacti_log(sprintf('NOTE: Data Collector %d is %s, so Stream Device status and data queries wait until it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);

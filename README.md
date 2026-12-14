@@ -310,7 +310,8 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 **Data Streams > Dashboard**, the first page of the menu, shows the whole
 plugin at a glance on the Card API that Cacti 1.2.32 and later provide, so it
 follows the Cacti theme. Choose a **Provider** to see only its senders and
-series, a **Timespan** for the trends, and how often the cards **Refresh**.
+series (only providers in use are listed), a **Timespan** for the trends, and
+how often the cards **Refresh** at the right of the toolbar.
 Drag cards to reorder them, remove the ones you do not need and add them back
 from **Add Card**; the layout is kept for each user. **Details** under a card
 opens the page it summarizes.
@@ -338,6 +339,12 @@ each cycle and keeps a little over 30 days. The cards that count every stored
 series read a summary the Stream poller rebuilds every five minutes, shown as
 "as of" in their description. See
 [Performance and scaling](docs/OPERATIONS.md#performance-and-scaling).
+
+With the Intropage plugin installed, the Overview, Stream Devices, Sender
+Freshness, Receivers, Active Series and Data Source Health cards are also
+**Intropage panels**, listed as "Stream - ..." under Intropage's panels. Each
+user sees the cards only with the **Data Stream Administration** realm;
+others see a permission notice in the panel.
 
 **Data Streams > Receivers** shows whether each Receiver takes data now.
 

@@ -123,6 +123,15 @@
 	white-space: nowrap;
 }
 
+/* Ranked lists rotate through Cacti's series palette, as the trend lines and
+   donuts do; a row with a status (up, warn, down) keeps its status colour. */
+.streamDashDist > .ccDistRow:nth-child(6n+1) .ccDistFill--none { background: var(--cc-series-1, #0072b2); }
+.streamDashDist > .ccDistRow:nth-child(6n+2) .ccDistFill--none { background: var(--cc-series-2, #e69f00); }
+.streamDashDist > .ccDistRow:nth-child(6n+3) .ccDistFill--none { background: var(--cc-series-3, #009e73); }
+.streamDashDist > .ccDistRow:nth-child(6n+4) .ccDistFill--none { background: var(--cc-series-4, #cc79a7); }
+.streamDashDist > .ccDistRow:nth-child(6n+5) .ccDistFill--none { background: var(--cc-series-5, #56b4e9); }
+.streamDashDist > .ccDistRow:nth-child(6n)   .ccDistFill--none { background: var(--cc-series-6, #d55e00); }
+
 /* Fewer columns before the cards get cramped; wide cards then take a row. */
 @media (max-width: 1400px) {
 	#stream_dashboard.ccGrid {

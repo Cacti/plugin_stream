@@ -269,6 +269,20 @@ function stream_dashboard_device_allowed($host_id): bool {
 }
 
 /**
+ * A ranked list: card_distribution() rows in a container the stylesheet
+ * colours, rotating the bars of rows without a status through the series
+ * palette the trend lines and donuts use; a row with a status keeps its
+ * status colour.
+ *
+ * @param array $rows The rows of card_distribution().
+ *
+ * @return string The HTML.
+ */
+function stream_dashboard_distribution(array $rows): string {
+	return '<div class="streamDashDist">' . card_distribution($rows) . '</div>';
+}
+
+/**
  * A table inside a card.
  *
  * @param array $headers Header => true for a numeric column.
@@ -915,7 +929,7 @@ function stream_dashboard_body_dstypes(array $ctx): string {
 		$rows[] = array('label' => $label, 'value' => $total, 'display' => stream_dashboard_num($total));
 	}
 
-	return $html . stream_dashboard_caption(__('Sender Intervals', 'stream')) . card_distribution($rows);
+	return $html . stream_dashboard_caption(__('Sender Intervals', 'stream')) . stream_dashboard_distribution($rows);
 }
 
 /**
@@ -963,7 +977,7 @@ function stream_dashboard_body_automation(array $ctx): string {
 			$rows[] = array('label' => $labels[$source] ?? ucfirst((string) $source), 'value' => (int) $total, 'display' => stream_dashboard_num($total), 'severity' => $source == 'ambiguous' ? 'warn' : 'none');
 		}
 
-		$html .= stream_dashboard_caption(__('Senders Linked to Existing Devices', 'stream')) . card_distribution($rows);
+		$html .= stream_dashboard_caption(__('Senders Linked to Existing Devices', 'stream')) . stream_dashboard_distribution($rows);
 	}
 
 	return $html;
@@ -993,7 +1007,7 @@ function stream_dashboard_body_classes(array $ctx): string {
 		);
 	}
 
-	return card_distribution($rows);
+	return stream_dashboard_distribution($rows);
 }
 
 /**
@@ -1027,7 +1041,7 @@ function stream_dashboard_body_senders(array $ctx): string {
 		);
 	}
 
-	return card_distribution($rows);
+	return stream_dashboard_distribution($rows);
 }
 
 /**
@@ -1059,7 +1073,7 @@ function stream_dashboard_body_graphs(array $ctx): string {
 			$rows[] = array('label' => (string) $template[0], 'value' => (int) $template[1], 'display' => stream_dashboard_num($template[1]));
 		}
 
-		$html .= stream_dashboard_caption(__('Graphs per Graph Template', 'stream')) . card_distribution($rows);
+		$html .= stream_dashboard_caption(__('Graphs per Graph Template', 'stream')) . stream_dashboard_distribution($rows);
 	}
 
 	return $html;
@@ -1098,7 +1112,7 @@ function stream_dashboard_body_collectors(array $ctx): string {
 		$rows[] = array('label' => $pollers[$id] ?? __('Data Collector %d', $id, 'stream'), 'value' => $total, 'display' => __('%s senders', stream_dashboard_num($total), 'stream'));
 	}
 
-	return $html . (cacti_sizeof($rows) ? card_distribution($rows) : stream_dashboard_empty(__('No senders yet.', 'stream')));
+	return $html . (cacti_sizeof($rows) ? stream_dashboard_distribution($rows) : stream_dashboard_empty(__('No senders yet.', 'stream')));
 }
 
 /**

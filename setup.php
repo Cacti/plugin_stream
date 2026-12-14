@@ -105,6 +105,10 @@ function plugin_stream_install() {
 
 	// Without packages, a new install copies its data query files into Cacti and imports its Device Templates
 	stream_install_resources();
+
+	// The main Dashboard cards as Intropage panels; nothing happens without Intropage
+	require_once(__DIR__ . '/includes/intropage.php');
+	stream_intropage_sync(true);
 }
 
 /**
@@ -158,6 +162,10 @@ function plugin_stream_uninstall() {
 	// Each user's Dashboard layout, filters and refresh interval
 	db_execute("DELETE FROM settings_user
 		WHERE name LIKE 'stream\\_dashboard\\_%'");
+
+	// The Dashboard's Intropage panels
+	require_once(__DIR__ . '/includes/intropage.php');
+	stream_intropage_unregister();
 
 	// Stream Data and Stream Data (Indexed)
 	foreach (array('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16') as $hash) {
@@ -295,6 +303,10 @@ function plugin_stream_check_upgrade() {
 	stream_setup_hooks();
 
 	stream_setup_realm();
+
+	// The Dashboard's Intropage panels, registered again with this version's definitions
+	require_once(__DIR__ . '/includes/intropage.php');
+	stream_intropage_sync(true);
 
 	// Hooks added by an upgrade start disabled
 	if (api_plugin_is_enabled('stream')) {
