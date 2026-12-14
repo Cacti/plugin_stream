@@ -1,0 +1,146 @@
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Data Streams > Dashboard.  The cards and charts are drawn by Cacti's
+ * include/css/cards.css and include/css/card-widgets.css; these rules lay out
+ * the toolbar, hints, captions and tables.  Colours derive from the text
+ * colour, so the same rules read on every theme.
+ */
+
+.streamDashToolbar,
+#stream_dashboard.ccGrid,
+#stream_dashboard_dialog {
+	--cc-cols: 8;
+	--cc-card: transparent;
+	--cc-text: currentColor;
+	--cc-border: color-mix(in srgb, currentColor 18%, transparent);
+	--cc-header-bg: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.streamDashToolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	margin: 6px 4px 0;
+}
+
+.streamDashFilter {
+	box-sizing: border-box;
+	padding: 3px 6px;
+	border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+	border-radius: 6px;
+	background: color-mix(in srgb, currentColor 4%, transparent);
+	color: inherit;
+	font-size: 12px;
+}
+
+.streamDashStatus {
+	font-size: 12px;
+}
+
+.streamDashStatus:empty {
+	display: none;
+}
+
+.streamDashHint {
+	margin: 0 0 8px;
+	font-size: 11px;
+	color: color-mix(in srgb, currentColor 65%, transparent);
+}
+
+.streamDashCaption {
+	margin: 10px 0 4px;
+	font-size: 11px;
+	font-weight: bold;
+	color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+.streamDashEmpty {
+	margin: 12px 0;
+	font-size: 12px;
+	text-align: center;
+	color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.streamDashAxis {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 2px;
+	font-size: 10px;
+	color: color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.streamDashStats {
+	display: flex;
+	gap: 18px;
+}
+
+.streamDashMore {
+	display: block;
+	margin-top: 8px;
+	font-size: 11px;
+	text-align: right;
+}
+
+.streamDashTable {
+	width: 100%;
+	margin-top: 8px;
+	border-collapse: collapse;
+	font-size: 12px;
+}
+
+.streamDashTable th,
+.streamDashTable td {
+	padding: 4px 6px;
+	text-align: left;
+	vertical-align: middle;
+	overflow-wrap: anywhere;
+}
+
+.streamDashTable tbody tr + tr > td {
+	border-top: 1px solid color-mix(in srgb, currentColor 9%, transparent);
+}
+
+.streamDashTable .streamDashNum {
+	text-align: right;
+	white-space: nowrap;
+}
+
+/* Fewer columns before the cards get cramped; wide cards then take a row. */
+@media (max-width: 1400px) {
+	#stream_dashboard.ccGrid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+
+	#stream_dashboard.ccGrid > .ccW4,
+	#stream_dashboard.ccGrid > .ccW8 {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 760px) {
+	#stream_dashboard.ccGrid {
+		grid-template-columns: 1fr;
+	}
+
+	#stream_dashboard.ccGrid > .ccCard {
+		grid-column: 1 / -1;
+	}
+}

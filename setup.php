@@ -84,7 +84,7 @@ function plugin_stream_install() {
  * @return void
  */
 function stream_setup_realm() {
-	api_plugin_register_realm('stream', 'stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_metrics_inbound.php,stream_templates.php,stream_api_keys.php', __('Data Stream Administration', 'stream'), 1);
+	api_plugin_register_realm('stream', 'stream_dashboard.php,stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_metrics_inbound.php,stream_templates.php,stream_api_keys.php', __('Data Stream Administration', 'stream'), 1);
 }
 
 /**
@@ -107,7 +107,8 @@ function stream_setup_hooks() {
 /**
  * Uninstalls the Stream plugin.  Cacti drops the plugin's tables and the
  * host.stream_timeout column itself; this removes the plugin's settings,
- * and its two data input methods unless data sources still use them.
+ * each user's Dashboard settings, and its two data input methods unless
+ * data sources still use them.
  * Devices, graphs, data sources and the templates they use are kept, as
  * they hold the data received so far.  Invoked by Cacti's plugin
  * architecture when an administrator uninstalls this plugin from Console >
@@ -118,6 +119,10 @@ function stream_setup_hooks() {
 function plugin_stream_uninstall() {
 	db_execute("DELETE FROM settings
 		WHERE name LIKE 'stream\\_%'");
+
+	// Each user's Dashboard layout, filters and refresh interval
+	db_execute("DELETE FROM settings_user
+		WHERE name LIKE 'stream\\_dashboard\\_%'");
 
 	// Stream Data and Stream Data (Indexed)
 	foreach (array('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16') as $hash) {
@@ -310,6 +315,7 @@ function stream_config_arrays() {
 	foreach ($menu as $temp => $temp2 ) {
 		$menu2[$temp] = $temp2;
 		if ($temp == __('Data Collection')) {
+			$menu2[__('Data Streams')]['plugins/stream/stream_dashboard.php'] = __('Dashboard', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_providers.php'] = __('Providers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_receivers.php'] = __('Receivers', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_devices.php']   = __('Devices', 'stream');
@@ -324,7 +330,7 @@ function stream_config_arrays() {
 	$menu = $menu2;
 
 	if (function_exists('auth_augment_roles')) {
-		auth_augment_roles(__('System Administration'), array('stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_data_sources.php', 'stream_rules.php', 'stream_metrics.php', 'stream_metrics_inbound.php', 'stream_api_keys.php'));
+		auth_augment_roles(__('System Administration'), array('stream_dashboard.php', 'stream_receivers.php', 'stream_providers.php', 'stream_templates.php', 'stream_devices.php', 'stream_data_sources.php', 'stream_rules.php', 'stream_metrics.php', 'stream_metrics_inbound.php', 'stream_api_keys.php'));
 	}
 
 	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';
@@ -351,6 +357,13 @@ function stream_config_arrays() {
  *               added.
  */
 function stream_draw_navigation_text($nav) {
+	$nav['stream_dashboard.php:'] = array(
+		'title' => __('Data Streams Dashboard', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_dashboard.php',
+		'level' => '0'
+	);
+
 	$nav['stream_providers.php:'] = array(
 		'title' => __('Stream Providers', 'stream'),
 		'mapping' => 'index.php:',

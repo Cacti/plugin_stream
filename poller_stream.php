@@ -30,6 +30,7 @@ require_once(__DIR__ . '/includes/functions.php');
 require_once(__DIR__ . '/includes/data_query.php');
 require_once(__DIR__ . '/includes/graphs.php');
 require_once(__DIR__ . '/includes/status.php');
+require_once(__DIR__ . '/includes/dashboard_data.php');
 
 stream_require_core_support('The Stream poller');
 
@@ -111,7 +112,7 @@ if ($config['poller_id'] == 1) {
 
 	set_config_option('stream_poller_laststart', $start);
 
-	update_stream_statistics();
+	update_stream_statistics(stream_dashboard_cycle($start));
 
 	/* latest values of metrics that stopped arriving */
 	$purged = stream_metrics_last_purge();
@@ -174,11 +175,33 @@ if (stream_use_main_database()) {
 
 	/* thresholds of data sources that stopped receiving values show them as unknown */
 	$silent = stream_poller_output_silent((int) $config['poller_id']);
+
+	/* the Dashboard's whole-table aggregates, so its page views do not scan the tables */
+	if ($config['poller_id'] == 1) {
+		stream_dashboard_snapshot_refresh();
+	}
 } else {
 	cacti_log(sprintf('NOTE: Data Collector %d is %s, so Stream Device status and data queries wait until it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
 }
 
 $end = microtime(true);
+
+/* what this cycle did, for the Dashboard's trends; written where the main database is reachable */
+if (stream_use_main_database()) {
+	stream_dashboard_record_cycle(stream_dashboard_cycle(time()), (int) $config['poller_id'], array(
+		'runtime'       => $end - $start,
+		'statsd'        => $statsd,
+		'reindexed'     => $reindexed,
+		'graph_devices' => $graphs['hosts'],
+		'graphs'        => $graphs['graphs'],
+		'purged'        => $purged,
+		'devices_up'    => $status['up'],
+		'devices_down'  => $status['down'],
+		'silent'        => $silent,
+		'moved'         => $collectors['moved'],
+		'escalated'     => $collectors['escalated'],
+	));
+}
 
 cacti_log(sprintf('STREAM STATS: Time:%0.2f StatsD:%d Reindexed:%d GraphDevices:%d GraphsCreated:%d MetricsPurged:%d DevicesUp:%d DevicesDown:%d SilentDataSources:%d DevicesMoved:%d DevicesEscalated:%d', $end - $start, $statsd, $reindexed, $graphs['hosts'], $graphs['graphs'], $purged, $status['up'], $status['down'], $silent, $collectors['moved'], $collectors['escalated']), false, 'SYSTEM');
 
@@ -218,6 +241,9 @@ function stream_maintenance() {
 	db_execute('DELETE FROM stream_collector_events
 		WHERE time < UNIX_TIMESTAMP() - 2592000');
 
+	/* the Dashboard's trends beyond its longest timespan */
+	stream_dashboard_purge();
+
 	/* graphs of deleted Devices; a deleted graph of an existing Device stays recorded, so it is not created again */
 	db_execute('DELETE g
 		FROM stream_graphs AS g
@@ -231,13 +257,17 @@ function stream_maintenance() {
 /**
  * Recomputes and stores rolling 5-minute feed/device/class/metric
  * statistics per provider and per receiver (into stream_providers and
- * stream_receivers), and refreshes the stream_classes_detected summary
+ * stream_receivers), records the provider statistics of the cycle for the
+ * Dashboard's trends, and refreshes the stream_classes_detected summary
  * table used to populate class/field selection UIs. Called from this
  * script's main flow on every run of the primary poller.
  *
+ * @param int $cycle The cycle, aligned to the polling interval; 0 records
+ *                   no trend.
+ *
  * @return void
  */
-function update_stream_statistics() {
+function update_stream_statistics(int $cycle = 0) {
 	$provider_stats = db_fetch_assoc("SELECT provider_id,
 		COUNT(DISTINCT receiver_id) AS feeds,
 		COUNT(*) AS records,
@@ -269,6 +299,10 @@ function update_stream_statistics() {
 				)
 			);
 		}
+	}
+
+	if ($cycle > 0) {
+		stream_dashboard_record_statistics($cycle, $provider_stats);
 	}
 
 	$receiver_stats = db_fetch_assoc("SELECT receiver_id,

@@ -42,6 +42,37 @@ if (!defined('STREAM_STATE_UNKNOWN')) {
 }
 
 /**
+ * The data input methods of Stream data sources, Stream Data and Stream Data
+ * (Indexed), as a list for IN ().
+ *
+ * @return string The ids, or 0 when neither is installed.
+ */
+function stream_data_source_inputs(): string {
+	$inputs = array_column(db_fetch_assoc("SELECT id FROM data_input WHERE hash IN ('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16')"), 'id');
+
+	return cacti_sizeof($inputs) ? implode(', ', array_map('intval', $inputs)) : '0';
+}
+
+/**
+ * The SQL that works out a data source's state: device_disabled, never,
+ * device_down, silent or receiving.  A disabled Device's values are
+ * discarded, as Cacti collects nothing for it.
+ *
+ * @param int $default The Stream Device Down Timeout setting, in seconds.
+ *
+ * @return string The SQL expression.
+ */
+function stream_data_source_state_sql(int $default): string {
+	return 'CASE
+		WHEN h.disabled = "on" THEN "device_disabled"
+		WHEN s.local_data_id IS NULL THEN "never"
+		WHEN h.status = ' . HOST_DOWN . ' THEN "device_down"
+		WHEN TIMESTAMPDIFF(SECOND, s.last_received, NOW()) > IF(h.stream_timeout > 0, h.stream_timeout, ' . $default . ') THEN "silent"
+		ELSE "receiving"
+		END';
+}
+
+/**
  * The timeouts offered by the Stream setting and the Device form.
  *
  * @return array Seconds => label.
