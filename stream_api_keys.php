@@ -125,11 +125,25 @@ function api_key_save() {
 		api_key_remember($name, $key['token']);
 	}
 
-	stream_api_key_assign($id, (string) $hash, $receivers);
+	if (!stream_api_key_assign($id, (string) $hash, $receivers)) {
+		api_key_receivers_unreadable();
+		header('Location: stream_api_keys.php?header=false');
+
+		return;
+	}
 
 	raise_message(1);
 
 	header('Location: stream_api_keys.php?header=false');
+}
+
+/**
+ * Reports that a key's receivers could not be read, so they were left as they were.
+ *
+ * @return void
+ */
+function api_key_receivers_unreadable(): void {
+	raise_message('stream_api_key_receivers', __('The Receivers of the API Key could not be read, so they were left unchanged.  Try again.', 'stream'), MESSAGE_LEVEL_ERROR);
 }
 
 /**
@@ -152,10 +166,14 @@ function api_key_actions() {
 				$token = stream_api_key_refresh($id);
 
 				if ($token != '') {
-					api_key_remember((string) db_fetch_cell_prepared('SELECT name FROM stream_api_keys WHERE id = ?', array($id)), $token);
+					api_key_remember((string) db_fetch_cell_prepared('SELECT name FROM stream_api_keys WHERE id = ?', [$id]), $token);
+				} else {
+					api_key_receivers_unreadable();
 				}
 			} elseif (get_nfilter_request_var('drp_action') == '2') {
-				stream_api_key_delete($selected);
+				if (!stream_api_key_delete($selected)) {
+					api_key_receivers_unreadable();
+				}
 			}
 		}
 
@@ -283,7 +301,16 @@ function api_key_edit() {
 		return;
 	}
 
-	$receivers = $id > 0 ? array_column(db_fetch_assoc_prepared('SELECT id FROM stream_receivers WHERE api_key_id = ?', array($id)), 'id') : array();
+	$receivers = $id > 0 ? stream_api_key_receivers($id) : [];
+	$choices   = stream_api_key_receiver_choices();
+
+	// Saving a form drawn without the real receivers would take the key from all of them
+	if ($receivers === null || $choices === null) {
+		api_key_receivers_unreadable();
+		header('Location: stream_api_keys.php?header=false');
+
+		return;
+	}
 
 	$fields = array(
 		'spacer0' => array(
@@ -302,7 +329,7 @@ function api_key_edit() {
 			'method' => 'drop_multi',
 			'friendly_name' => __('Receivers', 'stream'),
 			'description' => __('The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver.', 'stream'),
-			'array' => stream_api_key_receiver_choices(),
+			'array' => $choices,
 			'value' => implode(',', $receivers),
 		),
 		'id' => array(
@@ -346,7 +373,7 @@ function api_keys() {
 		FROM stream_api_keys AS ak
 		LEFT JOIN user_auth AS ua
 		ON ua.id = ak.created_by
-		ORDER BY ak.name');
+		ORDER BY ak.name') ?: [];
 
 	html_start_box(__('Stream API Keys', 'stream'), '100%', '', '3', 'center', 'stream_api_keys.php?action=edit');
 

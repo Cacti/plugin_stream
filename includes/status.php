@@ -48,7 +48,7 @@ if (!defined('STREAM_STATE_UNKNOWN')) {
  * @return string The ids, or 0 when neither is installed.
  */
 function stream_data_source_inputs(): string {
-	$inputs = array_column(db_fetch_assoc("SELECT id FROM data_input WHERE hash IN ('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16')"), 'id');
+	$inputs = array_column(db_fetch_assoc("SELECT id FROM data_input WHERE hash IN ('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16')") ?: [], 'id');
 
 	return cacti_sizeof($inputs) ? implode(', ', array_map('intval', $inputs)) : '0';
 }
@@ -157,7 +157,7 @@ function stream_update_device_status(int $poller_id): array {
 		AND h.disabled = ""
 		AND h.deleted = ""
 		GROUP BY h.id, h.stream_timeout',
-		array($poller_id, AVAIL_STREAM));
+		[$poller_id, AVAIL_STREAM]) ?: [];
 
 	$default = (int) read_config_option('stream_down_timeout');
 
@@ -206,7 +206,7 @@ function stream_mirror_device_status(int $poller_id): int {
 		WHERE poller_id = ?
 		AND availability_method = ?
 		AND deleted = ""',
-		array($poller_id, AVAIL_STREAM));
+		[$poller_id, AVAIL_STREAM]) ?: [];
 
 	foreach ($devices as $d) {
 		$id = array_shift($d);

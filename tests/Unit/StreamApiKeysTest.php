@@ -86,3 +86,32 @@ it('deletes keys, leaving their receivers without one, and never treats 0 as a k
 	expect(stream_api_key_refresh(0))->toBe('')
 		->and($GLOBALS['__test_db_calls'])->toBeEmpty();
 });
+
+it('keeps a key, and its receivers, when the receivers of the key cannot be read', function () {
+	$GLOBALS['__test_db_routes'] = [
+		['/WHERE sp\.method = "http"/', [['id' => 1, 'name' => 'HTTPS']]],
+		['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', false],
+	];
+
+	expect(stream_api_key_delete([7]))->toBeFalse()
+		->and(stream_key_writes('/DELETE FROM stream_api_keys/'))->toBeEmpty()
+		->and(stream_key_writes('/UPDATE stream_receivers/'))->toBeEmpty();
+});
+
+it('changes no key nor receiver when the receivers cannot be read', function (array $routes) {
+	$GLOBALS['__test_db_routes'] = array_merge([['/SELECT COUNT\(\*\) FROM stream_api_keys WHERE id = \?/', 1]], $routes);
+
+	expect(stream_api_key_refresh(7))->toBe('')
+		->and(stream_api_key_assign(7, 'sha256:abc', [1]))->toBeFalse()
+		->and(stream_key_writes('/UPDATE stream_api_keys/'))->toBeEmpty()
+		->and(stream_key_writes('/UPDATE stream_receivers/'))->toBeEmpty();
+})->with([
+	'receivers of the key' => [[
+		['/WHERE sp\.method = "http"/', [['id' => 1, 'name' => 'HTTPS']]],
+		['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', false],
+	]],
+	'HTTP/HTTPS receivers' => [[
+		['/WHERE sp\.method = "http"/', false],
+		['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 1]]],
+	]],
+]);

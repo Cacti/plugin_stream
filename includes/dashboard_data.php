@@ -283,7 +283,7 @@ function stream_dashboard_providers(): array {
 
 		foreach (db_fetch_assoc('SELECT id, name, provider, method, enabled
 			FROM stream_providers
-			ORDER BY name') as $row) {
+			ORDER BY name') ?: [] as $row) {
 			$providers[(int) $row['id']] = $row;
 		}
 
@@ -313,7 +313,7 @@ function stream_dashboard_senders(): array {
 			SUM(metrics) AS metrics,
 			SUM(records) AS records
 			FROM stream_hosts
-			GROUP BY provider_id, poller_id, receiver_id, managed, fresh');
+			GROUP BY provider_id, poller_id, receiver_id, managed, fresh') ?: [];
 	});
 }
 
@@ -344,7 +344,7 @@ function stream_dashboard_top_senders(int $provider): array {
 			$sql_where
 			ORDER BY sh.metrics DESC, sh.host
 			LIMIT " . STREAM_DASHBOARD_TOP,
-			$sql_params);
+			$sql_params) ?: [];
 	});
 }
 
@@ -374,7 +374,7 @@ function stream_dashboard_devices(int $provider): array {
 			AND h.deleted = ''
 			$sql_where
 			GROUP BY h.status, h.disabled",
-			$sql_params);
+			$sql_params) ?: [];
 
 		$attached = array();
 
@@ -422,7 +422,7 @@ function stream_dashboard_receivers(): array {
 			ON sp.id = sr.provider_id
 			WHERE sr.enabled = "on"
 			OR EXISTS (SELECT 1 FROM stream_hosts AS sh WHERE sh.receiver_id = sr.id)
-			ORDER BY sr.name');
+			ORDER BY sr.name') ?: [];
 
 		$primary = array_flip(array_column(db_fetch_assoc('SELECT MIN(sr.id) AS id
 			FROM stream_receivers AS sr
@@ -431,14 +431,14 @@ function stream_dashboard_receivers(): array {
 			WHERE sp.method = "http"
 			AND sp.enabled = "on"
 			AND sr.enabled = "on"
-			GROUP BY sp.provider, sr.poller_id'), 'id'));
+			GROUP BY sp.provider, sr.poller_id') ?: [], 'id'));
 
 		$processes = array();
 
 		if (db_table_exists('processes')) {
 			foreach (db_fetch_assoc('SELECT taskname, pid, started, TIMESTAMPDIFF(SECOND, last_update, NOW()) AS age
 				FROM processes
-				WHERE tasktype = "stream"') as $p) {
+				WHERE tasktype = "stream"') ?: [] as $p) {
 				$processes[$p['taskname']] = $p;
 			}
 		}
@@ -508,7 +508,7 @@ function stream_dashboard_collectors(): array {
 			WHERE c.stale_batches > 0
 			OR c.discarded > 0
 			ORDER BY c.discarded DESC, c.stale_batches DESC
-			LIMIT ' . STREAM_DASHBOARD_TOP);
+			LIMIT ' . STREAM_DASHBOARD_TOP) ?: [];
 
 		return array(
 			'states'    => $states,
@@ -577,7 +577,7 @@ function stream_dashboard_history(array $window, int $provider): array {
 			AND time < ?
 			$sql_where
 			GROUP BY b, provider_id",
-			$sql_params);
+			$sql_params) ?: [];
 	});
 }
 
@@ -648,7 +648,7 @@ function stream_dashboard_poller_history(array $window): array {
 				GROUP BY time
 			) AS t
 			GROUP BY b',
-			array($window['begin'], $window['size'], $window['begin'], $window['end']));
+			[$window['begin'], $window['size'], $window['begin'], $window['end']]) ?: [];
 
 		$latest = db_fetch_assoc('SELECT ph.poller_id, ph.time, ph.runtime
 			FROM stream_poller_history AS ph
@@ -659,7 +659,7 @@ function stream_dashboard_poller_history(array $window): array {
 			) AS l
 			ON l.poller_id = ph.poller_id
 			AND l.time = ph.time
-			ORDER BY ph.poller_id');
+			ORDER BY ph.poller_id') ?: [];
 
 		return array('buckets' => $buckets, 'latest' => $latest);
 	});
@@ -690,7 +690,7 @@ function stream_dashboard_events(array $window): array {
 			WHERE time >= ?
 			AND time < ?
 			GROUP BY b, kind',
-			array($window['begin'], $window['size'], $window['begin'], $window['end']));
+			[$window['begin'], $window['size'], $window['begin'], $window['end']]) ?: [];
 
 		$recent = db_fetch_assoc_prepared('SELECT e.time, e.event, e.host_id, h.description, e.from_poller_id, e.to_poller_id, e.detail
 			FROM stream_collector_events AS e
@@ -699,7 +699,7 @@ function stream_dashboard_events(array $window): array {
 			WHERE e.time >= ?
 			ORDER BY e.time DESC, e.id DESC
 			LIMIT ' . STREAM_DASHBOARD_TOP,
-			array($window['begin']));
+			[$window['begin']]) ?: [];
 
 		return array('buckets' => $buckets, 'recent' => $recent);
 	});
@@ -754,7 +754,7 @@ function stream_dashboard_snapshot_build(): array {
 		INNER JOIN stream_providers AS sp
 		ON sp.id = smu.provider_id
 		' . stream_metrics_ignored_join() . '
-		GROUP BY smu.provider_id, state, dstype, smu.interval_time, fresh');
+		GROUP BY smu.provider_id, state, dstype, smu.interval_time, fresh') ?: [];
 
 	foreach (array('states' => 'state', 'dstypes' => 'dstype', 'intervals' => 'interval_time', 'fresh' => 'fresh') as $name => $column) {
 		foreach ($rows as $row) {
@@ -770,7 +770,7 @@ function stream_dashboard_snapshot_build(): array {
 
 	foreach (db_fetch_assoc('SELECT provider_id, class, COUNT(*) AS series, COUNT(DISTINCT host) AS senders
 		FROM stream_metrics_last
-		GROUP BY provider_id, class') as $row) {
+		GROUP BY provider_id, class') ?: [] as $row) {
 		$provider = (int) $row['provider_id'];
 		$class    = (string) $row['class'];
 
@@ -819,7 +819,7 @@ function stream_dashboard_snapshot_build(): array {
 		ON gt.id = sg.graph_template_id
 		GROUP BY gt.id, gt.name
 		ORDER BY total DESC, gt.name
-		LIMIT ' . STREAM_DASHBOARD_TOP) as $row) {
+		LIMIT ' . STREAM_DASHBOARD_TOP) ?: [] as $row) {
 		$snapshot['templates'][] = array((string) $row['name'], (int) $row['total']);
 	}
 
@@ -948,7 +948,7 @@ function stream_dashboard_record_statistics(int $time, array $stats): void {
 		$rows[(int) $s['provider_id']] = array($time, (int) $s['provider_id'], (int) $s['feeds'], (int) $s['records'], (int) $s['devices'], (int) $s['devices_unmanaged'], (int) $s['classes'], (int) $s['metrics']);
 	}
 
-	foreach (db_fetch_assoc('SELECT id FROM stream_providers WHERE enabled = "on"') as $p) {
+	foreach (db_fetch_assoc('SELECT id FROM stream_providers WHERE enabled = "on"') ?: [] as $p) {
 		if (!isset($rows[(int) $p['id']])) {
 			$rows[(int) $p['id']] = array($time, (int) $p['id'], 0, 0, 0, 0, 0, 0);
 		}

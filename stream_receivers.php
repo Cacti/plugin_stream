@@ -258,7 +258,7 @@ function form_actions() {
 					FROM stream_receivers AS sr
 					INNER JOIN stream_providers AS sp
 					ON sp.id = sr.provider_id
-					WHERE ' . array_to_sql_or($selected_items, 'sr.id'));
+					WHERE ' . array_to_sql_or($selected_items, 'sr.id')) ?: [];
 
 				$refused = array();
 
@@ -912,7 +912,7 @@ function receivers() {
 		WHERE sp.method = "http"
 		AND sp.enabled = "on"
 		AND sr.enabled = "on"
-		GROUP BY sp.provider, sr.poller_id'), 'id'));
+		GROUP BY sp.provider, sr.poller_id') ?: [], 'id'));
 
 	$processes = array();
 
@@ -920,7 +920,7 @@ function receivers() {
 	if (db_table_exists('processes')) {
 		foreach (db_fetch_assoc('SELECT taskname, pid, started, TIMESTAMPDIFF(SECOND, last_update, NOW()) AS age
 			FROM processes
-			WHERE tasktype = "stream"') as $p) {
+			WHERE tasktype = "stream"') ?: [] as $p) {
 			$processes[$p['taskname']] = $p;
 		}
 	}

@@ -641,7 +641,7 @@ function rule_preview(array $rule) {
 	html_end_box();
 
 	// Check the rule in its place even when it is disabled
-	$rules = db_fetch_assoc_prepared('SELECT * FROM stream_device_rules WHERE enabled = "on" OR id = ? ORDER BY sequence, id', array($rule['id']));
+	$rules = db_fetch_assoc_prepared('SELECT * FROM stream_device_rules WHERE enabled = "on" OR id = ? ORDER BY sequence, id', [$rule['id']]) ?: [];
 
 	foreach ($rules as &$r) {
 		$r['enabled'] = 'on';
@@ -679,7 +679,7 @@ function rule_preview(array $rule) {
 		FROM stream_hosts AS sh
 		$sql_where
 		ORDER BY sh.host, sh.provider_id",
-		$sql_params);
+		$sql_params) ?: [];
 
 	$matched = array();
 	$earlier = 0;
@@ -801,7 +801,7 @@ function rule_preview(array $rule) {
 function rules() {
 	global $rule_actions;
 
-	$rules     = db_fetch_assoc('SELECT * FROM stream_device_rules ORDER BY sequence, id');
+	$rules     = db_fetch_assoc('SELECT * FROM stream_device_rules ORDER BY sequence, id') ?: [];
 	$templates = array_rekey(db_fetch_assoc('SELECT id, name FROM host_template'), 'id', 'name');
 	$types     = array(STREAM_RULE_HOST_WILDCARD => __('Wildcard', 'stream'), STREAM_RULE_HOST_REGEX => __('Regex', 'stream'));
 

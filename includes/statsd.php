@@ -117,7 +117,7 @@ function stream_statsd_parse(string $payload): array {
 		foreach (explode(':', $rest) as $part) {
 			$fields = explode('|', $part);
 
-			if (count($fields) < 2) {
+			if (cacti_sizeof($fields) < 2) {
 				continue;
 			}
 
@@ -199,7 +199,7 @@ function stream_statsd_add(array &$state, array $events, int $now): int {
 		$name = $e['name'];
 		$seen = $e['type'] . '|' . $name;
 
-		if (!isset($state['seen'][$seen]) && count($state['seen']) >= STREAM_STATSD_MAX_METRICS) {
+		if (!isset($state['seen'][$seen]) && cacti_sizeof($state['seen']) >= STREAM_STATSD_MAX_METRICS) {
 			$dropped++;
 
 			continue;
@@ -217,7 +217,7 @@ function stream_statsd_add(array &$state, array $events, int $now): int {
 			case 's':
 				$value = (string) $e['value'];
 
-				if (!isset($state['sets'][$name][$value]) && count($state['sets'][$name] ?? array()) >= STREAM_STATSD_MAX_SET_VALUES) {
+				if (!isset($state['sets'][$name][$value]) && cacti_sizeof($state['sets'][$name] ?? []) >= STREAM_STATSD_MAX_SET_VALUES) {
 					$dropped++;
 
 					break;
@@ -233,7 +233,7 @@ function stream_statsd_add(array &$state, array $events, int $now): int {
 					$timer = array('values' => array(), 'count' => 0);
 				}
 
-				if (count($timer['values']) < STREAM_STATSD_MAX_VALUES) {
+				if (cacti_sizeof($timer['values']) < STREAM_STATSD_MAX_VALUES) {
 					$timer['values'][] = $e['value'];
 				}
 
@@ -284,7 +284,7 @@ function stream_statsd_timer_stats(array $values, float $count, float $interval,
 		'count_ps' => $interval > 0 ? $count / $interval : 0,
 	);
 
-	$n = count($values);
+	$n = cacti_sizeof($values);
 
 	if (!$n) {
 		return $stats;
@@ -647,8 +647,8 @@ function stream_statsd_collect(array &$states, string $payload, string $sender, 
 
 	foreach ($groups as $host => $list) {
 		if (!isset($states[$host])) {
-			if (count($states) >= STREAM_STATSD_MAX_SENDERS) {
-				$senders += count($list);
+			if (cacti_sizeof($states) >= STREAM_STATSD_MAX_SENDERS) {
+				$senders += cacti_sizeof($list);
 
 				continue;
 			}
@@ -666,7 +666,7 @@ function stream_statsd_collect(array &$states, string $payload, string $sender, 
 	stream_statsd_log_dropped($senders, 'UDP/MQTT/AMQP', sprintf('it already aggregates %d senders', STREAM_STATSD_MAX_SENDERS));
 	stream_statsd_log_dropped($dropped, 'UDP/MQTT/AMQP', sprintf('a sender reached %d metrics or a set %d values', STREAM_STATSD_MAX_METRICS, STREAM_STATSD_MAX_SET_VALUES));
 
-	return count($events);
+	return cacti_sizeof($events);
 }
 
 /**
@@ -734,7 +734,7 @@ function stream_statsd_http(string $payload, string $address, array $receiver): 
 				array($receiver['id'])) >= STREAM_STATSD_MAX_SENDERS) {
 				db_execute('ROLLBACK');
 
-				$senders += count($list);
+				$senders += cacti_sizeof($list);
 
 				continue;
 			}
@@ -767,7 +767,7 @@ function stream_statsd_http(string $payload, string $address, array $receiver): 
 	stream_statsd_log_dropped($senders, (string) $receiver['id'], sprintf('it already aggregates %d senders', STREAM_STATSD_MAX_SENDERS));
 	stream_statsd_log_dropped($dropped, (string) $receiver['id'], sprintf('a sender reached %d metrics or a set %d values', STREAM_STATSD_MAX_METRICS, STREAM_STATSD_MAX_SET_VALUES));
 
-	return count($events);
+	return cacti_sizeof($events);
 }
 
 /**
@@ -787,7 +787,7 @@ function stream_statsd_flush_http(int $poller_id): int {
 		INNER JOIN stream_receivers AS sr
 		ON sr.id = ss.receiver_id
 		WHERE sr.poller_id = ?',
-		array($poller_id));
+		[$poller_id]) ?: [];
 
 	foreach ($senders as $s) {
 		db_execute('START TRANSACTION');

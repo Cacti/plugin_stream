@@ -125,7 +125,7 @@ function stream_verify_device_templates(string $file): bool {
 				INNER JOIN graph_templates AS gt
 				ON gt.id = htg.graph_template_id
 				WHERE ht.hash = ?',
-				array($template[1])), 'hash'),
+				[$template[1]]) ?: [], 'hash'),
 			'query' => array_column(db_fetch_assoc_prepared('SELECT sq.hash
 				FROM host_template AS ht
 				INNER JOIN host_template_snmp_query AS htq
@@ -133,7 +133,7 @@ function stream_verify_device_templates(string $file): bool {
 				INNER JOIN snmp_query AS sq
 				ON sq.id = htq.snmp_query_id
 				WHERE ht.hash = ?',
-				array($template[1])), 'hash'),
+				[$template[1]]) ?: [], 'hash'),
 		);
 
 		foreach ($expected as $type => $hashes) {

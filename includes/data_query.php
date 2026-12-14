@@ -323,7 +323,7 @@ function stream_reindex_devices(int $poller_id): int {
 			FROM host_snmp_cache
 			WHERE host_id = ?
 			AND snmp_query_id = ?',
-			array($q['host_id'], $q['snmp_query_id'])), 'snmp_index');
+			[$q['host_id'], $q['snmp_query_id']]) ?: [], 'snmp_index');
 
 		sort($indexes, SORT_STRING);
 		sort($cached, SORT_STRING);

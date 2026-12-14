@@ -49,6 +49,16 @@ it('parses statsd lines like the statsd daemon', function () {
 	expect(stream_statsd_peer_address('[2001:db8::1]:5000'))->toBe('2001:db8::1');
 });
 
+it('flushes nothing, instead of warning, when the stored senders cannot be read', function () {
+	stream_test_reset_db();
+
+	$GLOBALS['__test_db_routes'] = [['/FROM stream_statsd_state AS ss/', false]];
+
+	expect(stream_statsd_flush_http(1))->toBe(0);
+
+	stream_test_reset_db();
+});
+
 it('summarises timers like etsy statsd', function () {
 	$stats = stream_statsd_timer_stats(array(10, 1, 9, 2, 8, 3, 7, 4, 6, 5), 20.0, 10.0, array(90, -10));
 

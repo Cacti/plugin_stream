@@ -643,12 +643,12 @@ function stream_associate_template(int $host_id, int $template_id): array {
 	$graph_templates = array_column(db_fetch_assoc_prepared('SELECT graph_template_id
 		FROM host_template_graph
 		WHERE host_template_id = ?',
-		array($template_id)), 'graph_template_id');
+		[$template_id]) ?: [], 'graph_template_id');
 
 	$data_queries = array_column(db_fetch_assoc_prepared('SELECT snmp_query_id
 		FROM host_template_snmp_query
 		WHERE host_template_id = ?',
-		array($template_id)), 'snmp_query_id');
+		[$template_id]) ?: [], 'snmp_query_id');
 
 	foreach ($graph_templates as $graph_template_id) {
 		db_execute_prepared('INSERT IGNORE INTO host_graph
@@ -741,7 +741,7 @@ function stream_graph_add_query(int $host_id, int $snmp_query_id, array $indexes
 		FROM host_snmp_cache
 		WHERE host_id = ?
 		AND snmp_query_id = ?',
-		array($host_id, $snmp_query_id)), 'snmp_index');
+		[$host_id, $snmp_query_id]) ?: [], 'snmp_index');
 
 	$indexes = array_map('strval', $indexes);
 
@@ -936,7 +936,7 @@ function stream_graph_store_states(int $host_id, array $rows, array $states): vo
 			db_execute_prepared('UPDATE stream_metrics_last
 				SET template_state = ?
 				WHERE host_id = ?
-				AND (provider_id, receiver_id, host, class, class_index, field) IN (' . implode(', ', array_fill(0, count($chunk), '(?, ?, ?, ?, ?, ?)')) . ')',
+				AND (provider_id, receiver_id, host, class, class_index, field) IN (' . implode(', ', array_fill(0, cacti_sizeof($chunk), '(?, ?, ?, ?, ?, ?)')) . ')',
 				$params);
 		}
 	}
