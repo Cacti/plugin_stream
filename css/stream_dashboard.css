@@ -123,14 +123,26 @@
 	white-space: nowrap;
 }
 
-/* Ranked lists rotate through Cacti's series palette, as the trend lines and
-   donuts do; a row with a status (up, warn, down) keeps its status colour. */
-.streamDashDist > .ccDistRow:nth-child(6n+1) .ccDistFill--none { background: var(--cc-series-1, #0072b2); }
-.streamDashDist > .ccDistRow:nth-child(6n+2) .ccDistFill--none { background: var(--cc-series-2, #e69f00); }
-.streamDashDist > .ccDistRow:nth-child(6n+3) .ccDistFill--none { background: var(--cc-series-3, #009e73); }
-.streamDashDist > .ccDistRow:nth-child(6n+4) .ccDistFill--none { background: var(--cc-series-4, #cc79a7); }
-.streamDashDist > .ccDistRow:nth-child(6n+5) .ccDistFill--none { background: var(--cc-series-5, #56b4e9); }
-.streamDashDist > .ccDistRow:nth-child(6n)   .ccDistFill--none { background: var(--cc-series-6, #d55e00); }
+/* Ranked lists rotate through Cacti's sixteen series colours, as the trend
+   lines and donuts do; a row with a status (up, warn, down) keeps its status
+   colour.  The fallbacks match include/css/card-widgets.css, so a core or
+   theme with fewer series colours still gets sixteen distinct bars. */
+.streamDashDist > .ccDistRow:nth-child(16n+1)  .ccDistFill--none { background: var(--cc-series-1, #0072b2); }
+.streamDashDist > .ccDistRow:nth-child(16n+2)  .ccDistFill--none { background: var(--cc-series-2, #e69f00); }
+.streamDashDist > .ccDistRow:nth-child(16n+3)  .ccDistFill--none { background: var(--cc-series-3, #009e73); }
+.streamDashDist > .ccDistRow:nth-child(16n+4)  .ccDistFill--none { background: var(--cc-series-4, #cc79a7); }
+.streamDashDist > .ccDistRow:nth-child(16n+5)  .ccDistFill--none { background: var(--cc-series-5, #56b4e9); }
+.streamDashDist > .ccDistRow:nth-child(16n+6)  .ccDistFill--none { background: var(--cc-series-6, #d55e00); }
+.streamDashDist > .ccDistRow:nth-child(16n+7)  .ccDistFill--none { background: var(--cc-series-7, #a824e0); }
+.streamDashDist > .ccDistRow:nth-child(16n+8)  .ccDistFill--none { background: var(--cc-series-8, #7a6b2e); }
+.streamDashDist > .ccDistRow:nth-child(16n+9)  .ccDistFill--none { background: var(--cc-series-9, #db1f4e); }
+.streamDashDist > .ccDistRow:nth-child(16n+10) .ccDistFill--none { background: var(--cc-series-10, #18a518); }
+.streamDashDist > .ccDistRow:nth-child(16n+11) .ccDistFill--none { background: var(--cc-series-11, #3661e2); }
+.streamDashDist > .ccDistRow:nth-child(16n+12) .ccDistFill--none { background: var(--cc-series-12, #e024a8); }
+.streamDashDist > .ccDistRow:nth-child(16n+13) .ccDistFill--none { background: var(--cc-series-13, #ae5742); }
+.streamDashDist > .ccDistRow:nth-child(16n+14) .ccDistFill--none { background: var(--cc-series-14, #2e767a); }
+.streamDashDist > .ccDistRow:nth-child(16n+15) .ccDistFill--none { background: var(--cc-series-15, #a659c0); }
+.streamDashDist > .ccDistRow:nth-child(16n)    .ccDistFill--none { background: var(--cc-series-16, #7a9315); }
 
 /* Fewer columns before the cards get cramped; wide cards then take a row. */
 @media (max-width: 1400px) {

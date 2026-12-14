@@ -177,8 +177,9 @@ function stream_dashboard_axis(array $window): string {
 /**
  * A line chart of several series with its time axis, then its legend.
  * card_multiline() colours the series in order with the shared palette, and
- * the legend chips take the same colours, so the axis can sit right under
- * the lines.
+ * the legend chips take the colour of each drawn line, so they match however
+ * many colours the core palette has, and the axis can sit right under the
+ * lines.
  *
  * @param array  $series The series: label and values.
  * @param string $label  The chart's accessible name.
@@ -187,15 +188,21 @@ function stream_dashboard_axis(array $window): string {
  * @return string The HTML.
  */
 function stream_dashboard_lines(array $series, string $label, array $window): string {
+	$chart = card_multiline($series, $label, false);
 	$chips = '';
+
+	preg_match_all('/ccSparkLine--(s\d+)/', $chart, $tones);
+
+	$drawn = 0;
 
 	foreach (array_values($series) as $index => $entry) {
 		if (cacti_sizeof(card_samples($entry['values'] ?? array())) >= 2) {
-			$chips .= '<span><span class="ccStackChip ccStackChip--s' . (($index % 6) + 1) . '"></span>' . html_escape((string) $entry['label']) . '</span>';
+			$tone   = $tones[1][$drawn++] ?? 's' . (($index % 6) + 1);
+			$chips .= '<span><span class="ccStackChip ccStackChip--' . $tone . '"></span>' . html_escape((string) $entry['label']) . '</span>';
 		}
 	}
 
-	return card_multiline($series, $label, false)
+	return $chart
 		. stream_dashboard_axis($window)
 		. ($chips !== '' ? '<div class="ccStackLegend">' . $chips . '</div>' : '');
 }
