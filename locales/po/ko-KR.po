@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-09 22:38-0500\n"
+"POT-Creation-Date: 2026-12-14 13:31-0500\n"
 "PO-Revision-Date: 2024-11-12 14:49-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -106,6 +106,775 @@ msgstr "이 문제가 해결될 때까지 이 장치의 데이터 수집기 자�
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
+#: includes/dashboard.php
+msgid "Overview"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Stream Devices"
+msgstr "스트림 장치"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Sender Freshness"
+msgstr "송신자"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Coverage"
+msgstr "그래프 템플릿"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Data Source Type"
+msgid "Data Source Health"
+msgstr "데이터 원본 유형"
+
+#: includes/dashboard.php
+msgid "Active Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Active Senders"
+msgstr "송신자"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Up and Down"
+msgstr "장치 다운"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream Poller"
+msgstr "스트림 공급자"
+
+#: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
+msgid "Receivers"
+msgstr "수신기"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders by Provider"
+msgstr "스트림 공급자"
+
+#: includes/dashboard.php
+msgid "Series by Transport"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Series Types"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Enable Device Automation"
+msgid "Device Automation"
+msgstr "장치 자동화 활성화"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Classes"
+msgid "Top Classes"
+msgstr "클래스"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Top Senders"
+msgstr "송신자"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Creation"
+msgstr "그래프 템플릿"
+
+#: includes/dashboard.php setup.php
+msgid "Data Collectors"
+msgstr "데이터 수집기"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector Events"
+msgstr "수집기 상태"
+
+#: includes/dashboard.php
+msgid "Late and Discarded Data"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Provider"
+msgid "Provider %d"
+msgstr "공급자"
+
+#: includes/dashboard.php stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: includes/dashboard.php stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: includes/dashboard.php stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: includes/dashboard.php stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: includes/dashboard.php includes/functions.php
+msgid "Up"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Recovering"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Down"
+msgid "Down"
+msgstr "아래로 이동"
+
+#: includes/dashboard.php
+msgid "Unknown"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "비활성화"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "Under 1 Minute"
+msgstr "%d분"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "1 to 5 Minutes"
+msgstr "%d분"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 to 15 Minutes"
+msgstr "%d분"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "15 to 60 Minutes"
+msgstr "%d분"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Over 1 Hour"
+msgstr "1시간"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Graphed"
+msgstr "그래프 생성됨"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Template Not Associated"
+msgstr "템플릿 연결되지 않음"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Graph Template"
+msgstr "그래프 템플릿 없음"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "스트림 데이터 원본"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Device"
+msgstr "장치 없음"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Not Checked Yet"
+msgstr "아직 확인되지 않음"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Receiving"
+msgstr "수신 중"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Silent"
+msgstr "무응답"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Never Received"
+msgstr "수신 안 됨"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Down"
+msgstr "장치 다운"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Disabled"
+msgstr "장치 비활성화됨"
+
+#: includes/dashboard.php
+msgid "Senders, Stream Devices, series and data sources now"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders by how long ago their data last arrived"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by whether a Graph Template graphs them"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream data sources by whether values still arrive, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Series updated in the last five minutes, per provider"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders that reported in the last five minutes, and their series without a Device"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream Devices up and down after each Stream poller cycle, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "How long each Stream poller cycle took, all Data Collectors"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Enabled Receivers and those with senders, with their senders and series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "The name of this Stream Receiver."
+msgid "Senders of the provider per Receiver"
+msgstr "이 스트림 수신기의 이름입니다."
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders per provider"
+msgstr "스트림 공급자"
+
+#: includes/dashboard.php
+msgid "Stored series per transport"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by data source type, and by sender interval"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Classes with the most series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders with the most metrics"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Graphs created from Stream data, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Data Collector moves, escalations and their resolution, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Batches that arrived late and values thrown away, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s, per %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "as of %s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "being counted"
+msgstr ""
+
+#: includes/dashboard.php stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "송신자"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Down"
+msgstr "장치 다운"
+
+#: includes/dashboard.php
+msgid "Stored Series"
+msgstr ""
+
+#: includes/dashboard.php stream_templates.php
+msgid "Graphs"
+msgstr "그래프"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Silent Data Sources"
+msgstr "스트림 데이터 원본"
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Receivers"
+msgid "Receivers Up"
+msgstr "수신기"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Device Rules"
+msgid "No Stream Devices yet."
+msgstr "스트림 장치 규칙 없음"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Attached to Polled Devices"
+msgid "Attached Polled Devices: %s"
+msgstr "폴링되는 장치에 연결됨"
+
+#: includes/dashboard.php
+msgid "No senders yet."
+msgstr ""
+
+#: includes/dashboard.php
+msgid "within 5 minutes"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "No series stored yet."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Stream data sources yet."
+msgstr "스트림 데이터 원본 없음"
+
+#: includes/dashboard.php
+msgid "No history yet; the Stream poller records it every polling cycle."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link Sender %s to a Device"
+msgid "Series Without a Device"
+msgstr "송신자 %s을(를) 장치에 연결"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Devices Found"
+msgid "Stream Devices up and down"
+msgstr "스트림 장치를 찾을 수 없습니다"
+
+#: includes/dashboard.php
+msgid "Run Time"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "min %s s, avg %s s, max %s s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Average run time"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Data Collector"
+msgid "Data Collector %d"
+msgstr "데이터 수집기"
+
+#: includes/dashboard.php
+#, php-format
+msgid "Last cycle %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Data Collector"
+msgstr "데이터 수집기"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Run Time"
+msgstr "마지막 수신"
+
+#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: includes/dashboard.php
+msgid "No Receivers are enabled."
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "수신기"
+
+#: includes/dashboard.php
+msgid "Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Data"
+msgstr "데이터 없음"
+
+#: includes/dashboard.php
+msgid "Other"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Interval"
+msgid "Sender Intervals"
+msgstr "간격"
+
+#: includes/dashboard.php
+msgid "Off"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "On"
+msgstr ""
+
+#: includes/dashboard.php setup.php stream_devices.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "장치"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Attached"
+msgid "Attach"
+msgstr "연결됨"
+
+#: includes/dashboard.php setup.php
+msgid "Device Rules"
+msgstr "장치 규칙"
+
+#: includes/dashboard.php
+msgid "Devices created this hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Rule"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Hand"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Ambiguous"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Detached"
+msgstr "연결 해제됨"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link to an existing Device"
+msgid "Senders Linked to Existing Devices"
+msgstr "기존 장치에 연결"
+
+#: includes/dashboard.php
+msgid "(none)"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s series, %s senders"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s metrics, %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Graphed"
+msgstr "장치 비활성화됨"
+
+#: includes/dashboard.php
+msgid "Last 24 Hours"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "In Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs created"
+msgstr "그래프 템플릿"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs per Graph Template"
+msgstr "그래프 템플릿"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collectors Receiving"
+msgstr "수집기 상태"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Moving"
+msgstr "장치 다운"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Needs Attention"
+msgid "Need Attention"
+msgstr "조치 필요"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Sender"
+msgid "%s senders"
+msgstr "송신자"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moves"
+msgstr "위로 이동"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Escalation Email"
+msgid "Escalations"
+msgstr "에스컬레이션 이메일"
+
+#: includes/dashboard.php
+msgid "Resolved"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector events"
+msgstr "수집기 상태"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moved"
+msgstr "위로 이동"
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "장치"
+
+#: includes/dashboard.php
+msgid "Event"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Timeout"
+msgid "Time"
+msgstr "타임아웃"
+
+#: includes/dashboard.php
+msgid "To"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Match"
+msgid "Batches"
+msgstr "일치"
+
+#: includes/dashboard.php
+msgid "Late Batches"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Values Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of batches arrived late"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Details"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "없음"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "%d분"
+
+#: includes/dashboard.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d분"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "공급자"
+
+#: includes/dashboard.php includes/functions.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_templates.php
+msgid "All"
+msgstr "모두"
+
+#: includes/dashboard.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add Card"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add a card..."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Set/Refresh Filters"
+msgid "Refresh all cards"
+msgstr "필터 설정/새로 고침"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Last Hour"
+msgstr "1시간"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "%d Hours"
+msgid "Last 6 Hours"
+msgstr "%d시간"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "Last Sample"
+msgid "Last Day"
+msgstr "마지막 샘플"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Week"
+msgid "Last Week"
+msgstr "1주"
+
+#: includes/dashboard_data.php
+msgid "Last 30 Days"
+msgstr ""
+
 #: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
@@ -165,10 +934,6 @@ msgstr ""
 msgid "Turn it on under Settings > Stream."
 msgstr ""
 
-#: includes/functions.php stream_devices.php
-msgid "Disabled"
-msgstr "비활성화"
-
 #: includes/functions.php
 msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
 msgstr ""
@@ -196,10 +961,6 @@ msgid "The web server receives its streams, so it is up while the web server is.
 msgstr ""
 
 #: includes/functions.php
-msgid "Up"
-msgstr ""
-
-#: includes/functions.php
 msgid "Not Running"
 msgstr ""
 
@@ -221,10 +982,6 @@ msgstr ""
 msgid "Process %s, running since %s."
 msgstr ""
 
-#: includes/functions.php
-msgid "Running"
-msgstr ""
-
 #: includes/install.php
 #, php-format
 msgid "The Stream Data Query files could not be copied to Cacti's resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes."
@@ -238,14 +995,32 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
-#: includes/status.php stream_receivers.php
+#: includes/intropage.php
 #, php-format
-msgid "%d Minute"
-msgstr "%d분"
+msgid "The %s card of the Data Streams Dashboard."
+msgstr ""
+
+#: includes/intropage.php
+msgid "This Data Streams panel is no longer available."
+msgstr ""
+
+#: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
+msgstr ""
+
+#: includes/intropage.php setup.php stream_dashboard.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams Dashboard"
+msgstr "데이터 스트림"
+
+#: includes/intropage.php
+msgid "You need the Data Stream Administration permission to view this panel."
+msgstr ""
 
 #: includes/status.php stream_receivers.php
 #, php-format
-msgid "%d Minutes"
+msgid "%d Minute"
 msgstr "%d분"
 
 #: includes/status.php
@@ -292,21 +1067,16 @@ msgid "Data Collection"
 msgstr "데이터 수집"
 
 #: setup.php
+msgid "Dashboard"
+msgstr ""
+
+#: setup.php
 msgid "Data Streams"
 msgstr "데이터 스트림"
 
 #: setup.php stream_providers.php
 msgid "Providers"
 msgstr "공급자"
-
-#: setup.php stream_api_keys.php stream_receivers.php
-msgid "Receivers"
-msgstr "수신기"
-
-#: setup.php stream_devices.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php
-msgid "Devices"
-msgstr "장치"
 
 #: setup.php stream_data_sources.php stream_providers.php
 msgid "Data Sources"
@@ -315,10 +1085,6 @@ msgstr "데이터 원본"
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "템플릿"
-
-#: setup.php
-msgid "Device Rules"
-msgstr "장치 규칙"
 
 #: setup.php
 #, fuzzy
@@ -480,10 +1246,6 @@ msgid "When a sender attaches to a Device that already has SNMP interface graphs
 msgstr "송신자가 이미 SNMP 인터페이스 그래프가 있는 장치에 연결되면 자동화는 이를 중복하게 될 송신자의 인터페이스 그래프를 생략합니다.  데이터 쿼리는 그대로 추가되므로 그래프 생성 페이지에서 그래프를 만들 수 있습니다.  자동화로도 생성하려면 선택하십시오."
 
 #: setup.php
-msgid "Data Collectors"
-msgstr "데이터 수집기"
-
-#: setup.php
 msgid "Move Stream Devices Automatically"
 msgstr "스트림 장치 자동 이동"
 
@@ -596,14 +1358,14 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
-#: stream_api_keys.php
-msgid "Refresh"
-msgstr ""
-
 #: stream_api_keys.php stream_providers.php stream_receivers.php
 #: stream_rules.php
 msgid "Delete"
 msgstr "삭제"
+
+#: stream_api_keys.php
+msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
+msgstr ""
 
 #: stream_api_keys.php
 msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
@@ -695,52 +1457,39 @@ msgstr ""
 msgid "Last Refreshed"
 msgstr "마지막 수신"
 
-#: stream_api_keys.php stream_data_sources.php stream_providers.php
-#: stream_receivers.php
-msgid "Never"
-msgstr "없음"
-
 #: stream_api_keys.php
 #, fuzzy
 #| msgid "No Stream Data Sources"
 msgid "No Stream API Keys"
 msgstr "스트림 데이터 원본 없음"
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_templates.php
-msgid "All"
-msgstr "모두"
+#: stream_dashboard.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Receiving"
-msgstr "수신 중"
+#: stream_dashboard.php
+msgid "Invalid request."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Silent"
-msgstr "무응답"
+#: stream_dashboard.php
+#, fuzzy
+#| msgid "Unknown Collector"
+msgid "Unknown card."
+msgstr "알 수 없는 수집기"
 
-#: stream_data_sources.php
-msgid "Never Received"
-msgstr "수신 안 됨"
+#: stream_dashboard.php
+msgid "The layout is too large to save."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Device Down"
-msgstr "장치 다운"
-
-#: stream_data_sources.php
-msgid "Device Disabled"
-msgstr "장치 비활성화됨"
+#: stream_dashboard.php
+msgid "Invalid refresh interval."
+msgstr ""
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 #: stream_rules.php stream_templates.php
 msgid "Search"
 msgstr "검색"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_rules.php
-msgid "Device"
-msgstr "장치"
 
 #: stream_data_sources.php
 msgid "State"
@@ -848,14 +1597,6 @@ msgstr "스트림 장치가 아닌 장치를 선택하십시오."
 msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
 msgstr "송신자 %s이(가) 연결되었습니다.  해당 장치는 다음 데이터와 함께 송신자의 데이터 쿼리를 받습니다."
 
-#: stream_devices.php
-msgid "Stream Devices"
-msgstr "스트림 장치"
-
-#: stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "수신기"
-
 #: stream_devices.php stream_metrics.php stream_metrics_inbound.php
 msgid "Class"
 msgstr "클래스"
@@ -917,10 +1658,6 @@ msgstr "수신처"
 #: stream_devices.php
 msgid "The Data Collector that last received data from this sender."
 msgstr "이 송신자로부터 마지막으로 데이터를 받은 데이터 수집기입니다."
-
-#: stream_devices.php
-msgid "Data Collector"
-msgstr "데이터 수집기"
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
@@ -1026,10 +1763,6 @@ msgid "A new Device for this sender is created on the Data Collector that receiv
 msgstr "Cacti 장치의 데이터 수집기입니다.  스트림 장치는 해당 데이터를 받는 데이터 수집기로 스스로 이동합니다."
 
 #: stream_devices.php
-msgid "Detached"
-msgstr "연결 해제됨"
-
-#: stream_devices.php
 msgid "Telemetry Silent"
 msgstr "텔레메트리 무응답"
 
@@ -1110,11 +1843,6 @@ msgstr "스트림 장치를 찾을 수 없습니다"
 msgid "Field"
 msgstr "필드 이름"
 
-#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
-#: stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "공급자"
-
 #: stream_metrics.php
 msgid "Template"
 msgstr "템플릿"
@@ -1189,32 +1917,6 @@ msgstr "그래프 템플릿이 이 메트릭을 저장하는지, 그리고 데�
 msgid "No Stream Metrics Found"
 msgstr "스트림 메트릭을 찾을 수 없습니다"
 
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "No Graph Template"
-msgstr "그래프 템플릿 없음"
-
-#: stream_metrics.php stream_metrics_inbound.php
-#, fuzzy
-#| msgid "Stream Data Sources"
-msgid "Ignored Data Source"
-msgstr "스트림 데이터 원본"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Template Not Associated"
-msgstr "템플릿 연결되지 않음"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Graphed"
-msgstr "그래프 생성됨"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "No Device"
-msgstr "장치 없음"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Not Checked Yet"
-msgstr "아직 확인되지 않음"
-
 #: stream_metrics_inbound.php
 #, fuzzy
 #| msgid "Ignored"
@@ -1251,12 +1953,6 @@ msgstr ""
 #| msgid "The Field Name for this Metric."
 msgid "The Field Name of the metric."
 msgstr "이 메트릭의 필드 이름입니다."
-
-#: stream_metrics_inbound.php stream_receivers.php
-#, fuzzy
-#| msgid "StatsD"
-msgid "Status"
-msgstr "StatsD"
 
 #: stream_metrics_inbound.php
 msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
@@ -1393,22 +2089,6 @@ msgstr "방식"
 #: stream_providers.php
 msgid "The method used to receive data by this receiver."
 msgstr "이 수신기가 데이터를 수신하는 데 사용하는 방식입니다."
-
-#: stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
-
-#: stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: stream_providers.php
-msgid "UDP"
-msgstr "UDP"
-
-#: stream_providers.php
-msgid "AMQP"
-msgstr "AMQP"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enabled"
@@ -2020,12 +2700,6 @@ msgid "Senders This Rule Matches"
 msgstr "이 규칙과 일치하는 송신자"
 
 #: stream_rules.php
-#, fuzzy
-#| msgid "Sender"
-msgid "Senders"
-msgstr "송신자"
-
-#: stream_rules.php
 msgid "Sender"
 msgstr "송신자"
 
@@ -2152,10 +2826,6 @@ msgid "Shipped: a Graph Template of the plugin's own Device Templates, associate
 msgstr "기본 제공: 플러그인 자체 장치 템플릿의 그래프 템플릿으로, 가져올 때 연결됩니다.  수동: 이 페이지에서 설정됩니다."
 
 #: stream_templates.php
-msgid "Graphs"
-msgstr "그래프"
-
-#: stream_templates.php
 msgid "Graphs of this Graph Template in Cacti."
 msgstr "Cacti에 있는 이 그래프 템플릿의 그래프입니다."
 
@@ -2245,9 +2915,6 @@ msgstr "스트림 데이터 템플릿 또는 스트림 데이터 쿼리의 그�
 
 #~ msgid "Unmapped"
 #~ msgstr "매핑되지 않음"
-
-#~ msgid "No Data"
-#~ msgstr "데이터 없음"
 
 #~ msgid "No Stream Provider Templates Found"
 #~ msgstr "스트림 공급자 템플릿을 찾을 수 없습니다"
