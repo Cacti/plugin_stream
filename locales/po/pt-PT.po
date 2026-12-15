@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-09 22:38-0500\n"
+"POT-Creation-Date: 2026-12-14 13:31-0500\n"
 "PO-Revision-Date: 2024-11-12 14:51-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -106,6 +106,775 @@ msgstr "A movimentação automática deste dispositivo entre coletores de dados 
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
+#: includes/dashboard.php
+msgid "Overview"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Stream Devices"
+msgstr "Dispositivos de fluxo"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Sender Freshness"
+msgstr "Remetente"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Coverage"
+msgstr "Modelo de gráfico"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Data Source Type"
+msgid "Data Source Health"
+msgstr "Tipo de fonte de dados"
+
+#: includes/dashboard.php
+msgid "Active Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Active Senders"
+msgstr "Remetente"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Up and Down"
+msgstr "Dispositivo inativo"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream Poller"
+msgstr "Provedores de fluxo"
+
+#: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
+msgid "Receivers"
+msgstr "Recetores"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders by Provider"
+msgstr "Provedores de fluxo"
+
+#: includes/dashboard.php
+msgid "Series by Transport"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Series Types"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Enable Device Automation"
+msgid "Device Automation"
+msgstr "Ativar automação de dispositivos"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Classes"
+msgid "Top Classes"
+msgstr "Classes"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Top Senders"
+msgstr "Remetente"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Creation"
+msgstr "Modelo de gráfico"
+
+#: includes/dashboard.php setup.php
+msgid "Data Collectors"
+msgstr "Coletores de dados"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector Events"
+msgstr "Estado do coletor"
+
+#: includes/dashboard.php
+msgid "Late and Discarded Data"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Provider"
+msgid "Provider %d"
+msgstr "Provedor"
+
+#: includes/dashboard.php stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: includes/dashboard.php stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: includes/dashboard.php stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: includes/dashboard.php stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: includes/dashboard.php includes/functions.php
+msgid "Up"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Recovering"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Down"
+msgid "Down"
+msgstr "Mover para baixo"
+
+#: includes/dashboard.php
+msgid "Unknown"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "Desativado"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "Under 1 Minute"
+msgstr "%d minuto"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "1 to 5 Minutes"
+msgstr "%d minutos"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 to 15 Minutes"
+msgstr "%d minutos"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "15 to 60 Minutes"
+msgstr "%d minutos"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Over 1 Hour"
+msgstr "1 hora"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Graphed"
+msgstr "Com gráfico"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Template Not Associated"
+msgstr "Modelo não associado"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Graph Template"
+msgstr "Sem modelo de gráfico"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "Fontes de dados de fluxo"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Device"
+msgstr "Sem dispositivo"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Not Checked Yet"
+msgstr "Ainda não verificado"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Receiving"
+msgstr "A receber"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Silent"
+msgstr "Silenciosa"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Never Received"
+msgstr "Nunca recebido"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Down"
+msgstr "Dispositivo inativo"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Dispositivo desativado"
+
+#: includes/dashboard.php
+msgid "Senders, Stream Devices, series and data sources now"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders by how long ago their data last arrived"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by whether a Graph Template graphs them"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream data sources by whether values still arrive, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Series updated in the last five minutes, per provider"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders that reported in the last five minutes, and their series without a Device"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream Devices up and down after each Stream poller cycle, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "How long each Stream poller cycle took, all Data Collectors"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Enabled Receivers and those with senders, with their senders and series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "The name of this Stream Receiver."
+msgid "Senders of the provider per Receiver"
+msgstr "O nome deste recetor de fluxo."
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders per provider"
+msgstr "Provedores de fluxo"
+
+#: includes/dashboard.php
+msgid "Stored series per transport"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by data source type, and by sender interval"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Classes with the most series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders with the most metrics"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Graphs created from Stream data, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Data Collector moves, escalations and their resolution, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Batches that arrived late and values thrown away, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s, per %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "as of %s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "being counted"
+msgstr ""
+
+#: includes/dashboard.php stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "Remetente"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Down"
+msgstr "Dispositivo inativo"
+
+#: includes/dashboard.php
+msgid "Stored Series"
+msgstr ""
+
+#: includes/dashboard.php stream_templates.php
+msgid "Graphs"
+msgstr "Gráficos"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Silent Data Sources"
+msgstr "Fontes de dados de fluxo"
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Receivers"
+msgid "Receivers Up"
+msgstr "Recetores"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Device Rules"
+msgid "No Stream Devices yet."
+msgstr "Nenhuma regra de dispositivo de fluxo"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Attached to Polled Devices"
+msgid "Attached Polled Devices: %s"
+msgstr "Associados a dispositivos consultados pelo poller"
+
+#: includes/dashboard.php
+msgid "No senders yet."
+msgstr ""
+
+#: includes/dashboard.php
+msgid "within 5 minutes"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "No series stored yet."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Stream data sources yet."
+msgstr "Nenhuma fonte de dados de fluxo"
+
+#: includes/dashboard.php
+msgid "No history yet; the Stream poller records it every polling cycle."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link Sender %s to a Device"
+msgid "Series Without a Device"
+msgstr "Associar o remetente %s a um dispositivo"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Devices Found"
+msgid "Stream Devices up and down"
+msgstr "Nenhum dispositivo de fluxo encontrado"
+
+#: includes/dashboard.php
+msgid "Run Time"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "min %s s, avg %s s, max %s s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Average run time"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Data Collector"
+msgid "Data Collector %d"
+msgstr "Coletor de dados"
+
+#: includes/dashboard.php
+#, php-format
+msgid "Last cycle %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Data Collector"
+msgstr "Coletor de dados"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Run Time"
+msgstr "Última receção"
+
+#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: includes/dashboard.php
+msgid "No Receivers are enabled."
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Recetor"
+
+#: includes/dashboard.php
+msgid "Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Data"
+msgstr "Sem dados"
+
+#: includes/dashboard.php
+msgid "Other"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Interval"
+msgid "Sender Intervals"
+msgstr "Intervalo"
+
+#: includes/dashboard.php
+msgid "Off"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "On"
+msgstr ""
+
+#: includes/dashboard.php setup.php stream_devices.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "Dispositivos"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Attached"
+msgid "Attach"
+msgstr "Associado"
+
+#: includes/dashboard.php setup.php
+msgid "Device Rules"
+msgstr "Regras de dispositivo"
+
+#: includes/dashboard.php
+msgid "Devices created this hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Rule"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Hand"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Ambiguous"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Detached"
+msgstr "Desassociado"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link to an existing Device"
+msgid "Senders Linked to Existing Devices"
+msgstr "Associar a um dispositivo existente"
+
+#: includes/dashboard.php
+msgid "(none)"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s series, %s senders"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s metrics, %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Graphed"
+msgstr "Dispositivo desativado"
+
+#: includes/dashboard.php
+msgid "Last 24 Hours"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "In Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs created"
+msgstr "Modelo de gráfico"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs per Graph Template"
+msgstr "Modelo de gráfico"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collectors Receiving"
+msgstr "Estado do coletor"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Moving"
+msgstr "Dispositivo inativo"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Needs Attention"
+msgid "Need Attention"
+msgstr "Requer atenção"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Sender"
+msgid "%s senders"
+msgstr "Remetente"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moves"
+msgstr "Mover para cima"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Escalation Email"
+msgid "Escalations"
+msgstr "E-mail de escalonamento"
+
+#: includes/dashboard.php
+msgid "Resolved"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector events"
+msgstr "Estado do coletor"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moved"
+msgstr "Mover para cima"
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "Dispositivo"
+
+#: includes/dashboard.php
+msgid "Event"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Timeout"
+msgid "Time"
+msgstr "Tempo limite"
+
+#: includes/dashboard.php
+msgid "To"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Match"
+msgid "Batches"
+msgstr "Correspondência"
+
+#: includes/dashboard.php
+msgid "Late Batches"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Values Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of batches arrived late"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Details"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Nunca"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "%d minuto"
+
+#: includes/dashboard.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d minutos"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Provedor"
+
+#: includes/dashboard.php includes/functions.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_templates.php
+msgid "All"
+msgstr "Todos"
+
+#: includes/dashboard.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add Card"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add a card..."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Set/Refresh Filters"
+msgid "Refresh all cards"
+msgstr "Definir/atualizar filtros"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Last Hour"
+msgstr "1 hora"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "%d Hours"
+msgid "Last 6 Hours"
+msgstr "%d horas"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "Last Sample"
+msgid "Last Day"
+msgstr "Última amostra"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Week"
+msgid "Last Week"
+msgstr "1 semana"
+
+#: includes/dashboard_data.php
+msgid "Last 30 Days"
+msgstr ""
+
 #: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
@@ -165,10 +934,6 @@ msgstr ""
 msgid "Turn it on under Settings > Stream."
 msgstr ""
 
-#: includes/functions.php stream_devices.php
-msgid "Disabled"
-msgstr "Desativado"
-
 #: includes/functions.php
 msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
 msgstr ""
@@ -196,10 +961,6 @@ msgid "The web server receives its streams, so it is up while the web server is.
 msgstr ""
 
 #: includes/functions.php
-msgid "Up"
-msgstr ""
-
-#: includes/functions.php
 msgid "Not Running"
 msgstr ""
 
@@ -221,10 +982,6 @@ msgstr ""
 msgid "Process %s, running since %s."
 msgstr ""
 
-#: includes/functions.php
-msgid "Running"
-msgstr ""
-
 #: includes/install.php
 #, php-format
 msgid "The Stream Data Query files could not be copied to Cacti's resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes."
@@ -238,15 +995,33 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
+#: includes/intropage.php
+#, php-format
+msgid "The %s card of the Data Streams Dashboard."
+msgstr ""
+
+#: includes/intropage.php
+msgid "This Data Streams panel is no longer available."
+msgstr ""
+
+#: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
+msgstr ""
+
+#: includes/intropage.php setup.php stream_dashboard.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams Dashboard"
+msgstr "Fluxos de dados"
+
+#: includes/intropage.php
+msgid "You need the Data Stream Administration permission to view this panel."
+msgstr ""
+
 #: includes/status.php stream_receivers.php
 #, php-format
 msgid "%d Minute"
 msgstr "%d minuto"
-
-#: includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minutes"
-msgstr "%d minutos"
 
 #: includes/status.php
 #, php-format
@@ -292,21 +1067,16 @@ msgid "Data Collection"
 msgstr "Recolha de dados"
 
 #: setup.php
+msgid "Dashboard"
+msgstr ""
+
+#: setup.php
 msgid "Data Streams"
 msgstr "Fluxos de dados"
 
 #: setup.php stream_providers.php
 msgid "Providers"
 msgstr "Provedores"
-
-#: setup.php stream_api_keys.php stream_receivers.php
-msgid "Receivers"
-msgstr "Recetores"
-
-#: setup.php stream_devices.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php
-msgid "Devices"
-msgstr "Dispositivos"
 
 #: setup.php stream_data_sources.php stream_providers.php
 msgid "Data Sources"
@@ -315,10 +1085,6 @@ msgstr "Fontes de dados"
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Modelos"
-
-#: setup.php
-msgid "Device Rules"
-msgstr "Regras de dispositivo"
 
 #: setup.php
 #, fuzzy
@@ -480,10 +1246,6 @@ msgid "When a sender attaches to a Device that already has SNMP interface graphs
 msgstr "Quando um remetente é associado a um dispositivo que já tem gráficos de interface SNMP, a automação omite os gráficos de interface do remetente, que os repetiriam.  As consultas de dados continuam a ser adicionadas, pelo que os gráficos podem ser criados na página Criar gráficos.  Assinale para que a automação também os crie."
 
 #: setup.php
-msgid "Data Collectors"
-msgstr "Coletores de dados"
-
-#: setup.php
 msgid "Move Stream Devices Automatically"
 msgstr "Mover dispositivos de fluxo automaticamente"
 
@@ -596,14 +1358,14 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
-#: stream_api_keys.php
-msgid "Refresh"
-msgstr ""
-
 #: stream_api_keys.php stream_providers.php stream_receivers.php
 #: stream_rules.php
 msgid "Delete"
 msgstr "Apagar"
+
+#: stream_api_keys.php
+msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
+msgstr ""
 
 #: stream_api_keys.php
 msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
@@ -696,52 +1458,39 @@ msgstr ""
 msgid "Last Refreshed"
 msgstr "Última receção"
 
-#: stream_api_keys.php stream_data_sources.php stream_providers.php
-#: stream_receivers.php
-msgid "Never"
-msgstr "Nunca"
-
 #: stream_api_keys.php
 #, fuzzy
 #| msgid "No Stream Data Sources"
 msgid "No Stream API Keys"
 msgstr "Nenhuma fonte de dados de fluxo"
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_templates.php
-msgid "All"
-msgstr "Todos"
+#: stream_dashboard.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Receiving"
-msgstr "A receber"
+#: stream_dashboard.php
+msgid "Invalid request."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Silent"
-msgstr "Silenciosa"
+#: stream_dashboard.php
+#, fuzzy
+#| msgid "Unknown Collector"
+msgid "Unknown card."
+msgstr "Coletor desconhecido"
 
-#: stream_data_sources.php
-msgid "Never Received"
-msgstr "Nunca recebido"
+#: stream_dashboard.php
+msgid "The layout is too large to save."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Device Down"
-msgstr "Dispositivo inativo"
-
-#: stream_data_sources.php
-msgid "Device Disabled"
-msgstr "Dispositivo desativado"
+#: stream_dashboard.php
+msgid "Invalid refresh interval."
+msgstr ""
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 #: stream_rules.php stream_templates.php
 msgid "Search"
 msgstr "Pesquisar"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_rules.php
-msgid "Device"
-msgstr "Dispositivo"
 
 #: stream_data_sources.php
 msgid "State"
@@ -849,14 +1598,6 @@ msgstr "Escolha um dispositivo que não seja um dispositivo de fluxo."
 msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
 msgstr "Remetente %s associado.  O dispositivo recebe as consultas de dados do remetente com os próximos dados."
 
-#: stream_devices.php
-msgid "Stream Devices"
-msgstr "Dispositivos de fluxo"
-
-#: stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "Recetor"
-
 #: stream_devices.php stream_metrics.php stream_metrics_inbound.php
 msgid "Class"
 msgstr "Classe"
@@ -918,10 +1659,6 @@ msgstr "Recebido por"
 #: stream_devices.php
 msgid "The Data Collector that last received data from this sender."
 msgstr "O coletor de dados que recebeu dados deste remetente pela última vez."
-
-#: stream_devices.php
-msgid "Data Collector"
-msgstr "Coletor de dados"
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
@@ -1027,10 +1764,6 @@ msgid "A new Device for this sender is created on the Data Collector that receiv
 msgstr "O coletor de dados do dispositivo do Cacti.  Um dispositivo de fluxo move-se para o coletor de dados que recebe os seus dados."
 
 #: stream_devices.php
-msgid "Detached"
-msgstr "Desassociado"
-
-#: stream_devices.php
 msgid "Telemetry Silent"
 msgstr "Sem telemetria"
 
@@ -1111,11 +1844,6 @@ msgstr "Nenhum dispositivo de fluxo encontrado"
 msgid "Field"
 msgstr "Nome do campo"
 
-#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
-#: stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "Provedor"
-
 #: stream_metrics.php
 msgid "Template"
 msgstr "Modelo"
@@ -1190,32 +1918,6 @@ msgstr "Se um modelo de gráfico armazena esta métrica e se está associado ao 
 msgid "No Stream Metrics Found"
 msgstr "Nenhuma métrica de fluxo encontrada"
 
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "No Graph Template"
-msgstr "Sem modelo de gráfico"
-
-#: stream_metrics.php stream_metrics_inbound.php
-#, fuzzy
-#| msgid "Stream Data Sources"
-msgid "Ignored Data Source"
-msgstr "Fontes de dados de fluxo"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Template Not Associated"
-msgstr "Modelo não associado"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Graphed"
-msgstr "Com gráfico"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "No Device"
-msgstr "Sem dispositivo"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Not Checked Yet"
-msgstr "Ainda não verificado"
-
 #: stream_metrics_inbound.php
 #, fuzzy
 #| msgid "Ignored"
@@ -1254,12 +1956,6 @@ msgstr ""
 #| msgid "The Field Name for this Metric."
 msgid "The Field Name of the metric."
 msgstr "O nome do campo desta métrica."
-
-#: stream_metrics_inbound.php stream_receivers.php
-#, fuzzy
-#| msgid "StatsD"
-msgid "Status"
-msgstr "StatsD"
 
 #: stream_metrics_inbound.php
 msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
@@ -1402,22 +2098,6 @@ msgstr "Método"
 #: stream_providers.php
 msgid "The method used to receive data by this receiver."
 msgstr "O método utilizado por este recetor para receber dados."
-
-#: stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
-
-#: stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: stream_providers.php
-msgid "UDP"
-msgstr "UDP"
-
-#: stream_providers.php
-msgid "AMQP"
-msgstr "AMQP"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enabled"
@@ -2040,12 +2720,6 @@ msgid "Senders This Rule Matches"
 msgstr "Remetentes correspondentes a esta regra"
 
 #: stream_rules.php
-#, fuzzy
-#| msgid "Sender"
-msgid "Senders"
-msgstr "Remetente"
-
-#: stream_rules.php
 msgid "Sender"
 msgstr "Remetente"
 
@@ -2172,10 +2846,6 @@ msgid "Shipped: a Graph Template of the plugin's own Device Templates, associate
 msgstr "Fornecido: um modelo de gráfico dos próprios modelos de dispositivo do plugin, associado ao ser importado.  Manual: definido nesta página."
 
 #: stream_templates.php
-msgid "Graphs"
-msgstr "Gráficos"
-
-#: stream_templates.php
 msgid "Graphs of this Graph Template in Cacti."
 msgstr "Gráficos deste modelo de gráfico no Cacti."
 
@@ -2265,9 +2935,6 @@ msgstr "Nenhum modelo de gráfico de modelos de dados de fluxo ou de consultas d
 
 #~ msgid "Unmapped"
 #~ msgstr "Não mapeado"
-
-#~ msgid "No Data"
-#~ msgstr "Sem dados"
 
 #~ msgid "No Stream Provider Templates Found"
 #~ msgstr "Nenhum modelo de provedor de fluxo encontrado"
