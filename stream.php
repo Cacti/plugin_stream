@@ -82,7 +82,7 @@ if (is_json($raw_post)) {
 		exit(0);
 	} else {
 		// One key for the endpoint, so unauthenticated senders cannot add a settings row per address
-		if (debounce_run_notification('stream_unknown', 14410)) {
+		if (stream_notify('stream_unknown')) {
 			$safe_agent = stream_log_safe($agent, 200);
 
 			$log_message[] = "WARNING: The stream protocol detected but not supported.  Stream protocol is $safe_agent and the host is $host";
@@ -156,7 +156,7 @@ function stream_http_accept(string $provider, string $host): array {
 	$receiver = stream_http_receiver($provider, (int) $config['poller_id']);
 
 	if (!cacti_sizeof($receiver)) {
-		if (debounce_run_notification('stream_no_receiver_' . $provider, 14410)) {
+		if (stream_notify('stream_no_receiver', $provider)) {
 			cacti_log("WARNING: A $provider stream from $host arrived, but $provider has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
 		}
 
@@ -168,7 +168,7 @@ function stream_http_accept(string $provider, string $host): array {
 	$problem = stream_receiver_auth_problem($receiver);
 
 	if ($problem !== '' || !stream_http_request_authorized($receiver)) {
-		if (debounce_run_notification('stream_unauthorized_' . $receiver['id'], 3600)) {
+		if (stream_notify('stream_unauthorized', $receiver['id'])) {
 			if ($problem !== '') {
 				cacti_log("WARNING: Rejected a $provider stream from $host: Stream Receiver {$receiver['id']} accepts nothing.  $problem  Set it under Data Streams > Receivers and configure the sender to present it.", false, 'STREAM');
 			} else {
@@ -188,7 +188,7 @@ function stream_http_accept(string $provider, string $host): array {
 	}
 
 	if (!stream_address_allowed($host, (string) ($receiver['allowed_networks'] ?? ''))) {
-		if (debounce_run_notification('stream_refused_network_' . $receiver['id'], 3600)) {
+		if (stream_notify('stream_refused_network', $receiver['id'])) {
 			cacti_log("WARNING: Rejected a $provider stream from $host, which is outside the Allowed Networks of Stream Receiver {$receiver['id']}", false, 'STREAM');
 		}
 

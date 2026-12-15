@@ -58,7 +58,7 @@ function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 3) {
 	stream_use_main_database();
 
 	if (strpos($raw_post, 'PUTVAL') !== false) {
-		if (debounce_run_notification('stream_collectd_putval_' . $host, 14410)) {
+		if (stream_notify('stream_collectd_putval', $host)) {
 			cacti_log(sprintf('WARNING: The collectd stream from %s uses the Command format.  Set \'Format "JSON"\' in the write_http plugin of its collectd.conf and restart collectd.', $host), false, 'STREAM');
 		}
 
@@ -700,7 +700,7 @@ function stream_detect_templates_and_store(&$saves) {
 				$s['host_id'] = (int) $added;
 			} elseif (!stream_use_main_database()) {
 				// Devices live on the main server; a collector that cannot reach it creates them once it is back online
-				if ($automation && debounce_run_notification('stream_offline_' . $config['poller_id'], 3600)) {
+				if ($automation && stream_notify('stream_offline', $config['poller_id'])) {
 					cacti_log(sprintf('NOTE: Data Collector %d is %s, so new Stream senders become Devices once it is online again.', $config['poller_id'], $config['connection']), false, 'STREAM');
 				}
 
@@ -710,7 +710,7 @@ function stream_detect_templates_and_store(&$saves) {
 				$device = stream_rule_device($automation ? stream_rule_find(stream_device_rules(), $sender) : null, $sender);
 
 				if ($device['ignore']) {
-					if (debounce_run_notification('stream_ignore_' . $s['provider_id'] . '_' . $s['host'], 14400)) {
+					if (stream_notify('stream_ignore', $s['provider_id'] . ':' . $s['host'])) {
 						cacti_log(sprintf('NOTE: Stream Device Rule %d ignores the sender %s', $device['rule_id'], $s['host']), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
 					}
 
@@ -1729,7 +1729,7 @@ function stream_receiver_policy_filter(array $saves, string $address): array {
 	}
 
 	foreach ($refused as $receiver_id => $hosts) {
-		if (debounce_run_notification('stream_refused_' . $receiver_id, 3600)) {
+		if (stream_notify('stream_refused', $receiver_id)) {
 			cacti_log(sprintf('WARNING: Stream Receiver %d dropped the values of %d Device names from %s that its Allowed Devices or Allowed Networks do not cover, such as %s', $receiver_id, cacti_sizeof($hosts), $address !== '' ? $address : 'its broker', stream_log_safe((string) key($hosts))), false, 'STREAM');
 		}
 	}
@@ -1845,7 +1845,7 @@ function stream_device_creation_reserve(): bool {
 		return true;
 	}
 
-	if (debounce_run_notification('stream_device_limit', 3600)) {
+	if (stream_notify('stream_device_limit')) {
 		cacti_log(sprintf('WARNING: Stream Device Automation created %d Devices in the last hour, the Maximum New Devices per Hour.  New senders wait until the hour has passed.', $created), false, 'STREAM');
 	}
 
@@ -2219,7 +2219,7 @@ function stream_daemon_receivers(int $poller_id) {
 		$problem = stream_receiver_auth_problem($stream);
 
 		if ($problem !== '') {
-			if (debounce_run_notification('stream_receiver_auth_' . $stream['id'], 3600)) {
+			if (stream_notify('stream_receiver_auth', $stream['id'])) {
 				cacti_log(sprintf('ERROR: Stream Receiver %d (%s) is not started.  %s  Set it under Data Streams > Receivers.', $stream['id'], $stream['name'], $problem), false, 'STREAM');
 			}
 
@@ -2298,7 +2298,7 @@ function stream_receiver_guard(int $receiver_id, string $source, callable $work)
 	try {
 		return (int) $work();
 	} catch (Throwable $e) {
-		if (debounce_run_notification('stream_receiver_error_' . $receiver_id, 3600)) {
+		if (stream_notify('stream_receiver_error', $receiver_id)) {
 			cacti_log(sprintf('ERROR: Stream Receiver %d skipped a message from %s: %s: %s in %s line %d', $receiver_id, $source, get_class($e), $e->getMessage(), basename($e->getFile()), $e->getLine()), false, 'STREAM');
 		}
 

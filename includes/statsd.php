@@ -22,6 +22,8 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/notifications.php');
+
 /*
  * Native statsd.  Senders send raw events, <name>:<value>|<type>[|@<rate>]
  * [|#<tag>:<value>,...], which are aggregated per sender and flush interval
@@ -262,7 +264,7 @@ function stream_statsd_add(array &$state, array $events, int $now): int {
  * @return void
  */
 function stream_statsd_log_dropped(int $dropped, string $receiver, string $what): void {
-	if ($dropped > 0 && debounce_run_notification('stream_statsd_cap_' . $receiver . '_' . md5($what), 3600)) {
+	if ($dropped > 0 && stream_notify('stream_statsd_cap', $receiver . ':' . md5($what))) {
 		cacti_log(sprintf('WARNING: Stream statsd receiver %s dropped %d events: %s.', $receiver, $dropped, $what), false, 'STREAM');
 	}
 }
@@ -609,7 +611,7 @@ function stream_statsd_allowed_groups(array $events, string $default, int $recei
 		$groups[$host][] = $e;
 	}
 
-	if (cacti_sizeof($refused) && debounce_run_notification('stream_refused_' . $receiver_id, 3600)) {
+	if (cacti_sizeof($refused) && stream_notify('stream_refused', $receiver_id)) {
 		cacti_log(sprintf('WARNING: Stream Receiver %d dropped statsd events of %d Device names that its Allowed Devices do not cover, such as %s', $receiver_id, cacti_sizeof($refused), stream_log_safe((string) key($refused))), false, 'STREAM');
 	}
 
@@ -632,7 +634,7 @@ function stream_statsd_allowed_groups(array $events, string $default, int $recei
 function stream_statsd_collect(array &$states, string $payload, string $sender, string $address, int $now, int $receiver_id = 0): int {
 	// Aggregates keep only the latest address, so a packet is checked before it is merged
 	if ($address !== '' && $receiver_id > 0 && !stream_address_allowed($address, (string) (stream_receiver_policy($receiver_id)['allowed_networks'] ?? ''))) {
-		if (debounce_run_notification('stream_refused_network_' . $receiver_id, 3600)) {
+		if (stream_notify('stream_refused_network', $receiver_id)) {
 			cacti_log(sprintf('WARNING: Stream Receiver %d dropped statsd packets from %s, which is outside its Allowed Networks', $receiver_id, $address), false, 'STREAM');
 		}
 
