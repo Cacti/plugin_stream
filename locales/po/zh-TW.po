@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-09 22:38-0500\n"
+"POT-Creation-Date: 2026-12-14 13:31-0500\n"
 "PO-Revision-Date: 2024-11-12 14:54-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -106,6 +106,775 @@ msgstr "在此問題解決之前，此裝置的資料收集器自動移動將會
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
+#: includes/dashboard.php
+msgid "Overview"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Stream Devices"
+msgstr "串流裝置"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Sender Freshness"
+msgstr "傳送端"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Coverage"
+msgstr "圖表範本"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Data Source Type"
+msgid "Data Source Health"
+msgstr "資料來源類型"
+
+#: includes/dashboard.php
+msgid "Active Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Active Senders"
+msgstr "傳送端"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Up and Down"
+msgstr "裝置離線"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream Poller"
+msgstr "串流提供者"
+
+#: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
+msgid "Receivers"
+msgstr "接收器"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders by Provider"
+msgstr "串流提供者"
+
+#: includes/dashboard.php
+msgid "Series by Transport"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Series Types"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Enable Device Automation"
+msgid "Device Automation"
+msgstr "啟用裝置自動化"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Classes"
+msgid "Top Classes"
+msgstr "類別"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Top Senders"
+msgstr "傳送端"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Creation"
+msgstr "圖表範本"
+
+#: includes/dashboard.php setup.php
+msgid "Data Collectors"
+msgstr "資料收集器"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector Events"
+msgstr "收集器狀態"
+
+#: includes/dashboard.php
+msgid "Late and Discarded Data"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Provider"
+msgid "Provider %d"
+msgstr "提供者"
+
+#: includes/dashboard.php stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: includes/dashboard.php stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: includes/dashboard.php stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: includes/dashboard.php stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: includes/dashboard.php includes/functions.php
+msgid "Up"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Recovering"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Down"
+msgid "Down"
+msgstr "下移"
+
+#: includes/dashboard.php
+msgid "Unknown"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "已停用"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "Under 1 Minute"
+msgstr "%d 分鐘"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "1 to 5 Minutes"
+msgstr "%d 分鐘"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 to 15 Minutes"
+msgstr "%d 分鐘"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "15 to 60 Minutes"
+msgstr "%d 分鐘"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Over 1 Hour"
+msgstr "1 小時"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Graphed"
+msgstr "已繪製圖表"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Template Not Associated"
+msgstr "範本未關聯"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Graph Template"
+msgstr "無圖表範本"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "串流資料來源"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Device"
+msgstr "無裝置"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Not Checked Yet"
+msgstr "尚未檢查"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Receiving"
+msgstr "接收中"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Silent"
+msgstr "靜默"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Never Received"
+msgstr "從未接收"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Down"
+msgstr "裝置離線"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Disabled"
+msgstr "裝置已停用"
+
+#: includes/dashboard.php
+msgid "Senders, Stream Devices, series and data sources now"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders by how long ago their data last arrived"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by whether a Graph Template graphs them"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream data sources by whether values still arrive, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Series updated in the last five minutes, per provider"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders that reported in the last five minutes, and their series without a Device"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream Devices up and down after each Stream poller cycle, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "How long each Stream poller cycle took, all Data Collectors"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Enabled Receivers and those with senders, with their senders and series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "The name of this Stream Receiver."
+msgid "Senders of the provider per Receiver"
+msgstr "此串流接收器的名稱。"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders per provider"
+msgstr "串流提供者"
+
+#: includes/dashboard.php
+msgid "Stored series per transport"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by data source type, and by sender interval"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Classes with the most series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders with the most metrics"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Graphs created from Stream data, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Data Collector moves, escalations and their resolution, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Batches that arrived late and values thrown away, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s, per %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "as of %s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "being counted"
+msgstr ""
+
+#: includes/dashboard.php stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "傳送端"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Down"
+msgstr "裝置離線"
+
+#: includes/dashboard.php
+msgid "Stored Series"
+msgstr ""
+
+#: includes/dashboard.php stream_templates.php
+msgid "Graphs"
+msgstr "圖表"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Silent Data Sources"
+msgstr "串流資料來源"
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Receivers"
+msgid "Receivers Up"
+msgstr "接收器"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Device Rules"
+msgid "No Stream Devices yet."
+msgstr "沒有串流裝置規則"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Attached to Polled Devices"
+msgid "Attached Polled Devices: %s"
+msgstr "已關聯至輪詢裝置"
+
+#: includes/dashboard.php
+msgid "No senders yet."
+msgstr ""
+
+#: includes/dashboard.php
+msgid "within 5 minutes"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "No series stored yet."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Stream data sources yet."
+msgstr "沒有串流資料來源"
+
+#: includes/dashboard.php
+msgid "No history yet; the Stream poller records it every polling cycle."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link Sender %s to a Device"
+msgid "Series Without a Device"
+msgstr "將傳送端 %s 關聯至裝置"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Devices Found"
+msgid "Stream Devices up and down"
+msgstr "找不到串流裝置"
+
+#: includes/dashboard.php
+msgid "Run Time"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "min %s s, avg %s s, max %s s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Average run time"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Data Collector"
+msgid "Data Collector %d"
+msgstr "資料收集器"
+
+#: includes/dashboard.php
+#, php-format
+msgid "Last cycle %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Data Collector"
+msgstr "資料收集器"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Run Time"
+msgstr "上次接收"
+
+#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: includes/dashboard.php
+msgid "No Receivers are enabled."
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "接收器"
+
+#: includes/dashboard.php
+msgid "Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Data"
+msgstr "無資料"
+
+#: includes/dashboard.php
+msgid "Other"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Interval"
+msgid "Sender Intervals"
+msgstr "間隔"
+
+#: includes/dashboard.php
+msgid "Off"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "On"
+msgstr ""
+
+#: includes/dashboard.php setup.php stream_devices.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "裝置"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Attached"
+msgid "Attach"
+msgstr "已關聯"
+
+#: includes/dashboard.php setup.php
+msgid "Device Rules"
+msgstr "裝置規則"
+
+#: includes/dashboard.php
+msgid "Devices created this hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Rule"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Hand"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Ambiguous"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Detached"
+msgstr "已取消關聯"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link to an existing Device"
+msgid "Senders Linked to Existing Devices"
+msgstr "關聯至現有裝置"
+
+#: includes/dashboard.php
+msgid "(none)"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s series, %s senders"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s metrics, %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Graphed"
+msgstr "裝置已停用"
+
+#: includes/dashboard.php
+msgid "Last 24 Hours"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "In Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs created"
+msgstr "圖表範本"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs per Graph Template"
+msgstr "圖表範本"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collectors Receiving"
+msgstr "收集器狀態"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Moving"
+msgstr "裝置離線"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Needs Attention"
+msgid "Need Attention"
+msgstr "需要處理"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Sender"
+msgid "%s senders"
+msgstr "傳送端"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moves"
+msgstr "上移"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Escalation Email"
+msgid "Escalations"
+msgstr "升級通知電子郵件"
+
+#: includes/dashboard.php
+msgid "Resolved"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector events"
+msgstr "收集器狀態"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moved"
+msgstr "上移"
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "裝置"
+
+#: includes/dashboard.php
+msgid "Event"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Timeout"
+msgid "Time"
+msgstr "逾時"
+
+#: includes/dashboard.php
+msgid "To"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Match"
+msgid "Batches"
+msgstr "符合"
+
+#: includes/dashboard.php
+msgid "Late Batches"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Values Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of batches arrived late"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Details"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "從不"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "%d 分鐘"
+
+#: includes/dashboard.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d 分鐘"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "提供者"
+
+#: includes/dashboard.php includes/functions.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_templates.php
+msgid "All"
+msgstr "全部"
+
+#: includes/dashboard.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add Card"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add a card..."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Set/Refresh Filters"
+msgid "Refresh all cards"
+msgstr "設定/重新整理篩選條件"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Last Hour"
+msgstr "1 小時"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "%d Hours"
+msgid "Last 6 Hours"
+msgstr "%d 小時"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "Last Sample"
+msgid "Last Day"
+msgstr "最新樣本"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Week"
+msgid "Last Week"
+msgstr "1 週"
+
+#: includes/dashboard_data.php
+msgid "Last 30 Days"
+msgstr ""
+
 #: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
@@ -165,10 +934,6 @@ msgstr ""
 msgid "Turn it on under Settings > Stream."
 msgstr ""
 
-#: includes/functions.php stream_devices.php
-msgid "Disabled"
-msgstr "已停用"
-
 #: includes/functions.php
 msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
 msgstr ""
@@ -196,10 +961,6 @@ msgid "The web server receives its streams, so it is up while the web server is.
 msgstr ""
 
 #: includes/functions.php
-msgid "Up"
-msgstr ""
-
-#: includes/functions.php
 msgid "Not Running"
 msgstr ""
 
@@ -221,10 +982,6 @@ msgstr ""
 msgid "Process %s, running since %s."
 msgstr ""
 
-#: includes/functions.php
-msgid "Running"
-msgstr ""
-
 #: includes/install.php
 #, php-format
 msgid "The Stream Data Query files could not be copied to Cacti's resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes."
@@ -238,14 +995,32 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
-#: includes/status.php stream_receivers.php
+#: includes/intropage.php
 #, php-format
-msgid "%d Minute"
-msgstr "%d 分鐘"
+msgid "The %s card of the Data Streams Dashboard."
+msgstr ""
+
+#: includes/intropage.php
+msgid "This Data Streams panel is no longer available."
+msgstr ""
+
+#: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
+msgstr ""
+
+#: includes/intropage.php setup.php stream_dashboard.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams Dashboard"
+msgstr "資料串流"
+
+#: includes/intropage.php
+msgid "You need the Data Stream Administration permission to view this panel."
+msgstr ""
 
 #: includes/status.php stream_receivers.php
 #, php-format
-msgid "%d Minutes"
+msgid "%d Minute"
 msgstr "%d 分鐘"
 
 #: includes/status.php
@@ -292,21 +1067,16 @@ msgid "Data Collection"
 msgstr "資料收集"
 
 #: setup.php
+msgid "Dashboard"
+msgstr ""
+
+#: setup.php
 msgid "Data Streams"
 msgstr "資料串流"
 
 #: setup.php stream_providers.php
 msgid "Providers"
 msgstr "提供者"
-
-#: setup.php stream_api_keys.php stream_receivers.php
-msgid "Receivers"
-msgstr "接收器"
-
-#: setup.php stream_devices.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php
-msgid "Devices"
-msgstr "裝置"
 
 #: setup.php stream_data_sources.php stream_providers.php
 msgid "Data Sources"
@@ -315,10 +1085,6 @@ msgstr "資料來源"
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "範本"
-
-#: setup.php
-msgid "Device Rules"
-msgstr "裝置規則"
 
 #: setup.php
 #, fuzzy
@@ -480,10 +1246,6 @@ msgid "When a sender attaches to a Device that already has SNMP interface graphs
 msgstr "當傳送端關聯至已有 SNMP 介面圖形的裝置時，自動化會略過會與之重複的傳送端介面圖形。其資料查詢仍會加入，因此可在「建立圖形」頁面上建立這些圖形。勾選此項可讓自動化也建立它們。"
 
 #: setup.php
-msgid "Data Collectors"
-msgstr "資料收集器"
-
-#: setup.php
 msgid "Move Stream Devices Automatically"
 msgstr "自動移動串流裝置"
 
@@ -596,14 +1358,14 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
-#: stream_api_keys.php
-msgid "Refresh"
-msgstr ""
-
 #: stream_api_keys.php stream_providers.php stream_receivers.php
 #: stream_rules.php
 msgid "Delete"
 msgstr "刪除"
+
+#: stream_api_keys.php
+msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
+msgstr ""
 
 #: stream_api_keys.php
 msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
@@ -695,52 +1457,39 @@ msgstr ""
 msgid "Last Refreshed"
 msgstr "上次接收"
 
-#: stream_api_keys.php stream_data_sources.php stream_providers.php
-#: stream_receivers.php
-msgid "Never"
-msgstr "從不"
-
 #: stream_api_keys.php
 #, fuzzy
 #| msgid "No Stream Data Sources"
 msgid "No Stream API Keys"
 msgstr "沒有串流資料來源"
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_templates.php
-msgid "All"
-msgstr "全部"
+#: stream_dashboard.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Receiving"
-msgstr "接收中"
+#: stream_dashboard.php
+msgid "Invalid request."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Silent"
-msgstr "靜默"
+#: stream_dashboard.php
+#, fuzzy
+#| msgid "Unknown Collector"
+msgid "Unknown card."
+msgstr "未知的收集器"
 
-#: stream_data_sources.php
-msgid "Never Received"
-msgstr "從未接收"
+#: stream_dashboard.php
+msgid "The layout is too large to save."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Device Down"
-msgstr "裝置離線"
-
-#: stream_data_sources.php
-msgid "Device Disabled"
-msgstr "裝置已停用"
+#: stream_dashboard.php
+msgid "Invalid refresh interval."
+msgstr ""
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 #: stream_rules.php stream_templates.php
 msgid "Search"
 msgstr "搜尋"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_rules.php
-msgid "Device"
-msgstr "裝置"
 
 #: stream_data_sources.php
 msgid "State"
@@ -848,14 +1597,6 @@ msgstr "請選擇非串流裝置的裝置。"
 msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
 msgstr "已關聯傳送端 %s。其裝置會在收到下一筆資料時取得傳送端的資料查詢。"
 
-#: stream_devices.php
-msgid "Stream Devices"
-msgstr "串流裝置"
-
-#: stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "接收器"
-
 #: stream_devices.php stream_metrics.php stream_metrics_inbound.php
 msgid "Class"
 msgstr "類別"
@@ -917,10 +1658,6 @@ msgstr "接收端"
 #: stream_devices.php
 msgid "The Data Collector that last received data from this sender."
 msgstr "最近一次從此傳送端接收資料的資料收集器。"
-
-#: stream_devices.php
-msgid "Data Collector"
-msgstr "資料收集器"
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
@@ -1026,10 +1763,6 @@ msgid "A new Device for this sender is created on the Data Collector that receiv
 msgstr "Cacti 裝置的資料收集器。串流裝置會自行移至接收其資料的資料收集器。"
 
 #: stream_devices.php
-msgid "Detached"
-msgstr "已取消關聯"
-
-#: stream_devices.php
 msgid "Telemetry Silent"
 msgstr "遙測靜默"
 
@@ -1110,11 +1843,6 @@ msgstr "找不到串流裝置"
 msgid "Field"
 msgstr "欄位名稱"
 
-#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
-#: stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "提供者"
-
 #: stream_metrics.php
 msgid "Template"
 msgstr "範本"
@@ -1189,32 +1917,6 @@ msgstr "是否有圖表範本儲存此指標，以及該範本是否已在 資�
 msgid "No Stream Metrics Found"
 msgstr "找不到串流指標"
 
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "No Graph Template"
-msgstr "無圖表範本"
-
-#: stream_metrics.php stream_metrics_inbound.php
-#, fuzzy
-#| msgid "Stream Data Sources"
-msgid "Ignored Data Source"
-msgstr "串流資料來源"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Template Not Associated"
-msgstr "範本未關聯"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Graphed"
-msgstr "已繪製圖表"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "No Device"
-msgstr "無裝置"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Not Checked Yet"
-msgstr "尚未檢查"
-
 #: stream_metrics_inbound.php
 #, fuzzy
 #| msgid "Ignored"
@@ -1251,12 +1953,6 @@ msgstr ""
 #| msgid "The Field Name for this Metric."
 msgid "The Field Name of the metric."
 msgstr "此指標的欄位名稱。"
-
-#: stream_metrics_inbound.php stream_receivers.php
-#, fuzzy
-#| msgid "StatsD"
-msgid "Status"
-msgstr "StatsD"
 
 #: stream_metrics_inbound.php
 msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
@@ -1393,22 +2089,6 @@ msgstr "方式"
 #: stream_providers.php
 msgid "The method used to receive data by this receiver."
 msgstr "此接收器用於接收資料的方式。"
-
-#: stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
-
-#: stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: stream_providers.php
-msgid "UDP"
-msgstr "UDP"
-
-#: stream_providers.php
-msgid "AMQP"
-msgstr "AMQP"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enabled"
@@ -2020,12 +2700,6 @@ msgid "Senders This Rule Matches"
 msgstr "此規則符合的傳送端"
 
 #: stream_rules.php
-#, fuzzy
-#| msgid "Sender"
-msgid "Senders"
-msgstr "傳送端"
-
-#: stream_rules.php
 msgid "Sender"
 msgstr "傳送端"
 
@@ -2152,10 +2826,6 @@ msgid "Shipped: a Graph Template of the plugin's own Device Templates, associate
 msgstr "內建：外掛程式自帶裝置範本中的圖表範本，匯入時即已關聯。手動：在此頁面上設定。"
 
 #: stream_templates.php
-msgid "Graphs"
-msgstr "圖表"
-
-#: stream_templates.php
 msgid "Graphs of this Graph Template in Cacti."
 msgstr "Cacti 中使用此圖表範本的圖表。"
 
@@ -2245,9 +2915,6 @@ msgstr "沒有串流資料範本或串流資料查詢的圖表範本"
 
 #~ msgid "Unmapped"
 #~ msgstr "未對應"
-
-#~ msgid "No Data"
-#~ msgstr "無資料"
 
 #~ msgid "No Stream Provider Templates Found"
 #~ msgstr "找不到串流提供者範本"
