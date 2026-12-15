@@ -22,6 +22,8 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/task_lock.php');
+
 /**
  * Tells whether the current request is a POST.  Cacti's CSRF protection
  * (csrf-magic) only checks POST requests, so every page action that changes

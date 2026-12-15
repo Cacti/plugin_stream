@@ -892,13 +892,13 @@ function stream_dashboard_snapshot(): array {
 			return $snapshot;
 		}
 
-		if ((int) db_fetch_cell_prepared('SELECT GET_LOCK(?, 30)', array('cacti_stream_dashboard_snapshot')) !== 1) {
+		if (!stream_lock('dashboard_snapshot', 'cacti_stream_dashboard_snapshot', 30, 600)) {
 			return stream_dashboard_snapshot_empty();
 		}
 
 		$snapshot = $read() ?? stream_dashboard_snapshot_store();
 
-		db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array('cacti_stream_dashboard_snapshot'));
+		stream_unlock('cacti_stream_dashboard_snapshot');
 
 		return $snapshot;
 	});

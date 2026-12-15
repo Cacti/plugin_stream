@@ -1,0 +1,112 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Unit coverage for includes/task_lock.php: Stream locks are tasks in
+ * Cacti's process registry on a host-aware Cacti, and named locks otherwise.
+ */
+
+beforeAll(function () {
+	if (!function_exists('register_process')) {
+		function register_process($tasktype, $taskname, $taskid, $pid, $timeout) {
+			$GLOBALS['__test_register_process'][] = array($tasktype, $taskname, $taskid, $pid, $timeout);
+
+			return array_shift($GLOBALS['__test_register_process_returns']) ?? true;
+		}
+	}
+
+	if (!function_exists('db_fetch_insert_id')) {
+		function db_fetch_insert_id() {
+			return $GLOBALS['__test_insert_id'] ?? 0;
+		}
+	}
+
+	require_once __DIR__ . '/../../includes/task_lock.php';
+});
+
+beforeEach(function () {
+	stream_test_reset_db();
+
+	$GLOBALS['__test_register_process']         = array();
+	$GLOBALS['__test_register_process_returns'] = array();
+	$GLOBALS['__test_insert_id']                = 0;
+	$GLOBALS['stream_task_lock_clock']          = static fn (int $usec): float => 0.0;
+
+	unset($GLOBALS['stream_task_registry_hostname'], $GLOBALS['stream_task_registry_converted'], $GLOBALS['stream_task_ids'], $GLOBALS['stream_lock_leases']);
+});
+
+afterEach(function () {
+	unset($GLOBALS['stream_task_lock_clock'], $GLOBALS['stream_task_registry_hostname'], $GLOBALS['stream_task_registry_converted'], $GLOBALS['stream_task_ids'], $GLOBALS['stream_lock_leases'], $GLOBALS['stream_task_shutdown'], $GLOBALS['stream_task_shutdown_registrar']);
+});
+
+function stream_test_task_registry(): void {
+	// Any defined function stands in for core's registry host name lookup
+	$GLOBALS['stream_task_registry_hostname']  = 'gethostname';
+	$GLOBALS['stream_task_registry_converted'] = true;
+	$GLOBALS['stream_task_shutdown_registrar'] = static function (string $callback): void {
+		$GLOBALS['__test_shutdown'][] = $callback;
+	};
+	$GLOBALS['__test_columns']['processes.hostname'] = true;
+}
+
+it('takes and releases a registry task on a host-aware Cacti, without a named lock', function () {
+	stream_test_task_registry();
+	$GLOBALS['__test_insert_id'] = 41;
+
+	expect(stream_lock('upgrade', 'cacti_stream_upgrade', 0, 3600))->toBeTrue();
+
+	stream_unlock('cacti_stream_upgrade');
+
+	$deletes = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => str_contains($call['sql'] ?? '', 'DELETE FROM processes')));
+
+	expect($GLOBALS['__test_register_process'])->toBe(array(array('stream_lock', 'upgrade', 0, getmypid(), 3600)))
+		->and(array_filter(array_column($GLOBALS['__test_db_calls'], 'sql'), fn ($sql) => str_contains((string) $sql, '_LOCK(')))->toBeEmpty()
+		->and(end($deletes)['params'])->toBe(array(41, 'stream_lock', 'upgrade', 0))
+		->and($GLOBALS['stream_lock_leases'] ?? array())->toBe(array());
+});
+
+it('reports a registry task another process holds as not taken', function () {
+	stream_test_task_registry();
+	$GLOBALS['__test_register_process_returns'] = array(false, false);
+
+	expect(stream_lock('device_quota', 'cacti_stream_device_quota', 0, 60))->toBeFalse()
+		->and(array_filter(array_column($GLOBALS['__test_db_calls'], 'sql'), fn ($sql) => str_contains((string) $sql, 'GET_LOCK')))->toBeEmpty();
+
+	// Not held, so nothing is released
+	stream_unlock('cacti_stream_device_quota');
+
+	expect(array_column($GLOBALS['__test_db_calls'], 'sql'))->not->toContain('SELECT RELEASE_LOCK(?)');
+});
+
+it('keeps the named lock on a Cacti without the host-aware registry', function () {
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT GET_LOCK/', 1));
+
+	expect(stream_lock('device_quota', 'cacti_stream_device_quota', 10, 60))->toBeTrue();
+
+	stream_unlock('cacti_stream_device_quota');
+
+	expect($GLOBALS['__test_register_process'])->toBe(array())
+		->and(array_column($GLOBALS['__test_db_calls'], 'sql'))->toBe(array('SELECT GET_LOCK(?, 10)', 'SELECT RELEASE_LOCK(?)'))
+		->and(array_column($GLOBALS['__test_db_calls'], 'params'))->toBe(array(array('cacti_stream_device_quota'), array('cacti_stream_device_quota')));
+});

@@ -278,7 +278,7 @@ function plugin_stream_check_upgrade() {
 	}
 
 	// Another request is upgrading; this one carries on without waiting
-	if ((int) db_fetch_cell_prepared('SELECT GET_LOCK(?, 0)', array('cacti_stream_upgrade')) !== 1) {
+	if (!stream_lock('upgrade', 'cacti_stream_upgrade', 0, 3600)) {
 		return;
 	}
 
@@ -320,7 +320,7 @@ function plugin_stream_check_upgrade() {
 	set_config_option('stream_schema_version', $current);
 	set_config_option('stream_upgrade_code', $current);
 
-	db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array('cacti_stream_upgrade'));
+	stream_unlock('cacti_stream_upgrade');
 }
 
 /**

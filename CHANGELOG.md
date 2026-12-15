@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Take the upgrade, Device creation, Device creation quota and Dashboard snapshot locks as tasks in Cacti's process registry on a host-aware Cacti, so they hold across the nodes of a Galera cluster, and keep `GET_LOCK()` only where the registry cannot admit one holder across a cluster.
+
 - Restore the built-in providers on MySQL 8 and preserve their enabled state when refreshing them.
 
 - A failed database query no longer stops the Stream poller: when MySQL refused the read of the Stream Devices, `stream_update_device_status()` passed `false` on to `stream_device_status_rows()`, a fatal TypeError that ended the cycle, and the flush of the HTTPS statsd senders warned "foreach() argument must be of type array|object, false given". Every list the plugin reads with `db_fetch_assoc()` and then loops over, passes to an `array` parameter or returns is now an empty list when its query fails, and the plugin counts with `cacti_sizeof()` instead of `count()`, except in `includes/privileges.php` and `includes/catalogue.php`, which also run without Cacti. Data Streams > API Keys is the exception: when the Receivers of a key cannot be read, deleting the key keeps it (its Receivers would still take it), refreshing it leaves the old key in place, saving it leaves its Receivers unchanged, and its edit form is not drawn, so a failed read is never taken for a key no Receiver takes, and an error says so.

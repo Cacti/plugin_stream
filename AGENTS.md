@@ -148,7 +148,8 @@ The receive path runs for every batch: `stream.php` once per HTTPS POST in a web
 - **Know who sees a change.** A web request can clear APCu entries for web workers; a CLI process and a long running receiver read their own memory first, so their changes, and changes they must see, wait for the TTL. Keep TTLs short where a stale answer drops data.
 - **Bound per-cycle work**: graph creation looks at no more than `STREAM_GRAPH_HOSTS_PER_RUN` Devices per cycle.
 - **Dashboard reads are cached**: a Data Streams > Dashboard card never scans `stream_metrics_last` or the data sources itself. Whole-table aggregates go in `stream_dashboard_snapshot_build()` (`includes/dashboard_data.php`), which the main server's Stream poller rebuilds every `STREAM_DASHBOARD_SNAPSHOT_INTERVAL` into `stream_dashboard_cache`; trends read `stream_statistics_history` / `stream_poller_history` by time; and every data set a card reads goes through `stream_cache_get()` with `STREAM_DASHBOARD_TTL`. Charts use Cacti's `card_*()` helpers, which Cacti 1.2.32 and develop ship, rather than plugin copies.
-- **Serialize Device creation** per sender with `GET_LOCK()`, and look the sender up again inside the lock.
+- **Serialize Device creation** per sender with `stream_lock()` (`includes/task_lock.php`), and look the sender up again inside the lock.
+- **Locks go through `stream_lock()` / `stream_unlock()`**, never a raw `GET_LOCK()`. On a host-aware Cacti they are tasks in the process registry, which hold across a Galera cluster; elsewhere they fall back to a named lock.
 - Boost stores every sample; a 10 second sender into a 1 minute data source is six Boost rows per minute. Mention it wherever sender intervals are documented.
 
 ### Dependencies
