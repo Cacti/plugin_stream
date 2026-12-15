@@ -125,7 +125,9 @@ function stream_setup_table() {
 
 	/**
 	 * Built-in providers.  Upsert them so an upgrade corrects their definition
-	 * without resetting whether the administrator enabled them.
+	 * without resetting whether the administrator enabled them. An older
+	 * install may have left a reserved id free for a custom provider.
+	 * Only refresh a matching hash or a row already marked as built-in.
 	 */
 	$providers = array(
 		array(1, '10156244133bc569b234836a89cdc263', 'Telegraf HTTP/HTTPS', 'telegraf', 'http'),
@@ -136,14 +138,14 @@ function stream_setup_table() {
 
 	foreach ($providers as $provider) {
 		db_execute_prepared('INSERT INTO stream_providers
-			(id, hash, name, provider, method, system)
+			(id, hash, name, provider, method, `system`)
 			VALUES (?, ?, ?, ?, ?, 1)
 			ON DUPLICATE KEY UPDATE
-				hash = VALUES(hash),
-				name = VALUES(name),
-				provider = VALUES(provider),
-				method = VALUES(method),
-				system = VALUES(system)',
+				hash = IF(`system` = 1, VALUES(hash), hash),
+				name = IF(hash = VALUES(hash), VALUES(name), name),
+				provider = IF(hash = VALUES(hash), VALUES(provider), provider),
+				method = IF(hash = VALUES(hash), VALUES(method), method),
+				`system` = IF(hash = VALUES(hash), VALUES(`system`), `system`)',
 			$provider);
 	}
 
@@ -170,12 +172,12 @@ function stream_setup_table() {
 
 		if ($id) {
 			db_execute_prepared('UPDATE stream_providers
-				SET name = ?, provider = ?, method = ?, system = 1
+				SET name = ?, provider = ?, method = ?, `system` = 1
 				WHERE id = ?',
 				array($provider[1], $provider[2], $provider[3], $id));
 		} else {
 			db_execute_prepared('INSERT INTO stream_providers
-				(hash, name, provider, method, system)
+				(hash, name, provider, method, `system`)
 				VALUES (?, ?, ?, ?, 1)',
 				$provider);
 		}

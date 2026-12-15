@@ -84,6 +84,15 @@ it('seeds the built-in stream providers and their default receivers', function (
 	// Telegraf and collectd by id, and the StatsD, AMQP and IoT providers by hash
 	expect($providerSeeds)->toHaveCount(15);
 
+	foreach ($providerSeeds as $seed) {
+		expect($seed['sql'])->toContain('method, `system`)');
+
+		if (str_contains($seed['sql'], 'ON DUPLICATE KEY')) {
+			expect($seed['sql'])->toContain('hash = IF(`system` = 1, VALUES(hash), hash)');
+			expect($seed['sql'])->toContain('method = IF(hash = VALUES(hash), VALUES(method), method)');
+		}
+	}
+
 	$receiverSeeds = array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_receivers') !== false;
 	});
@@ -294,4 +303,24 @@ it('imports the Device Templates in the background after an install, or says how
 
 	expect($background)->toHaveCount(2)
 		->and($background[0]['args'])->toContain('stream_import_templates.php');
+});
+it('refreshes existing providers by hash without changing their enabled state', function () {
+	stream_test_set_db_fetch_cell_prepared_return(40);
+
+	try {
+		stream_setup_table();
+	} finally {
+		stream_test_set_db_fetch_cell_prepared_return(null);
+	}
+
+	$updates = array_filter(array_column($GLOBALS['__test_db_calls'], 'sql'), function ($sql) {
+		return str_starts_with($sql, 'UPDATE stream_providers');
+	});
+
+	expect($updates)->toHaveCount(11);
+
+	foreach ($updates as $sql) {
+		expect($sql)->toContain('`system` = 1');
+		expect($sql)->not->toContain('enabled');
+	}
 });
