@@ -23,6 +23,7 @@
 */
 
 require_once(__DIR__ . '/includes/core.php');
+require_once(__DIR__ . '/includes/notifications.php');
 
 /*
  * The version of the code in this file, which must equal the version in INFO.
@@ -30,7 +31,7 @@ require_once(__DIR__ . '/includes/core.php');
  * of the previous version from PHP's opcode cache, or from a copy still in
  * progress, cannot record the new version as upgraded.
  */
-const STREAM_SETUP_VERSION = '1.2.7';
+const STREAM_SETUP_VERSION = '1.2.8';
 
 /**
  * The plugin's web pages, which make up its realm.  Each of them, besides
@@ -103,6 +104,9 @@ function plugin_stream_install() {
 
 	stream_setup_table();
 
+	// Listed under Console > Configuration > Admin Notifications; nothing happens on a Cacti without them
+	stream_notifications_register();
+
 	// Without packages, a new install copies its data query files into Cacti and imports its Device Templates
 	stream_install_resources();
 
@@ -166,6 +170,9 @@ function plugin_stream_uninstall() {
 	// The Dashboard's Intropage panels
 	require_once(__DIR__ . '/includes/intropage.php');
 	stream_intropage_unregister();
+
+	// The plugin's Admin Notifications and the debounce state of their ids
+	stream_notifications_unregister();
 
 	// Stream Data and Stream Data (Indexed)
 	foreach (array('7ed649bfa9cd627d7482b7700e88db53', '8489967af7ec4addacc6a67ca4e36c16') as $hash) {
@@ -270,7 +277,7 @@ function plugin_stream_check_upgrade() {
 	$running = stream_running_versions();
 
 	if ($running['setup'] !== $current || $running['database'] !== $current) {
-		if (!function_exists('debounce_run_notification') || debounce_run_notification('stream_upgrade_stale_code', 300)) {
+		if (stream_notify('stream_upgrade_stale_code')) {
 			cacti_log(sprintf('NOTE: Stream plugin files are version %s, but PHP still runs the code of version %s (setup.php) and %s (includes/database.php).  The upgrade waits until PHP loads the new code; with opcache.validate_timestamps off, reload PHP-FPM or the web server.', $current, $running['setup'], $running['database']), false, 'STREAM');
 		}
 
@@ -308,6 +315,9 @@ function plugin_stream_check_upgrade() {
 	// The Dashboard's Intropage panels, registered again with this version's definitions
 	require_once(__DIR__ . '/includes/intropage.php');
 	stream_intropage_sync(true);
+
+	// The Admin Notifications of this version, replacing the per sender ones earlier versions discovered
+	stream_notifications_register();
 
 	// Hooks added by an upgrade start disabled
 	if (api_plugin_is_enabled('stream')) {

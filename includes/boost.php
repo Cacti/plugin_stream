@@ -23,6 +23,7 @@
 */
 
 require_once(__DIR__ . '/cache.php');
+require_once(__DIR__ . '/notifications.php');
 require_once(__DIR__ . '/sql.php');
 
 /**
@@ -131,7 +132,7 @@ function stream_sample_times_filter(array $saves, ?int $now = null): array {
 	}
 
 	foreach ($dropped as $host => $times) {
-		if (debounce_run_notification('stream_sample_time_' . md5($host), 3600)) {
+		if (stream_notify('stream_sample_time', md5($host))) {
 			cacti_log(sprintf('WARNING: Stream discarded %d values from %s timed %s, more than %d seconds ahead of or %d days behind this server\'s clock.  Check the sender\'s clock.', cacti_sizeof($times), $host, $times[0], STREAM_SAMPLE_MAX_FUTURE, STREAM_SAMPLE_MAX_AGE / 86400), false, 'STREAM');
 		}
 	}
@@ -328,7 +329,7 @@ function stream_boost_rows(array $saves, callable $lookup): array {
 		foreach ($targets as $target) {
 			// collectd StoreRates sends rates, which a counting data source cannot store
 			if (($s['dstype'] ?? 'gauge') == 'gauge' && ($target['type'] == 'counter' || $target['type'] == 'derive') && $provider == 'collectd') {
-				if (debounce_run_notification('stream_rates_' . $target['local_data_id'], 14400)) {
+				if (stream_notify('stream_rates', $target['local_data_id'])) {
 					cacti_log(sprintf('WARNING: Stream data source %d stores collectd %s as %s, but the collectd receiver sends rates.  Set StoreRates false in collectd and clear collectd Sends Rates on the receiver.', $target['local_data_id'], $s['field'], strtoupper($target['type'])), false, 'STREAM');
 				}
 
@@ -378,7 +379,7 @@ function stream_write_boost(array $saves): int {
 	}
 
 	if (read_config_option('boost_rrd_update_enable') != 'on') {
-		if (debounce_run_notification('stream_boost_disabled', 14400)) {
+		if (stream_notify('stream_boost_disabled')) {
 			cacti_log('WARNING: Stream data sources need Boost.  Enable On Demand RRD Updating under Settings > Performance.', false, 'STREAM');
 		}
 

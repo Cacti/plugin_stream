@@ -23,6 +23,7 @@
 */
 
 require_once(__DIR__ . '/task_lock.php');
+require_once(__DIR__ . '/notifications.php');
 
 /**
  * Tells whether the current request is a POST.  Cacti's CSRF protection
@@ -101,7 +102,7 @@ function stream_require_core_support(string $what): void {
 		return;
 	}
 
-	if (!function_exists('debounce_run_notification') || debounce_run_notification('stream_core_support', 3600)) {
+	if (stream_notify('stream_core_support')) {
 		cacti_log('ERROR: ' . $what . ' stopped.  ' . $error, false, 'STREAM');
 	}
 

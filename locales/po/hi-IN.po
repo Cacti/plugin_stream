@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-09 22:38-0500\n"
+"POT-Creation-Date: 2026-12-14 13:31-0500\n"
 "PO-Revision-Date: 2024-11-12 14:45-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -106,6 +106,775 @@ msgstr "इसके हल होने तक इस डिवाइस का
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
+#: includes/dashboard.php
+msgid "Overview"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Stream Devices"
+msgstr "स्ट्रीम डिवाइस"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Sender Freshness"
+msgstr "प्रेषक"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Coverage"
+msgstr "ग्राफ टेम्पलेट"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Data Source Type"
+msgid "Data Source Health"
+msgstr "डेटा स्रोत प्रकार"
+
+#: includes/dashboard.php
+msgid "Active Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Active Senders"
+msgstr "प्रेषक"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Up and Down"
+msgstr "डिवाइस डाउन"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream Poller"
+msgstr "स्ट्रीम प्रदाता"
+
+#: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
+msgid "Receivers"
+msgstr "रिसीवर"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders by Provider"
+msgstr "स्ट्रीम प्रदाता"
+
+#: includes/dashboard.php
+msgid "Series by Transport"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Series Types"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Enable Device Automation"
+msgid "Device Automation"
+msgstr "डिवाइस स्वचालन सक्षम करें"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Classes"
+msgid "Top Classes"
+msgstr "क्लासें"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Top Senders"
+msgstr "प्रेषक"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Creation"
+msgstr "ग्राफ टेम्पलेट"
+
+#: includes/dashboard.php setup.php
+msgid "Data Collectors"
+msgstr "डेटा संग्राहक"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector Events"
+msgstr "संग्राहक स्थिति"
+
+#: includes/dashboard.php
+msgid "Late and Discarded Data"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Provider"
+msgid "Provider %d"
+msgstr "प्रदाता"
+
+#: includes/dashboard.php stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: includes/dashboard.php stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: includes/dashboard.php stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: includes/dashboard.php stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: includes/dashboard.php includes/functions.php
+msgid "Up"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Recovering"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Down"
+msgid "Down"
+msgstr "नीचे ले जाएं"
+
+#: includes/dashboard.php
+msgid "Unknown"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "अक्षम"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "Under 1 Minute"
+msgstr "%d मिनट"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "1 to 5 Minutes"
+msgstr "%d मिनट"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 to 15 Minutes"
+msgstr "%d मिनट"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "15 to 60 Minutes"
+msgstr "%d मिनट"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Over 1 Hour"
+msgstr "1 घंटा"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Graphed"
+msgstr "ग्राफ़ बना हुआ"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Template Not Associated"
+msgstr "टेम्पलेट संबद्ध नहीं"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Graph Template"
+msgstr "कोई ग्राफ टेम्पलेट नहीं"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "स्ट्रीम डेटा स्रोत"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Device"
+msgstr "कोई डिवाइस नहीं"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Not Checked Yet"
+msgstr "अभी तक जाँचा नहीं गया"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Receiving"
+msgstr "प्राप्त हो रहा है"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Silent"
+msgstr "मौन"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Never Received"
+msgstr "कभी प्राप्त नहीं"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Down"
+msgstr "डिवाइस डाउन"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Disabled"
+msgstr "डिवाइस अक्षम"
+
+#: includes/dashboard.php
+msgid "Senders, Stream Devices, series and data sources now"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders by how long ago their data last arrived"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by whether a Graph Template graphs them"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream data sources by whether values still arrive, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Series updated in the last five minutes, per provider"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders that reported in the last five minutes, and their series without a Device"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stream Devices up and down after each Stream poller cycle, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "How long each Stream poller cycle took, all Data Collectors"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Enabled Receivers and those with senders, with their senders and series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "The name of this Stream Receiver."
+msgid "Senders of the provider per Receiver"
+msgstr "इस स्ट्रीम रिसीवर का नाम।"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders per provider"
+msgstr "स्ट्रीम प्रदाता"
+
+#: includes/dashboard.php
+msgid "Stored series per transport"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by data source type, and by sender interval"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Classes with the most series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders with the most metrics"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Graphs created from Stream data, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Data Collector moves, escalations and their resolution, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Batches that arrived late and values thrown away, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s, per %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "as of %s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "being counted"
+msgstr ""
+
+#: includes/dashboard.php stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "प्रेषक"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Down"
+msgstr "डिवाइस डाउन"
+
+#: includes/dashboard.php
+msgid "Stored Series"
+msgstr ""
+
+#: includes/dashboard.php stream_templates.php
+msgid "Graphs"
+msgstr "ग्राफ़"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Silent Data Sources"
+msgstr "स्ट्रीम डेटा स्रोत"
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Receivers"
+msgid "Receivers Up"
+msgstr "रिसीवर"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Device Rules"
+msgid "No Stream Devices yet."
+msgstr "कोई स्ट्रीम डिवाइस नियम नहीं"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Attached to Polled Devices"
+msgid "Attached Polled Devices: %s"
+msgstr "पोल किए गए डिवाइस से जुड़े"
+
+#: includes/dashboard.php
+msgid "No senders yet."
+msgstr ""
+
+#: includes/dashboard.php
+msgid "within 5 minutes"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "No series stored yet."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Stream data sources yet."
+msgstr "कोई स्ट्रीम डेटा स्रोत नहीं"
+
+#: includes/dashboard.php
+msgid "No history yet; the Stream poller records it every polling cycle."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link Sender %s to a Device"
+msgid "Series Without a Device"
+msgstr "प्रेषक %s को किसी डिवाइस से जोड़ें"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Devices Found"
+msgid "Stream Devices up and down"
+msgstr "कोई स्ट्रीम डिवाइस नहीं मिला"
+
+#: includes/dashboard.php
+msgid "Run Time"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "min %s s, avg %s s, max %s s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Average run time"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Data Collector"
+msgid "Data Collector %d"
+msgstr "डेटा संग्राहक"
+
+#: includes/dashboard.php
+#, php-format
+msgid "Last cycle %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Data Collector"
+msgstr "डेटा संग्राहक"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Run Time"
+msgstr "अंतिम बार प्राप्त"
+
+#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: includes/dashboard.php
+msgid "No Receivers are enabled."
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "रिसीवर"
+
+#: includes/dashboard.php
+msgid "Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Data"
+msgstr "कोई डेटा नहीं"
+
+#: includes/dashboard.php
+msgid "Other"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Interval"
+msgid "Sender Intervals"
+msgstr "अंतराल"
+
+#: includes/dashboard.php
+msgid "Off"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "On"
+msgstr ""
+
+#: includes/dashboard.php setup.php stream_devices.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "डिवाइस"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Attached"
+msgid "Attach"
+msgstr "जुड़ा हुआ"
+
+#: includes/dashboard.php setup.php
+msgid "Device Rules"
+msgstr "डिवाइस नियम"
+
+#: includes/dashboard.php
+msgid "Devices created this hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Rule"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Hand"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Ambiguous"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Detached"
+msgstr "अलग किया गया"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link to an existing Device"
+msgid "Senders Linked to Existing Devices"
+msgstr "किसी मौजूदा डिवाइस से जोड़ें"
+
+#: includes/dashboard.php
+msgid "(none)"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s series, %s senders"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s metrics, %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Graphed"
+msgstr "डिवाइस अक्षम"
+
+#: includes/dashboard.php
+msgid "Last 24 Hours"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "In Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs created"
+msgstr "ग्राफ टेम्पलेट"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs per Graph Template"
+msgstr "ग्राफ टेम्पलेट"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collectors Receiving"
+msgstr "संग्राहक स्थिति"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Moving"
+msgstr "डिवाइस डाउन"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Needs Attention"
+msgid "Need Attention"
+msgstr "ध्यान देने की आवश्यकता"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Sender"
+msgid "%s senders"
+msgstr "प्रेषक"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moves"
+msgstr "ऊपर ले जाएं"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Escalation Email"
+msgid "Escalations"
+msgstr "एस्केलेशन ईमेल"
+
+#: includes/dashboard.php
+msgid "Resolved"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector events"
+msgstr "संग्राहक स्थिति"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moved"
+msgstr "ऊपर ले जाएं"
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "डिवाइस"
+
+#: includes/dashboard.php
+msgid "Event"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Timeout"
+msgid "Time"
+msgstr "टाइमआउट"
+
+#: includes/dashboard.php
+msgid "To"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Match"
+msgid "Batches"
+msgstr "मिलान"
+
+#: includes/dashboard.php
+msgid "Late Batches"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Values Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of batches arrived late"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Details"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "कभी नहीं"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "%d मिनट"
+
+#: includes/dashboard.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d मिनट"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "प्रदाता"
+
+#: includes/dashboard.php includes/functions.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_templates.php
+msgid "All"
+msgstr "सभी"
+
+#: includes/dashboard.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add Card"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add a card..."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Set/Refresh Filters"
+msgid "Refresh all cards"
+msgstr "सेट / फ़िल्टर ताज़ा करें"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Last Hour"
+msgstr "1 घंटा"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "%d Hours"
+msgid "Last 6 Hours"
+msgstr "%d घंटे"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "Last Sample"
+msgid "Last Day"
+msgstr "अंतिम सैंपल"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Week"
+msgid "Last Week"
+msgstr "1 सप्ताह"
+
+#: includes/dashboard_data.php
+msgid "Last 30 Days"
+msgstr ""
+
 #: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
@@ -165,10 +934,6 @@ msgstr ""
 msgid "Turn it on under Settings > Stream."
 msgstr ""
 
-#: includes/functions.php stream_devices.php
-msgid "Disabled"
-msgstr "अक्षम"
-
 #: includes/functions.php
 msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
 msgstr ""
@@ -196,10 +961,6 @@ msgid "The web server receives its streams, so it is up while the web server is.
 msgstr ""
 
 #: includes/functions.php
-msgid "Up"
-msgstr ""
-
-#: includes/functions.php
 msgid "Not Running"
 msgstr ""
 
@@ -221,10 +982,6 @@ msgstr ""
 msgid "Process %s, running since %s."
 msgstr ""
 
-#: includes/functions.php
-msgid "Running"
-msgstr ""
-
 #: includes/install.php
 #, php-format
 msgid "The Stream Data Query files could not be copied to Cacti's resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes."
@@ -238,14 +995,32 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
-#: includes/status.php stream_receivers.php
+#: includes/intropage.php
 #, php-format
-msgid "%d Minute"
-msgstr "%d मिनट"
+msgid "The %s card of the Data Streams Dashboard."
+msgstr ""
+
+#: includes/intropage.php
+msgid "This Data Streams panel is no longer available."
+msgstr ""
+
+#: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
+msgstr ""
+
+#: includes/intropage.php setup.php stream_dashboard.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams Dashboard"
+msgstr "डेटा स्ट्रीम"
+
+#: includes/intropage.php
+msgid "You need the Data Stream Administration permission to view this panel."
+msgstr ""
 
 #: includes/status.php stream_receivers.php
 #, php-format
-msgid "%d Minutes"
+msgid "%d Minute"
 msgstr "%d मिनट"
 
 #: includes/status.php
@@ -292,21 +1067,16 @@ msgid "Data Collection"
 msgstr "डेटा संग्रहण"
 
 #: setup.php
+msgid "Dashboard"
+msgstr ""
+
+#: setup.php
 msgid "Data Streams"
 msgstr "डेटा स्ट्रीम"
 
 #: setup.php stream_providers.php
 msgid "Providers"
 msgstr "प्रदाता"
-
-#: setup.php stream_api_keys.php stream_receivers.php
-msgid "Receivers"
-msgstr "रिसीवर"
-
-#: setup.php stream_devices.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php
-msgid "Devices"
-msgstr "डिवाइस"
 
 #: setup.php stream_data_sources.php stream_providers.php
 msgid "Data Sources"
@@ -315,10 +1085,6 @@ msgstr "डेटा स्रोत"
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "टेम्पलेट्स"
-
-#: setup.php
-msgid "Device Rules"
-msgstr "डिवाइस नियम"
 
 #: setup.php
 #, fuzzy
@@ -480,10 +1246,6 @@ msgid "When a sender attaches to a Device that already has SNMP interface graphs
 msgstr "जब कोई प्रेषक ऐसे डिवाइस से जुड़ता है जिसमें पहले से SNMP इंटरफ़ेस ग्राफ़ हैं, तो स्वचालन प्रेषक के इंटरफ़ेस ग्राफ़ छोड़ देता है, क्योंकि वे उन्हें दोहराएँगे।  उनकी डेटा क्वेरी फिर भी जोड़ी जाती हैं, इसलिए ग्राफ़ 'ग्राफ़ बनाएँ' पृष्ठ पर बनाए जा सकते हैं।  स्वचालन से इन्हें भी बनवाने के लिए चिह्नित करें।"
 
 #: setup.php
-msgid "Data Collectors"
-msgstr "डेटा संग्राहक"
-
-#: setup.php
 msgid "Move Stream Devices Automatically"
 msgstr "स्ट्रीम डिवाइस स्वचालित रूप से स्थानांतरित करें"
 
@@ -596,14 +1358,14 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
-#: stream_api_keys.php
-msgid "Refresh"
-msgstr ""
-
 #: stream_api_keys.php stream_providers.php stream_receivers.php
 #: stream_rules.php
 msgid "Delete"
 msgstr "हटाएं"
+
+#: stream_api_keys.php
+msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
+msgstr ""
 
 #: stream_api_keys.php
 msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
@@ -696,52 +1458,39 @@ msgstr ""
 msgid "Last Refreshed"
 msgstr "अंतिम बार प्राप्त"
 
-#: stream_api_keys.php stream_data_sources.php stream_providers.php
-#: stream_receivers.php
-msgid "Never"
-msgstr "कभी नहीं"
-
 #: stream_api_keys.php
 #, fuzzy
 #| msgid "No Stream Data Sources"
 msgid "No Stream API Keys"
 msgstr "कोई स्ट्रीम डेटा स्रोत नहीं"
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_templates.php
-msgid "All"
-msgstr "सभी"
+#: stream_dashboard.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Receiving"
-msgstr "प्राप्त हो रहा है"
+#: stream_dashboard.php
+msgid "Invalid request."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Silent"
-msgstr "मौन"
+#: stream_dashboard.php
+#, fuzzy
+#| msgid "Unknown Collector"
+msgid "Unknown card."
+msgstr "अज्ञात संग्राहक"
 
-#: stream_data_sources.php
-msgid "Never Received"
-msgstr "कभी प्राप्त नहीं"
+#: stream_dashboard.php
+msgid "The layout is too large to save."
+msgstr ""
 
-#: stream_data_sources.php
-msgid "Device Down"
-msgstr "डिवाइस डाउन"
-
-#: stream_data_sources.php
-msgid "Device Disabled"
-msgstr "डिवाइस अक्षम"
+#: stream_dashboard.php
+msgid "Invalid refresh interval."
+msgstr ""
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 #: stream_rules.php stream_templates.php
 msgid "Search"
 msgstr "खोजें"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_rules.php
-msgid "Device"
-msgstr "डिवाइस"
 
 #: stream_data_sources.php
 msgid "State"
@@ -849,14 +1598,6 @@ msgstr "ऐसा डिवाइस चुनें जो स्ट्री�
 msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
 msgstr "प्रेषक %s जोड़ा गया।  उसका डिवाइस अपने अगले डेटा के साथ प्रेषक की डेटा क्वेरी प्राप्त करता है।"
 
-#: stream_devices.php
-msgid "Stream Devices"
-msgstr "स्ट्रीम डिवाइस"
-
-#: stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "रिसीवर"
-
 #: stream_devices.php stream_metrics.php stream_metrics_inbound.php
 msgid "Class"
 msgstr "क्लास"
@@ -918,10 +1659,6 @@ msgstr "द्वारा प्राप्त"
 #: stream_devices.php
 msgid "The Data Collector that last received data from this sender."
 msgstr "वह डेटा संग्राहक जिसने इस प्रेषक से अंतिम बार डेटा प्राप्त किया।"
-
-#: stream_devices.php
-msgid "Data Collector"
-msgstr "डेटा संग्राहक"
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
@@ -1027,10 +1764,6 @@ msgid "A new Device for this sender is created on the Data Collector that receiv
 msgstr "Cacti डिवाइस का डेटा संग्राहक।  स्ट्रीम डिवाइस स्वयं को उस डेटा संग्राहक पर स्थानांतरित कर लेता है जो उसका डेटा प्राप्त करता है।"
 
 #: stream_devices.php
-msgid "Detached"
-msgstr "अलग किया गया"
-
-#: stream_devices.php
 msgid "Telemetry Silent"
 msgstr "टेलीमेट्री मौन"
 
@@ -1111,11 +1844,6 @@ msgstr "कोई स्ट्रीम डिवाइस नहीं मि�
 msgid "Field"
 msgstr "फ़ील्ड नाम"
 
-#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
-#: stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "प्रदाता"
-
 #: stream_metrics.php
 msgid "Template"
 msgstr "टेम्पलेट"
@@ -1190,32 +1918,6 @@ msgstr "क्या कोई ग्राफ टेम्पलेट इस �
 msgid "No Stream Metrics Found"
 msgstr "कोई स्ट्रीम मेट्रिक्स नहीं मिला"
 
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "No Graph Template"
-msgstr "कोई ग्राफ टेम्पलेट नहीं"
-
-#: stream_metrics.php stream_metrics_inbound.php
-#, fuzzy
-#| msgid "Stream Data Sources"
-msgid "Ignored Data Source"
-msgstr "स्ट्रीम डेटा स्रोत"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Template Not Associated"
-msgstr "टेम्पलेट संबद्ध नहीं"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Graphed"
-msgstr "ग्राफ़ बना हुआ"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "No Device"
-msgstr "कोई डिवाइस नहीं"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Not Checked Yet"
-msgstr "अभी तक जाँचा नहीं गया"
-
 #: stream_metrics_inbound.php
 #, fuzzy
 #| msgid "Ignored"
@@ -1254,12 +1956,6 @@ msgstr ""
 #| msgid "The Field Name for this Metric."
 msgid "The Field Name of the metric."
 msgstr "इस मीट्रिक का फ़ील्ड नाम।"
-
-#: stream_metrics_inbound.php stream_receivers.php
-#, fuzzy
-#| msgid "StatsD"
-msgid "Status"
-msgstr "StatsD"
 
 #: stream_metrics_inbound.php
 msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
@@ -1402,22 +2098,6 @@ msgstr "तरीका"
 #: stream_providers.php
 msgid "The method used to receive data by this receiver."
 msgstr "इस रिसीवर द्वारा डेटा प्राप्त करने के लिए उपयोग किया जाने वाला तरीका।"
-
-#: stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
-
-#: stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: stream_providers.php
-msgid "UDP"
-msgstr "UDP"
-
-#: stream_providers.php
-msgid "AMQP"
-msgstr "AMQP"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Enabled"
@@ -2040,12 +2720,6 @@ msgid "Senders This Rule Matches"
 msgstr "इस नियम से मेल खाने वाले प्रेषक"
 
 #: stream_rules.php
-#, fuzzy
-#| msgid "Sender"
-msgid "Senders"
-msgstr "प्रेषक"
-
-#: stream_rules.php
 msgid "Sender"
 msgstr "प्रेषक"
 
@@ -2172,10 +2846,6 @@ msgid "Shipped: a Graph Template of the plugin's own Device Templates, associate
 msgstr "अंतर्निहित: प्लगइन के अपने डिवाइस टेम्पलेट्स का ग्राफ टेम्पलेट, जो आयात होने पर संबद्ध होता है।  मैन्युअल: इस पेज पर सेट किया गया।"
 
 #: stream_templates.php
-msgid "Graphs"
-msgstr "ग्राफ़"
-
-#: stream_templates.php
 msgid "Graphs of this Graph Template in Cacti."
 msgstr "Cacti में इस ग्राफ टेम्पलेट के ग्राफ़।"
 
@@ -2265,9 +2935,6 @@ msgstr "स्ट्रीम डेटा टेम्पलेट्स या
 
 #~ msgid "Unmapped"
 #~ msgstr "मैप नहीं किया गया"
-
-#~ msgid "No Data"
-#~ msgstr "कोई डेटा नहीं"
 
 #~ msgid "No Stream Provider Templates Found"
 #~ msgstr "कोई स्ट्रीम प्रदाता टेम्पलेट नहीं मिला"

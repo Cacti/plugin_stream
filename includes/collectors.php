@@ -23,6 +23,7 @@
 */
 
 require_once(__DIR__ . '/cache.php');
+require_once(__DIR__ . '/notifications.php');
 
 /*
  * Data Collector ownership of Stream Devices.  Cacti does not let anyone
@@ -180,7 +181,7 @@ function stream_collector_admit(array $saves): array {
 		$kept[] = $s;
 	}
 
-	if ($dropped > 0 && debounce_run_notification('stream_exclusive_' . $poller_id, 3600)) {
+	if ($dropped > 0 && stream_notify('stream_exclusive', $poller_id)) {
 		cacti_log(sprintf('WARNING: Data Collector %d dropped %d Stream values of Devices that report to more than one Data Collector.  See Data Streams > Devices.', $poller_id, $dropped), false, 'STREAM');
 	}
 
@@ -192,7 +193,7 @@ function stream_collector_admit(array $saves): array {
 			AND poller_id = ?',
 			array($values, $host_id, $poller_id));
 
-		if (debounce_run_notification('stream_disabled_' . $host_id, 86400)) {
+		if (stream_notify('stream_disabled', $host_id)) {
 			cacti_log(sprintf('NOTE: Stream Device[%d] is disabled, but its sender still reports to Data Collector %d.  Its values are discarded.  See Data Streams > Devices.', $host_id, $poller_id), false, 'STREAM');
 		}
 	}

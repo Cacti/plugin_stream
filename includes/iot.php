@@ -47,6 +47,7 @@ const STREAM_IOT_MAX_NODES   = 1000;
 const STREAM_IOT_MAX_ENTRIES = 10000;
 
 require_once(__DIR__ . '/cache.php');
+require_once(__DIR__ . '/notifications.php');
 
 /**
  * Turns an IoT value into a number: numbers as they are, booleans and the
@@ -957,7 +958,7 @@ function process_sparkplug(string $topic, string $payload, int $receiver_id, int
 		$decoded = stream_sparkplug_decode($payload);
 	} catch (Throwable $e) {
 		// A malformed message, retained ones included, is skipped; it must not stop the receiver
-		if (debounce_run_notification('stream_sparkplug_' . $receiver_id, 3600)) {
+		if (stream_notify('stream_sparkplug', $receiver_id)) {
 			cacti_log(sprintf('WARNING: Stream receiver %d could not decode a Sparkplug B %s message on %s: %s', $receiver_id, $type, $topic, $e->getMessage()), false, 'STREAM');
 		}
 
@@ -1036,7 +1037,7 @@ function process_sparkplug(string $topic, string $payload, int $receiver_id, int
 		$rows[] = stream_iot_row($base, $base['class'], $name, $value, array('dstype' => 'gauge', 'scale' => 1));
 	}
 
-	if ($missing > 0 && debounce_run_notification('stream_sparkplug_alias_' . $node, 3600)) {
+	if ($missing > 0 && stream_notify('stream_sparkplug_alias', $node)) {
 		cacti_log(sprintf('NOTE: Stream receiver %d got %d Sparkplug B metrics from %s/%s by alias before its birth message.  They are stored once the edge node sends its birth again (Node Control/Rebirth).', $receiver_id, $missing, $group, $edge), false, 'STREAM');
 	}
 
