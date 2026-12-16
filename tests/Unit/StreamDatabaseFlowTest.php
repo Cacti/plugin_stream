@@ -341,6 +341,39 @@ it('creates no Device for a new sender when it cannot take the creation lock', f
 	expect($found)->toBeFalse();
 });
 
+it('releases the creation lock and creates no Device when the Maximum New Devices per Hour is reached', function () {
+	$minute = intdiv(time(), 60);
+
+	$GLOBALS['__test_config'] = array(
+		'stream_host_automation'  => 'on',
+		'stream_max_new_devices'  => '1',
+		'stream_device_creations' => json_encode(array($minute => 1)),
+	);
+	$GLOBALS['__flow_returns']['api_device_save'] = 836;
+
+	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes(array(
+		array('/FROM stream_host_links\s+WHERE host = \?/', array()),
+		array('/SELECT h\.id\s+FROM host AS h/', array()),
+	));
+
+	$saves = array(stream_flow_save('flow-quota-1'));
+
+	stream_detect_templates_and_store($saves);
+
+	$locks = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => str_contains($call['sql'] ?? '', '_LOCK(')));
+
+	expect($saves[0]['host_id'])->toBe(0);
+	expect($GLOBALS['__flow_calls']['api_device_save'] ?? array())->toBeEmpty();
+	// The sender's lock, the quota's lock and its release, then the sender's release
+	expect(array_column($locks, 'params'))->toBe(array(
+		array('cacti_stream_device_' . md5('flow-quota-1')),
+		array('cacti_stream_device_quota'),
+		array('cacti_stream_device_quota'),
+		array('cacti_stream_device_' . md5('flow-quota-1')),
+	));
+	expect(array_column($locks, 'sql')[3])->toBe('SELECT RELEASE_LOCK(?)');
+});
+
 it('leaves a new sender without a Device while Device Automation is off', function () {
 	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes();
 

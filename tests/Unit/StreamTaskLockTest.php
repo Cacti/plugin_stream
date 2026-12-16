@@ -158,3 +158,95 @@ it('loads the poller library before deciding, as the HTTPS receiver bootstrap do
 		unset($GLOBALS['__test_poller_loaded']);
 	}
 });
+
+it('takes a registry task over once its abandoned entry is swept', function () {
+	stream_test_task_registry();
+	$GLOBALS['__test_insert_id']                = 42;
+	$GLOBALS['__test_register_process_returns'] = array(false, true);
+	$GLOBALS['__test_db_affected_rows']         = array(1);
+
+	expect(stream_task_lock('upgrade', 0, 0, 3600))->toBeTrue()
+		->and($GLOBALS['__test_register_process'])->toHaveCount(2)
+		->and($GLOBALS['stream_task_ids'])->toBe(array('upgrade:0' => 42));
+
+	$sweep = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => str_contains($call['sql'] ?? '', 'UNIX_TIMESTAMP(started) + timeout')));
+
+	expect($sweep[0]['params'])->toBe(array('stream_lock', 'upgrade', 0));
+});
+
+it('waits in quarter seconds for another holder, then gives up at the deadline', function () {
+	stream_test_task_registry();
+	$GLOBALS['__test_register_process_returns'] = array(false, false, false, false, false, false);
+	$GLOBALS['__test_db_affected_rows']         = 0;
+	$GLOBALS['__test_clock']                    = array('now' => 100.0, 'sleeps' => array());
+	$GLOBALS['stream_task_lock_clock']          = static function (int $usec): float {
+		if ($usec > 0) {
+			$GLOBALS['__test_clock']['sleeps'][] = $usec;
+			$GLOBALS['__test_clock']['now'] += $usec / 1000000;
+		}
+
+		return $GLOBALS['__test_clock']['now'];
+	};
+
+	expect(stream_task_lock('device_quota', 0, 1, 60))->toBeFalse()
+		->and($GLOBALS['__test_clock']['sleeps'])->toBe(array(250000, 250000, 250000, 250000))
+		->and($GLOBALS['__test_register_process'])->toHaveCount(5);
+
+	unset($GLOBALS['__test_clock']);
+});
+
+it('reads the real clock', function () {
+	$before = microtime(true);
+
+	expect(stream_task_lock_clock(0))->toBeGreaterThanOrEqual($before);
+});
+
+it('releases no registry task this process does not hold', function () {
+	expect(stream_task_unlock('upgrade', 0))->toBeFalse()
+		->and($GLOBALS['__test_db_calls'])->toBe(array());
+});
+
+it('uses the registry only once the processes table is InnoDB with the unique task key', function (array|false $table, bool $ready) {
+	$GLOBALS['stream_task_registry_hostname']        = 'gethostname';
+	$GLOBALS['__test_columns']['processes.hostname'] = true;
+	$GLOBALS['__test_db_routes']                     = array(array('/FROM information_schema\.TABLES/', $table));
+
+	expect(stream_task_registry_ready())->toBe($ready)
+		->and($GLOBALS['stream_task_registry_converted'])->toBe($ready);
+})->with(array(
+	'converted'           => array(array('ENGINE' => 'InnoDB', 'task_key' => 3), true),
+	'still MEMORY'        => array(array('ENGINE' => 'MEMORY', 'task_key' => 0), false),
+	'InnoDB, no task key' => array(array('ENGINE' => 'InnoDB', 'task_key' => 0), false),
+	'query failed'        => array(false, false),
+));
+
+it('holds no task when the registry row id is unavailable, and says so', function () {
+	stream_test_task_registry();
+	$GLOBALS['__test_cacti_log'] = array();
+
+	expect(stream_task_register('upgrade', 0, 3600))->toBeFalse()
+		->and($GLOBALS['stream_task_ids'] ?? array())->toBe(array())
+		->and($GLOBALS['__test_cacti_log'][0])->toContain('Stream task upgrade:0 was registered');
+});
+
+it('releases every registry task at shutdown and keeps the named lock leases', function () {
+	stream_test_task_registry();
+	$GLOBALS['__test_shutdown']    = array();
+	$GLOBALS['__test_insert_id']   = 51;
+	$GLOBALS['stream_lock_leases'] = array('cacti_stream_device_quota' => false);
+
+	expect(stream_lock('upgrade', 'cacti_stream_upgrade', 0, 3600))->toBeTrue();
+
+	$GLOBALS['__test_insert_id'] = 52;
+
+	expect(stream_lock('dashboard_snapshot', 'cacti_stream_dashboard_snapshot', 0, 600))->toBeTrue()
+		->and($GLOBALS['__test_shutdown'])->toBe(array('stream_task_release_all'));
+
+	stream_task_release_all();
+
+	$deletes = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => str_contains($call['sql'] ?? '', 'WHERE id = ?')));
+
+	expect(array_column($deletes, 'params'))->toBe(array(array(51, 'stream_lock', 'upgrade', 0), array(52, 'stream_lock', 'dashboard_snapshot', 0)))
+		->and($GLOBALS['stream_task_ids'])->toBe(array())
+		->and($GLOBALS['stream_lock_leases'])->toBe(array('cacti_stream_device_quota' => false));
+});
