@@ -53,6 +53,14 @@ if (!function_exists('admin_notifications_available')) {
 	function admin_notification_unregister($source, $pattern = '') {
 		$GLOBALS['stream_test_an']['calls'][] = array('unregister', $source);
 	}
+
+	function admin_notification_hash($id) {
+		return 'hash:' . $id;
+	}
+
+	function admin_notification_parse_pattern($pattern) {
+		return substr($pattern, -1) == '*' ? array(rtrim($pattern, '*'), 'prefix') : array($pattern, 'exact');
+	}
 }
 
 beforeAll(function () {
@@ -92,9 +100,28 @@ it('matches each id to its own pattern only, as Cacti prefers the longest matchi
 	}
 });
 
-it('registers every pattern for the plugin and removes the per instance patterns earlier versions discovered', function () {
+it('maps the ids earlier versions and Cacti\'s upgrade discovered to the ids raised now', function () {
+	expect(stream_notification_current_id('stream_ambiguous_vmhost5'))->toBe('stream_ambiguous:vmhost5');
+	expect(stream_notification_current_id('stream_ambiguous:vmhost5'))->toBe('stream_ambiguous:vmhost5');
+	expect(stream_notification_current_id('stream_refused_network_4'))->toBe('stream_refused_network:4');
+	expect(stream_notification_current_id('stream_refused_4'))->toBe('stream_refused:4');
+	expect(stream_notification_current_id('stream_sparkplug_alias_node_1'))->toBe('stream_sparkplug_alias:node_1');
+	expect(stream_notification_current_id('stream_ignore_3_host_a'))->toBe('stream_ignore:3:host_a');
+	expect(stream_notification_current_id('stream_statsd_cap_udp_1_' . md5('x')))->toBe('stream_statsd_cap:udp_1:' . md5('x'));
+	expect(stream_notification_current_id('stream_core_support'))->toBe('stream_core_support');
+	expect(stream_notification_current_id('stream_something_else'))->toBe('');
+});
+
+it('registers every pattern for the plugin, then moves the discovered ids of stream and unknown to them', function () {
 	$GLOBALS['__test_db_routes'] = array(
-		array('/FROM admin_notifications\s+WHERE BINARY source = \?\s+AND discovered/', fn () => array(array('id' => 7), array('id' => 9))),
+		array('/FROM admin_notifications\s+WHERE discovered = \?/', fn () => array(
+			array('id' => 7, 'pattern' => 'stream_ambiguous_vmhost6', 'source' => 'unknown', 'custom' => 'on'),
+			array('id' => 9, 'pattern' => 'stream_ambiguous_vmhost5', 'source' => 'stream', 'custom' => ''),
+			array('id' => 11, 'pattern' => 'unrelated_notification', 'source' => 'unknown', 'custom' => ''),
+		)),
+		array('/FROM admin_notifications_state\s+WHERE notification_id/', fn ($sql, $params) => array(array('last_logged' => 100, 'last_sent' => 90 + $params[0], 'pending_logged' => 0, 'pending_sent' => 0))),
+		array('/WHERE pattern = \?\s+AND match_type = \?/', 0),
+		array('/WHERE id != \?/', 40),
 	);
 
 	stream_notifications_register();
@@ -105,7 +132,36 @@ it('registers every pattern for the plugin and removes the per instance patterns
 	expect(array_column($registers, 1))->toBe(array_keys(stream_notifications()));
 	expect(array_unique(array_column($registers, 4)))->toBe(array('stream'));
 	expect(array_unique(array_column($registers, 5)))->toBe(array(true));
-	expect(end($calls))->toBe(array('delete', array(7, 9)));
+
+	$writes = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] == 'db_execute_prepared'));
+
+	// the override keeps its settings under the current id, owned by the plugin
+	expect($writes[0]['sql'])->toContain('UPDATE admin_notifications');
+	expect($writes[0]['params'])->toBe(array('stream_ambiguous:vmhost6', 'stream', 0, 7));
+	expect($writes[2]['params'])->toBe(array('hash:stream_ambiguous:vmhost6', 7, 'stream_ambiguous:vmhost6', 100, 97, 0, 0));
+
+	// the unchanged one gives its state to the wildcard and is removed
+	expect($writes[4]['params'])->toBe(array('hash:stream_ambiguous:vmhost5', 40, 'stream_ambiguous:vmhost5', 100, 99, 0, 0));
+	expect(end($calls))->toBe(array('delete', array(9)));
+	expect(cacti_sizeof($writes))->toBe(5);
+});
+
+it('registers the patterns before raising while any is missing, and remembers only a complete registration', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT COUNT\(\*\)\s+FROM admin_notifications/', cacti_sizeof(stream_notifications()) - 1, 3),
+		array('/SELECT COUNT\(\*\)\s+FROM admin_notifications/', cacti_sizeof(stream_notifications())),
+	);
+
+	// the first registration does not complete, so the next notification tries again
+	expect(stream_notify('stream_ambiguous', 'vmhost5'))->toBeTrue();
+	expect(stream_notify('stream_ambiguous', 'vmhost6'))->toBeTrue();
+	expect(stream_notify('stream_ambiguous', 'vmhost7'))->toBeTrue();
+
+	$checks    = array_filter($GLOBALS['__test_db_calls'], fn ($call) => strpos($call['sql'], 'COUNT(*)') !== false);
+	$registers = array_filter($GLOBALS['stream_test_an']['calls'], fn ($call) => $call[0] == 'register');
+
+	expect(cacti_sizeof($checks))->toBe(4);
+	expect(cacti_sizeof($registers))->toBe(2 * cacti_sizeof(stream_notifications()));
 });
 
 it('registers nothing while Cacti has no Administrative Notification tables', function () {
