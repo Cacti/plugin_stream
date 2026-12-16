@@ -22,6 +22,7 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/task_lock.php');
 require_once(__DIR__ . '/notifications.php');
 
 /**

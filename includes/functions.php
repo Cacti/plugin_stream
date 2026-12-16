@@ -750,11 +750,12 @@ function stream_detect_templates_and_store(&$saves) {
 			}
 
 			// Workers receiving the same new sender at once must not each create a Device for it
-			$lock = $create ? 'cacti_stream_device_' . md5((string) $s['host']) : '';
+			$hash = $create ? md5((string) $s['host']) : '';
+			$lock = $create ? 'cacti_stream_device_' . $hash : '';
 
 			if ($create) {
-				// 0 is a timeout while another worker is still creating it, NULL an error; a later batch retries the sender
-				if ((int) db_fetch_cell_prepared('SELECT GET_LOCK(?, 10)', array($lock)) !== 1) {
+				// A timeout while another worker is still creating it, or an error; a later batch retries the sender
+				if (!stream_lock('device_' . $hash, $lock, 10, 600)) {
 					continue;
 				}
 
@@ -763,7 +764,7 @@ function stream_detect_templates_and_store(&$saves) {
 				$existing = stream_lookup_host_id((string) $s['host']);
 
 				if ($existing > 0) {
-					db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array($lock));
+					stream_unlock($lock);
 
 					stream_cache_set('added', (string) $s['host'], $existing, 300);
 
@@ -774,7 +775,7 @@ function stream_detect_templates_and_store(&$saves) {
 
 			// The hourly maximum is checked and its slot taken atomically, so concurrent workers cannot exceed it
 			if ($create && !stream_device_creation_reserve()) {
-				db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array($lock));
+				stream_unlock($lock);
 
 				stream_cache_set('added', (string) $s['host'], 0, 300);
 
@@ -827,7 +828,7 @@ function stream_detect_templates_and_store(&$saves) {
 					stream_lookup_host_id($s['host'], $host_id);
 				}
 
-				db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array($lock));
+				stream_unlock($lock);
 
 				$s['host_id'] = $host_id;
 			}
@@ -1825,7 +1826,7 @@ function stream_device_creation_reserve(): bool {
 		return true;
 	}
 
-	if ((int) db_fetch_cell_prepared('SELECT GET_LOCK(?, 10)', array('cacti_stream_device_quota')) !== 1) {
+	if (!stream_lock('device_quota', 'cacti_stream_device_quota', 10, 60)) {
 		return false;
 	}
 
@@ -1839,7 +1840,7 @@ function stream_device_creation_reserve(): bool {
 		set_config_option('stream_device_creations', (string) json_encode($buckets));
 	}
 
-	db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array('cacti_stream_device_quota'));
+	stream_unlock('cacti_stream_device_quota');
 
 	if ($created < $limit) {
 		return true;
