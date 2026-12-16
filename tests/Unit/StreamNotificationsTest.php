@@ -184,3 +184,17 @@ it('prefers the current id when both spellings have custom settings', function (
 	expect(stream_notify('stream_ambiguous', 'vmhost5'))->toBeFalse()
 		->and(array_column($GLOBALS['__test_db_calls'], 'params'))->toContain([$current, $legacy, $current]);
 });
+
+it('keeps the old id when an administrator made a pattern of it', function ($pattern, $expected) {
+	$GLOBALS['__test_db_routes'] = [
+		['/FROM admin_notifications.*match_type = "prefix"/s', fn () => $pattern],
+	];
+	$GLOBALS['stream_test_an']['debounce'] = fn ($id) => $id !== $expected;
+
+	expect(stream_notify('stream_ambiguous', 'vmhost5'))->toBeFalse();
+})->with([
+	'every instance'      => ['stream_ambiguous_', 'stream_ambiguous_vmhost5'],
+	'some instances'      => ['stream_ambiguous_vm', 'stream_ambiguous_vmhost5'],
+	'the current pattern' => ['stream_ambiguous:', 'stream_ambiguous:vmhost5'],
+	'no pattern'          => ['', 'stream_ambiguous:vmhost5'],
+]);

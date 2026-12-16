@@ -139,6 +139,22 @@ function stream_notify(string $name, $instance = ''): bool {
 			// Use the stored spelling when the database matched a different case.
 			if (is_string($override) && $override !== '') {
 				$id = $override;
+			} else {
+				// An administrator can also have turned an earlier id into a pattern, such as stream_ambiguous_*.
+				$prefix = db_fetch_cell_prepared('SELECT pattern
+					FROM admin_notifications
+					WHERE match_type = "prefix"
+					AND custom = "on"
+					AND BINARY source IN ("stream", "unknown")
+					AND CHAR_LENGTH(pattern) > ?
+					AND (LEFT(?, CHAR_LENGTH(pattern)) = pattern OR LEFT(?, CHAR_LENGTH(pattern)) = pattern)
+					ORDER BY CHAR_LENGTH(pattern) DESC, LEFT(?, CHAR_LENGTH(pattern)) = pattern DESC
+					LIMIT 1',
+					array(strlen($name), $id, $legacy, $id), '', true, admin_notification_db());
+
+				if (is_string($prefix) && substr($prefix, strlen($name), 1) === '_') {
+					$id = $legacy;
+				}
 			}
 		}
 	}
