@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Test that shutdown releases each remaining process registry lock once, even after an explicit unlock.
+
 - Take the upgrade, Device creation, Device creation quota and Dashboard snapshot locks as tasks in Cacti's process registry on a host-aware Cacti, so they hold across the nodes of a Galera cluster, and keep `GET_LOCK()` only where the registry cannot admit one holder across a cluster.
 
 - Restore the built-in providers on MySQL 8 and preserve their enabled state when refreshing them.

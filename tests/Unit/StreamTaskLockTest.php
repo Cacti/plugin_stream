@@ -110,3 +110,23 @@ it('keeps the named lock on a Cacti without the host-aware registry', function (
 		->and(array_column($GLOBALS['__test_db_calls'], 'sql'))->toBe(array('SELECT GET_LOCK(?, 10)', 'SELECT RELEASE_LOCK(?)'))
 		->and(array_column($GLOBALS['__test_db_calls'], 'params'))->toBe(array(array('cacti_stream_device_quota'), array('cacti_stream_device_quota')));
 });
+
+it('releases only the remaining registry leases at shutdown', function () {
+	stream_test_task_registry();
+	$GLOBALS['__test_insert_id'] = 43;
+	expect(stream_lock('device_quota', 'cacti_stream_device_quota', 0, 60))->toBeTrue();
+
+	$GLOBALS['__test_insert_id'] = 44;
+	expect(stream_lock('upgrade', 'cacti_stream_upgrade', 0, 3600))->toBeTrue();
+
+	stream_unlock('cacti_stream_device_quota');
+	stream_task_release_all();
+	stream_task_release_all();
+
+	$deletes = array_filter($GLOBALS['__test_db_calls'], fn ($call) => str_contains($call['sql'] ?? '', 'DELETE FROM processes'));
+	expect(array_column($deletes, 'params'))->toBe(array(
+		array(43, 'stream_lock', 'device_quota', 0),
+		array(44, 'stream_lock', 'upgrade', 0),
+	))->and($GLOBALS['stream_lock_leases'])->toBeEmpty()
+		->and($GLOBALS['stream_task_ids'])->toBeEmpty();
+});
