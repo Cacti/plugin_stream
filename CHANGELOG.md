@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep customized notification IDs and their debounce history after upgrade, and remove the unchanged ones that Cacti imported when it gained Administrative Notifications. Keep the previous IDs on Cacti versions without them.
 - **Admin Notifications**: the plugin registers its notifications with Cacti's Administrative Notifications on install and upgrade, and removes them, with their debounce state, on uninstall. Console > Configuration > Admin Notifications lists each once by name, such as Stream Sender Matches Several Devices, with its debounce interval, instead of a Discovered Debounce row per sender, Receiver or Data Collector (`stream_ambiguous_vmhost5`, `stream_ambiguous_vmhost6`, ...). A notification about one of them is raised as `<name>:<instance>` (`stream_ambiguous:vmhost5`), which its `<name>:*` pattern matches, so each is still debounced separately. Every notification goes through the new `stream_notify()` wrapper in `includes/notifications.php`, which registers the patterns the first time one is raised without them, as when Cacti gained Administrative Notifications after the plugin was installed. The upgrade removes the per instance rows earlier versions discovered, unless an administrator changed them. The intervals are the ones Cacti offers: 4 Hours instead of 14410 seconds, and 10 Minutes instead of 5 for the stale upgrade code note. Nothing changes on a Cacti without Administrative Notifications. Version 1.2.8.
 - Restore the built-in providers on MySQL 8 and preserve their enabled state when refreshing them.
 

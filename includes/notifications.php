@@ -95,8 +95,6 @@ function stream_notification_id(string $name, $instance = ''): string {
  * @return bool True when the notification should be sent.
  */
 function stream_notify(string $name, $instance = ''): bool {
-	static $checked = false;
-
 	if (!function_exists('debounce_run_notification')) {
 		return true;
 	}
@@ -104,11 +102,44 @@ function stream_notify(string $name, $instance = ''): bool {
 	$known = stream_notifications();
 	$id    = stream_notification_id($name, (string) $instance);
 
-	if (!$checked && function_exists('admin_notification_find') && function_exists('admin_notifications_available')) {
-		$checked = true;
+	$available = function_exists('admin_notifications_available') && admin_notifications_available();
 
-		if (admin_notifications_available() && !cacti_sizeof(admin_notification_find($id))) {
+	if (empty($GLOBALS['stream_notifications_checked']) && $available && function_exists('admin_notification_find')) {
+		// An exact match imported by core says nothing about the other patterns.
+		if (!cacti_sizeof(admin_notification_find('stream_ambiguous:'))) {
 			stream_notifications_register();
+		}
+
+		$GLOBALS['stream_notifications_checked'] = true;
+	}
+
+	if (isset($known[$name . ':*'])) {
+		// Only the separator between the two parts changed. The sender itself can contain colons.
+		if ($name === 'stream_ignore' || $name === 'stream_statsd_cap') {
+			$instance = implode('_', explode(':', (string) $instance, 2));
+		}
+
+		$legacy = $name . '_' . $instance;
+
+		if (!$available) {
+			$id = $legacy;
+		} elseif (function_exists('admin_notification_db')) {
+			// Keep an administrator's exact override and its original debounce key.
+			// A newer explicit override wins when both names were customized.
+			$override = db_fetch_cell_prepared('SELECT pattern
+				FROM admin_notifications
+				WHERE match_type = "exact"
+				AND pattern IN (?, ?)
+				AND custom = "on"
+				AND BINARY source IN ("stream", "unknown")
+				ORDER BY pattern = ? DESC
+				LIMIT 1',
+				array($id, $legacy, $id), '', true, admin_notification_db());
+
+			// Use the stored spelling when the database matched a different case.
+			if (is_string($override) && $override !== '') {
+				$id = $override;
+			}
 		}
 	}
 
@@ -120,8 +151,9 @@ function stream_notify(string $name, $instance = ''): bool {
  * ones raised before they were registered and refreshing the name and
  * interval of those an administrator has not changed, then removes the
  * unchanged patterns discovered from the per instance ids earlier versions
- * raised, such as stream_ambiguous_<sender>.  Nothing happens on a Cacti
- * without Administrative Notifications.
+ * raised, such as stream_ambiguous_<sender>, or imported by Cacti when it
+ * gained Administrative Notifications.  Nothing happens on a Cacti without
+ * them.
  *
  * @return void
  */
@@ -138,16 +170,50 @@ function stream_notifications_register(): void {
 		return;
 	}
 
-	$ids = db_fetch_assoc_prepared('SELECT id
+	$rows = db_fetch_assoc_prepared('SELECT id, pattern, source
 		FROM admin_notifications
-		WHERE BINARY source = ?
+		WHERE BINARY source IN (?, ?)
 		AND discovered = ?
 		AND custom != ?',
-		array('stream', 'on', 'on'), true, admin_notification_db());
+		array('stream', 'unknown', 'on', 'on'), true, admin_notification_db());
 
-	if (is_array($ids) && cacti_sizeof($ids)) {
-		admin_notification_delete(array_column($ids, 'id'));
+	if (!is_array($rows)) {
+		return;
 	}
+
+	$ids = array();
+
+	foreach ($rows as $row) {
+		// Cacti does not know which plugin raised the ids it imports, so it stores them as 'unknown'
+		if ($row['source'] == 'stream' || stream_notification_is_instance($row['pattern'])) {
+			$ids[] = $row['id'];
+		}
+	}
+
+	if (cacti_sizeof($ids)) {
+		admin_notification_delete($ids);
+	}
+}
+
+/**
+ * Tells whether a notification id is one the plugin raises about an
+ * instance, in the current form '<name>:<instance>' or in the earlier form
+ * '<name>_<instance>'.
+ *
+ * @param string $id The notification id.
+ *
+ * @return bool True for an id of the plugin.
+ */
+function stream_notification_is_instance(string $id): bool {
+	foreach (array_keys(stream_notifications()) as $pattern) {
+		$name = substr($pattern, 0, -2);
+
+		if (substr($pattern, -2) == ':*' && (strncmp($id, $name . ':', strlen($name) + 1) === 0 || strncmp($id, $name . '_', strlen($name) + 1) === 0)) {
+			return true;
+		}
+	}
+
+	return false;
 }
 
 /**

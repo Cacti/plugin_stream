@@ -407,6 +407,10 @@ if (!function_exists('api_plugin_is_enabled')) {
 
 if (!function_exists('debounce_run_notification')) {
 	function debounce_run_notification($id, $frequency = 7200) {
+		if (isset($GLOBALS['stream_test_an']['debounce'])) {
+			return $GLOBALS['stream_test_an']['debounce']($id, $frequency);
+		}
+
 		return true;
 	}
 }

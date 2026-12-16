@@ -36,6 +36,10 @@ if (!function_exists('admin_notifications_available')) {
 		return !empty($GLOBALS['stream_test_an']['available']);
 	}
 
+	function admin_notification_find($id) {
+		return $GLOBALS['stream_test_an']['matches'][$id] ?? [];
+	}
+
 	function admin_notification_db() {
 		return false;
 	}
@@ -60,12 +64,14 @@ beforeAll(function () {
 });
 
 beforeEach(function () {
+	unset($GLOBALS['stream_notifications_checked']);
 	stream_test_reset_db();
 
 	$GLOBALS['stream_test_an'] = array('available' => true, 'calls' => array());
 });
 
 afterEach(function () {
+	unset($GLOBALS['stream_notifications_checked']);
 	$GLOBALS['stream_test_an'] = array();
 
 	stream_test_reset_db();
@@ -94,7 +100,13 @@ it('matches each id to its own pattern only, as Cacti prefers the longest matchi
 
 it('registers every pattern for the plugin and removes the per instance patterns earlier versions discovered', function () {
 	$GLOBALS['__test_db_routes'] = array(
-		array('/FROM admin_notifications\s+WHERE BINARY source = \?\s+AND discovered/', fn () => array(array('id' => 7), array('id' => 9))),
+		array('/FROM admin_notifications\s+WHERE BINARY source IN \(\?, \?\)\s+AND discovered/', fn () => array(
+			array('id' => 7, 'pattern' => 'stream_ambiguous_vmhost5', 'source' => 'stream'),
+			array('id' => 8, 'pattern' => 'streaming_other', 'source' => 'unknown'),
+			array('id' => 9, 'pattern' => 'stream_refused_network_4', 'source' => 'unknown'),
+			array('id' => 10, 'pattern' => 'stream_ambiguous:vmhost6', 'source' => 'unknown'),
+			array('id' => 11, 'pattern' => 'stream_unrelated', 'source' => 'unknown'),
+		)),
 	);
 
 	stream_notifications_register();
@@ -105,7 +117,7 @@ it('registers every pattern for the plugin and removes the per instance patterns
 	expect(array_column($registers, 1))->toBe(array_keys(stream_notifications()));
 	expect(array_unique(array_column($registers, 4)))->toBe(array('stream'));
 	expect(array_unique(array_column($registers, 5)))->toBe(array(true));
-	expect(end($calls))->toBe(array('delete', array(7, 9)));
+	expect(end($calls))->toBe(array('delete', array(7, 9, 10)));
 });
 
 it('registers nothing while Cacti has no Administrative Notification tables', function () {
@@ -120,4 +132,55 @@ it('removes its notifications on uninstall', function () {
 	plugin_stream_uninstall();
 
 	expect($GLOBALS['stream_test_an']['calls'])->toBe(array(array('unregister', 'stream')));
+});
+
+it('registers missing patterns even when the first notification already has an exact match', function () {
+	$GLOBALS['stream_test_an']['matches']['stream_unknown'] = ['id' => 4];
+
+	stream_notify('stream_unknown');
+
+	expect(array_column($GLOBALS['stream_test_an']['calls'], 1))->toContain('stream_ambiguous:*');
+});
+
+it('keeps the disabled exact notification and its debounce history', function (string $name, string $instance, string $legacy) {
+	$GLOBALS['__test_db_routes'] = [
+		['/FROM admin_notifications.*match_type = "exact"/s', fn ($sql, $params) => in_array($legacy, $params, true) ? $legacy : false],
+	];
+	$GLOBALS['stream_test_an']['debounce'] = fn ($id) => $id !== $legacy;
+
+	expect(stream_notify($name, $instance))->toBeFalse()
+		->and(stream_notify($name, 'another'))->toBeTrue();
+})->with([
+	['stream_ambiguous', 'vmhost5', 'stream_ambiguous_vmhost5'],
+	['stream_ignore', '1:host_2:3', 'stream_ignore_1_host_2:3'],
+	['stream_statsd_cap', 'UDP/MQTT/AMQP:abc', 'stream_statsd_cap_UDP/MQTT/AMQP_abc'],
+]);
+
+it('keeps the old debounce id on a core without notification tables', function () {
+	$GLOBALS['stream_test_an']['available'] = false;
+	$GLOBALS['stream_test_an']['debounce']  = fn ($id) => $id !== 'stream_ignore_2_host:3';
+
+	expect(stream_notify('stream_ignore', '2:host:3'))->toBeFalse()
+		->and($GLOBALS['__test_db_calls'])->toBeEmpty();
+});
+
+it('debounces under the stored spelling of an exact match', function () {
+	$GLOBALS['__test_db_routes'] = [
+		['/FROM admin_notifications.*match_type = "exact"/s', fn () => 'stream_ambiguous_VMHOST6'],
+	];
+	$GLOBALS['stream_test_an']['debounce'] = fn ($id) => $id !== 'stream_ambiguous_VMHOST6';
+
+	expect(stream_notify('stream_ambiguous', 'vmhost6'))->toBeFalse();
+});
+
+it('prefers the current id when both spellings have custom settings', function () {
+	$current = 'stream_ambiguous:vmhost5';
+	$legacy  = 'stream_ambiguous_vmhost5';
+	$GLOBALS['__test_db_routes'] = [
+		['/FROM admin_notifications.*ORDER BY pattern = \? DESC/s', fn ($sql, $params) => $params[2] ?? false],
+	];
+	$GLOBALS['stream_test_an']['debounce'] = fn ($id) => $id !== $current;
+
+	expect(stream_notify('stream_ambiguous', 'vmhost5'))->toBeFalse()
+		->and(array_column($GLOBALS['__test_db_calls'], 'params'))->toContain([$current, $legacy, $current]);
 });
