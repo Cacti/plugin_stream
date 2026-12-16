@@ -23,6 +23,7 @@
 */
 
 require_once(__DIR__ . '/cache.php');
+require_once(__DIR__ . '/notifications.php');
 require_once(__DIR__ . '/graphs.php');
 require_once(__DIR__ . '/status.php');
 
@@ -308,7 +309,7 @@ function stream_attach_ambiguous(string $sender, array $ids, int $rule_id = 0): 
 			detail = VALUES(detail)',
 		array(substr($sender, 0, 64), $rule_id, substr($detail, 0, 255)));
 
-	if (!debounce_run_notification('stream_ambiguous_' . $sender, 86400)) {
+	if (!stream_notify('stream_ambiguous', $sender)) {
 		return;
 	}
 

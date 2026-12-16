@@ -990,7 +990,7 @@ function stream_dashboard_record_statistics(int $time, array $stats): void {
  */
 function stream_dashboard_record_poller(int $cycle, int $poller_id, array $data): bool {
 	if (!stream_dashboard_ready()) {
-		if (!function_exists('debounce_run_notification') || debounce_run_notification('stream_dashboard_not_ready_' . $poller_id, 3600)) {
+		if (stream_notify('stream_dashboard_not_ready', $poller_id)) {
 			cacti_log(sprintf('NOTE: The Data Streams Dashboard tables do not exist yet, so Data Collector %d records no Dashboard trends until the plugin upgrade runs.  Opening any Data Streams page runs it.', $poller_id), false, 'STREAM');
 		}
 
