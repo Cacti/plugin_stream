@@ -13,7 +13,7 @@
 * issue#48: Index sender summaries by provider and host, and count them at most once a minute without APCu, so large installs no longer read millions of rows per sender
 * issue#52: Write the INFO compat floor as a bare version so Cacti 1.2 refuses the plugin on releases older than 1.2.32
 * issue#54: Rotate the Dashboard ranked list bars through sixteen series colours and give each trend legend chip the colour of its line
-* issue#55: Keep the Stream poller and API Keys page working when a database query fails, treating the failed read as an empty list
+* issue#55: Keep the Stream poller and API Keys page working when a database query fails, treating the failed read as an empty list, except that an API Key refresh, receiver change or delete whose receivers cannot be read is refused and leaves the existing key and its receivers in place
 * issue#57: Restore the built-in providers on MySQL 8 without replacing custom providers, and keep their enabled state when they are refreshed
 * issue#60: Take the upgrade, Device creation and Dashboard snapshot locks in Cacti's process registry so they hold across the nodes of a Galera cluster
 * feature#36: Receive Telegraf, collectd, StatsD, Tasmota, Shelly, Zigbee2MQTT, ESPHome, Sparkplug B and Cisco model-driven telemetry over HTTP/HTTPS, MQTT, AMQP and UDP, create Devices with Device Rules, create graphs from the data that arrives, and write the values through Boost, Device status and thold
