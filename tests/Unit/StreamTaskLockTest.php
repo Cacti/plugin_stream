@@ -110,3 +110,51 @@ it('keeps the named lock on a Cacti without the host-aware registry', function (
 		->and(array_column($GLOBALS['__test_db_calls'], 'sql'))->toBe(array('SELECT GET_LOCK(?, 10)', 'SELECT RELEASE_LOCK(?)'))
 		->and(array_column($GLOBALS['__test_db_calls'], 'params'))->toBe(array(array('cacti_stream_device_quota'), array('cacti_stream_device_quota')));
 });
+
+it('releases a named lock as a named lock even when the registry becomes ready before the release', function () {
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT GET_LOCK/', 1));
+
+	expect(stream_lock('device_abc', 'cacti_stream_device_abc', 10, 600))->toBeTrue();
+
+	// Device creation loads more of Cacti between the lock and its release
+	stream_test_task_registry();
+
+	stream_unlock('cacti_stream_device_abc');
+
+	expect(array_column($GLOBALS['__test_db_calls'], 'sql'))->toBe(array('SELECT GET_LOCK(?, 10)', 'SELECT RELEASE_LOCK(?)'))
+		->and($GLOBALS['stream_lock_leases'])->toBe(array());
+});
+
+it('releases nothing for a named lock this process did not take', function () {
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT GET_LOCK/', 0));
+
+	expect(stream_lock('device_quota', 'cacti_stream_device_quota', 10, 60))->toBeFalse();
+
+	stream_unlock('cacti_stream_device_quota');
+
+	expect(array_column($GLOBALS['__test_db_calls'], 'sql'))->toBe(array('SELECT GET_LOCK(?, 10)'));
+});
+
+it('loads the poller library before deciding, as the HTTPS receiver bootstrap does not', function () {
+	global $config;
+
+	$library = sys_get_temp_dir() . '/stream-task-lock-' . getmypid();
+	$saved   = $config['library_path'] ?? null;
+
+	@mkdir($library);
+	file_put_contents($library . '/poller.php', '<?php $GLOBALS[\'__test_poller_loaded\'] = true;');
+
+	$config['library_path'] = $library;
+
+	try {
+		// This stand-in library has no host-aware registry, so the named lock is kept
+		expect(stream_task_registry_ready())->toBeFalse()
+			->and($GLOBALS['__test_poller_loaded'] ?? false)->toBeTrue();
+	} finally {
+		$config['library_path'] = $saved;
+
+		unlink($library . '/poller.php');
+		rmdir($library);
+		unset($GLOBALS['__test_poller_loaded']);
+	}
+});

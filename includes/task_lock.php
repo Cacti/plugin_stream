@@ -55,33 +55,38 @@ function stream_lock(string $task, string $name, int $wait, int $timeout): bool 
 		return $registered;
 	}
 
-	return (int) db_fetch_cell_prepared('SELECT GET_LOCK(?, ' . max(0, $wait) . ')', array($name)) === 1;
+	if ((int) db_fetch_cell_prepared('SELECT GET_LOCK(?, ' . max(0, $wait) . ')', array($name)) !== 1) {
+		return false;
+	}
+
+	// Remembered so the release uses the same backend, whatever loads in between
+	$GLOBALS['stream_lock_leases'][$name] = false;
+
+	return true;
 }
 
 /**
- * Release a lock taken by stream_lock().
+ * Release a lock taken by stream_lock(), through the backend that took it.
+ * A lock this process does not hold is left alone.
  *
  * @param string $name The named lock passed to stream_lock().
  *
  * @return void
  */
 function stream_unlock(string $name): void {
-	$task = $GLOBALS['stream_lock_leases'][$name] ?? null;
+	if (!array_key_exists($name, $GLOBALS['stream_lock_leases'] ?? array())) {
+		return;
+	}
 
-	if ($task !== null) {
-		unset($GLOBALS['stream_lock_leases'][$name]);
+	$task = $GLOBALS['stream_lock_leases'][$name];
 
+	unset($GLOBALS['stream_lock_leases'][$name]);
+
+	if ($task === false) {
+		db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array($name));
+	} else {
 		stream_task_unlock($task, 0);
-
-		return;
 	}
-
-	// With the registry in use, a lock without a lease was never taken
-	if (stream_task_registry_ready()) {
-		return;
-	}
-
-	db_fetch_cell_prepared('SELECT RELEASE_LOCK(?)', array($name));
 }
 
 /**
@@ -199,7 +204,14 @@ function stream_task_unlock(string $task, int $taskid): bool {
  * @return bool
  */
 function stream_task_registry_ready(): bool {
+	global $config;
+
 	$host = $GLOBALS['stream_task_registry_hostname'] ?? 'cacti_process_registry_hostname';
+
+	// The HTTPS receiver's bootstrap does not load the poller library; without it this request would pick named locks while CLI receivers use the registry
+	if (!function_exists($host) && $host === 'cacti_process_registry_hostname' && !empty($config['library_path']) && is_readable($config['library_path'] . '/poller.php')) {
+		require_once($config['library_path'] . '/poller.php');
+	}
 
 	// Cacti 1.2.x prunes other hosts' live entries (Cacti/cacti#9360), so it keeps the named lock
 	if (!function_exists($host)) {
@@ -291,5 +303,6 @@ function stream_task_release_all(): void {
 		stream_task_unlock($task, (int) $taskid);
 	}
 
-	$GLOBALS['stream_lock_leases'] = array();
+	// Named locks end with the connection; only the registry leases are gone
+	$GLOBALS['stream_lock_leases'] = array_filter($GLOBALS['stream_lock_leases'] ?? array(), fn ($lease) => $lease === false);
 }
