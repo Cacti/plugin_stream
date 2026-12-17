@@ -185,7 +185,7 @@ function form_save() {
 
 		// Each transport supports only some of the Authentication Methods
 		if (!is_error_message() && !in_array($save['auth_method'], stream_receiver_auth_methods($method), true)) {
-			raise_message('stream_auth_method', __('A %s receiver cannot use the %s Authentication Method.', strtoupper($method), stream_receiver_auth_labels()[$save['auth_method']], 'stream'), MESSAGE_LEVEL_ERROR);
+			raise_message('stream_auth_method', __('A %s receiver cannot use the %s Authentication Method.', strtoupper($method), stream_receiver_auth_labels()[$save['auth_method']] ?? html_escape(trim($save['auth_method'])), 'stream'), MESSAGE_LEVEL_ERROR);
 			$_SESSION['sess_error_fields']['auth_method'] = 'auth_method';
 		}
 
@@ -217,7 +217,7 @@ function form_save() {
 			}
 		}
 
-		header('Location: stream_receivers.php?header=false&action=edit&id=' . (empty($id) ? get_nfilter_request_var('id') : $id));
+		header('Location: stream_receivers.php?header=false&action=edit&id=' . (int) (empty($id) ? get_nfilter_request_var('id') : $id));
 	}
 }
 
@@ -274,7 +274,7 @@ function form_actions() {
 				}
 
 				if (cacti_sizeof($refused)) {
-					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s', implode(', ', $refused), 'stream'), MESSAGE_LEVEL_ERROR);
+					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s', implode(', ', array_map('html_escape', $refused)), 'stream'), MESSAGE_LEVEL_ERROR);
 				}
 			}
 

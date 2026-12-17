@@ -1,0 +1,304 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+
+require_once dirname(__DIR__, 2) . '/includes/functions.php';
+
+use PhpParser\Node;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitorAbstract;
+use PhpParser\ParserFactory;
+use PhpParser\PrettyPrinter\Standard;
+
+/*
+ * stream_receivers.php and stream_receiver.php run their dispatcher or loop
+ * on include, so they cannot be loaded.  These tests take the functions under
+ * test out of the source, turn exit into an exception, and load them into a
+ * namespace of their own whose stubs stand in for Cacti's page helpers
+ * (header, raise_message, form_input_validate with its real regular
+ * expression semantics).  Everything else is the plugin's real code.
+ */
+
+/**
+ * Loads the named functions of a plugin script into $namespace, once.
+ *
+ * @param list<string> $functions
+ * @param string       $stubs     PHP source of the namespace's stand-ins
+ */
+function stream_test_load_script_functions(string $file, array $functions, string $namespace, string $stubs): void {
+	if (function_exists($namespace . '\\' . $functions[0])) {
+		return;
+	}
+
+	$stmts   = (new ParserFactory())->createForNewestSupportedVersion()->parse((string) file_get_contents(dirname(__DIR__, 2) . '/' . $file));
+	$wanted  = array_values(array_filter($stmts, static fn (Node $n): bool => $n instanceof Node\Stmt\Function_ && in_array($n->name->toString(), $functions, true)));
+
+	$wanted = (new NodeTraverser(new class extends NodeVisitorAbstract {
+		public function leaveNode(Node $node) {
+			return $node instanceof Node\Expr\Exit_
+				? new Node\Expr\Throw_(new Node\Expr\New_(new Node\Name\FullyQualified('RuntimeException'), array(new Node\Arg(new Node\Scalar\String_('exit')))))
+				: null;
+		}
+	}))->traverse($wanted);
+
+	stream_test_include_source("<?php\nnamespace $namespace;\n$stubs\n" . (new Standard())->prettyPrint($wanted));
+}
+
+function stream_test_include_source(string $source): mixed {
+	$path = tempnam(sys_get_temp_dir(), 'stream-script-');
+
+	try {
+		file_put_contents($path, $source);
+
+		return require $path;
+	} finally {
+		unlink($path);
+	}
+}
+
+/** Runs $work, returning the PHP warnings and notices it raised. */
+function stream_test_warnings(callable $work): array {
+	$seen    = array();
+	$handler = set_error_handler(static function (int $no, string $message) use (&$seen): bool {
+		$seen[] = $message;
+
+		return true;
+	});
+
+	try {
+		$work();
+	} finally {
+		restore_error_handler();
+	}
+
+	return $seen;
+}
+
+const STREAM_TEST_PAGE_STUBS = <<<'PHP'
+function header($line) { $GLOBALS['__page_headers'][] = $line; }
+function raise_message($id, $text = '', $level = 0) { $GLOBALS['__page_messages'][] = array('id' => $id, 'text' => $text); }
+function is_error_message() { return !empty($_SESSION['sess_error_fields']); }
+function form_input_validate($value, $name, $regexp, $allow_nulls, $custom = 3) {
+	// As Cacti's: a value that fails is kept, flagged, and still returned
+	if ($allow_nulls && $value === '') {
+		return $value;
+	}
+
+	if (($regexp !== '' && !preg_match('/' . $regexp . '/', (string) $value)) || (!$allow_nulls && $value === '')) {
+		$_SESSION['sess_error_fields'][$name] = $name;
+	}
+
+	return $value;
+}
+function __($text, ...$args) { array_pop($args); return $args ? vsprintf($text, $args) : $text; }
+function array_to_sql_or($array, $column) { return "$column IN (" . implode(',', array_map('intval', $array)) . ')'; }
+function sanitize_unserialize_selected_items($items) { return unserialize((string) $items, array('allowed_classes' => false)); }
+PHP;
+
+beforeEach(function () {
+	stream_test_load_script_functions('stream_receivers.php', array('form_save', 'form_actions'), 'StreamPageTest', STREAM_TEST_PAGE_STUBS);
+
+	stream_test_reset_db();
+
+	$GLOBALS['__page_headers']  = array();
+	$GLOBALS['__page_messages'] = array();
+	$_SESSION['sess_error_fields'] = array();
+});
+
+afterEach(function () {
+	stream_test_reset_db();
+
+	$_SESSION['sess_error_fields'] = array();
+});
+
+/** A save request for an HTTP receiver, with the given fields replaced. */
+function stream_test_save_request(array $fields = array()): void {
+	$GLOBALS['__test_request'] = $fields + array(
+		'save_component_stream' => '1',
+		'id'                    => '0',
+		'poller_id'             => '1',
+		'provider_id'           => '4',
+		'name'                  => 'edge',
+		'auth_method'           => 'token',
+		'token'                 => 'k',
+	);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_providers/', array('provider' => 'telegraf', 'method' => 'http')),
+	);
+}
+
+describe('saving a Stream Receiver', function () {
+	it('names an unknown Authentication Method without an undefined array key', function (string $method) {
+		stream_test_save_request(array('auth_method' => $method));
+
+		$warnings = stream_test_warnings(static fn () => StreamPageTest\form_save());
+
+		expect($warnings)->toBe(array())
+			->and(array_column($GLOBALS['__page_messages'], 'id'))->toContain('stream_auth_method')
+			->and(implode(' ', array_column($GLOBALS['__page_messages'], 'text')))->not->toContain("\n")
+			->and($_SESSION['sess_error_fields'])->toHaveKey('auth_method');
+	})->with(array(
+		// the validation pattern's "$" also matches before a trailing newline
+		'trailing newline' => array("none\n"),
+	));
+
+	it('redirects to the edit form with a numeric receiver id only', function (string $sent) {
+		// A failing save (no provider fields) redirects with the id that was sent
+		stream_test_save_request(array('id' => $sent, 'name' => ''));
+
+		StreamPageTest\form_save();
+
+		expect($GLOBALS['__page_headers'])->toHaveCount(1)
+			->and($GLOBALS['__page_headers'][0])->toMatch('~^Location: ?stream_receivers\.php\?header=false&action=edit&id=\d+\z~');
+	})->with(array(
+		'extra query parameter' => array('5&action=actions'),
+		'markup'                => array('<b>5'),
+		'header break'          => array("5\r\nX-Test: 1"),
+		'not a number'          => array('abc'),
+	));
+
+	it('keeps the receiver id when the save succeeds', function () {
+		stream_test_save_request(array('id' => '12', 'enabled' => 'on', 'auth_method' => 'token'));
+
+		StreamPageTest\form_save();
+
+		expect($GLOBALS['__page_headers'][0] ?? '')->toMatch('~id=12$~');
+	});
+});
+
+describe('enabling Stream Receivers in bulk', function () {
+	it('escapes the names of the receivers it refuses to enable', function () {
+		$GLOBALS['__test_request'] = array('selected_items' => serialize(array(3)), 'drp_action' => '3');
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_receivers AS sr/', array(
+				array('id' => '3', 'name' => '<b>edge</b>', 'method' => 'http', 'auth_method' => 'token', 'token' => ''),
+			)),
+		);
+
+		expect(fn () => StreamPageTest\form_actions())->toThrow(RuntimeException::class, 'exit');
+
+		$text = implode(' ', array_column($GLOBALS['__page_messages'], 'text'));
+
+		expect($text)->toContain('&lt;b&gt;edge&lt;/b&gt;')
+			->and($text)->not->toContain('<b>')
+			->and($GLOBALS['__page_headers'])->toBe(array('Location: stream_receivers.php?header=false'));
+	});
+
+	it('still enables a receiver that has its API Key', function () {
+		$GLOBALS['__test_request'] = array('selected_items' => serialize(array(4)), 'drp_action' => '3');
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_receivers AS sr/', array(
+				array('id' => '4', 'name' => 'ok', 'method' => 'http', 'auth_method' => 'token', 'token' => 'sha256:abc'),
+			)),
+		);
+
+		expect(fn () => StreamPageTest\form_actions())->toThrow(RuntimeException::class);
+
+		$updates = array_values(array_filter($GLOBALS['__test_db_calls'], static fn (array $c): bool => $c['fn'] === 'db_execute_prepared'));
+
+		expect($GLOBALS['__page_messages'])->toBe(array())
+			->and($updates)->toHaveCount(1)
+			->and($updates[0]['params'])->toBe(array('4'));
+	});
+});
+
+/**
+ * Builds the MQTT message handler closure of start_mqtt_receiver() in a
+ * namespace whose stand-ins record what the handler does with a message.
+ */
+function stream_test_mqtt_handler(array &$receiver): Closure {
+	if (!function_exists('StreamHandlerTest\\make_handler')) {
+		$stmts   = (new ParserFactory())->createForNewestSupportedVersion()->parse((string) file_get_contents(dirname(__DIR__, 2) . '/stream_receiver.php'));
+		$closure = null;
+
+		foreach ($stmts as $stmt) {
+			if ($stmt instanceof Node\Stmt\Function_ && $stmt->name->toString() === 'start_mqtt_receiver') {
+				$finder = new class extends NodeVisitorAbstract {
+					public ?Node\Expr\Closure $found = null;
+
+					public function enterNode(Node $node) {
+						if ($node instanceof Node\Expr\Assign && $node->var instanceof Node\Expr\Variable && $node->var->name === 'handler' && $node->expr instanceof Node\Expr\Closure) {
+							$this->found = $node->expr;
+						}
+
+						return null;
+					}
+				};
+
+				(new NodeTraverser($finder))->traverse(array($stmt));
+				$closure = $finder->found;
+			}
+		}
+
+		expect($closure)->not->toBeNull();
+
+		stream_test_include_source("<?php\nnamespace StreamHandlerTest;\n"
+			. "function debug(\$s) {}\n"
+			. "function is_receiver_enabled(\$id) { \$GLOBALS['__handler_seen'][] = \$id; return true; }\n"
+			. "function stream_receiver_guard(\$id, \$source, \$work) { return \$work(); }\n"
+			. "function process_telegraf(&\$raw, \$host, \$receiver_id = 1, \$provider_id = 1) { \$GLOBALS['__handler_processed'][] = array(\$receiver_id, \$provider_id); }\n"
+			. "function make_handler(array &\$receiver, \$poller_id, \$taskname) { return " . (new Standard())->prettyPrintExpr($closure) . "; }\n");
+	}
+
+	return StreamHandlerTest\make_handler($receiver, 1, 'task');
+}
+
+describe('reloading a Stream Receiver on SIGHUP', function () {
+	beforeEach(function () {
+		$GLOBALS['__handler_seen']      = array();
+		$GLOBALS['__handler_processed'] = array();
+		$GLOBALS['statsd_states']       = array();
+	});
+
+	it('keeps the running receiver when the reload finds no row', function () {
+		$receiver = array('id' => 7, 'provider' => 'telegraf', 'provider_id' => 2, 'name' => 'edge');
+		$handler  = stream_test_mqtt_handler($receiver);
+
+		$GLOBALS['reload']           = true;
+		$GLOBALS['__test_db_routes'] = array(array('/FROM stream_receivers AS sr/', array()));
+
+		$warnings = stream_test_warnings(static fn () => $handler('telegraf/host1/cpu', 'cpu value=1', false));
+
+		expect($warnings)->toBe(array())
+			->and($receiver['id'])->toBe(7)
+			->and($GLOBALS['__handler_seen'])->toBe(array(7))
+			->and($GLOBALS['__handler_processed'])->toBe(array(array(7, 2)))
+			->and($GLOBALS['reload'])->toBeFalse();
+	});
+
+	it('takes the receiver as it is stored after a reload that finds it', function () {
+		$receiver = array('id' => 7, 'provider' => 'telegraf', 'provider_id' => 2, 'name' => 'edge');
+		$handler  = stream_test_mqtt_handler($receiver);
+
+		$GLOBALS['reload']           = true;
+		$GLOBALS['__test_db_routes'] = array(array('/FROM stream_receivers AS sr/', array('id' => 7, 'provider' => 'telegraf', 'provider_id' => 9, 'name' => 'renamed')));
+
+		$handler('telegraf/host1/cpu', 'cpu value=1', false);
+
+		expect($receiver['name'])->toBe('renamed')
+			->and($GLOBALS['__handler_processed'])->toBe(array(array(7, 9)))
+			->and($GLOBALS['reload'])->toBeFalse();
+	});
+});
