@@ -156,7 +156,7 @@ function stream_install_resources(): void {
 	if ($queries['error'] != '') {
 		cacti_log('WARNING: Stream could not copy its Stream Data Query files: ' . $queries['error'], false, 'STREAM');
 
-		raise_message('stream_queries', __('The Stream Data Query files could not be copied to Cacti\'s resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes.', $queries['error'], 'stream'), MESSAGE_LEVEL_WARN);
+		raise_message('stream_queries', stream_message_text(__('The Stream Data Query files could not be copied to Cacti\'s resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes.', $queries['error'], 'stream')), MESSAGE_LEVEL_WARN);
 	}
 
 	if (stream_import_templates_start()) {

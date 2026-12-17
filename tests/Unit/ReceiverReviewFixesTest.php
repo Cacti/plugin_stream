@@ -416,3 +416,39 @@ describe('linking a sender on the Stream Devices page', function () {
 		'link'   => array('link', 'stream_linked'),
 	));
 });
+
+describe('installing the plugin', function () {
+	beforeEach(function () {
+		// The copy reports the resource path, which comes from Cacti's base path, in its error
+		stream_test_load_script_functions('includes/install.php', array('stream_install_resources'), 'StreamInstallTest', STREAM_TEST_PAGE_STUBS
+			. "function stream_install_queries(\$source, \$target) { return array('copied' => 0, 'error' => '<b>' . \$target . '</b> is not writable'); }\n"
+			. "function stream_import_templates_start() { return true; }\n"
+			. stream_test_core_source('lib/functions.php', array('raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title')));
+	});
+
+	it('shows a resource path that holds markup as text, escaped once', function () {
+		StreamInstallTest\stream_install_resources();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === 'stream_queries'), 'text'));
+
+		expect($text)->toContain('&lt;b&gt;')
+			->and($text)->toContain('is not writable')
+			->and($text)->not->toContain('<b>')
+			->and($text)->not->toContain('&amp;');
+	});
+
+	it('can call stream_message_text() with only the files plugin_stream_install() loads', function () {
+		// setup.php loads includes/core.php; plugin_stream_install() adds database.php and install.php
+		$root = dirname(__DIR__, 2);
+		$code = '';
+
+		foreach (array('core.php', 'database.php', 'install.php') as $file) {
+			$code .= 'require ' . var_export($root . '/includes/' . $file, true) . ';';
+		}
+
+		exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code . 'echo function_exists("stream_message_text") ? "defined" : "missing";'), $output, $status);
+
+		expect($status)->toBe(0)
+			->and(implode('', $output))->toBe('defined');
+	});
+});
