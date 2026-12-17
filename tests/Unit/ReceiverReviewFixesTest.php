@@ -35,11 +35,11 @@ use PhpParser\PrettyPrinter\Standard;
  * stream_receivers.php and stream_receiver.php run their dispatcher or loop
  * on include, so they cannot be loaded.  These tests take the functions under
  * test out of the source, turn exit into an exception, and load them into a
- * namespace of their own whose stubs stand in for Cacti's page helpers
- * (header, raise_message_html).  form_input_validate() and raise_message()
+ * namespace of their own whose stubs stand in for header() and Cacti's
+ * session handling.  form_input_validate() and the raise_message() family
  * are Cacti's own, read from the Cacti checkout the suite runs against, so
- * their regular expression and escaping rules are the ones a page meets.
- * Everything else is the plugin's real code.
+ * their regular expression and escaping rules are the ones a page meets on
+ * that release.  Everything else is the plugin's real code.
  */
 
 /**
@@ -73,15 +73,32 @@ function stream_test_load_script_functions(string $file, array $functions, strin
  *
  * @param list<string> $functions
  */
-function stream_test_core_source(string $file, array $functions): string {
+function stream_test_core_source(string $file, array $functions, array $optional = array()): string {
 	$stmts = (new ParserFactory())->createForNewestSupportedVersion()->parse((string) file_get_contents($GLOBALS['config']['base_path'] . '/' . $file));
-	$found = array_values(array_filter($stmts, static fn (Node $n): bool => $n instanceof Node\Stmt\Function_ && in_array($n->name->toString(), $functions, true)));
+	$found = array_values(array_filter($stmts, static fn (Node $n): bool => $n instanceof Node\Stmt\Function_ && in_array($n->name->toString(), array_merge($functions, $optional), true)));
+	$names = array_map(static fn (Node\Stmt\Function_ $f): string => $f->name->toString(), $found);
 
-	if (count($found) !== count($functions)) {
+	if (array_diff($functions, $names) !== array()) {
 		throw new RuntimeException("Cacti's $file does not define all of " . implode(', ', $functions));
 	}
 
 	return (new Standard())->prettyPrint($found);
+}
+
+/** Whether the Cacti checkout defines $function in $file. */
+function stream_test_core_defines(string $file, string $function): bool {
+	return preg_match('/^function ' . preg_quote($function, '/') . '\(/m', (string) file_get_contents($GLOBALS['config']['base_path'] . '/' . $file)) === 1;
+}
+
+/** The messages raised so far, as Cacti stored them for the next page. */
+function stream_test_messages(): array {
+	$raised = array();
+
+	foreach ($_SESSION['sess_messages'] ?? array() as $id => $message) {
+		$raised[] = array('id' => $id, 'text' => $message['message']);
+	}
+
+	return $raised;
 }
 
 function stream_test_include_source(string $source): mixed {
@@ -118,9 +135,10 @@ const STREAM_TEST_PAGE_STUBS = <<<'PHP'
 const MESSAGE_LEVEL_NONE = 0;
 const SESS_FIELD_VALUES  = 'sess_field_values';
 const SESS_ERROR_FIELDS  = 'sess_error_fields';
+const SESS_MESSAGES      = 'sess_messages';
 function header($line) { $GLOBALS['__page_headers'][] = $line; }
-// Cacti's raise_message() hands the message, escaped, to raise_message_html()
-function raise_message_html($id, $html = '', $level = 0, $title = null) { $GLOBALS['__page_messages'][] = array('id' => $id, 'text' => $html); return true; }
+function cacti_session_start() {}
+function cacti_session_close() {}
 function is_error_message() { return !empty($_SESSION['sess_error_fields']); }
 function sql_save($save, $table) { $GLOBALS['__page_saved'][] = $save; return $save['id'] > 0 ? $save['id'] : 1; }
 function __($text, ...$args) { if ($args && end($args) === 'stream') { array_pop($args); } return $args ? vsprintf($text, $args) : $text; }
@@ -130,14 +148,25 @@ PHP;
 
 beforeEach(function () {
 	stream_test_load_script_functions('stream_receivers.php', array('form_save', 'form_actions'), 'StreamPageTest', STREAM_TEST_PAGE_STUBS
-		. stream_test_core_source('lib/functions.php', array('form_input_validate', 'raise_message', 'raise_message_has_markup')));
+		. stream_test_core_source('lib/functions.php', array('form_input_validate', 'raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title')));
+
+	// A Cacti release that escapes what raise_message() is given defines raise_message_html() for markup
+	if (stream_test_core_defines('lib/functions.php', 'raise_message_html') && !function_exists('raise_message_html')) {
+		stream_test_include_source("<?php\n" . stream_test_core_source('lib/functions.php', array('raise_message_html')));
+	}
 
 	stream_test_reset_db();
 
-	$GLOBALS['__page_headers']  = array();
-	$GLOBALS['__page_messages'] = array();
-	$GLOBALS['__page_saved']    = array();
+	$GLOBALS['__page_headers']   = array();
+	$GLOBALS['__page_saved']     = array();
 	$GLOBALS['__test_cacti_log'] = array();
+	$GLOBALS['no_http_headers']  = true;
+	$GLOBALS['messages']         = array(
+		1 => array('message' => 'Save Successful.', 'level' => MESSAGE_LEVEL_INFO),
+		2 => array('message' => 'Save Failed.', 'level' => MESSAGE_LEVEL_ERROR),
+		3 => array('message' => 'Save Failed due to field input errors.', 'level' => MESSAGE_LEVEL_ERROR),
+	);
+	$_SESSION['sess_messages'] = array();
 	$_SESSION['sess_error_fields'] = array();
 });
 
@@ -145,6 +174,7 @@ afterEach(function () {
 	stream_test_reset_db();
 
 	$_SESSION['sess_error_fields'] = array();
+	$_SESSION['sess_messages']     = array();
 });
 
 /** A save request for an HTTP receiver, with the given fields replaced. */
@@ -171,8 +201,8 @@ describe('saving a Stream Receiver', function () {
 		$warnings = stream_test_warnings(static fn () => StreamPageTest\form_save());
 
 		expect($warnings)->toBe(array())
-			->and(array_column($GLOBALS['__page_messages'], 'id'))->toContain('stream_auth_method')
-			->and(implode(' ', array_column($GLOBALS['__page_messages'], 'text')))->not->toContain("\n")
+			->and(array_column(stream_test_messages(), 'id'))->toContain('stream_auth_method')
+			->and(implode(' ', array_column(stream_test_messages(), 'text')))->not->toContain("\n")
 			->and($_SESSION['sess_error_fields'])->toHaveKey('auth_method');
 	})->with(array(
 		// the validation pattern's "$" also matches before a trailing newline
@@ -203,6 +233,23 @@ describe('saving a Stream Receiver', function () {
 	});
 });
 
+describe('the receivers page messages', function () {
+	it('shows a broker address that holds markup as text, escaped once', function () {
+		stream_test_save_request(array('server' => '<b>broker</b>', 'auth_method' => 'userpass', 'username' => 'u', 'password' => 'p'));
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_providers/', array('provider' => 'telegraf', 'method' => 'mqtt')),
+		);
+
+		StreamPageTest\form_save();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === 'stream_tls_off'), 'text'));
+
+		expect($text)->toContain('&lt;b&gt;broker&lt;/b&gt;')
+			->and($text)->not->toContain('<b>')
+			->and($text)->not->toContain('&amp;');
+	});
+});
+
 describe('enabling Stream Receivers in bulk', function () {
 	it('escapes the names of the receivers it refuses to enable once', function () {
 		$GLOBALS['__test_request'] = array('selected_items' => serialize(array(3)), 'drp_action' => '3');
@@ -214,7 +261,7 @@ describe('enabling Stream Receivers in bulk', function () {
 
 		expect(fn () => StreamPageTest\form_actions())->toThrow(RuntimeException::class, 'exit');
 
-		$text = implode(' ', array_column($GLOBALS['__page_messages'], 'text'));
+		$text = implode(' ', array_column(stream_test_messages(), 'text'));
 
 		// Cacti escapes the message itself, so the name shows as typed, escaped once
 		expect($text)->toContain('&lt;b&gt;edge&lt;/b&gt;')
@@ -235,7 +282,7 @@ describe('enabling Stream Receivers in bulk', function () {
 
 		$updates = array_values(array_filter($GLOBALS['__test_db_calls'], static fn (array $c): bool => $c['fn'] === 'db_execute_prepared'));
 
-		expect($GLOBALS['__page_messages'])->toBe(array())
+		expect(stream_test_messages())->toBe(array())
 			->and($updates)->toHaveCount(1)
 			->and($updates[0]['params'])->toBe(array('4'));
 	});

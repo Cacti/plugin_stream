@@ -1960,6 +1960,20 @@ function stream_receiver_auth_methods(string $method): array {
 }
 
 /**
+ * The text to give raise_message() for a plain-text message.  Cacti releases
+ * that have raise_message_html() escape what raise_message() is given;
+ * earlier ones, which the plugin's compat floor still accepts, show it as
+ * HTML, so for them the text is escaped here.
+ *
+ * @param string $text The plain-text message.
+ *
+ * @return string The text to raise.
+ */
+function stream_message_text(string $text): string {
+	return function_exists('raise_message_html') ? $text : html_escape($text);
+}
+
+/**
  * The display names of the receiver Authentication Methods.
  *
  * @return array Authentication Method => display name.

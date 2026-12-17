@@ -179,7 +179,7 @@ function form_save() {
 
 			// Broker credentials cross the network in clear text without TLS
 			if ($save['tls'] != 'on' && $save['auth_method'] != 'none' && !stream_server_is_local((string) $save['server'])) {
-				raise_message('stream_tls_off', __('This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted.', $save['server'], 'stream'), MESSAGE_LEVEL_WARN);
+				raise_message('stream_tls_off', stream_message_text(__('This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted.', $save['server'], 'stream')), MESSAGE_LEVEL_WARN);
 			}
 		}
 
@@ -273,9 +273,8 @@ function form_actions() {
 					}
 				}
 
-				// raise_message() escapes the text, so the names go in as they are
 				if (cacti_sizeof($refused)) {
-					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s', implode(', ', $refused), 'stream'), MESSAGE_LEVEL_ERROR);
+					raise_message('stream_receiver_auth', stream_message_text(__('These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s', implode(', ', $refused), 'stream')), MESSAGE_LEVEL_ERROR);
 				}
 			}
 
