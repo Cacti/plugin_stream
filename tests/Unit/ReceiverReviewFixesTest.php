@@ -195,19 +195,33 @@ function stream_test_save_request(array $fields = array()): void {
 }
 
 describe('saving a Stream Receiver', function () {
-	it('names an unknown Authentication Method without an undefined array key', function (string $method) {
-		stream_test_save_request(array('auth_method' => $method));
+	it('refuses a value with a trailing newline in a validated field', function (string $field, string $value) {
+		stream_test_save_request(array($field => $value));
 
 		$warnings = stream_test_warnings(static fn () => StreamPageTest\form_save());
 
 		expect($warnings)->toBe(array())
-			->and(array_column(stream_test_messages(), 'id'))->toContain('stream_auth_method')
-			->and(implode(' ', array_column(stream_test_messages(), 'text')))->not->toContain("\n")
-			->and($_SESSION['sess_error_fields'])->toHaveKey('auth_method');
+			->and($_SESSION['sess_error_fields'])->toHaveKey($field)
+			->and($GLOBALS['__page_saved'])->toBe(array());
 	})->with(array(
-		// the validation pattern's "$" also matches before a trailing newline
-		'trailing newline' => array("none\n"),
+		// a pattern's final "$" also matches before a trailing newline
+		'Authentication Method' => array('auth_method', "none\n"),
+		'receiver id'           => array('id', "5\n"),
+		'Data Collector'        => array('poller_id', "1\n"),
+		'Provider'              => array('provider_id', "4\n"),
+		'port'                  => array('port', "1883\n"),
+		'flush interval'        => array('flush_interval', "60\n"),
+		'API Key'               => array('token', "k\n"),
 	));
+
+	it('saves a receiver whose fields have no trailing newline', function () {
+		stream_test_save_request(array('port' => '1883', 'flush_interval' => '60'));
+
+		StreamPageTest\form_save();
+
+		expect($_SESSION['sess_error_fields'])->toBe(array())
+			->and($GLOBALS['__page_saved'])->toHaveCount(1);
+	});
 
 	it('redirects to the edit form with a numeric receiver id only', function (string $sent) {
 		// A failing save (no provider fields) redirects with the id that was sent

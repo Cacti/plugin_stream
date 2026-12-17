@@ -2046,7 +2046,8 @@ function stream_mqtt_credentials(array $receiver): array {
  * @return string The validation regex, without delimiters.
  */
 function stream_receiver_token_pattern(string $method): string {
-	return $method == 'http' ? '^[A-Za-z0-9._~+\/=-]*$' : '^[\x20-\x7E]*$';
+	// form_input_validate() adds no modifiers, so "\z" rather than "$" keeps out a trailing newline
+	return $method == 'http' ? '^[A-Za-z0-9._~+\/=-]*\z' : '^[\x20-\x7E]*\z';
 }
 
 /**

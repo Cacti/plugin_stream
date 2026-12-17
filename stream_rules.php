@@ -272,23 +272,23 @@ function rule_save() {
 		return;
 	}
 
-	$save['id']               = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
+	$save['id']               = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+\z', false, 3);
 	$save['name']             = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
 	$save['enabled']          = isset_request_var('enabled') ? 'on' : '';
-	$save['provider']         = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^([a-z0-9_]+)?$', true, 3);
-	$save['host_match_type']  = form_input_validate(get_nfilter_request_var('host_match_type'), 'host_match_type', '^[0-2]$', false, 3);
+	$save['provider']         = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^([a-z0-9_]+)?\z', true, 3);
+	$save['host_match_type']  = form_input_validate(get_nfilter_request_var('host_match_type'), 'host_match_type', '^[0-2]\z', false, 3);
 	$save['host_match']       = form_input_validate(get_nfilter_request_var('host_match'), 'host_match', '', true, 3);
 	$save['address_match']    = form_input_validate(get_nfilter_request_var('address_match'), 'address_match', '', true, 3);
 	$save['tag_name']         = form_input_validate(get_nfilter_request_var('tag_name'), 'tag_name', '', true, 3);
 	$save['tag_match']        = form_input_validate(get_nfilter_request_var('tag_match'), 'tag_match', '', true, 3);
 	$save['ignore_sender']    = isset_request_var('ignore_sender') ? 'on' : '';
-	$save['host_template_id'] = form_input_validate(get_nfilter_request_var('host_template_id'), 'host_template_id', '^[0-9]+$', false, 3);
+	$save['host_template_id'] = form_input_validate(get_nfilter_request_var('host_template_id'), 'host_template_id', '^[0-9]+\z', false, 3);
 	$save['description']      = form_input_validate(get_nfilter_request_var('description'), 'description', '', true, 3);
 	$save['site']             = form_input_validate(get_nfilter_request_var('site'), 'site', '', true, 3);
 	$save['location']         = form_input_validate(get_nfilter_request_var('location'), 'location', '', true, 3);
 	$save['external_id']      = form_input_validate(get_nfilter_request_var('external_id'), 'external_id', '', true, 3);
-	$save['stream_timeout']   = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+$', false, 3);
-	$save['attach_match']     = form_input_validate(get_nfilter_request_var('attach_match'), 'attach_match', '^(any|hostname|description|sysname)?$', true, 3);
+	$save['stream_timeout']   = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+\z', false, 3);
+	$save['attach_match']     = form_input_validate(get_nfilter_request_var('attach_match'), 'attach_match', '^(any|hostname|description|sysname)?\z', true, 3);
 	$save['attach_value']     = form_input_validate(get_nfilter_request_var('attach_value'), 'attach_value', '', true, 3);
 
 	if ($save['attach_value'] == '') {

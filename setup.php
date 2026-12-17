@@ -762,11 +762,11 @@ function stream_api_device_save($save) {
 
 	// Only the Device form sets it; other callers, such as stream.php, must not take it from a request
 	if (basename(get_current_page()) == 'host.php' && isset_request_var('stream_timeout')) {
-		$save['stream_timeout'] = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+$', true, 3);
+		$save['stream_timeout'] = form_input_validate(get_nfilter_request_var('stream_timeout'), 'stream_timeout', '^[0-9]+\z', true, 3);
 	}
 
 	if (basename(get_current_page()) == 'host.php' && isset_request_var('stream_availability') && stream_availability_supported()) {
-		$save['stream_availability'] = form_input_validate(get_nfilter_request_var('stream_availability'), 'stream_availability', '^[0-2]$', false, 3);
+		$save['stream_availability'] = form_input_validate(get_nfilter_request_var('stream_availability'), 'stream_availability', '^[0-2]\z', false, 3);
 	}
 
 	return $save;

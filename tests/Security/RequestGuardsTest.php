@@ -95,3 +95,23 @@ it('names no form field method or action, which would shadow the form\'s own pro
 		expect(plugin_test_read_source(basename($file)))->not->toMatch("/^\t*'(method|action)'\s*=>\s*array\(/m");
 	}
 });
+
+it('ends every anchored form validation pattern at the end of the value', function () {
+	// form_input_validate() wraps a pattern in "/.../" with no modifiers, where a
+	// final "$" also matches before a trailing newline; "\z" does not
+	$loose = array();
+
+	foreach (array('setup.php', 'stream_providers.php', 'stream_receivers.php', 'stream_rules.php') as $page) {
+		if (preg_match_all("/form_input_validate\((?:[^;]*?),\s*'(\^[^']*)'/", plugin_test_read_source($page), $found)) {
+			foreach ($found[1] as $pattern) {
+				if (str_ends_with($pattern, '$')) {
+					$loose[] = "$page: $pattern";
+				}
+			}
+		}
+	}
+
+	expect($loose)->toBe(array())
+		->and(stream_receiver_token_pattern('http'))->toEndWith('\z')
+		->and(stream_receiver_token_pattern('mqtt'))->toEndWith('\z');
+});

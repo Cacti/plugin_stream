@@ -80,21 +80,21 @@ switch (get_request_var('action')) {
  */
 function form_save() {
 	if (isset_request_var('save_component_stream')) {
-		$save['id']          = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
-		$save['poller_id']   = form_input_validate(get_nfilter_request_var('poller_id'), 'poller_id', '^[0-9]+$', false, 3);
-		$save['provider_id'] = form_input_validate(get_nfilter_request_var('provider_id'), 'provider_id', '^[0-9]+$', false, 3);
+		$save['id']          = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+\z', false, 3);
+		$save['poller_id']   = form_input_validate(get_nfilter_request_var('poller_id'), 'poller_id', '^[0-9]+\z', false, 3);
+		$save['provider_id'] = form_input_validate(get_nfilter_request_var('provider_id'), 'provider_id', '^[0-9]+\z', false, 3);
 		$save['name']        = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
 		$save['enabled']     = isset_request_var('enabled') ? 'on':'';
 		$save['server']      = form_input_validate(get_nfilter_request_var('server'), 'server', '', true, 3);
-		$save['port']        = form_input_validate(get_nfilter_request_var('port'), 'port', '^[0-9]+$', true, 3);
-		$save['auth_method'] = form_input_validate(get_nfilter_request_var('auth_method'), 'auth_method', '^(none|token|userpass)$', false, 3);
+		$save['port']        = form_input_validate(get_nfilter_request_var('port'), 'port', '^[0-9]+\z', true, 3);
+		$save['auth_method'] = form_input_validate(get_nfilter_request_var('auth_method'), 'auth_method', '^(none|token|userpass)\z', false, 3);
 		$save['username']    = form_input_validate(get_nfilter_request_var('username'), 'username', '', true, 3);
 		$save['tls']         = isset_request_var('tls') ? 'on':'';
 		$save['topic']       = form_input_validate(get_nfilter_request_var('topic'), 'topic', '', true, 3);
 		$save['store_rates'] = isset_request_var('store_rates') ? 'on':'';
-		$save['flush_interval'] = form_input_validate(get_nfilter_request_var('flush_interval'), 'flush_interval', '^[0-9]+$', true, 3);
-		$save['allowed_hosts']    = form_input_validate(trim(get_nfilter_request_var('allowed_hosts')), 'allowed_hosts', '^[A-Za-z0-9.*?_:\[\]!@\/\s,-]{0,1024}$', true, 3);
-		$save['allowed_networks'] = form_input_validate(trim(get_nfilter_request_var('allowed_networks')), 'allowed_networks', '^[0-9A-Fa-f.:\/\s,]{0,1024}$', true, 3);
+		$save['flush_interval'] = form_input_validate(get_nfilter_request_var('flush_interval'), 'flush_interval', '^[0-9]+\z', true, 3);
+		$save['allowed_hosts']    = form_input_validate(trim(get_nfilter_request_var('allowed_hosts')), 'allowed_hosts', '^[A-Za-z0-9.*?_:\[\]!@\/\s,-]{0,1024}\z', true, 3);
+		$save['allowed_networks'] = form_input_validate(trim(get_nfilter_request_var('allowed_networks')), 'allowed_networks', '^[0-9A-Fa-f.:\/\s,]{0,1024}\z', true, 3);
 
 		foreach (stream_list_split($save['allowed_networks']) as $network) {
 			if (!stream_network_valid($network)) {
@@ -185,7 +185,7 @@ function form_save() {
 
 		// Each transport supports only some of the Authentication Methods
 		if (!is_error_message() && !in_array($save['auth_method'], stream_receiver_auth_methods($method), true)) {
-			raise_message('stream_auth_method', __('A %s receiver cannot use the %s Authentication Method.', strtoupper($method), stream_receiver_auth_labels()[$save['auth_method']] ?? html_escape(trim($save['auth_method'])), 'stream'), MESSAGE_LEVEL_ERROR);
+			raise_message('stream_auth_method', __('A %s receiver cannot use the %s Authentication Method.', strtoupper($method), stream_receiver_auth_labels()[$save['auth_method']] ?? $save['auth_method'], 'stream'), MESSAGE_LEVEL_ERROR);
 			$_SESSION['sess_error_fields']['auth_method'] = 'auth_method';
 		}
 
