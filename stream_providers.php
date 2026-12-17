@@ -87,7 +87,7 @@ function form_save() {
 
 	if (isset_request_var('save_component_provider')) {
 
-		$save['id']       = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+$', false, 3);
+		$save['id']       = form_input_validate(get_nfilter_request_var('id'), 'id', '^[0-9]+\z', false, 3);
 		$save['name']     = form_input_validate(get_nfilter_request_var('name'), 'name', '', false, 3);
 		$save['enabled']  = isset_request_var('enabled') ? 'on':'';
 
@@ -100,8 +100,8 @@ function form_save() {
 			$save['method']   = $builtin['method'];
 		} else {
 			$save['hash']     = get_nfilter_request_var('hash');
-			$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^(telegraf|collectd|statsd|tasmota|shelly|zigbee2mqtt|esphome|sparkplug)$', false, 3);
-			$save['method']   = form_input_validate(get_nfilter_request_var('receive_method'), 'receive_method', '^(http|mqtt|udp|amqp)$', false, 3);
+			$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^(telegraf|collectd|statsd|tasmota|shelly|zigbee2mqtt|esphome|sparkplug)\z', false, 3);
+			$save['method']   = form_input_validate(get_nfilter_request_var('receive_method'), 'receive_method', '^(http|mqtt|udp|amqp)\z', false, 3);
 		}
 
 		// A provider can only be reached through the transports its receivers parse

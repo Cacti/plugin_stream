@@ -1,0 +1,514 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+
+require_once dirname(__DIR__, 2) . '/includes/functions.php';
+
+use PhpParser\Node;
+use PhpParser\NodeTraverser;
+use PhpParser\NodeVisitorAbstract;
+use PhpParser\ParserFactory;
+use PhpParser\PrettyPrinter\Standard;
+
+/*
+ * stream_receivers.php and stream_receiver.php run their dispatcher or loop
+ * on include, so they cannot be loaded.  These tests take the functions under
+ * test out of the source, turn exit into an exception, and load them into a
+ * namespace of their own whose stubs stand in for header() and Cacti's
+ * session handling.  form_input_validate() and the raise_message() family
+ * are Cacti's own, read from the Cacti checkout the suite runs against, so
+ * their regular expression and escaping rules are the ones a page meets on
+ * that release.  Everything else is the plugin's real code.
+ */
+
+/**
+ * Loads the named functions of a plugin script into $namespace, once.
+ *
+ * @param list<string> $functions
+ * @param string       $stubs     PHP source of the namespace's stand-ins
+ */
+function stream_test_load_script_functions(string $file, array $functions, string $namespace, string $stubs): void {
+	if (function_exists($namespace . '\\' . $functions[0])) {
+		return;
+	}
+
+	$stmts   = (new ParserFactory())->createForNewestSupportedVersion()->parse((string) file_get_contents(dirname(__DIR__, 2) . '/' . $file));
+	$wanted  = array_values(array_filter($stmts, static fn (Node $n): bool => $n instanceof Node\Stmt\Function_ && in_array($n->name->toString(), $functions, true)));
+
+	$wanted = (new NodeTraverser(new class extends NodeVisitorAbstract {
+		public function leaveNode(Node $node) {
+			return $node instanceof Node\Expr\Exit_
+				? new Node\Expr\Throw_(new Node\Expr\New_(new Node\Name\FullyQualified('RuntimeException'), array(new Node\Arg(new Node\Scalar\String_('exit')))))
+				: null;
+		}
+	}))->traverse($wanted);
+
+	stream_test_include_source("<?php\nnamespace $namespace;\n$stubs\n" . (new Standard())->prettyPrint($wanted));
+}
+
+/**
+ * PHP source of Cacti's own definitions of $functions in $file, read from
+ * the Cacti checkout two directories above this plugin.
+ *
+ * @param list<string> $functions
+ */
+function stream_test_core_source(string $file, array $functions, array $optional = array()): string {
+	$stmts = (new ParserFactory())->createForNewestSupportedVersion()->parse((string) file_get_contents($GLOBALS['config']['base_path'] . '/' . $file));
+	$found = array_values(array_filter($stmts, static fn (Node $n): bool => $n instanceof Node\Stmt\Function_ && in_array($n->name->toString(), array_merge($functions, $optional), true)));
+	$names = array_map(static fn (Node\Stmt\Function_ $f): string => $f->name->toString(), $found);
+
+	if (array_diff($functions, $names) !== array()) {
+		throw new RuntimeException("Cacti's $file does not define all of " . implode(', ', $functions));
+	}
+
+	return (new Standard())->prettyPrint($found);
+}
+
+/** Whether the Cacti checkout defines $function in $file. */
+function stream_test_core_defines(string $file, string $function): bool {
+	return preg_match('/^function ' . preg_quote($function, '/') . '\(/m', (string) file_get_contents($GLOBALS['config']['base_path'] . '/' . $file)) === 1;
+}
+
+/** The messages raised so far, as Cacti stored them for the next page. */
+function stream_test_messages(): array {
+	$raised = array();
+
+	foreach ($_SESSION['sess_messages'] ?? array() as $id => $message) {
+		$raised[] = array('id' => $id, 'text' => $message['message']);
+	}
+
+	return $raised;
+}
+
+function stream_test_include_source(string $source): mixed {
+	$path = tempnam(sys_get_temp_dir(), 'stream-script-');
+
+	try {
+		file_put_contents($path, $source);
+
+		return require $path;
+	} finally {
+		unlink($path);
+	}
+}
+
+/** Runs $work, returning the PHP warnings and notices it raised. */
+function stream_test_warnings(callable $work): array {
+	$seen    = array();
+	$handler = set_error_handler(static function (int $no, string $message) use (&$seen): bool {
+		$seen[] = $message;
+
+		return true;
+	});
+
+	try {
+		$work();
+	} finally {
+		restore_error_handler();
+	}
+
+	return $seen;
+}
+
+const STREAM_TEST_PAGE_STUBS = <<<'PHP'
+const MESSAGE_LEVEL_NONE = 0;
+const SESS_FIELD_VALUES  = 'sess_field_values';
+const SESS_ERROR_FIELDS  = 'sess_error_fields';
+const SESS_MESSAGES      = 'sess_messages';
+function header($line) { $GLOBALS['__page_headers'][] = $line; }
+function cacti_session_start() {}
+function cacti_session_close() {}
+function is_error_message() { return !empty($_SESSION['sess_error_fields']); }
+function sql_save($save, $table) { $GLOBALS['__page_saved'][] = $save; return $save['id'] > 0 ? $save['id'] : 1; }
+function __($text, ...$args) { if ($args && end($args) === 'stream') { array_pop($args); } return $args ? vsprintf($text, $args) : $text; }
+function array_to_sql_or($array, $column) { return "$column IN (" . implode(',', array_map('intval', $array)) . ')'; }
+function sanitize_unserialize_selected_items($items) { return unserialize((string) $items, array('allowed_classes' => false)); }
+PHP;
+
+beforeEach(function () {
+	stream_test_load_script_functions('stream_receivers.php', array('form_save', 'form_actions'), 'StreamPageTest', STREAM_TEST_PAGE_STUBS
+		. stream_test_core_source('lib/functions.php', array('form_input_validate', 'raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title')));
+
+	// A Cacti release that escapes what raise_message() is given defines raise_message_html() for markup
+	if (stream_test_core_defines('lib/functions.php', 'raise_message_html') && !function_exists('raise_message_html')) {
+		stream_test_include_source("<?php\n" . stream_test_core_source('lib/functions.php', array('raise_message_html')));
+	}
+
+	stream_test_reset_db();
+
+	$GLOBALS['__page_headers']   = array();
+	$GLOBALS['__page_saved']     = array();
+	$GLOBALS['__test_cacti_log'] = array();
+	$GLOBALS['no_http_headers']  = true;
+	$GLOBALS['messages']         = array(
+		1 => array('message' => 'Save Successful.', 'level' => MESSAGE_LEVEL_INFO),
+		2 => array('message' => 'Save Failed.', 'level' => MESSAGE_LEVEL_ERROR),
+		3 => array('message' => 'Save Failed due to field input errors.', 'level' => MESSAGE_LEVEL_ERROR),
+	);
+	$_SESSION['sess_messages'] = array();
+	$_SESSION['sess_error_fields'] = array();
+});
+
+afterEach(function () {
+	stream_test_reset_db();
+
+	$_SESSION['sess_error_fields'] = array();
+	$_SESSION['sess_messages']     = array();
+});
+
+/** A save request for an HTTP receiver, with the given fields replaced. */
+function stream_test_save_request(array $fields = array()): void {
+	$GLOBALS['__test_request'] = $fields + array(
+		'save_component_stream' => '1',
+		'id'                    => '0',
+		'poller_id'             => '1',
+		'provider_id'           => '4',
+		'name'                  => 'edge',
+		'auth_method'           => 'token',
+		'token'                 => 'k',
+	);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_providers/', array('provider' => 'telegraf', 'method' => 'http')),
+	);
+}
+
+describe('saving a Stream Receiver', function () {
+	it('refuses a value with a trailing newline in a validated field', function (string $field, string $value) {
+		stream_test_save_request(array($field => $value));
+
+		$warnings = stream_test_warnings(static fn () => StreamPageTest\form_save());
+
+		expect($warnings)->toBe(array())
+			->and($_SESSION['sess_error_fields'])->toHaveKey($field)
+			->and($GLOBALS['__page_saved'])->toBe(array());
+	})->with(array(
+		// a pattern's final "$" also matches before a trailing newline
+		'Authentication Method' => array('auth_method', "none\n"),
+		'receiver id'           => array('id', "5\n"),
+		'Data Collector'        => array('poller_id', "1\n"),
+		'Provider'              => array('provider_id', "4\n"),
+		'port'                  => array('port', "1883\n"),
+		'flush interval'        => array('flush_interval', "60\n"),
+		'API Key'               => array('token', "k\n"),
+	));
+
+	it('saves a receiver whose fields have no trailing newline', function () {
+		stream_test_save_request(array('port' => '1883', 'flush_interval' => '60'));
+
+		StreamPageTest\form_save();
+
+		expect($_SESSION['sess_error_fields'])->toBe(array())
+			->and($GLOBALS['__page_saved'])->toHaveCount(1);
+	});
+
+	it('redirects to the edit form with a numeric receiver id only', function (string $sent) {
+		// A failing save (no provider fields) redirects with the id that was sent
+		stream_test_save_request(array('id' => $sent, 'name' => ''));
+
+		StreamPageTest\form_save();
+
+		expect($GLOBALS['__page_headers'])->toHaveCount(1)
+			->and($GLOBALS['__page_headers'][0])->toMatch('~^Location: ?stream_receivers\.php\?header=false&action=edit&id=\d+\z~');
+	})->with(array(
+		'extra query parameter' => array('5&action=actions'),
+		'markup'                => array('<b>5'),
+		'header break'          => array("5\r\nX-Test: 1"),
+		'not a number'          => array('abc'),
+	));
+
+	it('keeps the receiver id when the save succeeds', function () {
+		stream_test_save_request(array('id' => '12', 'enabled' => 'on', 'auth_method' => 'token'));
+
+		StreamPageTest\form_save();
+
+		expect($GLOBALS['__page_headers'][0] ?? '')->toMatch('~id=12$~');
+	});
+});
+
+describe('the receivers page messages', function () {
+	it('shows a broker address that holds markup as text, escaped once', function () {
+		stream_test_save_request(array('server' => '<b>broker</b>', 'auth_method' => 'userpass', 'username' => 'u', 'password' => 'p'));
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_providers/', array('provider' => 'telegraf', 'method' => 'mqtt')),
+		);
+
+		StreamPageTest\form_save();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === 'stream_tls_off'), 'text'));
+
+		expect($text)->toContain('&lt;b&gt;broker&lt;/b&gt;')
+			->and($text)->not->toContain('<b>')
+			->and($text)->not->toContain('&amp;');
+	});
+});
+
+describe('the receivers page messages on a Cacti release without raise_message_html()', function () {
+	beforeEach(function () {
+		// Such a release shows what raise_message() is given as HTML, so stream_message_text() escapes it
+		stream_test_load_script_functions('stream_receivers.php', array('form_save'), 'StreamOldCorePageTest', STREAM_TEST_PAGE_STUBS
+			. "function stream_message_text(\$text) { return \\html_escape(\$text); }\n"
+			. "function raise_message(\$message_id, \$message = '', \$message_level = MESSAGE_LEVEL_NONE) { \$_SESSION['sess_messages'][\$message_id] = array('message' => \$message, 'level' => \$message_level); return true; }\n"
+			. stream_test_core_source('lib/functions.php', array('form_input_validate')));
+	});
+
+	it('shows a value that holds markup as text', function (array $fields, string $method, string $id) {
+		stream_test_save_request($fields);
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_providers/', array('provider' => 'telegraf', 'method' => $method)),
+		);
+
+		StreamOldCorePageTest\form_save();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === $id), 'text'));
+
+		expect($text)->toContain('&lt;b&gt;')
+			->and($text)->not->toContain('<b>');
+	})->with(array(
+		'allowed network' => array(array('allowed_networks' => '<b>10.0.0.0/8</b>'), 'http', 'stream_allowed_networks'),
+		'broker address'  => array(array('server' => '<b>broker</b>', 'auth_method' => 'userpass', 'username' => 'u', 'password' => 'p'), 'mqtt', 'stream_tls_off'),
+	));
+});
+
+describe('choosing a receiver Authentication Method', function () {
+	it('refuses a method outside the list before it is named in a message', function (string $sent) {
+		stream_test_save_request(array('auth_method' => $sent));
+
+		StreamPageTest\form_save();
+
+		$ids = array_column(stream_test_messages(), 'id');
+
+		expect($_SESSION['sess_error_fields'])->toHaveKey('auth_method')
+			->and($ids)->not->toContain('stream_auth_method')
+			->and($GLOBALS['__page_saved'])->toBe(array());
+	})->with(array(
+		'unknown'          => array('kerberos'),
+		'other case'       => array('TOKEN'),
+		'trailing newline' => array("token\n"),
+		'empty'            => array(''),
+	));
+
+	it('names each method the form accepts by its label', function (string $sent) {
+		// AMQP takes only User Name and Password, so the other methods are refused by name
+		stream_test_save_request(array('auth_method' => $sent));
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_providers/', array('provider' => 'rabbit', 'method' => 'amqp')),
+		);
+
+		StreamPageTest\form_save();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === 'stream_auth_method'), 'text'));
+
+		expect($text)->toBe('A AMQP receiver cannot use the ' . stream_receiver_auth_labels()[$sent] . ' Authentication Method.');
+	})->with(array('none', 'token'));
+});
+
+describe('enabling Stream Receivers in bulk', function () {
+	it('escapes the names of the receivers it refuses to enable once', function () {
+		$GLOBALS['__test_request'] = array('selected_items' => serialize(array(3)), 'drp_action' => '3');
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_receivers AS sr/', array(
+				array('id' => '3', 'name' => '<b>edge</b>', 'method' => 'http', 'auth_method' => 'token', 'token' => ''),
+			)),
+		);
+
+		expect(fn () => StreamPageTest\form_actions())->toThrow(RuntimeException::class, 'exit');
+
+		$text = implode(' ', array_column(stream_test_messages(), 'text'));
+
+		// Cacti escapes the message itself, so the name shows as typed, escaped once
+		expect($text)->toContain('&lt;b&gt;edge&lt;/b&gt;')
+			->and($text)->not->toContain('<b>')
+			->and($text)->not->toContain('&amp;')
+			->and($GLOBALS['__page_headers'])->toBe(array('Location: stream_receivers.php?header=false'));
+	});
+
+	it('still enables a receiver that has its API Key', function () {
+		$GLOBALS['__test_request'] = array('selected_items' => serialize(array(4)), 'drp_action' => '3');
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_receivers AS sr/', array(
+				array('id' => '4', 'name' => 'ok', 'method' => 'http', 'auth_method' => 'token', 'token' => 'sha256:abc'),
+			)),
+		);
+
+		expect(fn () => StreamPageTest\form_actions())->toThrow(RuntimeException::class);
+
+		$updates = array_values(array_filter($GLOBALS['__test_db_calls'], static fn (array $c): bool => $c['fn'] === 'db_execute_prepared'));
+
+		expect(stream_test_messages())->toBe(array())
+			->and($updates)->toHaveCount(1)
+			->and($updates[0]['params'])->toBe(array('4'));
+	});
+});
+
+/**
+ * Builds the MQTT message handler closure of start_mqtt_receiver() in a
+ * namespace whose stand-ins record what the handler does with a message.
+ */
+function stream_test_mqtt_handler(array &$receiver): Closure {
+	if (!function_exists('StreamHandlerTest\\make_handler')) {
+		$stmts   = (new ParserFactory())->createForNewestSupportedVersion()->parse((string) file_get_contents(dirname(__DIR__, 2) . '/stream_receiver.php'));
+		$closure = null;
+
+		foreach ($stmts as $stmt) {
+			if ($stmt instanceof Node\Stmt\Function_ && $stmt->name->toString() === 'start_mqtt_receiver') {
+				$finder = new class extends NodeVisitorAbstract {
+					public ?Node\Expr\Closure $found = null;
+
+					public function enterNode(Node $node) {
+						if ($node instanceof Node\Expr\Assign && $node->var instanceof Node\Expr\Variable && $node->var->name === 'handler' && $node->expr instanceof Node\Expr\Closure) {
+							$this->found = $node->expr;
+						}
+
+						return null;
+					}
+				};
+
+				(new NodeTraverser($finder))->traverse(array($stmt));
+				$closure = $finder->found;
+			}
+		}
+
+		expect($closure)->not->toBeNull();
+
+		stream_test_include_source("<?php\nnamespace StreamHandlerTest;\n"
+			. "function debug(\$s) {}\n"
+			. "function is_receiver_enabled(\$id) { \$GLOBALS['__handler_seen'][] = \$id; return true; }\n"
+			. "function stream_receiver_guard(\$id, \$source, \$work) { return \$work(); }\n"
+			. "function process_telegraf(&\$raw, \$host, \$receiver_id = 1, \$provider_id = 1) { \$GLOBALS['__handler_processed'][] = array(\$receiver_id, \$provider_id); }\n"
+			. "function make_handler(array &\$receiver, \$poller_id, \$taskname) { return " . (new Standard())->prettyPrintExpr($closure) . "; }\n");
+	}
+
+	return StreamHandlerTest\make_handler($receiver, 1, 'task');
+}
+
+describe('reloading a Stream Receiver on SIGHUP', function () {
+	beforeEach(function () {
+		$GLOBALS['__handler_seen']      = array();
+		$GLOBALS['__handler_processed'] = array();
+		$GLOBALS['statsd_states']       = array();
+	});
+
+	it('keeps the running receiver when the reload finds no row', function () {
+		$receiver = array('id' => 7, 'provider' => 'telegraf', 'provider_id' => 2, 'name' => 'edge');
+		$handler  = stream_test_mqtt_handler($receiver);
+
+		$GLOBALS['reload']           = true;
+		$GLOBALS['__test_db_routes'] = array(array('/FROM stream_receivers AS sr/', array()));
+
+		$warnings = stream_test_warnings(static fn () => $handler('telegraf/host1/cpu', 'cpu value=1', false));
+
+		expect($warnings)->toBe(array())
+			->and($receiver['id'])->toBe(7)
+			->and($GLOBALS['__handler_seen'])->toBe(array(7))
+			->and($GLOBALS['__handler_processed'])->toBe(array(array(7, 2)))
+			->and($GLOBALS['reload'])->toBeFalse();
+	});
+
+	it('takes the receiver as it is stored after a reload that finds it', function () {
+		$receiver = array('id' => 7, 'provider' => 'telegraf', 'provider_id' => 2, 'name' => 'edge');
+		$handler  = stream_test_mqtt_handler($receiver);
+
+		$GLOBALS['reload']           = true;
+		$GLOBALS['__test_db_routes'] = array(array('/FROM stream_receivers AS sr/', array('id' => 7, 'provider' => 'telegraf', 'provider_id' => 9, 'name' => 'renamed')));
+
+		$handler('telegraf/host1/cpu', 'cpu value=1', false);
+
+		expect($receiver['name'])->toBe('renamed')
+			->and($GLOBALS['__handler_processed'])->toBe(array(array(7, 9)))
+			->and($GLOBALS['reload'])->toBeFalse();
+	});
+});
+
+describe('linking a sender on the Stream Devices page', function () {
+	beforeEach(function () {
+		stream_test_load_script_functions('stream_devices.php', array('stream_link_save', 'stream_link_sender_valid'), 'StreamDevicesPageTest', STREAM_TEST_PAGE_STUBS
+			. "function stream_attach_unlink(\$sender) {}\n"
+			. "function stream_attach_link(\$sender, \$host_id, \$how) {}\n"
+			. "function stream_device_is_polled(\$host_id) { return true; }\n"
+			. stream_test_core_source('lib/functions.php', array('form_input_validate', 'raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title')));
+
+		// A sender name comes from the data senders report, so it may hold markup
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_hosts/', '1'),
+			array('/FROM host WHERE/', ''),
+		);
+	});
+
+	afterEach(function () {
+		$GLOBALS['__test_filter_request'] = array();
+	});
+
+	it('shows a sender name that holds markup as text, escaped once', function (string $action, string $id) {
+		$GLOBALS['__test_request']        = array('sender' => '<b>edge</b>', 'link_action' => $action);
+		$GLOBALS['__test_filter_request'] = array('host_id' => '5');
+
+		StreamDevicesPageTest\stream_link_save();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === $id), 'text'));
+
+		expect($text)->toContain('&lt;b&gt;edge&lt;/b&gt;')
+			->and($text)->not->toContain('<b>')
+			->and($text)->not->toContain('&amp;');
+	})->with(array(
+		'detach' => array('unlink', 'stream_unlinked'),
+		'link'   => array('link', 'stream_linked'),
+	));
+});
+
+describe('installing the plugin', function () {
+	beforeEach(function () {
+		// The copy reports the resource path, which comes from Cacti's base path, in its error
+		stream_test_load_script_functions('includes/install.php', array('stream_install_resources'), 'StreamInstallTest', STREAM_TEST_PAGE_STUBS
+			. "function stream_install_queries(\$source, \$target) { return array('copied' => 0, 'error' => '<b>' . \$target . '</b> is not writable'); }\n"
+			. "function stream_import_templates_start() { return true; }\n"
+			. stream_test_core_source('lib/functions.php', array('raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title')));
+	});
+
+	it('shows a resource path that holds markup as text, escaped once', function () {
+		StreamInstallTest\stream_install_resources();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === 'stream_queries'), 'text'));
+
+		expect($text)->toContain('&lt;b&gt;')
+			->and($text)->toContain('is not writable')
+			->and($text)->not->toContain('<b>')
+			->and($text)->not->toContain('&amp;');
+	});
+
+	it('can call stream_message_text() with only the files plugin_stream_install() loads', function () {
+		// setup.php loads includes/core.php; plugin_stream_install() adds database.php and install.php
+		$root = dirname(__DIR__, 2);
+		$code = '';
+
+		foreach (array('core.php', 'database.php', 'install.php') as $file) {
+			$code .= 'require ' . var_export($root . '/includes/' . $file, true) . ';';
+		}
+
+		exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($code . 'echo function_exists("stream_message_text") ? "defined" : "missing";'), $output, $status);
+
+		expect($status)->toBe(0)
+			->and(implode('', $output))->toBe('defined');
+	});
+});

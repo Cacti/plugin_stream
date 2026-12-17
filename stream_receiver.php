@@ -276,12 +276,17 @@ function start_mqtt_receiver($receiver) {
 				global $reload, $statsd_states;
 
 				if ($reload) {
-					$receiver = db_fetch_row_prepared('SELECT sr.*, sp.provider
+					$fresh = db_fetch_row_prepared('SELECT sr.*, sp.provider
 						FROM stream_receivers AS sr
 						INNER JOIN stream_providers AS sp
 						ON sp.id = sr.provider_id
 						WHERE sr.id = ?',
 						array($receiver['id']));
+
+					// A receiver deleted meanwhile finds no row; keep running with the one already loaded
+					if (cacti_sizeof($fresh)) {
+						$receiver = $fresh;
+					}
 
 					$reload = false;
 				}
