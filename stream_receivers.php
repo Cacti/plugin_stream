@@ -273,8 +273,9 @@ function form_actions() {
 					}
 				}
 
+				// raise_message() escapes the text, so the names go in as they are
 				if (cacti_sizeof($refused)) {
-					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s', implode(', ', array_map('html_escape', $refused)), 'stream'), MESSAGE_LEVEL_ERROR);
+					raise_message('stream_receiver_auth', __('These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s', implode(', ', $refused), 'stream'), MESSAGE_LEVEL_ERROR);
 				}
 			}
 

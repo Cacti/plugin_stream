@@ -36,8 +36,10 @@ use PhpParser\PrettyPrinter\Standard;
  * on include, so they cannot be loaded.  These tests take the functions under
  * test out of the source, turn exit into an exception, and load them into a
  * namespace of their own whose stubs stand in for Cacti's page helpers
- * (header, raise_message, form_input_validate with its real regular
- * expression semantics).  Everything else is the plugin's real code.
+ * (header, raise_message_html).  form_input_validate() and raise_message()
+ * are Cacti's own, read from the Cacti checkout the suite runs against, so
+ * their regular expression and escaping rules are the ones a page meets.
+ * Everything else is the plugin's real code.
  */
 
 /**
@@ -63,6 +65,23 @@ function stream_test_load_script_functions(string $file, array $functions, strin
 	}))->traverse($wanted);
 
 	stream_test_include_source("<?php\nnamespace $namespace;\n$stubs\n" . (new Standard())->prettyPrint($wanted));
+}
+
+/**
+ * PHP source of Cacti's own definitions of $functions in $file, read from
+ * the Cacti checkout two directories above this plugin.
+ *
+ * @param list<string> $functions
+ */
+function stream_test_core_source(string $file, array $functions): string {
+	$stmts = (new ParserFactory())->createForNewestSupportedVersion()->parse((string) file_get_contents($GLOBALS['config']['base_path'] . '/' . $file));
+	$found = array_values(array_filter($stmts, static fn (Node $n): bool => $n instanceof Node\Stmt\Function_ && in_array($n->name->toString(), $functions, true)));
+
+	if (count($found) !== count($functions)) {
+		throw new RuntimeException("Cacti's $file does not define all of " . implode(', ', $functions));
+	}
+
+	return (new Standard())->prettyPrint($found);
 }
 
 function stream_test_include_source(string $source): mixed {
@@ -96,33 +115,29 @@ function stream_test_warnings(callable $work): array {
 }
 
 const STREAM_TEST_PAGE_STUBS = <<<'PHP'
+const MESSAGE_LEVEL_NONE = 0;
+const SESS_FIELD_VALUES  = 'sess_field_values';
+const SESS_ERROR_FIELDS  = 'sess_error_fields';
 function header($line) { $GLOBALS['__page_headers'][] = $line; }
-function raise_message($id, $text = '', $level = 0) { $GLOBALS['__page_messages'][] = array('id' => $id, 'text' => $text); }
+// Cacti's raise_message() hands the message, escaped, to raise_message_html()
+function raise_message_html($id, $html = '', $level = 0, $title = null) { $GLOBALS['__page_messages'][] = array('id' => $id, 'text' => $html); return true; }
 function is_error_message() { return !empty($_SESSION['sess_error_fields']); }
-function form_input_validate($value, $name, $regexp, $allow_nulls, $custom = 3) {
-	// As Cacti's: a value that fails is kept, flagged, and still returned
-	if ($allow_nulls && $value === '') {
-		return $value;
-	}
-
-	if (($regexp !== '' && !preg_match('/' . $regexp . '/', (string) $value)) || (!$allow_nulls && $value === '')) {
-		$_SESSION['sess_error_fields'][$name] = $name;
-	}
-
-	return $value;
-}
-function __($text, ...$args) { array_pop($args); return $args ? vsprintf($text, $args) : $text; }
+function sql_save($save, $table) { $GLOBALS['__page_saved'][] = $save; return $save['id'] > 0 ? $save['id'] : 1; }
+function __($text, ...$args) { if ($args && end($args) === 'stream') { array_pop($args); } return $args ? vsprintf($text, $args) : $text; }
 function array_to_sql_or($array, $column) { return "$column IN (" . implode(',', array_map('intval', $array)) . ')'; }
 function sanitize_unserialize_selected_items($items) { return unserialize((string) $items, array('allowed_classes' => false)); }
 PHP;
 
 beforeEach(function () {
-	stream_test_load_script_functions('stream_receivers.php', array('form_save', 'form_actions'), 'StreamPageTest', STREAM_TEST_PAGE_STUBS);
+	stream_test_load_script_functions('stream_receivers.php', array('form_save', 'form_actions'), 'StreamPageTest', STREAM_TEST_PAGE_STUBS
+		. stream_test_core_source('lib/functions.php', array('form_input_validate', 'raise_message', 'raise_message_has_markup')));
 
 	stream_test_reset_db();
 
 	$GLOBALS['__page_headers']  = array();
 	$GLOBALS['__page_messages'] = array();
+	$GLOBALS['__page_saved']    = array();
+	$GLOBALS['__test_cacti_log'] = array();
 	$_SESSION['sess_error_fields'] = array();
 });
 
@@ -189,7 +204,7 @@ describe('saving a Stream Receiver', function () {
 });
 
 describe('enabling Stream Receivers in bulk', function () {
-	it('escapes the names of the receivers it refuses to enable', function () {
+	it('escapes the names of the receivers it refuses to enable once', function () {
 		$GLOBALS['__test_request'] = array('selected_items' => serialize(array(3)), 'drp_action' => '3');
 		$GLOBALS['__test_db_routes'] = array(
 			array('/FROM stream_receivers AS sr/', array(
@@ -201,8 +216,10 @@ describe('enabling Stream Receivers in bulk', function () {
 
 		$text = implode(' ', array_column($GLOBALS['__page_messages'], 'text'));
 
+		// Cacti escapes the message itself, so the name shows as typed, escaped once
 		expect($text)->toContain('&lt;b&gt;edge&lt;/b&gt;')
 			->and($text)->not->toContain('<b>')
+			->and($text)->not->toContain('&amp;')
 			->and($GLOBALS['__page_headers'])->toBe(array('Location: stream_receivers.php?header=false'));
 	});
 
