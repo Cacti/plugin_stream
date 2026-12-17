@@ -172,7 +172,7 @@ function stream_link_save() {
 	if (get_nfilter_request_var('link_action') == 'unlink') {
 		stream_attach_unlink($sender);
 
-		raise_message('stream_unlinked', __('Sender %s detached.', $sender, 'stream'), MESSAGE_LEVEL_INFO);
+		raise_message('stream_unlinked', stream_message_text(__('Sender %s detached.', $sender, 'stream')), MESSAGE_LEVEL_INFO);
 
 		return;
 	}
@@ -187,7 +187,7 @@ function stream_link_save() {
 
 	stream_attach_link($sender, $host_id, 'manual');
 
-	raise_message('stream_linked', __('Sender %s linked.  Its Device gets the sender\'s data queries with its next data.', $sender, 'stream'), MESSAGE_LEVEL_INFO);
+	raise_message('stream_linked', stream_message_text(__('Sender %s linked.  Its Device gets the sender\'s data queries with its next data.', $sender, 'stream')), MESSAGE_LEVEL_INFO);
 }
 
 /**

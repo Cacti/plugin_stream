@@ -380,3 +380,39 @@ describe('reloading a Stream Receiver on SIGHUP', function () {
 			->and($GLOBALS['reload'])->toBeFalse();
 	});
 });
+
+describe('linking a sender on the Stream Devices page', function () {
+	beforeEach(function () {
+		stream_test_load_script_functions('stream_devices.php', array('stream_link_save', 'stream_link_sender_valid'), 'StreamDevicesPageTest', STREAM_TEST_PAGE_STUBS
+			. "function stream_attach_unlink(\$sender) {}\n"
+			. "function stream_attach_link(\$sender, \$host_id, \$how) {}\n"
+			. "function stream_device_is_polled(\$host_id) { return true; }\n"
+			. stream_test_core_source('lib/functions.php', array('form_input_validate', 'raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title')));
+
+		// A sender name comes from the data senders report, so it may hold markup
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_hosts/', '1'),
+			array('/FROM host WHERE/', ''),
+		);
+	});
+
+	afterEach(function () {
+		$GLOBALS['__test_filter_request'] = array();
+	});
+
+	it('shows a sender name that holds markup as text, escaped once', function (string $action, string $id) {
+		$GLOBALS['__test_request']        = array('sender' => '<b>edge</b>', 'link_action' => $action);
+		$GLOBALS['__test_filter_request'] = array('host_id' => '5');
+
+		StreamDevicesPageTest\stream_link_save();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === $id), 'text'));
+
+		expect($text)->toContain('&lt;b&gt;edge&lt;/b&gt;')
+			->and($text)->not->toContain('<b>')
+			->and($text)->not->toContain('&amp;');
+	})->with(array(
+		'detach' => array('unlink', 'stream_unlinked'),
+		'link'   => array('link', 'stream_linked'),
+	));
+});
