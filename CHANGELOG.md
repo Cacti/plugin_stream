@@ -16,6 +16,7 @@
 * issue#55: Keep the Stream poller and API Keys page working when a database query fails, treating the failed read as an empty list, except that an API Key refresh, receiver change or delete whose receivers cannot be read is refused and leaves the existing key and its receivers in place
 * issue#57: Restore the built-in providers on MySQL 8 without replacing custom providers, and keep their enabled state when they are refreshed
 * issue#60: Take the upgrade, Device creation and Dashboard snapshot locks in Cacti's process registry so they hold across the nodes of a Galera cluster
+* issue#65: Keep the loaded receiver when a reload finds no row for it, redirect the Receivers page with a numeric id only, show names quoted in page messages as text escaped once on every supported Cacti, and end the form validation patterns with \z so a trailing newline fails
 * feature#36: Receive Telegraf, collectd, StatsD, Tasmota, Shelly, Zigbee2MQTT, ESPHome, Sparkplug B and Cisco model-driven telemetry over HTTP/HTTPS, MQTT, AMQP and UDP, create Devices with Device Rules, create graphs from the data that arrives, and write the values through Boost, Device status and thold
 * feature#39: Add a Receiver Authentication Method (None, API Key, or User Name and Password), API Keys for MQTT receivers, and read-only built-in Providers
 * feature#42: Add the Telegraf MariaDB/MySQL Server Device Template with about forty MariaDB and MySQL graphs
