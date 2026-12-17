@@ -98,7 +98,7 @@ function form_save() {
 
 		foreach (stream_list_split($save['allowed_networks']) as $network) {
 			if (!stream_network_valid($network)) {
-				raise_message('stream_allowed_networks', __('%s is not an address or a network in CIDR notation.', $network, 'stream'), MESSAGE_LEVEL_ERROR);
+				raise_message('stream_allowed_networks', stream_message_text(__('%s is not an address or a network in CIDR notation.', $network, 'stream')), MESSAGE_LEVEL_ERROR);
 				$_SESSION['sess_error_fields']['allowed_networks'] = 'allowed_networks';
 
 				break;
@@ -185,7 +185,7 @@ function form_save() {
 
 		// Each transport supports only some of the Authentication Methods
 		if (!is_error_message() && !in_array($save['auth_method'], stream_receiver_auth_methods($method), true)) {
-			raise_message('stream_auth_method', __('A %s receiver cannot use the %s Authentication Method.', strtoupper($method), stream_receiver_auth_labels()[$save['auth_method']] ?? $save['auth_method'], 'stream'), MESSAGE_LEVEL_ERROR);
+			raise_message('stream_auth_method', __('A %s receiver cannot use the %s Authentication Method.', strtoupper($method), stream_receiver_auth_labels()[$save['auth_method']], 'stream'), MESSAGE_LEVEL_ERROR);
 			$_SESSION['sess_error_fields']['auth_method'] = 'auth_method';
 		}
 

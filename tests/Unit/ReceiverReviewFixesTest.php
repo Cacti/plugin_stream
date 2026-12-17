@@ -264,6 +264,66 @@ describe('the receivers page messages', function () {
 	});
 });
 
+describe('the receivers page messages on a Cacti release without raise_message_html()', function () {
+	beforeEach(function () {
+		// Such a release shows what raise_message() is given as HTML, so stream_message_text() escapes it
+		stream_test_load_script_functions('stream_receivers.php', array('form_save'), 'StreamOldCorePageTest', STREAM_TEST_PAGE_STUBS
+			. "function stream_message_text(\$text) { return \\html_escape(\$text); }\n"
+			. "function raise_message(\$message_id, \$message = '', \$message_level = MESSAGE_LEVEL_NONE) { \$_SESSION['sess_messages'][\$message_id] = array('message' => \$message, 'level' => \$message_level); return true; }\n"
+			. stream_test_core_source('lib/functions.php', array('form_input_validate')));
+	});
+
+	it('shows a value that holds markup as text', function (array $fields, string $method, string $id) {
+		stream_test_save_request($fields);
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_providers/', array('provider' => 'telegraf', 'method' => $method)),
+		);
+
+		StreamOldCorePageTest\form_save();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === $id), 'text'));
+
+		expect($text)->toContain('&lt;b&gt;')
+			->and($text)->not->toContain('<b>');
+	})->with(array(
+		'allowed network' => array(array('allowed_networks' => '<b>10.0.0.0/8</b>'), 'http', 'stream_allowed_networks'),
+		'broker address'  => array(array('server' => '<b>broker</b>', 'auth_method' => 'userpass', 'username' => 'u', 'password' => 'p'), 'mqtt', 'stream_tls_off'),
+	));
+});
+
+describe('choosing a receiver Authentication Method', function () {
+	it('refuses a method outside the list before it is named in a message', function (string $sent) {
+		stream_test_save_request(array('auth_method' => $sent));
+
+		StreamPageTest\form_save();
+
+		$ids = array_column(stream_test_messages(), 'id');
+
+		expect($_SESSION['sess_error_fields'])->toHaveKey('auth_method')
+			->and($ids)->not->toContain('stream_auth_method')
+			->and($GLOBALS['__page_saved'])->toBe(array());
+	})->with(array(
+		'unknown'          => array('kerberos'),
+		'other case'       => array('TOKEN'),
+		'trailing newline' => array("token\n"),
+		'empty'            => array(''),
+	));
+
+	it('names each method the form accepts by its label', function (string $sent) {
+		// AMQP takes only User Name and Password, so the other methods are refused by name
+		stream_test_save_request(array('auth_method' => $sent));
+		$GLOBALS['__test_db_routes'] = array(
+			array('/FROM stream_providers/', array('provider' => 'rabbit', 'method' => 'amqp')),
+		);
+
+		StreamPageTest\form_save();
+
+		$text = implode(' ', array_column(array_filter(stream_test_messages(), static fn (array $m): bool => $m['id'] === 'stream_auth_method'), 'text'));
+
+		expect($text)->toBe('A AMQP receiver cannot use the ' . stream_receiver_auth_labels()[$sent] . ' Authentication Method.');
+	})->with(array('none', 'token'));
+});
+
 describe('enabling Stream Receivers in bulk', function () {
 	it('escapes the names of the receivers it refuses to enable once', function () {
 		$GLOBALS['__test_request'] = array('selected_items' => serialize(array(3)), 'drp_action' => '3');
