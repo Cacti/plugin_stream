@@ -145,6 +145,10 @@ function stream_import_templates_start(string $filter = ''): bool {
 		return false;
 	}
 
+	if (function_exists('db_fetch_cell_prepared') && (int) db_fetch_cell_prepared("SELECT COUNT(*) FROM processes WHERE tasktype = 'stream' AND taskname = 'import_templates'") > 0) {
+		return true;
+	}
+
 	$args = '-q ' . escapeshellarg($config['base_path'] . '/plugins/stream/stream_import_templates.php');
 
 	if ($filter !== '') {
