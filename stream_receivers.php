@@ -993,6 +993,16 @@ function receivers() {
 
 	$nav = html_nav_bar('stream_receivers.php?filter=' . get_request_var('filter'), MAX_DISPLAY_PAGES, get_request_var('page'), $rows, $total_rows, $colspan, __('Stream Receivers', 'stream'), 'page', 'main');
 
+	$alerts = cacti_sizeof($receivers) ? stream_receiver_health_alerts($receivers, $primary, $processes) : array();
+
+	if (cacti_sizeof($alerts)) {
+		print "<div class='cactiTable'><div class='cactiTableTitle'><span>" . __esc('Stream Feed Stopped — Graphs Will Not Update Until Resolved', 'stream') . "</span></div><div class='formRow'><ul class='itemlist'>";
+		foreach ($alerts as $alert) {
+			print '<li>' . html_escape($alert) . '</li>';
+		}
+		print '</ul></div></div>';
+	}
+
 	form_start('stream_receivers.php', 'chk');
 
 	print $nav;

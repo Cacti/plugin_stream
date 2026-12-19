@@ -40,8 +40,16 @@ if (!register_process_start('stream', 'import_templates', 0, 3600)) {
 	exit(0);
 }
 
+$filter = '';
+
+foreach (array_slice($_SERVER['argv'] ?? array(), 1) as $arg) {
+	if (strpos($arg, '--template=') === 0) {
+		$filter = substr($arg, 11);
+	}
+}
+
 $start  = microtime(true);
-$result = stream_import_templates(read_config_option('path_php_binary') ?: PHP_BINARY);
+$result = stream_import_templates(read_config_option('path_php_binary') ?: PHP_BINARY, $filter);
 
 unregister_process('stream', 'import_templates', 0);
 

@@ -193,7 +193,8 @@ function start($systemd = true, $supervise = false) {
 		while (true) {
 			sleep(300);
 
-			db_check_reconnect(false, true);
+			$db_conn = false;
+			db_check_reconnect($db_conn, true);
 
 			heartbeat_process('stream', 'master', $config['poller_id']);
 

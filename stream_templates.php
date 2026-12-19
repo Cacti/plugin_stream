@@ -405,6 +405,12 @@ function stream_templates() {
 
 	$nav = html_nav_bar('stream_templates.php', MAX_DISPLAY_PAGES, get_request_var('page'), $per_page, $total, cacti_sizeof($columns) + 1, __('Templates', 'stream'), 'page', 'main');
 
+	$missing_queries = stream_missing_query_files();
+
+	if (cacti_sizeof($missing_queries)) {
+		print "<div class='cactiTable'><div class='cactiTableTitle'><span>" . __esc('Missing Stream Data Query Files — Graphs Cannot Be Created Until Installed', 'stream') . "</span></div><div class='formRow'>" . __esc('Copy plugins/stream/resource/stream_queries/*.xml to resource/stream_queries/ or run the plugin upgrade. Missing: %s', implode(', ', array_slice($missing_queries, 0, 10)) . (cacti_sizeof($missing_queries) > 10 ? ' ...' : ''), 'stream') . '</div></div>';
+	}
+
 	form_start('stream_templates.php', 'chk');
 
 	print $nav;
