@@ -40,6 +40,13 @@ if (!register_process_start('stream', 'import_templates', 0, 3600)) {
 	exit(0);
 }
 
+register_shutdown_function(static function (): void {
+	if (function_exists('db_check_reconnect')) {
+		db_check_reconnect();
+	}
+	unregister_process('stream', 'import_templates', 0);
+});
+
 $filter = '';
 
 foreach (array_slice($_SERVER['argv'] ?? array(), 1) as $arg) {
