@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-16 14:56-0500\n"
+"POT-Creation-Date: 2026-12-19 22:01+0000\n"
 "PO-Revision-Date: 2024-11-12 14:53-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -19,73 +19,29 @@ msgstr ""
 "X-Generator: Poedit 3.4.4\n"
 
 #: includes/attach.php
-msgid "Hostname, Description or SNMP System Name"
-msgstr "Tên máy chủ, mô tả hoặc tên hệ thống SNMP"
-
-#: includes/attach.php stream_rules.php
-msgid "Hostname"
-msgstr "Tên máy chủ"
+#, php-format
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Bên gửi luồng Cacti %s khớp với nhiều thiết bị"
 
 #: includes/attach.php stream_rules.php
 msgid "Description"
 msgstr "Mô tả"
 
+#: includes/attach.php stream_rules.php
+msgid "Hostname"
+msgstr "Tên máy chủ"
+
+#: includes/attach.php
+msgid "Hostname, Description or SNMP System Name"
+msgstr "Tên máy chủ, mô tả hoặc tên hệ thống SNMP"
+
 #: includes/attach.php
 msgid "SNMP System Name"
 msgstr "Tên hệ thống SNMP"
 
-#: includes/attach.php
-#, php-format
-msgid "Cacti Stream sender %s matches several Devices"
-msgstr "Bên gửi luồng Cacti %s khớp với nhiều thiết bị"
-
 #: includes/collectors.php
-msgid "OK"
-msgstr "OK"
-
-#: includes/collectors.php stream_devices.php
-msgid "Moving"
-msgstr "Đang di chuyển"
-
-#: includes/collectors.php
-msgid "Checking Two Collectors"
-msgstr "Đang kiểm tra hai trình thu thập"
-
-#: includes/collectors.php
-msgid "Reporting to Two Collectors"
-msgstr "Báo cáo tới hai trình thu thập"
-
-#: includes/collectors.php
-msgid "Two Senders, One Name"
-msgstr "Hai bên gửi, một tên"
-
-#: includes/collectors.php
-msgid "Shared Broker Topic"
-msgstr "Chủ đề broker dùng chung"
-
-#: includes/collectors.php
-msgid "Moving Too Often"
-msgstr "Di chuyển quá thường xuyên"
-
-#: includes/collectors.php
-msgid "Collector Disabled"
-msgstr "Trình thu thập bị vô hiệu hóa"
-
-#: includes/collectors.php
-msgid "Unknown Collector"
-msgstr "Trình thu thập không xác định"
-
-#: includes/collectors.php
-msgid "Move Needed"
-msgstr "Cần di chuyển"
-
-#: includes/collectors.php
-msgid "Waiting for Collector"
-msgstr "Đang chờ trình thu thập"
-
-#: includes/collectors.php
-msgid "Collector Not Up"
-msgstr "Trình thu thập không hoạt động"
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Việc tự động chuyển Trình thu thập dữ liệu của Thiết bị này sẽ dừng cho đến khi vấn đề được giải quyết.  Xem Luồng dữ liệu > Thiết bị."
 
 #: includes/collectors.php
 #, php-format
@@ -93,108 +49,207 @@ msgid "Cacti Stream Device %s needs attention: %s"
 msgstr "Thiết bị luồng Cacti %s cần được chú ý: %s"
 
 #: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "Đang kiểm tra hai trình thu thập"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "Trình thu thập bị vô hiệu hóa"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Trình thu thập không hoạt động"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Cần di chuyển"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Đang di chuyển"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Di chuyển quá thường xuyên"
+
+#: includes/collectors.php
+msgid "OK"
+msgstr "OK"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "Báo cáo tới hai trình thu thập"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Chủ đề broker dùng chung"
+
+#: includes/collectors.php
 #, php-format
 msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
 msgstr "Thiết bị luồng %s (ID thiết bị %d, Trình thu thập dữ liệu %d) cần được chú ý."
 
 #: includes/collectors.php
-msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
-msgstr "Việc tự động chuyển Trình thu thập dữ liệu của Thiết bị này sẽ dừng cho đến khi vấn đề được giải quyết.  Xem Luồng dữ liệu > Thiết bị."
+msgid "Two Senders, One Name"
+msgstr "Hai bên gửi, một tên"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Trình thu thập không xác định"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Đang chờ trình thu thập"
 
 #: includes/core.php
 #, php-format
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
+#: includes/dashboard.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d phút"
+
 #: includes/dashboard.php
-msgid "Overview"
+#, php-format
+msgid "%s metrics, %s ago"
 msgstr ""
 
-#: includes/dashboard.php stream_devices.php
-msgid "Stream Devices"
-msgstr "Thiết bị luồng"
+#: includes/dashboard.php
+#, php-format
+msgid "%s of %s"
+msgstr ""
 
 #: includes/dashboard.php
-#, fuzzy
-#| msgid "Sender"
-msgid "Sender Freshness"
+#, php-format
+msgid "%s of batches arrived late"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+msgid "%s senders"
 msgstr "Bên gửi"
 
 #: includes/dashboard.php
-#, fuzzy
-#| msgid "Graph Template"
-msgid "Graph Coverage"
-msgstr "Mẫu biểu đồ"
+#, php-format
+msgid "%s series, %s senders"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s, per %s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "(none)"
+msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-#| msgid "Data Source Type"
-msgid "Data Source Health"
-msgstr "Kiểu nguồn dữ liệu"
+msgid "1 Minute"
+msgstr "%d phút"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "1 to 5 Minutes"
+msgstr "%d phút"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "15 to 60 Minutes"
+msgstr "%d phút"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "5 to 15 Minutes"
+msgstr "%d phút"
+
+#: includes/dashboard.php stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Active Senders"
+msgstr "Bên gửi"
 
 #: includes/dashboard.php
 msgid "Active Series"
 msgstr ""
 
 #: includes/dashboard.php
-#, fuzzy
-#| msgid "Sender"
-msgid "Active Senders"
-msgstr "Bên gửi"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Device Down"
-msgid "Devices Up and Down"
-msgstr "Thiết bị ngừng hoạt động"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Stream Providers"
-msgid "Stream Poller"
-msgstr "Nhà cung cấp luồng"
-
-#: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
-msgid "Receivers"
-msgstr "Bộ thu"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Stream Providers"
-msgid "Senders by Provider"
-msgstr "Nhà cung cấp luồng"
-
-#: includes/dashboard.php
-msgid "Series by Transport"
+msgid "Add Card"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Series Types"
+msgid "Add a card..."
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_templates.php
+msgid "All"
+msgstr "Tất cả"
+
+#: includes/dashboard.php
+msgid "Ambiguous"
 msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-#| msgid "Enable Device Automation"
-msgid "Device Automation"
-msgstr "Bật tự động hóa thiết bị"
+msgid "Attach"
+msgstr "Đã liên kết"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+msgid "Attached Polled Devices: %s"
+msgstr "Đã liên kết với thiết bị được thăm dò"
+
+#: includes/dashboard.php
+msgid "Average run time"
+msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-#| msgid "Classes"
-msgid "Top Classes"
-msgstr "Các lớp"
+msgid "Batches"
+msgstr "Khớp"
+
+#: includes/dashboard.php
+msgid "Batches that arrived late and values thrown away, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Classes with the most series"
+msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-#| msgid "Sender"
-msgid "Top Senders"
-msgstr "Bên gửi"
+msgid "Collector Events"
+msgstr "Trạng thái trình thu thập"
 
 #: includes/dashboard.php
 #, fuzzy
-#| msgid "Graph Template"
-msgid "Graph Creation"
-msgstr "Mẫu biểu đồ"
+msgid "Collector events"
+msgstr "Trạng thái trình thu thập"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Collectors Receiving"
+msgstr "Trạng thái trình thu thập"
+
+#: includes/dashboard.php stream_devices.php
+msgid "Data Collector"
+msgstr "Trình thu thập dữ liệu"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+msgid "Data Collector %d"
+msgstr "Trình thu thập dữ liệu"
+
+#: includes/dashboard.php
+msgid "Data Collector moves, escalations and their resolution, all providers"
+msgstr ""
 
 #: includes/dashboard.php setup.php
 msgid "Data Collectors"
@@ -202,52 +257,66 @@ msgstr "Trình thu thập dữ liệu"
 
 #: includes/dashboard.php
 #, fuzzy
-#| msgid "Collector State"
-msgid "Collector Events"
-msgstr "Trạng thái trình thu thập"
+msgid "Data Source Health"
+msgstr "Kiểu nguồn dữ liệu"
+
+#: includes/dashboard.php stream_devices.php
+msgid "Detached"
+msgstr "Đã tách"
 
 #: includes/dashboard.php
-msgid "Late and Discarded Data"
+msgid "Details"
 msgstr ""
 
-#: includes/dashboard.php
-#, fuzzy, php-format
-#| msgid "Provider"
-msgid "Provider %d"
-msgstr "Nhà cung cấp"
-
-#: includes/dashboard.php stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
-
-#: includes/dashboard.php stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: includes/dashboard.php stream_providers.php
-msgid "AMQP"
-msgstr "AMQP"
-
-#: includes/dashboard.php stream_providers.php
-msgid "UDP"
-msgstr "UDP"
-
-#: includes/dashboard.php includes/functions.php
-msgid "Up"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Recovering"
-msgstr ""
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "Thiết bị"
 
 #: includes/dashboard.php
 #, fuzzy
-#| msgid "Move Down"
-msgid "Down"
-msgstr "Chuyển xuống"
+msgid "Device Automation"
+msgstr "Bật tự động hóa thiết bị"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Thiết bị bị vô hiệu hóa"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Down"
+msgstr "Thiết bị ngừng hoạt động"
+
+#: includes/dashboard.php setup.php
+msgid "Device Rules"
+msgstr "Quy tắc thiết bị"
+
+#: includes/dashboard.php setup.php stream_devices.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "Thiết bị"
 
 #: includes/dashboard.php
-msgid "Unknown"
+#, fuzzy
+msgid "Devices Down"
+msgstr "Thiết bị ngừng hoạt động"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Devices Graphed"
+msgstr "Thiết bị bị vô hiệu hóa"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Devices Moving"
+msgstr "Thiết bị ngừng hoạt động"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Devices Up and Down"
+msgstr "Thiết bị ngừng hoạt động"
+
+#: includes/dashboard.php
+msgid "Devices created this hour"
 msgstr ""
 
 #: includes/dashboard.php includes/functions.php stream_devices.php
@@ -255,115 +324,16 @@ msgid "Disabled"
 msgstr "Vô hiệu hóa"
 
 #: includes/dashboard.php
-#, fuzzy
-#| msgid "%d Minute"
-msgid "Under 1 Minute"
-msgstr "%d phút"
+msgid "Discarded"
+msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-#| msgid "%d Minutes"
-msgid "1 to 5 Minutes"
-msgstr "%d phút"
+msgid "Down"
+msgstr "Chuyển xuống"
 
 #: includes/dashboard.php
-#, fuzzy
-#| msgid "%d Minutes"
-msgid "5 to 15 Minutes"
-msgstr "%d phút"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "%d Minutes"
-msgid "15 to 60 Minutes"
-msgstr "%d phút"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "1 Hour"
-msgid "Over 1 Hour"
-msgstr "1 giờ"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Graphed"
-msgstr "Đã có đồ thị"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Template Not Associated"
-msgstr "Mẫu chưa liên kết"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Graph Template"
-msgstr "Không có Mẫu đồ thị"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#, fuzzy
-#| msgid "Stream Data Sources"
-msgid "Ignored Data Source"
-msgstr "Nguồn dữ liệu luồng"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Device"
-msgstr "Không có thiết bị"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Not Checked Yet"
-msgstr "Chưa kiểm tra"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Receiving"
-msgstr "Đang nhận"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Silent"
-msgstr "Im lặng"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Never Received"
-msgstr "Chưa từng nhận"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Down"
-msgstr "Thiết bị ngừng hoạt động"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Disabled"
-msgstr "Thiết bị bị vô hiệu hóa"
-
-#: includes/dashboard.php
-msgid "Senders, Stream Devices, series and data sources now"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders by how long ago their data last arrived"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Stored series by whether a Graph Template graphs them"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Stream data sources by whether values still arrive, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Series updated in the last five minutes, per provider"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders that reported in the last five minutes, and their series without a Device"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Stream Devices up and down after each Stream poller cycle, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "How long each Stream poller cycle took, all Data Collectors"
+msgid "Drag to reorder card"
 msgstr ""
 
 #: includes/dashboard.php
@@ -372,30 +342,293 @@ msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-#| msgid "The name of this Stream Receiver."
+msgid "Escalations"
+msgstr "Email chuyển cấp"
+
+#: includes/dashboard.php
+msgid "Event"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Graph Coverage"
+msgstr "Mẫu biểu đồ"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Graph Creation"
+msgstr "Mẫu biểu đồ"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Graphed"
+msgstr "Đã có đồ thị"
+
+#: includes/dashboard.php stream_templates.php
+msgid "Graphs"
+msgstr "Đồ thị"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Graphs created"
+msgstr "Mẫu biểu đồ"
+
+#: includes/dashboard.php
+msgid "Graphs created from Stream data, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Graphs per Graph Template"
+msgstr "Mẫu biểu đồ"
+
+#: includes/dashboard.php stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: includes/dashboard.php
+msgid "How long each Stream poller cycle took, all Data Collectors"
+msgstr ""
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+msgid "Ignored Data Source"
+msgstr "Nguồn dữ liệu luồng"
+
+#: includes/dashboard.php
+msgid "In Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Last 24 Hours"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Last Data"
+msgstr "Không có dữ liệu"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Last Run Time"
+msgstr "Nhận lần cuối"
+
+#: includes/dashboard.php
+#, php-format
+msgid "Last cycle %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late Batches"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late and Discarded Data"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Hand"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Rule"
+msgstr ""
+
+#: includes/dashboard.php stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Moved"
+msgstr "Chuyển lên"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Moves"
+msgstr "Chuyển lên"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Need Attention"
+msgstr "Cần chú ý"
+
+#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Không bao giờ"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Never Received"
+msgstr "Chưa từng nhận"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Device"
+msgstr "Không có thiết bị"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Graph Template"
+msgstr "Không có Mẫu đồ thị"
+
+#: includes/dashboard.php
+msgid "No Receivers are enabled."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "No Stream Devices yet."
+msgstr "Không có quy tắc thiết bị luồng"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "No Stream data sources yet."
+msgstr "Không có nguồn dữ liệu luồng"
+
+#: includes/dashboard.php
+msgid "No history yet; the Stream poller records it every polling cycle."
+msgstr ""
+
+#: includes/dashboard.php
+msgid "No senders yet."
+msgstr ""
+
+#: includes/dashboard.php
+msgid "No series stored yet."
+msgstr ""
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Not Checked Yet"
+msgstr "Chưa kiểm tra"
+
+#: includes/dashboard.php
+msgid "Off"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "On"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Other"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Over 1 Hour"
+msgstr "1 giờ"
+
+#: includes/dashboard.php
+msgid "Overview"
+msgstr ""
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Nhà cung cấp"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+msgid "Provider %d"
+msgstr "Nhà cung cấp"
+
+#: includes/dashboard.php stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Bộ thu"
+
+#: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
+msgid "Receivers"
+msgstr "Bộ thu"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Receivers Up"
+msgstr "Bộ thu"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Receiving"
+msgstr "Đang nhận"
+
+#: includes/dashboard.php
+msgid "Recovering"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Refresh all cards"
+msgstr "Đặt / Làm mới Bộ lọc"
+
+#: includes/dashboard.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Resolved"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Run Time"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Sender Freshness"
+msgstr "Bên gửi"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Sender Intervals"
+msgstr "Khoảng thời gian"
+
+#: includes/dashboard.php stream_rules.php
+#, fuzzy
+msgid "Senders"
+msgstr "Bên gửi"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Senders Linked to Existing Devices"
+msgstr "Liên kết với một thiết bị hiện có"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Senders by Provider"
+msgstr "Nhà cung cấp luồng"
+
+#: includes/dashboard.php
+msgid "Senders by how long ago their data last arrived"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
 msgid "Senders of the provider per Receiver"
 msgstr "Tên của Bộ thu luồng này."
 
 #: includes/dashboard.php
+msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgstr ""
+
+#: includes/dashboard.php
 #, fuzzy
-#| msgid "Stream Providers"
 msgid "Senders per provider"
 msgstr "Nhà cung cấp luồng"
 
 #: includes/dashboard.php
-msgid "Stored series per transport"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Stored series by data source type, and by sender interval"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Classes with the most series"
+msgid "Senders that reported in the last five minutes, and their series without a Device"
 msgstr ""
 
 #: includes/dashboard.php
@@ -403,24 +636,144 @@ msgid "Senders with the most metrics"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Graphs created from Stream data, all providers"
+msgid "Senders, Stream Devices, series and data sources now"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgid "Series"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Data Collector moves, escalations and their resolution, all providers"
+msgid "Series Types"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Batches that arrived late and values thrown away, all providers"
+#, fuzzy
+msgid "Series Without a Device"
+msgstr "Liên kết bên gửi %s với một thiết bị"
+
+#: includes/dashboard.php
+msgid "Series by Transport"
 msgstr ""
 
 #: includes/dashboard.php
-#, php-format
-msgid "%s, per %s"
+msgid "Series updated in the last five minutes, per provider"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Silent"
+msgstr "Im lặng"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Silent Data Sources"
+msgstr "Nguồn dữ liệu luồng"
+
+#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+msgid "Status"
+msgstr "StatsD"
+
+#: includes/dashboard.php
+msgid "Stored Series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by data source type, and by sender interval"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series by whether a Graph Template graphs them"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Stored series per transport"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Stream Devices"
+msgstr "Thiết bị luồng"
+
+#: includes/dashboard.php
+msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Stream Devices up and down"
+msgstr "Không tìm thấy thiết bị luồng"
+
+#: includes/dashboard.php
+msgid "Stream Devices up and down after each Stream poller cycle, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Stream Poller"
+msgstr "Nhà cung cấp luồng"
+
+#: includes/dashboard.php
+msgid "Stream data sources by whether values still arrive, all providers"
+msgstr ""
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Template Not Associated"
+msgstr "Mẫu chưa liên kết"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Time"
+msgstr "Hết giờ"
+
+#: includes/dashboard.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "To"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Top Classes"
+msgstr "Các lớp"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Top Senders"
+msgstr "Bên gửi"
+
+#: includes/dashboard.php stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: includes/dashboard.php
+#, fuzzy
+msgid "Under 1 Minute"
+msgstr "%d phút"
+
+#: includes/dashboard.php
+msgid "Unknown"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php
+msgid "Up"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Values Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
 msgstr ""
 
 #: includes/dashboard.php
@@ -432,462 +785,38 @@ msgstr ""
 msgid "being counted"
 msgstr ""
 
-#: includes/dashboard.php stream_rules.php
-#, fuzzy
-#| msgid "Sender"
-msgid "Senders"
-msgstr "Bên gửi"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Device Down"
-msgid "Devices Down"
-msgstr "Thiết bị ngừng hoạt động"
-
-#: includes/dashboard.php
-msgid "Stored Series"
-msgstr ""
-
-#: includes/dashboard.php stream_templates.php
-msgid "Graphs"
-msgstr "Đồ thị"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Stream Data Sources"
-msgid "Silent Data Sources"
-msgstr "Nguồn dữ liệu luồng"
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s of %s"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Receivers"
-msgid "Receivers Up"
-msgstr "Bộ thu"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "No Stream Device Rules"
-msgid "No Stream Devices yet."
-msgstr "Không có quy tắc thiết bị luồng"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-#| msgid "Attached to Polled Devices"
-msgid "Attached Polled Devices: %s"
-msgstr "Đã liên kết với thiết bị được thăm dò"
-
-#: includes/dashboard.php
-msgid "No senders yet."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "within 5 minutes"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No series stored yet."
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "No Stream Data Sources"
-msgid "No Stream data sources yet."
-msgstr "Không có nguồn dữ liệu luồng"
-
-#: includes/dashboard.php
-msgid "No history yet; the Stream poller records it every polling cycle."
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Link Sender %s to a Device"
-msgid "Series Without a Device"
-msgstr "Liên kết bên gửi %s với một thiết bị"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "No Stream Devices Found"
-msgid "Stream Devices up and down"
-msgstr "Không tìm thấy thiết bị luồng"
-
-#: includes/dashboard.php
-msgid "Run Time"
-msgstr ""
-
 #: includes/dashboard.php
 #, php-format
 msgid "min %s s, avg %s s, max %s s"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Average run time"
+msgid "within 5 minutes"
 msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-#| msgid "Data Collector"
-msgid "Data Collector %d"
-msgstr "Trình thu thập dữ liệu"
-
-#: includes/dashboard.php
-#, php-format
-msgid "Last cycle %s ago"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php
-msgid "Running"
-msgstr ""
-
-#: includes/dashboard.php stream_devices.php
-msgid "Data Collector"
-msgstr "Trình thu thập dữ liệu"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Last Received"
-msgid "Last Run Time"
-msgstr "Nhận lần cuối"
-
-#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
-#, fuzzy
-#| msgid "StatsD"
-msgid "Status"
-msgstr "StatsD"
-
-#: includes/dashboard.php
-msgid "No Receivers are enabled."
-msgstr ""
-
-#: includes/dashboard.php stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "Bộ thu"
-
-#: includes/dashboard.php
-msgid "Series"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "No Data"
-msgid "Last Data"
-msgstr "Không có dữ liệu"
-
-#: includes/dashboard.php
-msgid "Other"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Interval"
-msgid "Sender Intervals"
-msgstr "Khoảng thời gian"
-
-#: includes/dashboard.php
-msgid "Off"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "On"
-msgstr ""
-
-#: includes/dashboard.php setup.php stream_devices.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "Thiết bị"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Attached"
-msgid "Attach"
-msgstr "Đã liên kết"
-
-#: includes/dashboard.php setup.php
-msgid "Device Rules"
-msgstr "Quy tắc thiết bị"
-
-#: includes/dashboard.php
-msgid "Devices created this hour"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Rule"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Hand"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Ambiguous"
-msgstr ""
-
-#: includes/dashboard.php stream_devices.php
-msgid "Detached"
-msgstr "Đã tách"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Link to an existing Device"
-msgid "Senders Linked to Existing Devices"
-msgstr "Liên kết với một thiết bị hiện có"
-
-#: includes/dashboard.php
-msgid "(none)"
-msgstr ""
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s series, %s senders"
-msgstr ""
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s metrics, %s ago"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Device Disabled"
-msgid "Devices Graphed"
-msgstr "Thiết bị bị vô hiệu hóa"
-
-#: includes/dashboard.php
-msgid "Last 24 Hours"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "In Timespan"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Graph Template"
-msgid "Graphs created"
-msgstr "Mẫu biểu đồ"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Graph Template"
-msgid "Graphs per Graph Template"
-msgstr "Mẫu biểu đồ"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Collector State"
-msgid "Collectors Receiving"
-msgstr "Trạng thái trình thu thập"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Device Down"
-msgid "Devices Moving"
-msgstr "Thiết bị ngừng hoạt động"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Needs Attention"
-msgid "Need Attention"
-msgstr "Cần chú ý"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-#| msgid "Sender"
-msgid "%s senders"
-msgstr "Bên gửi"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Move Up"
-msgid "Moves"
-msgstr "Chuyển lên"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Escalation Email"
-msgid "Escalations"
-msgstr "Email chuyển cấp"
-
-#: includes/dashboard.php
-msgid "Resolved"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Collector State"
-msgid "Collector events"
-msgstr "Trạng thái trình thu thập"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Move Up"
-msgid "Moved"
-msgstr "Chuyển lên"
-
-#: includes/dashboard.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_rules.php
-msgid "Device"
-msgstr "Thiết bị"
-
-#: includes/dashboard.php
-msgid "Event"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Timeout"
-msgid "Time"
-msgstr "Hết giờ"
-
-#: includes/dashboard.php
-msgid "To"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Match"
-msgid "Batches"
-msgstr "Khớp"
-
-#: includes/dashboard.php
-msgid "Late Batches"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Values Discarded"
-msgstr ""
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s of batches arrived late"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Discarded"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Show more"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Show less"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Open in a dialog"
-msgstr ""
-
-#: includes/dashboard.php stream_api_keys.php
-msgid "Refresh"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Remove from page"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Details"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Drag to reorder card"
-msgstr ""
-
-#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
-#: stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Không bao giờ"
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "%d Minute"
-msgid "1 Minute"
-msgstr "%d phút"
-
-#: includes/dashboard.php includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minutes"
-msgstr "%d phút"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "Nhà cung cấp"
-
-#: includes/dashboard.php includes/functions.php stream_data_sources.php
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_templates.php
-msgid "All"
-msgstr "Tất cả"
-
-#: includes/dashboard.php
-msgid "Timespan"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Add Card"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Add a card..."
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-#| msgid "Set/Refresh Filters"
-msgid "Refresh all cards"
-msgstr "Đặt / Làm mới Bộ lọc"
-
-#: includes/dashboard_data.php
-#, fuzzy
-#| msgid "1 Hour"
-msgid "Last Hour"
-msgstr "1 giờ"
-
-#: includes/dashboard_data.php
-#, fuzzy
-#| msgid "%d Hours"
-msgid "Last 6 Hours"
-msgstr "%d giờ"
-
-#: includes/dashboard_data.php
-#, fuzzy
-#| msgid "Last Sample"
-msgid "Last Day"
-msgstr "Giá trị mẫu gần nhất"
-
-#: includes/dashboard_data.php
-#, fuzzy
-#| msgid "1 Week"
-msgid "Last Week"
-msgstr "1 tuần"
 
 #: includes/dashboard_data.php
 msgid "Last 30 Days"
 msgstr ""
 
-#: includes/functions.php includes/status.php stream_api_keys.php
-msgid "None"
-msgstr ""
-
-#: includes/functions.php stream_api_keys.php stream_receivers.php
-msgid "API Key"
-msgstr ""
-
-#: includes/functions.php
+#: includes/dashboard_data.php
 #, fuzzy
-#| msgid "User Password"
-msgid "User Name and Password"
-msgstr "Mật khẩu người dùng"
+msgid "Last 6 Hours"
+msgstr "%d giờ"
+
+#: includes/dashboard_data.php
+#, fuzzy
+msgid "Last Day"
+msgstr "Giá trị mẫu gần nhất"
+
+#: includes/dashboard_data.php
+#, fuzzy
+msgid "Last Hour"
+msgstr "1 giờ"
+
+#: includes/dashboard_data.php
+#, fuzzy
+msgid "Last Week"
+msgstr "1 tuần"
 
 #: includes/functions.php stream_receivers.php
 #, php-format
@@ -895,7 +824,7 @@ msgid "A %s receiver cannot use the %s Authentication Method."
 msgstr ""
 
 #: includes/functions.php
-msgid "A receiver using an API Key needs the API Key before it accepts data."
+msgid "A receiver may not use the default guest/guest credentials."
 msgstr ""
 
 #: includes/functions.php
@@ -903,17 +832,19 @@ msgid "A receiver using a User Name and Password needs both before it accepts da
 msgstr ""
 
 #: includes/functions.php
-msgid "A receiver may not use the default guest/guest credentials."
+msgid "A receiver using an API Key needs the API Key before it accepts data."
+msgstr ""
+
+#: includes/functions.php stream_api_keys.php stream_receivers.php
+msgid "API Key"
 msgstr ""
 
 #: includes/functions.php
-#, fuzzy
-#| msgid "Silent"
-msgid "Set"
-msgstr "Im lặng"
+msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+msgstr ""
 
 #: includes/functions.php
-msgid "Clear the stored value"
+msgid "Blocked"
 msgstr ""
 
 #: includes/functions.php stream_data_sources.php stream_devices.php
@@ -923,7 +854,7 @@ msgid "Clear"
 msgstr "Xóa"
 
 #: includes/functions.php
-msgid "Not Set"
+msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php
@@ -931,33 +862,27 @@ msgid "Device Automation is off, so new senders do not become Devices and Device
 msgstr ""
 
 #: includes/functions.php
-msgid "Turn it on under Settings > Stream."
-msgstr ""
-
-#: includes/functions.php
 msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
 msgstr ""
 
 #: includes/functions.php
-#, fuzzy
-#| msgid "Device Disabled"
-msgid "Provider Disabled"
-msgstr "Thiết bị bị vô hiệu hóa"
-
-#: includes/functions.php
-msgid "Blocked"
+msgid "Missing Library"
 msgstr ""
 
 #: includes/functions.php
-msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+msgid "Needs php-amqplib/php-amqplib.  See the Stream plugin README."
 msgstr ""
 
 #: includes/functions.php
-msgid "Standby"
+msgid "Needs php-mqtt/client, which Cacti 1.2.32 and later include."
+msgstr ""
+
+#: includes/functions.php includes/status.php stream_api_keys.php
+msgid "None"
 msgstr ""
 
 #: includes/functions.php
-msgid "The web server receives its streams, so it is up while the web server is."
+msgid "Not Responding"
 msgstr ""
 
 #: includes/functions.php
@@ -965,11 +890,7 @@ msgid "Not Running"
 msgstr ""
 
 #: includes/functions.php
-msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
-msgstr ""
-
-#: includes/functions.php
-msgid "Not Responding"
+msgid "Not Set"
 msgstr ""
 
 #: includes/functions.php
@@ -981,6 +902,37 @@ msgstr ""
 #, php-format
 msgid "Process %s, running since %s."
 msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+msgid "Provider Disabled"
+msgstr "Thiết bị bị vô hiệu hóa"
+
+#: includes/functions.php
+#, fuzzy
+msgid "Set"
+msgstr "Im lặng"
+
+#: includes/functions.php
+msgid "Standby"
+msgstr ""
+
+#: includes/functions.php
+msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
+msgstr ""
+
+#: includes/functions.php
+msgid "The web server receives its streams, so it is up while the web server is."
+msgstr ""
+
+#: includes/functions.php
+msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+msgid "User Name and Password"
+msgstr "Mật khẩu người dùng"
 
 #: includes/install.php
 #, php-format
@@ -995,9 +947,18 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
+#: includes/intropage.php setup.php stream_dashboard.php
+#, fuzzy
+msgid "Data Streams Dashboard"
+msgstr "Luồng dữ liệu"
+
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of the Data Streams Dashboard."
+msgstr ""
+
+#: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
 msgstr ""
 
 #: includes/intropage.php
@@ -1005,23 +966,13 @@ msgid "This Data Streams panel is no longer available."
 msgstr ""
 
 #: includes/intropage.php
-msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
-msgstr ""
-
-#: includes/intropage.php setup.php stream_dashboard.php
-#, fuzzy
-#| msgid "Data Streams"
-msgid "Data Streams Dashboard"
-msgstr "Luồng dữ liệu"
-
-#: includes/intropage.php
 msgid "You need the Data Stream Administration permission to view this panel."
 msgstr ""
 
-#: includes/status.php stream_receivers.php
+#: includes/status.php
 #, php-format
-msgid "%d Minute"
-msgstr "%d phút"
+msgid "%d Days"
+msgstr "%d ngày"
 
 #: includes/status.php
 #, php-format
@@ -1033,6 +984,23 @@ msgstr "%d giờ"
 msgid "%d Hours"
 msgstr "%d giờ"
 
+#: includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr "%d phút"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 ngày"
+
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 giờ"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 tuần"
+
 #: includes/status.php
 msgid "And - Down when its Stream data is silent"
 msgstr ""
@@ -1041,184 +1009,35 @@ msgstr ""
 msgid "Or - Up while its Stream data arrives"
 msgstr ""
 
-#: includes/status.php
-msgid "1 Hour"
-msgstr "1 giờ"
-
-#: includes/status.php
-msgid "1 Day"
-msgstr "1 ngày"
-
-#: includes/status.php
-#, php-format
-msgid "%d Days"
-msgstr "%d ngày"
-
-#: includes/status.php
-msgid "1 Week"
-msgstr "1 tuần"
+#: setup.php
+msgid "(edit)"
+msgstr "(sửa)"
 
 #: setup.php
-msgid "Data Stream Administration"
-msgstr "Quản trị luồng dữ liệu"
-
-#: setup.php
-msgid "Data Collection"
-msgstr "Thu thập dữ liệu"
-
-#: setup.php
-msgid "Dashboard"
-msgstr ""
-
-#: setup.php
-msgid "Data Streams"
-msgstr "Luồng dữ liệu"
-
-#: setup.php stream_providers.php
-msgid "Providers"
-msgstr "Nhà cung cấp "
-
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "Nguồn dữ liệu"
-
-#: setup.php stream_templates.php
-msgid "Templates"
-msgstr "Mẫu"
-
-#: setup.php
-#, fuzzy
-#| msgid "Device Rules"
-msgid "Device Metrics"
-msgstr "Quy tắc thiết bị"
-
-#: setup.php
-#, fuzzy
-#| msgid "Metrics"
-msgid "All Metrics"
-msgstr "Số liệu"
-
-#: setup.php
-msgid "API Keys"
-msgstr ""
-
-#: setup.php
-msgid "System Administration"
-msgstr "Quản lí hệ thống"
-
-#: setup.php stream_providers.php
-msgid "Stream Providers"
-msgstr "Nhà cung cấp luồng"
+msgid "(save)"
+msgstr "(lưu)"
 
 #: setup.php
 msgid "(view)"
 msgstr "(xem)"
 
 #: setup.php
-msgid "(save)"
-msgstr "(lưu)"
-
-#: setup.php stream_data_sources.php
-msgid "Stream Data Sources"
-msgstr "Nguồn dữ liệu luồng"
-
-#: setup.php stream_rules.php
-msgid "Stream Device Rules"
-msgstr "Quy tắc thiết bị luồng"
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Thiết bị di chuyển chừng này lần trong một ngày sẽ ngừng di chuyển và cần được chú ý, vì bên gửi của nó liên tục thay đổi Trình thu thập dữ liệu."
 
 #: setup.php
-msgid "(edit)"
-msgstr "(sửa)"
-
-#: setup.php
-msgid "Actions"
-msgstr "Hành động"
-
-#: setup.php stream_metrics.php
-#, fuzzy
-#| msgid "Stream Device Rules"
-msgid "Stream Device Metrics"
-msgstr "Quy tắc thiết bị luồng"
-
-#: setup.php stream_metrics_inbound.php
-#, fuzzy
-#| msgid "Stream Metrics"
-msgid "All Stream Metrics"
-msgstr "Chỉ số luồng"
-
-#: setup.php stream_api_keys.php
-#, fuzzy
-#| msgid "Stream Providers"
-msgid "Stream API Keys"
-msgstr "Nhà cung cấp luồng"
-
-#: setup.php stream_receivers.php
-msgid "Stream Receivers"
-msgstr "Máy thu luồng"
-
-#: setup.php
-msgid "Stream Settings"
-msgstr "Cài đặt luồng"
-
-#: setup.php
-msgid "Enable Device Automation"
-msgstr "Bật tự động hóa thiết bị"
-
-#: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
-msgstr "Nếu bạn muốn Thiết bị luồng được thêm vào Cacti, hãy chọn hộp kiểm này.  Luồng dữ liệu > Quy tắc thiết bị quyết định Mẫu thiết bị, Trang, Vị trí và các giá trị khác của Thiết bị mới, hoặc bỏ qua bên gửi."
-
-#: setup.php
-msgid "Maximum New Devices per Hour"
-msgstr ""
-
-#: setup.php
-msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
-msgstr ""
-
-#: setup.php
-msgid "Create Graphs from Stream Data"
-msgstr "Tạo đồ thị từ dữ liệu luồng"
-
-#: setup.php
-msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
-msgstr "Tạo đồ thị của thiết bị ngay khi dữ liệu mà chúng hiển thị đến nơi, bất kể mẫu thiết bị của nó liệt kê gì: một đồ thị dữ liệu luồng khi đã nhận được một trường của từng nguồn dữ liệu của nó, và các đồ thị của truy vấn dữ liệu luồng cho mỗi phiên bản có báo cáo.  Đồ thị đã bị xóa sẽ không được tạo lại.  Poller luồng tạo chúng trên máy chủ chính, vài trăm thiết bị mỗi chu kỳ thu thập."
-
-#: setup.php
-msgid "Keep Latest Metric Values"
-msgstr "Giữ giá trị số liệu mới nhất"
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Thiết bị luồng thuộc về Trình thu thập dữ liệu có bộ thu luồng nhận dữ liệu của nó và không thể di chuyển thủ công.  Khi bên gửi của nó bắt đầu báo cáo tới Trình thu thập dữ liệu khác, Thiết bị sẽ được chuyển sang đó.  Bỏ chọn để các Thiết bị như vậy được đánh dấu tại Luồng dữ liệu > Thiết bị."
 
 #: setup.php
 #, fuzzy
-#| msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
-msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
-msgstr "Giá trị mới nhất của mọi số liệu được giữ lại cho các trang thiết bị, số liệu và truy vấn dữ liệu.  Các giá trị ngừng đến sẽ bị xóa sau khoảng thời gian này.  Khi đó, một phiên bản của truy vấn dữ liệu luồng ngừng báo cáo sẽ mất chỉ mục của nó và các đồ thị của nó trở thành mồ côi, giống như khi một chỉ mục SNMP biến mất."
-
-#: setup.php
-msgid "Pass Stream Values to Threshold Plugins"
-msgstr "Chuyển giá trị luồng cho plugin ngưỡng"
-
-#: setup.php
-msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
-msgstr "Chuyển mọi giá trị được ghi vào nguồn dữ liệu luồng cho các plugin đọc giá trị thăm dò, chẳng hạn thold, như poller của Cacti vẫn làm.  Bỏ chọn để giảm tải trên các hệ thống bận rộn không có các plugin đó."
-
-#: setup.php stream_rules.php
-msgid "Stream Device Down Timeout"
-msgstr "Thời gian chờ thiết bị luồng ngừng hoạt động"
-
-#: setup.php
-#, fuzzy
-#| msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
 msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
 msgstr "Thiết bị luồng được coi là ngừng hoạt động khi không nhận được dữ liệu nào từ nó trong khoảng thời gian này.  Mỗi Thiết bị có thể ghi đè giá trị này.  Giống như Thiết bị được thăm dò, Số lần ping thất bại và Số lần khôi phục trong Cài đặt > Poller sẽ được áp dụng, mỗi chu kỳ thăm dò kiểm tra một lần."
 
 #: setup.php
-msgid "Existing Devices"
-msgstr "Thiết bị hiện có"
-
-#: setup.php
-msgid "Attach to Existing Devices"
-msgstr "Liên kết với thiết bị hiện có"
+#, fuzzy
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
+msgstr "Thiết bị luồng được coi là ngừng hoạt động khi không có dữ liệu nào đến từ nó trong khoảng thời gian này.  Trên một thiết bị được thăm dò mà các bên gửi cũng cung cấp dữ liệu, các nguồn dữ liệu của chúng sẽ im lặng sau khoảng thời gian này và thold hiển thị chúng là không khả dụng; poller vẫn quyết định thiết bị có hoạt động hay không."
 
 #: setup.php
 #, fuzzy
@@ -1226,8 +1045,26 @@ msgid "A new sender whose name matches a Device that is not a Stream Device, suc
 msgstr "Một bên gửi mới có tên khớp với một thiết bị không phải thiết bị luồng, chẳng hạn một bộ định tuyến được thăm dò qua SNMP đồng thời cũng truyền dữ liệu đo xa, sẽ lưu dữ liệu của nó trên thiết bị đó thay vì trên một thiết bị luồng riêng.  Thiết bị giữ nguyên mẫu thiết bị, phương thức kiểm tra khả dụng và trình thu thập dữ liệu của nó, đồng thời nhận các truy vấn dữ liệu của mẫu thiết bị của bên gửi.  Tên máy chủ hoặc tên hệ thống SNMP cũng khớp khi là phần đầu của một tên miền đầy đủ.  Khi nhiều thiết bị khớp, không thiết bị nào được chọn.  Quy tắc thiết bị có thể liên kết bên gửi theo các tên khác."
 
 #: setup.php
-msgid "Never, Only Stream Devices"
-msgstr "Không bao giờ, chỉ thiết bị luồng"
+msgid "API Keys"
+msgstr ""
+
+#: setup.php
+msgid "Actions"
+msgstr "Hành động"
+
+#: setup.php
+#, fuzzy
+msgid "All Metrics"
+msgstr "Số liệu"
+
+#: setup.php stream_metrics_inbound.php
+#, fuzzy
+msgid "All Stream Metrics"
+msgstr "Chỉ số luồng"
+
+#: setup.php
+msgid "Attach to Existing Devices"
+msgstr "Liên kết với thiết bị hiện có"
 
 #: setup.php
 msgid "By Hostname or Address"
@@ -1238,46 +1075,135 @@ msgid "By Hostname, Address, Description or SNMP System Name"
 msgstr "Theo tên máy chủ, địa chỉ, mô tả hoặc tên hệ thống SNMP"
 
 #: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Các địa chỉ email, phân tách bằng dấu phẩy, được thông báo khi Thiết bị luồng cần được chú ý, chẳng hạn khi một bên gửi báo cáo tới hai Trình thu thập dữ liệu cùng lúc.  Để trống để chỉ ghi nhật ký."
+
+#: setup.php
 msgid "Create Duplicate Interface Graphs"
 msgstr "Tạo đồ thị giao diện trùng lặp"
 
 #: setup.php
-msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
-msgstr "Khi một bên gửi được liên kết với một thiết bị đã có đồ thị giao diện SNMP, tự động hóa sẽ bỏ qua các đồ thị giao diện của bên gửi vì chúng sẽ trùng lặp.  Các truy vấn dữ liệu của chúng vẫn được thêm vào, nên có thể tạo đồ thị trên trang Tạo đồ thị.  Đánh dấu để tự động hóa cũng tạo chúng."
+msgid "Create Graphs from Stream Data"
+msgstr "Tạo đồ thị từ dữ liệu luồng"
 
 #: setup.php
-msgid "Move Stream Devices Automatically"
-msgstr "Tự động di chuyển thiết bị luồng"
+msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr "Tạo đồ thị của thiết bị ngay khi dữ liệu mà chúng hiển thị đến nơi, bất kể mẫu thiết bị của nó liệt kê gì: một đồ thị dữ liệu luồng khi đã nhận được một trường của từng nguồn dữ liệu của nó, và các đồ thị của truy vấn dữ liệu luồng cho mỗi phiên bản có báo cáo.  Đồ thị đã bị xóa sẽ không được tạo lại.  Poller luồng tạo chúng trên máy chủ chính, vài trăm thiết bị mỗi chu kỳ thu thập."
 
 #: setup.php
-msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
-msgstr "Thiết bị luồng thuộc về Trình thu thập dữ liệu có bộ thu luồng nhận dữ liệu của nó và không thể di chuyển thủ công.  Khi bên gửi của nó bắt đầu báo cáo tới Trình thu thập dữ liệu khác, Thiết bị sẽ được chuyển sang đó.  Bỏ chọn để các Thiết bị như vậy được đánh dấu tại Luồng dữ liệu > Thiết bị."
+msgid "Dashboard"
+msgstr ""
 
 #: setup.php
-msgid "Moves per Day"
-msgstr "Số lần di chuyển mỗi ngày"
+msgid "Data Collection"
+msgstr "Thu thập dữ liệu"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Nguồn dữ liệu"
 
 #: setup.php
-msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
-msgstr "Thiết bị di chuyển chừng này lần trong một ngày sẽ ngừng di chuyển và cần được chú ý, vì bên gửi của nó liên tục thay đổi Trình thu thập dữ liệu."
+msgid "Data Stream Administration"
+msgstr "Quản trị luồng dữ liệu"
+
+#: setup.php
+msgid "Data Streams"
+msgstr "Luồng dữ liệu"
+
+#: setup.php
+#, fuzzy
+msgid "Device Metrics"
+msgstr "Quy tắc thiết bị"
+
+#: setup.php
+msgid "Enable Device Automation"
+msgstr "Bật tự động hóa thiết bị"
 
 #: setup.php
 msgid "Escalation Email"
 msgstr "Email chuyển cấp"
 
 #: setup.php
-msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
-msgstr "Các địa chỉ email, phân tách bằng dấu phẩy, được thông báo khi Thiết bị luồng cần được chú ý, chẳng hạn khi một bên gửi báo cáo tới hai Trình thu thập dữ liệu cùng lúc.  Để trống để chỉ ghi nhật ký."
+msgid "Existing Devices"
+msgstr "Thiết bị hiện có"
+
+#: setup.php
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Chuyển mọi giá trị được ghi vào nguồn dữ liệu luồng cho các plugin đọc giá trị thăm dò, chẳng hạn thold, như poller của Cacti vẫn làm.  Bỏ chọn để giảm tải trên các hệ thống bận rộn không có các plugin đó."
+
+#: setup.php
+msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
+msgstr ""
+
+#: setup.php
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Nếu bạn muốn Thiết bị luồng được thêm vào Cacti, hãy chọn hộp kiểm này.  Luồng dữ liệu > Quy tắc thiết bị quyết định Mẫu thiết bị, Trang, Vị trí và các giá trị khác của Thiết bị mới, hoặc bỏ qua bên gửi."
+
+#: setup.php
+msgid "Keep Latest Metric Values"
+msgstr "Giữ giá trị số liệu mới nhất"
+
+#: setup.php
+msgid "Maximum New Devices per Hour"
+msgstr ""
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Tự động di chuyển thiết bị luồng"
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "Số lần di chuyển mỗi ngày"
+
+#: setup.php
+msgid "Never, Only Stream Devices"
+msgstr "Không bao giờ, chỉ thiết bị luồng"
+
+#: setup.php
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "Chuyển giá trị luồng cho plugin ngưỡng"
+
+#: setup.php stream_providers.php
+msgid "Providers"
+msgstr "Nhà cung cấp "
 
 #: setup.php
 msgid "Stream"
 msgstr "Luồng"
 
-#: setup.php
+#: setup.php stream_api_keys.php
 #, fuzzy
-#| msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
-msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
-msgstr "Thiết bị luồng được coi là ngừng hoạt động khi không có dữ liệu nào đến từ nó trong khoảng thời gian này.  Trên một thiết bị được thăm dò mà các bên gửi cũng cung cấp dữ liệu, các nguồn dữ liệu của chúng sẽ im lặng sau khoảng thời gian này và thold hiển thị chúng là không khả dụng; poller vẫn quyết định thiết bị có hoạt động hay không."
+msgid "Stream API Keys"
+msgstr "Nhà cung cấp luồng"
+
+#: setup.php
+msgid "Stream Availability"
+msgstr ""
+
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "Nguồn dữ liệu luồng"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Thời gian chờ thiết bị luồng ngừng hoạt động"
+
+#: setup.php stream_metrics.php
+#, fuzzy
+msgid "Stream Device Metrics"
+msgstr "Quy tắc thiết bị luồng"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "Quy tắc thiết bị luồng"
+
+#: setup.php stream_providers.php
+msgid "Stream Providers"
+msgstr "Nhà cung cấp luồng"
+
+#: setup.php stream_receivers.php
+msgid "Stream Receivers"
+msgstr "Máy thu luồng"
 
 #: setup.php
 #, php-format
@@ -1285,33 +1211,29 @@ msgid "Stream Setting (%s)"
 msgstr "Cài đặt luồng (%s)"
 
 #: setup.php
-msgid "Stream Availability"
+msgid "Stream Settings"
+msgstr "Cài đặt luồng"
+
+#: setup.php
+msgid "System Administration"
+msgstr "Quản lí hệ thống"
+
+#: setup.php stream_templates.php
+msgid "Templates"
+msgstr "Mẫu"
+
+#: setup.php
+#, fuzzy
+msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "Giá trị mới nhất của mọi số liệu được giữ lại cho các trang thiết bị, số liệu và truy vấn dữ liệu.  Các giá trị ngừng đến sẽ bị xóa sau khoảng thời gian này.  Khi đó, một phiên bản của truy vấn dữ liệu luồng ngừng báo cáo sẽ mất chỉ mục của nó và các đồ thị của nó trở thành mồ côi, giống như khi một chỉ mục SNMP biến mất."
+
+#: setup.php
+msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
 msgstr ""
 
 #: setup.php
-msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
-msgstr ""
-
-#: stream.php
-#, php-format
-msgid "WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s"
-msgstr ""
-
-#: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "Nguồn cấp luồng không được hỗ trợ"
-
-#: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Bộ thu luồng Cacti"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Plugin Stream chưa được bật"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "Hãy bật plugin Stream từ giao diện Quản lý plugin của Cacti để tiếp tục!"
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "Khi một bên gửi được liên kết với một thiết bị đã có đồ thị giao diện SNMP, tự động hóa sẽ bỏ qua các đồ thị giao diện của bên gửi vì chúng sẽ trùng lặp.  Các truy vấn dữ liệu của chúng vẫn được thêm vào, nên có thể tạo đồ thị trên trang Tạo đồ thị.  Đánh dấu để tự động hóa cũng tạo chúng."
 
 #: stream.php
 #, php-format
@@ -1319,107 +1241,68 @@ msgid "Agent not Supported: '%s'"
 msgstr "Tác nhân không được hỗ trợ: '%s'"
 
 #: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "Điểm cuối này được thiết kế cho nguồn dữ liệu luồng dựa trên HTTP[S].  Hãy cấu hình Nhà cung cấp luồng của bạn từ danh sách HTTP[S] bên dưới để trỏ tới vị trí này và sử dụng định dạng đầu ra JSON."
-
-#: stream.php
-msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
-msgstr "Khi đó, plugin Cacti Stream sẽ phát hiện kiểu dữ liệu luồng rồi tạo Thiết bị, Biểu đồ và Nguồn dữ liệu Cacti từ các luồng này."
-
-#: stream.php
-msgid "The following Stream Protocols are currently Supported:"
-msgstr "Các giao thức luồng sau hiện được hỗ trợ:"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
+msgid "Cacti Stream Receiver"
+msgstr "Bộ thu luồng Cacti"
 
 #: stream.php
 msgid "Collectd HTTP"
 msgstr "Collectd HTTP"
 
 #: stream.php
-msgid "The following Stream Protocols are currently under Development:"
-msgstr "Các giao thức luồng sau hiện đang được phát triển:"
-
-#: stream.php
 msgid "Collectd MQTT"
 msgstr "Collectd MQTT"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Hãy bật plugin Stream từ giao diện Quản lý plugin của Cacti để tiếp tục!"
+
+#: stream.php
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
 
 #: stream.php
 msgid "Statsd MQTT"
 msgstr "Statsd MQTT"
 
 #: stream.php
-msgid "Statsd HTTP"
-msgstr "Statsd HTTP"
+msgid "Stream Plugin is Not Enabled"
+msgstr "Plugin Stream chưa được bật"
 
-#: stream_api_keys.php stream_providers.php stream_receivers.php
-#: stream_rules.php
-msgid "Delete"
-msgstr "Xóa"
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
 
-#: stream_api_keys.php
-msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
-msgstr ""
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
 
-#: stream_api_keys.php
-msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
-msgstr ""
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "Các giao thức luồng sau hiện được hỗ trợ:"
 
-#: stream_api_keys.php
-#, fuzzy
-#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
-#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
-msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
-msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
-msgstr[0] "Nhấp vào 'Tiếp tục' để nhân bản Quy tắc thiết bị luồng sau.  Bản sao sẽ bị vô hiệu hóa."
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Các giao thức luồng sau hiện đang được phát triển:"
 
-#: stream_api_keys.php
-msgid "Refresh one API Key at a time, as its new key is shown only once."
-msgstr ""
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Điểm cuối này được thiết kế cho nguồn dữ liệu luồng dựa trên HTTP[S].  Hãy cấu hình Nhà cung cấp luồng của bạn từ danh sách HTTP[S] bên dưới để trỏ tới vị trí này và sử dụng định dạng đầu ra JSON."
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Cancel"
-msgstr "Hủy"
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Nguồn cấp luồng không được hỗ trợ"
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Continue"
-msgstr "Tiếp tục"
-
-#: stream_api_keys.php
+#: stream.php
 #, php-format
-msgid "New API Key: %s"
+msgid "WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s"
 msgstr ""
 
-#: stream_api_keys.php
-msgid "Copy this key now.  It is shown only once; only its hash is kept."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "Copy"
-msgstr ""
-
-#: stream_api_keys.php
-msgid "Senders present it as a bearer token, for example in Telegraf:"
-msgstr ""
-
-#: stream_api_keys.php stream_rules.php
-msgid "Name"
-msgstr "Tên"
+#: stream.php
+msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
+msgstr "Khi đó, plugin Cacti Stream sẽ phát hiện kiểu dữ liệu luồng rồi tạo Thiết bị, Biểu đồ và Nguồn dữ liệu Cacti từ các luồng này."
 
 #: stream_api_keys.php
 msgid "A name for this key, such as the senders that use it."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
 msgstr ""
 
 #: stream_api_keys.php
@@ -1432,19 +1315,35 @@ msgid "API Key [new]"
 msgstr ""
 
 #: stream_api_keys.php
-msgid "The key is generated when you save, and shown once."
-msgstr ""
-
-#: stream_api_keys.php
 msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
 msgstr ""
 
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Cancel"
+msgstr "Hủy"
+
 #: stream_api_keys.php
-msgid "Key"
+#, fuzzy
+msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgstr[0] "Nhấp vào 'Tiếp tục' để nhân bản Quy tắc thiết bị luồng sau.  Bản sao sẽ bị vô hiệu hóa."
+
+#: stream_api_keys.php
+msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
+msgstr ""
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Continue"
+msgstr "Tiếp tục"
+
+#: stream_api_keys.php
+msgid "Copy"
 msgstr ""
 
 #: stream_api_keys.php
-msgid "Created By"
+msgid "Copy this key now.  It is shown only once; only its hash is kept."
 msgstr ""
 
 #: stream_api_keys.php
@@ -1452,19 +1351,59 @@ msgid "Created"
 msgstr ""
 
 #: stream_api_keys.php
-#, fuzzy
-#| msgid "Last Received"
-msgid "Last Refreshed"
-msgstr "Nhận lần cuối"
+msgid "Created By"
+msgstr ""
+
+#: stream_api_keys.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Delete"
+msgstr "Xóa"
+
+#: stream_api_keys.php
+msgid "Key"
+msgstr ""
 
 #: stream_api_keys.php
 #, fuzzy
-#| msgid "No Stream Data Sources"
+msgid "Last Refreshed"
+msgstr "Nhận lần cuối"
+
+#: stream_api_keys.php stream_rules.php
+msgid "Name"
+msgstr "Tên"
+
+#: stream_api_keys.php
+#, php-format
+msgid "New API Key: %s"
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
 msgid "No Stream API Keys"
 msgstr "Không có nguồn dữ liệu luồng"
 
+#: stream_api_keys.php
+msgid "Refresh one API Key at a time, as its new key is shown only once."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Senders present it as a bearer token, for example in Telegraf:"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The key is generated when you save, and shown once."
+msgstr ""
+
 #: stream_dashboard.php
-msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
+msgid "Invalid refresh interval."
 msgstr ""
 
 #: stream_dashboard.php
@@ -1472,32 +1411,25 @@ msgid "Invalid request."
 msgstr ""
 
 #: stream_dashboard.php
-#, fuzzy
-#| msgid "Unknown Collector"
-msgid "Unknown card."
-msgstr "Trình thu thập không xác định"
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
+msgstr ""
 
 #: stream_dashboard.php
 msgid "The layout is too large to save."
 msgstr ""
 
 #: stream_dashboard.php
-msgid "Invalid refresh interval."
-msgstr ""
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Search"
-msgstr "Tìm kiếm"
+#, fuzzy
+msgid "Unknown card."
+msgstr "Trình thu thập không xác định"
 
 #: stream_data_sources.php
-msgid "State"
-msgstr "Trạng thái"
+msgid "Data Source"
+msgstr "Nguồn dữ liệu"
 
-#: stream_data_sources.php stream_templates.php
-msgid "Rows"
-msgstr "Hàng"
+#: stream_data_sources.php
+msgid "Data Template"
+msgstr "Mẫu dữ liệu"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
@@ -1512,54 +1444,108 @@ msgid "Go"
 msgstr "Đi"
 
 #: stream_data_sources.php
-#, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "Đang nhận: %s, Im lặng: %s, Chưa từng nhận: %s, Thiết bị ngừng hoạt động: %s, Thiết bị bị vô hiệu hóa: %s.  Nguồn dữ liệu được coi là im lặng khi không nhận được giá trị nào lâu hơn Thời gian chờ thiết bị luồng ngừng hoạt động của Thiết bị (mặc định %s).  Giá trị của Thiết bị bị vô hiệu hóa sẽ bị loại bỏ; Luồng dữ liệu > Thiết bị cho biết bên gửi của chúng có còn báo cáo hay không."
-
-#: stream_data_sources.php
-msgid "Data Source"
-msgstr "Nguồn dữ liệu"
-
-#: stream_data_sources.php
-msgid "Data Template"
-msgstr "Mẫu dữ liệu"
-
-#: stream_data_sources.php
 msgid "Last Received"
 msgstr "Nhận lần cuối"
-
-#: stream_data_sources.php
-msgid "When this Data Collector last received a value for the data source."
-msgstr "Thời điểm Trình thu thập dữ liệu này nhận giá trị gần nhất cho nguồn dữ liệu."
 
 #: stream_data_sources.php
 msgid "Last Sample"
 msgstr "Giá trị mẫu gần nhất"
 
 #: stream_data_sources.php
-msgid "The time the sender gave its newest value."
-msgstr "Thời điểm bên gửi đưa ra giá trị mới nhất."
+msgid "No Stream Data Sources"
+msgstr "Không có nguồn dữ liệu luồng"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Đang nhận: %s, Im lặng: %s, Chưa từng nhận: %s, Thiết bị ngừng hoạt động: %s, Thiết bị bị vô hiệu hóa: %s.  Nguồn dữ liệu được coi là im lặng khi không nhận được giá trị nào lâu hơn Thời gian chờ thiết bị luồng ngừng hoạt động của Thiết bị (mặc định %s).  Giá trị của Thiết bị bị vô hiệu hóa sẽ bị loại bỏ; Luồng dữ liệu > Thiết bị cho biết bên gửi của chúng có còn báo cáo hay không."
+
+#: stream_data_sources.php stream_templates.php
+msgid "Rows"
+msgstr "Hàng"
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
+msgid "Search"
+msgstr "Tìm kiếm"
 
 #: stream_data_sources.php
 msgid "Silent For"
 msgstr "Im lặng trong"
 
 #: stream_data_sources.php
+msgid "State"
+msgstr "Trạng thái"
+
+#: stream_data_sources.php
+msgid "The time the sender gave its newest value."
+msgstr "Thời điểm bên gửi đưa ra giá trị mới nhất."
+
+#: stream_data_sources.php
 msgid "Timeout"
 msgstr "Hết giờ"
 
 #: stream_data_sources.php
-msgid "No Stream Data Sources"
-msgstr "Không có nguồn dữ liệu luồng"
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Thời điểm Trình thu thập dữ liệu này nhận giá trị gần nhất cho nguồn dữ liệu."
 
 #: stream_devices.php
-msgid "The sender is no longer reporting."
-msgstr "Bên gửi không còn báo cáo nữa."
+#, fuzzy, php-format
+msgid "%d Ignored"
+msgstr "Đã bỏ qua"
 
-#: stream_devices.php stream_metrics.php
+#: stream_devices.php
+#, fuzzy, php-format
+msgid "%d No Template"
+msgstr "Mẫu"
+
+#: stream_devices.php
 #, php-format
-msgid "Purged %s Stream Metric records that have not been received for longer than %s."
-msgstr "Đã xóa %s bản ghi số liệu luồng không được nhận trong hơn %s."
+msgid "%s values discarded, the last %s ago"
+msgstr "Đã loại bỏ %s giá trị, lần cuối cách đây %s"
+
+#: stream_devices.php
+#, fuzzy
+msgid "A new Device for this sender is created on the Data Collector that receives it."
+msgstr "Trình thu thập dữ liệu của Thiết bị Cacti.  Thiết bị luồng tự chuyển sang Trình thu thập dữ liệu nhận dữ liệu của nó."
+
+#: stream_devices.php
+msgid "Attached"
+msgstr "Đã liên kết"
+
+#: stream_devices.php
+msgid "Attached to Polled Devices"
+msgstr "Đã liên kết với thiết bị được thăm dò"
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "Đã liên kết, nhận ở nơi khác"
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "Chọn một thiết bị không phải thiết bị luồng."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+msgid "Class"
+msgstr "Lớp"
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "Tên lớp"
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Các lớp"
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Clear Filters"
+msgstr "Xóa bộ lọc"
+
+#: stream_devices.php
+msgid "Collector State"
+msgstr "Trạng thái trình thu thập"
 
 #: stream_devices.php
 #, php-format
@@ -1567,65 +1553,95 @@ msgid "Detach Sender %s"
 msgstr "Tách bên gửi %s"
 
 #: stream_devices.php
+msgid "Detach from its Device"
+msgstr "Tách khỏi thiết bị của nó"
+
+#: stream_devices.php
+msgid "Device (hostname)"
+msgstr "Thiết bị (tên máy chủ)"
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "Thẻ thiết bị"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Thiết bị đã có trong Cacti"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Thiết bị chưa có trong Cacti"
+
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "Các thiết bị %s khớp với bên gửi này nên dữ liệu của nó không được lưu.  Hãy liên kết nó với một trong số đó."
+
+#: stream_devices.php
+msgid "Disabled, Still Receiving"
+msgstr "Bị vô hiệu hóa, vẫn đang nhận"
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed"
+msgstr "Quan sát lần cuối"
+
+#: stream_devices.php
+msgid "Link"
+msgstr "Liên kết"
+
+#: stream_devices.php
 #, php-format
 msgid "Link Sender %s to a Device"
 msgstr "Liên kết bên gửi %s với một thiết bị"
 
 #: stream_devices.php
-msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
-msgstr "Lưu dữ liệu của bên gửi này trên một thiết bị hiện có không phải thiết bị luồng, chẳng hạn một bộ định tuyến được thăm dò qua SNMP đồng thời cũng truyền dữ liệu đo xa.  Thiết bị giữ nguyên mẫu thiết bị, phương thức kiểm tra khả dụng và trình thu thập dữ liệu của nó, và nhận các truy vấn dữ liệu của mẫu thiết bị của bên gửi cùng với dữ liệu tiếp theo.  Bộ thu cần tối đa năm phút để nhận biết.  Thiết bị luồng mà bên gửi cung cấp dữ liệu cho đến nay sẽ ngừng nhận và sau đó có thể bị xóa."
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "Liên kết bên gửi với một thiết bị hiện có, chẳng hạn một bộ định tuyến được thăm dò qua SNMP đồng thời cũng truyền dữ liệu đo xa, hoặc tách nó."
 
 #: stream_devices.php
-msgid "The Device to store the sender's data on."
-msgstr "Thiết bị để lưu dữ liệu của bên gửi."
-
-#: stream_devices.php
-msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
-msgstr "Ngừng lưu dữ liệu của bên gửi này trên thiết bị của nó.  Bên gửi sẽ không được liên kết lại với thiết bị; khi tự động hóa thiết bị được bật, dữ liệu tiếp theo của nó sẽ tạo một thiết bị luồng riêng.  Thiết bị giữ lại các đồ thị và nguồn dữ liệu mà bên gửi đã cung cấp, và chúng sẽ ngừng nhận.  Bộ thu cần tối đa năm phút để nhận biết."
-
-#: stream_devices.php
-#, php-format
-msgid "Sender %s detached."
-msgstr "Đã tách bên gửi %s."
-
-#: stream_devices.php
-msgid "Choose a Device that is not a Stream Device."
-msgstr "Chọn một thiết bị không phải thiết bị luồng."
-
-#: stream_devices.php
-#, php-format
-msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
-msgstr "Đã liên kết bên gửi %s.  Thiết bị của nó nhận các truy vấn dữ liệu của bên gửi cùng với dữ liệu tiếp theo."
+msgid "Link to an existing Device"
+msgstr "Liên kết với một thiết bị hiện có"
 
 #: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-msgid "Class"
-msgstr "Lớp"
+#: stream_receivers.php
+msgid "Metrics"
+msgstr "Số liệu"
 
 #: stream_devices.php
-msgid "Collector State"
-msgstr "Trạng thái trình thu thập"
+msgid "Metrics ignored on Data Streams > All Metrics"
+msgstr ""
+
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Chỉ số không được Mẫu đồ thị nào sử dụng"
 
 #: stream_devices.php
 msgid "Needs Attention"
 msgstr "Cần chú ý"
 
 #: stream_devices.php
-msgid "Disabled, Still Receiving"
-msgstr "Bị vô hiệu hóa, vẫn đang nhận"
+msgid "No Stream Devices Found"
+msgstr "Không tìm thấy thiết bị luồng"
 
 #: stream_devices.php
-msgid "Attached to Polled Devices"
-msgstr "Đã liên kết với thiết bị được thăm dò"
+#, fuzzy, php-format
+msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
+msgstr "Không nhận được gì trong %s.  Poller vẫn quyết định thiết bị có hoạt động hay không."
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Set/Refresh Filters"
-msgstr "Đặt / Làm mới Bộ lọc"
+#: stream_devices.php
+#, fuzzy, php-format
+msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
+msgstr "Không nhận được gì trong %s.  Poller vẫn quyết định thiết bị có hoạt động hay không."
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Clear Filters"
-msgstr "Xóa bộ lọc"
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
+msgstr ""
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -1635,157 +1651,73 @@ msgstr "Gỡ"
 msgid "Purge Filters"
 msgstr "Bộ lọc gỡ"
 
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Thiết bị (tên máy chủ)"
-
 #: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Tên máy chủ của Thiết bị này."
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Receiver Name"
-msgstr "Tên bộ thu"
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "Tên của Bộ thu luồng này."
+#, php-format
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "Đã xóa %s bản ghi số liệu luồng không được nhận trong hơn %s."
 
 #: stream_devices.php
 msgid "Received By"
 msgstr "Được nhận bởi"
 
-#: stream_devices.php
-msgid "The Data Collector that last received data from this sender."
-msgstr "Trình thu thập dữ liệu nhận dữ liệu gần nhất từ bên gửi này."
-
-#: stream_devices.php
-msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
-msgstr "Trình thu thập dữ liệu của Thiết bị Cacti.  Thiết bị luồng tự chuyển sang Trình thu thập dữ liệu nhận dữ liệu của nó."
-
-#: stream_devices.php
-msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
-msgstr "Thiết bị có đang chuyển sang Trình thu thập dữ liệu khác hay cần được chú ý vì các Trình thu thập dữ liệu nhận nó không thống nhất.  Di chuột để xem chi tiết."
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "ID"
-
-#: stream_devices.php stream_metrics.php
-msgid "The Cacti Device ID of this Device."
-msgstr "ID thiết bị Cacti của Thiết bị này."
-
-#: stream_devices.php
-msgid "Device Tags"
-msgstr "Thẻ thiết bị"
-
-#: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "Các thẻ thiết bị do người dùng định nghĩa đã phát hiện."
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "Tên bộ thu"
 
 #: stream_devices.php stream_providers.php
 msgid "Records"
 msgstr "Bản ghi"
 
 #: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "Số bản ghi được lưu trữ mỗi khoảng thời gian."
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "Các lớp"
-
-#: stream_devices.php
-msgid "The number of current classes stored per interval."
-msgstr "Số lớp hiện tại được lưu trữ mỗi khoảng thời gian."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_receivers.php
-msgid "Metrics"
-msgstr "Số liệu"
-
-#: stream_devices.php
-#, fuzzy
-#| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
-msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
-msgstr "Số chỉ số hiện tại được lưu trữ mỗi khoảng thời gian, và số chỉ số không được Mẫu đồ thị nào sử dụng, được liệt kê trong Luồng dữ liệu > Số liệu."
-
-#: stream_devices.php
-msgid "Class Names"
-msgstr "Tên lớp"
-
-#: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "Các tên lớp được cấp cho Bộ thu."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed"
-msgstr "Quan sát lần cuối"
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Lần cuối cùng Nhà cung cấp luồng này chèn bản ghi vào Cacti."
-
-#: stream_devices.php
-msgid "Link"
-msgstr "Liên kết"
-
-#: stream_devices.php
-msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
-msgstr "Liên kết bên gửi với một thiết bị hiện có, chẳng hạn một bộ định tuyến được thăm dò qua SNMP đồng thời cũng truyền dữ liệu đo xa, hoặc tách nó."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "Streams"
-msgstr "Luồng"
-
-#: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "Thiết bị chưa có trong Cacti"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "Thiết bị đã có trong Cacti"
+#, php-format
+msgid "Sender %s detached."
+msgstr "Đã tách bên gửi %s."
 
 #: stream_devices.php
 #, php-format
-msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
-msgstr "Các thiết bị %s khớp với bên gửi này nên dữ liệu của nó không được lưu.  Hãy liên kết nó với một trong số đó."
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "Đã liên kết bên gửi %s.  Thiết bị của nó nhận các truy vấn dữ liệu của bên gửi cùng với dữ liệu tiếp theo."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Set/Refresh Filters"
+msgstr "Đặt / Làm mới Bộ lọc"
 
 #: stream_devices.php
 msgid "Several Devices Match"
 msgstr "Nhiều thiết bị khớp"
 
 #: stream_devices.php
-#, fuzzy
-#| msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
-msgid "A new Device for this sender is created on the Data Collector that receives it."
-msgstr "Trình thu thập dữ liệu của Thiết bị Cacti.  Thiết bị luồng tự chuyển sang Trình thu thập dữ liệu nhận dữ liệu của nó."
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "Ngừng lưu dữ liệu của bên gửi này trên thiết bị của nó.  Bên gửi sẽ không được liên kết lại với thiết bị; khi tự động hóa thiết bị được bật, dữ liệu tiếp theo của nó sẽ tạo một thiết bị luồng riêng.  Thiết bị giữ lại các đồ thị và nguồn dữ liệu mà bên gửi đã cung cấp, và chúng sẽ ngừng nhận.  Bộ thu cần tối đa năm phút để nhận biết."
+
+#: stream_devices.php
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "Lưu dữ liệu của bên gửi này trên một thiết bị hiện có không phải thiết bị luồng, chẳng hạn một bộ định tuyến được thăm dò qua SNMP đồng thời cũng truyền dữ liệu đo xa.  Thiết bị giữ nguyên mẫu thiết bị, phương thức kiểm tra khả dụng và trình thu thập dữ liệu của nó, và nhận các truy vấn dữ liệu của mẫu thiết bị của bên gửi cùng với dữ liệu tiếp theo.  Bộ thu cần tối đa năm phút để nhận biết.  Thiết bị luồng mà bên gửi cung cấp dữ liệu cho đến nay sẽ ngừng nhận và sau đó có thể bị xóa."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "Streams"
+msgstr "Luồng"
 
 #: stream_devices.php
 msgid "Telemetry Silent"
 msgstr "Dữ liệu đo xa im lặng"
 
-#: stream_devices.php
-#, fuzzy, php-format
-#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
-msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
-msgstr "Không nhận được gì trong %s.  Poller vẫn quyết định thiết bị có hoạt động hay không."
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "ID thiết bị Cacti của Thiết bị này."
 
 #: stream_devices.php
-#, php-format
-msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
-msgstr ""
+msgid "The Class Names being fed to the Receiver."
+msgstr "Các tên lớp được cấp cho Bộ thu."
 
 #: stream_devices.php
-#, fuzzy, php-format
-#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
-msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
-msgstr "Không nhận được gì trong %s.  Poller vẫn quyết định thiết bị có hoạt động hay không."
+msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgstr "Trình thu thập dữ liệu của Thiết bị Cacti.  Thiết bị luồng tự chuyển sang Trình thu thập dữ liệu nhận dữ liệu của nó."
 
 #: stream_devices.php
-msgid "Attached, Received Elsewhere"
-msgstr "Đã liên kết, nhận ở nơi khác"
+msgid "The Data Collector that last received data from this sender."
+msgstr "Trình thu thập dữ liệu nhận dữ liệu gần nhất từ bên gửi này."
 
 #: stream_devices.php
 #, php-format
@@ -1793,59 +1725,53 @@ msgid "The Device is polled by %s, and its sender reports to %s.  Its data is st
 msgstr "Thiết bị được thăm dò bởi %s, và bên gửi của nó báo cáo đến %s.  Dữ liệu của nó vẫn được lưu, nhưng nếu %s không thể kết nối tới máy chủ chính, dữ liệu sẽ bị mất cho đến khi kết nối được.  Hãy trỏ bên gửi đến trình thu thập dữ liệu của chính thiết bị để tránh điều đó."
 
 #: stream_devices.php
-msgid "Attached"
-msgstr "Đã liên kết"
+msgid "The Device to store the sender's data on."
+msgstr "Thiết bị để lưu dữ liệu của bên gửi."
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Tên máy chủ của Thiết bị này."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Lần cuối cùng Nhà cung cấp luồng này chèn bản ghi vào Cacti."
+
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Tên của Bộ thu luồng này."
+
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "Số lớp hiện tại được lưu trữ mỗi khoảng thời gian."
+
+#: stream_devices.php
+#, fuzzy
+msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
+msgstr "Số chỉ số hiện tại được lưu trữ mỗi khoảng thời gian, và số chỉ số không được Mẫu đồ thị nào sử dụng, được liệt kê trong Luồng dữ liệu > Số liệu."
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "Số bản ghi được lưu trữ mỗi khoảng thời gian."
+
+#: stream_devices.php
+msgid "The sender is no longer reporting."
+msgstr "Bên gửi không còn báo cáo nữa."
 
 #: stream_devices.php
 msgid "The sender's data is stored on this polled Device."
 msgstr "Dữ liệu của bên gửi được lưu trên thiết bị được thăm dò này."
 
 #: stream_devices.php
-#, php-format
-msgid "%s values discarded, the last %s ago"
-msgstr "Đã loại bỏ %s giá trị, lần cuối cách đây %s"
+msgid "The user defined Device Tags detected."
+msgstr "Các thẻ thiết bị do người dùng định nghĩa đã phát hiện."
 
 #: stream_devices.php
-#, fuzzy, php-format
-#| msgid "Template"
-msgid "%d No Template"
-msgstr "Mẫu"
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "Thiết bị có đang chuyển sang Trình thu thập dữ liệu khác hay cần được chú ý vì các Trình thu thập dữ liệu nhận nó không thống nhất.  Di chuột để xem chi tiết."
 
-#: stream_devices.php
-msgid "Metrics no Graph Template uses"
-msgstr "Chỉ số không được Mẫu đồ thị nào sử dụng"
-
-#: stream_devices.php
-#, fuzzy, php-format
-#| msgid "Ignored"
-msgid "%d Ignored"
-msgstr "Đã bỏ qua"
-
-#: stream_devices.php
-msgid "Metrics ignored on Data Streams > All Metrics"
-msgstr ""
-
-#: stream_devices.php
-msgid "Detach from its Device"
-msgstr "Tách khỏi thiết bị của nó"
-
-#: stream_devices.php
-msgid "Link to an existing Device"
-msgstr "Liên kết với một thiết bị hiện có"
-
-#: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "Không tìm thấy thiết bị luồng"
-
-#: stream_metrics.php
-#, fuzzy
-#| msgid "Field Name"
-msgid "Field"
-msgstr "Tên trường"
-
-#: stream_metrics.php
-msgid "Template"
-msgstr "Mẫu"
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "Data Source Type"
+msgstr "Kiểu nguồn dữ liệu"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -1856,76 +1782,70 @@ msgid "Device ID"
 msgstr "ID thiết bị"
 
 #: stream_metrics.php
-msgid "Interval"
-msgstr "Khoảng thời gian"
-
-#: stream_metrics.php
-msgid "The stream interval provided by the stream provider."
-msgstr "Khoảng thời gian luồng do nhà cung cấp luồng cung cấp."
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Data Source Type"
-msgstr "Kiểu nguồn dữ liệu"
-
-#: stream_metrics.php
-msgid "The storage type for the Data Source provided by the stream provider."
-msgstr "Kiểu lưu trữ của nguồn dữ liệu do nhà cung cấp luồng cung cấp."
-
-#: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "Lớp dữ liệu của chỉ số."
-
-#: stream_metrics.php
-msgid "Index"
-msgstr "Chỉ mục"
-
-#: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "Chỉ mục lớp của chỉ số này."
+#, fuzzy
+msgid "Field"
+msgstr "Tên trường"
 
 #: stream_metrics.php stream_metrics_inbound.php
 msgid "Field Name"
 msgstr "Tên trường"
 
 #: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "Tên trường của chỉ số này."
+msgid "Index"
+msgstr "Chỉ mục"
+
+#: stream_metrics.php
+msgid "Interval"
+msgstr "Khoảng thời gian"
+
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "No Stream Metrics Found"
+msgstr "Không tìm thấy chỉ số luồng"
 
 #: stream_metrics.php
 msgid "Tags"
 msgstr "Thẻ"
 
 #: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "Các thẻ do chỉ số này cung cấp."
+msgid "Template"
+msgstr "Mẫu"
 
 #: stream_metrics.php
-msgid "Value"
-msgstr "Giá trị"
+msgid "The Class Index of this Metric."
+msgstr "Chỉ mục lớp của chỉ số này."
+
+#: stream_metrics.php
+msgid "The Data Class for the Metric."
+msgstr "Lớp dữ liệu của chỉ số."
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "Tên trường của chỉ số này."
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "Các thẻ do chỉ số này cung cấp."
 
 #: stream_metrics.php
 msgid "The Value that was stored for the Metric."
 msgstr "Giá trị đã được lưu cho chỉ số."
 
 #: stream_metrics.php
+msgid "The storage type for the Data Source provided by the stream provider."
+msgstr "Kiểu lưu trữ của nguồn dữ liệu do nhà cung cấp luồng cung cấp."
+
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "Khoảng thời gian luồng do nhà cung cấp luồng cung cấp."
+
+#: stream_metrics.php
+msgid "Value"
+msgstr "Giá trị"
+
+#: stream_metrics.php
 #, fuzzy
-#| msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
 msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates, or whether it is ignored on Data Streams > All Metrics.  The Stream poller checks new metrics once a polling cycle."
 msgstr "Có Mẫu đồ thị nào lưu trữ chỉ số này hay không, và mẫu đó có được liên kết với nhà cung cấp trong Luồng dữ liệu > Mẫu hay không.  Poller luồng kiểm tra các chỉ số mới một lần mỗi chu kỳ thăm dò."
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "No Stream Metrics Found"
-msgstr "Không tìm thấy chỉ số luồng"
-
-#: stream_metrics_inbound.php
-#, fuzzy
-#| msgid "Ignored"
-msgid "Ignore"
-msgstr "Đã bỏ qua"
-
-#: stream_metrics_inbound.php
-msgid "Stop Ignoring"
-msgstr ""
 
 #: stream_metrics_inbound.php
 msgid "Click 'Continue' to ignore the following Metric on every Device.  It is shown as an Ignored Data Source instead of No Graph Template."
@@ -1934,42 +1854,20 @@ msgstr[0] ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
-#| msgid "Click 'Continue' to Delete the following Stream Provider."
-#| msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgid "Click 'Continue' to stop ignoring the following Metric."
 msgid_plural "Click 'Continue' to stop ignoring the following Metrics."
 msgstr[0] "Nhấp vào 'Tiếp tục' để xóa Nhà cung cấp luồng sau."
 
 #: stream_metrics_inbound.php
-msgid "The provider that sends this metric, whichever Receiver it arrives on."
+msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
 msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "The Data Class of the metric, such as a Telegraf measurement."
-msgstr ""
-
-#: stream_metrics_inbound.php
-#, fuzzy
-#| msgid "The Field Name for this Metric."
-msgid "The Field Name of the metric."
-msgstr "Tên trường của chỉ số này."
 
 #: stream_metrics_inbound.php
 msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
 msgstr ""
 
 #: stream_metrics_inbound.php
-#, fuzzy
-#| msgid "The storage type for the Data Source provided by the stream provider."
-msgid "The storage type the provider gives the metric."
-msgstr "Kiểu lưu trữ của nguồn dữ liệu do nhà cung cấp luồng cung cấp."
-
-#: stream_metrics_inbound.php
 msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "Instances"
 msgstr ""
 
 #: stream_metrics_inbound.php
@@ -1978,194 +1876,44 @@ msgstr ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
-#| msgid "The Class Index of this Metric."
+msgid "Ignore"
+msgstr "Đã bỏ qua"
+
+#: stream_metrics_inbound.php
+msgid "Instances"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Stop Ignoring"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "The Data Class of the metric, such as a Telegraf measurement."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+msgid "The Field Name of the metric."
+msgstr "Tên trường của chỉ số này."
+
+#: stream_metrics_inbound.php
+#, fuzzy
 msgid "The last time any sender reported this metric."
 msgstr "Chỉ mục lớp của chỉ số này."
 
 #: stream_metrics_inbound.php
-msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
+msgid "The provider that sends this metric, whichever Receiver it arrives on."
 msgstr ""
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "Vô hiệu hóa"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "Bật"
-
-#: stream_providers.php
-#, php-format
-msgid "The %s Provider cannot receive data over %s."
-msgstr "Nhà cung cấp %s không thể nhận dữ liệu qua %s."
+#: stream_metrics_inbound.php
+#, fuzzy
+msgid "The storage type the provider gives the metric."
+msgstr "Kiểu lưu trữ của nguồn dữ liệu do nhà cung cấp luồng cung cấp."
 
 #: stream_providers.php
 #, php-format
 msgid "%d Stream Receivers of this Provider were disabled: only hashes of their HTTP/HTTPS credentials are kept, and a broker needs the credentials themselves.  Enter them again under Data Streams > Receivers."
 msgstr ""
-
-#: stream_providers.php
-msgid "Click 'Continue' to Delete the following Stream Provider."
-msgid_plural "Click 'Continue' to Delete all following Stream Providers."
-msgstr[0] "Nhấp vào 'Tiếp tục' để xóa Nhà cung cấp luồng sau."
-
-#: stream_providers.php
-msgid "Delete Stream Provider"
-msgid_plural "Delete Stream Providers"
-msgstr[0] "Xóa nhà cung cấp luồng"
-
-#: stream_providers.php
-msgid "Click 'Continue' to Disable the following Stream Provider."
-msgid_plural "Click 'Continue' to Disable all following Stream Providers."
-msgstr[0] "Nhấp vào 'Tiếp tục' để tắt Nhà cung cấp luồng sau."
-
-#: stream_providers.php
-msgid "Disable Stream Provider"
-msgid_plural "Disable Stream Providers"
-msgstr[0] "Vô hiệu hóa nhà cung cấp luồng"
-
-#: stream_providers.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "Nhấp vào 'Tiếp tục' để bật Nhà cung cấp luồng sau."
-
-#: stream_providers.php
-msgid "Enable Stream Provider"
-msgid_plural "Enable Stream Providers"
-msgstr[0] "Bật nhà cung cấp luồng"
-
-#: stream_providers.php stream_receivers.php
-msgid "Provider Name"
-msgstr "Tên nhà cung cấp"
-
-#: stream_providers.php stream_receivers.php
-msgid "The Name for this Provider."
-msgstr "Tên của Nhà cung cấp này."
-
-#: stream_providers.php stream_receivers.php
-msgid "New Stream Provider"
-msgstr "Nhà cung cấp luồng mới"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "Plugin nhà cung cấp dùng để xử lý dữ liệu đến."
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
-
-#: stream_providers.php
-msgid "Tasmota"
-msgstr "Tasmota"
-
-#: stream_providers.php
-msgid "Shelly"
-msgstr "Shelly"
-
-#: stream_providers.php
-msgid "Zigbee2MQTT"
-msgstr "Zigbee2MQTT"
-
-#: stream_providers.php
-msgid "ESPHome"
-msgstr "ESPHome"
-
-#: stream_providers.php
-msgid "Sparkplug B"
-msgstr "Sparkplug B"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "Phương thức"
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "Phương thức bộ thu này dùng để nhận dữ liệu."
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enabled"
-msgstr "Bật"
-
-#: stream_providers.php stream_receivers.php
-msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "Nếu bạn muốn tạm thời vô hiệu hóa tất cả các luồng từ nhà cung cấp này, hãy bỏ chọn hộp kiểm này."
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Classes Observed"
-msgstr "Số lớp quan sát được"
-
-#: stream_providers.php stream_receivers.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "Số lượng Lớp quan sát từ Nhà cung cấp luồng này."
-
-#: stream_providers.php
-msgid "Number of Feeds Observed"
-msgstr "Số nguồn cấp quan sát được"
-
-#: stream_providers.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Số nguồn cấp hiện đang đi vào Nhà cung cấp luồng này."
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Data Sources Created"
-msgstr "Số lượng nguồn dữ liệu được tạo"
-
-#: stream_providers.php stream_receivers.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "Số lượng Nguồn dữ liệu được ánh xạ tới Nhà cung cấp luồng này."
-
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed Active"
-msgstr "Hoạt động quan sát lần cuối"
-
-#: stream_providers.php stream_receivers.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "Lần cuối Nhà cung cấp luồng này nhận được dữ liệu."
-
-#: stream_providers.php
-#, php-format
-msgid "Stream Provider [edit: %s]"
-msgstr "Nhà cung cấp luồng [sửa: %s]"
-
-#: stream_providers.php
-msgid "Stream Provider [new]"
-msgstr "Nhà cung cấp luồng [mới]"
-
-#: stream_providers.php stream_receivers.php
-msgid "In Use"
-msgstr "Đang sử dụng"
-
-#: stream_providers.php
-msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
-msgstr ""
-
-#: stream_providers.php
-msgid "The name of this Stream Provider."
-msgstr "Tên của Nhà cung cấp luồng này."
-
-#: stream_providers.php
-msgid "The Provider id"
-msgstr "ID nhà cung cấp"
-
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "Có thể xóa"
-
-#: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "Các nhà cung cấp đang được sử dụng không thể bị xóa.  Các nhà cung cấp đang sử dụng không thể được gỡ bỏ.  Xóa Biểu đồ luồng trước khi xóa Nhà cung cấp."
-
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "Nhà cung cấp luồng này có được bật không?"
 
 #: stream_providers.php stream_receivers.php
 msgid "Built-in"
@@ -2176,205 +1924,212 @@ msgid "Built-in Providers can not be Deleted."
 msgstr "Nhà cung cấp tích hợp không thể bị xóa."
 
 #: stream_providers.php
+msgid "Click 'Continue' to Delete the following Stream Provider."
+msgid_plural "Click 'Continue' to Delete all following Stream Providers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để xóa Nhà cung cấp luồng sau."
+
+#: stream_providers.php
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để tắt Nhà cung cấp luồng sau."
+
+#: stream_providers.php
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để bật Nhà cung cấp luồng sau."
+
+#: stream_providers.php
+msgid "Collectd"
+msgstr "Collectd"
+
+#: stream_providers.php stream_receivers.php
+msgid "Deletable"
+msgstr "Có thể xóa"
+
+#: stream_providers.php
+msgid "Delete Stream Provider"
+msgid_plural "Delete Stream Providers"
+msgstr[0] "Xóa nhà cung cấp luồng"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Vô hiệu hóa"
+
+#: stream_providers.php
+msgid "Disable Stream Provider"
+msgid_plural "Disable Stream Providers"
+msgstr[0] "Vô hiệu hóa nhà cung cấp luồng"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Bật"
+
+#: stream_providers.php
+msgid "Enable Stream Provider"
+msgid_plural "Enable Stream Providers"
+msgstr[0] "Bật nhà cung cấp luồng"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enabled"
+msgstr "Bật"
+
+#: stream_providers.php
 msgid "Feeds"
 msgstr "Nguồn cấp"
 
+#: stream_providers.php stream_receivers.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "Nếu bạn muốn tạm thời vô hiệu hóa tất cả các luồng từ nhà cung cấp này, hãy bỏ chọn hộp kiểm này."
+
+#: stream_providers.php stream_receivers.php
+msgid "In Use"
+msgstr "Đang sử dụng"
+
 #: stream_providers.php
-msgid "The number of feeds that are leverating this Stream Provider."
-msgstr "Số lượng nguồn cấp dữ liệu đang tận dụng Nhà cung cấp luồng này."
+msgid "Is this Stream Provider Enabled?"
+msgstr "Nhà cung cấp luồng này có được bật không?"
+
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed Active"
+msgstr "Hoạt động quan sát lần cuối"
+
+#: stream_providers.php
+msgid "Method"
+msgstr "Phương thức"
+
+#: stream_providers.php stream_receivers.php
+msgid "New Stream Provider"
+msgstr "Nhà cung cấp luồng mới"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "Không"
+
+#: stream_providers.php
+msgid "No Stream Providers Found"
+msgstr "Không tìm thấy nhà cung cấp luồng"
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Classes Observed"
+msgstr "Số lớp quan sát được"
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Data Sources Created"
+msgstr "Số lượng nguồn dữ liệu được tạo"
+
+#: stream_providers.php
+msgid "Number of Feeds Observed"
+msgstr "Số nguồn cấp quan sát được"
+
+#: stream_providers.php
+msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
+msgstr ""
+
+#: stream_providers.php stream_receivers.php
+msgid "Provider Name"
+msgstr "Tên nhà cung cấp"
+
+#: stream_providers.php
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Các nhà cung cấp đang được sử dụng không thể bị xóa.  Các nhà cung cấp đang sử dụng không thể được gỡ bỏ.  Xóa Biểu đồ luồng trước khi xóa Nhà cung cấp."
+
+#: stream_providers.php
+msgid "Shelly"
+msgstr "Shelly"
+
+#: stream_providers.php
+msgid "Sparkplug B"
+msgstr "Sparkplug B"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
+
+#: stream_providers.php
+#, php-format
+msgid "Stream Provider [edit: %s]"
+msgstr "Nhà cung cấp luồng [sửa: %s]"
+
+#: stream_providers.php
+msgid "Stream Provider [new]"
+msgstr "Nhà cung cấp luồng [mới]"
+
+#: stream_providers.php
+msgid "Tasmota"
+msgstr "Tasmota"
+
+#: stream_providers.php
+msgid "Telegraf"
+msgstr "Telegraf"
+
+#: stream_providers.php
+#, php-format
+msgid "The %s Provider cannot receive data over %s."
+msgstr "Nhà cung cấp %s không thể nhận dữ liệu qua %s."
+
+#: stream_providers.php stream_receivers.php
+msgid "The Name for this Provider."
+msgstr "Tên của Nhà cung cấp này."
+
+#: stream_providers.php
+msgid "The Provider id"
+msgstr "ID nhà cung cấp"
+
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "Plugin nhà cung cấp dùng để xử lý dữ liệu đến."
+
+#: stream_providers.php stream_receivers.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "Lần cuối Nhà cung cấp luồng này nhận được dữ liệu."
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "Phương thức bộ thu này dùng để nhận dữ liệu."
+
+#: stream_providers.php
+msgid "The name of this Stream Provider."
+msgstr "Tên của Nhà cung cấp luồng này."
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Số lượng Nguồn dữ liệu được ánh xạ tới Nhà cung cấp luồng này."
 
 #: stream_providers.php
 msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
 msgstr "Số thiết bị được thêm trong phút vừa qua cho Nhà cung cấp luồng này."
 
 #: stream_providers.php
-msgid "The number of records that were inserted in the last minute for this Stream Provider."
-msgstr "Số bản ghi được thêm trong phút vừa qua cho Nhà cung cấp luồng này."
-
-#: stream_providers.php
 msgid "The number of Graphs Templates using this Provider."
 msgstr "Số lượng Mẫu đồ thị sử dụng Nhà cung cấp này."
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "No"
-msgstr "Không"
+#: stream_providers.php stream_receivers.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Số lượng Lớp quan sát từ Nhà cung cấp luồng này."
+
+#: stream_providers.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Số nguồn cấp hiện đang đi vào Nhà cung cấp luồng này."
+
+#: stream_providers.php
+msgid "The number of feeds that are leverating this Stream Provider."
+msgstr "Số lượng nguồn cấp dữ liệu đang tận dụng Nhà cung cấp luồng này."
+
+#: stream_providers.php
+msgid "The number of records that were inserted in the last minute for this Stream Provider."
+msgstr "Số bản ghi được thêm trong phút vừa qua cho Nhà cung cấp luồng này."
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Có"
 
 #: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "Không tìm thấy nhà cung cấp luồng"
-
-#: stream_receivers.php
-#, php-format
-msgid "%s is not an address or a network in CIDR notation."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The API Key may be at most 1024 characters long."
-msgstr ""
-
-#: stream_receivers.php
-#, fuzzy
-#| msgid "User Password"
-msgid "Password"
-msgstr "Mật khẩu người dùng"
-
-#: stream_receivers.php
-#, php-format
-msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
-msgstr ""
-
-#: stream_receivers.php
-#, php-format
-msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
-msgstr ""
-
-#: stream_receivers.php
-#, fuzzy, php-format
-msgid "The Stream Receiver was saved disabled.  %s"
-msgstr "Bộ thu luồng [sửa: %s]"
-
-#: stream_receivers.php
-#, php-format
-msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
-msgstr ""
-
-#: stream_receivers.php
-msgid "Click 'Continue' to delete the following Stream Receiver."
-msgid_plural "Click 'Continue' to delete all following Stream Receivers."
-msgstr[0] "Nhấp vào 'Tiếp tục' để xóa Bộ thu luồng sau."
-
-#: stream_receivers.php
-msgid "Delete Stream Receiver"
-msgid_plural "Delete Stream Receiver"
-msgstr[0] "Xóa bộ thu luồng"
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Disable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "Nhấp vào 'Tiếp tục' để tắt Bộ thu luồng sau."
-
-#: stream_receivers.php
-msgid "Disable Stream Receiver"
-msgid_plural "Disable Stream Receiver"
-msgstr[0] "Vô hiệu hóa bộ thu luồng"
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Enable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "Nhấp vào 'Tiếp tục' để bật Bộ thu luồng sau."
-
-#: stream_receivers.php
-msgid "Enable Stream Receiver"
-msgid_plural "Enable Stream Receivers"
-msgstr[0] "Bật bộ thu luồng"
-
-#: stream_receivers.php
-msgid "Poller Name"
-msgstr "Tên Poller"
-
-#: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Poller Cacti sẽ chạy dịch vụ Bộ thu luồng."
-
-#: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Nhà cung cấp luồng gửi dữ liệu đến Cacti"
-
-#: stream_receivers.php
-msgid "Server Name"
-msgstr "Tên máy chủ"
-
-#: stream_receivers.php
-msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
-msgstr "Tên máy chủ cần kết nối tới.  Với bộ thu UDP, đây là địa chỉ cục bộ để lắng nghe; 0.0.0.0 lắng nghe trên mọi địa chỉ IPv4 và :: trên mọi địa chỉ."
-
-#: stream_receivers.php
-msgid "Port Number"
-msgstr "Số cổng"
-
-#: stream_receivers.php
-msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
-msgstr "Cổng máy chủ cần kết nối tới.  Với bộ thu UDP, đây là cổng để lắng nghe; statsd dùng 8125."
-
-#: stream_receivers.php
-msgid "Authentication Method"
-msgstr ""
-
-#: stream_receivers.php
-msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
-msgstr ""
-
-#: stream_receivers.php
-msgid "User Name"
-msgstr "Tên người dùng"
-
-#: stream_receivers.php
-msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
-msgstr ""
-
-#: stream_receivers.php
-msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Use TLS"
-msgstr ""
-
-#: stream_receivers.php
-msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
-msgstr ""
-
-#: stream_receivers.php
-#, fuzzy
-#| msgid "No Device"
-msgid "Allowed Devices"
-msgstr "Không có thiết bị"
-
-#: stream_receivers.php
-msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
-msgstr ""
-
-#: stream_receivers.php
-#, fuzzy
-#| msgid "Address Networks"
-msgid "Allowed Networks"
-msgstr "Mạng địa chỉ"
-
-#: stream_receivers.php
-msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Connection Topic"
-msgstr "Chủ đề kết nối"
-
-#: stream_receivers.php
-msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
-msgstr "Với MQTT, đây là chủ đề; bộ thu đăng ký <topic>/#.  Với AMQP, đây là exchange; bộ thu liên kết hàng đợi của nó với exchange bằng #."
-
-#: stream_receivers.php
-msgid "collectd Sends Rates"
-msgstr "collectd gửi tốc độ"
-
-#: stream_receivers.php
-msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
-msgstr "Chọn khi tùy chọn StoreRates của collectd là true cho bộ thu này, để bộ đếm đến dưới dạng tốc độ mỗi giây.  Mặc định của collectd là false cho write_http và AMQP, và true cho MQTT."
-
-#: stream_receivers.php
-msgid "Flush Interval"
-msgstr "Khoảng thời gian đẩy dữ liệu"
-
-#: stream_receivers.php
-msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
-msgstr "Tần suất các giá trị statsd được tổng hợp và lưu trữ, giống flushInterval của daemon statsd.  Hãy khớp với Hồ sơ nguồn dữ liệu, 1 phút cho các Mẫu thiết bị luồng.  Thay vào đó, các bộ thu HTTP/HTTPS đẩy dữ liệu mỗi chu kỳ thăm dò."
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
 
 #: stream_receivers.php
 #, php-format
@@ -2382,20 +2137,151 @@ msgid "%d Seconds"
 msgstr "%d giây"
 
 #: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "Số lượng chỉ số quan sát được"
+#, php-format
+msgid "%s is not an address or a network in CIDR notation."
+msgstr ""
 
 #: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "Số lượng Chỉ số quan sát được từ Nhà cung cấp luồng này."
+#, fuzzy
+msgid "Allowed Devices"
+msgstr "Không có thiết bị"
+
+#: stream_receivers.php
+#, fuzzy
+msgid "Allowed Networks"
+msgstr "Mạng địa chỉ"
+
+#: stream_receivers.php
+msgid "Authentication Method"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "Chọn khi tùy chọn StoreRates của collectd là true cho bộ thu này, để bộ đếm đến dưới dạng tốc độ mỗi giây.  Mặc định của collectd là false cho write_http và AMQP, và true cho MQTT."
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để tắt Bộ thu luồng sau."
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để bật Bộ thu luồng sau."
+
+#: stream_receivers.php
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "Nhấp vào 'Tiếp tục' để xóa Bộ thu luồng sau."
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "Chủ đề kết nối"
+
+#: stream_receivers.php
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "Xóa bộ thu luồng"
+
+#: stream_receivers.php
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "Vô hiệu hóa bộ thu luồng"
+
+#: stream_receivers.php
+msgid "Enable Stream Receiver"
+msgid_plural "Enable Stream Receivers"
+msgstr[0] "Bật bộ thu luồng"
+
+#: stream_receivers.php
+#, php-format
+msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "Khoảng thời gian đẩy dữ liệu"
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+msgstr ""
+
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "Với MQTT, đây là chủ đề; bộ thu đăng ký <topic>/#.  Với AMQP, đây là exchange; bộ thu liên kết hàng đợi của nó với exchange bằng #."
+
+#: stream_receivers.php
+msgid "Graph Templates"
+msgstr "Mẫu đồ thị"
+
+#: stream_receivers.php
+msgid "Graphs Using"
+msgstr "Đồ thị sử dụng"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "Tần suất các giá trị statsd được tổng hợp và lưu trữ, giống flushInterval của daemon statsd.  Hãy khớp với Hồ sơ nguồn dữ liệu, 1 phút cho các Mẫu thiết bị luồng.  Thay vào đó, các bộ thu HTTP/HTTPS đẩy dữ liệu mỗi chu kỳ thăm dò."
+
+#: stream_receivers.php
+msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
+msgstr ""
+
+#: stream_receivers.php
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Nếu Bộ thu được tích hợp sẵn, bạn không thể xóa Bộ thu đó.  Nó có thể được chỉnh sửa, nhưng không bị xóa."
+
+#: stream_receivers.php
+msgid "Is this Stream Receiver Enabled?"
+msgstr "Bộ thu luồng này có được bật không?"
+
+#: stream_receivers.php
+msgid "Mapped Metrics"
+msgstr "Số liệu được ánh xạ"
+
+#: stream_receivers.php
+msgid "No Stream Receivers"
+msgstr "Không có bộ thu luồng"
 
 #: stream_receivers.php
 msgid "Number of Devices Observed"
 msgstr "Số lượng thiết bị quan sát được"
 
 #: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "Số thiết bị hiện đang đi vào Nhà cung cấp luồng này."
+msgid "Number of Metrics Observed"
+msgstr "Số lượng chỉ số quan sát được"
+
+#: stream_receivers.php
+msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+msgid "Password"
+msgstr "Mật khẩu người dùng"
+
+#: stream_receivers.php
+msgid "Poller Name"
+msgstr "Tên Poller"
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "Số cổng"
+
+#: stream_receivers.php
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Không thể xóa các nhà cung cấp đang được sử dụng.  Đang sử dụng được định nghĩa là được tham chiếu bởi Biểu đồ hoặc Mẫu đồ thị."
+
+#: stream_receivers.php
+msgid "Server Name"
+msgstr "Tên máy chủ"
+
+#: stream_receivers.php
+msgid "Stream Feed Stopped — Graphs Will Not Update Until Resolved"
+msgstr ""
 
 #: stream_receivers.php
 #, php-format
@@ -2407,137 +2293,140 @@ msgid "Stream Receiver [new]"
 msgstr "Bộ thu luồng [mới]"
 
 #: stream_receivers.php
-#, php-format
-msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
+msgid "The API Key may be at most 1024 characters long."
 msgstr ""
 
 #: stream_receivers.php
-msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Poller Cacti sẽ chạy dịch vụ Bộ thu luồng."
+
+#: stream_receivers.php
+msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
 msgstr ""
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "Không thể xóa các nhà cung cấp đang được sử dụng.  Đang sử dụng được định nghĩa là được tham chiếu bởi Biểu đồ hoặc Mẫu đồ thị."
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Nhà cung cấp luồng gửi dữ liệu đến Cacti"
 
 #: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "Bộ thu luồng này có được bật không?"
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "Bộ thu luồng [sửa: %s]"
 
 #: stream_receivers.php
-msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
+msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
 msgstr ""
-
-#: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "Nếu Bộ thu được tích hợp sẵn, bạn không thể xóa Bộ thu đó.  Nó có thể được chỉnh sửa, nhưng không bị xóa."
-
-#: stream_receivers.php
-msgid "The number of Graphs using this Provider."
-msgstr "Số lượng Đồ thị sử dụng Nhà cung cấp này."
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "Số lớp mà Bộ thu này đang nhận."
-
-#: stream_receivers.php
-msgid "The number of Metrics being received by this Receiver."
-msgstr "Số chỉ số mà Bộ thu này đang nhận."
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "Đồ thị sử dụng"
-
-#: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "Số liệu được ánh xạ"
 
 #: stream_receivers.php
 msgid "The number of Class Metrics Mapped to a Cacti Data Source."
 msgstr "Số lượng chỉ số lớp được ánh xạ tới nguồn dữ liệu Cacti."
 
 #: stream_receivers.php
-msgid "Graph Templates"
-msgstr "Mẫu đồ thị"
+msgid "The number of Classes being received by this Receiver."
+msgstr "Số lớp mà Bộ thu này đang nhận."
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Số thiết bị hiện đang đi vào Nhà cung cấp luồng này."
 
 #: stream_receivers.php
 msgid "The number of Graphs Templates using this Receiver."
 msgstr "Số lượng Mẫu đồ thị sử dụng Bộ thu này."
 
 #: stream_receivers.php
+msgid "The number of Graphs using this Provider."
+msgstr "Số lượng Đồ thị sử dụng Nhà cung cấp này."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Số chỉ số mà Bộ thu này đang nhận."
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Số lượng Chỉ số quan sát được từ Nhà cung cấp luồng này."
+
+#: stream_receivers.php
+msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "Tên máy chủ cần kết nối tới.  Với bộ thu UDP, đây là địa chỉ cục bộ để lắng nghe; 0.0.0.0 lắng nghe trên mọi địa chỉ IPv4 và :: trên mọi địa chỉ."
+
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "Cổng máy chủ cần kết nối tới.  Với bộ thu UDP, đây là cổng để lắng nghe; statsd dùng 8125."
+
+#: stream_receivers.php
+msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
+msgstr ""
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
+msgstr ""
+
+#: stream_receivers.php
+#, php-format
+msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
+msgstr ""
+
+#: stream_receivers.php
+#, php-format
+msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "Tên người dùng"
+
+#: stream_receivers.php
+msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
+msgstr ""
+
+#: stream_receivers.php
 msgid "Yes, Blocked"
 msgstr ""
 
 #: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "Không có bộ thu luồng"
+msgid "collectd Sends Rates"
+msgstr "collectd gửi tốc độ"
 
 #: stream_rules.php
-msgid "Duplicate"
-msgstr "Nhân bản"
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "Đã cập nhật %d thiết bị luồng."
 
 #: stream_rules.php
-msgid "Apply to Existing Stream Devices"
-msgstr "Áp dụng cho thiết bị luồng hiện có"
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "Còn %d bên gửi khớp, nhưng một quy tắc phía trước đã khớp với chúng trước."
 
 #: stream_rules.php
-msgid "Stream Setting"
-msgstr "Cài đặt luồng"
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (bản sao)"
 
 #: stream_rules.php
-msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
-msgstr "Biến thay thế: |host|, |host:N| (nhóm bắt thứ N của mẫu tên máy chủ), |address|, |provider| và |tag:name|.  Để trống để dùng mặc định của Cacti."
-
-#: stream_rules.php
-msgid "Rule"
-msgstr "Quy tắc"
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Biểu thức chính quy không phân biệt hoa thường mà giá trị thẻ phải khớp.  Để trống để chỉ yêu cầu có thẻ."
 
 #: stream_rules.php
 msgid "A name for this rule."
 msgstr "Tên cho quy tắc này."
 
 #: stream_rules.php
-msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
-msgstr "Các quy tắc được kiểm tra theo thứ tự, và quy tắc đang bật đầu tiên khớp với bên gửi mới sẽ quyết định Thiết bị của nó."
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Thẻ mà bên gửi phải có, chẳng hạn datacenter."
 
 #: stream_rules.php
-msgid "Match"
-msgstr "Khớp"
-
-#: stream_rules.php
-msgid "Only match senders of this provider."
-msgstr "Chỉ khớp bên gửi của nhà cung cấp này."
-
-#: stream_rules.php
-msgid "Any"
-msgstr "Bất kỳ"
-
-#: stream_rules.php
-msgid "Hostname Match"
-msgstr "Khớp tên máy chủ"
-
-#: stream_rules.php
-msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
-msgstr "Cách đọc mẫu tên máy chủ.  Ký tự đại diện dùng * và ?, mỗi ký tự có thể được dùng dưới dạng |host:N|.  Biểu thức chính quy không phân biệt hoa thường và không được neo trừ khi dùng ^ và $."
-
-#: stream_rules.php
-msgid "Any Hostname"
-msgstr "Mọi tên máy chủ"
-
-#: stream_rules.php
-msgid "Wildcard"
-msgstr "Ký tự đại diện"
-
-#: stream_rules.php
-msgid "Regular Expression"
-msgstr "Biểu thức chính quy"
-
-#: stream_rules.php
-msgid "Hostname Pattern"
-msgstr "Mẫu tên máy chủ"
-
-#: stream_rules.php
-msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
-msgstr "Mẫu mà tên máy chủ được báo cáo phải khớp, ví dụ web-* hoặc ^(nyc|lon)-r(\\d+)-."
+msgid "Address"
+msgstr "Địa chỉ"
 
 #: stream_rules.php
 msgid "Address Networks"
@@ -2548,119 +2437,34 @@ msgid "Addresses and CIDR networks, separated by commas or spaces, that the send
 msgstr "Các địa chỉ và mạng CIDR, phân tách bằng dấu phẩy hoặc khoảng trắng, mà bên gửi phải thuộc về.  Với HTTPS, đây là địa chỉ nơi dữ liệu được gửi tới; MQTT và AMQP chỉ cho biết broker của chúng, nên tên máy chủ sẽ được phân giải thay thế."
 
 #: stream_rules.php
-msgid "Tag Name"
-msgstr "Tên thẻ"
+msgid "Any"
+msgstr "Bất kỳ"
 
 #: stream_rules.php
-msgid "A tag the sender must have, such as datacenter."
-msgstr "Thẻ mà bên gửi phải có, chẳng hạn datacenter."
+msgid "Any Hostname"
+msgstr "Mọi tên máy chủ"
 
 #: stream_rules.php
-msgid "Tag Value Pattern"
-msgstr "Mẫu giá trị thẻ"
-
-#: stream_rules.php
-msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
-msgstr "Biểu thức chính quy không phân biệt hoa thường mà giá trị thẻ phải khớp.  Để trống để chỉ yêu cầu có thẻ."
-
-#: stream_rules.php
-msgid "Ignore Sender"
-msgstr "Bỏ qua bên gửi"
-
-#: stream_rules.php
-msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
-msgstr "Không tạo Thiết bị cho các bên gửi khớp.  Dữ liệu của chúng vẫn được nhận và hiển thị trong Luồng dữ liệu."
+msgid "Apply to Existing Stream Devices"
+msgstr "Áp dụng cho thiết bị luồng hiện có"
 
 #: stream_rules.php
 msgid "Attach To Existing Device"
 msgstr "Liên kết với thiết bị hiện có"
 
 #: stream_rules.php
-msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
-msgstr "Lưu dữ liệu của bên gửi trên một thiết bị hiện có không phải thiết bị luồng, chẳng hạn một bộ định tuyến được thăm dò qua SNMP đồng thời cũng truyền dữ liệu đo xa, được tìm theo cột này.  Thiết bị giữ nguyên mẫu thiết bị, phương thức kiểm tra khả dụng và trình thu thập dữ liệu của nó, và nhận các truy vấn dữ liệu của mẫu thiết bị của bên gửi.  Khi nhiều thiết bị khớp, không thiết bị nào được chọn và bên gửi cần được xử lý tại Luồng dữ liệu > Thiết bị.  Khi không có thiết bị nào khớp, một thiết bị mới sẽ được tạo như bên dưới."
-
-#: stream_rules.php
-msgid "No, Use the Attach to Existing Devices Setting"
-msgstr "Không, dùng cài đặt Liên kết với thiết bị hiện có"
-
-#: stream_rules.php
-msgid "Existing Device Name"
-msgstr "Tên thiết bị hiện có"
-
-#: stream_rules.php
-msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
-msgstr "Tên cần tìm.  Tên máy chủ hoặc tên hệ thống SNMP cũng khớp khi là phần đầu của một tên miền đầy đủ."
-
-#: stream_rules.php
-msgid "New Device"
-msgstr "Thiết bị mới"
-
-#: stream_rules.php
-msgid "Device Template"
-msgstr "Mẫu thiết bị"
-
-#: stream_rules.php
-msgid "The Device Template, and with it the Device Class, of new Devices."
-msgstr "Mẫu thiết bị, và cùng với nó là Lớp thiết bị, của các Thiết bị mới."
-
-#: stream_rules.php
-msgid "Provider Default"
-msgstr "Mặc định của nhà cung cấp"
-
-#: stream_rules.php
-msgid "The Device description."
-msgstr "Mô tả Thiết bị."
-
-#: stream_rules.php
-msgid "Site"
-msgstr "Trang"
-
-#: stream_rules.php
-msgid "The Site name.  A new name creates the Site."
-msgstr "Tên Trang.  Tên mới sẽ tạo Trang."
-
-#: stream_rules.php
-msgid "Location"
-msgstr "Vị trí"
-
-#: stream_rules.php
-msgid "The Device location."
-msgstr "Vị trí Thiết bị."
-
-#: stream_rules.php
-msgid "External ID"
-msgstr "ID ngoài"
-
-#: stream_rules.php
-msgid "The Device External ID."
-msgstr "ID ngoài của Thiết bị."
-
-#: stream_rules.php
-msgid "How long the Device may go without data before it is down."
-msgstr "Thời gian Thiết bị có thể không có dữ liệu trước khi bị coi là ngừng hoạt động."
-
-#: stream_rules.php
-msgid "The Hostname Pattern is not a valid pattern."
-msgstr "Mẫu tên máy chủ không phải là mẫu hợp lệ."
-
-#: stream_rules.php
-msgid "The Tag Value Pattern is not a valid regular expression."
-msgstr "Mẫu giá trị thẻ không phải là biểu thức chính quy hợp lệ."
-
-#: stream_rules.php
-msgid "The Address Networks must be IP addresses or CIDR networks."
-msgstr "Mạng địa chỉ phải là địa chỉ IP hoặc mạng CIDR."
+#, php-format
+msgid "Attach by %s"
+msgstr "Liên kết theo %s"
 
 #: stream_rules.php
 #, php-format
-msgid "%s (copy)"
-msgstr "%s (bản sao)"
+msgid "Attach to %s"
+msgstr "Liên kết với %s"
 
 #: stream_rules.php
-#, php-format
-msgid "%d Stream Device was updated."
-msgid_plural "%d Stream Devices were updated."
-msgstr[0] "Đã cập nhật %d thiết bị luồng."
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Nhấp vào 'Tiếp tục' để áp dụng các quy tắc sau cho các Thiết bị luồng hiện có mà quy tắc khớp đầu tiên của chúng là các quy tắc này.  Các giá trị do quy tắc đặt sẽ ghi đè giá trị hiện tại của Thiết bị, kể cả các giá trị đã sửa thủ công.  Quy tắc bỏ qua không thay đổi Thiết bị hiện có."
 
 #: stream_rules.php
 msgid "Click 'Continue' to delete the following Stream Device Rule."
@@ -2673,18 +2477,155 @@ msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
 msgstr[0] "Nhấp vào 'Tiếp tục' để vô hiệu hóa Quy tắc thiết bị luồng sau."
 
 #: stream_rules.php
-msgid "Click 'Continue' to enable the following Stream Device Rule."
-msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
-msgstr[0] "Nhấp vào 'Tiếp tục' để bật Quy tắc thiết bị luồng sau."
-
-#: stream_rules.php
 msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
 msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
 msgstr[0] "Nhấp vào 'Tiếp tục' để nhân bản Quy tắc thiết bị luồng sau.  Bản sao sẽ bị vô hiệu hóa."
 
 #: stream_rules.php
-msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
-msgstr "Nhấp vào 'Tiếp tục' để áp dụng các quy tắc sau cho các Thiết bị luồng hiện có mà quy tắc khớp đầu tiên của chúng là các quy tắc này.  Các giá trị do quy tắc đặt sẽ ghi đè giá trị hiện tại của Thiết bị, kể cả các giá trị đã sửa thủ công.  Quy tắc bỏ qua không thay đổi Thiết bị hiện có."
+msgid "Click 'Continue' to enable the following Stream Device Rule."
+msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
+msgstr[0] "Nhấp vào 'Tiếp tục' để bật Quy tắc thiết bị luồng sau."
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Mẫu thiết bị"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Không tạo Thiết bị cho các bên gửi khớp.  Dữ liệu của chúng vẫn được nhận và hiển thị trong Luồng dữ liệu."
+
+#: stream_rules.php
+msgid "Duplicate"
+msgstr "Nhân bản"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "Tên thiết bị hiện có"
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "ID ngoài"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Khớp tên máy chủ"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Mẫu tên máy chủ"
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Thời gian Thiết bị có thể không có dữ liệu trước khi bị coi là ngừng hoạt động."
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Cách đọc mẫu tên máy chủ.  Ký tự đại diện dùng * và ?, mỗi ký tự có thể được dùng dưới dạng |host:N|.  Biểu thức chính quy không phân biệt hoa thường và không được neo trừ khi dùng ^ và $."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Bỏ qua bên gửi"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "Đã bỏ qua"
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Vị trí"
+
+#: stream_rules.php
+msgid "Match"
+msgstr "Khớp"
+
+#: stream_rules.php
+msgid "Move Down"
+msgstr "Chuyển xuống"
+
+#: stream_rules.php
+msgid "Move Up"
+msgstr "Chuyển lên"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Mạng"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Mới"
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Thiết bị mới"
+
+#: stream_rules.php
+msgid "No Stream Device Rules"
+msgstr "Không có quy tắc thiết bị luồng"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Không có bên gửi đang báo cáo nào khớp với quy tắc này."
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "Không, dùng cài đặt Liên kết với thiết bị hiện có"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "Chỉ khớp bên gửi của nhà cung cấp này."
+
+#: stream_rules.php
+msgid "Order"
+msgstr "Thứ tự"
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Mặc định của nhà cung cấp"
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Regex"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Biểu thức chính quy"
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "Quy tắc"
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Tên quy tắc"
+
+#: stream_rules.php
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "Các quy tắc được kiểm tra theo thứ tự, và quy tắc đang bật đầu tiên khớp với bên gửi mới sẽ quyết định Thiết bị của nó."
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Quy tắc quyết định cách bên gửi mới trở thành Thiết bị Cacti khi Tự động hóa thiết bị được bật trong Cài đặt > Luồng.  Chúng được kiểm tra theo thứ tự và quy tắc đang bật đầu tiên khớp sẽ được áp dụng.  Bên gửi không khớp quy tắc nào sẽ nhận giá trị mặc định của nhà cung cấp."
+
+#: stream_rules.php
+msgid "Sender"
+msgstr "Bên gửi"
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "Bên gửi khớp với quy tắc này"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "Nhiều thiết bị khớp: %s"
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Trang"
+
+#: stream_rules.php
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "Lưu dữ liệu của bên gửi trên một thiết bị hiện có không phải thiết bị luồng, chẳng hạn một bộ định tuyến được thăm dò qua SNMP đồng thời cũng truyền dữ liệu đo xa, được tìm theo cột này.  Thiết bị giữ nguyên mẫu thiết bị, phương thức kiểm tra khả dụng và trình thu thập dữ liệu của nó, và nhận các truy vấn dữ liệu của mẫu thiết bị của bên gửi.  Khi nhiều thiết bị khớp, không thiết bị nào được chọn và bên gửi cần được xử lý tại Luồng dữ liệu > Thiết bị.  Khi không có thiết bị nào khớp, một thiết bị mới sẽ được tạo như bên dưới."
 
 #: stream_rules.php
 #, php-format
@@ -2696,92 +2637,68 @@ msgid "Stream Device Rule [new]"
 msgstr "Quy tắc thiết bị luồng [mới]"
 
 #: stream_rules.php
-msgid "Senders This Rule Matches"
-msgstr "Bên gửi khớp với quy tắc này"
+msgid "Stream Setting"
+msgstr "Cài đặt luồng"
 
 #: stream_rules.php
-msgid "Sender"
-msgstr "Bên gửi"
-
-#: stream_rules.php
-msgid "Address"
-msgstr "Địa chỉ"
-
-#: stream_rules.php
-msgid "Ignored"
-msgstr "Đã bỏ qua"
-
-#: stream_rules.php
-#, php-format
-msgid "Attach to %s"
-msgstr "Liên kết với %s"
-
-#: stream_rules.php
-#, php-format
-msgid "Several Devices Match: %s"
-msgstr "Nhiều thiết bị khớp: %s"
-
-#: stream_rules.php
-msgid "New"
-msgstr "Mới"
-
-#: stream_rules.php
-msgid "No reporting senders match this rule."
-msgstr "Không có bên gửi đang báo cáo nào khớp với quy tắc này."
-
-#: stream_rules.php
-#, php-format
-msgid "%d more senders match, but an earlier rule matches them first."
-msgstr "Còn %d bên gửi khớp, nhưng một quy tắc phía trước đã khớp với chúng trước."
-
-#: stream_rules.php
-msgid "Regex"
-msgstr "Regex"
-
-#: stream_rules.php
-msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
-msgstr "Quy tắc quyết định cách bên gửi mới trở thành Thiết bị Cacti khi Tự động hóa thiết bị được bật trong Cài đặt > Luồng.  Chúng được kiểm tra theo thứ tự và quy tắc đang bật đầu tiên khớp sẽ được áp dụng.  Bên gửi không khớp quy tắc nào sẽ nhận giá trị mặc định của nhà cung cấp."
-
-#: stream_rules.php
-msgid "Rule Name"
-msgstr "Tên quy tắc"
-
-#: stream_rules.php
-msgid "Networks"
-msgstr "Mạng"
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Biến thay thế: |host|, |host:N| (nhóm bắt thứ N của mẫu tên máy chủ), |address|, |provider| và |tag:name|.  Để trống để dùng mặc định của Cacti."
 
 #: stream_rules.php
 msgid "Tag"
 msgstr "Thẻ"
 
 #: stream_rules.php
-msgid "Order"
-msgstr "Thứ tự"
+msgid "Tag Name"
+msgstr "Tên thẻ"
 
 #: stream_rules.php
-#, php-format
-msgid "Attach by %s"
-msgstr "Liên kết theo %s"
+msgid "Tag Value Pattern"
+msgstr "Mẫu giá trị thẻ"
 
 #: stream_rules.php
-msgid "Move Down"
-msgstr "Chuyển xuống"
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "Mạng địa chỉ phải là địa chỉ IP hoặc mạng CIDR."
 
 #: stream_rules.php
-msgid "Move Up"
-msgstr "Chuyển lên"
+msgid "The Device External ID."
+msgstr "ID ngoài của Thiết bị."
 
 #: stream_rules.php
-msgid "No Stream Device Rules"
-msgstr "Không có quy tắc thiết bị luồng"
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Mẫu thiết bị, và cùng với nó là Lớp thiết bị, của các Thiết bị mới."
 
-#: stream_templates.php
-msgid "Associate"
-msgstr "Liên kết"
+#: stream_rules.php
+msgid "The Device description."
+msgstr "Mô tả Thiết bị."
 
-#: stream_templates.php
-msgid "Disassociate"
-msgstr "Hủy liên kết"
+#: stream_rules.php
+msgid "The Device location."
+msgstr "Vị trí Thiết bị."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Mẫu tên máy chủ không phải là mẫu hợp lệ."
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "Tên Trang.  Tên mới sẽ tạo Trang."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Mẫu giá trị thẻ không phải là biểu thức chính quy hợp lệ."
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "Tên cần tìm.  Tên máy chủ hoặc tên hệ thống SNMP cũng khớp khi là phần đầu của một tên miền đầy đủ."
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Mẫu mà tên máy chủ được báo cáo phải khớp, ví dụ web-* hoặc ^(nyc|lon)-r(\\d+)-."
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Ký tự đại diện"
 
 #: stream_templates.php
 #, php-format
@@ -2794,20 +2711,12 @@ msgid "%d Graph Templates disassociated.  No new graphs are created of them; exi
 msgstr "Đã hủy liên kết %d Mẫu đồ thị.  Không có đồ thị mới nào được tạo từ chúng; các đồ thị hiện có được giữ lại."
 
 #: stream_templates.php
-msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
-msgstr "Nhấp 'Tiếp tục' để Liên kết các Mẫu đồ thị sau với nhà cung cấp của chúng.  Sau đó Poller luồng sẽ tạo đồ thị của chúng trên mọi Thiết bị có dữ liệu đã đến cho chúng."
+msgid "Associate"
+msgstr "Liên kết"
 
 #: stream_templates.php
-msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
-msgstr "Nhấp 'Tiếp tục' để Hủy liên kết các Mẫu đồ thị sau khỏi nhà cung cấp của chúng.  Không có đồ thị mới nào được tạo từ chúng; các đồ thị hiện có được giữ lại."
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "Mẫu biểu đồ"
-
-#: stream_templates.php
-msgid "Data Template or Data Query"
-msgstr "Mẫu dữ liệu hoặc Truy vấn dữ liệu"
+msgid "Associated"
+msgstr "Đã liên kết"
 
 #: stream_templates.php
 msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
@@ -2818,66 +2727,113 @@ msgid "Association"
 msgstr "Trạng thái liên kết"
 
 #: stream_templates.php
-msgid "Set By"
-msgstr "Thiết lập bởi"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Nhấp 'Tiếp tục' để Liên kết các Mẫu đồ thị sau với nhà cung cấp của chúng.  Sau đó Poller luồng sẽ tạo đồ thị của chúng trên mọi Thiết bị có dữ liệu đã đến cho chúng."
 
 #: stream_templates.php
-msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
-msgstr "Đi kèm: một Mẫu đồ thị thuộc các Mẫu thiết bị riêng của phần bổ trợ, được liên kết khi nhập.  Thủ công: được thiết lập trên trang này."
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Nhấp 'Tiếp tục' để Hủy liên kết các Mẫu đồ thị sau khỏi nhà cung cấp của chúng.  Không có đồ thị mới nào được tạo từ chúng; các đồ thị hiện có được giữ lại."
+
+#: stream_templates.php
+#, php-format
+msgid "Copy plugins/stream/resource/stream_queries/*.xml to resource/stream_queries/ or run the plugin upgrade. Missing: %s"
+msgstr ""
+
+#: stream_templates.php
+msgid "Data Template or Data Query"
+msgstr "Mẫu dữ liệu hoặc Truy vấn dữ liệu"
+
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "Hủy liên kết"
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Mẫu biểu đồ"
 
 #: stream_templates.php
 msgid "Graphs of this Graph Template in Cacti."
 msgstr "Các đồ thị của Mẫu đồ thị này trong Cacti."
 
 #: stream_templates.php
-msgid "Stream Templates"
-msgstr "Mẫu luồng"
+msgid "Manual"
+msgstr "Thủ công"
 
 #: stream_templates.php
-msgid "Associated"
-msgstr "Đã liên kết"
+msgid "Missing Stream Data Query Files — Graphs Cannot Be Created Until Installed"
+msgstr ""
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Không có Mẫu đồ thị nào của Mẫu dữ liệu luồng hoặc Truy vấn dữ liệu luồng"
 
 #: stream_templates.php
 msgid "Not Associated"
 msgstr "Chưa liên kết"
 
 #: stream_templates.php
-#, fuzzy
-#| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
-msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
-msgstr "Poller luồng tạo đồ thị của một Thiết bị khi dữ liệu của chúng đến, nhưng chỉ từ các Mẫu đồ thị được liên kết với nhà cung cấp tại đây.  Hãy giữ Mẫu đồ thị bạn vẫn đang xây dựng ở trạng thái Chưa liên kết, rồi Liên kết nó khi đã sẵn sàng.  Các Mẫu đồ thị thuộc các Mẫu thiết bị riêng của phần bổ trợ được liên kết khi chúng được nhập.  Luồng dữ liệu > Số liệu liệt kê dữ liệu không được Mẫu đồ thị nào sử dụng."
-
-#: stream_templates.php
-msgid "Manual"
-msgstr "Thủ công"
+msgid "Set By"
+msgstr "Thiết lập bởi"
 
 #: stream_templates.php
 msgid "Shipped"
 msgstr "Đi kèm"
 
 #: stream_templates.php
-msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
-msgstr "Không có Mẫu đồ thị nào của Mẫu dữ liệu luồng hoặc Truy vấn dữ liệu luồng"
+msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
+msgstr "Đi kèm: một Mẫu đồ thị thuộc các Mẫu thiết bị riêng của phần bổ trợ, được liên kết khi nhập.  Thủ công: được thiết lập trên trang này."
+
+#: stream_templates.php
+msgid "Stream Templates"
+msgstr "Mẫu luồng"
+
+#: stream_templates.php
+#, fuzzy
+msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
+msgstr "Poller luồng tạo đồ thị của một Thiết bị khi dữ liệu của chúng đến, nhưng chỉ từ các Mẫu đồ thị được liên kết với nhà cung cấp tại đây.  Hãy giữ Mẫu đồ thị bạn vẫn đang xây dựng ở trạng thái Chưa liên kết, rồi Liên kết nó khi đã sẵn sàng.  Các Mẫu đồ thị thuộc các Mẫu thiết bị riêng của phần bổ trợ được liên kết khi chúng được nhập.  Luồng dữ liệu > Số liệu liệt kê dữ liệu không được Mẫu đồ thị nào sử dụng."
 
 #, php-format
 #~ msgid "%d without a template"
 #~ msgstr "%d không có mẫu"
 
-#~ msgid "The user name for the connection if any."
-#~ msgstr "Tên người dùng cho kết nối nếu có."
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (Tương thích)"
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "Thiết bị luồng được coi là ngừng hoạt động khi không nhận được dữ liệu nào từ nó trong khoảng thời gian này."
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Dựa trên các luồng dữ liệu đến, lớp nào phù hợp với Mẫu biểu đồ này."
 
 #~ msgid "Bearer Token"
 #~ msgstr "Mã thông báo Bearer"
+
+#~ msgid "Data Source Names"
+#~ msgstr "Tên nguồn dữ liệu"
+
+#~ msgid "Detected Class"
+#~ msgstr "Lớp đã phát hiện"
+
+#~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
+#~ msgstr "Đối với các nguồn Loại AMQP như MQTT, Reddis, Kafka, v.v., Tên chủ đề."
 
 #, fuzzy
 #~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
 #~ msgstr "Với nhà cung cấp HTTP/HTTPS, một token tùy chọn mà mọi yêu cầu phải gửi trong tiêu đề 'Authorization: Bearer <token>'.  Để trống để chấp nhận yêu cầu không có token."
 
-#~ msgid "The users password for the connection if any."
-#~ msgstr "Mật khẩu người dùng cho kết nối nếu có."
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Nếu Mẫu biểu đồ và Mẫu dữ liệu này được liên kết với Nhà cung cấp luồng này, Mẫu này sẽ hiển thị là Đã liên kết."
 
-#~ msgid "The number of current metrics stored per interval."
-#~ msgstr "Số chỉ số hiện tại được lưu trữ mỗi khoảng thời gian."
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Không tìm thấy mẫu nhà cung cấp luồng"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "Đã gỡ %s bản ghi chỉ số luồng không được quản lý đã quá hạn.  Quá hạn nghĩa là chúng không truyền dữ liệu trong hơn một ngày."
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Mẫu nhà cung cấp luồng"
 
 #, php-format
 #~ msgid "Stream Template [edit: %s]"
@@ -2886,55 +2842,32 @@ msgstr "Không có Mẫu đồ thị nào của Mẫu dữ liệu luồng hoặc
 #~ msgid "Stream Template [new]"
 #~ msgstr "Mẫu luồng [mới]"
 
-#~ msgid "Stream Provider Templates"
-#~ msgstr "Mẫu nhà cung cấp luồng"
-
 #~ msgid "Template Association"
 #~ msgstr "Liên kết mẫu"
-
-#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-#~ msgstr "Nếu Mẫu biểu đồ và Mẫu dữ liệu này được liên kết với Nhà cung cấp luồng này, Mẫu này sẽ hiển thị là Đã liên kết."
-
-#~ msgid "Detected Class"
-#~ msgstr "Lớp đã phát hiện"
-
-#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-#~ msgstr "Dựa trên các luồng dữ liệu đến, lớp nào phù hợp với Mẫu biểu đồ này."
-
-#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
-#~ msgstr "Tên của Mẫu biểu đồ được ánh xạ tới Nhà cung cấp luồng này."
-
-#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
-#~ msgstr "Tên của Mẫu dữ liệu được ánh xạ tới Nhà cung cấp luồng này."
-
-#~ msgid "Data Source Names"
-#~ msgstr "Tên nguồn dữ liệu"
 
 #~ msgid "The Data Sources/Fields that are includes from this Stream Class"
 #~ msgstr "Các nguồn dữ liệu/trường được bao gồm từ Lớp luồng này"
 
-#~ msgid "Unmapped"
-#~ msgstr "Chưa ánh xạ"
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Tên của Mẫu dữ liệu được ánh xạ tới Nhà cung cấp luồng này."
 
-#~ msgid "No Stream Provider Templates Found"
-#~ msgstr "Không tìm thấy mẫu nhà cung cấp luồng"
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Tên của Mẫu biểu đồ được ánh xạ tới Nhà cung cấp luồng này."
 
-#, php-format
-#~ msgid "%s (Compatible)"
-#~ msgstr "%s (Tương thích)"
-
-#, php-format
-#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-#~ msgstr "Đã gỡ %s bản ghi chỉ số luồng không được quản lý đã quá hạn.  Quá hạn nghĩa là chúng không truyền dữ liệu trong hơn một ngày."
-
-#~ msgid "A Stream Device is down when no data has arrived from it for this long."
-#~ msgstr "Thiết bị luồng được coi là ngừng hoạt động khi không nhận được dữ liệu nào từ nó trong khoảng thời gian này."
-
-#~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
-#~ msgstr "Đối với các nguồn Loại AMQP như MQTT, Reddis, Kafka, v.v., Tên chủ đề."
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Số chỉ số hiện tại được lưu trữ mỗi khoảng thời gian."
 
 #~ msgid "The server hostname to connect to."
 #~ msgstr "Tên máy chủ để kết nối."
 
 #~ msgid "The server port to connect to."
 #~ msgstr "Cổng máy chủ để kết nối."
+
+#~ msgid "The user name for the connection if any."
+#~ msgstr "Tên người dùng cho kết nối nếu có."
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "Mật khẩu người dùng cho kết nối nếu có."
+
+#~ msgid "Unmapped"
+#~ msgstr "Chưa ánh xạ"
