@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-19 22:01+0000\n"
+"POT-Creation-Date: 2026-12-16 14:56-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Somali <developers@cacti.net>\n"
@@ -18,29 +18,73 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: includes/attach.php
-#, php-format
-msgid "Cacti Stream sender %s matches several Devices"
-msgstr "Diraha Qulqulka Cacti %s wuxuu la mid yahay dhowr Aaladood"
-
-#: includes/attach.php stream_rules.php
-msgid "Description"
-msgstr "Sharaxaadda"
+msgid "Hostname, Description or SNMP System Name"
+msgstr "Magaca Martigeliyaha, Sharaxaadda ama Magaca Nidaamka SNMP"
 
 #: includes/attach.php stream_rules.php
 msgid "Hostname"
 msgstr "Magaca Martigeliyaha"
 
-#: includes/attach.php
-msgid "Hostname, Description or SNMP System Name"
-msgstr "Magaca Martigeliyaha, Sharaxaadda ama Magaca Nidaamka SNMP"
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "Sharaxaadda"
 
 #: includes/attach.php
 msgid "SNMP System Name"
 msgstr "Magaca Nidaamka SNMP"
 
+#: includes/attach.php
+#, php-format
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Diraha Qulqulka Cacti %s wuxuu la mid yahay dhowr Aaladood"
+
 #: includes/collectors.php
-msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
-msgstr "Guurinta tooska ah ee Ururiyaha Xogta ee Qalabkan way joogsanaysaa ilaa tan la xalliyo. Eeg Qulqulka Xogta > Aaladaha."
+msgid "OK"
+msgstr "Hagaag"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Waa la Guurinayaa"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "Hubinta Laba Ururiye"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "U Warbixinaya Laba Ururiye"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "Laba Dire, Hal Magac"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Mawduuc Broker oo la Wadaago"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Guurin Aad u Badan"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "Ururiyaha waa la Joojiyay"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Ururiye aan la Aqoon"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Guurin ayaa Loo Baahan Yahay"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Sugaya Ururiyaha"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Ururiyaha Ma Shaqeynayo"
 
 #: includes/collectors.php
 #, php-format
@@ -48,498 +92,66 @@ msgid "Cacti Stream Device %s needs attention: %s"
 msgstr "Qalabka Qulqulka Cacti %s wuxuu u baahan yahay fiiro: %s"
 
 #: includes/collectors.php
-msgid "Checking Two Collectors"
-msgstr "Hubinta Laba Ururiye"
-
-#: includes/collectors.php
-msgid "Collector Disabled"
-msgstr "Ururiyaha waa la Joojiyay"
-
-#: includes/collectors.php
-msgid "Collector Not Up"
-msgstr "Ururiyaha Ma Shaqeynayo"
-
-#: includes/collectors.php
-msgid "Move Needed"
-msgstr "Guurin ayaa Loo Baahan Yahay"
-
-#: includes/collectors.php stream_devices.php
-msgid "Moving"
-msgstr "Waa la Guurinayaa"
-
-#: includes/collectors.php
-msgid "Moving Too Often"
-msgstr "Guurin Aad u Badan"
-
-#: includes/collectors.php
-msgid "OK"
-msgstr "Hagaag"
-
-#: includes/collectors.php
-msgid "Reporting to Two Collectors"
-msgstr "U Warbixinaya Laba Ururiye"
-
-#: includes/collectors.php
-msgid "Shared Broker Topic"
-msgstr "Mawduuc Broker oo la Wadaago"
-
-#: includes/collectors.php
 #, php-format
 msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
 msgstr "Qalabka Qulqulka %s (Aqoonsiga Qalabka %d, Ururiyaha Xogta %d) wuxuu u baahan yahay fiiro."
 
 #: includes/collectors.php
-msgid "Two Senders, One Name"
-msgstr "Laba Dire, Hal Magac"
-
-#: includes/collectors.php
-msgid "Unknown Collector"
-msgstr "Ururiye aan la Aqoon"
-
-#: includes/collectors.php
-msgid "Waiting for Collector"
-msgstr "Sugaya Ururiyaha"
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Guurinta tooska ah ee Ururiyaha Xogta ee Qalabkan way joogsanaysaa ilaa tan la xalliyo. Eeg Qulqulka Xogta > Aaladaha."
 
 #: includes/core.php
 #, php-format
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: includes/dashboard.php includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minutes"
-msgstr "%d Daqiiqo"
-
 #: includes/dashboard.php
-#, php-format
-msgid "%s metrics, %s ago"
+msgid "Overview"
 msgstr ""
 
-#: includes/dashboard.php
-#, php-format
-msgid "%s of %s"
-msgstr ""
+#: includes/dashboard.php stream_devices.php
+msgid "Stream Devices"
+msgstr "Aaladaha Qulqulka"
 
 #: includes/dashboard.php
-#, php-format
-msgid "%s of batches arrived late"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "%s senders"
+#, fuzzy
+#| msgid "Sender"
+msgid "Sender Freshness"
 msgstr "Dire"
 
 #: includes/dashboard.php
-#, php-format
-msgid "%s series, %s senders"
-msgstr ""
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s, per %s"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "(none)"
-msgstr ""
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Coverage"
+msgstr "Qaab-dhismeedka Jaantuska"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "1 Minute"
-msgstr "%d Daqiiqo"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "1 to 5 Minutes"
-msgstr "%d Daqiiqo"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "15 to 60 Minutes"
-msgstr "%d Daqiiqo"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "5 to 15 Minutes"
-msgstr "%d Daqiiqo"
-
-#: includes/dashboard.php stream_providers.php
-msgid "AMQP"
-msgstr "AMQP"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Active Senders"
-msgstr "Dire"
+#| msgid "Data Source Type"
+msgid "Data Source Health"
+msgstr "Nooca Isha Xogta"
 
 #: includes/dashboard.php
 msgid "Active Series"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Add Card"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Add a card..."
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php stream_data_sources.php
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_templates.php
-msgid "All"
-msgstr "Dhammaan"
-
-#: includes/dashboard.php
-msgid "Ambiguous"
-msgstr ""
+#, fuzzy
+#| msgid "Sender"
+msgid "Active Senders"
+msgstr "Dire"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Attach"
-msgstr "La Xiray"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "Attached Polled Devices: %s"
-msgstr "Lagu Xiray Aaladaha La Xog-uruuriyo"
-
-#: includes/dashboard.php
-msgid "Average run time"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Batches"
-msgstr "Jaanqaad"
-
-#: includes/dashboard.php
-msgid "Batches that arrived late and values thrown away, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Classes with the most series"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collector Events"
-msgstr "Xaaladda Ururiyaha"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collector events"
-msgstr "Xaaladda Ururiyaha"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collectors Receiving"
-msgstr "Xaaladda Ururiyaha"
-
-#: includes/dashboard.php stream_devices.php
-msgid "Data Collector"
-msgstr "Ururiyaha Xogta"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "Data Collector %d"
-msgstr "Ururiyaha Xogta"
-
-#: includes/dashboard.php
-msgid "Data Collector moves, escalations and their resolution, all providers"
-msgstr ""
-
-#: includes/dashboard.php setup.php
-msgid "Data Collectors"
-msgstr "Ururiyeyaasha Xogta"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Data Source Health"
-msgstr "Nooca Isha Xogta"
-
-#: includes/dashboard.php stream_devices.php
-msgid "Detached"
-msgstr "La Furay"
-
-#: includes/dashboard.php
-msgid "Details"
-msgstr ""
-
-#: includes/dashboard.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_rules.php
-msgid "Device"
-msgstr "Qalab"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Device Automation"
-msgstr "Hawl-geli Otomaatigga Qalabka"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Disabled"
-msgstr "Qalabka waa la Joojiyay"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Down"
-msgstr "Qalabku wuu Dhacay"
-
-#: includes/dashboard.php setup.php
-msgid "Device Rules"
-msgstr "Xeerarka Qalabka"
-
-#: includes/dashboard.php setup.php stream_devices.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "Aaladaha"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Down"
-msgstr "Qalabku wuu Dhacay"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Graphed"
-msgstr "Qalabka waa la Joojiyay"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Moving"
-msgstr "Qalabku wuu Dhacay"
-
-#: includes/dashboard.php
-#, fuzzy
+#| msgid "Device Down"
 msgid "Devices Up and Down"
 msgstr "Qalabku wuu Dhacay"
 
 #: includes/dashboard.php
-msgid "Devices created this hour"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php stream_devices.php
-msgid "Disabled"
-msgstr "La joojiyay"
-
-#: includes/dashboard.php
-msgid "Discarded"
-msgstr ""
-
-#: includes/dashboard.php
 #, fuzzy
-msgid "Down"
-msgstr "Hoos u dhaqaaji"
-
-#: includes/dashboard.php
-msgid "Drag to reorder card"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Enabled Receivers and those with senders, with their senders and series"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Escalations"
-msgstr "Iimaylka Kor-u-qaadista"
-
-#: includes/dashboard.php
-msgid "Event"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graph Coverage"
-msgstr "Qaab-dhismeedka Jaantuska"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graph Creation"
-msgstr "Qaab-dhismeedka Jaantuska"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Graphed"
-msgstr "Garaaf leh"
-
-#: includes/dashboard.php stream_templates.php
-msgid "Graphs"
-msgstr "Garaafyo"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graphs created"
-msgstr "Qaab-dhismeedka Jaantuska"
-
-#: includes/dashboard.php
-msgid "Graphs created from Stream data, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graphs per Graph Template"
-msgstr "Qaab-dhismeedka Jaantuska"
-
-#: includes/dashboard.php stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
-
-#: includes/dashboard.php
-msgid "How long each Stream poller cycle took, all Data Collectors"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#, fuzzy
-msgid "Ignored Data Source"
-msgstr "Ilaha Xogta Qulqulka"
-
-#: includes/dashboard.php
-msgid "In Timespan"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Last 24 Hours"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Last Data"
-msgstr "Xog Ma Jirto"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Last Run Time"
-msgstr "La Helay Markii Ugu Dambeysay"
-
-#: includes/dashboard.php
-#, php-format
-msgid "Last cycle %s ago"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late Batches"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late and Discarded Data"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Hand"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Rule"
-msgstr ""
-
-#: includes/dashboard.php stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Moved"
-msgstr "Kor u dhaqaaji"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Moves"
-msgstr "Kor u dhaqaaji"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Need Attention"
-msgstr "U Baahan Fiiro"
-
-#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
-#: stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Marna"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Never Received"
-msgstr "Weligii lama Helin"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Device"
-msgstr "Qalab ma jiro"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Graph Template"
-msgstr "Qaab-dhismeedka Jaantuska ma jiro"
-
-#: includes/dashboard.php
-msgid "No Receivers are enabled."
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "No Stream Devices yet."
-msgstr "Ma Jiraan Xeerar Qalab Qulqul"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "No Stream data sources yet."
-msgstr "Ma Jiraan Ilo Xog Qulqul"
-
-#: includes/dashboard.php
-msgid "No history yet; the Stream poller records it every polling cycle."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No senders yet."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No series stored yet."
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Not Checked Yet"
-msgstr "Weli Lama Hubin"
-
-#: includes/dashboard.php
-msgid "Off"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "On"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Open in a dialog"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Other"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Over 1 Hour"
-msgstr "1 Saac"
-
-#: includes/dashboard.php
-msgid "Overview"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "Bixiye"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "Provider %d"
-msgstr "Bixiye"
-
-#: includes/dashboard.php stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "Qaataha"
+#| msgid "Stream Providers"
+msgid "Stream Poller"
+msgstr "Bixiyeyaasha Qulqulka"
 
 #: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
 msgid "Receivers"
@@ -547,99 +159,12 @@ msgstr "Qaateyaasha"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Receivers Up"
-msgstr "Qaateyaasha"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Receiving"
-msgstr "Helaya"
-
-#: includes/dashboard.php
-msgid "Recovering"
-msgstr ""
-
-#: includes/dashboard.php stream_api_keys.php
-msgid "Refresh"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Refresh all cards"
-msgstr "Deji/Cusboonaysii Shaandheeyayaasha"
-
-#: includes/dashboard.php
-msgid "Remove from page"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Resolved"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Run Time"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php
-msgid "Running"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Sender Freshness"
-msgstr "Dire"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Sender Intervals"
-msgstr "Muddo"
-
-#: includes/dashboard.php stream_rules.php
-#, fuzzy
-msgid "Senders"
-msgstr "Dire"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders Linked to Existing Devices"
-msgstr "Ku xir Qalab jira"
-
-#: includes/dashboard.php
-#, fuzzy
+#| msgid "Stream Providers"
 msgid "Senders by Provider"
 msgstr "Bixiyeyaasha Qulqulka"
 
 #: includes/dashboard.php
-msgid "Senders by how long ago their data last arrived"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders of the provider per Receiver"
-msgstr "Magaca Qaatahan Qulqulka."
-
-#: includes/dashboard.php
-msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders per provider"
-msgstr "Bixiyeyaasha Qulqulka"
-
-#: includes/dashboard.php
-msgid "Senders that reported in the last five minutes, and their series without a Device"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders with the most metrics"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders, Stream Devices, series and data sources now"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Series"
+msgid "Series by Transport"
 msgstr ""
 
 #: includes/dashboard.php
@@ -648,45 +173,172 @@ msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Series Without a Device"
-msgstr "Ku Xir Diraha %s Qalab"
+#| msgid "Enable Device Automation"
+msgid "Device Automation"
+msgstr "Hawl-geli Otomaatigga Qalabka"
 
 #: includes/dashboard.php
-msgid "Series by Transport"
+#, fuzzy
+#| msgid "Classes"
+msgid "Top Classes"
+msgstr "Fasalada"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Top Senders"
+msgstr "Dire"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Creation"
+msgstr "Qaab-dhismeedka Jaantuska"
+
+#: includes/dashboard.php setup.php
+msgid "Data Collectors"
+msgstr "Ururiyeyaasha Xogta"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector Events"
+msgstr "Xaaladda Ururiyaha"
+
+#: includes/dashboard.php
+msgid "Late and Discarded Data"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Series updated in the last five minutes, per provider"
+#, fuzzy, php-format
+#| msgid "Provider"
+msgid "Provider %d"
+msgstr "Bixiye"
+
+#: includes/dashboard.php stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: includes/dashboard.php stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: includes/dashboard.php stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: includes/dashboard.php stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: includes/dashboard.php includes/functions.php
+msgid "Up"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Show less"
+msgid "Recovering"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Show more"
+#, fuzzy
+#| msgid "Move Down"
+msgid "Down"
+msgstr "Hoos u dhaqaaji"
+
+#: includes/dashboard.php
+msgid "Unknown"
 msgstr ""
+
+#: includes/dashboard.php includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "La joojiyay"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "Under 1 Minute"
+msgstr "%d Daqiiqo"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "1 to 5 Minutes"
+msgstr "%d Daqiiqo"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 to 15 Minutes"
+msgstr "%d Daqiiqo"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "15 to 60 Minutes"
+msgstr "%d Daqiiqo"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Over 1 Hour"
+msgstr "1 Saac"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Graphed"
+msgstr "Garaaf leh"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Template Not Associated"
+msgstr "Qaab-dhismeedka Aan Ku Xirnayn"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Graph Template"
+msgstr "Qaab-dhismeedka Jaantuska ma jiro"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "Ilaha Xogta Qulqulka"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Device"
+msgstr "Qalab ma jiro"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Not Checked Yet"
+msgstr "Weli Lama Hubin"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Receiving"
+msgstr "Helaya"
 
 #: includes/dashboard.php stream_data_sources.php
 msgid "Silent"
 msgstr "Aamusan"
 
-#: includes/dashboard.php
-#, fuzzy
-msgid "Silent Data Sources"
-msgstr "Ilaha Xogta Qulqulka"
+#: includes/dashboard.php stream_data_sources.php
+msgid "Never Received"
+msgstr "Weligii lama Helin"
 
-#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
-#, fuzzy
-msgid "Status"
-msgstr "StatsD"
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Down"
+msgstr "Qalabku wuu Dhacay"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Qalabka waa la Joojiyay"
 
 #: includes/dashboard.php
-msgid "Stored Series"
+msgid "Senders, Stream Devices, series and data sources now"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Stored series by data source type, and by sender interval"
+msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders by how long ago their data last arrived"
 msgstr ""
 
 #: includes/dashboard.php
@@ -694,85 +346,80 @@ msgid "Stored series by whether a Graph Template graphs them"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Stored series per transport"
-msgstr ""
-
-#: includes/dashboard.php stream_devices.php
-msgid "Stream Devices"
-msgstr "Aaladaha Qulqulka"
-
-#: includes/dashboard.php
-msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgid "Stream data sources by whether values still arrive, all providers"
 msgstr ""
 
 #: includes/dashboard.php
-#, fuzzy
-msgid "Stream Devices up and down"
-msgstr "Lama Helin Wax Aalado Qulqul ah"
+msgid "Series updated in the last five minutes, per provider"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders that reported in the last five minutes, and their series without a Device"
+msgstr ""
 
 #: includes/dashboard.php
 msgid "Stream Devices up and down after each Stream poller cycle, all providers"
 msgstr ""
 
 #: includes/dashboard.php
+msgid "How long each Stream poller cycle took, all Data Collectors"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Enabled Receivers and those with senders, with their senders and series"
+msgstr ""
+
+#: includes/dashboard.php
 #, fuzzy
-msgid "Stream Poller"
+#| msgid "The name of this Stream Receiver."
+msgid "Senders of the provider per Receiver"
+msgstr "Magaca Qaatahan Qulqulka."
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders per provider"
 msgstr "Bixiyeyaasha Qulqulka"
 
 #: includes/dashboard.php
-msgid "Stream data sources by whether values still arrive, all providers"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Template Not Associated"
-msgstr "Qaab-dhismeedka Aan Ku Xirnayn"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Time"
-msgstr "Wakhtiga Dhammaadka"
-
-#: includes/dashboard.php
-msgid "Timespan"
+msgid "Stored series per transport"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "To"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Top Classes"
-msgstr "Fasalada"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Top Senders"
-msgstr "Dire"
-
-#: includes/dashboard.php stream_providers.php
-msgid "UDP"
-msgstr "UDP"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Under 1 Minute"
-msgstr "%d Daqiiqo"
-
-#: includes/dashboard.php
-msgid "Unknown"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php
-msgid "Up"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Values Discarded"
+msgid "Stored series by data source type, and by sender interval"
 msgstr ""
 
 #: includes/dashboard.php
 msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Classes with the most series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders with the most metrics"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Graphs created from Stream data, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Data Collector moves, escalations and their resolution, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Batches that arrived late and values thrown away, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s, per %s"
 msgstr ""
 
 #: includes/dashboard.php
@@ -784,54 +431,451 @@ msgstr ""
 msgid "being counted"
 msgstr ""
 
+#: includes/dashboard.php stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "Dire"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Down"
+msgstr "Qalabku wuu Dhacay"
+
+#: includes/dashboard.php
+msgid "Stored Series"
+msgstr ""
+
+#: includes/dashboard.php stream_templates.php
+msgid "Graphs"
+msgstr "Garaafyo"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Silent Data Sources"
+msgstr "Ilaha Xogta Qulqulka"
+
 #: includes/dashboard.php
 #, php-format
-msgid "min %s s, avg %s s, max %s s"
+msgid "%s of %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Receivers"
+msgid "Receivers Up"
+msgstr "Qaateyaasha"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Device Rules"
+msgid "No Stream Devices yet."
+msgstr "Ma Jiraan Xeerar Qalab Qulqul"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Attached to Polled Devices"
+msgid "Attached Polled Devices: %s"
+msgstr "Lagu Xiray Aaladaha La Xog-uruuriyo"
+
+#: includes/dashboard.php
+msgid "No senders yet."
 msgstr ""
 
 #: includes/dashboard.php
 msgid "within 5 minutes"
 msgstr ""
 
-#: includes/dashboard_data.php
-msgid "Last 30 Days"
+#: includes/dashboard.php
+msgid "No series stored yet."
 msgstr ""
 
-#: includes/dashboard_data.php
+#: includes/dashboard.php
 #, fuzzy
-msgid "Last 6 Hours"
-msgstr "%d Saacadood"
+#| msgid "No Stream Data Sources"
+msgid "No Stream data sources yet."
+msgstr "Ma Jiraan Ilo Xog Qulqul"
+
+#: includes/dashboard.php
+msgid "No history yet; the Stream poller records it every polling cycle."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link Sender %s to a Device"
+msgid "Series Without a Device"
+msgstr "Ku Xir Diraha %s Qalab"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Devices Found"
+msgid "Stream Devices up and down"
+msgstr "Lama Helin Wax Aalado Qulqul ah"
+
+#: includes/dashboard.php
+msgid "Run Time"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "min %s s, avg %s s, max %s s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Average run time"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Data Collector"
+msgid "Data Collector %d"
+msgstr "Ururiyaha Xogta"
+
+#: includes/dashboard.php
+#, php-format
+msgid "Last cycle %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Data Collector"
+msgstr "Ururiyaha Xogta"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Run Time"
+msgstr "La Helay Markii Ugu Dambeysay"
+
+#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: includes/dashboard.php
+msgid "No Receivers are enabled."
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Qaataha"
+
+#: includes/dashboard.php
+msgid "Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Data"
+msgstr "Xog Ma Jirto"
+
+#: includes/dashboard.php
+msgid "Other"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Interval"
+msgid "Sender Intervals"
+msgstr "Muddo"
+
+#: includes/dashboard.php
+msgid "Off"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "On"
+msgstr ""
+
+#: includes/dashboard.php setup.php stream_devices.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "Aaladaha"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Attached"
+msgid "Attach"
+msgstr "La Xiray"
+
+#: includes/dashboard.php setup.php
+msgid "Device Rules"
+msgstr "Xeerarka Qalabka"
+
+#: includes/dashboard.php
+msgid "Devices created this hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Rule"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Hand"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Ambiguous"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Detached"
+msgstr "La Furay"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link to an existing Device"
+msgid "Senders Linked to Existing Devices"
+msgstr "Ku xir Qalab jira"
+
+#: includes/dashboard.php
+msgid "(none)"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s series, %s senders"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s metrics, %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Graphed"
+msgstr "Qalabka waa la Joojiyay"
+
+#: includes/dashboard.php
+msgid "Last 24 Hours"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "In Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs created"
+msgstr "Qaab-dhismeedka Jaantuska"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs per Graph Template"
+msgstr "Qaab-dhismeedka Jaantuska"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collectors Receiving"
+msgstr "Xaaladda Ururiyaha"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Moving"
+msgstr "Qalabku wuu Dhacay"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Needs Attention"
+msgid "Need Attention"
+msgstr "U Baahan Fiiro"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Sender"
+msgid "%s senders"
+msgstr "Dire"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moves"
+msgstr "Kor u dhaqaaji"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Escalation Email"
+msgid "Escalations"
+msgstr "Iimaylka Kor-u-qaadista"
+
+#: includes/dashboard.php
+msgid "Resolved"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector events"
+msgstr "Xaaladda Ururiyaha"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moved"
+msgstr "Kor u dhaqaaji"
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "Qalab"
+
+#: includes/dashboard.php
+msgid "Event"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Timeout"
+msgid "Time"
+msgstr "Wakhtiga Dhammaadka"
+
+#: includes/dashboard.php
+msgid "To"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Match"
+msgid "Batches"
+msgstr "Jaanqaad"
+
+#: includes/dashboard.php
+msgid "Late Batches"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Values Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of batches arrived late"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Details"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Marna"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "%d Daqiiqo"
+
+#: includes/dashboard.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d Daqiiqo"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Bixiye"
+
+#: includes/dashboard.php includes/functions.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_templates.php
+msgid "All"
+msgstr "Dhammaan"
+
+#: includes/dashboard.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add Card"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add a card..."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Set/Refresh Filters"
+msgid "Refresh all cards"
+msgstr "Deji/Cusboonaysii Shaandheeyayaasha"
 
 #: includes/dashboard_data.php
 #, fuzzy
-msgid "Last Day"
-msgstr "Muunaddii Ugu Dambeysay"
-
-#: includes/dashboard_data.php
-#, fuzzy
+#| msgid "1 Hour"
 msgid "Last Hour"
 msgstr "1 Saac"
 
 #: includes/dashboard_data.php
 #, fuzzy
+#| msgid "%d Hours"
+msgid "Last 6 Hours"
+msgstr "%d Saacadood"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "Last Sample"
+msgid "Last Day"
+msgstr "Muunaddii Ugu Dambeysay"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Week"
 msgid "Last Week"
 msgstr "1 Toddobaad"
 
-#: includes/functions.php stream_receivers.php
-#, php-format
-msgid "A %s receiver cannot use the %s Authentication Method."
+#: includes/dashboard_data.php
+msgid "Last 30 Days"
 msgstr ""
 
-#: includes/functions.php
-msgid "A receiver may not use the default guest/guest credentials."
-msgstr ""
-
-#: includes/functions.php
-msgid "A receiver using a User Name and Password needs both before it accepts data."
-msgstr ""
-
-#: includes/functions.php
-msgid "A receiver using an API Key needs the API Key before it accepts data."
+#: includes/functions.php includes/status.php stream_api_keys.php
+msgid "None"
 msgstr ""
 
 #: includes/functions.php stream_api_keys.php stream_receivers.php
@@ -839,11 +883,36 @@ msgid "API Key"
 msgstr ""
 
 #: includes/functions.php
-msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+#, fuzzy
+#| msgid "User Password"
+msgid "User Name and Password"
+msgstr "Erayga Sirta ah ee Isticmaalaha"
+
+#: includes/functions.php stream_receivers.php
+#, php-format
+msgid "A %s receiver cannot use the %s Authentication Method."
 msgstr ""
 
 #: includes/functions.php
-msgid "Blocked"
+msgid "A receiver using an API Key needs the API Key before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver using a User Name and Password needs both before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver may not use the default guest/guest credentials."
+msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+#| msgid "Silent"
+msgid "Set"
+msgstr "Aamusan"
+
+#: includes/functions.php
+msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_data_sources.php stream_devices.php
@@ -853,7 +922,7 @@ msgid "Clear"
 msgstr "Nadiifi"
 
 #: includes/functions.php
-msgid "Clear the stored value"
+msgid "Not Set"
 msgstr ""
 
 #: includes/functions.php
@@ -861,27 +930,33 @@ msgid "Device Automation is off, so new senders do not become Devices and Device
 msgstr ""
 
 #: includes/functions.php
+msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php
 msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
 msgstr ""
 
 #: includes/functions.php
-msgid "Missing Library"
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Provider Disabled"
+msgstr "Qalabka waa la Joojiyay"
+
+#: includes/functions.php
+msgid "Blocked"
 msgstr ""
 
 #: includes/functions.php
-msgid "Needs php-amqplib/php-amqplib.  See the Stream plugin README."
+msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
 msgstr ""
 
 #: includes/functions.php
-msgid "Needs php-mqtt/client, which Cacti 1.2.32 and later include."
-msgstr ""
-
-#: includes/functions.php includes/status.php stream_api_keys.php
-msgid "None"
+msgid "Standby"
 msgstr ""
 
 #: includes/functions.php
-msgid "Not Responding"
+msgid "The web server receives its streams, so it is up while the web server is."
 msgstr ""
 
 #: includes/functions.php
@@ -889,7 +964,11 @@ msgid "Not Running"
 msgstr ""
 
 #: includes/functions.php
-msgid "Not Set"
+msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Responding"
 msgstr ""
 
 #: includes/functions.php
@@ -901,37 +980,6 @@ msgstr ""
 #, php-format
 msgid "Process %s, running since %s."
 msgstr ""
-
-#: includes/functions.php
-#, fuzzy
-msgid "Provider Disabled"
-msgstr "Qalabka waa la Joojiyay"
-
-#: includes/functions.php
-#, fuzzy
-msgid "Set"
-msgstr "Aamusan"
-
-#: includes/functions.php
-msgid "Standby"
-msgstr ""
-
-#: includes/functions.php
-msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
-msgstr ""
-
-#: includes/functions.php
-msgid "The web server receives its streams, so it is up while the web server is."
-msgstr ""
-
-#: includes/functions.php
-msgid "Turn it on under Settings > Stream."
-msgstr ""
-
-#: includes/functions.php
-#, fuzzy
-msgid "User Name and Password"
-msgstr "Erayga Sirta ah ee Isticmaalaha"
 
 #: includes/install.php
 #, php-format
@@ -946,18 +994,9 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
-#: includes/intropage.php setup.php stream_dashboard.php
-#, fuzzy
-msgid "Data Streams Dashboard"
-msgstr "Qulqulka Xogta"
-
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of the Data Streams Dashboard."
-msgstr ""
-
-#: includes/intropage.php
-msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
 msgstr ""
 
 #: includes/intropage.php
@@ -965,13 +1004,23 @@ msgid "This Data Streams panel is no longer available."
 msgstr ""
 
 #: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
+msgstr ""
+
+#: includes/intropage.php setup.php stream_dashboard.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams Dashboard"
+msgstr "Qulqulka Xogta"
+
+#: includes/intropage.php
 msgid "You need the Data Stream Administration permission to view this panel."
 msgstr ""
 
-#: includes/status.php
+#: includes/status.php stream_receivers.php
 #, php-format
-msgid "%d Days"
-msgstr "%d Maalmood"
+msgid "%d Minute"
+msgstr "%d Daqiiqo"
 
 #: includes/status.php
 #, php-format
@@ -983,23 +1032,6 @@ msgstr "%d Saac"
 msgid "%d Hours"
 msgstr "%d Saacadood"
 
-#: includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minute"
-msgstr "%d Daqiiqo"
-
-#: includes/status.php
-msgid "1 Day"
-msgstr "1 Maalin"
-
-#: includes/status.php
-msgid "1 Hour"
-msgstr "1 Saac"
-
-#: includes/status.php
-msgid "1 Week"
-msgstr "1 Toddobaad"
-
 #: includes/status.php
 msgid "And - Down when its Stream data is silent"
 msgstr ""
@@ -1008,78 +1040,140 @@ msgstr ""
 msgid "Or - Up while its Stream data arrives"
 msgstr ""
 
-#: setup.php
-msgid "(edit)"
-msgstr "(wax ka beddel)"
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 Saac"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 Maalin"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d Maalmood"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 Toddobaad"
 
 #: setup.php
-msgid "(save)"
-msgstr "(keydi)"
+msgid "Data Stream Administration"
+msgstr "Maamulka Qulqulka Xogta"
 
 #: setup.php
-msgid "(view)"
-msgstr "(eeg)"
+msgid "Data Collection"
+msgstr "Ururinta Xogta"
 
 #: setup.php
-msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
-msgstr "Qalab inta jeer maalintii la guuriyo wuu joojiyaa guurista wuxuuna u baahan yahay fiiro, maadaama diraha uu sii beddelayo Ururiyeyaasha Xogta."
+msgid "Dashboard"
+msgstr ""
 
 #: setup.php
-msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
-msgstr "Qalabka Qulqulku wuxuu ka tirsan yahay Ururiyaha Xogta ee qaatahiisa Qulqulku helo xogtiisa, gacanna looma guurin karo. Marka diraha uu bilaabo inuu u warbixiyo Ururiye Xog oo kale, Qalabka halkaas u guuri. Ka saar calaamadda si Aaladahaas loogu calaamadeeyo Qulqulka Xogta > Aaladaha beddelkeeda."
+msgid "Data Streams"
+msgstr "Qulqulka Xogta"
+
+#: setup.php stream_providers.php
+msgid "Providers"
+msgstr "Bixiyeyaasha"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Ilaha Xogta"
+
+#: setup.php stream_templates.php
+msgid "Templates"
+msgstr "Qaab-dhismeedyada"
 
 #: setup.php
 #, fuzzy
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
-msgstr "Qalabka Qulqulka waxaa loo arkaa inuu dhacay marka aan wax xog ah ka iman muddadan. Qalab kastaa wuu beddeli karaa. Sida Aaladaha la xog-uruuriyo, Tirinta Fashilka Ping iyo Soo-kabashada ee ku jira Dejinta > Xog-uruuriye ayaa markaas la dabaqaa, hal hubin wareeg kasta oo xog-uruurin ah."
+#| msgid "Device Rules"
+msgid "Device Metrics"
+msgstr "Xeerarka Qalabka"
 
 #: setup.php
 #, fuzzy
-msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
-msgstr "Qalabka Qulqulka waxaa loo arkaa inuu dhacay marka aan wax xog ah ka iman muddadan.  Qalab la xog-uruuriyo oo direyaashu sidoo kale xog siiyaan, ilaha xogtooda way aamusaan muddadan kadib, taas oo thold u muujiyo inaan la heli karin; xog-uruuriyuhu weli wuxuu go'aamiyaa in Qalabku shaqaynayo."
-
-#: setup.php
-#, fuzzy
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
-msgstr "Dire cusub oo magaciisu la mid yahay Qalab aan ahayn Qalab Qulqul, sida router SNMP lagu xog-uruuriyo oo sidoo kale qulquliya telemetry, xogtiisa wuxuu ku kaydiyaa Qalabkaas halkii uu ka yeelan lahaa Qalab Qulqul u gaar ah.  Qalabku wuxuu hayaa Qaabka Aaladdiisa, habka helitaanka iyo Ururiyaha Xogta, wuxuuna helaa weydiimaha xogta ee Qaabka Aaladda diraha.  Magaca martigeliyaha ama Magaca Nidaamka SNMP sidoo kale wuu u dhigmaa sida qaybta koowaad ee magac buuxa.  Marka dhowr Aaladood ay u dhigmaan, midna lama doorto.  Xeerarka Qalabka waxay ku xiri karaan direyaasha magacyo kale."
+#| msgid "Metrics"
+msgid "All Metrics"
+msgstr "Cabbirrada"
 
 #: setup.php
 msgid "API Keys"
 msgstr ""
 
 #: setup.php
+msgid "System Administration"
+msgstr "Maamulka Nidaamka"
+
+#: setup.php stream_providers.php
+msgid "Stream Providers"
+msgstr "Bixiyeyaasha Qulqulka"
+
+#: setup.php
+msgid "(view)"
+msgstr "(eeg)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(keydi)"
+
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "Ilaha Xogta Qulqulka"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "Xeerarka Qalabka Qulqulka"
+
+#: setup.php
+msgid "(edit)"
+msgstr "(wax ka beddel)"
+
+#: setup.php
 msgid "Actions"
 msgstr "Ficillada"
 
-#: setup.php
+#: setup.php stream_metrics.php
 #, fuzzy
-msgid "All Metrics"
-msgstr "Cabbirrada"
+#| msgid "Stream Device Rules"
+msgid "Stream Device Metrics"
+msgstr "Xeerarka Qalabka Qulqulka"
 
 #: setup.php stream_metrics_inbound.php
 #, fuzzy
+#| msgid "Stream Metrics"
 msgid "All Stream Metrics"
 msgstr "Cabbirrada Qulqulka"
 
-#: setup.php
-msgid "Attach to Existing Devices"
-msgstr "Ku Xir Aaladaha Jira"
+#: setup.php stream_api_keys.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream API Keys"
+msgstr "Bixiyeyaasha Qulqulka"
+
+#: setup.php stream_receivers.php
+msgid "Stream Receivers"
+msgstr "Qaateyaasha Qulqulka"
 
 #: setup.php
-msgid "By Hostname or Address"
-msgstr "Magaca Martigeliyaha ama Ciwaanka"
+msgid "Stream Settings"
+msgstr "Dejinta Qulqulka"
 
 #: setup.php
-msgid "By Hostname, Address, Description or SNMP System Name"
-msgstr "Magaca Martigeliyaha, Ciwaanka, Sharaxaadda ama Magaca Nidaamka SNMP"
+msgid "Enable Device Automation"
+msgstr "Hawl-geli Otomaatigga Qalabka"
 
 #: setup.php
-msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
-msgstr "Ciwaannada iimaylka ee hakadku kala saaro ee la ogeysiiyo marka Qalab Qulqul uu u baahdo fiiro, sida dire u warbixinaya laba Ururiye Xog hal mar. Bannaan u daa si loo diiwaangeliyo oo keliya."
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Haddii aad rabto in Aaladaha Qulqulka lagu daro Cacti, calaamadee sanduuqan. Qulqulka Xogta > Xeerarka Qalabka ayaa go'aamiya Qaabka Aaladda, Goobta, Meesha iyo qiimayaasha kale ee Aaladaha cusub, ama iska indha-tira direyaasha."
 
 #: setup.php
-msgid "Create Duplicate Interface Graphs"
-msgstr "Samee Garaafyo Interface oo Nuqul ah"
+msgid "Maximum New Devices per Hour"
+msgstr ""
+
+#: setup.php
+msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgstr ""
 
 #: setup.php
 msgid "Create Graphs from Stream Data"
@@ -1090,119 +1184,99 @@ msgid "Create a Device's graphs once the data they show arrives, whatever its De
 msgstr "Samee garaafyada Aaladda isla marka ay timaado xogta ay muujiyaan, iyadoon loo eegin waxa Qaabka Aaladda ku taxan: garaaf Xogta Qulqulka marka la helo goob ka mid ah ilaha xogtiisa mid kasta, iyo garaafyada Weydiinta Xogta Qulqulka ee tusaale kasta oo warbixin soo dira.  Garaaf la tirtiray dib looma sameeyo.  Xog-uruuriyaha Qulqulku wuxuu ku sameeyaa server-ka ugu weyn, dhowr boqol oo Aaladood wareeg kasta oo xog-uruurin ah."
 
 #: setup.php
-msgid "Dashboard"
-msgstr ""
-
-#: setup.php
-msgid "Data Collection"
-msgstr "Ururinta Xogta"
-
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "Ilaha Xogta"
-
-#: setup.php
-msgid "Data Stream Administration"
-msgstr "Maamulka Qulqulka Xogta"
-
-#: setup.php
-msgid "Data Streams"
-msgstr "Qulqulka Xogta"
+msgid "Keep Latest Metric Values"
+msgstr "Hay Qiimayaasha Cabbirrada ugu Dambeeyay"
 
 #: setup.php
 #, fuzzy
-msgid "Device Metrics"
-msgstr "Xeerarka Qalabka"
+#| msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "Qiimaha ugu dambeeya ee cabbir kasta waxaa loo hayaa bogagga Aaladaha, Cabbirrada iyo weydiimaha xogta.  Qiimayaasha joojiya imaanshaha waa la saaraa muddadan kadib.  Tusaale ka mid ah Weydiinta Xogta Qulqulka oo joojiya warbixin dirista wuxuu markaas lumiyaa tusmadiisa, garaafyadiisuna waxay noqdaan agoon, sida marka tusmada SNMP ay lumato."
 
 #: setup.php
-msgid "Enable Device Automation"
-msgstr "Hawl-geli Otomaatigga Qalabka"
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "U Gudbi Qiimayaasha Qulqulka Plugin-yada Xadka"
 
 #: setup.php
-msgid "Escalation Email"
-msgstr "Iimaylka Kor-u-qaadista"
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "U gudbi qiime kasta oo lagu qoro isha xogta Qulqulka plugin-yada akhriya qiimayaasha la xog-uruuriyay, sida thold, sida uu sameeyo Poller-ka Cacti. Ka saar calaamadda si shaqada looga badbaadiyo nidaamyada mashquulka ah ee aan lahayn plugin-yadaas."
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Wakhtiga Dhammaadka ee Dhicitaanka Qalabka Qulqulka"
+
+#: setup.php
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
+msgstr "Qalabka Qulqulka waxaa loo arkaa inuu dhacay marka aan wax xog ah ka iman muddadan. Qalab kastaa wuu beddeli karaa. Sida Aaladaha la xog-uruuriyo, Tirinta Fashilka Ping iyo Soo-kabashada ee ku jira Dejinta > Xog-uruuriye ayaa markaas la dabaqaa, hal hubin wareeg kasta oo xog-uruurin ah."
 
 #: setup.php
 msgid "Existing Devices"
 msgstr "Aaladaha Jira"
 
 #: setup.php
-msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
-msgstr "U gudbi qiime kasta oo lagu qoro isha xogta Qulqulka plugin-yada akhriya qiimayaasha la xog-uruuriyay, sida thold, sida uu sameeyo Poller-ka Cacti. Ka saar calaamadda si shaqada looga badbaadiyo nidaamyada mashquulka ah ee aan lahayn plugin-yadaas."
+msgid "Attach to Existing Devices"
+msgstr "Ku Xir Aaladaha Jira"
 
 #: setup.php
-msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
-msgstr ""
-
-#: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
-msgstr "Haddii aad rabto in Aaladaha Qulqulka lagu daro Cacti, calaamadee sanduuqan. Qulqulka Xogta > Xeerarka Qalabka ayaa go'aamiya Qaabka Aaladda, Goobta, Meesha iyo qiimayaasha kale ee Aaladaha cusub, ama iska indha-tira direyaasha."
-
-#: setup.php
-msgid "Keep Latest Metric Values"
-msgstr "Hay Qiimayaasha Cabbirrada ugu Dambeeyay"
-
-#: setup.php
-msgid "Maximum New Devices per Hour"
-msgstr ""
-
-#: setup.php
-msgid "Move Stream Devices Automatically"
-msgstr "Si Toos ah u Guuri Aaladaha Qulqulka"
-
-#: setup.php
-msgid "Moves per Day"
-msgstr "Guurinta Maalintii"
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
+msgstr "Dire cusub oo magaciisu la mid yahay Qalab aan ahayn Qalab Qulqul, sida router SNMP lagu xog-uruuriyo oo sidoo kale qulquliya telemetry, xogtiisa wuxuu ku kaydiyaa Qalabkaas halkii uu ka yeelan lahaa Qalab Qulqul u gaar ah.  Qalabku wuxuu hayaa Qaabka Aaladdiisa, habka helitaanka iyo Ururiyaha Xogta, wuxuuna helaa weydiimaha xogta ee Qaabka Aaladda diraha.  Magaca martigeliyaha ama Magaca Nidaamka SNMP sidoo kale wuu u dhigmaa sida qaybta koowaad ee magac buuxa.  Marka dhowr Aaladood ay u dhigmaan, midna lama doorto.  Xeerarka Qalabka waxay ku xiri karaan direyaasha magacyo kale."
 
 #: setup.php
 msgid "Never, Only Stream Devices"
 msgstr "Marna, Kaliya Aaladaha Qulqulka"
 
 #: setup.php
-msgid "Pass Stream Values to Threshold Plugins"
-msgstr "U Gudbi Qiimayaasha Qulqulka Plugin-yada Xadka"
+msgid "By Hostname or Address"
+msgstr "Magaca Martigeliyaha ama Ciwaanka"
 
-#: setup.php stream_providers.php
-msgid "Providers"
-msgstr "Bixiyeyaasha"
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "Magaca Martigeliyaha, Ciwaanka, Sharaxaadda ama Magaca Nidaamka SNMP"
+
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "Samee Garaafyo Interface oo Nuqul ah"
+
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "Marka dire lagu xiro Qalab horey u leh garaafyo interface oo SNMP ah, otomaatiggu wuu ka tagaa garaafyada interface ee diraha, kuwaas oo ku celin lahaa.  Weydiimahooda xogta weli waa lagu daraa, sidaas darteed garaafyada waxaa lagu samayn karaa bogga Samee Garaafyo.  Calaamadee si otomaatiggu iyagana u sameeyo."
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Si Toos ah u Guuri Aaladaha Qulqulka"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Qalabka Qulqulku wuxuu ka tirsan yahay Ururiyaha Xogta ee qaatahiisa Qulqulku helo xogtiisa, gacanna looma guurin karo. Marka diraha uu bilaabo inuu u warbixiyo Ururiye Xog oo kale, Qalabka halkaas u guuri. Ka saar calaamadda si Aaladahaas loogu calaamadeeyo Qulqulka Xogta > Aaladaha beddelkeeda."
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "Guurinta Maalintii"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Qalab inta jeer maalintii la guuriyo wuu joojiyaa guurista wuxuuna u baahan yahay fiiro, maadaama diraha uu sii beddelayo Ururiyeyaasha Xogta."
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "Iimaylka Kor-u-qaadista"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Ciwaannada iimaylka ee hakadku kala saaro ee la ogeysiiyo marka Qalab Qulqul uu u baahdo fiiro, sida dire u warbixinaya laba Ururiye Xog hal mar. Bannaan u daa si loo diiwaangeliyo oo keliya."
 
 #: setup.php
 msgid "Stream"
 msgstr "Qulqul"
 
-#: setup.php stream_api_keys.php
-#, fuzzy
-msgid "Stream API Keys"
-msgstr "Bixiyeyaasha Qulqulka"
-
 #: setup.php
-msgid "Stream Availability"
-msgstr ""
-
-#: setup.php stream_data_sources.php
-msgid "Stream Data Sources"
-msgstr "Ilaha Xogta Qulqulka"
-
-#: setup.php stream_rules.php
-msgid "Stream Device Down Timeout"
-msgstr "Wakhtiga Dhammaadka ee Dhicitaanka Qalabka Qulqulka"
-
-#: setup.php stream_metrics.php
 #, fuzzy
-msgid "Stream Device Metrics"
-msgstr "Xeerarka Qalabka Qulqulka"
-
-#: setup.php stream_rules.php
-msgid "Stream Device Rules"
-msgstr "Xeerarka Qalabka Qulqulka"
-
-#: setup.php stream_providers.php
-msgid "Stream Providers"
-msgstr "Bixiyeyaasha Qulqulka"
-
-#: setup.php stream_receivers.php
-msgid "Stream Receivers"
-msgstr "Qaateyaasha Qulqulka"
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
+msgstr "Qalabka Qulqulka waxaa loo arkaa inuu dhacay marka aan wax xog ah ka iman muddadan.  Qalab la xog-uruuriyo oo direyaashu sidoo kale xog siiyaan, ilaha xogtooda way aamusaan muddadan kadib, taas oo thold u muujiyo inaan la heli karin; xog-uruuriyuhu weli wuxuu go'aamiyaa in Qalabku shaqaynayo."
 
 #: setup.php
 #, php-format
@@ -1210,86 +1284,12 @@ msgid "Stream Setting (%s)"
 msgstr "Dejinta Qulqulka (%s)"
 
 #: setup.php
-msgid "Stream Settings"
-msgstr "Dejinta Qulqulka"
-
-#: setup.php
-msgid "System Administration"
-msgstr "Maamulka Nidaamka"
-
-#: setup.php stream_templates.php
-msgid "Templates"
-msgstr "Qaab-dhismeedyada"
-
-#: setup.php
-#, fuzzy
-msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
-msgstr "Qiimaha ugu dambeeya ee cabbir kasta waxaa loo hayaa bogagga Aaladaha, Cabbirrada iyo weydiimaha xogta.  Qiimayaasha joojiya imaanshaha waa la saaraa muddadan kadib.  Tusaale ka mid ah Weydiinta Xogta Qulqulka oo joojiya warbixin dirista wuxuu markaas lumiyaa tusmadiisa, garaafyadiisuna waxay noqdaan agoon, sida marka tusmada SNMP ay lumato."
-
-#: setup.php
-msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgid "Stream Availability"
 msgstr ""
 
 #: setup.php
-msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
-msgstr "Marka dire lagu xiro Qalab horey u leh garaafyo interface oo SNMP ah, otomaatiggu wuu ka tagaa garaafyada interface ee diraha, kuwaas oo ku celin lahaa.  Weydiimahooda xogta weli waa lagu daraa, sidaas darteed garaafyada waxaa lagu samayn karaa bogga Samee Garaafyo.  Calaamadee si otomaatiggu iyagana u sameeyo."
-
-#: stream.php
-#, php-format
-msgid "Agent not Supported: '%s'"
-msgstr "Wakiilka lama Taageero: '%s'"
-
-#: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Qaataha Qulqulka Cacti"
-
-#: stream.php
-msgid "Collectd HTTP"
-msgstr "Collectd HTTP"
-
-#: stream.php
-msgid "Collectd MQTT"
-msgstr "Collectd MQTT"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "Ka hawl-geli Plugin-ka Qulqulka bogga Maamulka Plugin-yada ee Cacti si aad u sii waddo!"
-
-#: stream.php
-msgid "Statsd HTTP"
-msgstr "Statsd HTTP"
-
-#: stream.php
-msgid "Statsd MQTT"
-msgstr "Statsd MQTT"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Plugin-ka Qulqulka Lama Hawlgelin"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
-
-#: stream.php
-msgid "The following Stream Protocols are currently Supported:"
-msgstr "Brotokoollada Qulqulka ee soo socda hadda waa la Taageeraa:"
-
-#: stream.php
-msgid "The following Stream Protocols are currently under Development:"
-msgstr "Brotokoollada Qulqulka ee soo socda hadda waa lagu jiraa Horumarintooda:"
-
-#: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "Bartan dhammaadka waxaa loogu talagalay Ilaha Xogta Qulqulka ee ku saleysan HTTP[S]. Ku habee Bixiyahaaga Qulqulka ee ka mid ah liiska HTTP[S] ee hoose si uu ugu tilmaamo goobtan oo uu u isticmaalo qaabka soo-saarka JSON."
-
-#: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "Qulqul Xog aan la Taageerin"
+msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
+msgstr ""
 
 #: stream.php
 #, php-format
@@ -1297,11 +1297,129 @@ msgid "WARNING: The stream protocol detected but not supported.  Stream protocol
 msgstr ""
 
 #: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Qulqul Xog aan la Taageerin"
+
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Qaataha Qulqulka Cacti"
+
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Plugin-ka Qulqulka Lama Hawlgelin"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Ka hawl-geli Plugin-ka Qulqulka bogga Maamulka Plugin-yada ee Cacti si aad u sii waddo!"
+
+#: stream.php
+#, php-format
+msgid "Agent not Supported: '%s'"
+msgstr "Wakiilka lama Taageero: '%s'"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Bartan dhammaadka waxaa loogu talagalay Ilaha Xogta Qulqulka ee ku saleysan HTTP[S]. Ku habee Bixiyahaaga Qulqulka ee ka mid ah liiska HTTP[S] ee hoose si uu ugu tilmaamo goobtan oo uu u isticmaalo qaabka soo-saarka JSON."
+
+#: stream.php
 msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
 msgstr "Marka sidaas la sameeyo, plugin-ka Cacti Stream wuxuu ogaan doonaa Nooca Xogta Qulqulka ka dibna wuxuu ka abuuri doonaa Qulqulladan Aaladaha, Jaantusyada, iyo Ilaha Xogta ee Cacti."
 
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "Brotokoollada Qulqulka ee soo socda hadda waa la Taageeraa:"
+
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
+
+#: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Brotokoollada Qulqulka ee soo socda hadda waa lagu jiraa Horumarintooda:"
+
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
+
+#: stream.php
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
+
+#: stream_api_keys.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Delete"
+msgstr "Tirtir"
+
+#: stream_api_keys.php
+msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgstr[0] "Guji 'Sii wad' si aad u nuqusho Xeerka Qalabka Qulqulka ee soo socda. Nuqulka waa la joojiyay."
+msgstr[1] "Guji 'Sii wad' si aad u nuqusho Xeerarka Qalabka Qulqulka ee soo socda. Nuqullada waa la joojiyay."
+
+#: stream_api_keys.php
+msgid "Refresh one API Key at a time, as its new key is shown only once."
+msgstr ""
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Cancel"
+msgstr "Jooji"
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Continue"
+msgstr "Sii wad"
+
+#: stream_api_keys.php
+#, php-format
+msgid "New API Key: %s"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Senders present it as a bearer token, for example in Telegraf:"
+msgstr ""
+
+#: stream_api_keys.php stream_rules.php
+msgid "Name"
+msgstr "Magac"
+
 #: stream_api_keys.php
 msgid "A name for this key, such as the senders that use it."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
 msgstr ""
 
 #: stream_api_keys.php
@@ -1314,36 +1432,19 @@ msgid "API Key [new]"
 msgstr ""
 
 #: stream_api_keys.php
+msgid "The key is generated when you save, and shown once."
+msgstr ""
+
+#: stream_api_keys.php
 msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
 msgstr ""
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Cancel"
-msgstr "Jooji"
-
 #: stream_api_keys.php
-#, fuzzy
-msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
-msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
-msgstr[0] "Guji 'Sii wad' si aad u nuqusho Xeerka Qalabka Qulqulka ee soo socda. Nuqulka waa la joojiyay."
-msgstr[1] "Guji 'Sii wad' si aad u nuqusho Xeerarka Qalabka Qulqulka ee soo socda. Nuqullada waa la joojiyay."
-
-#: stream_api_keys.php
-msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
-msgstr ""
-
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Continue"
-msgstr "Sii wad"
-
-#: stream_api_keys.php
-msgid "Copy"
+msgid "Key"
 msgstr ""
 
 #: stream_api_keys.php
-msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgid "Created By"
 msgstr ""
 
 #: stream_api_keys.php
@@ -1351,59 +1452,19 @@ msgid "Created"
 msgstr ""
 
 #: stream_api_keys.php
-msgid "Created By"
-msgstr ""
-
-#: stream_api_keys.php stream_providers.php stream_receivers.php
-#: stream_rules.php
-msgid "Delete"
-msgstr "Tirtir"
-
-#: stream_api_keys.php
-msgid "Key"
-msgstr ""
-
-#: stream_api_keys.php
 #, fuzzy
+#| msgid "Last Received"
 msgid "Last Refreshed"
 msgstr "La Helay Markii Ugu Dambeysay"
 
-#: stream_api_keys.php stream_rules.php
-msgid "Name"
-msgstr "Magac"
-
-#: stream_api_keys.php
-#, php-format
-msgid "New API Key: %s"
-msgstr ""
-
 #: stream_api_keys.php
 #, fuzzy
+#| msgid "No Stream Data Sources"
 msgid "No Stream API Keys"
 msgstr "Ma Jiraan Ilo Xog Qulqul"
 
-#: stream_api_keys.php
-msgid "Refresh one API Key at a time, as its new key is shown only once."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "Senders present it as a bearer token, for example in Telegraf:"
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The key is generated when you save, and shown once."
-msgstr ""
-
 #: stream_dashboard.php
-msgid "Invalid refresh interval."
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
 msgstr ""
 
 #: stream_dashboard.php
@@ -1411,25 +1472,32 @@ msgid "Invalid request."
 msgstr ""
 
 #: stream_dashboard.php
-msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
-msgstr ""
+#, fuzzy
+#| msgid "Unknown Collector"
+msgid "Unknown card."
+msgstr "Ururiye aan la Aqoon"
 
 #: stream_dashboard.php
 msgid "The layout is too large to save."
 msgstr ""
 
 #: stream_dashboard.php
-#, fuzzy
-msgid "Unknown card."
-msgstr "Ururiye aan la Aqoon"
+msgid "Invalid refresh interval."
+msgstr ""
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
+msgid "Search"
+msgstr "Raadi"
 
 #: stream_data_sources.php
-msgid "Data Source"
-msgstr "Isha Xogta"
+msgid "State"
+msgstr "Xaaladda"
 
-#: stream_data_sources.php
-msgid "Data Template"
-msgstr "Qaabka Xogta"
+#: stream_data_sources.php stream_templates.php
+msgid "Rows"
+msgstr "Safafka"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
@@ -1444,108 +1512,54 @@ msgid "Go"
 msgstr "Soco"
 
 #: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Helaya: %s, Aamusan: %s, Weligii lama Helin: %s, Qalabku wuu Dhacay: %s, Qalabka waa la Joojiyay: %s. Isha xogtu waa aamusan tahay marka aysan helin wax qiime ah muddo ka badan Wakhtiga Dhammaadka ee Dhicitaanka Qalabka Qulqulka ee Qalabkeeda (%s si caadi ah). Qiimayaasha Aaladaha la joojiyay waa la tuuraa; Qulqulka Xogta > Aaladaha ayaa muujinaya in direyaashoodu weli warbixinayaan iyo in kale."
+
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "Isha Xogta"
+
+#: stream_data_sources.php
+msgid "Data Template"
+msgstr "Qaabka Xogta"
+
+#: stream_data_sources.php
 msgid "Last Received"
 msgstr "La Helay Markii Ugu Dambeysay"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Markii ugu dambeysay ee Ururiyahan Xogta uu helay qiime isha xogta."
 
 #: stream_data_sources.php
 msgid "Last Sample"
 msgstr "Muunaddii Ugu Dambeysay"
 
 #: stream_data_sources.php
-msgid "No Stream Data Sources"
-msgstr "Ma Jiraan Ilo Xog Qulqul"
-
-#: stream_data_sources.php
-#, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "Helaya: %s, Aamusan: %s, Weligii lama Helin: %s, Qalabku wuu Dhacay: %s, Qalabka waa la Joojiyay: %s. Isha xogtu waa aamusan tahay marka aysan helin wax qiime ah muddo ka badan Wakhtiga Dhammaadka ee Dhicitaanka Qalabka Qulqulka ee Qalabkeeda (%s si caadi ah). Qiimayaasha Aaladaha la joojiyay waa la tuuraa; Qulqulka Xogta > Aaladaha ayaa muujinaya in direyaashoodu weli warbixinayaan iyo in kale."
-
-#: stream_data_sources.php stream_templates.php
-msgid "Rows"
-msgstr "Safafka"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Search"
-msgstr "Raadi"
+msgid "The time the sender gave its newest value."
+msgstr "Waqtiga uu diraha bixiyay qiimihiisii ugu cusbaa."
 
 #: stream_data_sources.php
 msgid "Silent For"
 msgstr "Aamusnaa Muddo"
 
 #: stream_data_sources.php
-msgid "State"
-msgstr "Xaaladda"
-
-#: stream_data_sources.php
-msgid "The time the sender gave its newest value."
-msgstr "Waqtiga uu diraha bixiyay qiimihiisii ugu cusbaa."
-
-#: stream_data_sources.php
 msgid "Timeout"
 msgstr "Wakhtiga Dhammaadka"
 
 #: stream_data_sources.php
-msgid "When this Data Collector last received a value for the data source."
-msgstr "Markii ugu dambeysay ee Ururiyahan Xogta uu helay qiime isha xogta."
+msgid "No Stream Data Sources"
+msgstr "Ma Jiraan Ilo Xog Qulqul"
 
 #: stream_devices.php
-#, fuzzy, php-format
-msgid "%d Ignored"
-msgstr "Laga Indha-tiray"
+msgid "The sender is no longer reporting."
+msgstr "Diraha mar dambe ma soo warbixiyo."
 
-#: stream_devices.php
-#, fuzzy, php-format
-msgid "%d No Template"
-msgstr "Qaab-dhismeed"
-
-#: stream_devices.php
+#: stream_devices.php stream_metrics.php
 #, php-format
-msgid "%s values discarded, the last %s ago"
-msgstr "%s qiime ayaa la tuuray, kii ugu dambeeyay %s ka hor"
-
-#: stream_devices.php
-#, fuzzy
-msgid "A new Device for this sender is created on the Data Collector that receives it."
-msgstr "Ururiyaha Xogta ee Qalabka Cacti. Qalabka Qulqulku wuxuu isu guuriyaa Ururiyaha Xogta ee hela xogtiisa."
-
-#: stream_devices.php
-msgid "Attached"
-msgstr "La Xiray"
-
-#: stream_devices.php
-msgid "Attached to Polled Devices"
-msgstr "Lagu Xiray Aaladaha La Xog-uruuriyo"
-
-#: stream_devices.php
-msgid "Attached, Received Elsewhere"
-msgstr "La Xiray, Meel Kale Laga Helay"
-
-#: stream_devices.php
-msgid "Choose a Device that is not a Stream Device."
-msgstr "Dooro Qalab aan ahayn Qalab Qulqul."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-msgid "Class"
-msgstr "Fasalka"
-
-#: stream_devices.php
-msgid "Class Names"
-msgstr "Magacyada Fasalada"
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "Fasalada"
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Clear Filters"
-msgstr "Nadiifi Shaandheeyayaasha"
-
-#: stream_devices.php
-msgid "Collector State"
-msgstr "Xaaladda Ururiyaha"
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "Waa la nadiifiyay %s diiwaan oo Cabbirrada Qulqulka ah oo aan la helin muddo ka badan %s."
 
 #: stream_devices.php
 #, php-format
@@ -1553,95 +1567,65 @@ msgid "Detach Sender %s"
 msgstr "Ka Fur Diraha %s"
 
 #: stream_devices.php
-msgid "Detach from its Device"
-msgstr "Ka fur Qalabkiisa"
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Qalabka (magaca martigeliyaha)"
-
-#: stream_devices.php
-msgid "Device Tags"
-msgstr "Sumadaha Qalabka"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "Qalabku horey ayuu ugu jiraa Cacti"
-
-#: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "Qalabku weli kuma jiro Cacti"
-
-#: stream_devices.php
-#, php-format
-msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
-msgstr "Aaladaha %s waxay la mid yihiin diraha, sidaas darteed xogtiisa lama kaydiyo.  Ku xir mid ka mid ah."
-
-#: stream_devices.php
-msgid "Disabled, Still Receiving"
-msgstr "La joojiyay, Weli Helaya"
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "Aqoonsiga"
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed"
-msgstr "Markii Ugu Dambeysay ee la Arkay"
-
-#: stream_devices.php
-msgid "Link"
-msgstr "Ku Xir"
-
-#: stream_devices.php
 #, php-format
 msgid "Link Sender %s to a Device"
 msgstr "Ku Xir Diraha %s Qalab"
 
 #: stream_devices.php
-msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
-msgstr "Ku xir diraha Qalab jira, sida router SNMP lagu xog-uruuriyo oo sidoo kale qulquliya telemetry, ama ka fur."
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "Ku kaydi xogta diraha Qalab jira oo aan ahayn Qalab Qulqul, sida router SNMP lagu xog-uruuriyo oo sidoo kale qulquliya telemetry.  Qalabku wuxuu hayaa Qaabka Aaladdiisa, habka helitaanka iyo Ururiyaha Xogta, wuxuuna helaa weydiimaha xogta ee Qaabka Aaladda diraha marka xogtiisa xigta timaado.  Qaateyaashu waxay qaataan ilaa shan daqiiqo si ay u ogaadaan.  Qalab Qulqul oo diruhu ilaa hadda xog siinayay wuu joojiyaa helitaanka, kadibna waa la tirtiri karaa."
 
 #: stream_devices.php
-msgid "Link to an existing Device"
-msgstr "Ku xir Qalab jira"
+msgid "The Device to store the sender's data on."
+msgstr "Qalabka lagu kaydinayo xogta diraha."
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "Jooji kaydinta xogta diraha ee Qalabkiisa.  Diraha mar kale laguma xiro Qalab; marka Otomaatigga Qalabka uu shidan yahay, xogtiisa xigta waxay samaysaa Qalab Qulqul u gaar ah.  Qalabku wuxuu hayaa garaafyada iyo ilaha xogta ee diruhu xog siinayay, kuwaas oo joojiya helitaanka.  Qaateyaashu waxay qaataan ilaa shan daqiiqo si ay u ogaadaan."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "Diraha %s waa la furay."
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "Dooro Qalab aan ahayn Qalab Qulqul."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "Diraha %s waa la xiray.  Qalabkiisu wuxuu helaa weydiimaha xogta ee diraha marka xogtiisa xigta timaado."
 
 #: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_receivers.php
-msgid "Metrics"
-msgstr "Cabbirrada"
+msgid "Class"
+msgstr "Fasalka"
 
 #: stream_devices.php
-msgid "Metrics ignored on Data Streams > All Metrics"
-msgstr ""
-
-#: stream_devices.php
-msgid "Metrics no Graph Template uses"
-msgstr "Cabbirrada aanu isticmaalin wax Qaab-dhismeedka Jaantuska ah"
+msgid "Collector State"
+msgstr "Xaaladda Ururiyaha"
 
 #: stream_devices.php
 msgid "Needs Attention"
 msgstr "U Baahan Fiiro"
 
 #: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "Lama Helin Wax Aalado Qulqul ah"
+msgid "Disabled, Still Receiving"
+msgstr "La joojiyay, Weli Helaya"
 
 #: stream_devices.php
-#, fuzzy, php-format
-msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
-msgstr "Waxba lama helin muddo %s ah.  Xog-uruuriyuhu weli wuxuu go'aamiyaa in Qalabku shaqaynayo."
+msgid "Attached to Polled Devices"
+msgstr "Lagu Xiray Aaladaha La Xog-uruuriyo"
 
-#: stream_devices.php
-#, fuzzy, php-format
-msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
-msgstr "Waxba lama helin muddo %s ah.  Xog-uruuriyuhu weli wuxuu go'aamiyaa in Qalabku shaqaynayo."
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Set/Refresh Filters"
+msgstr "Deji/Cusboonaysii Shaandheeyayaasha"
 
-#: stream_devices.php
-#, php-format
-msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
-msgstr ""
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Clear Filters"
+msgstr "Nadiifi Shaandheeyayaasha"
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -1651,73 +1635,157 @@ msgstr "Nadiifi"
 msgid "Purge Filters"
 msgstr "Nadiifi Shaandheeyayaasha"
 
-#: stream_devices.php stream_metrics.php
-#, php-format
-msgid "Purged %s Stream Metric records that have not been received for longer than %s."
-msgstr "Waa la nadiifiyay %s diiwaan oo Cabbirrada Qulqulka ah oo aan la helin muddo ka badan %s."
-
 #: stream_devices.php
-msgid "Received By"
-msgstr "Waxaa Helay"
+msgid "Device (hostname)"
+msgstr "Qalabka (magaca martigeliyaha)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Magaca martigeliyaha ee Qalabkan."
 
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
 msgstr "Magaca Qaataha"
 
-#: stream_devices.php stream_providers.php
-msgid "Records"
-msgstr "Diiwaanno"
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Magaca Qaatahan Qulqulka."
 
 #: stream_devices.php
-#, php-format
-msgid "Sender %s detached."
-msgstr "Diraha %s waa la furay."
+msgid "Received By"
+msgstr "Waxaa Helay"
 
 #: stream_devices.php
-#, php-format
-msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
-msgstr "Diraha %s waa la xiray.  Qalabkiisu wuxuu helaa weydiimaha xogta ee diraha marka xogtiisa xigta timaado."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Set/Refresh Filters"
-msgstr "Deji/Cusboonaysii Shaandheeyayaasha"
-
-#: stream_devices.php
-msgid "Several Devices Match"
-msgstr "Dhowr Aaladood ayaa U Dhigma"
-
-#: stream_devices.php
-msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
-msgstr "Jooji kaydinta xogta diraha ee Qalabkiisa.  Diraha mar kale laguma xiro Qalab; marka Otomaatigga Qalabka uu shidan yahay, xogtiisa xigta waxay samaysaa Qalab Qulqul u gaar ah.  Qalabku wuxuu hayaa garaafyada iyo ilaha xogta ee diruhu xog siinayay, kuwaas oo joojiya helitaanka.  Qaateyaashu waxay qaataan ilaa shan daqiiqo si ay u ogaadaan."
-
-#: stream_devices.php
-msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
-msgstr "Ku kaydi xogta diraha Qalab jira oo aan ahayn Qalab Qulqul, sida router SNMP lagu xog-uruuriyo oo sidoo kale qulquliya telemetry.  Qalabku wuxuu hayaa Qaabka Aaladdiisa, habka helitaanka iyo Ururiyaha Xogta, wuxuuna helaa weydiimaha xogta ee Qaabka Aaladda diraha marka xogtiisa xigta timaado.  Qaateyaashu waxay qaataan ilaa shan daqiiqo si ay u ogaadaan.  Qalab Qulqul oo diruhu ilaa hadda xog siinayay wuu joojiyaa helitaanka, kadibna waa la tirtiri karaa."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "Streams"
-msgstr "Qulqullada"
-
-#: stream_devices.php
-msgid "Telemetry Silent"
-msgstr "Telemetry Aamusan"
-
-#: stream_devices.php stream_metrics.php
-msgid "The Cacti Device ID of this Device."
-msgstr "Aqoonsiga Qalabka Cacti ee Qalabkan."
-
-#: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "Magacyada Fasalada loo soo dirayo Qaataha."
+msgid "The Data Collector that last received data from this sender."
+msgstr "Ururiyaha Xogta ee ugu dambeyntii xog ka helay dirahan."
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
 msgstr "Ururiyaha Xogta ee Qalabka Cacti. Qalabka Qulqulku wuxuu isu guuriyaa Ururiyaha Xogta ee hela xogtiisa."
 
 #: stream_devices.php
-msgid "The Data Collector that last received data from this sender."
-msgstr "Ururiyaha Xogta ee ugu dambeyntii xog ka helay dirahan."
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "In Qalabku u guurayo Ururiye Xog oo kale, ama u baahan yahay fiiro sababtoo ah Ururiyeyaasha Xogta ee helaya aysan isku raacsanayn. Dul mari si aad u aragto faahfaahinta."
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "Aqoonsiga"
+
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "Aqoonsiga Qalabka Cacti ee Qalabkan."
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "Sumadaha Qalabka"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "Sumadaha Qalabka ee isticmaaluhu qeexay ee la ogaaday."
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "Diiwaanno"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "Tirada diiwaannada la keydiyo muddo kasta."
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Fasalada"
+
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "Tirada fasalada hadda jira ee la keydiyo muddo kasta."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_receivers.php
+msgid "Metrics"
+msgstr "Cabbirrada"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
+msgstr "Tirada cabbirrada hadda ee la kaydiyo muddo kasta, iyo inta aanu isticmaalin wax Qaab-dhismeedka Jaantuska ah, ee lagu taxay Qulqulka Xogta > Cabbirrada."
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "Magacyada Fasalada"
+
+#: stream_devices.php
+msgid "The Class Names being fed to the Receiver."
+msgstr "Magacyada Fasalada loo soo dirayo Qaataha."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed"
+msgstr "Markii Ugu Dambeysay ee la Arkay"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Markii ugu dambeysay ee Bixiyahan Qulqulka uu diiwaanno geliyay Cacti."
+
+#: stream_devices.php
+msgid "Link"
+msgstr "Ku Xir"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "Ku xir diraha Qalab jira, sida router SNMP lagu xog-uruuriyo oo sidoo kale qulquliya telemetry, ama ka fur."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "Streams"
+msgstr "Qulqullada"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Qalabku weli kuma jiro Cacti"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Qalabku horey ayuu ugu jiraa Cacti"
+
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "Aaladaha %s waxay la mid yihiin diraha, sidaas darteed xogtiisa lama kaydiyo.  Ku xir mid ka mid ah."
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "Dhowr Aaladood ayaa U Dhigma"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgid "A new Device for this sender is created on the Data Collector that receives it."
+msgstr "Ururiyaha Xogta ee Qalabka Cacti. Qalabka Qulqulku wuxuu isu guuriyaa Ururiyaha Xogta ee hela xogtiisa."
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "Telemetry Aamusan"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
+msgstr "Waxba lama helin muddo %s ah.  Xog-uruuriyuhu weli wuxuu go'aamiyaa in Qalabku shaqaynayo."
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
+msgstr "Waxba lama helin muddo %s ah.  Xog-uruuriyuhu weli wuxuu go'aamiyaa in Qalabku shaqaynayo."
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "La Xiray, Meel Kale Laga Helay"
 
 #: stream_devices.php
 #, php-format
@@ -1725,53 +1793,59 @@ msgid "The Device is polled by %s, and its sender reports to %s.  Its data is st
 msgstr "Qalabka waxaa xog-uruuriya %s, diruhuna wuxuu u warbixiyaa %s.  Xogtiisa waa la kaydiyaa si kastaba, laakiin haddii %s uusan gaari karin server-ka weyn, xogtu way lumaysaa ilaa uu gaaro.  U jihee diraha Ururiyaha Xogta ee Qalabka laftiisa si aad taas uga fogaato."
 
 #: stream_devices.php
-msgid "The Device to store the sender's data on."
-msgstr "Qalabka lagu kaydinayo xogta diraha."
-
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Magaca martigeliyaha ee Qalabkan."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Markii ugu dambeysay ee Bixiyahan Qulqulka uu diiwaanno geliyay Cacti."
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "Magaca Qaatahan Qulqulka."
-
-#: stream_devices.php
-msgid "The number of current classes stored per interval."
-msgstr "Tirada fasalada hadda jira ee la keydiyo muddo kasta."
-
-#: stream_devices.php
-#, fuzzy
-msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
-msgstr "Tirada cabbirrada hadda ee la kaydiyo muddo kasta, iyo inta aanu isticmaalin wax Qaab-dhismeedka Jaantuska ah, ee lagu taxay Qulqulka Xogta > Cabbirrada."
-
-#: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "Tirada diiwaannada la keydiyo muddo kasta."
-
-#: stream_devices.php
-msgid "The sender is no longer reporting."
-msgstr "Diraha mar dambe ma soo warbixiyo."
+msgid "Attached"
+msgstr "La Xiray"
 
 #: stream_devices.php
 msgid "The sender's data is stored on this polled Device."
 msgstr "Xogta diraha waxaa lagu kaydiyaa Qalabkan la xog-uruuriyo."
 
 #: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "Sumadaha Qalabka ee isticmaaluhu qeexay ee la ogaaday."
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "%s qiime ayaa la tuuray, kii ugu dambeeyay %s ka hor"
 
 #: stream_devices.php
-msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
-msgstr "In Qalabku u guurayo Ururiye Xog oo kale, ama u baahan yahay fiiro sababtoo ah Ururiyeyaasha Xogta ee helaya aysan isku raacsanayn. Dul mari si aad u aragto faahfaahinta."
+#, fuzzy, php-format
+#| msgid "Template"
+msgid "%d No Template"
+msgstr "Qaab-dhismeed"
 
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Data Source Type"
-msgstr "Nooca Isha Xogta"
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Cabbirrada aanu isticmaalin wax Qaab-dhismeedka Jaantuska ah"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Ignored"
+msgid "%d Ignored"
+msgstr "Laga Indha-tiray"
+
+#: stream_devices.php
+msgid "Metrics ignored on Data Streams > All Metrics"
+msgstr ""
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "Ka fur Qalabkiisa"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "Ku xir Qalab jira"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "Lama Helin Wax Aalado Qulqul ah"
+
+#: stream_metrics.php
+#, fuzzy
+#| msgid "Field Name"
+msgid "Field"
+msgstr "Magaca Goobta"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Qaab-dhismeed"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -1782,70 +1856,76 @@ msgid "Device ID"
 msgstr "Aqoonsiga Qalabka"
 
 #: stream_metrics.php
-#, fuzzy
-msgid "Field"
-msgstr "Magaca Goobta"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Field Name"
-msgstr "Magaca Goobta"
-
-#: stream_metrics.php
-msgid "Index"
-msgstr "Tusmada"
-
-#: stream_metrics.php
 msgid "Interval"
 msgstr "Muddo"
 
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "Muddada qulqulka ee uu bixiyo bixiyaha qulqulka."
+
 #: stream_metrics.php stream_metrics_inbound.php
-msgid "No Stream Metrics Found"
-msgstr "Lama Helin Wax Cabbirro Qulqul ah"
-
-#: stream_metrics.php
-msgid "Tags"
-msgstr "Sumadaha"
-
-#: stream_metrics.php
-msgid "Template"
-msgstr "Qaab-dhismeed"
-
-#: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "Tusmada Fasalka ee Cabbirkan."
-
-#: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "Fasalka Xogta ee Cabbirka."
-
-#: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "Magaca Goobta ee Cabbirkan."
-
-#: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "Sumadaha uu bixiyo Cabbirkan."
-
-#: stream_metrics.php
-msgid "The Value that was stored for the Metric."
-msgstr "Qiimaha loo keydiyay Cabbirka."
+msgid "Data Source Type"
+msgstr "Nooca Isha Xogta"
 
 #: stream_metrics.php
 msgid "The storage type for the Data Source provided by the stream provider."
 msgstr "Nooca kaydinta ee Isha Xogta ee uu bixiyo bixiyaha qulqulka."
 
 #: stream_metrics.php
-msgid "The stream interval provided by the stream provider."
-msgstr "Muddada qulqulka ee uu bixiyo bixiyaha qulqulka."
+msgid "The Data Class for the Metric."
+msgstr "Fasalka Xogta ee Cabbirka."
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "Tusmada"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "Tusmada Fasalka ee Cabbirkan."
+
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "Field Name"
+msgstr "Magaca Goobta"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "Magaca Goobta ee Cabbirkan."
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "Sumadaha"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "Sumadaha uu bixiyo Cabbirkan."
 
 #: stream_metrics.php
 msgid "Value"
 msgstr "Qiime"
 
 #: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "Qiimaha loo keydiyay Cabbirka."
+
+#: stream_metrics.php
 #, fuzzy
+#| msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
 msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates, or whether it is ignored on Data Streams > All Metrics.  The Stream poller checks new metrics once a polling cycle."
 msgstr "In Qaab-dhismeedka Jaantuska uu kaydiyo cabbirkan iyo in uu ku xiran yahay bixiyaha ee Qulqulka Xogta > Qaab-dhismeedyada.  Xog-uruuriyaha Qulqulku wuxuu hubiyaa cabbirrada cusub hal mar wareeg kasta oo ururin ah."
+
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "No Stream Metrics Found"
+msgstr "Lama Helin Wax Cabbirro Qulqul ah"
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Ignored"
+msgid "Ignore"
+msgstr "Laga Indha-tiray"
+
+#: stream_metrics_inbound.php
+msgid "Stop Ignoring"
+msgstr ""
 
 #: stream_metrics_inbound.php
 msgid "Click 'Continue' to ignore the following Metric on every Device.  It is shown as an Ignored Data Source instead of No Graph Template."
@@ -1855,38 +1935,15 @@ msgstr[1] ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "Click 'Continue' to Delete the following Stream Provider."
+#| msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgid "Click 'Continue' to stop ignoring the following Metric."
 msgid_plural "Click 'Continue' to stop ignoring the following Metrics."
 msgstr[0] "Guji 'Sii wad' si aad u tirtirto Bixiyaha Qulqulka ee soo socda."
 msgstr[1] "Guji 'Sii wad' si aad u tirtirto dhammaan Bixiyeyaasha Qulqulka ee soo socda."
 
 #: stream_metrics_inbound.php
-msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
-msgstr ""
-
-#: stream_metrics_inbound.php
-#, fuzzy
-msgid "Ignore"
-msgstr "Laga Indha-tiray"
-
-#: stream_metrics_inbound.php
-msgid "Instances"
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "Stop Ignoring"
+msgid "The provider that sends this metric, whichever Receiver it arrives on."
 msgstr ""
 
 #: stream_metrics_inbound.php
@@ -1895,35 +1952,59 @@ msgstr ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "The Field Name for this Metric."
 msgid "The Field Name of the metric."
 msgstr "Magaca Goobta ee Cabbirkan."
 
 #: stream_metrics_inbound.php
-#, fuzzy
-msgid "The last time any sender reported this metric."
-msgstr "Tusmada Fasalka ee Cabbirkan."
-
-#: stream_metrics_inbound.php
-msgid "The provider that sends this metric, whichever Receiver it arrives on."
+msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
 msgstr ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "The storage type for the Data Source provided by the stream provider."
 msgid "The storage type the provider gives the metric."
 msgstr "Nooca kaydinta ee Isha Xogta ee uu bixiyo bixiyaha qulqulka."
+
+#: stream_metrics_inbound.php
+msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Instances"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Class Index of this Metric."
+msgid "The last time any sender reported this metric."
+msgstr "Tusmada Fasalka ee Cabbirkan."
+
+#: stream_metrics_inbound.php
+msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
+msgstr ""
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Hawl-jooji"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Hawl-geli"
+
+#: stream_providers.php
+#, php-format
+msgid "The %s Provider cannot receive data over %s."
+msgstr "Bixiyaha %s ma heli karo xog iyada oo loo marayo %s."
 
 #: stream_providers.php
 #, php-format
 msgid "%d Stream Receivers of this Provider were disabled: only hashes of their HTTP/HTTPS credentials are kept, and a broker needs the credentials themselves.  Enter them again under Data Streams > Receivers."
 msgstr ""
-
-#: stream_providers.php stream_receivers.php
-msgid "Built-in"
-msgstr "Ku-dhisan"
-
-#: stream_providers.php
-msgid "Built-in Providers can not be Deleted."
-msgstr "Bixiyeyaasha Ku-dhisan lama tirtiri karo."
 
 #: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
@@ -1932,34 +2013,16 @@ msgstr[0] "Guji 'Sii wad' si aad u tirtirto Bixiyaha Qulqulka ee soo socda."
 msgstr[1] "Guji 'Sii wad' si aad u tirtirto dhammaan Bixiyeyaasha Qulqulka ee soo socda."
 
 #: stream_providers.php
-msgid "Click 'Continue' to Disable the following Stream Provider."
-msgid_plural "Click 'Continue' to Disable all following Stream Providers."
-msgstr[0] "Guji 'Sii wad' si aad u hawl-joojiso Bixiyaha Qulqulka ee soo socda."
-msgstr[1] "Guji 'Sii wad' si aad u hawl-joojiso dhammaan Bixiyeyaasha Qulqulka ee soo socda."
-
-#: stream_providers.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "Guji 'Sii wad' si aad u hawl-geliso Bixiyaha Qulqulka ee soo socda."
-msgstr[1] "Guji 'Sii wad' si aad u hawl-geliso dhammaan Bixiyeyaasha Qulqulka ee soo socda."
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "La Tirtiri Karo"
-
-#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Tirtir Bixiyaha Qulqulka"
 msgstr[1] "Tirtir Bixiyeyaasha Qulqulka"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "Hawl-jooji"
+#: stream_providers.php
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "Guji 'Sii wad' si aad u hawl-joojiso Bixiyaha Qulqulka ee soo socda."
+msgstr[1] "Guji 'Sii wad' si aad u hawl-joojiso dhammaan Bixiyeyaasha Qulqulka ee soo socda."
 
 #: stream_providers.php
 msgid "Disable Stream Provider"
@@ -1968,12 +2031,10 @@ msgstr[0] "Hawl-jooji Bixiyaha Qulqulka"
 msgstr[1] "Hawl-jooji Bixiyeyaasha Qulqulka"
 
 #: stream_providers.php
-msgid "ESPHome"
-msgstr "ESPHome"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "Hawl-geli"
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Guji 'Sii wad' si aad u hawl-geliso Bixiyaha Qulqulka ee soo socda."
+msgstr[1] "Guji 'Sii wad' si aad u hawl-geliso dhammaan Bixiyeyaasha Qulqulka ee soo socda."
 
 #: stream_providers.php
 msgid "Enable Stream Provider"
@@ -1981,81 +2042,101 @@ msgid_plural "Enable Stream Providers"
 msgstr[0] "Hawl-geli Bixiyaha Qulqulka"
 msgstr[1] "Hawl-geli Bixiyeyaasha Qulqulka"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enabled"
-msgstr "La hawlgeliyay"
-
-#: stream_providers.php
-msgid "Feeds"
-msgstr "Qulqul-xogeedyo"
+#: stream_providers.php stream_receivers.php
+msgid "Provider Name"
+msgstr "Magaca Bixiyaha"
 
 #: stream_providers.php stream_receivers.php
-msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "Haddii aad si ku-meel-gaar ah u rabto inaad Hawl-joojiso dhammaan Qulqullada ka imaanaya bixiyahan, ka saar calaamadda sanduuqan."
-
-#: stream_providers.php stream_receivers.php
-msgid "In Use"
-msgstr "Waa la Isticmaalayaa"
-
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "Bixiyahan Qulqulka ma la Hawlgeliyay?"
-
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed Active"
-msgstr "Markii Ugu Dambeysay ee Firfircoon"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "Habka"
+msgid "The Name for this Provider."
+msgstr "Magaca Bixiyahan."
 
 #: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Bixiye Qulqul oo Cusub"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "No"
-msgstr "Maya"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "Plugin-ka Bixiyaha ee loo adeegsanayo habaynta xogta soo galeysa."
 
 #: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "Lama Helin Wax Bixiyeyaal Qulqul ah"
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Classes Observed"
-msgstr "Tirada Fasalada la Arkay"
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Data Sources Created"
-msgstr "Tirada Ilaha Xogta ee la Abuuray"
+msgid "Telegraf"
+msgstr "Telegraf"
 
 #: stream_providers.php
-msgid "Number of Feeds Observed"
-msgstr "Tirada Qulqul-xogeedyada la Arkay"
+msgid "Collectd"
+msgstr "Collectd"
 
 #: stream_providers.php
-msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
-msgstr ""
-
-#: stream_providers.php stream_receivers.php
-msgid "Provider Name"
-msgstr "Magaca Bixiyaha"
+msgid "StatsD"
+msgstr "StatsD"
 
 #: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "Bixiyeyaasha la isticmaalayo lama tirtiri karo. Bixiyeyaasha shaqeynaya lama saari karo. Tirtir Jaantusyada Qulqulka ka hor intaadan saarin Bixiyaha."
+msgid "Tasmota"
+msgstr "Tasmota"
 
 #: stream_providers.php
 msgid "Shelly"
 msgstr "Shelly"
 
 #: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
 msgid "Sparkplug B"
 msgstr "Sparkplug B"
 
 #: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
+msgid "Method"
+msgstr "Habka"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "Habka uu qaatahan u adeegsado helitaanka xogta."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enabled"
+msgstr "La hawlgeliyay"
+
+#: stream_providers.php stream_receivers.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "Haddii aad si ku-meel-gaar ah u rabto inaad Hawl-joojiso dhammaan Qulqullada ka imaanaya bixiyahan, ka saar calaamadda sanduuqan."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Classes Observed"
+msgstr "Tirada Fasalada la Arkay"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Tirada Fasalada la Arkay ee ka timid Bixiyahan Qulqulka."
+
+#: stream_providers.php
+msgid "Number of Feeds Observed"
+msgstr "Tirada Qulqul-xogeedyada la Arkay"
+
+#: stream_providers.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Tirada qulqul-xogeedyada hadda soo galaya Bixiyahan Qulqulka."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Data Sources Created"
+msgstr "Tirada Ilaha Xogta ee la Abuuray"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Tirada Ilaha Xogta ee ku xiran Bixiyahan Qulqulka."
+
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed Active"
+msgstr "Markii Ugu Dambeysay ee Firfircoon"
+
+#: stream_providers.php stream_receivers.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "Markii ugu dambeysay ee xog uu helay bixiyahan Qulqulka."
 
 #: stream_providers.php
 #, php-format
@@ -2066,83 +2147,73 @@ msgstr "Bixiyaha Qulqulka [wax ka beddel: %s]"
 msgid "Stream Provider [new]"
 msgstr "Bixiyaha Qulqulka [cusub]"
 
-#: stream_providers.php
-msgid "Tasmota"
-msgstr "Tasmota"
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
-#: stream_providers.php
-#, php-format
-msgid "The %s Provider cannot receive data over %s."
-msgstr "Bixiyaha %s ma heli karo xog iyada oo loo marayo %s."
-
 #: stream_providers.php stream_receivers.php
-msgid "The Name for this Provider."
-msgstr "Magaca Bixiyahan."
+msgid "In Use"
+msgstr "Waa la Isticmaalayaa"
 
 #: stream_providers.php
-msgid "The Provider id"
-msgstr "Aqoonsiga Bixiyaha"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "Plugin-ka Bixiyaha ee loo adeegsanayo habaynta xogta soo galeysa."
-
-#: stream_providers.php stream_receivers.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "Markii ugu dambeysay ee xog uu helay bixiyahan Qulqulka."
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "Habka uu qaatahan u adeegsado helitaanka xogta."
+msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
+msgstr ""
 
 #: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Magaca Bixiyahan Qulqulka."
 
-#: stream_providers.php stream_receivers.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "Tirada Ilaha Xogta ee ku xiran Bixiyahan Qulqulka."
-
 #: stream_providers.php
-msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "Tirada Aaladaha la geliyay daqiiqaddii ugu dambeysay ee Bixiyahan Qulqulka."
-
-#: stream_providers.php
-msgid "The number of Graphs Templates using this Provider."
-msgstr "Tirada Qaab-dhismeedyada Jaantuska ee adeegsanaya Bixiyahan."
+msgid "The Provider id"
+msgstr "Aqoonsiga Bixiyaha"
 
 #: stream_providers.php stream_receivers.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "Tirada Fasalada la Arkay ee ka timid Bixiyahan Qulqulka."
+msgid "Deletable"
+msgstr "La Tirtiri Karo"
 
 #: stream_providers.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Tirada qulqul-xogeedyada hadda soo galaya Bixiyahan Qulqulka."
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Bixiyeyaasha la isticmaalayo lama tirtiri karo. Bixiyeyaasha shaqeynaya lama saari karo. Tirtir Jaantusyada Qulqulka ka hor intaadan saarin Bixiyaha."
+
+#: stream_providers.php
+msgid "Is this Stream Provider Enabled?"
+msgstr "Bixiyahan Qulqulka ma la Hawlgeliyay?"
+
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "Ku-dhisan"
+
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "Bixiyeyaasha Ku-dhisan lama tirtiri karo."
+
+#: stream_providers.php
+msgid "Feeds"
+msgstr "Qulqul-xogeedyo"
 
 #: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "Tirada qulqul-xogeedyada adeegsanaya Bixiyahan Qulqulka."
 
 #: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "Tirada Aaladaha la geliyay daqiiqaddii ugu dambeysay ee Bixiyahan Qulqulka."
+
+#: stream_providers.php
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
 msgstr "Tirada diiwaannada la geliyay daqiiqaddii ugu dambeysay ee Bixiyahan Qulqulka."
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "Tirada Qaab-dhismeedyada Jaantuska ee adeegsanaya Bixiyahan."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "Maya"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Haa"
 
 #: stream_providers.php
-msgid "Zigbee2MQTT"
-msgstr "Zigbee2MQTT"
-
-#: stream_receivers.php
-#, php-format
-msgid "%d Seconds"
-msgstr "%d Ilbiriqsi"
+msgid "No Stream Providers Found"
+msgstr "Lama Helin Wax Bixiyeyaal Qulqul ah"
 
 #: stream_receivers.php
 #, php-format
@@ -2150,34 +2221,34 @@ msgid "%s is not an address or a network in CIDR notation."
 msgstr ""
 
 #: stream_receivers.php
-#, fuzzy
-msgid "Allowed Devices"
-msgstr "Qalab ma jiro"
-
-#: stream_receivers.php
-#, fuzzy
-msgid "Allowed Networks"
-msgstr "Shabakadaha Ciwaanka"
-
-#: stream_receivers.php
-msgid "Authentication Method"
+msgid "The API Key may be at most 1024 characters long."
 msgstr ""
 
 #: stream_receivers.php
-msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
-msgstr "Calaamadee marka doorashada StoreRates ee collectd ay tahay true qaatahan, si tiriyayaashu ugu yimaadaan heerar ilbiriqsikiiba. Qiimaha caadiga ah ee collectd waa false write_http iyo AMQP, waana true MQTT."
+#, fuzzy
+#| msgid "User Password"
+msgid "Password"
+msgstr "Erayga Sirta ah ee Isticmaalaha"
 
 #: stream_receivers.php
-msgid "Click 'Continue' to Disable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "Guji 'Sii wad' si aad u hawl-joojiso Qaataha Qulqulka ee soo socda."
-msgstr[1] "Guji 'Sii wad' si aad u hawl-joojiso dhammaan Qaateyaasha Qulqulka ee soo socda."
+#, php-format
+msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
+msgstr ""
 
 #: stream_receivers.php
-msgid "Click 'Continue' to Enable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "Guji 'Sii wad' si aad u hawl-geliso Qaataha Qulqulka ee soo socda."
-msgstr[1] "Guji 'Sii wad' si aad u hawl-geliso dhammaan Qaateyaasha Qulqulka ee soo socda."
+#, php-format
+msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "Qaataha Qulqulka [wax ka beddel: %s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
+msgstr ""
 
 #: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
@@ -2186,18 +2257,16 @@ msgstr[0] "Guji 'Sii wad' si aad u tirtirto Qaataha Qulqulka ee soo socda."
 msgstr[1] "Guji 'Sii wad' si aad u tirtirto dhammaan Qaateyaasha Qulqulka ee soo socda."
 
 #: stream_receivers.php
-msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Connection Topic"
-msgstr "Mawduuca Xiriirka"
-
-#: stream_receivers.php
 msgid "Delete Stream Receiver"
 msgid_plural "Delete Stream Receiver"
 msgstr[0] "Tirtir Qaataha Qulqulka"
 msgstr[1] "Tirtir Qaateyaasha Qulqulka"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "Guji 'Sii wad' si aad u hawl-joojiso Qaataha Qulqulka ee soo socda."
+msgstr[1] "Guji 'Sii wad' si aad u hawl-joojiso dhammaan Qaateyaasha Qulqulka ee soo socda."
 
 #: stream_receivers.php
 msgid "Disable Stream Receiver"
@@ -2206,96 +2275,141 @@ msgstr[0] "Hawl-jooji Qaataha Qulqulka"
 msgstr[1] "Hawl-jooji Qaateyaasha Qulqulka"
 
 #: stream_receivers.php
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "Guji 'Sii wad' si aad u hawl-geliso Qaataha Qulqulka ee soo socda."
+msgstr[1] "Guji 'Sii wad' si aad u hawl-geliso dhammaan Qaateyaasha Qulqulka ee soo socda."
+
+#: stream_receivers.php
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
 msgstr[0] "Hawl-geli Qaataha Qulqulka"
 msgstr[1] "Hawl-geli Qaateyaasha Qulqulka"
 
 #: stream_receivers.php
-#, php-format
-msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Flush Interval"
-msgstr "Muddada Daadinta (Flush)"
-
-#: stream_receivers.php
-msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
-msgstr ""
-
-#: stream_receivers.php
-msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
-msgstr "MQTT, mawduuca; qaatuhu wuxuu iska diiwaangeliyaa <topic>/#. AMQP, exchange-ka; qaatuhu wuxuu safkiisa ugu xiraa #."
-
-#: stream_receivers.php
-msgid "Graph Templates"
-msgstr "Qaababka Garaafka"
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "Jaantusyada Isticmaalaya"
-
-#: stream_receivers.php
-msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
-msgstr "Inta jeer ee qiimayaasha statsd la isku daro oo la keydiyo, sida flushInterval ee daemon-ka statsd. La jaanqaad Astaanta Isha Xogta, 1 daqiiqo Qaababka Aaladda Qulqulka. Qaateyaasha HTTP/HTTPS waxay daadiyaan wareeg kasta oo xog-uruurin ah beddelkeeda."
-
-#: stream_receivers.php
-msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
-msgstr ""
-
-#: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "Haddii Qaatahu yahay Ku-dhisan, lama tirtiri karo. Wax waa laga beddeli karaa, laakiin lama tirtiri karo."
-
-#: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "Qaatahan Qulqulka ma la Hawlgeliyay?"
-
-#: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "Cabbirrada La Isku Xiray"
-
-#: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "Ma Jiraan Qaateyaal Qulqul"
-
-#: stream_receivers.php
-msgid "Number of Devices Observed"
-msgstr "Tirada Aaladaha la Arkay"
-
-#: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "Tirada Cabbirrada la Arkay"
-
-#: stream_receivers.php
-msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
-msgstr ""
-
-#: stream_receivers.php
-#, fuzzy
-msgid "Password"
-msgstr "Erayga Sirta ah ee Isticmaalaha"
-
-#: stream_receivers.php
 msgid "Poller Name"
 msgstr "Magaca Poller-ka"
 
 #: stream_receivers.php
-msgid "Port Number"
-msgstr "Lambarka Port-ka"
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Poller-ka Cacti ee socodsiin doona adeegga Qaataha Qulqulka."
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "Bixiyeyaasha la isticmaalayo lama tirtiri karo. La isticmaalayo waxaa lagu qeexaa in uu tixraacayo Jaantus ama Qaab-dhismeed Jaantus."
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Bixiyaha Qulqulka ee xogta u diraya Cacti"
 
 #: stream_receivers.php
 msgid "Server Name"
 msgstr "Magaca Adeegaha"
 
 #: stream_receivers.php
-msgid "Stream Feed Stopped — Graphs Will Not Update Until Resolved"
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "Magaca martigeliyaha adeegaha ee lagu xirayo. Qaataha UDP, ciwaanka maxalliga ah ee la dhegeysanayo; 0.0.0.0 wuxuu dhegeystaa ciwaan kasta oo IPv4 ah, :: na ciwaan kasta."
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "Lambarka Port-ka"
+
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "Port-ka adeegaha ee lagu xirayo. Qaataha UDP, port-ka la dhegeysanayo; statsd wuxuu isticmaalaa 8125."
+
+#: stream_receivers.php
+msgid "Authentication Method"
 msgstr ""
+
+#: stream_receivers.php
+msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
+msgstr ""
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "Magaca Isticmaalaha"
+
+#: stream_receivers.php
+msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
+msgstr ""
+
+#: stream_receivers.php
+msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+#| msgid "No Device"
+msgid "Allowed Devices"
+msgstr "Qalab ma jiro"
+
+#: stream_receivers.php
+msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+#| msgid "Address Networks"
+msgid "Allowed Networks"
+msgstr "Shabakadaha Ciwaanka"
+
+#: stream_receivers.php
+msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "Mawduuca Xiriirka"
+
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "MQTT, mawduuca; qaatuhu wuxuu iska diiwaangeliyaa <topic>/#. AMQP, exchange-ka; qaatuhu wuxuu safkiisa ugu xiraa #."
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd wuxuu Diraa Heerar"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "Calaamadee marka doorashada StoreRates ee collectd ay tahay true qaatahan, si tiriyayaashu ugu yimaadaan heerar ilbiriqsikiiba. Qiimaha caadiga ah ee collectd waa false write_http iyo AMQP, waana true MQTT."
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "Muddada Daadinta (Flush)"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "Inta jeer ee qiimayaasha statsd la isku daro oo la keydiyo, sida flushInterval ee daemon-ka statsd. La jaanqaad Astaanta Isha Xogta, 1 daqiiqo Qaababka Aaladda Qulqulka. Qaateyaasha HTTP/HTTPS waxay daadiyaan wareeg kasta oo xog-uruurin ah beddelkeeda."
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d Ilbiriqsi"
+
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "Tirada Cabbirrada la Arkay"
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Tirada Cabbirrada la Arkay ee ka timid Bixiyahan Qulqulka."
+
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "Tirada Aaladaha la Arkay"
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Tirada Aaladaha hadda soo galaya Bixiyahan Qulqulka."
 
 #: stream_receivers.php
 #, php-format
@@ -2307,141 +2421,137 @@ msgid "Stream Receiver [new]"
 msgstr "Qaataha Qulqulka [cusub]"
 
 #: stream_receivers.php
-msgid "The API Key may be at most 1024 characters long."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Poller-ka Cacti ee socodsiin doona adeegga Qaataha Qulqulka."
-
-#: stream_receivers.php
-msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Bixiyaha Qulqulka ee xogta u diraya Cacti"
-
-#: stream_receivers.php
-#, fuzzy, php-format
-msgid "The Stream Receiver was saved disabled.  %s"
-msgstr "Qaataha Qulqulka [wax ka beddel: %s]"
-
-#: stream_receivers.php
-msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "Tirada Cabbirrada Fasalka ee lagu xiray Isha Xogta Cacti."
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "Tirada Fasalada uu helayo Qaatahan."
-
-#: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "Tirada Aaladaha hadda soo galaya Bixiyahan Qulqulka."
-
-#: stream_receivers.php
-msgid "The number of Graphs Templates using this Receiver."
-msgstr "Tirada Qaab-dhismeedyada Jaantuska ee adeegsanaya Qaatahan."
-
-#: stream_receivers.php
-msgid "The number of Graphs using this Provider."
-msgstr "Tirada Jaantusyada adeegsanaya Bixiyahan."
-
-#: stream_receivers.php
-msgid "The number of Metrics being received by this Receiver."
-msgstr "Tirada Cabbirrada uu helayo Qaatahan."
-
-#: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "Tirada Cabbirrada la Arkay ee ka timid Bixiyahan Qulqulka."
-
-#: stream_receivers.php
-msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
-msgstr "Magaca martigeliyaha adeegaha ee lagu xirayo. Qaataha UDP, ciwaanka maxalliga ah ee la dhegeysanayo; 0.0.0.0 wuxuu dhegeystaa ciwaan kasta oo IPv4 ah, :: na ciwaan kasta."
-
-#: stream_receivers.php
-msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
-msgstr "Port-ka adeegaha ee lagu xirayo. Qaataha UDP, port-ka la dhegeysanayo; statsd wuxuu isticmaalaa 8125."
-
-#: stream_receivers.php
-msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
-msgstr ""
-
-#: stream_receivers.php
-#, php-format
-msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
-msgstr ""
-
-#: stream_receivers.php
 #, php-format
 msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
 msgstr ""
 
 #: stream_receivers.php
-#, php-format
-msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
+msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
 msgstr ""
 
 #: stream_receivers.php
-msgid "Use TLS"
-msgstr ""
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Bixiyeyaasha la isticmaalayo lama tirtiri karo. La isticmaalayo waxaa lagu qeexaa in uu tixraacayo Jaantus ama Qaab-dhismeed Jaantus."
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "Magaca Isticmaalaha"
+msgid "Is this Stream Receiver Enabled?"
+msgstr "Qaatahan Qulqulka ma la Hawlgeliyay?"
 
 #: stream_receivers.php
 msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
 msgstr ""
 
 #: stream_receivers.php
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Haddii Qaatahu yahay Ku-dhisan, lama tirtiri karo. Wax waa laga beddeli karaa, laakiin lama tirtiri karo."
+
+#: stream_receivers.php
+msgid "The number of Graphs using this Provider."
+msgstr "Tirada Jaantusyada adeegsanaya Bixiyahan."
+
+#: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "Tirada Fasalada uu helayo Qaatahan."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Tirada Cabbirrada uu helayo Qaatahan."
+
+#: stream_receivers.php
+msgid "Graphs Using"
+msgstr "Jaantusyada Isticmaalaya"
+
+#: stream_receivers.php
+msgid "Mapped Metrics"
+msgstr "Cabbirrada La Isku Xiray"
+
+#: stream_receivers.php
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Tirada Cabbirrada Fasalka ee lagu xiray Isha Xogta Cacti."
+
+#: stream_receivers.php
+msgid "Graph Templates"
+msgstr "Qaababka Garaafka"
+
+#: stream_receivers.php
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "Tirada Qaab-dhismeedyada Jaantuska ee adeegsanaya Qaatahan."
+
+#: stream_receivers.php
 msgid "Yes, Blocked"
 msgstr ""
 
 #: stream_receivers.php
-msgid "collectd Sends Rates"
-msgstr "collectd wuxuu Diraa Heerar"
+msgid "No Stream Receivers"
+msgstr "Ma Jiraan Qaateyaal Qulqul"
 
 #: stream_rules.php
-#, php-format
-msgid "%d Stream Device was updated."
-msgid_plural "%d Stream Devices were updated."
-msgstr[0] "%d Qalab Qulqul ayaa la cusboonaysiiyay."
-msgstr[1] "%d Aaladaha Qulqulka ayaa la cusboonaysiiyay."
+msgid "Duplicate"
+msgstr "Nuqul labaad"
 
 #: stream_rules.php
-#, php-format
-msgid "%d more senders match, but an earlier rule matches them first."
-msgstr "%d dire oo kale ayaa ku habboon, laakiin xeer hore ayaa marka hore la jaanqaada."
+msgid "Apply to Existing Stream Devices"
+msgstr "Ku Dabaq Aaladaha Qulqulka ee Jira"
 
 #: stream_rules.php
-#, php-format
-msgid "%s (copy)"
-msgstr "%s (nuqul)"
+msgid "Stream Setting"
+msgstr "Dejinta Qulqulka"
 
 #: stream_rules.php
-msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
-msgstr "Odhaah caadi ah (regular expression) oo aan kala soocin xarfaha waaweyn iyo yaryar oo ay tahay in qiimaha sumaddu la jaanqaado. Bannaan u daa si sumadda oo keliya loo baahdo."
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Beddelaadyo: |host|, |host:N| (qabashada N-aad ee naqshadda magaca martigeliyaha), |address|, |provider| iyo |tag:name|. Bannaan u daa si loo isticmaalo qiimaha caadiga ah ee Cacti."
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "Xeer"
 
 #: stream_rules.php
 msgid "A name for this rule."
 msgstr "Magac xeerkan."
 
 #: stream_rules.php
-msgid "A tag the sender must have, such as datacenter."
-msgstr "Sumad ay tahay in diraha leeyahay, sida datacenter."
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "Xeerarka waxaa loo hubiyaa si isku xigta, xeerka ugu horreeya ee la hawlgeliyay ee la jaanqaada dire cusub ayaa go'aamiya Qalabkiisa."
 
 #: stream_rules.php
-msgid "Address"
-msgstr "Ciwaan"
+msgid "Match"
+msgstr "Jaanqaad"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "La jaanqaad oo keliya direyaasha bixiyahan."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "Mid kasta"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Jaanqaadka Magaca Martigeliyaha"
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Sida loo akhriyo naqshadda magaca martigeliyaha. Wildcard wuxuu isticmaalaa * iyo ?, oo mid kastaa loo isticmaali karo sida |host:N|. Odhaahda caadiga ahi ma kala sooco xarfaha waaweyn iyo yaryar mana xirna haddii aysan isticmaalin ^ iyo $."
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "Magac Martigeliye kasta"
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Calaamad Guud (Wildcard)"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Odhaah Caadi ah"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Naqshadda Magaca Martigeliyaha"
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Naqshadda ay tahay in magaca martigeliyaha la soo sheegay la jaanqaado, tusaale web-* ama ^(nyc|lon)-r(\\d+)-."
 
 #: stream_rules.php
 msgid "Address Networks"
@@ -2452,34 +2562,120 @@ msgid "Addresses and CIDR networks, separated by commas or spaces, that the send
 msgstr "Ciwaannada iyo shabakadaha CIDR, oo lagu kala saaray hakad ama meel bannaan, oo ay tahay inuu diraha ku jiro. HTTPS kani waa ciwaanka xogtu ka timid; MQTT iyo AMQP waxay muujiyaan broker-kooda oo keliya, sidaa darteed magaca martigeliyahooda ayaa la xalliyaa beddelkeeda."
 
 #: stream_rules.php
-msgid "Any"
-msgstr "Mid kasta"
+msgid "Tag Name"
+msgstr "Magaca Sumadda"
 
 #: stream_rules.php
-msgid "Any Hostname"
-msgstr "Magac Martigeliye kasta"
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Sumad ay tahay in diraha leeyahay, sida datacenter."
 
 #: stream_rules.php
-msgid "Apply to Existing Stream Devices"
-msgstr "Ku Dabaq Aaladaha Qulqulka ee Jira"
+msgid "Tag Value Pattern"
+msgstr "Naqshadda Qiimaha Sumadda"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Odhaah caadi ah (regular expression) oo aan kala soocin xarfaha waaweyn iyo yaryar oo ay tahay in qiimaha sumaddu la jaanqaado. Bannaan u daa si sumadda oo keliya loo baahdo."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Iska indha-tir Diraha"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Ha u abuurin Aalado direyaasha la jaanqaada. Xogtooda weli waa la helayaa waxaana lagu muujiyaa Qulqulka Xogta."
 
 #: stream_rules.php
 msgid "Attach To Existing Device"
 msgstr "Ku Xir Qalab Jira"
 
 #: stream_rules.php
-#, php-format
-msgid "Attach by %s"
-msgstr "Ku xir iyadoo loo eegayo %s"
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "Ku kaydi xogta diraha Qalab jira oo aan ahayn Qalab Qulqul, sida router SNMP lagu xog-uruuriyo oo sidoo kale qulquliya telemetry, oo lagu helo tiirkan.  Qalabku wuxuu hayaa Qaabka Aaladdiisa, habka helitaanka iyo Ururiyaha Xogta, wuxuuna helaa weydiimaha xogta ee Qaabka Aaladda diraha.  Marka dhowr Aaladood ay u dhigmaan, midna lama doorto, diruhuna wuxuu u baahan yahay fiiro gudaha Qulqulka Xogta > Aaladaha.  Marka midna u dhigmin, Qalab cusub ayaa la abuuraa sida hoos ku qoran."
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "Maya, Isticmaal Dejinta Ku Xir Aaladaha Jira"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "Magaca Qalabka Jira"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "Magaca la raadinayo.  Magaca martigeliyaha ama Magaca Nidaamka SNMP sidoo kale wuu u dhigmaa sida qaybta koowaad ee magac buuxa."
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Qalab Cusub"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Qaabka Aaladda"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Qaabka Aaladda, iyo iyada la socota Fasalka Aaladda, ee Aaladaha cusub."
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Qiimaha Caadiga ah ee Bixiyaha"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "Sharaxaadda Qalabka."
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Goob"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "Magaca Goobta. Magac cusub ayaa abuura Goobta."
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Meesha"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "Meesha Qalabka."
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "Aqoonsiga Dibadda"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "Aqoonsiga Dibadda ee Qalabka."
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Inta Qalabku ku jiri karo xog la'aan ka hor inta aan loo arkin inuu dhacay."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Naqshadda Magaca Martigeliyaha ma aha naqshad sax ah."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Naqshadda Qiimaha Sumadda ma aha odhaah caadi ah oo sax ah."
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "Shabakadaha Ciwaanku waa inay noqdaan ciwaanno IP ama shabakado CIDR."
 
 #: stream_rules.php
 #, php-format
-msgid "Attach to %s"
-msgstr "Ku xir %s"
+msgid "%s (copy)"
+msgstr "%s (nuqul)"
 
 #: stream_rules.php
-msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
-msgstr "Guji 'Sii wad' si aad xeerarka soo socda ugu dabaqdo Aaladaha Qulqulka ee jira ee ay yihiin xeerkooda ugu horreeya ee la jaanqaada. Qiimayaasha xeerarku dejiyaan waxay ka qoraan qiimayaasha hadda ee Aaladaha, oo ay ku jiraan kuwa gacanta lagu beddelay. Xeerarka iska-indha-tirka ma beddelaan Aaladaha jira."
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "%d Qalab Qulqul ayaa la cusboonaysiiyay."
+msgstr[1] "%d Aaladaha Qulqulka ayaa la cusboonaysiiyay."
 
 #: stream_rules.php
 msgid "Click 'Continue' to delete the following Stream Device Rule."
@@ -2494,157 +2690,20 @@ msgstr[0] "Guji 'Sii wad' si aad u hawl-joojiso Xeerka Qalabka Qulqulka ee soo s
 msgstr[1] "Guji 'Sii wad' si aad u hawl-joojiso Xeerarka Qalabka Qulqulka ee soo socda."
 
 #: stream_rules.php
-msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
-msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
-msgstr[0] "Guji 'Sii wad' si aad u nuqusho Xeerka Qalabka Qulqulka ee soo socda. Nuqulka waa la joojiyay."
-msgstr[1] "Guji 'Sii wad' si aad u nuqusho Xeerarka Qalabka Qulqulka ee soo socda. Nuqullada waa la joojiyay."
-
-#: stream_rules.php
 msgid "Click 'Continue' to enable the following Stream Device Rule."
 msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
 msgstr[0] "Guji 'Sii wad' si aad u hawl-geliso Xeerka Qalabka Qulqulka ee soo socda."
 msgstr[1] "Guji 'Sii wad' si aad u hawl-geliso Xeerarka Qalabka Qulqulka ee soo socda."
 
 #: stream_rules.php
-msgid "Device Template"
-msgstr "Qaabka Aaladda"
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "Guji 'Sii wad' si aad u nuqusho Xeerka Qalabka Qulqulka ee soo socda. Nuqulka waa la joojiyay."
+msgstr[1] "Guji 'Sii wad' si aad u nuqusho Xeerarka Qalabka Qulqulka ee soo socda. Nuqullada waa la joojiyay."
 
 #: stream_rules.php
-msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
-msgstr "Ha u abuurin Aalado direyaasha la jaanqaada. Xogtooda weli waa la helayaa waxaana lagu muujiyaa Qulqulka Xogta."
-
-#: stream_rules.php
-msgid "Duplicate"
-msgstr "Nuqul labaad"
-
-#: stream_rules.php
-msgid "Existing Device Name"
-msgstr "Magaca Qalabka Jira"
-
-#: stream_rules.php
-msgid "External ID"
-msgstr "Aqoonsiga Dibadda"
-
-#: stream_rules.php
-msgid "Hostname Match"
-msgstr "Jaanqaadka Magaca Martigeliyaha"
-
-#: stream_rules.php
-msgid "Hostname Pattern"
-msgstr "Naqshadda Magaca Martigeliyaha"
-
-#: stream_rules.php
-msgid "How long the Device may go without data before it is down."
-msgstr "Inta Qalabku ku jiri karo xog la'aan ka hor inta aan loo arkin inuu dhacay."
-
-#: stream_rules.php
-msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
-msgstr "Sida loo akhriyo naqshadda magaca martigeliyaha. Wildcard wuxuu isticmaalaa * iyo ?, oo mid kastaa loo isticmaali karo sida |host:N|. Odhaahda caadiga ahi ma kala sooco xarfaha waaweyn iyo yaryar mana xirna haddii aysan isticmaalin ^ iyo $."
-
-#: stream_rules.php
-msgid "Ignore Sender"
-msgstr "Iska indha-tir Diraha"
-
-#: stream_rules.php
-msgid "Ignored"
-msgstr "Laga Indha-tiray"
-
-#: stream_rules.php
-msgid "Location"
-msgstr "Meesha"
-
-#: stream_rules.php
-msgid "Match"
-msgstr "Jaanqaad"
-
-#: stream_rules.php
-msgid "Move Down"
-msgstr "Hoos u dhaqaaji"
-
-#: stream_rules.php
-msgid "Move Up"
-msgstr "Kor u dhaqaaji"
-
-#: stream_rules.php
-msgid "Networks"
-msgstr "Shabakadaha"
-
-#: stream_rules.php
-msgid "New"
-msgstr "Cusub"
-
-#: stream_rules.php
-msgid "New Device"
-msgstr "Qalab Cusub"
-
-#: stream_rules.php
-msgid "No Stream Device Rules"
-msgstr "Ma Jiraan Xeerar Qalab Qulqul"
-
-#: stream_rules.php
-msgid "No reporting senders match this rule."
-msgstr "Ma jiraan direyaal warbixinaya oo la jaanqaada xeerkan."
-
-#: stream_rules.php
-msgid "No, Use the Attach to Existing Devices Setting"
-msgstr "Maya, Isticmaal Dejinta Ku Xir Aaladaha Jira"
-
-#: stream_rules.php
-msgid "Only match senders of this provider."
-msgstr "La jaanqaad oo keliya direyaasha bixiyahan."
-
-#: stream_rules.php
-msgid "Order"
-msgstr "Kala Horreyn"
-
-#: stream_rules.php
-msgid "Provider Default"
-msgstr "Qiimaha Caadiga ah ee Bixiyaha"
-
-#: stream_rules.php
-msgid "Regex"
-msgstr "Odhaah Caadi ah"
-
-#: stream_rules.php
-msgid "Regular Expression"
-msgstr "Odhaah Caadi ah"
-
-#: stream_rules.php
-msgid "Rule"
-msgstr "Xeer"
-
-#: stream_rules.php
-msgid "Rule Name"
-msgstr "Magaca Xeerka"
-
-#: stream_rules.php
-msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
-msgstr "Xeerarka waxaa loo hubiyaa si isku xigta, xeerka ugu horreeya ee la hawlgeliyay ee la jaanqaada dire cusub ayaa go'aamiya Qalabkiisa."
-
-#: stream_rules.php
-msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
-msgstr "Xeerarku waxay go'aamiyaan sida direyaasha cusubi ugu noqdaan Aaladaha Cacti marka Otomaatigga Qalabka la hawlgeliyo ee ku jira Dejinta > Qulqul. Waxaa loo hubiyaa si isku xigta, xeerka ugu horreeya ee la hawlgeliyay ee la jaanqaadaa ayaa guuleysta. Direyaasha aan la jaanqaadin wax xeer ah waxay helaan qiimayaasha caadiga ah ee bixiyahooda."
-
-#: stream_rules.php
-msgid "Sender"
-msgstr "Dire"
-
-#: stream_rules.php
-msgid "Senders This Rule Matches"
-msgstr "Direyaasha Xeerkan La Jaanqaada"
-
-#: stream_rules.php
-#, php-format
-msgid "Several Devices Match: %s"
-msgstr "Dhowr Aaladood ayaa U Dhigma: %s"
-
-#: stream_rules.php
-msgid "Site"
-msgstr "Goob"
-
-#: stream_rules.php
-msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
-msgstr "Ku kaydi xogta diraha Qalab jira oo aan ahayn Qalab Qulqul, sida router SNMP lagu xog-uruuriyo oo sidoo kale qulquliya telemetry, oo lagu helo tiirkan.  Qalabku wuxuu hayaa Qaabka Aaladdiisa, habka helitaanka iyo Ururiyaha Xogta, wuxuuna helaa weydiimaha xogta ee Qaabka Aaladda diraha.  Marka dhowr Aaladood ay u dhigmaan, midna lama doorto, diruhuna wuxuu u baahan yahay fiiro gudaha Qulqulka Xogta > Aaladaha.  Marka midna u dhigmin, Qalab cusub ayaa la abuuraa sida hoos ku qoran."
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Guji 'Sii wad' si aad xeerarka soo socda ugu dabaqdo Aaladaha Qulqulka ee jira ee ay yihiin xeerkooda ugu horreeya ee la jaanqaada. Qiimayaasha xeerarku dejiyaan waxay ka qoraan qiimayaasha hadda ee Aaladaha, oo ay ku jiraan kuwa gacanta lagu beddelay. Xeerarka iska-indha-tirka ma beddelaan Aaladaha jira."
 
 #: stream_rules.php
 #, php-format
@@ -2656,68 +2715,92 @@ msgid "Stream Device Rule [new]"
 msgstr "Xeerka Qalabka Qulqulka [cusub]"
 
 #: stream_rules.php
-msgid "Stream Setting"
-msgstr "Dejinta Qulqulka"
+msgid "Senders This Rule Matches"
+msgstr "Direyaasha Xeerkan La Jaanqaada"
 
 #: stream_rules.php
-msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
-msgstr "Beddelaadyo: |host|, |host:N| (qabashada N-aad ee naqshadda magaca martigeliyaha), |address|, |provider| iyo |tag:name|. Bannaan u daa si loo isticmaalo qiimaha caadiga ah ee Cacti."
+msgid "Sender"
+msgstr "Dire"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "Ciwaan"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "Laga Indha-tiray"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "Ku xir %s"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "Dhowr Aaladood ayaa U Dhigma: %s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Cusub"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Ma jiraan direyaal warbixinaya oo la jaanqaada xeerkan."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "%d dire oo kale ayaa ku habboon, laakiin xeer hore ayaa marka hore la jaanqaada."
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Odhaah Caadi ah"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Xeerarku waxay go'aamiyaan sida direyaasha cusubi ugu noqdaan Aaladaha Cacti marka Otomaatigga Qalabka la hawlgeliyo ee ku jira Dejinta > Qulqul. Waxaa loo hubiyaa si isku xigta, xeerka ugu horreeya ee la hawlgeliyay ee la jaanqaadaa ayaa guuleysta. Direyaasha aan la jaanqaadin wax xeer ah waxay helaan qiimayaasha caadiga ah ee bixiyahooda."
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Magaca Xeerka"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Shabakadaha"
 
 #: stream_rules.php
 msgid "Tag"
 msgstr "Sumad"
 
 #: stream_rules.php
-msgid "Tag Name"
-msgstr "Magaca Sumadda"
+msgid "Order"
+msgstr "Kala Horreyn"
 
 #: stream_rules.php
-msgid "Tag Value Pattern"
-msgstr "Naqshadda Qiimaha Sumadda"
+#, php-format
+msgid "Attach by %s"
+msgstr "Ku xir iyadoo loo eegayo %s"
 
 #: stream_rules.php
-msgid "The Address Networks must be IP addresses or CIDR networks."
-msgstr "Shabakadaha Ciwaanku waa inay noqdaan ciwaanno IP ama shabakado CIDR."
+msgid "Move Down"
+msgstr "Hoos u dhaqaaji"
 
 #: stream_rules.php
-msgid "The Device External ID."
-msgstr "Aqoonsiga Dibadda ee Qalabka."
+msgid "Move Up"
+msgstr "Kor u dhaqaaji"
 
 #: stream_rules.php
-msgid "The Device Template, and with it the Device Class, of new Devices."
-msgstr "Qaabka Aaladda, iyo iyada la socota Fasalka Aaladda, ee Aaladaha cusub."
+msgid "No Stream Device Rules"
+msgstr "Ma Jiraan Xeerar Qalab Qulqul"
 
-#: stream_rules.php
-msgid "The Device description."
-msgstr "Sharaxaadda Qalabka."
+#: stream_templates.php
+msgid "Associate"
+msgstr "Ku Xir"
 
-#: stream_rules.php
-msgid "The Device location."
-msgstr "Meesha Qalabka."
-
-#: stream_rules.php
-msgid "The Hostname Pattern is not a valid pattern."
-msgstr "Naqshadda Magaca Martigeliyaha ma aha naqshad sax ah."
-
-#: stream_rules.php
-msgid "The Site name.  A new name creates the Site."
-msgstr "Magaca Goobta. Magac cusub ayaa abuura Goobta."
-
-#: stream_rules.php
-msgid "The Tag Value Pattern is not a valid regular expression."
-msgstr "Naqshadda Qiimaha Sumadda ma aha odhaah caadi ah oo sax ah."
-
-#: stream_rules.php
-msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
-msgstr "Magaca la raadinayo.  Magaca martigeliyaha ama Magaca Nidaamka SNMP sidoo kale wuu u dhigmaa sida qaybta koowaad ee magac buuxa."
-
-#: stream_rules.php
-msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
-msgstr "Naqshadda ay tahay in magaca martigeliyaha la soo sheegay la jaanqaado, tusaale web-* ama ^(nyc|lon)-r(\\d+)-."
-
-#: stream_rules.php
-msgid "Wildcard"
-msgstr "Calaamad Guud (Wildcard)"
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "Ka Fur Xiriirka"
 
 #: stream_templates.php
 #, php-format
@@ -2730,12 +2813,20 @@ msgid "%d Graph Templates disassociated.  No new graphs are created of them; exi
 msgstr "%d Qaababka Garaafka ayaa laga furay xiriirka.  Garaafyo cusub lagama sameeyo; garaafyada jira waa la hayaa."
 
 #: stream_templates.php
-msgid "Associate"
-msgstr "Ku Xir"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Guji 'Sii wad' si aad ugu xirto Qaababka Garaafka soo socda bixiyayaashooda.  Xog-uruuriyaha Qulqulku wuxuu markaa sameeyaa garaafyadooda Qalab kasta oo xogtiisu u timid."
 
 #: stream_templates.php
-msgid "Associated"
-msgstr "Ku xiran"
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Guji 'Sii wad' si aad uga furto xiriirka Qaababka Garaafka soo socda bixiyayaashooda.  Garaafyo cusub lagama samayn doono; garaafyada jira waa la hayaa."
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Qaab-dhismeedka Jaantuska"
+
+#: stream_templates.php
+msgid "Data Template or Data Query"
+msgstr "Qaabka Xogta ama Weydiinta Xogta"
 
 #: stream_templates.php
 msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
@@ -2746,93 +2837,117 @@ msgid "Association"
 msgstr "Xiriir"
 
 #: stream_templates.php
-msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
-msgstr "Guji 'Sii wad' si aad ugu xirto Qaababka Garaafka soo socda bixiyayaashooda.  Xog-uruuriyaha Qulqulku wuxuu markaa sameeyaa garaafyadooda Qalab kasta oo xogtiisu u timid."
-
-#: stream_templates.php
-msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
-msgstr "Guji 'Sii wad' si aad uga furto xiriirka Qaababka Garaafka soo socda bixiyayaashooda.  Garaafyo cusub lagama samayn doono; garaafyada jira waa la hayaa."
-
-#: stream_templates.php
-#, php-format
-msgid "Copy plugins/stream/resource/stream_queries/*.xml to resource/stream_queries/ or run the plugin upgrade. Missing: %s"
-msgstr ""
-
-#: stream_templates.php
-msgid "Data Template or Data Query"
-msgstr "Qaabka Xogta ama Weydiinta Xogta"
-
-#: stream_templates.php
-msgid "Disassociate"
-msgstr "Ka Fur Xiriirka"
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "Qaab-dhismeedka Jaantuska"
-
-#: stream_templates.php
-msgid "Graphs of this Graph Template in Cacti."
-msgstr "Garaafyada Qaab-dhismeedkan Jaantuska ee Cacti."
-
-#: stream_templates.php
-msgid "Manual"
-msgstr "Gacan"
-
-#: stream_templates.php
-msgid "Missing Stream Data Query Files — Graphs Cannot Be Created Until Installed"
-msgstr ""
-
-#: stream_templates.php
-msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
-msgstr "Ma jiraan Qaababka Garaafka ee Qaababka Xogta Qulqulka ama Weydiimaha Xogta Qulqulka"
-
-#: stream_templates.php
-msgid "Not Associated"
-msgstr "Aan Ku Xirnayn"
-
-#: stream_templates.php
 msgid "Set By"
 msgstr "Waxaa dejiyay"
-
-#: stream_templates.php
-msgid "Shipped"
-msgstr "La keenay"
 
 #: stream_templates.php
 msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
 msgstr "La keenay: Qaab-dhismeedka Jaantuska ee ka mid ah Qaababka Aaladda ee kaabaha laftiisa, oo la xiray marka la soo dejiyo.  Gacan: lagu dejiyay boggan."
 
 #: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Garaafyada Qaab-dhismeedkan Jaantuska ee Cacti."
+
+#: stream_templates.php
 msgid "Stream Templates"
 msgstr "Qaab-dhismeedyada Qulqulka"
 
 #: stream_templates.php
+msgid "Associated"
+msgstr "Ku xiran"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "Aan Ku Xirnayn"
+
+#: stream_templates.php
 #, fuzzy
+#| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
 msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "Xog-uruuriyaha Qulqulku wuxuu sameeyaa garaafyada Qalabka marka xogtoodu timaado, laakiin oo keliya Qaababka Garaafka ee halkan lagu xiray bixiyaha.  Qaab-dhismeedka Jaantuska ee aad weli dhisayso ka dhig Aan Ku Xirnayn, kadibna Ku Xir marka uu diyaar noqdo.  Qaababka Garaafka ee Qaababka Aaladda ee kaabaha laftiisa waxaa la xiraa marka la soo dejiyo.  Qulqulka Xogta > Cabbirrada wuxuu taxaa xogta aanu isticmaalin wax Qaab-dhismeedka Jaantuska ah."
+
+#: stream_templates.php
+msgid "Manual"
+msgstr "Gacan"
+
+#: stream_templates.php
+msgid "Shipped"
+msgstr "La keenay"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Ma jiraan Qaababka Garaafka ee Qaababka Xogta Qulqulka ama Weydiimaha Xogta Qulqulka"
 
 #, php-format
 #~ msgid "%d without a template"
 #~ msgstr "%d aan qaab lahayn"
 
-#, php-format
-#~ msgid "%s (Compatible)"
-#~ msgstr "%s (Waafaqsan)"
-
-#~ msgid "A Stream Device is down when no data has arrived from it for this long."
-#~ msgstr "Qalabka Qulqulka waxaa loo arkaa inuu dhacay marka aan wax xog ah ka iman muddadan."
-
-#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-#~ msgstr "Iyadoo lagu saleynayo Qulqulka Xogta soo galaya, fasalkee ku habboon Qaab-dhismeedkan Jaantuska."
+#~ msgid "The user name for the connection if any."
+#~ msgstr "Magaca isticmaalaha ee xiriirka haddii uu jiro."
 
 #~ msgid "Bearer Token"
 #~ msgstr "Token-ka Bearer"
 
-#~ msgid "Data Source Names"
-#~ msgstr "Magacyada Ilaha Xogta"
+#, fuzzy
+#~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
+#~ msgstr "Bixiyeyaasha HTTP/HTTPS, token ikhtiyaari ah oo codsi kastaa uu ku soo bandhigo madaxa 'Authorization: Bearer <token>'. Bannaan u daa si loo aqbalo codsiyada aan token lahayn."
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "Erayga sirta ah ee isticmaalaha ee xiriirka haddii uu jiro."
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Tirada cabbirrada hadda jira ee la keydiyo muddo kasta."
+
+#, php-format
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Qaab-dhismeedka Qulqulka [wax ka beddel: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Qaab-dhismeedka Qulqulka [cusub]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Qaab-dhismeedyada Bixiyaha Qulqulka"
+
+#~ msgid "Template Association"
+#~ msgstr "Xiriirinta Qaab-dhismeedka"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Haddii Qaab-dhismeedkan Jaantuska iyo Xogta uu ku Xiran yahay Bixiyahan Qulqulka, Qaab-dhismeedkani wuxuu u muuqan doonaa mid Ku Xiran."
 
 #~ msgid "Detected Class"
 #~ msgstr "Fasalka La Ogaaday"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Iyadoo lagu saleynayo Qulqulka Xogta soo galaya, fasalkee ku habboon Qaab-dhismeedkan Jaantuska."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Magaca Qaab-dhismeedka Jaantuska ee ku xiran Bixiyahan Qulqulka."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Magaca Qaab-dhismeedka Xogta ee ku xiran Bixiyahan Qulqulka."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Magacyada Ilaha Xogta"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "Ilaha Xogta/Goobaha ku jira Fasalkan Qulqulka"
+
+#~ msgid "Unmapped"
+#~ msgstr "Aan La Isku Xirin"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Lama Helin Wax Qaab-dhismeedyo Bixiye Qulqul ah"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (Waafaqsan)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "Waxaa la nadiifiyay %s diiwaan Cabbir Qulqul oo aan la maamulin oo waqtigoodu dhacay. Waqtigoodu dhacay waxay ka dhigan tahay inaanay soo dirin xog in ka badan hal maalin."
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "Qalabka Qulqulka waxaa loo arkaa inuu dhacay marka aan wax xog ah ka iman muddadan."
 
 #, php-format
 #~ msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
@@ -2840,13 +2955,6 @@ msgstr "Xog-uruuriyaha Qulqulku wuxuu sameeyaa garaafyada Qalabka marka xogtoodu
 
 #~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 #~ msgstr "Ilaha nooca AMQP sida MQTT, Redis, Kafka, iwm., magaca Mawduuca (Topic)."
-
-#, fuzzy
-#~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
-#~ msgstr "Bixiyeyaasha HTTP/HTTPS, token ikhtiyaari ah oo codsi kastaa uu ku soo bandhigo madaxa 'Authorization: Bearer <token>'. Bannaan u daa si loo aqbalo codsiyada aan token lahayn."
-
-#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-#~ msgstr "Haddii Qaab-dhismeedkan Jaantuska iyo Xogta uu ku Xiran yahay Bixiyahan Qulqulka, Qaab-dhismeedkani wuxuu u muuqan doonaa mid Ku Xiran."
 
 #~ msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
 #~ msgstr "Haddii aad rabto in Aaladaha Qulqulka lagu daro Cacti, calaamadee sanduuqan."
@@ -2863,49 +2971,8 @@ msgstr "Xog-uruuriyaha Qulqulku wuxuu sameeyaa garaafyada Qalabka marka xogtoodu
 #~ msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
 #~ msgstr "Haddii aad rabto in si otomaatig ah loo dejiyo Goobta Cacti, magaca sumaddan ayaa loo adeegsan doonaa si otomaatig looga dhigo habka abuurista iyo isku-xirka Goobta."
 
-#~ msgid "No Stream Provider Templates Found"
-#~ msgstr "Lama Helin Wax Qaab-dhismeedyo Bixiye Qulqul ah"
-
-#, php-format
-#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-#~ msgstr "Waxaa la nadiifiyay %s diiwaan Cabbir Qulqul oo aan la maamulin oo waqtigoodu dhacay. Waqtigoodu dhacay waxay ka dhigan tahay inaanay soo dirin xog in ka badan hal maalin."
-
-#~ msgid "Stream Provider Templates"
-#~ msgstr "Qaab-dhismeedyada Bixiyaha Qulqulka"
-
-#, php-format
-#~ msgid "Stream Template [edit: %s]"
-#~ msgstr "Qaab-dhismeedka Qulqulka [wax ka beddel: %s]"
-
-#~ msgid "Stream Template [new]"
-#~ msgstr "Qaab-dhismeedka Qulqulka [cusub]"
-
-#~ msgid "Template Association"
-#~ msgstr "Xiriirinta Qaab-dhismeedka"
-
-#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
-#~ msgstr "Ilaha Xogta/Goobaha ku jira Fasalkan Qulqulka"
-
-#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
-#~ msgstr "Magaca Qaab-dhismeedka Xogta ee ku xiran Bixiyahan Qulqulka."
-
-#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
-#~ msgstr "Magaca Qaab-dhismeedka Jaantuska ee ku xiran Bixiyahan Qulqulka."
-
-#~ msgid "The number of current metrics stored per interval."
-#~ msgstr "Tirada cabbirrada hadda jira ee la keydiyo muddo kasta."
-
 #~ msgid "The server hostname to connect to."
 #~ msgstr "Magaca martigeliyaha adeegaha lagu xirmayo."
 
 #~ msgid "The server port to connect to."
 #~ msgstr "Lambarka port-ka adeegaha lagu xirmayo."
-
-#~ msgid "The user name for the connection if any."
-#~ msgstr "Magaca isticmaalaha ee xiriirka haddii uu jiro."
-
-#~ msgid "The users password for the connection if any."
-#~ msgstr "Erayga sirta ah ee isticmaalaha ee xiriirka haddii uu jiro."
-
-#~ msgid "Unmapped"
-#~ msgstr "Aan La Isku Xirin"

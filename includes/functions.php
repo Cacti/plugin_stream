@@ -2427,14 +2427,6 @@ function stream_receiver_status(array $r, array $primary, array $processes): arr
 		return array(__('Up', 'stream'), 'deviceUp', __('The web server receives its streams, so it is up while the web server is.', 'stream'));
 	}
 
-	if ($r['method'] == 'amqp' && !stream_amqp_available()) {
-		return array(__('Missing Library', 'stream'), 'deviceDown', __('Needs php-amqplib/php-amqplib.  See the Stream plugin README.', 'stream'));
-	}
-
-	if ($r['method'] == 'mqtt' && !stream_mqtt_available()) {
-		return array(__('Missing Library', 'stream'), 'deviceDown', __('Needs php-mqtt/client, which Cacti 1.2.32 and later include.', 'stream'));
-	}
-
 	$process = $processes['child:' . $r['id']] ?? null;
 
 	if ($process === null) {
@@ -2446,61 +2438,6 @@ function stream_receiver_status(array $r, array $primary, array $processes): arr
 	}
 
 	return array(__('Running', 'stream'), 'deviceUp', __('Process %s, running since %s.', $process['pid'], $process['started'], 'stream'));
-}
-
-/**
- * Returns plain-text alert lines for enabled receivers whose feed is down
- * (blocked configuration, missing library, or stopped/unresponsive daemon),
- * so pages can surface why graphs are not updating without requiring hover.
- *
- * @param array $receivers Receiver rows as loaded by stream_receivers.php.
- * @param array $primary   Map of active primary HTTP/HTTPS receiver ids.
- * @param array $processes Receiver process heartbeats keyed by taskname.
- *
- * @return array Plain-text alert strings, empty when all enabled feeds are up.
- */
-function stream_receiver_health_alerts(array $receivers, array $primary, array $processes): array {
-	$alerts = array();
-
-	foreach ($receivers as $r) {
-		if (($r['enabled'] ?? '') != 'on') {
-			continue;
-		}
-
-		list($status, $class, $reason) = stream_receiver_status($r, $primary, $processes);
-
-		if ($class !== 'deviceDown') {
-			continue;
-		}
-
-		$name     = $r['name'] ?? ('#' . ($r['id'] ?? '?'));
-		$alerts[] = $reason !== '' ? "$name ($status): $reason" : "$name ($status)";
-	}
-
-	return $alerts;
-}
-
-/**
- * Lists Stream Data Query XML filenames shipped by the plugin that are
- * missing from Cacti's resource/stream_queries directory.
- *
- * @return array Missing XML basenames.
- */
-function stream_missing_query_files(): array {
-	global $config;
-
-	$source  = dirname(__DIR__) . '/resource/stream_queries';
-	$target  = rtrim((string) ($config['base_path'] ?? ''), '/') . '/resource/stream_queries';
-	$missing = array();
-
-	foreach (glob($source . '/*.xml') ?: array() as $file) {
-		$name = basename($file);
-		if (!is_file($target . '/' . $name)) {
-			$missing[] = $name;
-		}
-	}
-
-	return $missing;
 }
 
 /**

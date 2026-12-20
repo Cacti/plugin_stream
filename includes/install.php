@@ -89,24 +89,17 @@ function stream_import_profile_id(): int {
  * Cacti's own import_template.php.  Run by stream_import_templates.php in
  * the background after the plugin is installed.
  *
- * @param string $php    The PHP binary.
- * @param string $filter Optional substring filter for template filenames.
+ * @param string $php The PHP binary.
  *
  * @return array 'imported' and 'failed', the file names.
  */
-function stream_import_templates(string $php, string $filter = ''): array {
+function stream_import_templates(string $php): array {
 	global $config;
 
 	$profile = stream_import_profile_id();
 	$result  = array('imported' => array(), 'failed' => array());
 
 	foreach (glob(dirname(__DIR__) . '/templates/cacti_host_template_*.xml') ?: array() as $file) {
-		$name = basename($file);
-
-		if ($filter !== '' && stripos($name, $filter) === false) {
-			continue;
-		}
-
 		$command = escapeshellarg($php) . ' -q ' . escapeshellarg($config['base_path'] . '/cli/import_template.php') .
 			' --filename=' . escapeshellarg($file) .
 			($profile > 0 ? ' --profile-id=' . $profile : ' --with-profile');
@@ -117,11 +110,11 @@ function stream_import_templates(string $php, string $filter = ''): array {
 		exec($command . ' 2>&1', $output, $code);
 
 		if ($code == 0) {
-			$result['imported'][] = $name;
+			$result['imported'][] = basename($file);
 		} else {
-			$result['failed'][] = $name;
+			$result['failed'][] = basename($file);
 
-			cacti_log(sprintf('WARNING: Stream could not import %s: %s', $name, implode(' ', array_slice($output, -3))), false, 'STREAM');
+			cacti_log(sprintf('WARNING: Stream could not import %s: %s', basename($file), implode(' ', array_slice($output, -3))), false, 'STREAM');
 		}
 	}
 
@@ -132,11 +125,9 @@ function stream_import_templates(string $php, string $filter = ''): array {
  * Starts importing the Device Templates in the background, as importing all
  * of them takes longer than a page should.
  *
- * @param string $filter Optional substring filter for template filenames.
- *
  * @return bool False when Cacti's PHP binary is not set.
  */
-function stream_import_templates_start(string $filter = ''): bool {
+function stream_import_templates_start(): bool {
 	global $config;
 
 	$php = read_config_option('path_php_binary');
@@ -145,26 +136,7 @@ function stream_import_templates_start(string $filter = ''): bool {
 		return false;
 	}
 
-	// Install and upgrade can run under different OS users. A second worker may
-	// mistake a live importer for a dead PID. Only suppress the launch while
-	// its registration and its database connection are both still active.
-	if (db_column_exists('processes', 'connection_id') && db_fetch_cell_prepared('SELECT 1
-		FROM processes AS p
-		INNER JOIN information_schema.PROCESSLIST AS c ON c.ID = p.connection_id
-		WHERE p.tasktype = ? AND p.taskname = ? AND p.taskid = ?
-		AND UNIX_TIMESTAMP(p.started) + p.timeout >= UNIX_TIMESTAMP()',
-		array('stream', 'import_templates', 0))) {
-		return true;
-	}
-
-	// Older schemas and stale registrations still go through the worker's registry check.
-	$args = '-q ' . escapeshellarg($config['base_path'] . '/plugins/stream/stream_import_templates.php');
-
-	if ($filter !== '') {
-		$args .= ' --template=' . escapeshellarg($filter);
-	}
-
-	exec_background($php, $args);
+	exec_background($php, '-q ' . escapeshellarg($config['base_path'] . '/plugins/stream/stream_import_templates.php'));
 
 	return true;
 }

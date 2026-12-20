@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-19 22:01+0000\n"
+"POT-Creation-Date: 2026-12-16 14:56-0500\n"
 "PO-Revision-Date: 2026-12-15 10:18+0000\n"
 "Last-Translator: Ekaterine papava <papava.e@gtu.ge>\n"
 "Language-Team: Georgian <https://translate.cacti.net/projects/cacti/stream/ka/>\n"
@@ -19,29 +19,73 @@ msgstr ""
 "X-Generator: Weblate 5.11.4\n"
 
 #: includes/attach.php
-#, php-format
-msgid "Cacti Stream sender %s matches several Devices"
-msgstr "Cacti ნაკადის გამგზავნი %s ემთხვევა რამდენიმე მოწყობილობას"
-
-#: includes/attach.php stream_rules.php
-msgid "Description"
-msgstr "აღწერა"
+msgid "Hostname, Description or SNMP System Name"
+msgstr "ჰოსტის სახელი, აღწერა ან SNMP სისტემის სახელი"
 
 #: includes/attach.php stream_rules.php
 msgid "Hostname"
 msgstr "ჰოსტის სახელი"
 
-#: includes/attach.php
-msgid "Hostname, Description or SNMP System Name"
-msgstr "ჰოსტის სახელი, აღწერა ან SNMP სისტემის სახელი"
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "აღწერა"
 
 #: includes/attach.php
 msgid "SNMP System Name"
 msgstr "SNMP სისტემის სახელი"
 
+#: includes/attach.php
+#, php-format
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Cacti ნაკადის გამგზავნი %s ემთხვევა რამდენიმე მოწყობილობას"
+
 #: includes/collectors.php
-msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
-msgstr "ამ მოწყობილობის მონაცემთა შემგროვებლებს შორის ავტომატური გადატანა შეჩერებულია, სანამ ეს არ მოგვარდება.  იხილეთ მონაცემთა ნაკადები > მოწყობილობები."
+msgid "OK"
+msgstr "კარგი"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "გადაადგილება"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "ორი შემგროვებლის შემოწმება"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "ორ შემგროვებელთან ანგარიშგება"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "ორი გამგზავნი, ერთი სახელი"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "საერთო ბროკერის თემა"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "ზედმეტად ხშირი გადაადგილება"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "შემგროვებელი გათიშულია"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "უცნობი შემგროვებელი"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "საჭიროა გადატანა"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "შემგროვებლის მოლოდინში"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "შემგროვებელი არ მუშაობს"
 
 #: includes/collectors.php
 #, php-format
@@ -49,486 +93,66 @@ msgid "Cacti Stream Device %s needs attention: %s"
 msgstr "Cacti ნაკადის მოწყობილობა %s საჭიროებს ყურადღებას: %s"
 
 #: includes/collectors.php
-msgid "Checking Two Collectors"
-msgstr "ორი შემგროვებლის შემოწმება"
-
-#: includes/collectors.php
-msgid "Collector Disabled"
-msgstr "შემგროვებელი გათიშულია"
-
-#: includes/collectors.php
-msgid "Collector Not Up"
-msgstr "შემგროვებელი არ მუშაობს"
-
-#: includes/collectors.php
-msgid "Move Needed"
-msgstr "საჭიროა გადატანა"
-
-#: includes/collectors.php stream_devices.php
-msgid "Moving"
-msgstr "გადაადგილება"
-
-#: includes/collectors.php
-msgid "Moving Too Often"
-msgstr "ზედმეტად ხშირი გადაადგილება"
-
-#: includes/collectors.php
-msgid "OK"
-msgstr "კარგი"
-
-#: includes/collectors.php
-msgid "Reporting to Two Collectors"
-msgstr "ორ შემგროვებელთან ანგარიშგება"
-
-#: includes/collectors.php
-msgid "Shared Broker Topic"
-msgstr "საერთო ბროკერის თემა"
-
-#: includes/collectors.php
 #, php-format
 msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
 msgstr "ნაკადის მოწყობილობა %s (მოწყობილობის ID %d, მონაცემთა შემგროვებელი %d) საჭიროებს ყურადღებას."
 
 #: includes/collectors.php
-msgid "Two Senders, One Name"
-msgstr "ორი გამგზავნი, ერთი სახელი"
-
-#: includes/collectors.php
-msgid "Unknown Collector"
-msgstr "უცნობი შემგროვებელი"
-
-#: includes/collectors.php
-msgid "Waiting for Collector"
-msgstr "შემგროვებლის მოლოდინში"
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "ამ მოწყობილობის მონაცემთა შემგროვებლებს შორის ავტომატური გადატანა შეჩერებულია, სანამ ეს არ მოგვარდება.  იხილეთ მონაცემთა ნაკადები > მოწყობილობები."
 
 #: includes/core.php
 #, php-format
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: includes/dashboard.php includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minutes"
-msgstr "%d წუთი"
-
 #: includes/dashboard.php
-#, php-format
-msgid "%s metrics, %s ago"
-msgstr ""
+msgid "Overview"
+msgstr "მიმოხილვა"
 
-#: includes/dashboard.php
-#, php-format
-msgid "%s of %s"
-msgstr ""
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s of batches arrived late"
-msgstr ""
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s senders"
-msgstr "%s გამგზავნი"
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s series, %s senders"
-msgstr ""
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s, per %s"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "(none)"
-msgstr "(არცერთი)"
-
-#: includes/dashboard.php
-msgid "1 Minute"
-msgstr "1 წთ"
+#: includes/dashboard.php stream_devices.php
+msgid "Stream Devices"
+msgstr "ნაკადის მოწყობილობები"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "1 to 5 Minutes"
-msgstr "%d წუთი"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "15 to 60 Minutes"
-msgstr "%d წუთი"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "5 to 15 Minutes"
-msgstr "%d წუთი"
-
-#: includes/dashboard.php stream_providers.php
-msgid "AMQP"
-msgstr "AMQP"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Active Senders"
+#| msgid "Sender"
+msgid "Sender Freshness"
 msgstr "გამგზავნი"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Coverage"
+msgstr "გრაფიკის შაბლონი"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Data Source Type"
+msgid "Data Source Health"
+msgstr "მონაცემთა წყაროს ტიპი"
 
 #: includes/dashboard.php
 msgid "Active Series"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Add Card"
-msgstr "ბარათის დამატება"
-
-#: includes/dashboard.php
-msgid "Add a card..."
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php stream_data_sources.php
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_templates.php
-msgid "All"
-msgstr "ყველა"
-
-#: includes/dashboard.php
-msgid "Ambiguous"
-msgstr "გაურკვეველი"
-
-#: includes/dashboard.php
-msgid "Attach"
-msgstr "მიმაგრება"
-
-#: includes/dashboard.php
-#, php-format
-msgid "Attached Polled Devices: %s"
-msgstr "მიმაგრებული გამოკითხვადი მოწყობილობები: %s"
-
-#: includes/dashboard.php
-msgid "Average run time"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Batches"
-msgstr "პაკეტები"
-
-#: includes/dashboard.php
-msgid "Batches that arrived late and values thrown away, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Classes with the most series"
-msgstr ""
+#, fuzzy
+#| msgid "Sender"
+msgid "Active Senders"
+msgstr "გამგზავნი"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Collector Events"
-msgstr "შემგროვებლის მდგომარეობა"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collector events"
-msgstr "შემგროვებლის მდგომარეობა"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collectors Receiving"
-msgstr "შემგროვებლის მდგომარეობა"
-
-#: includes/dashboard.php stream_devices.php
-msgid "Data Collector"
-msgstr "მონაცემთა შემგროვებელი"
-
-#: includes/dashboard.php
-#, php-format
-msgid "Data Collector %d"
-msgstr "მონაცემთა შემგროვებელი %d"
-
-#: includes/dashboard.php
-msgid "Data Collector moves, escalations and their resolution, all providers"
-msgstr ""
-
-#: includes/dashboard.php setup.php
-msgid "Data Collectors"
-msgstr "მონაცემთა შემგროვებლები"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Data Source Health"
-msgstr "მონაცემთა წყაროს ტიპი"
-
-#: includes/dashboard.php stream_devices.php
-msgid "Detached"
-msgstr "მოხსნილია"
-
-#: includes/dashboard.php
-msgid "Details"
-msgstr "დეტალები"
-
-#: includes/dashboard.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_rules.php
-msgid "Device"
-msgstr "მოწყობილობა"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Device Automation"
-msgstr "მოწყობილობების ავტომატიზაციის ჩართვა"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Disabled"
-msgstr "მოწყობილობა გამორთულია"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Down"
-msgstr "მოწყობილობა არ მუშაობს"
-
-#: includes/dashboard.php setup.php
-msgid "Device Rules"
-msgstr "მოწყობილობის წესები"
-
-#: includes/dashboard.php setup.php stream_devices.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "მოწყობილობები"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Down"
-msgstr "მოწყობილობა არ მუშაობს"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Graphed"
-msgstr "მოწყობილობა გამორთულია"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Moving"
-msgstr "მოწყობილობა არ მუშაობს"
-
-#: includes/dashboard.php
-#, fuzzy
+#| msgid "Device Down"
 msgid "Devices Up and Down"
 msgstr "მოწყობილობა არ მუშაობს"
 
 #: includes/dashboard.php
-msgid "Devices created this hour"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php stream_devices.php
-msgid "Disabled"
-msgstr "გათიშულია"
-
-#: includes/dashboard.php
-msgid "Discarded"
-msgstr "მოცილებული"
-
-#: includes/dashboard.php
-msgid "Down"
-msgstr "გამორთ"
-
-#: includes/dashboard.php
-msgid "Drag to reorder card"
-msgstr "გადაათრიეთ ბარათის მიმდევრობის შესაცვლელად"
-
-#: includes/dashboard.php
-msgid "Enabled Receivers and those with senders, with their senders and series"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Escalations"
-msgstr "ესკალაციები"
-
-#: includes/dashboard.php
-msgid "Event"
-msgstr "მოვლენა"
-
-#: includes/dashboard.php
 #, fuzzy
-msgid "Graph Coverage"
-msgstr "გრაფიკის შაბლონი"
-
-#: includes/dashboard.php
-msgid "Graph Creation"
-msgstr "გრაფიკის შექმნა"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Graphed"
-msgstr "გრაფიკი შექმნილია"
-
-#: includes/dashboard.php stream_templates.php
-msgid "Graphs"
-msgstr "გრაფიკები"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graphs created"
-msgstr "გრაფიკის შაბლონი"
-
-#: includes/dashboard.php
-msgid "Graphs created from Stream data, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graphs per Graph Template"
-msgstr "გრაფიკის შაბლონი"
-
-#: includes/dashboard.php stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
-
-#: includes/dashboard.php
-msgid "How long each Stream poller cycle took, all Data Collectors"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#, fuzzy
-msgid "Ignored Data Source"
-msgstr "ნაკადის მონაცემთა წყაროები"
-
-#: includes/dashboard.php
-msgid "In Timespan"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Last 24 Hours"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Last Data"
-msgstr "მონაცემები არ არის"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Last Run Time"
-msgstr "ბოლოს მიღებული"
-
-#: includes/dashboard.php
-#, php-format
-msgid "Last cycle %s ago"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late"
-msgstr "გვიანი"
-
-#: includes/dashboard.php
-msgid "Late Batches"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late and Discarded Data"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Hand"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Rule"
-msgstr ""
-
-#: includes/dashboard.php stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: includes/dashboard.php
-msgid "Moved"
-msgstr "გადატანილია"
-
-#: includes/dashboard.php
-msgid "Moves"
-msgstr "გადაადგილებები"
-
-#: includes/dashboard.php
-msgid "Need Attention"
-msgstr "საჭიროა ყურადღება"
-
-#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
-#: stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "არასდროს"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Never Received"
-msgstr "არასდროს მიღებულა"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Device"
-msgstr "მოწყობილობა არ არის"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Graph Template"
-msgstr "გრაფიკის შაბლონი არ არის"
-
-#: includes/dashboard.php
-msgid "No Receivers are enabled."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No Stream Devices yet."
-msgstr "ნაკადის მოწყობილობები ჯერ არ არსებობს."
-
-#: includes/dashboard.php
-msgid "No Stream data sources yet."
-msgstr "ნაკადის მონაცემთა წყაროები ჯერ არ არსებობს."
-
-#: includes/dashboard.php
-msgid "No history yet; the Stream poller records it every polling cycle."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No senders yet."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No series stored yet."
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Not Checked Yet"
-msgstr "ჯერ არ შემოწმებულა"
-
-#: includes/dashboard.php
-msgid "Off"
-msgstr "გამორთულია"
-
-#: includes/dashboard.php
-msgid "On"
-msgstr "ჩრთ"
-
-#: includes/dashboard.php
-msgid "Open in a dialog"
-msgstr "გახსნა დიალოგურ ფანჯარაში"
-
-#: includes/dashboard.php
-msgid "Other"
-msgstr "სხვა"
-
-#: includes/dashboard.php
-msgid "Over 1 Hour"
-msgstr "1 საათზე მეტი"
-
-#: includes/dashboard.php
-msgid "Overview"
-msgstr "მიმოხილვა"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "პროვაიდერი"
-
-#: includes/dashboard.php
-#, php-format
-msgid "Provider %d"
-msgstr "მომწოდებელი %d"
-
-#: includes/dashboard.php stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "მიმღები"
+#| msgid "Stream Providers"
+msgid "Stream Poller"
+msgstr "ნაკადის პროვაიდერები"
 
 #: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
 msgid "Receivers"
@@ -536,98 +160,13 @@ msgstr "მიმღებები"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Receivers Up"
-msgstr "მიმღებები"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Receiving"
-msgstr "მიღება"
-
-#: includes/dashboard.php
-msgid "Recovering"
-msgstr "მიმდინარეობს აღდგენა"
-
-#: includes/dashboard.php stream_api_keys.php
-msgid "Refresh"
-msgstr "განახლება"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Refresh all cards"
-msgstr "ფილტრების დაყენება/განახლება"
-
-#: includes/dashboard.php
-msgid "Remove from page"
-msgstr "გვერდიდან წაშლა"
-
-#: includes/dashboard.php
-msgid "Resolved"
-msgstr "ამოხსნილია"
-
-#: includes/dashboard.php
-msgid "Run Time"
-msgstr "შესრულების დრო"
-
-#: includes/dashboard.php includes/functions.php
-msgid "Running"
-msgstr "გაშვებულია"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Sender Freshness"
-msgstr "გამგზავნი"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Sender Intervals"
-msgstr "ინტერვალი"
-
-#: includes/dashboard.php stream_rules.php
-msgid "Senders"
-msgstr "გამგზავნები"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders Linked to Existing Devices"
-msgstr "არსებულ მოწყობილობასთან დაკავშირება"
-
-#: includes/dashboard.php
-#, fuzzy
+#| msgid "Stream Providers"
 msgid "Senders by Provider"
 msgstr "ნაკადის პროვაიდერები"
 
 #: includes/dashboard.php
-msgid "Senders by how long ago their data last arrived"
+msgid "Series by Transport"
 msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders of the provider per Receiver"
-msgstr "მომწოდებლის გამომგზავნები თითოეული მიმღებისთვის"
-
-#: includes/dashboard.php
-msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders per provider"
-msgstr "ნაკადის პროვაიდერები"
-
-#: includes/dashboard.php
-msgid "Senders that reported in the last five minutes, and their series without a Device"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders with the most metrics"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders, Stream Devices, series and data sources now"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Series"
-msgstr "სერიები"
 
 #: includes/dashboard.php
 msgid "Series Types"
@@ -635,44 +174,165 @@ msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Series Without a Device"
-msgstr "გამგზავნის %s დაკავშირება მოწყობილობასთან"
+#| msgid "Enable Device Automation"
+msgid "Device Automation"
+msgstr "მოწყობილობების ავტომატიზაციის ჩართვა"
 
 #: includes/dashboard.php
-msgid "Series by Transport"
+#, fuzzy
+#| msgid "Classes"
+msgid "Top Classes"
+msgstr "კლასები"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Top Senders"
+msgstr "გამგზავნი"
+
+#: includes/dashboard.php
+msgid "Graph Creation"
+msgstr "გრაფიკის შექმნა"
+
+#: includes/dashboard.php setup.php
+msgid "Data Collectors"
+msgstr "მონაცემთა შემგროვებლები"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector Events"
+msgstr "შემგროვებლის მდგომარეობა"
+
+#: includes/dashboard.php
+msgid "Late and Discarded Data"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Series updated in the last five minutes, per provider"
-msgstr ""
+#, php-format
+msgid "Provider %d"
+msgstr "მომწოდებელი %d"
+
+#: includes/dashboard.php stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: includes/dashboard.php stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: includes/dashboard.php stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: includes/dashboard.php stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: includes/dashboard.php includes/functions.php
+msgid "Up"
+msgstr "ჩართ"
 
 #: includes/dashboard.php
-msgid "Show less"
-msgstr "ნაკლების ჩვენება"
+msgid "Recovering"
+msgstr "მიმდინარეობს აღდგენა"
 
 #: includes/dashboard.php
-msgid "Show more"
-msgstr "მეტის ჩვენება"
+msgid "Down"
+msgstr "გამორთ"
+
+#: includes/dashboard.php
+msgid "Unknown"
+msgstr "უცნობი"
+
+#: includes/dashboard.php includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "გათიშულია"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "Under 1 Minute"
+msgstr "%d წუთი"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "1 to 5 Minutes"
+msgstr "%d წუთი"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 to 15 Minutes"
+msgstr "%d წუთი"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "15 to 60 Minutes"
+msgstr "%d წუთი"
+
+#: includes/dashboard.php
+msgid "Over 1 Hour"
+msgstr "1 საათზე მეტი"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Graphed"
+msgstr "გრაფიკი შექმნილია"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Template Not Associated"
+msgstr "შაბლონი არ არის დაკავშირებული"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Graph Template"
+msgstr "გრაფიკის შაბლონი არ არის"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "ნაკადის მონაცემთა წყაროები"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Device"
+msgstr "მოწყობილობა არ არის"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Not Checked Yet"
+msgstr "ჯერ არ შემოწმებულა"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Receiving"
+msgstr "მიღება"
 
 #: includes/dashboard.php stream_data_sources.php
 msgid "Silent"
 msgstr "დუმს"
 
-#: includes/dashboard.php
-#, fuzzy
-msgid "Silent Data Sources"
-msgstr "ნაკადის მონაცემთა წყაროები"
+#: includes/dashboard.php stream_data_sources.php
+msgid "Never Received"
+msgstr "არასდროს მიღებულა"
 
-#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
-msgid "Status"
-msgstr "სტატუსი"
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Down"
+msgstr "მოწყობილობა არ მუშაობს"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Disabled"
+msgstr "მოწყობილობა გამორთულია"
 
 #: includes/dashboard.php
-msgid "Stored Series"
+msgid "Senders, Stream Devices, series and data sources now"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Stored series by data source type, and by sender interval"
+msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders by how long ago their data last arrived"
 msgstr ""
 
 #: includes/dashboard.php
@@ -680,84 +340,78 @@ msgid "Stored series by whether a Graph Template graphs them"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Stored series per transport"
-msgstr ""
-
-#: includes/dashboard.php stream_devices.php
-msgid "Stream Devices"
-msgstr "ნაკადის მოწყობილობები"
-
-#: includes/dashboard.php
-msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgid "Stream data sources by whether values still arrive, all providers"
 msgstr ""
 
 #: includes/dashboard.php
-#, fuzzy
-msgid "Stream Devices up and down"
-msgstr "ნაკადის მოწყობილობები ვერ მოიძებნა"
+msgid "Series updated in the last five minutes, per provider"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders that reported in the last five minutes, and their series without a Device"
+msgstr ""
 
 #: includes/dashboard.php
 msgid "Stream Devices up and down after each Stream poller cycle, all providers"
 msgstr ""
 
 #: includes/dashboard.php
+msgid "How long each Stream poller cycle took, all Data Collectors"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Enabled Receivers and those with senders, with their senders and series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders of the provider per Receiver"
+msgstr "მომწოდებლის გამომგზავნები თითოეული მიმღებისთვის"
+
+#: includes/dashboard.php
 #, fuzzy
-msgid "Stream Poller"
+#| msgid "Stream Providers"
+msgid "Senders per provider"
 msgstr "ნაკადის პროვაიდერები"
 
 #: includes/dashboard.php
-msgid "Stream data sources by whether values still arrive, all providers"
+msgid "Stored series per transport"
 msgstr ""
 
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Template Not Associated"
-msgstr "შაბლონი არ არის დაკავშირებული"
-
 #: includes/dashboard.php
-msgid "Time"
-msgstr "დრო"
-
-#: includes/dashboard.php
-msgid "Timespan"
-msgstr "ხანგრძლივობა"
-
-#: includes/dashboard.php
-msgid "To"
-msgstr "სადამდე"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Top Classes"
-msgstr "კლასები"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Top Senders"
-msgstr "გამგზავნი"
-
-#: includes/dashboard.php stream_providers.php
-msgid "UDP"
-msgstr "UDP"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Under 1 Minute"
-msgstr "%d წუთი"
-
-#: includes/dashboard.php
-msgid "Unknown"
-msgstr "უცნობი"
-
-#: includes/dashboard.php includes/functions.php
-msgid "Up"
-msgstr "ჩართ"
-
-#: includes/dashboard.php
-msgid "Values Discarded"
+msgid "Stored series by data source type, and by sender interval"
 msgstr ""
 
 #: includes/dashboard.php
 msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Classes with the most series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders with the most metrics"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Graphs created from Stream data, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Data Collector moves, escalations and their resolution, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Batches that arrived late and values thrown away, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s, per %s"
 msgstr ""
 
 #: includes/dashboard.php
@@ -769,21 +423,401 @@ msgstr ""
 msgid "being counted"
 msgstr ""
 
+#: includes/dashboard.php stream_rules.php
+msgid "Senders"
+msgstr "გამგზავნები"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Down"
+msgstr "მოწყობილობა არ მუშაობს"
+
+#: includes/dashboard.php
+msgid "Stored Series"
+msgstr ""
+
+#: includes/dashboard.php stream_templates.php
+msgid "Graphs"
+msgstr "გრაფიკები"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Silent Data Sources"
+msgstr "ნაკადის მონაცემთა წყაროები"
+
 #: includes/dashboard.php
 #, php-format
-msgid "min %s s, avg %s s, max %s s"
+msgid "%s of %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Receivers"
+msgid "Receivers Up"
+msgstr "მიმღებები"
+
+#: includes/dashboard.php
+msgid "No Stream Devices yet."
+msgstr "ნაკადის მოწყობილობები ჯერ არ არსებობს."
+
+#: includes/dashboard.php
+#, php-format
+msgid "Attached Polled Devices: %s"
+msgstr "მიმაგრებული გამოკითხვადი მოწყობილობები: %s"
+
+#: includes/dashboard.php
+msgid "No senders yet."
 msgstr ""
 
 #: includes/dashboard.php
 msgid "within 5 minutes"
 msgstr ""
 
-#: includes/dashboard_data.php
-msgid "Last 30 Days"
+#: includes/dashboard.php
+msgid "No series stored yet."
 msgstr ""
+
+#: includes/dashboard.php
+msgid "No Stream data sources yet."
+msgstr "ნაკადის მონაცემთა წყაროები ჯერ არ არსებობს."
+
+#: includes/dashboard.php
+msgid "No history yet; the Stream poller records it every polling cycle."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link Sender %s to a Device"
+msgid "Series Without a Device"
+msgstr "გამგზავნის %s დაკავშირება მოწყობილობასთან"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Devices Found"
+msgid "Stream Devices up and down"
+msgstr "ნაკადის მოწყობილობები ვერ მოიძებნა"
+
+#: includes/dashboard.php
+msgid "Run Time"
+msgstr "შესრულების დრო"
+
+#: includes/dashboard.php
+#, php-format
+msgid "min %s s, avg %s s, max %s s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Average run time"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "Data Collector %d"
+msgstr "მონაცემთა შემგროვებელი %d"
+
+#: includes/dashboard.php
+#, php-format
+msgid "Last cycle %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late"
+msgstr "გვიანი"
+
+#: includes/dashboard.php includes/functions.php
+msgid "Running"
+msgstr "გაშვებულია"
+
+#: includes/dashboard.php stream_devices.php
+msgid "Data Collector"
+msgstr "მონაცემთა შემგროვებელი"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Run Time"
+msgstr "ბოლოს მიღებული"
+
+#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+msgid "Status"
+msgstr "სტატუსი"
+
+#: includes/dashboard.php
+msgid "No Receivers are enabled."
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "მიმღები"
+
+#: includes/dashboard.php
+msgid "Series"
+msgstr "სერიები"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Data"
+msgstr "მონაცემები არ არის"
+
+#: includes/dashboard.php
+msgid "Other"
+msgstr "სხვა"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Interval"
+msgid "Sender Intervals"
+msgstr "ინტერვალი"
+
+#: includes/dashboard.php
+msgid "Off"
+msgstr "გამორთულია"
+
+#: includes/dashboard.php
+msgid "On"
+msgstr "ჩრთ"
+
+#: includes/dashboard.php setup.php stream_devices.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "მოწყობილობები"
+
+#: includes/dashboard.php
+msgid "Attach"
+msgstr "მიმაგრება"
+
+#: includes/dashboard.php setup.php
+msgid "Device Rules"
+msgstr "მოწყობილობის წესები"
+
+#: includes/dashboard.php
+msgid "Devices created this hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Rule"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Hand"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Ambiguous"
+msgstr "გაურკვეველი"
+
+#: includes/dashboard.php stream_devices.php
+msgid "Detached"
+msgstr "მოხსნილია"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link to an existing Device"
+msgid "Senders Linked to Existing Devices"
+msgstr "არსებულ მოწყობილობასთან დაკავშირება"
+
+#: includes/dashboard.php
+msgid "(none)"
+msgstr "(არცერთი)"
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s series, %s senders"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s metrics, %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Graphed"
+msgstr "მოწყობილობა გამორთულია"
+
+#: includes/dashboard.php
+msgid "Last 24 Hours"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "In Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs created"
+msgstr "გრაფიკის შაბლონი"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs per Graph Template"
+msgstr "გრაფიკის შაბლონი"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collectors Receiving"
+msgstr "შემგროვებლის მდგომარეობა"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Moving"
+msgstr "მოწყობილობა არ მუშაობს"
+
+#: includes/dashboard.php
+msgid "Need Attention"
+msgstr "საჭიროა ყურადღება"
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s senders"
+msgstr "%s გამგზავნი"
+
+#: includes/dashboard.php
+msgid "Moves"
+msgstr "გადაადგილებები"
+
+#: includes/dashboard.php
+msgid "Escalations"
+msgstr "ესკალაციები"
+
+#: includes/dashboard.php
+msgid "Resolved"
+msgstr "ამოხსნილია"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector events"
+msgstr "შემგროვებლის მდგომარეობა"
+
+#: includes/dashboard.php
+msgid "Moved"
+msgstr "გადატანილია"
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "მოწყობილობა"
+
+#: includes/dashboard.php
+msgid "Event"
+msgstr "მოვლენა"
+
+#: includes/dashboard.php
+msgid "Time"
+msgstr "დრო"
+
+#: includes/dashboard.php
+msgid "To"
+msgstr "სადამდე"
+
+#: includes/dashboard.php
+msgid "Batches"
+msgstr "პაკეტები"
+
+#: includes/dashboard.php
+msgid "Late Batches"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Values Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of batches arrived late"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Discarded"
+msgstr "მოცილებული"
+
+#: includes/dashboard.php
+msgid "Show more"
+msgstr "მეტის ჩვენება"
+
+#: includes/dashboard.php
+msgid "Show less"
+msgstr "ნაკლების ჩვენება"
+
+#: includes/dashboard.php
+msgid "Open in a dialog"
+msgstr "გახსნა დიალოგურ ფანჯარაში"
+
+#: includes/dashboard.php stream_api_keys.php
+msgid "Refresh"
+msgstr "განახლება"
+
+#: includes/dashboard.php
+msgid "Remove from page"
+msgstr "გვერდიდან წაშლა"
+
+#: includes/dashboard.php
+msgid "Details"
+msgstr "დეტალები"
+
+#: includes/dashboard.php
+msgid "Drag to reorder card"
+msgstr "გადაათრიეთ ბარათის მიმდევრობის შესაცვლელად"
+
+#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "არასდროს"
+
+#: includes/dashboard.php
+msgid "1 Minute"
+msgstr "1 წთ"
+
+#: includes/dashboard.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "%d წუთი"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "პროვაიდერი"
+
+#: includes/dashboard.php includes/functions.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_templates.php
+msgid "All"
+msgstr "ყველა"
+
+#: includes/dashboard.php
+msgid "Timespan"
+msgstr "ხანგრძლივობა"
+
+#: includes/dashboard.php
+msgid "Add Card"
+msgstr "ბარათის დამატება"
+
+#: includes/dashboard.php
+msgid "Add a card..."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Set/Refresh Filters"
+msgid "Refresh all cards"
+msgstr "ფილტრების დაყენება/განახლება"
+
+#: includes/dashboard_data.php
+msgid "Last Hour"
+msgstr "ბოლო საათი"
 
 #: includes/dashboard_data.php
 #, fuzzy
+#| msgid "%d Hours"
 msgid "Last 6 Hours"
 msgstr "%d საათი"
 
@@ -792,12 +826,26 @@ msgid "Last Day"
 msgstr "ბოლო დღე"
 
 #: includes/dashboard_data.php
-msgid "Last Hour"
-msgstr "ბოლო საათი"
-
-#: includes/dashboard_data.php
 msgid "Last Week"
 msgstr "ბოლო კვირა"
+
+#: includes/dashboard_data.php
+msgid "Last 30 Days"
+msgstr ""
+
+#: includes/functions.php includes/status.php stream_api_keys.php
+msgid "None"
+msgstr "არცერთი"
+
+#: includes/functions.php stream_api_keys.php stream_receivers.php
+msgid "API Key"
+msgstr "API გასაღები"
+
+#: includes/functions.php
+#, fuzzy
+#| msgid "User Password"
+msgid "User Name and Password"
+msgstr "მომხმარებლის პაროლი"
 
 #: includes/functions.php stream_receivers.php
 #, php-format
@@ -805,7 +853,7 @@ msgid "A %s receiver cannot use the %s Authentication Method."
 msgstr ""
 
 #: includes/functions.php
-msgid "A receiver may not use the default guest/guest credentials."
+msgid "A receiver using an API Key needs the API Key before it accepts data."
 msgstr ""
 
 #: includes/functions.php
@@ -813,20 +861,16 @@ msgid "A receiver using a User Name and Password needs both before it accepts da
 msgstr ""
 
 #: includes/functions.php
-msgid "A receiver using an API Key needs the API Key before it accepts data."
-msgstr ""
-
-#: includes/functions.php stream_api_keys.php stream_receivers.php
-msgid "API Key"
-msgstr "API გასაღები"
-
-#: includes/functions.php
-msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+msgid "A receiver may not use the default guest/guest credentials."
 msgstr ""
 
 #: includes/functions.php
-msgid "Blocked"
-msgstr "დაბლოკილი"
+msgid "Set"
+msgstr "დაყენება"
+
+#: includes/functions.php
+msgid "Clear the stored value"
+msgstr ""
 
 #: includes/functions.php stream_data_sources.php stream_devices.php
 #: stream_metrics.php stream_metrics_inbound.php stream_providers.php
@@ -835,11 +879,15 @@ msgid "Clear"
 msgstr "გასუფთავება"
 
 #: includes/functions.php
-msgid "Clear the stored value"
-msgstr ""
+msgid "Not Set"
+msgstr "დაყენებული არაა"
 
 #: includes/functions.php
 msgid "Device Automation is off, so new senders do not become Devices and Device Rules are not used."
+msgstr ""
+
+#: includes/functions.php
+msgid "Turn it on under Settings > Stream."
 msgstr ""
 
 #: includes/functions.php
@@ -847,23 +895,25 @@ msgid "Its Provider is disabled under Data Streams > Providers, so it takes no d
 msgstr ""
 
 #: includes/functions.php
-msgid "Missing Library"
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Provider Disabled"
+msgstr "მოწყობილობა გამორთულია"
+
+#: includes/functions.php
+msgid "Blocked"
+msgstr "დაბლოკილი"
+
+#: includes/functions.php
+msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
 msgstr ""
 
 #: includes/functions.php
-msgid "Needs php-amqplib/php-amqplib.  See the Stream plugin README."
-msgstr ""
+msgid "Standby"
+msgstr "თადარიგი"
 
 #: includes/functions.php
-msgid "Needs php-mqtt/client, which Cacti 1.2.32 and later include."
-msgstr ""
-
-#: includes/functions.php includes/status.php stream_api_keys.php
-msgid "None"
-msgstr "არცერთი"
-
-#: includes/functions.php
-msgid "Not Responding"
+msgid "The web server receives its streams, so it is up while the web server is."
 msgstr ""
 
 #: includes/functions.php
@@ -871,8 +921,12 @@ msgid "Not Running"
 msgstr ""
 
 #: includes/functions.php
-msgid "Not Set"
-msgstr "დაყენებული არაა"
+msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Responding"
+msgstr ""
 
 #: includes/functions.php
 #, php-format
@@ -883,36 +937,6 @@ msgstr ""
 #, php-format
 msgid "Process %s, running since %s."
 msgstr ""
-
-#: includes/functions.php
-#, fuzzy
-msgid "Provider Disabled"
-msgstr "მოწყობილობა გამორთულია"
-
-#: includes/functions.php
-msgid "Set"
-msgstr "დაყენება"
-
-#: includes/functions.php
-msgid "Standby"
-msgstr "თადარიგი"
-
-#: includes/functions.php
-msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
-msgstr ""
-
-#: includes/functions.php
-msgid "The web server receives its streams, so it is up while the web server is."
-msgstr ""
-
-#: includes/functions.php
-msgid "Turn it on under Settings > Stream."
-msgstr ""
-
-#: includes/functions.php
-#, fuzzy
-msgid "User Name and Password"
-msgstr "მომხმარებლის პაროლი"
 
 #: includes/install.php
 #, php-format
@@ -927,18 +951,9 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
-#: includes/intropage.php setup.php stream_dashboard.php
-#, fuzzy
-msgid "Data Streams Dashboard"
-msgstr "მონაცემთა ნაკადები"
-
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of the Data Streams Dashboard."
-msgstr ""
-
-#: includes/intropage.php
-msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
 msgstr ""
 
 #: includes/intropage.php
@@ -946,13 +961,23 @@ msgid "This Data Streams panel is no longer available."
 msgstr ""
 
 #: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
+msgstr ""
+
+#: includes/intropage.php setup.php stream_dashboard.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams Dashboard"
+msgstr "მონაცემთა ნაკადები"
+
+#: includes/intropage.php
 msgid "You need the Data Stream Administration permission to view this panel."
 msgstr ""
 
-#: includes/status.php
+#: includes/status.php stream_receivers.php
 #, php-format
-msgid "%d Days"
-msgstr "%d დღე"
+msgid "%d Minute"
+msgstr "%d წუთი"
 
 #: includes/status.php
 #, php-format
@@ -964,23 +989,6 @@ msgstr "%d საათი"
 msgid "%d Hours"
 msgstr "%d საათი"
 
-#: includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minute"
-msgstr "%d წუთი"
-
-#: includes/status.php
-msgid "1 Day"
-msgstr "1 დღე"
-
-#: includes/status.php
-msgid "1 Hour"
-msgstr "1 საათი"
-
-#: includes/status.php
-msgid "1 Week"
-msgstr "1 კვირა"
-
 #: includes/status.php
 msgid "And - Down when its Stream data is silent"
 msgstr ""
@@ -989,78 +997,140 @@ msgstr ""
 msgid "Or - Up while its Stream data arrives"
 msgstr ""
 
-#: setup.php
-msgid "(edit)"
-msgstr "(ჩასწორება)"
+#: includes/status.php
+msgid "1 Hour"
+msgstr "1 საათი"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "1 დღე"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "%d დღე"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "1 კვირა"
 
 #: setup.php
-msgid "(save)"
-msgstr "(შენახვა)"
+msgid "Data Stream Administration"
+msgstr "მონაცემთა ნაკადების ადმინისტრირება"
 
 #: setup.php
-msgid "(view)"
-msgstr "(ნახვა)"
+msgid "Data Collection"
+msgstr "მონაცემების შეგროვება"
 
 #: setup.php
-msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
-msgstr "მოწყობილობა, რომელიც დღეში ამდენჯერ გადაინაცვლებს, წყვეტს გადაადგილებას და საჭიროებს ყურადღებას, რადგან მისი გამგზავნი მუდმივად იცვლის მონაცემთა შემგროვებლებს."
+msgid "Dashboard"
+msgstr "სამუშაო დაფა"
 
 #: setup.php
-msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
-msgstr "ნაკადის მოწყობილობა ეკუთვნის იმ მონაცემთა შემგროვებელს, რომლის ნაკადის მიმღებიც იღებს მის მონაცემებს, და მისი ხელით გადატანა შეუძლებელია.  როცა მისი გამგზავნი სხვა მონაცემთა შემგროვებელთან იწყებს ანგარიშგებას, მოწყობილობა იქ გადაიტანეთ.  მოხსენით მონიშვნა, რათა ასეთი მოწყობილობები ამის ნაცვლად მოინიშნოს მონაცემთა ნაკადები > მოწყობილობებში."
+msgid "Data Streams"
+msgstr "მონაცემთა ნაკადები"
+
+#: setup.php stream_providers.php
+msgid "Providers"
+msgstr "პროვაიდერები"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "მონაცემთა წყაროები"
+
+#: setup.php stream_templates.php
+msgid "Templates"
+msgstr "შაბლონები"
 
 #: setup.php
 #, fuzzy
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
-msgstr "ნაკადის მოწყობილობა გათიშულად ითვლება, როცა ამ დროის განმავლობაში მისგან მონაცემები არ მოსულა.  თითოეულ მოწყობილობას შეუძლია მისი გადაფარვა.  ისევე როგორც გამოკითხვადი მოწყობილობებისთვის, შემდეგ მოქმედებს Ping-ის წარუმატებლობისა და აღდგენის მთვლელები პარამეტრები > Poller-ში, თითო შემოწმება გამოკითხვის ციკლზე."
+#| msgid "Device Rules"
+msgid "Device Metrics"
+msgstr "მოწყობილობის წესები"
 
 #: setup.php
 #, fuzzy
-msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
-msgstr "ნაკადის მოწყობილობა გათიშულად ითვლება, როცა ამ დროის განმავლობაში მისგან მონაცემები არ მოსულა.  გამოკითხვად მოწყობილობაზე, რომელსაც გამგზავნებიც კვებავენ, მათი მონაცემთა წყაროები ამ დროის შემდეგ დუმილის მდგომარეობაშია, რასაც thold მიუწვდომლად აჩვენებს; მოწყობილობა მუშაობს თუ არა, მაინც poller-ი წყვეტს."
-
-#: setup.php
-#, fuzzy
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
-msgstr "ახალი გამგზავნი, რომლის სახელი ემთხვევა მოწყობილობას, რომელიც არ არის ნაკადის მოწყობილობა, მაგალითად SNMP-ით გამოკითხვადი მარშრუტიზატორი, რომელიც ტელემეტრიასაც გადასცემს, თავის მონაცემებს ინახავს ამ მოწყობილობაზე საკუთარი ნაკადის მოწყობილობის ნაცვლად.  მოწყობილობა ინარჩუნებს თავის მოწყობილობის შაბლონს, ხელმისაწვდომობის მეთოდს და მონაცემთა შემგროვებელს და იღებს გამგზავნის მოწყობილობის შაბლონის მონაცემთა მოთხოვნებს.  ჰოსტის სახელი ან SNMP სისტემის სახელი ასევე ემთხვევა, როგორც სრული დომენური სახელის პირველი ნაწილი.  როცა რამდენიმე მოწყობილობა ემთხვევა, არცერთი არ აირჩევა.  მოწყობილობის წესებს შეუძლიათ გამგზავნების მიმაგრება სხვა სახელებითაც."
+#| msgid "Metrics"
+msgid "All Metrics"
+msgstr "მეტრიკები"
 
 #: setup.php
 msgid "API Keys"
 msgstr "API გასაღებები"
 
 #: setup.php
+msgid "System Administration"
+msgstr "სისტემის ადმინისტრაცია"
+
+#: setup.php stream_providers.php
+msgid "Stream Providers"
+msgstr "ნაკადის პროვაიდერები"
+
+#: setup.php
+msgid "(view)"
+msgstr "(ნახვა)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(შენახვა)"
+
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "ნაკადის მონაცემთა წყაროები"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "ნაკადის მოწყობილობის წესები"
+
+#: setup.php
+msgid "(edit)"
+msgstr "(ჩასწორება)"
+
+#: setup.php
 msgid "Actions"
 msgstr "ქმედებები"
 
-#: setup.php
+#: setup.php stream_metrics.php
 #, fuzzy
-msgid "All Metrics"
-msgstr "მეტრიკები"
+#| msgid "Stream Device Rules"
+msgid "Stream Device Metrics"
+msgstr "ნაკადის მოწყობილობის წესები"
 
 #: setup.php stream_metrics_inbound.php
 #, fuzzy
+#| msgid "Stream Metrics"
 msgid "All Stream Metrics"
 msgstr "ნაკადის მეტრიკები"
 
-#: setup.php
-msgid "Attach to Existing Devices"
-msgstr "არსებულ მოწყობილობებზე მიმაგრება"
+#: setup.php stream_api_keys.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream API Keys"
+msgstr "ნაკადის პროვაიდერები"
+
+#: setup.php stream_receivers.php
+msgid "Stream Receivers"
+msgstr "ნაკადის მიმღებები"
 
 #: setup.php
-msgid "By Hostname or Address"
-msgstr "ჰოსტის სახელით ან მისამართით"
+msgid "Stream Settings"
+msgstr "ნაკადის პარამეტრები"
 
 #: setup.php
-msgid "By Hostname, Address, Description or SNMP System Name"
-msgstr "ჰოსტის სახელით, მისამართით, აღწერით ან SNMP სისტემის სახელით"
+msgid "Enable Device Automation"
+msgstr "მოწყობილობების ავტომატიზაციის ჩართვა"
 
 #: setup.php
-msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
-msgstr "მძიმით გამოყოფილი ელფოსტის მისამართები, რომლებსაც ეცნობება, როცა ნაკადის მოწყობილობა ყურადღებას საჭიროებს, მაგალითად, როცა გამგზავნი ერთდროულად ორ მონაცემთა შემგროვებელთან აგზავნის ანგარიშს.  დატოვეთ ცარიელი, რათა მხოლოდ ჟურნალში ჩაიწეროს."
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "მონიშნეთ ეს ველი, თუ გსურთ, რომ ნაკადის მოწყობილობები დაემატოს Cacti-ს.  მონაცემთა ნაკადები > მოწყობილობის წესები განსაზღვრავს ახალი მოწყობილობების მოწყობილობის შაბლონს, საიტს, მდებარეობას და სხვა მნიშვნელობებს, ან უგულებელყოფს გამგზავნებს."
 
 #: setup.php
-msgid "Create Duplicate Interface Graphs"
-msgstr "ინტერფეისის დუბლიკატი გრაფიკების შექმნა"
+msgid "Maximum New Devices per Hour"
+msgstr ""
+
+#: setup.php
+msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgstr ""
 
 #: setup.php
 msgid "Create Graphs from Stream Data"
@@ -1071,119 +1141,99 @@ msgid "Create a Device's graphs once the data they show arrives, whatever its De
 msgstr "მოწყობილობის გრაფიკების შექმნა მას შემდეგ, რაც მათში ნაჩვენები მონაცემები მოვა, მიუხედავად იმისა, რას ჩამოთვლის მისი მოწყობილობის შაბლონი: ნაკადის მონაცემების გრაფიკი, როცა მისი თითოეული მონაცემთა წყაროს ველი მიღებულია, და ნაკადის მონაცემთა მოთხოვნის გრაფიკები თითოეული ანგარიშმგები ეგზემპლარისთვის.  წაშლილი გრაფიკი თავიდან აღარ იქმნება.  ნაკადის poller-ი მათ მთავარ სერვერზე ქმნის, გამოკითხვის ყოველ ციკლში რამდენიმე ასეულ მოწყობილობაზე."
 
 #: setup.php
-msgid "Dashboard"
-msgstr "სამუშაო დაფა"
-
-#: setup.php
-msgid "Data Collection"
-msgstr "მონაცემების შეგროვება"
-
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "მონაცემთა წყაროები"
-
-#: setup.php
-msgid "Data Stream Administration"
-msgstr "მონაცემთა ნაკადების ადმინისტრირება"
-
-#: setup.php
-msgid "Data Streams"
-msgstr "მონაცემთა ნაკადები"
+msgid "Keep Latest Metric Values"
+msgstr "მეტრიკების ბოლო მნიშვნელობების შენახვა"
 
 #: setup.php
 #, fuzzy
-msgid "Device Metrics"
-msgstr "მოწყობილობის წესები"
+#| msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "ყველა მეტრიკის ბოლო მნიშვნელობა ინახება მოწყობილობების, მეტრიკებისა და მონაცემთა მოთხოვნის გვერდებისთვის.  მნიშვნელობები, რომლებიც აღარ მოდის, ამ დროის შემდეგ იშლება.  ნაკადის მონაცემთა მოთხოვნის ეგზემპლარი, რომელიც ანგარიშგებას წყვეტს, მაშინ კარგავს თავის ინდექსს და მისი გრაფიკები ობლდება, ისევე როგორც გამქრალი SNMP ინდექსის შემთხვევაში."
 
 #: setup.php
-msgid "Enable Device Automation"
-msgstr "მოწყობილობების ავტომატიზაციის ჩართვა"
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "ნაკადის მნიშვნელობების გადაცემა ზღვრების პლაგინებისთვის"
 
 #: setup.php
-msgid "Escalation Email"
-msgstr "ესკალაციის ელფოსტა"
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "ნაკადის მონაცემთა წყაროში ჩაწერილი ყოველი მნიშვნელობის გადაცემა იმ პლაგინებისთვის, რომლებიც გამოკითხულ მნიშვნელობებს კითხულობენ, მაგალითად thold, ისევე როგორც ამას Cacti-ის poller-ი აკეთებს.  მოხსენით მონიშვნა, რათა დაზოგოთ რესურსი დატვირთულ სისტემებზე, სადაც ასეთი პლაგინები არ არის."
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "ნაკადის მოწყობილობის გათიშვის ვადა"
+
+#: setup.php
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
+msgstr "ნაკადის მოწყობილობა გათიშულად ითვლება, როცა ამ დროის განმავლობაში მისგან მონაცემები არ მოსულა.  თითოეულ მოწყობილობას შეუძლია მისი გადაფარვა.  ისევე როგორც გამოკითხვადი მოწყობილობებისთვის, შემდეგ მოქმედებს Ping-ის წარუმატებლობისა და აღდგენის მთვლელები პარამეტრები > Poller-ში, თითო შემოწმება გამოკითხვის ციკლზე."
 
 #: setup.php
 msgid "Existing Devices"
 msgstr "არსებული მოწყობილობები"
 
 #: setup.php
-msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
-msgstr "ნაკადის მონაცემთა წყაროში ჩაწერილი ყოველი მნიშვნელობის გადაცემა იმ პლაგინებისთვის, რომლებიც გამოკითხულ მნიშვნელობებს კითხულობენ, მაგალითად thold, ისევე როგორც ამას Cacti-ის poller-ი აკეთებს.  მოხსენით მონიშვნა, რათა დაზოგოთ რესურსი დატვირთულ სისტემებზე, სადაც ასეთი პლაგინები არ არის."
+msgid "Attach to Existing Devices"
+msgstr "არსებულ მოწყობილობებზე მიმაგრება"
 
 #: setup.php
-msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
-msgstr ""
-
-#: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
-msgstr "მონიშნეთ ეს ველი, თუ გსურთ, რომ ნაკადის მოწყობილობები დაემატოს Cacti-ს.  მონაცემთა ნაკადები > მოწყობილობის წესები განსაზღვრავს ახალი მოწყობილობების მოწყობილობის შაბლონს, საიტს, მდებარეობას და სხვა მნიშვნელობებს, ან უგულებელყოფს გამგზავნებს."
-
-#: setup.php
-msgid "Keep Latest Metric Values"
-msgstr "მეტრიკების ბოლო მნიშვნელობების შენახვა"
-
-#: setup.php
-msgid "Maximum New Devices per Hour"
-msgstr ""
-
-#: setup.php
-msgid "Move Stream Devices Automatically"
-msgstr "ნაკადის მოწყობილობების ავტომატური გადატანა"
-
-#: setup.php
-msgid "Moves per Day"
-msgstr "გადატანები დღეში"
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
+msgstr "ახალი გამგზავნი, რომლის სახელი ემთხვევა მოწყობილობას, რომელიც არ არის ნაკადის მოწყობილობა, მაგალითად SNMP-ით გამოკითხვადი მარშრუტიზატორი, რომელიც ტელემეტრიასაც გადასცემს, თავის მონაცემებს ინახავს ამ მოწყობილობაზე საკუთარი ნაკადის მოწყობილობის ნაცვლად.  მოწყობილობა ინარჩუნებს თავის მოწყობილობის შაბლონს, ხელმისაწვდომობის მეთოდს და მონაცემთა შემგროვებელს და იღებს გამგზავნის მოწყობილობის შაბლონის მონაცემთა მოთხოვნებს.  ჰოსტის სახელი ან SNMP სისტემის სახელი ასევე ემთხვევა, როგორც სრული დომენური სახელის პირველი ნაწილი.  როცა რამდენიმე მოწყობილობა ემთხვევა, არცერთი არ აირჩევა.  მოწყობილობის წესებს შეუძლიათ გამგზავნების მიმაგრება სხვა სახელებითაც."
 
 #: setup.php
 msgid "Never, Only Stream Devices"
 msgstr "არასდროს, მხოლოდ ნაკადის მოწყობილობები"
 
 #: setup.php
-msgid "Pass Stream Values to Threshold Plugins"
-msgstr "ნაკადის მნიშვნელობების გადაცემა ზღვრების პლაგინებისთვის"
+msgid "By Hostname or Address"
+msgstr "ჰოსტის სახელით ან მისამართით"
 
-#: setup.php stream_providers.php
-msgid "Providers"
-msgstr "პროვაიდერები"
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "ჰოსტის სახელით, მისამართით, აღწერით ან SNMP სისტემის სახელით"
+
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "ინტერფეისის დუბლიკატი გრაფიკების შექმნა"
+
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "როცა გამგზავნი მიემაგრება მოწყობილობას, რომელსაც უკვე აქვს SNMP ინტერფეისის გრაფიკები, ავტომატიზაცია არ ქმნის გამგზავნის ინტერფეისის გრაფიკებს, რომლებიც მათ გაიმეორებდა.  მათი მონაცემთა მოთხოვნები მაინც ემატება, ასე რომ გრაფიკების შექმნა შესაძლებელია გრაფიკების შექმნის გვერდზე.  მონიშნეთ, რათა ავტომატიზაციამ ისინიც შექმნას."
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "ნაკადის მოწყობილობების ავტომატური გადატანა"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "ნაკადის მოწყობილობა ეკუთვნის იმ მონაცემთა შემგროვებელს, რომლის ნაკადის მიმღებიც იღებს მის მონაცემებს, და მისი ხელით გადატანა შეუძლებელია.  როცა მისი გამგზავნი სხვა მონაცემთა შემგროვებელთან იწყებს ანგარიშგებას, მოწყობილობა იქ გადაიტანეთ.  მოხსენით მონიშვნა, რათა ასეთი მოწყობილობები ამის ნაცვლად მოინიშნოს მონაცემთა ნაკადები > მოწყობილობებში."
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "გადატანები დღეში"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "მოწყობილობა, რომელიც დღეში ამდენჯერ გადაინაცვლებს, წყვეტს გადაადგილებას და საჭიროებს ყურადღებას, რადგან მისი გამგზავნი მუდმივად იცვლის მონაცემთა შემგროვებლებს."
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "ესკალაციის ელფოსტა"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "მძიმით გამოყოფილი ელფოსტის მისამართები, რომლებსაც ეცნობება, როცა ნაკადის მოწყობილობა ყურადღებას საჭიროებს, მაგალითად, როცა გამგზავნი ერთდროულად ორ მონაცემთა შემგროვებელთან აგზავნის ანგარიშს.  დატოვეთ ცარიელი, რათა მხოლოდ ჟურნალში ჩაიწეროს."
 
 #: setup.php
 msgid "Stream"
 msgstr "ნაკადი"
 
-#: setup.php stream_api_keys.php
-#, fuzzy
-msgid "Stream API Keys"
-msgstr "ნაკადის პროვაიდერები"
-
 #: setup.php
-msgid "Stream Availability"
-msgstr ""
-
-#: setup.php stream_data_sources.php
-msgid "Stream Data Sources"
-msgstr "ნაკადის მონაცემთა წყაროები"
-
-#: setup.php stream_rules.php
-msgid "Stream Device Down Timeout"
-msgstr "ნაკადის მოწყობილობის გათიშვის ვადა"
-
-#: setup.php stream_metrics.php
 #, fuzzy
-msgid "Stream Device Metrics"
-msgstr "ნაკადის მოწყობილობის წესები"
-
-#: setup.php stream_rules.php
-msgid "Stream Device Rules"
-msgstr "ნაკადის მოწყობილობის წესები"
-
-#: setup.php stream_providers.php
-msgid "Stream Providers"
-msgstr "ნაკადის პროვაიდერები"
-
-#: setup.php stream_receivers.php
-msgid "Stream Receivers"
-msgstr "ნაკადის მიმღებები"
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
+msgstr "ნაკადის მოწყობილობა გათიშულად ითვლება, როცა ამ დროის განმავლობაში მისგან მონაცემები არ მოსულა.  გამოკითხვად მოწყობილობაზე, რომელსაც გამგზავნებიც კვებავენ, მათი მონაცემთა წყაროები ამ დროის შემდეგ დუმილის მდგომარეობაშია, რასაც thold მიუწვდომლად აჩვენებს; მოწყობილობა მუშაობს თუ არა, მაინც poller-ი წყვეტს."
 
 #: setup.php
 #, php-format
@@ -1191,86 +1241,12 @@ msgid "Stream Setting (%s)"
 msgstr "ნაკადის პარამეტრი (%s)"
 
 #: setup.php
-msgid "Stream Settings"
-msgstr "ნაკადის პარამეტრები"
-
-#: setup.php
-msgid "System Administration"
-msgstr "სისტემის ადმინისტრაცია"
-
-#: setup.php stream_templates.php
-msgid "Templates"
-msgstr "შაბლონები"
-
-#: setup.php
-#, fuzzy
-msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
-msgstr "ყველა მეტრიკის ბოლო მნიშვნელობა ინახება მოწყობილობების, მეტრიკებისა და მონაცემთა მოთხოვნის გვერდებისთვის.  მნიშვნელობები, რომლებიც აღარ მოდის, ამ დროის შემდეგ იშლება.  ნაკადის მონაცემთა მოთხოვნის ეგზემპლარი, რომელიც ანგარიშგებას წყვეტს, მაშინ კარგავს თავის ინდექსს და მისი გრაფიკები ობლდება, ისევე როგორც გამქრალი SNMP ინდექსის შემთხვევაში."
-
-#: setup.php
-msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgid "Stream Availability"
 msgstr ""
 
 #: setup.php
-msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
-msgstr "როცა გამგზავნი მიემაგრება მოწყობილობას, რომელსაც უკვე აქვს SNMP ინტერფეისის გრაფიკები, ავტომატიზაცია არ ქმნის გამგზავნის ინტერფეისის გრაფიკებს, რომლებიც მათ გაიმეორებდა.  მათი მონაცემთა მოთხოვნები მაინც ემატება, ასე რომ გრაფიკების შექმნა შესაძლებელია გრაფიკების შექმნის გვერდზე.  მონიშნეთ, რათა ავტომატიზაციამ ისინიც შექმნას."
-
-#: stream.php
-#, php-format
-msgid "Agent not Supported: '%s'"
-msgstr "აგენტი არ არის მხარდაჭერილი: '%s'"
-
-#: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Cacti ნაკადის მიმღები"
-
-#: stream.php
-msgid "Collectd HTTP"
-msgstr "Collectd HTTP"
-
-#: stream.php
-msgid "Collectd MQTT"
-msgstr "Collectd MQTT"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "გასაგრძელებლად ჩართეთ Stream პლაგინი Cacti-ის პლაგინების მართვის ინტერფეისიდან!"
-
-#: stream.php
-msgid "Statsd HTTP"
-msgstr "Statsd HTTP"
-
-#: stream.php
-msgid "Statsd MQTT"
-msgstr "Statsd MQTT"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Stream პლაგინი არ არის ჩართული"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
-
-#: stream.php
-msgid "The following Stream Protocols are currently Supported:"
-msgstr "ამჟამად მხარდაჭერილია ნაკადის შემდეგი პროტოკოლები:"
-
-#: stream.php
-msgid "The following Stream Protocols are currently under Development:"
-msgstr "ამჟამად დამუშავების პროცესშია ნაკადის შემდეგი პროტოკოლები:"
-
-#: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "ეს საბოლოო წერტილი განკუთვნილია HTTP[S]-ზე დაფუძნებული ნაკადის მონაცემთა წყაროებისთვის. დააკონფიგურირეთ თქვენი ნაკადის პროვაიდერი ქვემოთ მოცემული HTTP[S] სიიდან, რათა მიუთითოს ამ მისამართზე და გამოიყენოს JSON გამოტანის ფორმატი."
-
-#: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "მხარდაუჭერელი ნაკადის არხი"
+msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
+msgstr ""
 
 #: stream.php
 #, php-format
@@ -1278,11 +1254,129 @@ msgid "WARNING: The stream protocol detected but not supported.  Stream protocol
 msgstr ""
 
 #: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "მხარდაუჭერელი ნაკადის არხი"
+
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Cacti ნაკადის მიმღები"
+
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Stream პლაგინი არ არის ჩართული"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "გასაგრძელებლად ჩართეთ Stream პლაგინი Cacti-ის პლაგინების მართვის ინტერფეისიდან!"
+
+#: stream.php
+#, php-format
+msgid "Agent not Supported: '%s'"
+msgstr "აგენტი არ არის მხარდაჭერილი: '%s'"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "ეს საბოლოო წერტილი განკუთვნილია HTTP[S]-ზე დაფუძნებული ნაკადის მონაცემთა წყაროებისთვის. დააკონფიგურირეთ თქვენი ნაკადის პროვაიდერი ქვემოთ მოცემული HTTP[S] სიიდან, რათა მიუთითოს ამ მისამართზე და გამოიყენოს JSON გამოტანის ფორმატი."
+
+#: stream.php
 msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
 msgstr "ამის შემდეგ Cacti Stream პლაგინი აღმოაჩენს ნაკადის მონაცემთა ტიპს და ამ ნაკადებიდან შექმნის Cacti მოწყობილობებს, გრაფიკებს და მონაცემთა წყაროებს."
 
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "ამჟამად მხარდაჭერილია ნაკადის შემდეგი პროტოკოლები:"
+
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
+
+#: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "ამჟამად დამუშავების პროცესშია ნაკადის შემდეგი პროტოკოლები:"
+
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
+
+#: stream.php
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
+
+#: stream_api_keys.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Delete"
+msgstr "წაშლა"
+
+#: stream_api_keys.php
+msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgstr[0] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესის დუბლირებისთვის.  ასლი გათიშული იქნება."
+msgstr[1] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესების დუბლირებისთვის.  ასლები გათიშული იქნება."
+
+#: stream_api_keys.php
+msgid "Refresh one API Key at a time, as its new key is shown only once."
+msgstr ""
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Cancel"
+msgstr "გაუქმება"
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Continue"
+msgstr "გაგრძელება"
+
+#: stream_api_keys.php
+#, php-format
+msgid "New API Key: %s"
+msgstr "ახალი API გასაღები: %s"
+
+#: stream_api_keys.php
+msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy"
+msgstr "კოპირება"
+
+#: stream_api_keys.php
+msgid "Senders present it as a bearer token, for example in Telegraf:"
+msgstr ""
+
+#: stream_api_keys.php stream_rules.php
+msgid "Name"
+msgstr "სახელი"
+
 #: stream_api_keys.php
 msgid "A name for this key, such as the senders that use it."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
 msgstr ""
 
 #: stream_api_keys.php
@@ -1295,36 +1389,19 @@ msgid "API Key [new]"
 msgstr ""
 
 #: stream_api_keys.php
+msgid "The key is generated when you save, and shown once."
+msgstr ""
+
+#: stream_api_keys.php
 msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
 msgstr ""
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Cancel"
-msgstr "გაუქმება"
+#: stream_api_keys.php
+msgid "Key"
+msgstr "გასაღები"
 
 #: stream_api_keys.php
-#, fuzzy
-msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
-msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
-msgstr[0] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესის დუბლირებისთვის.  ასლი გათიშული იქნება."
-msgstr[1] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესების დუბლირებისთვის.  ასლები გათიშული იქნება."
-
-#: stream_api_keys.php
-msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
-msgstr ""
-
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Continue"
-msgstr "გაგრძელება"
-
-#: stream_api_keys.php
-msgid "Copy"
-msgstr "კოპირება"
-
-#: stream_api_keys.php
-msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgid "Created By"
 msgstr ""
 
 #: stream_api_keys.php
@@ -1332,84 +1409,50 @@ msgid "Created"
 msgstr "შექმნილია"
 
 #: stream_api_keys.php
-msgid "Created By"
-msgstr ""
-
-#: stream_api_keys.php stream_providers.php stream_receivers.php
-#: stream_rules.php
-msgid "Delete"
-msgstr "წაშლა"
-
-#: stream_api_keys.php
-msgid "Key"
-msgstr "გასაღები"
-
-#: stream_api_keys.php
 #, fuzzy
+#| msgid "Last Received"
 msgid "Last Refreshed"
 msgstr "ბოლოს მიღებული"
 
-#: stream_api_keys.php stream_rules.php
-msgid "Name"
-msgstr "სახელი"
-
-#: stream_api_keys.php
-#, php-format
-msgid "New API Key: %s"
-msgstr "ახალი API გასაღები: %s"
-
 #: stream_api_keys.php
 #, fuzzy
+#| msgid "No Stream Data Sources"
 msgid "No Stream API Keys"
 msgstr "ნაკადის მონაცემთა წყაროები არ არის"
-
-#: stream_api_keys.php
-msgid "Refresh one API Key at a time, as its new key is shown only once."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "Senders present it as a bearer token, for example in Telegraf:"
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The key is generated when you save, and shown once."
-msgstr ""
-
-#: stream_dashboard.php
-msgid "Invalid refresh interval."
-msgstr "არასწორი განახლების ინტერვალი."
-
-#: stream_dashboard.php
-msgid "Invalid request."
-msgstr ""
 
 #: stream_dashboard.php
 msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
 msgstr ""
 
 #: stream_dashboard.php
-msgid "The layout is too large to save."
+msgid "Invalid request."
 msgstr ""
 
 #: stream_dashboard.php
 msgid "Unknown card."
 msgstr "უცნობი ბარათი."
 
-#: stream_data_sources.php
-msgid "Data Source"
-msgstr "მონაცემების წყარო"
+#: stream_dashboard.php
+msgid "The layout is too large to save."
+msgstr ""
+
+#: stream_dashboard.php
+msgid "Invalid refresh interval."
+msgstr "არასწორი განახლების ინტერვალი."
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
+msgid "Search"
+msgstr "ძებნა"
 
 #: stream_data_sources.php
-msgid "Data Template"
-msgstr "მონაცემების შაბლონი"
+msgid "State"
+msgstr "მდგომარეობა"
+
+#: stream_data_sources.php stream_templates.php
+msgid "Rows"
+msgstr "მწკრივები"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
@@ -1424,107 +1467,54 @@ msgid "Go"
 msgstr "მიდი"
 
 #: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "იღებს: %s, დუმს: %s, არასდროს მიღებულა: %s, მოწყობილობა არ მუშაობს: %s, მოწყობილობა გამორთულია: %s.  მონაცემთა წყარო დუმს, როცა მას მნიშვნელობა არ მიუღია მისი მოწყობილობის ნაკადის მოწყობილობის გათიშვის ვადაზე მეტი ხნის განმავლობაში (ნაგულისხმევად %s).  გამორთული მოწყობილობების მნიშვნელობები უგულებელყოფილია; მონაცემთა ნაკადები > მოწყობილობები აჩვენებს, აგრძელებენ თუ არა მათი გამგზავნები ანგარიშგებას."
+
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "მონაცემების წყარო"
+
+#: stream_data_sources.php
+msgid "Data Template"
+msgstr "მონაცემების შაბლონი"
+
+#: stream_data_sources.php
 msgid "Last Received"
 msgstr "ბოლოს მიღებული"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "როდის მიიღო ამ მონაცემთა შემგროვებელმა ბოლოს მნიშვნელობა მონაცემთა წყაროსთვის."
 
 #: stream_data_sources.php
 msgid "Last Sample"
 msgstr "ბოლო ნიმუში"
 
 #: stream_data_sources.php
-msgid "No Stream Data Sources"
-msgstr "ნაკადის მონაცემთა წყაროები არ არის"
-
-#: stream_data_sources.php
-#, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "იღებს: %s, დუმს: %s, არასდროს მიღებულა: %s, მოწყობილობა არ მუშაობს: %s, მოწყობილობა გამორთულია: %s.  მონაცემთა წყარო დუმს, როცა მას მნიშვნელობა არ მიუღია მისი მოწყობილობის ნაკადის მოწყობილობის გათიშვის ვადაზე მეტი ხნის განმავლობაში (ნაგულისხმევად %s).  გამორთული მოწყობილობების მნიშვნელობები უგულებელყოფილია; მონაცემთა ნაკადები > მოწყობილობები აჩვენებს, აგრძელებენ თუ არა მათი გამგზავნები ანგარიშგებას."
-
-#: stream_data_sources.php stream_templates.php
-msgid "Rows"
-msgstr "მწკრივები"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Search"
-msgstr "ძებნა"
+msgid "The time the sender gave its newest value."
+msgstr "დრო, რომელიც გამგზავნმა მიუთითა თავის უახლეს მნიშვნელობას."
 
 #: stream_data_sources.php
 msgid "Silent For"
 msgstr "დუმს უკვე"
 
 #: stream_data_sources.php
-msgid "State"
-msgstr "მდგომარეობა"
-
-#: stream_data_sources.php
-msgid "The time the sender gave its newest value."
-msgstr "დრო, რომელიც გამგზავნმა მიუთითა თავის უახლეს მნიშვნელობას."
-
-#: stream_data_sources.php
 msgid "Timeout"
 msgstr "ვადა"
 
 #: stream_data_sources.php
-msgid "When this Data Collector last received a value for the data source."
-msgstr "როდის მიიღო ამ მონაცემთა შემგროვებელმა ბოლოს მნიშვნელობა მონაცემთა წყაროსთვის."
+msgid "No Stream Data Sources"
+msgstr "ნაკადის მონაცემთა წყაროები არ არის"
 
 #: stream_devices.php
+msgid "The sender is no longer reporting."
+msgstr "გამგზავნი აღარ აგზავნის ანგარიშს."
+
+#: stream_devices.php stream_metrics.php
 #, php-format
-msgid "%d Ignored"
-msgstr "%d დაიგნორებულია"
-
-#: stream_devices.php
-#, php-format
-msgid "%d No Template"
-msgstr "%d შაბლონის გარეშე"
-
-#: stream_devices.php
-#, php-format
-msgid "%s values discarded, the last %s ago"
-msgstr "უგულებელყოფილია %s მნიშვნელობა, ბოლო %s წინ"
-
-#: stream_devices.php
-msgid "A new Device for this sender is created on the Data Collector that receives it."
-msgstr "ამ გამგზავნისთვის იქმნება ახალი მოწყობილობა მონაცემთა მომგროვებელზე, რომელსაც ის იღებს."
-
-#: stream_devices.php
-msgid "Attached"
-msgstr "მიმაგრებულია"
-
-#: stream_devices.php
-msgid "Attached to Polled Devices"
-msgstr "მიმაგრებულია გამოკითხვად მოწყობილობებზე"
-
-#: stream_devices.php
-msgid "Attached, Received Elsewhere"
-msgstr "მიმაგრებულია, მიიღება სხვაგან"
-
-#: stream_devices.php
-msgid "Choose a Device that is not a Stream Device."
-msgstr "აირჩიეთ მოწყობილობა, რომელიც არ არის ნაკადის მოწყობილობა."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-msgid "Class"
-msgstr "კლასი"
-
-#: stream_devices.php
-msgid "Class Names"
-msgstr "კლასების სახელები"
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "კლასები"
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Clear Filters"
-msgstr "ფილტრების გასუფთავება"
-
-#: stream_devices.php
-msgid "Collector State"
-msgstr "შემგროვებლის მდგომარეობა"
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "წაიშალა ნაკადის მეტრიკის %s ჩანაწერი, რომლებიც %s-ზე მეტი ხნის განმავლობაში არ მიღებულა."
 
 #: stream_devices.php
 #, php-format
@@ -1532,95 +1522,65 @@ msgid "Detach Sender %s"
 msgstr "გამგზავნის %s მოხსნა"
 
 #: stream_devices.php
-msgid "Detach from its Device"
-msgstr "მოწყობილობიდან მოხსნა"
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "მოწყობილობა (ჰოსტის სახელი)"
-
-#: stream_devices.php
-msgid "Device Tags"
-msgstr "მოწყობილობის ჭდეები"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "მოწყობილობა უკვე არის Cacti-ში"
-
-#: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "მოწყობილობა ჯერ არ არის Cacti-ში"
-
-#: stream_devices.php
-#, php-format
-msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
-msgstr "ამ გამგზავნს ემთხვევა მოწყობილობები %s, ამიტომ მისი მონაცემები არ ინახება.  დააკავშირეთ იგი მათგან ერთ-ერთთან."
-
-#: stream_devices.php
-msgid "Disabled, Still Receiving"
-msgstr "გამორთულია, მაგრამ კვლავ იღებს"
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "ID"
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed"
-msgstr "ბოლოს დაფიქსირებული"
-
-#: stream_devices.php
-msgid "Link"
-msgstr "დაკავშირება"
-
-#: stream_devices.php
 #, php-format
 msgid "Link Sender %s to a Device"
 msgstr "გამგზავნის %s დაკავშირება მოწყობილობასთან"
 
 #: stream_devices.php
-msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
-msgstr "გამგზავნის დაკავშირება არსებულ მოწყობილობასთან, მაგალითად SNMP-ით გამოკითხვად მარშრუტიზატორთან, რომელიც ტელემეტრიასაც გადასცემს, ან მისი მოხსნა."
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "ამ გამგზავნის მონაცემების შენახვა არსებულ მოწყობილობაზე, რომელიც არ არის ნაკადის მოწყობილობა, მაგალითად SNMP-ით გამოკითხვად მარშრუტიზატორზე, რომელიც ტელემეტრიასაც გადასცემს.  მოწყობილობა ინარჩუნებს თავის მოწყობილობის შაბლონს, ხელმისაწვდომობის მეთოდს და მონაცემთა შემგროვებელს და მომდევნო მონაცემებთან ერთად იღებს გამგზავნის მოწყობილობის შაბლონის მონაცემთა მოთხოვნებს.  მიმღებებს ამის შესამჩნევად ხუთ წუთამდე სჭირდებათ.  ნაკადის მოწყობილობა, რომელსაც გამგზავნი აქამდე კვებავდა, წყვეტს მონაცემების მიღებას და შემდეგ შეიძლება წაიშალოს."
 
 #: stream_devices.php
-msgid "Link to an existing Device"
-msgstr "არსებულ მოწყობილობასთან დაკავშირება"
+msgid "The Device to store the sender's data on."
+msgstr "მოწყობილობა, რომელზეც გამგზავნის მონაცემები შეინახება."
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "ამ გამგზავნის მონაცემების მის მოწყობილობაზე შენახვის შეწყვეტა.  გამგზავნი აღარ მიემაგრება მოწყობილობას; თუ მოწყობილობების ავტომატიზაცია ჩართულია, მისი მომდევნო მონაცემები საკუთარ ნაკადის მოწყობილობას შექმნის.  მოწყობილობა ინარჩუნებს გრაფიკებსა და მონაცემთა წყაროებს, რომლებსაც გამგზავნი კვებავდა და რომლებიც მონაცემების მიღებას წყვეტენ.  მიმღებებს ამის შესამჩნევად ხუთ წუთამდე სჭირდებათ."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "გამგზავნი %s მოხსნილია."
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "აირჩიეთ მოწყობილობა, რომელიც არ არის ნაკადის მოწყობილობა."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "გამგზავნი %s დაკავშირებულია.  მისი მოწყობილობა მომდევნო მონაცემებთან ერთად მიიღებს გამგზავნის მონაცემთა მოთხოვნებს."
 
 #: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_receivers.php
-msgid "Metrics"
-msgstr "მეტრიკები"
+msgid "Class"
+msgstr "კლასი"
 
 #: stream_devices.php
-msgid "Metrics ignored on Data Streams > All Metrics"
-msgstr ""
-
-#: stream_devices.php
-msgid "Metrics no Graph Template uses"
-msgstr "მეტრიკები, რომლებსაც არცერთი გრაფიკის შაბლონი არ იყენებს"
+msgid "Collector State"
+msgstr "შემგროვებლის მდგომარეობა"
 
 #: stream_devices.php
 msgid "Needs Attention"
 msgstr "სჭირდება ყურადღება"
 
 #: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "ნაკადის მოწყობილობები ვერ მოიძებნა"
+msgid "Disabled, Still Receiving"
+msgstr "გამორთულია, მაგრამ კვლავ იღებს"
 
 #: stream_devices.php
-#, fuzzy, php-format
-msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
-msgstr "%s-ის განმავლობაში არაფერი მიღებულა.  მოწყობილობა მუშაობს თუ არა, მაინც poller-ი წყვეტს."
+msgid "Attached to Polled Devices"
+msgstr "მიმაგრებულია გამოკითხვად მოწყობილობებზე"
 
-#: stream_devices.php
-#, fuzzy, php-format
-msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
-msgstr "%s-ის განმავლობაში არაფერი მიღებულა.  მოწყობილობა მუშაობს თუ არა, მაინც poller-ი წყვეტს."
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Set/Refresh Filters"
+msgstr "ფილტრების დაყენება/განახლება"
 
-#: stream_devices.php
-#, php-format
-msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
-msgstr ""
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Clear Filters"
+msgstr "ფილტრების გასუფთავება"
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -1630,73 +1590,155 @@ msgstr "გაწმენდა"
 msgid "Purge Filters"
 msgstr "ფილტრების გაწმენდა"
 
-#: stream_devices.php stream_metrics.php
-#, php-format
-msgid "Purged %s Stream Metric records that have not been received for longer than %s."
-msgstr "წაიშალა ნაკადის მეტრიკის %s ჩანაწერი, რომლებიც %s-ზე მეტი ხნის განმავლობაში არ მიღებულა."
-
 #: stream_devices.php
-msgid "Received By"
-msgstr "მიმღები"
+msgid "Device (hostname)"
+msgstr "მოწყობილობა (ჰოსტის სახელი)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "ამ მოწყობილობის ჰოსტის სახელი."
 
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
 msgstr "მიმღების სახელი"
 
-#: stream_devices.php stream_providers.php
-msgid "Records"
-msgstr "ჩანაწერები"
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "ამ ნაკადის მიმღების სახელი."
 
 #: stream_devices.php
-#, php-format
-msgid "Sender %s detached."
-msgstr "გამგზავნი %s მოხსნილია."
+msgid "Received By"
+msgstr "მიმღები"
 
 #: stream_devices.php
-#, php-format
-msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
-msgstr "გამგზავნი %s დაკავშირებულია.  მისი მოწყობილობა მომდევნო მონაცემებთან ერთად მიიღებს გამგზავნის მონაცემთა მოთხოვნებს."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Set/Refresh Filters"
-msgstr "ფილტრების დაყენება/განახლება"
-
-#: stream_devices.php
-msgid "Several Devices Match"
-msgstr "ემთხვევა რამდენიმე მოწყობილობა"
-
-#: stream_devices.php
-msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
-msgstr "ამ გამგზავნის მონაცემების მის მოწყობილობაზე შენახვის შეწყვეტა.  გამგზავნი აღარ მიემაგრება მოწყობილობას; თუ მოწყობილობების ავტომატიზაცია ჩართულია, მისი მომდევნო მონაცემები საკუთარ ნაკადის მოწყობილობას შექმნის.  მოწყობილობა ინარჩუნებს გრაფიკებსა და მონაცემთა წყაროებს, რომლებსაც გამგზავნი კვებავდა და რომლებიც მონაცემების მიღებას წყვეტენ.  მიმღებებს ამის შესამჩნევად ხუთ წუთამდე სჭირდებათ."
-
-#: stream_devices.php
-msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
-msgstr "ამ გამგზავნის მონაცემების შენახვა არსებულ მოწყობილობაზე, რომელიც არ არის ნაკადის მოწყობილობა, მაგალითად SNMP-ით გამოკითხვად მარშრუტიზატორზე, რომელიც ტელემეტრიასაც გადასცემს.  მოწყობილობა ინარჩუნებს თავის მოწყობილობის შაბლონს, ხელმისაწვდომობის მეთოდს და მონაცემთა შემგროვებელს და მომდევნო მონაცემებთან ერთად იღებს გამგზავნის მოწყობილობის შაბლონის მონაცემთა მოთხოვნებს.  მიმღებებს ამის შესამჩნევად ხუთ წუთამდე სჭირდებათ.  ნაკადის მოწყობილობა, რომელსაც გამგზავნი აქამდე კვებავდა, წყვეტს მონაცემების მიღებას და შემდეგ შეიძლება წაიშალოს."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "Streams"
-msgstr "ნაკადები"
-
-#: stream_devices.php
-msgid "Telemetry Silent"
-msgstr "ტელემეტრია დუმს"
-
-#: stream_devices.php stream_metrics.php
-msgid "The Cacti Device ID of this Device."
-msgstr "ამ მოწყობილობის Cacti მოწყობილობის ID."
-
-#: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "კლასების სახელები, რომლებიც მიეწოდება მიმღებს."
+msgid "The Data Collector that last received data from this sender."
+msgstr "მონაცემთა შემგროვებელი, რომელმაც ბოლოს მიიღო მონაცემები ამ გამგზავნისგან."
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
 msgstr "Cacti მოწყობილობის მონაცემთა შემგროვებელი.  ნაკადის მოწყობილობა თავად გადადის იმ მონაცემთა შემგროვებელზე, რომელიც მის მონაცემებს იღებს."
 
 #: stream_devices.php
-msgid "The Data Collector that last received data from this sender."
-msgstr "მონაცემთა შემგროვებელი, რომელმაც ბოლოს მიიღო მონაცემები ამ გამგზავნისგან."
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "გადადის თუ არა მოწყობილობა სხვა მონაცემთა შემგროვებელზე, ან საჭიროებს თუ არა ყურადღებას, რადგან მისი მიმღები მონაცემთა შემგროვებლები ერთმანეთს არ ეთანხმებიან.  დეტალებისთვის მიიტანეთ კურსორი."
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "ამ მოწყობილობის Cacti მოწყობილობის ID."
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "მოწყობილობის ჭდეები"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "აღმოჩენილი მომხმარებლის მიერ განსაზღვრული მოწყობილობის ჭდეები."
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "ჩანაწერები"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "ინტერვალში შენახული ჩანაწერების რაოდენობა."
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "კლასები"
+
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "ინტერვალში შენახული მიმდინარე კლასების რაოდენობა."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_receivers.php
+msgid "Metrics"
+msgstr "მეტრიკები"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
+msgstr "ინტერვალზე შენახული მიმდინარე მეტრიკების რაოდენობა და რამდენს არ იყენებს არცერთი გრაფიკის შაბლონი, რასაც ჩამოთვლის მონაცემთა ნაკადები > მეტრიკები."
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "კლასების სახელები"
+
+#: stream_devices.php
+msgid "The Class Names being fed to the Receiver."
+msgstr "კლასების სახელები, რომლებიც მიეწოდება მიმღებს."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed"
+msgstr "ბოლოს დაფიქსირებული"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "ბოლო დრო, როდესაც ამ ნაკადის პროვაიდერმა ჩანაწერები ჩასვა Cacti-ში."
+
+#: stream_devices.php
+msgid "Link"
+msgstr "დაკავშირება"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "გამგზავნის დაკავშირება არსებულ მოწყობილობასთან, მაგალითად SNMP-ით გამოკითხვად მარშრუტიზატორთან, რომელიც ტელემეტრიასაც გადასცემს, ან მისი მოხსნა."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "Streams"
+msgstr "ნაკადები"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "მოწყობილობა ჯერ არ არის Cacti-ში"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "მოწყობილობა უკვე არის Cacti-ში"
+
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "ამ გამგზავნს ემთხვევა მოწყობილობები %s, ამიტომ მისი მონაცემები არ ინახება.  დააკავშირეთ იგი მათგან ერთ-ერთთან."
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "ემთხვევა რამდენიმე მოწყობილობა"
+
+#: stream_devices.php
+msgid "A new Device for this sender is created on the Data Collector that receives it."
+msgstr "ამ გამგზავნისთვის იქმნება ახალი მოწყობილობა მონაცემთა მომგროვებელზე, რომელსაც ის იღებს."
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "ტელემეტრია დუმს"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
+msgstr "%s-ის განმავლობაში არაფერი მიღებულა.  მოწყობილობა მუშაობს თუ არა, მაინც poller-ი წყვეტს."
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
+msgstr "%s-ის განმავლობაში არაფერი მიღებულა.  მოწყობილობა მუშაობს თუ არა, მაინც poller-ი წყვეტს."
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "მიმაგრებულია, მიიღება სხვაგან"
 
 #: stream_devices.php
 #, php-format
@@ -1704,53 +1746,55 @@ msgid "The Device is polled by %s, and its sender reports to %s.  Its data is st
 msgstr "მოწყობილობას გამოკითხავს %s, ხოლო მისი გამგზავნი ანგარიშს აბარებს %s-ს.  მისი მონაცემები მაინც ინახება, მაგრამ თუ %s ვერ დაუკავშირდება მთავარ სერვერს, მონაცემები იკარგება, სანამ კავშირი არ აღდგება.  ამის თავიდან ასაცილებლად მიმართეთ გამგზავნი მოწყობილობის საკუთარ მონაცემთა შემგროვებელზე."
 
 #: stream_devices.php
-msgid "The Device to store the sender's data on."
-msgstr "მოწყობილობა, რომელზეც გამგზავნის მონაცემები შეინახება."
-
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "ამ მოწყობილობის ჰოსტის სახელი."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "ბოლო დრო, როდესაც ამ ნაკადის პროვაიდერმა ჩანაწერები ჩასვა Cacti-ში."
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "ამ ნაკადის მიმღების სახელი."
-
-#: stream_devices.php
-msgid "The number of current classes stored per interval."
-msgstr "ინტერვალში შენახული მიმდინარე კლასების რაოდენობა."
-
-#: stream_devices.php
-#, fuzzy
-msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
-msgstr "ინტერვალზე შენახული მიმდინარე მეტრიკების რაოდენობა და რამდენს არ იყენებს არცერთი გრაფიკის შაბლონი, რასაც ჩამოთვლის მონაცემთა ნაკადები > მეტრიკები."
-
-#: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "ინტერვალში შენახული ჩანაწერების რაოდენობა."
-
-#: stream_devices.php
-msgid "The sender is no longer reporting."
-msgstr "გამგზავნი აღარ აგზავნის ანგარიშს."
+msgid "Attached"
+msgstr "მიმაგრებულია"
 
 #: stream_devices.php
 msgid "The sender's data is stored on this polled Device."
 msgstr "გამგზავნის მონაცემები ინახება ამ გამოკითხვად მოწყობილობაზე."
 
 #: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "აღმოჩენილი მომხმარებლის მიერ განსაზღვრული მოწყობილობის ჭდეები."
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "უგულებელყოფილია %s მნიშვნელობა, ბოლო %s წინ"
 
 #: stream_devices.php
-msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
-msgstr "გადადის თუ არა მოწყობილობა სხვა მონაცემთა შემგროვებელზე, ან საჭიროებს თუ არა ყურადღებას, რადგან მისი მიმღები მონაცემთა შემგროვებლები ერთმანეთს არ ეთანხმებიან.  დეტალებისთვის მიიტანეთ კურსორი."
+#, php-format
+msgid "%d No Template"
+msgstr "%d შაბლონის გარეშე"
 
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Data Source Type"
-msgstr "მონაცემთა წყაროს ტიპი"
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "მეტრიკები, რომლებსაც არცერთი გრაფიკის შაბლონი არ იყენებს"
+
+#: stream_devices.php
+#, php-format
+msgid "%d Ignored"
+msgstr "%d დაიგნორებულია"
+
+#: stream_devices.php
+msgid "Metrics ignored on Data Streams > All Metrics"
+msgstr ""
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "მოწყობილობიდან მოხსნა"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "არსებულ მოწყობილობასთან დაკავშირება"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "ნაკადის მოწყობილობები ვერ მოიძებნა"
+
+#: stream_metrics.php
+msgid "Field"
+msgstr "ველი"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "შაბლონი"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -1761,69 +1805,74 @@ msgid "Device ID"
 msgstr "მოწყობილობის ID"
 
 #: stream_metrics.php
-msgid "Field"
-msgstr "ველი"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Field Name"
-msgstr "ველის სახელი"
-
-#: stream_metrics.php
-msgid "Index"
-msgstr "ინდექსი"
-
-#: stream_metrics.php
 msgid "Interval"
 msgstr "ინტერვალი"
 
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "ნაკადის პროვაიდერის მიერ მოწოდებული ნაკადის ინტერვალი."
+
 #: stream_metrics.php stream_metrics_inbound.php
-msgid "No Stream Metrics Found"
-msgstr "ნაკადის მეტრიკები ვერ მოიძებნა"
-
-#: stream_metrics.php
-msgid "Tags"
-msgstr "ჭდეები"
-
-#: stream_metrics.php
-msgid "Template"
-msgstr "შაბლონი"
-
-#: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "ამ მეტრიკის კლასის ინდექსი."
-
-#: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "მეტრიკის მონაცემთა კლასი."
-
-#: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "ამ მეტრიკის ველის სახელი."
-
-#: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "ამ მეტრიკის მიერ მოწოდებული ჭდეები."
-
-#: stream_metrics.php
-msgid "The Value that was stored for the Metric."
-msgstr "მეტრიკისთვის შენახული მნიშვნელობა."
+msgid "Data Source Type"
+msgstr "მონაცემთა წყაროს ტიპი"
 
 #: stream_metrics.php
 msgid "The storage type for the Data Source provided by the stream provider."
 msgstr "ნაკადის პროვაიდერის მიერ მოწოდებული მონაცემთა წყაროს შენახვის ტიპი."
 
 #: stream_metrics.php
-msgid "The stream interval provided by the stream provider."
-msgstr "ნაკადის პროვაიდერის მიერ მოწოდებული ნაკადის ინტერვალი."
+msgid "The Data Class for the Metric."
+msgstr "მეტრიკის მონაცემთა კლასი."
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "ინდექსი"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "ამ მეტრიკის კლასის ინდექსი."
+
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "Field Name"
+msgstr "ველის სახელი"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "ამ მეტრიკის ველის სახელი."
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "ჭდეები"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "ამ მეტრიკის მიერ მოწოდებული ჭდეები."
 
 #: stream_metrics.php
 msgid "Value"
 msgstr "მნიშვნელობა"
 
 #: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "მეტრიკისთვის შენახული მნიშვნელობა."
+
+#: stream_metrics.php
 #, fuzzy
+#| msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
 msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates, or whether it is ignored on Data Streams > All Metrics.  The Stream poller checks new metrics once a polling cycle."
 msgstr "ინახავს თუ არა ამ მეტრიკას რომელიმე გრაფიკის შაბლონი და დაკავშირებულია თუ არა ის პროვაიდერთან გვერდზე მონაცემთა ნაკადები > ნიმუშები.  ნაკადის პოლერი ახალ მეტრიკებს ამოწმებს გამოკითხვის ყოველ ციკლში ერთხელ."
+
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "No Stream Metrics Found"
+msgstr "ნაკადის მეტრიკები ვერ მოიძებნა"
+
+#: stream_metrics_inbound.php
+msgid "Ignore"
+msgstr "იგნორი"
+
+#: stream_metrics_inbound.php
+msgid "Stop Ignoring"
+msgstr ""
 
 #: stream_metrics_inbound.php
 msgid "Click 'Continue' to ignore the following Metric on every Device.  It is shown as an Ignored Data Source instead of No Graph Template."
@@ -1833,37 +1882,15 @@ msgstr[1] ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "Click 'Continue' to Delete the following Stream Provider."
+#| msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgid "Click 'Continue' to stop ignoring the following Metric."
 msgid_plural "Click 'Continue' to stop ignoring the following Metrics."
 msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის პროვაიდერის წასაშლელად."
 msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის პროვაიდერის წასაშლელად."
 
 #: stream_metrics_inbound.php
-msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "Ignore"
-msgstr "იგნორი"
-
-#: stream_metrics_inbound.php
-msgid "Instances"
-msgstr "გაშვებული ასლები"
-
-#: stream_metrics_inbound.php
-msgid "Stop Ignoring"
+msgid "The provider that sends this metric, whichever Receiver it arrives on."
 msgstr ""
 
 #: stream_metrics_inbound.php
@@ -1872,35 +1899,59 @@ msgstr ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "The Field Name for this Metric."
 msgid "The Field Name of the metric."
 msgstr "ამ მეტრიკის ველის სახელი."
 
 #: stream_metrics_inbound.php
-#, fuzzy
-msgid "The last time any sender reported this metric."
-msgstr "ამ მეტრიკის კლასის ინდექსი."
-
-#: stream_metrics_inbound.php
-msgid "The provider that sends this metric, whichever Receiver it arrives on."
+msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
 msgstr ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "The storage type for the Data Source provided by the stream provider."
 msgid "The storage type the provider gives the metric."
 msgstr "ნაკადის პროვაიდერის მიერ მოწოდებული მონაცემთა წყაროს შენახვის ტიპი."
+
+#: stream_metrics_inbound.php
+msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Instances"
+msgstr "გაშვებული ასლები"
+
+#: stream_metrics_inbound.php
+msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Class Index of this Metric."
+msgid "The last time any sender reported this metric."
+msgstr "ამ მეტრიკის კლასის ინდექსი."
+
+#: stream_metrics_inbound.php
+msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
+msgstr ""
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "გათიშვა"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "ჩართვა"
+
+#: stream_providers.php
+#, php-format
+msgid "The %s Provider cannot receive data over %s."
+msgstr "%s პროვაიდერს არ შეუძლია მონაცემების მიღება %s-ით."
 
 #: stream_providers.php
 #, php-format
 msgid "%d Stream Receivers of this Provider were disabled: only hashes of their HTTP/HTTPS credentials are kept, and a broker needs the credentials themselves.  Enter them again under Data Streams > Receivers."
 msgstr ""
-
-#: stream_providers.php stream_receivers.php
-msgid "Built-in"
-msgstr "ჩაშენებული"
-
-#: stream_providers.php
-msgid "Built-in Providers can not be Deleted."
-msgstr "ჩაშენებული პროვაიდერების წაშლა შეუძლებელია."
 
 #: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
@@ -1909,34 +1960,16 @@ msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-�
 msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის პროვაიდერის წასაშლელად."
 
 #: stream_providers.php
-msgid "Click 'Continue' to Disable the following Stream Provider."
-msgid_plural "Click 'Continue' to Disable all following Stream Providers."
-msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის პროვაიდერის გასათიშად."
-msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის პროვაიდერის გასათიშად."
-
-#: stream_providers.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის პროვაიდერის ჩასართავად."
-msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის პროვაიდერის ჩასართავად."
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "წაშლადი"
-
-#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "ნაკადის პროვაიდერის წაშლა"
 msgstr[1] "ნაკადის პროვაიდერების წაშლა"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "გათიშვა"
+#: stream_providers.php
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის პროვაიდერის გასათიშად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის პროვაიდერის გასათიშად."
 
 #: stream_providers.php
 msgid "Disable Stream Provider"
@@ -1945,12 +1978,10 @@ msgstr[0] "ნაკადის პროვაიდერის გათი�
 msgstr[1] "ნაკადის პროვაიდერების გათიშვა"
 
 #: stream_providers.php
-msgid "ESPHome"
-msgstr "ESPHome"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "ჩართვა"
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის პროვაიდერის ჩასართავად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის პროვაიდერის ჩასართავად."
 
 #: stream_providers.php
 msgid "Enable Stream Provider"
@@ -1958,81 +1989,101 @@ msgid_plural "Enable Stream Providers"
 msgstr[0] "ნაკადის პროვაიდერის ჩართვა"
 msgstr[1] "ნაკადის პროვაიდერების ჩართვა"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enabled"
-msgstr "ჩართულია"
-
-#: stream_providers.php
-msgid "Feeds"
-msgstr "არხები"
+#: stream_providers.php stream_receivers.php
+msgid "Provider Name"
+msgstr "პროვაიდერის სახელი"
 
 #: stream_providers.php stream_receivers.php
-msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "თუ გსურთ დროებით გათიშოთ ამ პროვაიდერიდან მომავალი ყველა ნაკადი, მოხსენით მონიშვნა ამ ველს."
-
-#: stream_providers.php stream_receivers.php
-msgid "In Use"
-msgstr "გამოიყენება"
-
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "ჩართულია თუ არა ეს ნაკადის პროვაიდერი?"
-
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed Active"
-msgstr "ბოლოს აქტიური იყო"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "მეთოდი"
+msgid "The Name for this Provider."
+msgstr "ამ პროვაიდერის სახელი."
 
 #: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "ახალი ნაკადის პროვაიდერი"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "No"
-msgstr "არა"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "შემომავალი მონაცემების დასამუშავებლად გამოსაყენებელი პროვაიდერის პლაგინი."
 
 #: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "ნაკადის პროვაიდერები ვერ მოიძებნა"
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Classes Observed"
-msgstr "დაფიქსირებული კლასების რაოდენობა"
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Data Sources Created"
-msgstr "შექმნილი მონაცემთა წყაროების რაოდენობა"
+msgid "Telegraf"
+msgstr "Telegraf"
 
 #: stream_providers.php
-msgid "Number of Feeds Observed"
-msgstr "დაფიქსირებული არხების რაოდენობა"
+msgid "Collectd"
+msgstr "Collectd"
 
 #: stream_providers.php
-msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
-msgstr ""
-
-#: stream_providers.php stream_receivers.php
-msgid "Provider Name"
-msgstr "პროვაიდერის სახელი"
+msgid "StatsD"
+msgstr "StatsD"
 
 #: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "გამოყენებაში მყოფი პროვაიდერების წაშლა შეუძლებელია. პროვაიდერის წაშლამდე წაშალეთ ნაკადის გრაფიკები."
+msgid "Tasmota"
+msgstr "Tasmota"
 
 #: stream_providers.php
 msgid "Shelly"
 msgstr "Shelly"
 
 #: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
 msgid "Sparkplug B"
 msgstr "Sparkplug B"
 
 #: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
+msgid "Method"
+msgstr "მეთოდი"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "მეთოდი, რომლითაც ეს მიმღები იღებს მონაცემებს."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enabled"
+msgstr "ჩართულია"
+
+#: stream_providers.php stream_receivers.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "თუ გსურთ დროებით გათიშოთ ამ პროვაიდერიდან მომავალი ყველა ნაკადი, მოხსენით მონიშვნა ამ ველს."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Classes Observed"
+msgstr "დაფიქსირებული კლასების რაოდენობა"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერიდან დაფიქსირებული კლასების რაოდენობა."
+
+#: stream_providers.php
+msgid "Number of Feeds Observed"
+msgstr "დაფიქსირებული არხების რაოდენობა"
+
+#: stream_providers.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერში ამჟამად შემომავალი არხების რაოდენობა."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Data Sources Created"
+msgstr "შექმნილი მონაცემთა წყაროების რაოდენობა"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერთან დაკავშირებული მონაცემთა წყაროების რაოდენობა."
+
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed Active"
+msgstr "ბოლოს აქტიური იყო"
+
+#: stream_providers.php stream_receivers.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "ბოლო დრო, როდესაც ამ ნაკადის პროვაიდერმა მონაცემები მიიღო."
 
 #: stream_providers.php
 #, php-format
@@ -2043,83 +2094,73 @@ msgstr "ნაკადის პროვაიდერი [ჩასწორ
 msgid "Stream Provider [new]"
 msgstr "ნაკადის პროვაიდერი [ახალი]"
 
-#: stream_providers.php
-msgid "Tasmota"
-msgstr "Tasmota"
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
-#: stream_providers.php
-#, php-format
-msgid "The %s Provider cannot receive data over %s."
-msgstr "%s პროვაიდერს არ შეუძლია მონაცემების მიღება %s-ით."
-
 #: stream_providers.php stream_receivers.php
-msgid "The Name for this Provider."
-msgstr "ამ პროვაიდერის სახელი."
+msgid "In Use"
+msgstr "გამოიყენება"
 
 #: stream_providers.php
-msgid "The Provider id"
-msgstr "პროვაიდერის ID"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "შემომავალი მონაცემების დასამუშავებლად გამოსაყენებელი პროვაიდერის პლაგინი."
-
-#: stream_providers.php stream_receivers.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "ბოლო დრო, როდესაც ამ ნაკადის პროვაიდერმა მონაცემები მიიღო."
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "მეთოდი, რომლითაც ეს მიმღები იღებს მონაცემებს."
+msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
+msgstr ""
 
 #: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "ამ ნაკადის პროვაიდერის სახელი."
 
-#: stream_providers.php stream_receivers.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "ამ ნაკადის პროვაიდერთან დაკავშირებული მონაცემთა წყაროების რაოდენობა."
-
 #: stream_providers.php
-msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "ბოლო წუთში ამ ნაკადის პროვაიდერისთვის ჩასმული მოწყობილობების რაოდენობა."
-
-#: stream_providers.php
-msgid "The number of Graphs Templates using this Provider."
-msgstr "გრაფიკის შაბლონების რაოდენობა, რომლებიც იყენებენ ამ პროვაიდერს."
+msgid "The Provider id"
+msgstr "პროვაიდერის ID"
 
 #: stream_providers.php stream_receivers.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "ამ ნაკადის პროვაიდერიდან დაფიქსირებული კლასების რაოდენობა."
+msgid "Deletable"
+msgstr "წაშლადი"
 
 #: stream_providers.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "ამ ნაკადის პროვაიდერში ამჟამად შემომავალი არხების რაოდენობა."
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "გამოყენებაში მყოფი პროვაიდერების წაშლა შეუძლებელია. პროვაიდერის წაშლამდე წაშალეთ ნაკადის გრაფიკები."
+
+#: stream_providers.php
+msgid "Is this Stream Provider Enabled?"
+msgstr "ჩართულია თუ არა ეს ნაკადის პროვაიდერი?"
+
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "ჩაშენებული"
+
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "ჩაშენებული პროვაიდერების წაშლა შეუძლებელია."
+
+#: stream_providers.php
+msgid "Feeds"
+msgstr "არხები"
 
 #: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "არხების რაოდენობა, რომლებიც იყენებენ ამ ნაკადის პროვაიდერს."
 
 #: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "ბოლო წუთში ამ ნაკადის პროვაიდერისთვის ჩასმული მოწყობილობების რაოდენობა."
+
+#: stream_providers.php
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
 msgstr "ბოლო წუთში ამ ნაკადის პროვაიდერისთვის ჩასმული ჩანაწერების რაოდენობა."
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "გრაფიკის შაბლონების რაოდენობა, რომლებიც იყენებენ ამ პროვაიდერს."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "არა"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "კი"
 
 #: stream_providers.php
-msgid "Zigbee2MQTT"
-msgstr "Zigbee2MQTT"
-
-#: stream_receivers.php
-#, php-format
-msgid "%d Seconds"
-msgstr "%d წამი"
+msgid "No Stream Providers Found"
+msgstr "ნაკადის პროვაიდერები ვერ მოიძებნა"
 
 #: stream_receivers.php
 #, php-format
@@ -2127,33 +2168,32 @@ msgid "%s is not an address or a network in CIDR notation."
 msgstr ""
 
 #: stream_receivers.php
-#, fuzzy
-msgid "Allowed Devices"
-msgstr "მოწყობილობა არ არის"
+msgid "The API Key may be at most 1024 characters long."
+msgstr ""
 
 #: stream_receivers.php
-msgid "Allowed Networks"
-msgstr "დაშვებული ქსელები"
+msgid "Password"
+msgstr "პაროლი"
 
 #: stream_receivers.php
-msgid "Authentication Method"
-msgstr "ავთენტიკაციის მეთოდი"
+#, php-format
+msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
+msgstr ""
 
 #: stream_receivers.php
-msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
-msgstr "მონიშნეთ, როცა collectd-ის StoreRates პარამეტრი ამ მიმღებისთვის true-ა, ასე რომ მთვლელები წამში სიჩქარის სახით მოდის.  collectd-ის ნაგულისხმევი მნიშვნელობა write_http-სა და AMQP-სთვის არის false, ხოლო MQTT-სთვის - true."
+#, php-format
+msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
+msgstr ""
 
 #: stream_receivers.php
-msgid "Click 'Continue' to Disable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის მიმღების გასათიშად."
-msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის მიმღების გასათიშად."
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "ნაკადის მიმღები [ჩასწორება: %s]"
 
 #: stream_receivers.php
-msgid "Click 'Continue' to Enable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის მიმღების ჩასართავად."
-msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის მიმღების ჩასართავად."
+#, php-format
+msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
+msgstr ""
 
 #: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
@@ -2162,18 +2202,16 @@ msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-�
 msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის მიმღების წასაშლელად."
 
 #: stream_receivers.php
-msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Connection Topic"
-msgstr "კავშირის თემა (Topic)"
-
-#: stream_receivers.php
 msgid "Delete Stream Receiver"
 msgid_plural "Delete Stream Receiver"
 msgstr[0] "ნაკადის მიმღების წაშლა"
 msgstr[1] "ნაკადის მიმღებების წაშლა"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის მიმღების გასათიშად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის მიმღების გასათიშად."
 
 #: stream_receivers.php
 msgid "Disable Stream Receiver"
@@ -2182,95 +2220,139 @@ msgstr[0] "ნაკადის მიმღების გათიშვა"
 msgstr[1] "ნაკადის მიმღებების გათიშვა"
 
 #: stream_receivers.php
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "დააწკაპუნეთ 'გაგრძელება'-ზე შემდეგი ნაკადის მიმღების ჩასართავად."
+msgstr[1] "დააწკაპუნეთ 'გაგრძელება'-ზე ყველა შემდეგი ნაკადის მიმღების ჩასართავად."
+
+#: stream_receivers.php
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
 msgstr[0] "ნაკადის მიმღების ჩართვა"
 msgstr[1] "ნაკადის მიმღებების ჩართვა"
 
 #: stream_receivers.php
-#, php-format
-msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Flush Interval"
-msgstr "გადაცემის ინტერვალი"
-
-#: stream_receivers.php
-msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
-msgstr ""
-
-#: stream_receivers.php
-msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
-msgstr "MQTT-სთვის - თემა; მიმღები გამოიწერს <topic>/#-ს.  AMQP-სთვის - exchange; მიმღები თავის რიგს მას # -ით აკავშირებს."
-
-#: stream_receivers.php
-msgid "Graph Templates"
-msgstr "გრაფიკის შაბლონები"
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "გრაფიკები იყენებენ"
-
-#: stream_receivers.php
-msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
-msgstr "რამდენად ხშირად ხდება statsd მნიშვნელობების აგრეგაცია და შენახვა, statsd დემონის flushInterval-ის მსგავსად.  შეუსაბამეთ იგი მონაცემთა წყაროს პროფილს, ნაკადის მოწყობილობის შაბლონებისთვის 1 წუთი.  HTTP/HTTPS მიმღებები ამის ნაცვლად გამოკითხვის ყოველ ციკლში ახდენენ გადაცემას."
-
-#: stream_receivers.php
-msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
-msgstr ""
-
-#: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "თუ მიმღები ჩაშენებულია, მისი წაშლა შეუძლებელია. მისი ჩასწორება შესაძლებელია, მაგრამ წაშლა — არა."
-
-#: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "ჩართულია თუ არა ეს ნაკადის მიმღები?"
-
-#: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "დაკავშირებული მეტრიკები"
-
-#: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "ნაკადის მიმღებები არ არის"
-
-#: stream_receivers.php
-msgid "Number of Devices Observed"
-msgstr "დაფიქსირებული მოწყობილობების რაოდენობა"
-
-#: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "დაფიქსირებული მეტრიკების რაოდენობა"
-
-#: stream_receivers.php
-msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Password"
-msgstr "პაროლი"
-
-#: stream_receivers.php
 msgid "Poller Name"
 msgstr "Poller-ის სახელი"
 
 #: stream_receivers.php
-msgid "Port Number"
-msgstr "პორტის ნომერი"
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Cacti Poller, რომელიც გაუშვებს ნაკადის მიმღების სერვისს."
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "გამოყენებაში მყოფი პროვაიდერების წაშლა შეუძლებელია. გამოყენებაში ყოფნა ნიშნავს, რომ მასზე მიუთითებს გრაფიკი ან გრაფიკის შაბლონი."
+msgid "The Stream Provider sending data to Cacti"
+msgstr "ნაკადის პროვაიდერი, რომელიც აგზავნის მონაცემებს Cacti-ში"
 
 #: stream_receivers.php
 msgid "Server Name"
 msgstr "სერვერის სახელი"
 
 #: stream_receivers.php
-msgid "Stream Feed Stopped — Graphs Will Not Update Until Resolved"
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "სერვერის ჰოსტის სახელი, რომელსაც უნდა დაუკავშირდეს.  UDP მიმღებისთვის - ლოკალური მისამართი მოსასმენად; 0.0.0.0 უსმენს ყველა IPv4 მისამართს, ხოლო :: - ყველა მისამართს."
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "პორტის ნომერი"
+
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "სერვერის პორტი, რომელსაც უნდა დაუკავშირდეს.  UDP მიმღებისთვის - პორტი მოსასმენად; statsd იყენებს 8125-ს."
+
+#: stream_receivers.php
+msgid "Authentication Method"
+msgstr "ავთენტიკაციის მეთოდი"
+
+#: stream_receivers.php
+msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
 msgstr ""
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "მომხმარებლის სახელი"
+
+#: stream_receivers.php
+msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
+msgstr ""
+
+#: stream_receivers.php
+msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+#| msgid "No Device"
+msgid "Allowed Devices"
+msgstr "მოწყობილობა არ არის"
+
+#: stream_receivers.php
+msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Allowed Networks"
+msgstr "დაშვებული ქსელები"
+
+#: stream_receivers.php
+msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "კავშირის თემა (Topic)"
+
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "MQTT-სთვის - თემა; მიმღები გამოიწერს <topic>/#-ს.  AMQP-სთვის - exchange; მიმღები თავის რიგს მას # -ით აკავშირებს."
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd აგზავნის სიჩქარეებს"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "მონიშნეთ, როცა collectd-ის StoreRates პარამეტრი ამ მიმღებისთვის true-ა, ასე რომ მთვლელები წამში სიჩქარის სახით მოდის.  collectd-ის ნაგულისხმევი მნიშვნელობა write_http-სა და AMQP-სთვის არის false, ხოლო MQTT-სთვის - true."
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "გადაცემის ინტერვალი"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "რამდენად ხშირად ხდება statsd მნიშვნელობების აგრეგაცია და შენახვა, statsd დემონის flushInterval-ის მსგავსად.  შეუსაბამეთ იგი მონაცემთა წყაროს პროფილს, ნაკადის მოწყობილობის შაბლონებისთვის 1 წუთი.  HTTP/HTTPS მიმღებები ამის ნაცვლად გამოკითხვის ყოველ ციკლში ახდენენ გადაცემას."
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d წამი"
+
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "დაფიქსირებული მეტრიკების რაოდენობა"
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერიდან დაფიქსირებული მეტრიკების რაოდენობა."
+
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "დაფიქსირებული მოწყობილობების რაოდენობა"
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "ამ ნაკადის პროვაიდერში ამჟამად შემომავალი მოწყობილობების რაოდენობა."
 
 #: stream_receivers.php
 #, php-format
@@ -2282,141 +2364,137 @@ msgid "Stream Receiver [new]"
 msgstr "ნაკადის მიმღები [ახალი]"
 
 #: stream_receivers.php
-msgid "The API Key may be at most 1024 characters long."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Cacti Poller, რომელიც გაუშვებს ნაკადის მიმღების სერვისს."
-
-#: stream_receivers.php
-msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "ნაკადის პროვაიდერი, რომელიც აგზავნის მონაცემებს Cacti-ში"
-
-#: stream_receivers.php
-#, fuzzy, php-format
-msgid "The Stream Receiver was saved disabled.  %s"
-msgstr "ნაკადის მიმღები [ჩასწორება: %s]"
-
-#: stream_receivers.php
-msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "Cacti-ის მონაცემთა წყაროსთან დაკავშირებული კლასის მეტრიკების რაოდენობა."
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "კლასების რაოდენობა, რომლებსაც იღებს ეს მიმღები."
-
-#: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "ამ ნაკადის პროვაიდერში ამჟამად შემომავალი მოწყობილობების რაოდენობა."
-
-#: stream_receivers.php
-msgid "The number of Graphs Templates using this Receiver."
-msgstr "გრაფიკის შაბლონების რაოდენობა, რომლებიც იყენებენ ამ მიმღებს."
-
-#: stream_receivers.php
-msgid "The number of Graphs using this Provider."
-msgstr "გრაფიკების რაოდენობა, რომლებიც იყენებენ ამ პროვაიდერს."
-
-#: stream_receivers.php
-msgid "The number of Metrics being received by this Receiver."
-msgstr "მეტრიკების რაოდენობა, რომლებსაც იღებს ეს მიმღები."
-
-#: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "ამ ნაკადის პროვაიდერიდან დაფიქსირებული მეტრიკების რაოდენობა."
-
-#: stream_receivers.php
-msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
-msgstr "სერვერის ჰოსტის სახელი, რომელსაც უნდა დაუკავშირდეს.  UDP მიმღებისთვის - ლოკალური მისამართი მოსასმენად; 0.0.0.0 უსმენს ყველა IPv4 მისამართს, ხოლო :: - ყველა მისამართს."
-
-#: stream_receivers.php
-msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
-msgstr "სერვერის პორტი, რომელსაც უნდა დაუკავშირდეს.  UDP მიმღებისთვის - პორტი მოსასმენად; statsd იყენებს 8125-ს."
-
-#: stream_receivers.php
-msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
-msgstr ""
-
-#: stream_receivers.php
-#, php-format
-msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
-msgstr ""
-
-#: stream_receivers.php
 #, php-format
 msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
 msgstr ""
 
 #: stream_receivers.php
-#, php-format
-msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
+msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
 msgstr ""
 
 #: stream_receivers.php
-msgid "Use TLS"
-msgstr ""
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "გამოყენებაში მყოფი პროვაიდერების წაშლა შეუძლებელია. გამოყენებაში ყოფნა ნიშნავს, რომ მასზე მიუთითებს გრაფიკი ან გრაფიკის შაბლონი."
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "მომხმარებლის სახელი"
+msgid "Is this Stream Receiver Enabled?"
+msgstr "ჩართულია თუ არა ეს ნაკადის მიმღები?"
 
 #: stream_receivers.php
 msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
 msgstr ""
 
 #: stream_receivers.php
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "თუ მიმღები ჩაშენებულია, მისი წაშლა შეუძლებელია. მისი ჩასწორება შესაძლებელია, მაგრამ წაშლა — არა."
+
+#: stream_receivers.php
+msgid "The number of Graphs using this Provider."
+msgstr "გრაფიკების რაოდენობა, რომლებიც იყენებენ ამ პროვაიდერს."
+
+#: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "კლასების რაოდენობა, რომლებსაც იღებს ეს მიმღები."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "მეტრიკების რაოდენობა, რომლებსაც იღებს ეს მიმღები."
+
+#: stream_receivers.php
+msgid "Graphs Using"
+msgstr "გრაფიკები იყენებენ"
+
+#: stream_receivers.php
+msgid "Mapped Metrics"
+msgstr "დაკავშირებული მეტრიკები"
+
+#: stream_receivers.php
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Cacti-ის მონაცემთა წყაროსთან დაკავშირებული კლასის მეტრიკების რაოდენობა."
+
+#: stream_receivers.php
+msgid "Graph Templates"
+msgstr "გრაფიკის შაბლონები"
+
+#: stream_receivers.php
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "გრაფიკის შაბლონების რაოდენობა, რომლებიც იყენებენ ამ მიმღებს."
+
+#: stream_receivers.php
 msgid "Yes, Blocked"
 msgstr ""
 
 #: stream_receivers.php
-msgid "collectd Sends Rates"
-msgstr "collectd აგზავნის სიჩქარეებს"
+msgid "No Stream Receivers"
+msgstr "ნაკადის მიმღებები არ არის"
 
 #: stream_rules.php
-#, php-format
-msgid "%d Stream Device was updated."
-msgid_plural "%d Stream Devices were updated."
-msgstr[0] "განახლდა %d ნაკადის მოწყობილობა."
-msgstr[1] "განახლდა %d ნაკადის მოწყობილობა."
+msgid "Duplicate"
+msgstr "დუბლირება"
 
 #: stream_rules.php
-#, php-format
-msgid "%d more senders match, but an earlier rule matches them first."
-msgstr "ემთხვევა კიდევ %d გამგზავნი, მაგრამ მათ პირველად უფრო ადრინდელი წესი ემთხვევა."
+msgid "Apply to Existing Stream Devices"
+msgstr "არსებულ ნაკადის მოწყობილობებზე გამოყენება"
 
 #: stream_rules.php
-#, php-format
-msgid "%s (copy)"
-msgstr "%s (ასლი)"
+msgid "Stream Setting"
+msgstr "ნაკადის პარამეტრი"
 
 #: stream_rules.php
-msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
-msgstr "რეგისტრისადმი არამგრძნობიარე რეგულარული გამოსახულება, რომელსაც უნდა ემთხვეოდეს ჭდის მნიშვნელობა.  დატოვეთ ცარიელი, რათა მხოლოდ ჭდის არსებობა მოითხოვოს."
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "ჩანაცვლებები: |host|, |host:N| (ჰოსტის სახელის შაბლონის N-ე დაჭერა), |address|, |provider| და |tag:name|.  დატოვეთ ცარიელი Cacti-ის ნაგულისხმევისთვის."
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "წესი"
 
 #: stream_rules.php
 msgid "A name for this rule."
 msgstr "ამ წესის სახელი."
 
 #: stream_rules.php
-msgid "A tag the sender must have, such as datacenter."
-msgstr "ჭდე, რომელიც გამგზავნს უნდა ჰქონდეს, მაგალითად datacenter."
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "წესები მოწმდება თანმიმდევრობით და პირველი ჩართული წესი, რომელიც ახალ გამგზავნს ემთხვევა, განსაზღვრავს მის მოწყობილობას."
 
 #: stream_rules.php
-msgid "Address"
-msgstr "მისამართი"
+msgid "Match"
+msgstr "დამთხვევა"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "მხოლოდ ამ პროვაიდერის გამგზავნების დამთხვევა."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "ნებისმიერი"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "ჰოსტის სახელის დამთხვევა"
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "როგორ იკითხება ჰოსტის სახელის შაბლონი.  მაგენერირებელი ნიშანი იყენებს * და ?-ს, რომელთაგან თითოეული შეიძლება გამოყენებულ იქნას როგორც |host:N|.  რეგულარული გამოსახულება რეგისტრისადმი არამგრძნობიარეა და არ არის მიბმული, თუ არ იყენებს ^ და $-ს."
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "ნებისმიერი ჰოსტის სახელი"
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "მაგენერირებელი ნიშანი"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "რეგულარული გამოსახულება"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "ჰოსტის სახელის შაბლონი"
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "შაბლონი, რომელსაც უნდა ემთხვეოდეს გამოგზავნილი ჰოსტის სახელი, მაგალითად web-* ან ^(nyc|lon)-r(\\d+)-."
 
 #: stream_rules.php
 msgid "Address Networks"
@@ -2427,34 +2505,120 @@ msgid "Addresses and CIDR networks, separated by commas or spaces, that the send
 msgstr "მისამართები და CIDR ქსელები, გამოყოფილი მძიმეებით ან ჰარეებით, რომლებშიც უნდა იყოს გამგზავნი.  HTTPS-სთვის ეს არის მისამართი, საიდანაც მონაცემები მოვიდა; MQTT და AMQP მხოლოდ თავიანთ ბროკერს ავლენენ, ამიტომ ამის ნაცვლად ხდება მათი ჰოსტის სახელის გარჩევა."
 
 #: stream_rules.php
-msgid "Any"
-msgstr "ნებისმიერი"
+msgid "Tag Name"
+msgstr "ჭდის სახელი"
 
 #: stream_rules.php
-msgid "Any Hostname"
-msgstr "ნებისმიერი ჰოსტის სახელი"
+msgid "A tag the sender must have, such as datacenter."
+msgstr "ჭდე, რომელიც გამგზავნს უნდა ჰქონდეს, მაგალითად datacenter."
 
 #: stream_rules.php
-msgid "Apply to Existing Stream Devices"
-msgstr "არსებულ ნაკადის მოწყობილობებზე გამოყენება"
+msgid "Tag Value Pattern"
+msgstr "ჭდის მნიშვნელობის შაბლონი"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "რეგისტრისადმი არამგრძნობიარე რეგულარული გამოსახულება, რომელსაც უნდა ემთხვეოდეს ჭდის მნიშვნელობა.  დატოვეთ ცარიელი, რათა მხოლოდ ჭდის არსებობა მოითხოვოს."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "გამგზავნის უგულებელყოფა"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "არ შეიქმნას მოწყობილობები შესაბამისი გამგზავნებისთვის.  მათი მონაცემები მაინც მიიღება და ნაჩვენებია მონაცემთა ნაკადებში."
 
 #: stream_rules.php
 msgid "Attach To Existing Device"
 msgstr "არსებულ მოწყობილობაზე მიმაგრება"
 
 #: stream_rules.php
-#, php-format
-msgid "Attach by %s"
-msgstr "მიმაგრება ველით: %s"
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "გამგზავნის მონაცემების შენახვა არსებულ მოწყობილობაზე, რომელიც არ არის ნაკადის მოწყობილობა, მაგალითად SNMP-ით გამოკითხვად მარშრუტიზატორზე, რომელიც ტელემეტრიასაც გადასცემს, ამ სვეტით მოძებნილზე.  მოწყობილობა ინარჩუნებს თავის მოწყობილობის შაბლონს, ხელმისაწვდომობის მეთოდს და მონაცემთა შემგროვებელს და იღებს გამგზავნის მოწყობილობის შაბლონის მონაცემთა მოთხოვნებს.  როცა რამდენიმე მოწყობილობა ემთხვევა, არცერთი არ აირჩევა და გამგზავნი საჭიროებს ყურადღებას მონაცემთა ნაკადები > მოწყობილობებში.  როცა არცერთი არ ემთხვევა, იქმნება ახალი მოწყობილობა, როგორც ქვემოთ."
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "არა, გამოიყენე პარამეტრი „არსებულ მოწყობილობებზე მიმაგრება“"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "არსებული მოწყობილობის სახელი"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "საძიებო სახელი.  ჰოსტის სახელი ან SNMP სისტემის სახელი ასევე ემთხვევა, როგორც სრული დომენური სახელის პირველი ნაწილი."
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "ახალი მოწყობილობა"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "მოწყობილობის შაბლონი"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "ახალი მოწყობილობების მოწყობილობის შაბლონი და, შესაბამისად, მოწყობილობის კლასი."
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "პროვაიდერის ნაგულისხმევი"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "მოწყობილობის აღწერა."
+
+#: stream_rules.php
+msgid "Site"
+msgstr "საიტი"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "საიტის სახელი.  ახალი სახელი ქმნის საიტს."
+
+#: stream_rules.php
+msgid "Location"
+msgstr "მდებარეობა"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "მოწყობილობის მდებარეობა."
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "გარე ID"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "მოწყობილობის გარე ID."
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "რამდენ ხანს შეიძლება იყოს მოწყობილობა მონაცემების გარეშე, სანამ გათიშულად ჩაითვლება."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "ჰოსტის სახელის შაბლონი არასწორი შაბლონია."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "ჭდის მნიშვნელობის შაბლონი არასწორი რეგულარული გამოსახულებაა."
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "მისამართების ქსელები უნდა იყოს IP მისამართები ან CIDR ქსელები."
 
 #: stream_rules.php
 #, php-format
-msgid "Attach to %s"
-msgstr "მიმაგრება: %s"
+msgid "%s (copy)"
+msgstr "%s (ასლი)"
 
 #: stream_rules.php
-msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
-msgstr "დააჭირეთ 'გაგრძელება'-ს შემდეგი წესების გამოსაყენებლად იმ არსებულ ნაკადის მოწყობილობებზე, რომელთათვისაც ისინი პირველი შესაბამისი წესია.  წესების მიერ დაყენებული მნიშვნელობები გადაწერს მოწყობილობების მიმდინარე მნიშვნელობებს, მათ შორის ხელით ჩასწორებულს.  უგულებელყოფის წესები არსებულ მოწყობილობებს არ ცვლის."
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "განახლდა %d ნაკადის მოწყობილობა."
+msgstr[1] "განახლდა %d ნაკადის მოწყობილობა."
 
 #: stream_rules.php
 msgid "Click 'Continue' to delete the following Stream Device Rule."
@@ -2469,157 +2633,20 @@ msgstr[0] "დააჭირეთ 'გაგრძელება'-ს ნა�
 msgstr[1] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესების გასათიშად."
 
 #: stream_rules.php
-msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
-msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
-msgstr[0] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესის დუბლირებისთვის.  ასლი გათიშული იქნება."
-msgstr[1] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესების დუბლირებისთვის.  ასლები გათიშული იქნება."
-
-#: stream_rules.php
 msgid "Click 'Continue' to enable the following Stream Device Rule."
 msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
 msgstr[0] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესის ჩასართავად."
 msgstr[1] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესების ჩასართავად."
 
 #: stream_rules.php
-msgid "Device Template"
-msgstr "მოწყობილობის შაბლონი"
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესის დუბლირებისთვის.  ასლი გათიშული იქნება."
+msgstr[1] "დააჭირეთ 'გაგრძელება'-ს ნაკადის მოწყობილობის შემდეგი წესების დუბლირებისთვის.  ასლები გათიშული იქნება."
 
 #: stream_rules.php
-msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
-msgstr "არ შეიქმნას მოწყობილობები შესაბამისი გამგზავნებისთვის.  მათი მონაცემები მაინც მიიღება და ნაჩვენებია მონაცემთა ნაკადებში."
-
-#: stream_rules.php
-msgid "Duplicate"
-msgstr "დუბლირება"
-
-#: stream_rules.php
-msgid "Existing Device Name"
-msgstr "არსებული მოწყობილობის სახელი"
-
-#: stream_rules.php
-msgid "External ID"
-msgstr "გარე ID"
-
-#: stream_rules.php
-msgid "Hostname Match"
-msgstr "ჰოსტის სახელის დამთხვევა"
-
-#: stream_rules.php
-msgid "Hostname Pattern"
-msgstr "ჰოსტის სახელის შაბლონი"
-
-#: stream_rules.php
-msgid "How long the Device may go without data before it is down."
-msgstr "რამდენ ხანს შეიძლება იყოს მოწყობილობა მონაცემების გარეშე, სანამ გათიშულად ჩაითვლება."
-
-#: stream_rules.php
-msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
-msgstr "როგორ იკითხება ჰოსტის სახელის შაბლონი.  მაგენერირებელი ნიშანი იყენებს * და ?-ს, რომელთაგან თითოეული შეიძლება გამოყენებულ იქნას როგორც |host:N|.  რეგულარული გამოსახულება რეგისტრისადმი არამგრძნობიარეა და არ არის მიბმული, თუ არ იყენებს ^ და $-ს."
-
-#: stream_rules.php
-msgid "Ignore Sender"
-msgstr "გამგზავნის უგულებელყოფა"
-
-#: stream_rules.php
-msgid "Ignored"
-msgstr "უგულებელყოფილი"
-
-#: stream_rules.php
-msgid "Location"
-msgstr "მდებარეობა"
-
-#: stream_rules.php
-msgid "Match"
-msgstr "დამთხვევა"
-
-#: stream_rules.php
-msgid "Move Down"
-msgstr "ქვემოთ გადატანა"
-
-#: stream_rules.php
-msgid "Move Up"
-msgstr "ზემოთ გადატანა"
-
-#: stream_rules.php
-msgid "Networks"
-msgstr "ქსელები"
-
-#: stream_rules.php
-msgid "New"
-msgstr "ახალი"
-
-#: stream_rules.php
-msgid "New Device"
-msgstr "ახალი მოწყობილობა"
-
-#: stream_rules.php
-msgid "No Stream Device Rules"
-msgstr "ნაკადის მოწყობილობის წესები არ არის"
-
-#: stream_rules.php
-msgid "No reporting senders match this rule."
-msgstr "ამ წესს არცერთი ანგარიშმგები გამგზავნი არ ემთხვევა."
-
-#: stream_rules.php
-msgid "No, Use the Attach to Existing Devices Setting"
-msgstr "არა, გამოიყენე პარამეტრი „არსებულ მოწყობილობებზე მიმაგრება“"
-
-#: stream_rules.php
-msgid "Only match senders of this provider."
-msgstr "მხოლოდ ამ პროვაიდერის გამგზავნების დამთხვევა."
-
-#: stream_rules.php
-msgid "Order"
-msgstr "მიმდევრობა"
-
-#: stream_rules.php
-msgid "Provider Default"
-msgstr "პროვაიდერის ნაგულისხმევი"
-
-#: stream_rules.php
-msgid "Regex"
-msgstr "რეგგამოსი"
-
-#: stream_rules.php
-msgid "Regular Expression"
-msgstr "რეგულარული გამოსახულება"
-
-#: stream_rules.php
-msgid "Rule"
-msgstr "წესი"
-
-#: stream_rules.php
-msgid "Rule Name"
-msgstr "წესის სახელი"
-
-#: stream_rules.php
-msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
-msgstr "წესები მოწმდება თანმიმდევრობით და პირველი ჩართული წესი, რომელიც ახალ გამგზავნს ემთხვევა, განსაზღვრავს მის მოწყობილობას."
-
-#: stream_rules.php
-msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
-msgstr "წესები განსაზღვრავს, როგორ ხდებიან ახალი გამგზავნები Cacti მოწყობილობები, როცა მოწყობილობების ავტომატიზაცია ჩართულია პარამეტრები > ნაკადში.  ისინი მოწმდება თანმიმდევრობით და იმარჯვებს პირველი ჩართული წესი, რომელიც ემთხვევა.  გამგზავნები, რომლებსაც არცერთი წესი არ ემთხვევა, იღებენ თავიანთი პროვაიდერის ნაგულისხმევ მნიშვნელობებს."
-
-#: stream_rules.php
-msgid "Sender"
-msgstr "გამგზავნი"
-
-#: stream_rules.php
-msgid "Senders This Rule Matches"
-msgstr "გამგზავნები, რომლებსაც ეს წესი ემთხვევა"
-
-#: stream_rules.php
-#, php-format
-msgid "Several Devices Match: %s"
-msgstr "ემთხვევა რამდენიმე მოწყობილობა: %s"
-
-#: stream_rules.php
-msgid "Site"
-msgstr "საიტი"
-
-#: stream_rules.php
-msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
-msgstr "გამგზავნის მონაცემების შენახვა არსებულ მოწყობილობაზე, რომელიც არ არის ნაკადის მოწყობილობა, მაგალითად SNMP-ით გამოკითხვად მარშრუტიზატორზე, რომელიც ტელემეტრიასაც გადასცემს, ამ სვეტით მოძებნილზე.  მოწყობილობა ინარჩუნებს თავის მოწყობილობის შაბლონს, ხელმისაწვდომობის მეთოდს და მონაცემთა შემგროვებელს და იღებს გამგზავნის მოწყობილობის შაბლონის მონაცემთა მოთხოვნებს.  როცა რამდენიმე მოწყობილობა ემთხვევა, არცერთი არ აირჩევა და გამგზავნი საჭიროებს ყურადღებას მონაცემთა ნაკადები > მოწყობილობებში.  როცა არცერთი არ ემთხვევა, იქმნება ახალი მოწყობილობა, როგორც ქვემოთ."
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "დააჭირეთ 'გაგრძელება'-ს შემდეგი წესების გამოსაყენებლად იმ არსებულ ნაკადის მოწყობილობებზე, რომელთათვისაც ისინი პირველი შესაბამისი წესია.  წესების მიერ დაყენებული მნიშვნელობები გადაწერს მოწყობილობების მიმდინარე მნიშვნელობებს, მათ შორის ხელით ჩასწორებულს.  უგულებელყოფის წესები არსებულ მოწყობილობებს არ ცვლის."
 
 #: stream_rules.php
 #, php-format
@@ -2631,68 +2658,92 @@ msgid "Stream Device Rule [new]"
 msgstr "ნაკადის მოწყობილობის წესი [ახალი]"
 
 #: stream_rules.php
-msgid "Stream Setting"
-msgstr "ნაკადის პარამეტრი"
+msgid "Senders This Rule Matches"
+msgstr "გამგზავნები, რომლებსაც ეს წესი ემთხვევა"
 
 #: stream_rules.php
-msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
-msgstr "ჩანაცვლებები: |host|, |host:N| (ჰოსტის სახელის შაბლონის N-ე დაჭერა), |address|, |provider| და |tag:name|.  დატოვეთ ცარიელი Cacti-ის ნაგულისხმევისთვის."
+msgid "Sender"
+msgstr "გამგზავნი"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "მისამართი"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "უგულებელყოფილი"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "მიმაგრება: %s"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "ემთხვევა რამდენიმე მოწყობილობა: %s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "ახალი"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "ამ წესს არცერთი ანგარიშმგები გამგზავნი არ ემთხვევა."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "ემთხვევა კიდევ %d გამგზავნი, მაგრამ მათ პირველად უფრო ადრინდელი წესი ემთხვევა."
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "რეგგამოსი"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "წესები განსაზღვრავს, როგორ ხდებიან ახალი გამგზავნები Cacti მოწყობილობები, როცა მოწყობილობების ავტომატიზაცია ჩართულია პარამეტრები > ნაკადში.  ისინი მოწმდება თანმიმდევრობით და იმარჯვებს პირველი ჩართული წესი, რომელიც ემთხვევა.  გამგზავნები, რომლებსაც არცერთი წესი არ ემთხვევა, იღებენ თავიანთი პროვაიდერის ნაგულისხმევ მნიშვნელობებს."
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "წესის სახელი"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "ქსელები"
 
 #: stream_rules.php
 msgid "Tag"
 msgstr "ჭდე"
 
 #: stream_rules.php
-msgid "Tag Name"
-msgstr "ჭდის სახელი"
+msgid "Order"
+msgstr "მიმდევრობა"
 
 #: stream_rules.php
-msgid "Tag Value Pattern"
-msgstr "ჭდის მნიშვნელობის შაბლონი"
+#, php-format
+msgid "Attach by %s"
+msgstr "მიმაგრება ველით: %s"
 
 #: stream_rules.php
-msgid "The Address Networks must be IP addresses or CIDR networks."
-msgstr "მისამართების ქსელები უნდა იყოს IP მისამართები ან CIDR ქსელები."
+msgid "Move Down"
+msgstr "ქვემოთ გადატანა"
 
 #: stream_rules.php
-msgid "The Device External ID."
-msgstr "მოწყობილობის გარე ID."
+msgid "Move Up"
+msgstr "ზემოთ გადატანა"
 
 #: stream_rules.php
-msgid "The Device Template, and with it the Device Class, of new Devices."
-msgstr "ახალი მოწყობილობების მოწყობილობის შაბლონი და, შესაბამისად, მოწყობილობის კლასი."
+msgid "No Stream Device Rules"
+msgstr "ნაკადის მოწყობილობის წესები არ არის"
 
-#: stream_rules.php
-msgid "The Device description."
-msgstr "მოწყობილობის აღწერა."
+#: stream_templates.php
+msgid "Associate"
+msgstr "დაკავშირება"
 
-#: stream_rules.php
-msgid "The Device location."
-msgstr "მოწყობილობის მდებარეობა."
-
-#: stream_rules.php
-msgid "The Hostname Pattern is not a valid pattern."
-msgstr "ჰოსტის სახელის შაბლონი არასწორი შაბლონია."
-
-#: stream_rules.php
-msgid "The Site name.  A new name creates the Site."
-msgstr "საიტის სახელი.  ახალი სახელი ქმნის საიტს."
-
-#: stream_rules.php
-msgid "The Tag Value Pattern is not a valid regular expression."
-msgstr "ჭდის მნიშვნელობის შაბლონი არასწორი რეგულარული გამოსახულებაა."
-
-#: stream_rules.php
-msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
-msgstr "საძიებო სახელი.  ჰოსტის სახელი ან SNMP სისტემის სახელი ასევე ემთხვევა, როგორც სრული დომენური სახელის პირველი ნაწილი."
-
-#: stream_rules.php
-msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
-msgstr "შაბლონი, რომელსაც უნდა ემთხვეოდეს გამოგზავნილი ჰოსტის სახელი, მაგალითად web-* ან ^(nyc|lon)-r(\\d+)-."
-
-#: stream_rules.php
-msgid "Wildcard"
-msgstr "მაგენერირებელი ნიშანი"
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "კავშირის გაწყვეტა"
 
 #: stream_templates.php
 #, php-format
@@ -2705,12 +2756,20 @@ msgid "%d Graph Templates disassociated.  No new graphs are created of them; exi
 msgstr "კავშირი გაწყდა გრაფიკის შაბლონებთან: %d.  მათგან ახალი გრაფიკები არ იქმნება; არსებული გრაფიკები შენარჩუნდება."
 
 #: stream_templates.php
-msgid "Associate"
-msgstr "დაკავშირება"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "დააწკაპუნეთ 'გაგრძელება'-ზე, რათა შემდეგი გრაფიკის შაბლონები დაუკავშიროთ მათ პროვაიდერებს.  შემდეგ ნაკადის პოლერი შექმნის მათ გრაფიკებს ყველა მოწყობილობაზე, რომლის მონაცემებიც მათთვის მოვიდა."
 
 #: stream_templates.php
-msgid "Associated"
-msgstr "დაკავშირებული"
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "დააწკაპუნეთ 'გაგრძელება'-ზე, რათა შემდეგ გრაფიკის შაბლონებს გაუწყვიტოთ კავშირი მათ პროვაიდერებთან.  მათგან ახალი გრაფიკები არ იქმნება; არსებული გრაფიკები შენარჩუნდება."
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "გრაფიკის შაბლონი"
+
+#: stream_templates.php
+msgid "Data Template or Data Query"
+msgstr "მონაცემების შაბლონი ან მონაცემთა მოთხოვნა"
 
 #: stream_templates.php
 msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
@@ -2721,90 +2780,114 @@ msgid "Association"
 msgstr "კავშირი"
 
 #: stream_templates.php
-msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
-msgstr "დააწკაპუნეთ 'გაგრძელება'-ზე, რათა შემდეგი გრაფიკის შაბლონები დაუკავშიროთ მათ პროვაიდერებს.  შემდეგ ნაკადის პოლერი შექმნის მათ გრაფიკებს ყველა მოწყობილობაზე, რომლის მონაცემებიც მათთვის მოვიდა."
-
-#: stream_templates.php
-msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
-msgstr "დააწკაპუნეთ 'გაგრძელება'-ზე, რათა შემდეგ გრაფიკის შაბლონებს გაუწყვიტოთ კავშირი მათ პროვაიდერებთან.  მათგან ახალი გრაფიკები არ იქმნება; არსებული გრაფიკები შენარჩუნდება."
-
-#: stream_templates.php
-#, php-format
-msgid "Copy plugins/stream/resource/stream_queries/*.xml to resource/stream_queries/ or run the plugin upgrade. Missing: %s"
-msgstr ""
-
-#: stream_templates.php
-msgid "Data Template or Data Query"
-msgstr "მონაცემების შაბლონი ან მონაცემთა მოთხოვნა"
-
-#: stream_templates.php
-msgid "Disassociate"
-msgstr "კავშირის გაწყვეტა"
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "გრაფიკის შაბლონი"
-
-#: stream_templates.php
-msgid "Graphs of this Graph Template in Cacti."
-msgstr "ამ გრაფიკის შაბლონის გრაფიკები Cacti-ში."
-
-#: stream_templates.php
-msgid "Manual"
-msgstr "ხელით"
-
-#: stream_templates.php
-msgid "Missing Stream Data Query Files — Graphs Cannot Be Created Until Installed"
-msgstr ""
-
-#: stream_templates.php
-msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
-msgstr "ნაკადის მონაცემების შაბლონების ან ნაკადის მონაცემთა მოთხოვნების გრაფიკის შაბლონები არ არის"
-
-#: stream_templates.php
-msgid "Not Associated"
-msgstr "არ არის დაკავშირებული"
-
-#: stream_templates.php
 msgid "Set By"
 msgstr "ვინ დააყენა"
-
-#: stream_templates.php
-msgid "Shipped"
-msgstr "მიწოდებული"
 
 #: stream_templates.php
 msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
 msgstr "მიწოდებული: გრაფიკის შაბლონი დანამატის საკუთარი მოწყობილობის შაბლონებიდან, რომელიც იმპორტისას დაკავშირდება.  ხელით: დაყენებულია ამ გვერდზე."
 
 #: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "ამ გრაფიკის შაბლონის გრაფიკები Cacti-ში."
+
+#: stream_templates.php
 msgid "Stream Templates"
 msgstr "ნაკადის შაბლონები"
 
 #: stream_templates.php
+msgid "Associated"
+msgstr "დაკავშირებული"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "არ არის დაკავშირებული"
+
+#: stream_templates.php
 #, fuzzy
+#| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
 msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "ნაკადის პოლერი ქმნის მოწყობილობის გრაფიკებს მათი მონაცემების მოსვლისთანავე, მაგრამ მხოლოდ იმ გრაფიკის შაბლონებიდან, რომლებიც აქ არის დაკავშირებული პროვაიდერთან.  გრაფიკის შაბლონი, რომელსაც ჯერ კიდევ ამზადებთ, დატოვეთ დაუკავშირებელი, შემდეგ კი დააკავშირეთ, როცა მზად იქნება.  დანამატის საკუთარი მოწყობილობის შაბლონების გრაფიკის შაბლონები იმპორტისას დაკავშირდება.  მონაცემთა ნაკადები > მეტრიკები ჩამოთვლის მონაცემებს, რომლებსაც არცერთი გრაფიკის შაბლონი არ იყენებს."
+
+#: stream_templates.php
+msgid "Manual"
+msgstr "ხელით"
+
+#: stream_templates.php
+msgid "Shipped"
+msgstr "მიწოდებული"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "ნაკადის მონაცემების შაბლონების ან ნაკადის მონაცემთა მოთხოვნების გრაფიკის შაბლონები არ არის"
 
 #, php-format
 #~ msgid "%d without a template"
 #~ msgstr "%d შაბლონის გარეშე"
 
-#, php-format
-#~ msgid "%s (Compatible)"
-#~ msgstr "%s (თავსებადი)"
-
-#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-#~ msgstr "შემომავალი მონაცემთა ნაკადების საფუძველზე, რომელი კლასი შეესაბამება ამ გრაფიკის შაბლონს."
+#~ msgid "The user name for the connection if any."
+#~ msgstr "მომხმარებლის სახელი კავშირისთვის, ასეთის არსებობის შემთხვევაში."
 
 #~ msgid "Bearer Token"
 #~ msgstr "Bearer ტოკენი"
 
-#~ msgid "Data Source Names"
-#~ msgstr "მონაცემთა წყაროების სახელები"
+#, fuzzy
+#~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
+#~ msgstr "HTTP/HTTPS პროვაიდერებისთვის - არასავალდებულო ტოკენი, რომელიც ყველა მოთხოვნამ უნდა წარადგინოს 'Authorization: Bearer <token>' სათაურში.  დატოვეთ ცარიელი, რათა მოთხოვნები ტოკენის გარეშეც მიიღოს."
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "მომხმარებლის პაროლი კავშირისთვის, ასეთის არსებობის შემთხვევაში."
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "ინტერვალში შენახული მიმდინარე მეტრიკების რაოდენობა."
+
+#, php-format
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "ნაკადის შაბლონი [ჩასწორება: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "ნაკადის შაბლონი [ახალი]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "ნაკადის პროვაიდერის შაბლონები"
+
+#~ msgid "Template Association"
+#~ msgstr "შაბლონის დაკავშირება"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "თუ ეს გრაფიკისა და მონაცემების შაბლონი დაკავშირებულია ამ ნაკადის პროვაიდერთან, ეს შაბლონი გამოჩნდება როგორც დაკავშირებული."
 
 #~ msgid "Detected Class"
 #~ msgstr "აღმოჩენილი კლასი"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "შემომავალი მონაცემთა ნაკადების საფუძველზე, რომელი კლასი შეესაბამება ამ გრაფიკის შაბლონს."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "გრაფიკის შაბლონის სახელი, რომელიც დაკავშირებულია ამ ნაკადის პროვაიდერთან."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "მონაცემების შაბლონის სახელი, რომელიც დაკავშირებულია ამ ნაკადის პროვაიდერთან."
+
+#~ msgid "Data Source Names"
+#~ msgstr "მონაცემთა წყაროების სახელები"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "მონაცემთა წყაროები/ველები, რომლებიც შედის ამ ნაკადის კლასში"
+
+#~ msgid "Unmapped"
+#~ msgstr "დაუკავშირებელი"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "ნაკადის პროვაიდერის შაბლონები ვერ მოიძებნა"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (თავსებადი)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "გაიწმინდა %s ვადაგასული უმართავი ნაკადის მეტრიკის ჩანაწერი. ვადაგასული ნიშნავს, რომ მათ ერთ დღეზე მეტია მონაცემები არ გადმოუციათ."
 
 #, php-format
 #~ msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
@@ -2812,13 +2895,6 @@ msgstr "ნაკადის პოლერი ქმნის მოწყო
 
 #~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 #~ msgstr "AMQP ტიპის წყაროებისთვის, როგორიცაა MQTT, Redis, Kafka და სხვ., თემის (Topic) სახელი."
-
-#, fuzzy
-#~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
-#~ msgstr "HTTP/HTTPS პროვაიდერებისთვის - არასავალდებულო ტოკენი, რომელიც ყველა მოთხოვნამ უნდა წარადგინოს 'Authorization: Bearer <token>' სათაურში.  დატოვეთ ცარიელი, რათა მოთხოვნები ტოკენის გარეშეც მიიღოს."
-
-#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-#~ msgstr "თუ ეს გრაფიკისა და მონაცემების შაბლონი დაკავშირებულია ამ ნაკადის პროვაიდერთან, ეს შაბლონი გამოჩნდება როგორც დაკავშირებული."
 
 #~ msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
 #~ msgstr "თუ გსურთ ნაკადის მოწყობილობები დაემატოს Cacti-ში, მონიშნეთ ეს ველი."
@@ -2835,49 +2911,8 @@ msgstr "ნაკადის პოლერი ქმნის მოწყო
 #~ msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
 #~ msgstr "თუ გსურთ ავტომატურად დააყენოთ Cacti საიტი, ეს ჭდის სახელი გამოყენებული იქნება საიტის შექმნისა და შესაბამისობის ავტომატიზაციისთვის."
 
-#~ msgid "No Stream Provider Templates Found"
-#~ msgstr "ნაკადის პროვაიდერის შაბლონები ვერ მოიძებნა"
-
-#, php-format
-#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-#~ msgstr "გაიწმინდა %s ვადაგასული უმართავი ნაკადის მეტრიკის ჩანაწერი. ვადაგასული ნიშნავს, რომ მათ ერთ დღეზე მეტია მონაცემები არ გადმოუციათ."
-
-#~ msgid "Stream Provider Templates"
-#~ msgstr "ნაკადის პროვაიდერის შაბლონები"
-
-#, php-format
-#~ msgid "Stream Template [edit: %s]"
-#~ msgstr "ნაკადის შაბლონი [ჩასწორება: %s]"
-
-#~ msgid "Stream Template [new]"
-#~ msgstr "ნაკადის შაბლონი [ახალი]"
-
-#~ msgid "Template Association"
-#~ msgstr "შაბლონის დაკავშირება"
-
-#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
-#~ msgstr "მონაცემთა წყაროები/ველები, რომლებიც შედის ამ ნაკადის კლასში"
-
-#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
-#~ msgstr "მონაცემების შაბლონის სახელი, რომელიც დაკავშირებულია ამ ნაკადის პროვაიდერთან."
-
-#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
-#~ msgstr "გრაფიკის შაბლონის სახელი, რომელიც დაკავშირებულია ამ ნაკადის პროვაიდერთან."
-
-#~ msgid "The number of current metrics stored per interval."
-#~ msgstr "ინტერვალში შენახული მიმდინარე მეტრიკების რაოდენობა."
-
 #~ msgid "The server hostname to connect to."
 #~ msgstr "სერვერის ჰოსტის სახელი დასაკავშირებლად."
 
 #~ msgid "The server port to connect to."
 #~ msgstr "სერვერის პორტი დასაკავშირებლად."
-
-#~ msgid "The user name for the connection if any."
-#~ msgstr "მომხმარებლის სახელი კავშირისთვის, ასეთის არსებობის შემთხვევაში."
-
-#~ msgid "The users password for the connection if any."
-#~ msgstr "მომხმარებლის პაროლი კავშირისთვის, ასეთის არსებობის შემთხვევაში."
-
-#~ msgid "Unmapped"
-#~ msgstr "დაუკავშირებელი"

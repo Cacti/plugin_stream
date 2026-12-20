@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-19 22:01+0000\n"
+"POT-Creation-Date: 2026-12-16 14:56-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Yoruba <developers@cacti.net>\n"
@@ -18,29 +18,73 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: includes/attach.php
-#, php-format
-msgid "Cacti Stream sender %s matches several Devices"
-msgstr "Olùfiránṣẹ́ Ìṣàn Cacti %s bá Àwọn Ẹ̀rọ mélòó kan mu"
-
-#: includes/attach.php stream_rules.php
-msgid "Description"
-msgstr "Àpèjúwe"
+msgid "Hostname, Description or SNMP System Name"
+msgstr "Orúkọ Olùgbàlejò, Àpèjúwe tàbí Orúkọ Ètò SNMP"
 
 #: includes/attach.php stream_rules.php
 msgid "Hostname"
 msgstr "Orúkọ Olùgbàlejò"
 
-#: includes/attach.php
-msgid "Hostname, Description or SNMP System Name"
-msgstr "Orúkọ Olùgbàlejò, Àpèjúwe tàbí Orúkọ Ètò SNMP"
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "Àpèjúwe"
 
 #: includes/attach.php
 msgid "SNMP System Name"
 msgstr "Orúkọ Ètò SNMP"
 
+#: includes/attach.php
+#, php-format
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Olùfiránṣẹ́ Ìṣàn Cacti %s bá Àwọn Ẹ̀rọ mélòó kan mu"
+
 #: includes/collectors.php
-msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
-msgstr "Ìṣípò aládàáṣe Ẹ̀rọ yìí láàrin Àwọn Olùkójọpọ̀ Dátà yóò dúró títí a ó fi yanjú èyí.  Wo Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ."
+msgid "OK"
+msgstr "Ó Dára"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Ń Ṣípò"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "Ń Ṣàyẹ̀wò Olùkójọ Dátà Méjì"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "Ń Fi Ránṣẹ́ sí Olùkójọ Dátà Méjì"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "Olùfiránṣẹ́ Méjì, Orúkọ Kan"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Kókó Broker Àjùmọ̀lò"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Ń Ṣípò Jù"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "A Ti Dá Olùkójọ Dátà Dúró"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Olùkójọ Dátà Àìmọ̀"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Ó Nílò Ìṣípò"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Ń Dúró de Olùkójọ Dátà"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Olùkójọ Dátà Kò Ṣiṣẹ́"
 
 #: includes/collectors.php
 #, php-format
@@ -48,498 +92,66 @@ msgid "Cacti Stream Device %s needs attention: %s"
 msgstr "Ẹ̀rọ Ìṣàn Cacti %s nílò àkíyèsí: %s"
 
 #: includes/collectors.php
-msgid "Checking Two Collectors"
-msgstr "Ń Ṣàyẹ̀wò Olùkójọ Dátà Méjì"
-
-#: includes/collectors.php
-msgid "Collector Disabled"
-msgstr "A Ti Dá Olùkójọ Dátà Dúró"
-
-#: includes/collectors.php
-msgid "Collector Not Up"
-msgstr "Olùkójọ Dátà Kò Ṣiṣẹ́"
-
-#: includes/collectors.php
-msgid "Move Needed"
-msgstr "Ó Nílò Ìṣípò"
-
-#: includes/collectors.php stream_devices.php
-msgid "Moving"
-msgstr "Ń Ṣípò"
-
-#: includes/collectors.php
-msgid "Moving Too Often"
-msgstr "Ń Ṣípò Jù"
-
-#: includes/collectors.php
-msgid "OK"
-msgstr "Ó Dára"
-
-#: includes/collectors.php
-msgid "Reporting to Two Collectors"
-msgstr "Ń Fi Ránṣẹ́ sí Olùkójọ Dátà Méjì"
-
-#: includes/collectors.php
-msgid "Shared Broker Topic"
-msgstr "Kókó Broker Àjùmọ̀lò"
-
-#: includes/collectors.php
 #, php-format
 msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
 msgstr "Ẹ̀rọ Ìṣàn %s (ID Ẹ̀rọ %d, Olùkójọ Dátà %d) nílò àkíyèsí."
 
 #: includes/collectors.php
-msgid "Two Senders, One Name"
-msgstr "Olùfiránṣẹ́ Méjì, Orúkọ Kan"
-
-#: includes/collectors.php
-msgid "Unknown Collector"
-msgstr "Olùkójọ Dátà Àìmọ̀"
-
-#: includes/collectors.php
-msgid "Waiting for Collector"
-msgstr "Ń Dúró de Olùkójọ Dátà"
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Ìṣípò aládàáṣe Ẹ̀rọ yìí láàrin Àwọn Olùkójọpọ̀ Dátà yóò dúró títí a ó fi yanjú èyí.  Wo Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ."
 
 #: includes/core.php
 #, php-format
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: includes/dashboard.php includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minutes"
-msgstr "Ìṣẹ́jú %d"
-
 #: includes/dashboard.php
-#, php-format
-msgid "%s metrics, %s ago"
+msgid "Overview"
 msgstr ""
 
-#: includes/dashboard.php
-#, php-format
-msgid "%s of %s"
-msgstr ""
+#: includes/dashboard.php stream_devices.php
+msgid "Stream Devices"
+msgstr "Àwọn Ẹ̀rọ Ìṣàn"
 
 #: includes/dashboard.php
-#, php-format
-msgid "%s of batches arrived late"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "%s senders"
+#, fuzzy
+#| msgid "Sender"
+msgid "Sender Freshness"
 msgstr "Olùfiránṣẹ́"
 
 #: includes/dashboard.php
-#, php-format
-msgid "%s series, %s senders"
-msgstr ""
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s, per %s"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "(none)"
-msgstr ""
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Coverage"
+msgstr "Àdàkọ Gíráàfù"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "1 Minute"
-msgstr "Ìṣẹ́jú %d"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "1 to 5 Minutes"
-msgstr "Ìṣẹ́jú %d"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "15 to 60 Minutes"
-msgstr "Ìṣẹ́jú %d"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "5 to 15 Minutes"
-msgstr "Ìṣẹ́jú %d"
-
-#: includes/dashboard.php stream_providers.php
-msgid "AMQP"
-msgstr "AMQP"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Active Senders"
-msgstr "Olùfiránṣẹ́"
+#| msgid "Data Source Type"
+msgid "Data Source Health"
+msgstr "Irú Orísun Dátà"
 
 #: includes/dashboard.php
 msgid "Active Series"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Add Card"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Add a card..."
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php stream_data_sources.php
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_templates.php
-msgid "All"
-msgstr "Gbogbo"
-
-#: includes/dashboard.php
-msgid "Ambiguous"
-msgstr ""
+#, fuzzy
+#| msgid "Sender"
+msgid "Active Senders"
+msgstr "Olùfiránṣẹ́"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Attach"
-msgstr "Ti So Mọ́"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "Attached Polled Devices: %s"
-msgstr "Tí A So Mọ́ Àwọn Ẹ̀rọ Tí A Ń Ṣàyẹ̀wò"
-
-#: includes/dashboard.php
-msgid "Average run time"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Batches"
-msgstr "Ìbámu"
-
-#: includes/dashboard.php
-msgid "Batches that arrived late and values thrown away, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Classes with the most series"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collector Events"
-msgstr "Ipò Olùkójọ Dátà"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collector events"
-msgstr "Ipò Olùkójọ Dátà"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collectors Receiving"
-msgstr "Ipò Olùkójọ Dátà"
-
-#: includes/dashboard.php stream_devices.php
-msgid "Data Collector"
-msgstr "Olùkójọ Dátà"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "Data Collector %d"
-msgstr "Olùkójọ Dátà"
-
-#: includes/dashboard.php
-msgid "Data Collector moves, escalations and their resolution, all providers"
-msgstr ""
-
-#: includes/dashboard.php setup.php
-msgid "Data Collectors"
-msgstr "Àwọn Olùkójọpọ̀ Dátà"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Data Source Health"
-msgstr "Irú Orísun Dátà"
-
-#: includes/dashboard.php stream_devices.php
-msgid "Detached"
-msgstr "Ti Tú Kúrò"
-
-#: includes/dashboard.php
-msgid "Details"
-msgstr ""
-
-#: includes/dashboard.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_rules.php
-msgid "Device"
-msgstr "Ẹ̀rọ"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Device Automation"
-msgstr "Mú Ìṣiṣẹ́ Aládàáṣe Ẹ̀rọ Ṣiṣẹ́"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Disabled"
-msgstr "A Ti Dá Ẹ̀rọ Dúró"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Down"
-msgstr "Ẹ̀rọ Kò Ṣiṣẹ́"
-
-#: includes/dashboard.php setup.php
-msgid "Device Rules"
-msgstr "Àwọn Òfin Ẹ̀rọ"
-
-#: includes/dashboard.php setup.php stream_devices.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "Àwọn Ẹ̀rọ"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Down"
-msgstr "Ẹ̀rọ Kò Ṣiṣẹ́"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Graphed"
-msgstr "A Ti Dá Ẹ̀rọ Dúró"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Moving"
-msgstr "Ẹ̀rọ Kò Ṣiṣẹ́"
-
-#: includes/dashboard.php
-#, fuzzy
+#| msgid "Device Down"
 msgid "Devices Up and Down"
 msgstr "Ẹ̀rọ Kò Ṣiṣẹ́"
 
 #: includes/dashboard.php
-msgid "Devices created this hour"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php stream_devices.php
-msgid "Disabled"
-msgstr "Àìṣiṣẹ́"
-
-#: includes/dashboard.php
-msgid "Discarded"
-msgstr ""
-
-#: includes/dashboard.php
 #, fuzzy
-msgid "Down"
-msgstr "Sún Sí Ìsàlẹ̀"
-
-#: includes/dashboard.php
-msgid "Drag to reorder card"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Enabled Receivers and those with senders, with their senders and series"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Escalations"
-msgstr "Ímeèlì Ìgbéga Ìṣòro"
-
-#: includes/dashboard.php
-msgid "Event"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graph Coverage"
-msgstr "Àdàkọ Gíráàfù"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graph Creation"
-msgstr "Àdàkọ Gíráàfù"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Graphed"
-msgstr "Ti Ní Gíráàfù"
-
-#: includes/dashboard.php stream_templates.php
-msgid "Graphs"
-msgstr "Àwọn Gíráàfù"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graphs created"
-msgstr "Àdàkọ Gíráàfù"
-
-#: includes/dashboard.php
-msgid "Graphs created from Stream data, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graphs per Graph Template"
-msgstr "Àdàkọ Gíráàfù"
-
-#: includes/dashboard.php stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
-
-#: includes/dashboard.php
-msgid "How long each Stream poller cycle took, all Data Collectors"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#, fuzzy
-msgid "Ignored Data Source"
-msgstr "Àwọn Orísun Dátà Ìṣàn"
-
-#: includes/dashboard.php
-msgid "In Timespan"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Last 24 Hours"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Last Data"
-msgstr "Kò Sí Dátà"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Last Run Time"
-msgstr "Ìgbà Tí A Gbà Kẹ́yìn"
-
-#: includes/dashboard.php
-#, php-format
-msgid "Last cycle %s ago"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late Batches"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late and Discarded Data"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Hand"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Rule"
-msgstr ""
-
-#: includes/dashboard.php stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Moved"
-msgstr "Sún Sí Òkè"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Moves"
-msgstr "Sún Sí Òkè"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Need Attention"
-msgstr "Ó Nílò Àkíyèsí"
-
-#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
-#: stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Kò ṣẹlẹ̀ rí"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Never Received"
-msgstr "A Kò Gbà Rí"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Device"
-msgstr "Kò Sí Ẹ̀rọ"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Graph Template"
-msgstr "Kò Sí Àdàkọ Gíráàfù"
-
-#: includes/dashboard.php
-msgid "No Receivers are enabled."
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "No Stream Devices yet."
-msgstr "Kò Sí Òfin Ẹ̀rọ Ìṣàn"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "No Stream data sources yet."
-msgstr "Kò Sí Orísun Dátà Ìṣàn"
-
-#: includes/dashboard.php
-msgid "No history yet; the Stream poller records it every polling cycle."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No senders yet."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No series stored yet."
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Not Checked Yet"
-msgstr "A Kò Tíì Ṣàyẹ̀wò Rẹ̀"
-
-#: includes/dashboard.php
-msgid "Off"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "On"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Open in a dialog"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Other"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Over 1 Hour"
-msgstr "Wákàtí 1"
-
-#: includes/dashboard.php
-msgid "Overview"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "Olùpèsè"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "Provider %d"
-msgstr "Olùpèsè"
-
-#: includes/dashboard.php stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "Olùgbà"
+#| msgid "Stream Providers"
+msgid "Stream Poller"
+msgstr "Àwọn Olùpèsè Ìṣàn"
 
 #: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
 msgid "Receivers"
@@ -547,99 +159,12 @@ msgstr "Àwọn Olùgbà"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Receivers Up"
-msgstr "Àwọn Olùgbà"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Receiving"
-msgstr "Ń Gbà"
-
-#: includes/dashboard.php
-msgid "Recovering"
-msgstr ""
-
-#: includes/dashboard.php stream_api_keys.php
-msgid "Refresh"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Refresh all cards"
-msgstr "Ṣètò/Sọ Àwọn Àlẹ̀mọ́ Dọ̀tun"
-
-#: includes/dashboard.php
-msgid "Remove from page"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Resolved"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Run Time"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php
-msgid "Running"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Sender Freshness"
-msgstr "Olùfiránṣẹ́"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Sender Intervals"
-msgstr "Àlàfo-àkókò"
-
-#: includes/dashboard.php stream_rules.php
-#, fuzzy
-msgid "Senders"
-msgstr "Olùfiránṣẹ́"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders Linked to Existing Devices"
-msgstr "So mọ́ Ẹ̀rọ tó wà tẹ́lẹ̀"
-
-#: includes/dashboard.php
-#, fuzzy
+#| msgid "Stream Providers"
 msgid "Senders by Provider"
 msgstr "Àwọn Olùpèsè Ìṣàn"
 
 #: includes/dashboard.php
-msgid "Senders by how long ago their data last arrived"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders of the provider per Receiver"
-msgstr "Orúkọ Olùgbà Ìṣàn yìí."
-
-#: includes/dashboard.php
-msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders per provider"
-msgstr "Àwọn Olùpèsè Ìṣàn"
-
-#: includes/dashboard.php
-msgid "Senders that reported in the last five minutes, and their series without a Device"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders with the most metrics"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders, Stream Devices, series and data sources now"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Series"
+msgid "Series by Transport"
 msgstr ""
 
 #: includes/dashboard.php
@@ -648,45 +173,172 @@ msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Series Without a Device"
-msgstr "So Olùfiránṣẹ́ %s mọ́ Ẹ̀rọ kan"
+#| msgid "Enable Device Automation"
+msgid "Device Automation"
+msgstr "Mú Ìṣiṣẹ́ Aládàáṣe Ẹ̀rọ Ṣiṣẹ́"
 
 #: includes/dashboard.php
-msgid "Series by Transport"
+#, fuzzy
+#| msgid "Classes"
+msgid "Top Classes"
+msgstr "Àwọn Ìpínsísọ̀rí"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Top Senders"
+msgstr "Olùfiránṣẹ́"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Creation"
+msgstr "Àdàkọ Gíráàfù"
+
+#: includes/dashboard.php setup.php
+msgid "Data Collectors"
+msgstr "Àwọn Olùkójọpọ̀ Dátà"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector Events"
+msgstr "Ipò Olùkójọ Dátà"
+
+#: includes/dashboard.php
+msgid "Late and Discarded Data"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Series updated in the last five minutes, per provider"
+#, fuzzy, php-format
+#| msgid "Provider"
+msgid "Provider %d"
+msgstr "Olùpèsè"
+
+#: includes/dashboard.php stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: includes/dashboard.php stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: includes/dashboard.php stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: includes/dashboard.php stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: includes/dashboard.php includes/functions.php
+msgid "Up"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Show less"
+msgid "Recovering"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Show more"
+#, fuzzy
+#| msgid "Move Down"
+msgid "Down"
+msgstr "Sún Sí Ìsàlẹ̀"
+
+#: includes/dashboard.php
+msgid "Unknown"
 msgstr ""
+
+#: includes/dashboard.php includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "Àìṣiṣẹ́"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "Under 1 Minute"
+msgstr "Ìṣẹ́jú %d"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "1 to 5 Minutes"
+msgstr "Ìṣẹ́jú %d"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 to 15 Minutes"
+msgstr "Ìṣẹ́jú %d"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "15 to 60 Minutes"
+msgstr "Ìṣẹ́jú %d"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Over 1 Hour"
+msgstr "Wákàtí 1"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Graphed"
+msgstr "Ti Ní Gíráàfù"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Template Not Associated"
+msgstr "Àdàkọ Kò So Pọ̀"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Graph Template"
+msgstr "Kò Sí Àdàkọ Gíráàfù"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "Àwọn Orísun Dátà Ìṣàn"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Device"
+msgstr "Kò Sí Ẹ̀rọ"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Not Checked Yet"
+msgstr "A Kò Tíì Ṣàyẹ̀wò Rẹ̀"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Receiving"
+msgstr "Ń Gbà"
 
 #: includes/dashboard.php stream_data_sources.php
 msgid "Silent"
 msgstr "Ó Dákẹ́"
 
-#: includes/dashboard.php
-#, fuzzy
-msgid "Silent Data Sources"
-msgstr "Àwọn Orísun Dátà Ìṣàn"
+#: includes/dashboard.php stream_data_sources.php
+msgid "Never Received"
+msgstr "A Kò Gbà Rí"
 
-#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
-#, fuzzy
-msgid "Status"
-msgstr "StatsD"
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Down"
+msgstr "Ẹ̀rọ Kò Ṣiṣẹ́"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Disabled"
+msgstr "A Ti Dá Ẹ̀rọ Dúró"
 
 #: includes/dashboard.php
-msgid "Stored Series"
+msgid "Senders, Stream Devices, series and data sources now"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Stored series by data source type, and by sender interval"
+msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders by how long ago their data last arrived"
 msgstr ""
 
 #: includes/dashboard.php
@@ -694,85 +346,80 @@ msgid "Stored series by whether a Graph Template graphs them"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Stored series per transport"
-msgstr ""
-
-#: includes/dashboard.php stream_devices.php
-msgid "Stream Devices"
-msgstr "Àwọn Ẹ̀rọ Ìṣàn"
-
-#: includes/dashboard.php
-msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgid "Stream data sources by whether values still arrive, all providers"
 msgstr ""
 
 #: includes/dashboard.php
-#, fuzzy
-msgid "Stream Devices up and down"
-msgstr "A Kò Rí Ẹ̀rọ Ìṣàn Kankan"
+msgid "Series updated in the last five minutes, per provider"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders that reported in the last five minutes, and their series without a Device"
+msgstr ""
 
 #: includes/dashboard.php
 msgid "Stream Devices up and down after each Stream poller cycle, all providers"
 msgstr ""
 
 #: includes/dashboard.php
+msgid "How long each Stream poller cycle took, all Data Collectors"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Enabled Receivers and those with senders, with their senders and series"
+msgstr ""
+
+#: includes/dashboard.php
 #, fuzzy
-msgid "Stream Poller"
+#| msgid "The name of this Stream Receiver."
+msgid "Senders of the provider per Receiver"
+msgstr "Orúkọ Olùgbà Ìṣàn yìí."
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders per provider"
 msgstr "Àwọn Olùpèsè Ìṣàn"
 
 #: includes/dashboard.php
-msgid "Stream data sources by whether values still arrive, all providers"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Template Not Associated"
-msgstr "Àdàkọ Kò So Pọ̀"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Time"
-msgstr "Àkókò Ìparí"
-
-#: includes/dashboard.php
-msgid "Timespan"
+msgid "Stored series per transport"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "To"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Top Classes"
-msgstr "Àwọn Ìpínsísọ̀rí"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Top Senders"
-msgstr "Olùfiránṣẹ́"
-
-#: includes/dashboard.php stream_providers.php
-msgid "UDP"
-msgstr "UDP"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Under 1 Minute"
-msgstr "Ìṣẹ́jú %d"
-
-#: includes/dashboard.php
-msgid "Unknown"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php
-msgid "Up"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Values Discarded"
+msgid "Stored series by data source type, and by sender interval"
 msgstr ""
 
 #: includes/dashboard.php
 msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Classes with the most series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders with the most metrics"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Graphs created from Stream data, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Data Collector moves, escalations and their resolution, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Batches that arrived late and values thrown away, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s, per %s"
 msgstr ""
 
 #: includes/dashboard.php
@@ -784,54 +431,451 @@ msgstr ""
 msgid "being counted"
 msgstr ""
 
+#: includes/dashboard.php stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "Olùfiránṣẹ́"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Down"
+msgstr "Ẹ̀rọ Kò Ṣiṣẹ́"
+
+#: includes/dashboard.php
+msgid "Stored Series"
+msgstr ""
+
+#: includes/dashboard.php stream_templates.php
+msgid "Graphs"
+msgstr "Àwọn Gíráàfù"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Silent Data Sources"
+msgstr "Àwọn Orísun Dátà Ìṣàn"
+
 #: includes/dashboard.php
 #, php-format
-msgid "min %s s, avg %s s, max %s s"
+msgid "%s of %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Receivers"
+msgid "Receivers Up"
+msgstr "Àwọn Olùgbà"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Device Rules"
+msgid "No Stream Devices yet."
+msgstr "Kò Sí Òfin Ẹ̀rọ Ìṣàn"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Attached to Polled Devices"
+msgid "Attached Polled Devices: %s"
+msgstr "Tí A So Mọ́ Àwọn Ẹ̀rọ Tí A Ń Ṣàyẹ̀wò"
+
+#: includes/dashboard.php
+msgid "No senders yet."
 msgstr ""
 
 #: includes/dashboard.php
 msgid "within 5 minutes"
 msgstr ""
 
-#: includes/dashboard_data.php
-msgid "Last 30 Days"
+#: includes/dashboard.php
+msgid "No series stored yet."
 msgstr ""
 
-#: includes/dashboard_data.php
+#: includes/dashboard.php
 #, fuzzy
-msgid "Last 6 Hours"
-msgstr "Wákàtí %d"
+#| msgid "No Stream Data Sources"
+msgid "No Stream data sources yet."
+msgstr "Kò Sí Orísun Dátà Ìṣàn"
+
+#: includes/dashboard.php
+msgid "No history yet; the Stream poller records it every polling cycle."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link Sender %s to a Device"
+msgid "Series Without a Device"
+msgstr "So Olùfiránṣẹ́ %s mọ́ Ẹ̀rọ kan"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Devices Found"
+msgid "Stream Devices up and down"
+msgstr "A Kò Rí Ẹ̀rọ Ìṣàn Kankan"
+
+#: includes/dashboard.php
+msgid "Run Time"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "min %s s, avg %s s, max %s s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Average run time"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Data Collector"
+msgid "Data Collector %d"
+msgstr "Olùkójọ Dátà"
+
+#: includes/dashboard.php
+#, php-format
+msgid "Last cycle %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Data Collector"
+msgstr "Olùkójọ Dátà"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Run Time"
+msgstr "Ìgbà Tí A Gbà Kẹ́yìn"
+
+#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: includes/dashboard.php
+msgid "No Receivers are enabled."
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Olùgbà"
+
+#: includes/dashboard.php
+msgid "Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Data"
+msgstr "Kò Sí Dátà"
+
+#: includes/dashboard.php
+msgid "Other"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Interval"
+msgid "Sender Intervals"
+msgstr "Àlàfo-àkókò"
+
+#: includes/dashboard.php
+msgid "Off"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "On"
+msgstr ""
+
+#: includes/dashboard.php setup.php stream_devices.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "Àwọn Ẹ̀rọ"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Attached"
+msgid "Attach"
+msgstr "Ti So Mọ́"
+
+#: includes/dashboard.php setup.php
+msgid "Device Rules"
+msgstr "Àwọn Òfin Ẹ̀rọ"
+
+#: includes/dashboard.php
+msgid "Devices created this hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Rule"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Hand"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Ambiguous"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Detached"
+msgstr "Ti Tú Kúrò"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link to an existing Device"
+msgid "Senders Linked to Existing Devices"
+msgstr "So mọ́ Ẹ̀rọ tó wà tẹ́lẹ̀"
+
+#: includes/dashboard.php
+msgid "(none)"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s series, %s senders"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s metrics, %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Graphed"
+msgstr "A Ti Dá Ẹ̀rọ Dúró"
+
+#: includes/dashboard.php
+msgid "Last 24 Hours"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "In Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs created"
+msgstr "Àdàkọ Gíráàfù"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs per Graph Template"
+msgstr "Àdàkọ Gíráàfù"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collectors Receiving"
+msgstr "Ipò Olùkójọ Dátà"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Moving"
+msgstr "Ẹ̀rọ Kò Ṣiṣẹ́"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Needs Attention"
+msgid "Need Attention"
+msgstr "Ó Nílò Àkíyèsí"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Sender"
+msgid "%s senders"
+msgstr "Olùfiránṣẹ́"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moves"
+msgstr "Sún Sí Òkè"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Escalation Email"
+msgid "Escalations"
+msgstr "Ímeèlì Ìgbéga Ìṣòro"
+
+#: includes/dashboard.php
+msgid "Resolved"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector events"
+msgstr "Ipò Olùkójọ Dátà"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moved"
+msgstr "Sún Sí Òkè"
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "Ẹ̀rọ"
+
+#: includes/dashboard.php
+msgid "Event"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Timeout"
+msgid "Time"
+msgstr "Àkókò Ìparí"
+
+#: includes/dashboard.php
+msgid "To"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Match"
+msgid "Batches"
+msgstr "Ìbámu"
+
+#: includes/dashboard.php
+msgid "Late Batches"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Values Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of batches arrived late"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Details"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Kò ṣẹlẹ̀ rí"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "Ìṣẹ́jú %d"
+
+#: includes/dashboard.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "Ìṣẹ́jú %d"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Olùpèsè"
+
+#: includes/dashboard.php includes/functions.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_templates.php
+msgid "All"
+msgstr "Gbogbo"
+
+#: includes/dashboard.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add Card"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add a card..."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Set/Refresh Filters"
+msgid "Refresh all cards"
+msgstr "Ṣètò/Sọ Àwọn Àlẹ̀mọ́ Dọ̀tun"
 
 #: includes/dashboard_data.php
 #, fuzzy
-msgid "Last Day"
-msgstr "Iye Tó Kẹ́yìn"
-
-#: includes/dashboard_data.php
-#, fuzzy
+#| msgid "1 Hour"
 msgid "Last Hour"
 msgstr "Wákàtí 1"
 
 #: includes/dashboard_data.php
 #, fuzzy
+#| msgid "%d Hours"
+msgid "Last 6 Hours"
+msgstr "Wákàtí %d"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "Last Sample"
+msgid "Last Day"
+msgstr "Iye Tó Kẹ́yìn"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Week"
 msgid "Last Week"
 msgstr "Ọ̀sẹ̀ 1"
 
-#: includes/functions.php stream_receivers.php
-#, php-format
-msgid "A %s receiver cannot use the %s Authentication Method."
+#: includes/dashboard_data.php
+msgid "Last 30 Days"
 msgstr ""
 
-#: includes/functions.php
-msgid "A receiver may not use the default guest/guest credentials."
-msgstr ""
-
-#: includes/functions.php
-msgid "A receiver using a User Name and Password needs both before it accepts data."
-msgstr ""
-
-#: includes/functions.php
-msgid "A receiver using an API Key needs the API Key before it accepts data."
+#: includes/functions.php includes/status.php stream_api_keys.php
+msgid "None"
 msgstr ""
 
 #: includes/functions.php stream_api_keys.php stream_receivers.php
@@ -839,11 +883,36 @@ msgid "API Key"
 msgstr ""
 
 #: includes/functions.php
-msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+#, fuzzy
+#| msgid "User Password"
+msgid "User Name and Password"
+msgstr "Ọ̀rọ̀-ìgbaniwọlé Olùlò"
+
+#: includes/functions.php stream_receivers.php
+#, php-format
+msgid "A %s receiver cannot use the %s Authentication Method."
 msgstr ""
 
 #: includes/functions.php
-msgid "Blocked"
+msgid "A receiver using an API Key needs the API Key before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver using a User Name and Password needs both before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver may not use the default guest/guest credentials."
+msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+#| msgid "Silent"
+msgid "Set"
+msgstr "Ó Dákẹ́"
+
+#: includes/functions.php
+msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_data_sources.php stream_devices.php
@@ -853,7 +922,7 @@ msgid "Clear"
 msgstr "Nu Kúrò"
 
 #: includes/functions.php
-msgid "Clear the stored value"
+msgid "Not Set"
 msgstr ""
 
 #: includes/functions.php
@@ -861,27 +930,33 @@ msgid "Device Automation is off, so new senders do not become Devices and Device
 msgstr ""
 
 #: includes/functions.php
+msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php
 msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
 msgstr ""
 
 #: includes/functions.php
-msgid "Missing Library"
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Provider Disabled"
+msgstr "A Ti Dá Ẹ̀rọ Dúró"
+
+#: includes/functions.php
+msgid "Blocked"
 msgstr ""
 
 #: includes/functions.php
-msgid "Needs php-amqplib/php-amqplib.  See the Stream plugin README."
+msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
 msgstr ""
 
 #: includes/functions.php
-msgid "Needs php-mqtt/client, which Cacti 1.2.32 and later include."
-msgstr ""
-
-#: includes/functions.php includes/status.php stream_api_keys.php
-msgid "None"
+msgid "Standby"
 msgstr ""
 
 #: includes/functions.php
-msgid "Not Responding"
+msgid "The web server receives its streams, so it is up while the web server is."
 msgstr ""
 
 #: includes/functions.php
@@ -889,7 +964,11 @@ msgid "Not Running"
 msgstr ""
 
 #: includes/functions.php
-msgid "Not Set"
+msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Responding"
 msgstr ""
 
 #: includes/functions.php
@@ -901,37 +980,6 @@ msgstr ""
 #, php-format
 msgid "Process %s, running since %s."
 msgstr ""
-
-#: includes/functions.php
-#, fuzzy
-msgid "Provider Disabled"
-msgstr "A Ti Dá Ẹ̀rọ Dúró"
-
-#: includes/functions.php
-#, fuzzy
-msgid "Set"
-msgstr "Ó Dákẹ́"
-
-#: includes/functions.php
-msgid "Standby"
-msgstr ""
-
-#: includes/functions.php
-msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
-msgstr ""
-
-#: includes/functions.php
-msgid "The web server receives its streams, so it is up while the web server is."
-msgstr ""
-
-#: includes/functions.php
-msgid "Turn it on under Settings > Stream."
-msgstr ""
-
-#: includes/functions.php
-#, fuzzy
-msgid "User Name and Password"
-msgstr "Ọ̀rọ̀-ìgbaniwọlé Olùlò"
 
 #: includes/install.php
 #, php-format
@@ -946,18 +994,9 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
-#: includes/intropage.php setup.php stream_dashboard.php
-#, fuzzy
-msgid "Data Streams Dashboard"
-msgstr "Àwọn Ìṣàn Dátà"
-
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of the Data Streams Dashboard."
-msgstr ""
-
-#: includes/intropage.php
-msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
 msgstr ""
 
 #: includes/intropage.php
@@ -965,13 +1004,23 @@ msgid "This Data Streams panel is no longer available."
 msgstr ""
 
 #: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
+msgstr ""
+
+#: includes/intropage.php setup.php stream_dashboard.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams Dashboard"
+msgstr "Àwọn Ìṣàn Dátà"
+
+#: includes/intropage.php
 msgid "You need the Data Stream Administration permission to view this panel."
 msgstr ""
 
-#: includes/status.php
+#: includes/status.php stream_receivers.php
 #, php-format
-msgid "%d Days"
-msgstr "Ọjọ́ %d"
+msgid "%d Minute"
+msgstr "Ìṣẹ́jú %d"
 
 #: includes/status.php
 #, php-format
@@ -983,23 +1032,6 @@ msgstr "Wákàtí %d"
 msgid "%d Hours"
 msgstr "Wákàtí %d"
 
-#: includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minute"
-msgstr "Ìṣẹ́jú %d"
-
-#: includes/status.php
-msgid "1 Day"
-msgstr "Ọjọ́ 1"
-
-#: includes/status.php
-msgid "1 Hour"
-msgstr "Wákàtí 1"
-
-#: includes/status.php
-msgid "1 Week"
-msgstr "Ọ̀sẹ̀ 1"
-
 #: includes/status.php
 msgid "And - Down when its Stream data is silent"
 msgstr ""
@@ -1008,78 +1040,140 @@ msgstr ""
 msgid "Or - Up while its Stream data arrives"
 msgstr ""
 
-#: setup.php
-msgid "(edit)"
-msgstr "(ṣàtúnṣe)"
+#: includes/status.php
+msgid "1 Hour"
+msgstr "Wákàtí 1"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "Ọjọ́ 1"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "Ọjọ́ %d"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "Ọ̀sẹ̀ 1"
 
 #: setup.php
-msgid "(save)"
-msgstr "(fipamọ́)"
+msgid "Data Stream Administration"
+msgstr "Ìṣàkóso Ìṣàn Dátà"
 
 #: setup.php
-msgid "(view)"
-msgstr "(wò)"
+msgid "Data Collection"
+msgstr "Ìkójọpọ̀ Dátà"
 
 #: setup.php
-msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
-msgstr "Ẹ̀rọ tí ó bá ṣípò ní iye ìgbà yìí láàrin ọjọ́ kan yóò dẹ́kun ṣíṣípò yóò sì nílò àkíyèsí, nítorí olùfiránṣẹ́ rẹ̀ ń yí Àwọn Olùkójọpọ̀ Dátà padà ṣáá."
+msgid "Dashboard"
+msgstr ""
 
 #: setup.php
-msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
-msgstr "Ẹ̀rọ Ìṣàn jẹ́ ti Olùkójọ Dátà tí Olùgbà Ìṣàn rẹ̀ ń gba dátà rẹ̀, a kò sì lè fi ọwọ́ ṣí i nípò.  Nígbà tí olùfiránṣẹ́ rẹ̀ bá bẹ̀rẹ̀ sí í fi ránṣẹ́ sí Olùkójọ Dátà mìíràn, ṣí Ẹ̀rọ náà lọ síbẹ̀.  Yọ àmì kúrò kí a lè sàmì sí irú Àwọn Ẹ̀rọ bẹ́ẹ̀ ní Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ dípò bẹ́ẹ̀."
+msgid "Data Streams"
+msgstr "Àwọn Ìṣàn Dátà"
+
+#: setup.php stream_providers.php
+msgid "Providers"
+msgstr "Àwọn Olùpèsè"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Àwọn Orísun Dátà"
+
+#: setup.php stream_templates.php
+msgid "Templates"
+msgstr "Àwọn Àdàkọ"
 
 #: setup.php
 #, fuzzy
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
-msgstr "Ẹ̀rọ Ìṣàn kò ṣiṣẹ́ nígbà tí dátà kankan kò bá ti dé láti ọ̀dọ̀ rẹ̀ fún àkókò tó gùn tó èyí.  Ẹ̀rọ kọ̀ọ̀kan lè yí i padà fún ara rẹ̀.  Gẹ́gẹ́ bí ti Àwọn Ẹ̀rọ tí a ń ṣàyẹ̀wò, Iye Ìkùnà Ping àti Ìmúpadàbọ̀sípò lábẹ́ Àwọn Ètò > Olùṣàyẹ̀wò yóò lò, àyẹ̀wò kan ní àyíká ìṣàyẹ̀wò kọ̀ọ̀kan."
+#| msgid "Device Rules"
+msgid "Device Metrics"
+msgstr "Àwọn Òfin Ẹ̀rọ"
 
 #: setup.php
 #, fuzzy
-msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
-msgstr "Ẹ̀rọ Ìṣàn kò ṣiṣẹ́ nígbà tí dátà kankan kò bá ti dé láti ọ̀dọ̀ rẹ̀ fún àkókò tó gùn tó èyí.  Lórí Ẹ̀rọ tí a ń ṣàyẹ̀wò tí àwọn olùfiránṣẹ́ tún ń fún ní dátà, àwọn orísun dátà wọn yóò dákẹ́ lẹ́yìn àkókò yìí, èyí tí thold ń fihàn gẹ́gẹ́ bí àìsí; olùṣàyẹ̀wò ṣì ni ó ń pinnu bóyá Ẹ̀rọ náà ń ṣiṣẹ́."
-
-#: setup.php
-#, fuzzy
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
-msgstr "Olùfiránṣẹ́ tuntun tí orúkọ rẹ̀ bá Ẹ̀rọ kan tí kì í ṣe Ẹ̀rọ Ìṣàn mu, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry, yóò tọ́jú dátà rẹ̀ sórí Ẹ̀rọ náà dípò Ẹ̀rọ Ìṣàn tirẹ̀.  Ẹ̀rọ náà yóò pa Àwòkọ Ẹ̀rọ rẹ̀, ọ̀nà wíwà rẹ̀ àti Olùkójọ Dátà rẹ̀ mọ́, yóò sì gba àwọn ìbéèrè dátà ti Àwòkọ Ẹ̀rọ olùfiránṣẹ́ náà.  Orúkọ olùgbàlejò tàbí Orúkọ Ètò SNMP tún bá a mu gẹ́gẹ́ bí apá àkọ́kọ́ orúkọ kíkún.  Nígbà tí Àwọn Ẹ̀rọ mélòó kan bá bá a mu, a kò yan èyíkéyìí.  Àwọn Òfin Ẹ̀rọ lè so àwọn olùfiránṣẹ́ mọ́ nípasẹ̀ orúkọ mìíràn."
+#| msgid "Metrics"
+msgid "All Metrics"
+msgstr "Àwọn Ìwọ̀n"
 
 #: setup.php
 msgid "API Keys"
 msgstr ""
 
 #: setup.php
+msgid "System Administration"
+msgstr "Ìṣàkóso Ètò"
+
+#: setup.php stream_providers.php
+msgid "Stream Providers"
+msgstr "Àwọn Olùpèsè Ìṣàn"
+
+#: setup.php
+msgid "(view)"
+msgstr "(wò)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(fipamọ́)"
+
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "Àwọn Orísun Dátà Ìṣàn"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "Àwọn Òfin Ẹ̀rọ Ìṣàn"
+
+#: setup.php
+msgid "(edit)"
+msgstr "(ṣàtúnṣe)"
+
+#: setup.php
 msgid "Actions"
 msgstr "Àwọn Ìgbésẹ̀"
 
-#: setup.php
+#: setup.php stream_metrics.php
 #, fuzzy
-msgid "All Metrics"
-msgstr "Àwọn Ìwọ̀n"
+#| msgid "Stream Device Rules"
+msgid "Stream Device Metrics"
+msgstr "Àwọn Òfin Ẹ̀rọ Ìṣàn"
 
 #: setup.php stream_metrics_inbound.php
 #, fuzzy
+#| msgid "Stream Metrics"
 msgid "All Stream Metrics"
 msgstr "Àwọn Ìwọ̀n Ìṣàn"
 
-#: setup.php
-msgid "Attach to Existing Devices"
-msgstr "So mọ́ Àwọn Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
+#: setup.php stream_api_keys.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream API Keys"
+msgstr "Àwọn Olùpèsè Ìṣàn"
+
+#: setup.php stream_receivers.php
+msgid "Stream Receivers"
+msgstr "Àwọn Olùgbà Ìṣàn"
 
 #: setup.php
-msgid "By Hostname or Address"
-msgstr "Nípasẹ̀ Orúkọ Olùgbàlejò tàbí Àdírẹ́sì"
+msgid "Stream Settings"
+msgstr "Àwọn Ètò Ìṣàn"
 
 #: setup.php
-msgid "By Hostname, Address, Description or SNMP System Name"
-msgstr "Nípasẹ̀ Orúkọ Olùgbàlejò, Àdírẹ́sì, Àpèjúwe tàbí Orúkọ Ètò SNMP"
+msgid "Enable Device Automation"
+msgstr "Mú Ìṣiṣẹ́ Aládàáṣe Ẹ̀rọ Ṣiṣẹ́"
 
 #: setup.php
-msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
-msgstr "Àwọn àdírẹ́sì ímeèlì tí a fi kọ́mà yà sọ́tọ̀ tí a ó sọ fún nígbà tí Ẹ̀rọ Ìṣàn bá nílò àkíyèsí, bí olùfiránṣẹ́ tí ń fi ránṣẹ́ sí Olùkójọ Dátà méjì lẹ́ẹ̀kan náà.  Fi sílẹ̀ ní òfo láti kọ ọ́ sínú log nìkan."
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Tí o bá fẹ́ kí a fi Àwọn Ẹ̀rọ Ìṣàn kún Cacti, sàmì sí àpótí ìṣàmì yìí.  Àwọn Ìṣàn Dátà > Àwọn Òfin Ẹ̀rọ ló ń pinnu Àwòkọ Ẹ̀rọ, Ibùdó, Ibi Tí Ó Wà àti àwọn iye mìíràn ti Àwọn Ẹ̀rọ tuntun, tàbí kí wọ́n fojú fo àwọn olùfiránṣẹ́."
 
 #: setup.php
-msgid "Create Duplicate Interface Graphs"
-msgstr "Ṣẹ̀dá Àwọn Àwòrán Interface Àdàkọ"
+msgid "Maximum New Devices per Hour"
+msgstr ""
+
+#: setup.php
+msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgstr ""
 
 #: setup.php
 msgid "Create Graphs from Stream Data"
@@ -1090,119 +1184,99 @@ msgid "Create a Device's graphs once the data they show arrives, whatever its De
 msgstr "Ṣẹ̀dá àwọn àwòrán Ẹ̀rọ kan ní kété tí dátà tí wọ́n ń fihàn bá dé, láìka ohun tí Àwòkọ Ẹ̀rọ rẹ̀ tò sí: àwòrán Dátà Ìṣàn nígbà tí a bá ti gba pápá kan láti ọ̀kọ̀ọ̀kan àwọn orísun dátà rẹ̀, àti àwọn àwòrán Ìbéèrè Dátà Ìṣàn fún àpẹẹrẹ kọ̀ọ̀kan tí ó ń jábọ̀.  A kì í tún ṣẹ̀dá àwòrán tí a ti parẹ́.  Olùkójọpọ̀ Ìṣàn ni ó ń ṣẹ̀dá wọn lórí olupin àkọ́kọ́, ọgọọgọ́rùn-ún díẹ̀ Ẹ̀rọ fún àyíká ìkójọpọ̀ kọ̀ọ̀kan."
 
 #: setup.php
-msgid "Dashboard"
-msgstr ""
-
-#: setup.php
-msgid "Data Collection"
-msgstr "Ìkójọpọ̀ Dátà"
-
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "Àwọn Orísun Dátà"
-
-#: setup.php
-msgid "Data Stream Administration"
-msgstr "Ìṣàkóso Ìṣàn Dátà"
-
-#: setup.php
-msgid "Data Streams"
-msgstr "Àwọn Ìṣàn Dátà"
+msgid "Keep Latest Metric Values"
+msgstr "Pa Àwọn Iye Ìwọ̀n Tuntun Jùlọ Mọ́"
 
 #: setup.php
 #, fuzzy
-msgid "Device Metrics"
-msgstr "Àwọn Òfin Ẹ̀rọ"
+#| msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "A ń pa iye tuntun jùlọ ti ìwọ̀n kọ̀ọ̀kan mọ́ fún àwọn ojú-ewé Àwọn Ẹ̀rọ, Àwọn Ìwọ̀n àti ìbéèrè dátà.  A ń yọ àwọn iye tí ó dẹ́kun dídé kúrò lẹ́yìn àkókò yìí.  Àpẹẹrẹ Ìbéèrè Dátà Ìṣàn kan tí ó dẹ́kun jíjábọ̀ yóò pàdánù àtọ́ka rẹ̀ nígbà náà, àwọn àwòrán rẹ̀ yóò sì di aláìní-òbí, gẹ́gẹ́ bí ó ti ń ṣẹlẹ̀ nígbà tí àtọ́ka SNMP kan bá pòórá."
 
 #: setup.php
-msgid "Enable Device Automation"
-msgstr "Mú Ìṣiṣẹ́ Aládàáṣe Ẹ̀rọ Ṣiṣẹ́"
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "Fi Àwọn Iye Ìṣàn Lé Àwọn Àfikún Àlà (Threshold) Lọ́wọ́"
 
 #: setup.php
-msgid "Escalation Email"
-msgstr "Ímeèlì Ìgbéga Ìṣòro"
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Fi gbogbo iye tí a kọ sí orísun dátà Ìṣàn kan lé àwọn àfikún tí ń ka àwọn iye tí a ṣàyẹ̀wò lọ́wọ́, bí thold, gẹ́gẹ́ bí olùṣàyẹ̀wò Cacti ti ń ṣe.  Yọ àmì kúrò láti dín iṣẹ́ kù lórí àwọn ètò tí ọwọ́ wọn dí tí kò ní irú àwọn àfikún bẹ́ẹ̀."
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Àkókò Ìparí Àìṣiṣẹ́ Ẹ̀rọ Ìṣàn"
+
+#: setup.php
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
+msgstr "Ẹ̀rọ Ìṣàn kò ṣiṣẹ́ nígbà tí dátà kankan kò bá ti dé láti ọ̀dọ̀ rẹ̀ fún àkókò tó gùn tó èyí.  Ẹ̀rọ kọ̀ọ̀kan lè yí i padà fún ara rẹ̀.  Gẹ́gẹ́ bí ti Àwọn Ẹ̀rọ tí a ń ṣàyẹ̀wò, Iye Ìkùnà Ping àti Ìmúpadàbọ̀sípò lábẹ́ Àwọn Ètò > Olùṣàyẹ̀wò yóò lò, àyẹ̀wò kan ní àyíká ìṣàyẹ̀wò kọ̀ọ̀kan."
 
 #: setup.php
 msgid "Existing Devices"
 msgstr "Àwọn Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
 
 #: setup.php
-msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
-msgstr "Fi gbogbo iye tí a kọ sí orísun dátà Ìṣàn kan lé àwọn àfikún tí ń ka àwọn iye tí a ṣàyẹ̀wò lọ́wọ́, bí thold, gẹ́gẹ́ bí olùṣàyẹ̀wò Cacti ti ń ṣe.  Yọ àmì kúrò láti dín iṣẹ́ kù lórí àwọn ètò tí ọwọ́ wọn dí tí kò ní irú àwọn àfikún bẹ́ẹ̀."
+msgid "Attach to Existing Devices"
+msgstr "So mọ́ Àwọn Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
 
 #: setup.php
-msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
-msgstr ""
-
-#: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
-msgstr "Tí o bá fẹ́ kí a fi Àwọn Ẹ̀rọ Ìṣàn kún Cacti, sàmì sí àpótí ìṣàmì yìí.  Àwọn Ìṣàn Dátà > Àwọn Òfin Ẹ̀rọ ló ń pinnu Àwòkọ Ẹ̀rọ, Ibùdó, Ibi Tí Ó Wà àti àwọn iye mìíràn ti Àwọn Ẹ̀rọ tuntun, tàbí kí wọ́n fojú fo àwọn olùfiránṣẹ́."
-
-#: setup.php
-msgid "Keep Latest Metric Values"
-msgstr "Pa Àwọn Iye Ìwọ̀n Tuntun Jùlọ Mọ́"
-
-#: setup.php
-msgid "Maximum New Devices per Hour"
-msgstr ""
-
-#: setup.php
-msgid "Move Stream Devices Automatically"
-msgstr "Ṣípò Àwọn Ẹ̀rọ Ìṣàn Láìfọwọ́yí"
-
-#: setup.php
-msgid "Moves per Day"
-msgstr "Ìṣípò Lójúmọ́"
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
+msgstr "Olùfiránṣẹ́ tuntun tí orúkọ rẹ̀ bá Ẹ̀rọ kan tí kì í ṣe Ẹ̀rọ Ìṣàn mu, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry, yóò tọ́jú dátà rẹ̀ sórí Ẹ̀rọ náà dípò Ẹ̀rọ Ìṣàn tirẹ̀.  Ẹ̀rọ náà yóò pa Àwòkọ Ẹ̀rọ rẹ̀, ọ̀nà wíwà rẹ̀ àti Olùkójọ Dátà rẹ̀ mọ́, yóò sì gba àwọn ìbéèrè dátà ti Àwòkọ Ẹ̀rọ olùfiránṣẹ́ náà.  Orúkọ olùgbàlejò tàbí Orúkọ Ètò SNMP tún bá a mu gẹ́gẹ́ bí apá àkọ́kọ́ orúkọ kíkún.  Nígbà tí Àwọn Ẹ̀rọ mélòó kan bá bá a mu, a kò yan èyíkéyìí.  Àwọn Òfin Ẹ̀rọ lè so àwọn olùfiránṣẹ́ mọ́ nípasẹ̀ orúkọ mìíràn."
 
 #: setup.php
 msgid "Never, Only Stream Devices"
 msgstr "Kò sí ìgbà kankan, Àwọn Ẹ̀rọ Ìṣàn Nìkan"
 
 #: setup.php
-msgid "Pass Stream Values to Threshold Plugins"
-msgstr "Fi Àwọn Iye Ìṣàn Lé Àwọn Àfikún Àlà (Threshold) Lọ́wọ́"
+msgid "By Hostname or Address"
+msgstr "Nípasẹ̀ Orúkọ Olùgbàlejò tàbí Àdírẹ́sì"
 
-#: setup.php stream_providers.php
-msgid "Providers"
-msgstr "Àwọn Olùpèsè"
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "Nípasẹ̀ Orúkọ Olùgbàlejò, Àdírẹ́sì, Àpèjúwe tàbí Orúkọ Ètò SNMP"
+
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "Ṣẹ̀dá Àwọn Àwòrán Interface Àdàkọ"
+
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "Nígbà tí olùfiránṣẹ́ kan bá so mọ́ Ẹ̀rọ kan tí ó ti ní àwọn àwòrán interface SNMP, ìṣiṣẹ́ aládàáṣe yóò fi àwọn àwòrán interface olùfiránṣẹ́ náà sílẹ̀, èyí tí yóò tún wọn ṣe.  Wọ́n ṣì ń ṣàfikún àwọn ìbéèrè dátà wọn, nítorí náà a lè ṣẹ̀dá àwọn àwòrán náà ní ojú-ìwé Ṣẹ̀dá Àwọn Àwòrán.  Fi àmì sí i kí ìṣiṣẹ́ aládàáṣe ṣẹ̀dá wọn pẹ̀lú."
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Ṣípò Àwọn Ẹ̀rọ Ìṣàn Láìfọwọ́yí"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Ẹ̀rọ Ìṣàn jẹ́ ti Olùkójọ Dátà tí Olùgbà Ìṣàn rẹ̀ ń gba dátà rẹ̀, a kò sì lè fi ọwọ́ ṣí i nípò.  Nígbà tí olùfiránṣẹ́ rẹ̀ bá bẹ̀rẹ̀ sí í fi ránṣẹ́ sí Olùkójọ Dátà mìíràn, ṣí Ẹ̀rọ náà lọ síbẹ̀.  Yọ àmì kúrò kí a lè sàmì sí irú Àwọn Ẹ̀rọ bẹ́ẹ̀ ní Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ dípò bẹ́ẹ̀."
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "Ìṣípò Lójúmọ́"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Ẹ̀rọ tí ó bá ṣípò ní iye ìgbà yìí láàrin ọjọ́ kan yóò dẹ́kun ṣíṣípò yóò sì nílò àkíyèsí, nítorí olùfiránṣẹ́ rẹ̀ ń yí Àwọn Olùkójọpọ̀ Dátà padà ṣáá."
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "Ímeèlì Ìgbéga Ìṣòro"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Àwọn àdírẹ́sì ímeèlì tí a fi kọ́mà yà sọ́tọ̀ tí a ó sọ fún nígbà tí Ẹ̀rọ Ìṣàn bá nílò àkíyèsí, bí olùfiránṣẹ́ tí ń fi ránṣẹ́ sí Olùkójọ Dátà méjì lẹ́ẹ̀kan náà.  Fi sílẹ̀ ní òfo láti kọ ọ́ sínú log nìkan."
 
 #: setup.php
 msgid "Stream"
 msgstr "Ìṣàn"
 
-#: setup.php stream_api_keys.php
-#, fuzzy
-msgid "Stream API Keys"
-msgstr "Àwọn Olùpèsè Ìṣàn"
-
 #: setup.php
-msgid "Stream Availability"
-msgstr ""
-
-#: setup.php stream_data_sources.php
-msgid "Stream Data Sources"
-msgstr "Àwọn Orísun Dátà Ìṣàn"
-
-#: setup.php stream_rules.php
-msgid "Stream Device Down Timeout"
-msgstr "Àkókò Ìparí Àìṣiṣẹ́ Ẹ̀rọ Ìṣàn"
-
-#: setup.php stream_metrics.php
 #, fuzzy
-msgid "Stream Device Metrics"
-msgstr "Àwọn Òfin Ẹ̀rọ Ìṣàn"
-
-#: setup.php stream_rules.php
-msgid "Stream Device Rules"
-msgstr "Àwọn Òfin Ẹ̀rọ Ìṣàn"
-
-#: setup.php stream_providers.php
-msgid "Stream Providers"
-msgstr "Àwọn Olùpèsè Ìṣàn"
-
-#: setup.php stream_receivers.php
-msgid "Stream Receivers"
-msgstr "Àwọn Olùgbà Ìṣàn"
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
+msgstr "Ẹ̀rọ Ìṣàn kò ṣiṣẹ́ nígbà tí dátà kankan kò bá ti dé láti ọ̀dọ̀ rẹ̀ fún àkókò tó gùn tó èyí.  Lórí Ẹ̀rọ tí a ń ṣàyẹ̀wò tí àwọn olùfiránṣẹ́ tún ń fún ní dátà, àwọn orísun dátà wọn yóò dákẹ́ lẹ́yìn àkókò yìí, èyí tí thold ń fihàn gẹ́gẹ́ bí àìsí; olùṣàyẹ̀wò ṣì ni ó ń pinnu bóyá Ẹ̀rọ náà ń ṣiṣẹ́."
 
 #: setup.php
 #, php-format
@@ -1210,86 +1284,12 @@ msgid "Stream Setting (%s)"
 msgstr "Ètò Ìṣàn (%s)"
 
 #: setup.php
-msgid "Stream Settings"
-msgstr "Àwọn Ètò Ìṣàn"
-
-#: setup.php
-msgid "System Administration"
-msgstr "Ìṣàkóso Ètò"
-
-#: setup.php stream_templates.php
-msgid "Templates"
-msgstr "Àwọn Àdàkọ"
-
-#: setup.php
-#, fuzzy
-msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
-msgstr "A ń pa iye tuntun jùlọ ti ìwọ̀n kọ̀ọ̀kan mọ́ fún àwọn ojú-ewé Àwọn Ẹ̀rọ, Àwọn Ìwọ̀n àti ìbéèrè dátà.  A ń yọ àwọn iye tí ó dẹ́kun dídé kúrò lẹ́yìn àkókò yìí.  Àpẹẹrẹ Ìbéèrè Dátà Ìṣàn kan tí ó dẹ́kun jíjábọ̀ yóò pàdánù àtọ́ka rẹ̀ nígbà náà, àwọn àwòrán rẹ̀ yóò sì di aláìní-òbí, gẹ́gẹ́ bí ó ti ń ṣẹlẹ̀ nígbà tí àtọ́ka SNMP kan bá pòórá."
-
-#: setup.php
-msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgid "Stream Availability"
 msgstr ""
 
 #: setup.php
-msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
-msgstr "Nígbà tí olùfiránṣẹ́ kan bá so mọ́ Ẹ̀rọ kan tí ó ti ní àwọn àwòrán interface SNMP, ìṣiṣẹ́ aládàáṣe yóò fi àwọn àwòrán interface olùfiránṣẹ́ náà sílẹ̀, èyí tí yóò tún wọn ṣe.  Wọ́n ṣì ń ṣàfikún àwọn ìbéèrè dátà wọn, nítorí náà a lè ṣẹ̀dá àwọn àwòrán náà ní ojú-ìwé Ṣẹ̀dá Àwọn Àwòrán.  Fi àmì sí i kí ìṣiṣẹ́ aládàáṣe ṣẹ̀dá wọn pẹ̀lú."
-
-#: stream.php
-#, php-format
-msgid "Agent not Supported: '%s'"
-msgstr "A Kò Ṣe Àtìlẹ́yìn Fún Aṣojú: '%s'"
-
-#: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Olùgbà Ìṣàn Cacti"
-
-#: stream.php
-msgid "Collectd HTTP"
-msgstr "Collectd HTTP"
-
-#: stream.php
-msgid "Collectd MQTT"
-msgstr "Collectd MQTT"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "Mú Àfikún Ìṣàn Ṣiṣẹ́ láti Ojú-ìṣàkóso Àwọn Àfikún Cacti láti tẹ̀síwájú!"
-
-#: stream.php
-msgid "Statsd HTTP"
-msgstr "Statsd HTTP"
-
-#: stream.php
-msgid "Statsd MQTT"
-msgstr "Statsd MQTT"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Àfikún Ìṣàn Kò Ṣiṣẹ́"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
-
-#: stream.php
-msgid "The following Stream Protocols are currently Supported:"
-msgstr "Àwọn Ìlànà Ìṣàn wọ̀nyí ni A Ṣe Àtìlẹ́yìn Fún lọ́wọ́lọ́wọ́:"
-
-#: stream.php
-msgid "The following Stream Protocols are currently under Development:"
-msgstr "Àwọn Ìlànà Ìṣàn wọ̀nyí wà ní Ìdàgbàsókè lọ́wọ́lọ́wọ́:"
-
-#: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "Ààyè-ìparí yìí wà fún Àwọn Orísun Dátà Ìṣàn Tí Ó Dá Lórí HTTP[S]. Ṣètò Olùpèsè Ìṣàn rẹ láti inú àtòjọ HTTP[S] nísàlẹ̀ láti tọ́ka sí ipò yìí kí o sì lo ìrísí àbájáde JSON."
-
-#: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "Ìfúnni Ìṣàn Tí A Kò Ṣe Àtìlẹ́yìn Fún"
+msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
+msgstr ""
 
 #: stream.php
 #, php-format
@@ -1297,11 +1297,128 @@ msgid "WARNING: The stream protocol detected but not supported.  Stream protocol
 msgstr ""
 
 #: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Ìfúnni Ìṣàn Tí A Kò Ṣe Àtìlẹ́yìn Fún"
+
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Olùgbà Ìṣàn Cacti"
+
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Àfikún Ìṣàn Kò Ṣiṣẹ́"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Mú Àfikún Ìṣàn Ṣiṣẹ́ láti Ojú-ìṣàkóso Àwọn Àfikún Cacti láti tẹ̀síwájú!"
+
+#: stream.php
+#, php-format
+msgid "Agent not Supported: '%s'"
+msgstr "A Kò Ṣe Àtìlẹ́yìn Fún Aṣojú: '%s'"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Ààyè-ìparí yìí wà fún Àwọn Orísun Dátà Ìṣàn Tí Ó Dá Lórí HTTP[S]. Ṣètò Olùpèsè Ìṣàn rẹ láti inú àtòjọ HTTP[S] nísàlẹ̀ láti tọ́ka sí ipò yìí kí o sì lo ìrísí àbájáde JSON."
+
+#: stream.php
 msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
 msgstr "Nípa ṣíṣe bẹ́ẹ̀, àfikún Ìṣàn Cacti yóò ṣàwárí Irú Dátà Ìṣàn lẹ́yìn náà yóò ṣẹ̀dá Àwọn Ẹ̀rọ, Àwọn Gíráàfù, àti Àwọn Orísun Dátà Cacti láti inú Àwọn Ìṣàn wọ̀nyí."
 
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "Àwọn Ìlànà Ìṣàn wọ̀nyí ni A Ṣe Àtìlẹ́yìn Fún lọ́wọ́lọ́wọ́:"
+
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
+
+#: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Àwọn Ìlànà Ìṣàn wọ̀nyí wà ní Ìdàgbàsókè lọ́wọ́lọ́wọ́:"
+
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
+
+#: stream.php
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
+
+#: stream_api_keys.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Delete"
+msgstr "Pa rẹ́"
+
+#: stream_api_keys.php
+msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgstr[0] "Tẹ 'Tẹ̀síwájú' láti ṣe ẹ̀dà Àwọn Òfin Ẹ̀rọ Ìṣàn wọ̀nyí.  Àwọn ẹ̀dà náà yóò wà ní àìṣiṣẹ́."
+
+#: stream_api_keys.php
+msgid "Refresh one API Key at a time, as its new key is shown only once."
+msgstr ""
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Cancel"
+msgstr "Fagilé"
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Continue"
+msgstr "Tẹ̀síwájú"
+
+#: stream_api_keys.php
+#, php-format
+msgid "New API Key: %s"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Senders present it as a bearer token, for example in Telegraf:"
+msgstr ""
+
+#: stream_api_keys.php stream_rules.php
+msgid "Name"
+msgstr "Orúkọ"
+
 #: stream_api_keys.php
 msgid "A name for this key, such as the senders that use it."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
 msgstr ""
 
 #: stream_api_keys.php
@@ -1314,35 +1431,19 @@ msgid "API Key [new]"
 msgstr ""
 
 #: stream_api_keys.php
+msgid "The key is generated when you save, and shown once."
+msgstr ""
+
+#: stream_api_keys.php
 msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
 msgstr ""
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Cancel"
-msgstr "Fagilé"
-
 #: stream_api_keys.php
-#, fuzzy
-msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
-msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
-msgstr[0] "Tẹ 'Tẹ̀síwájú' láti ṣe ẹ̀dà Àwọn Òfin Ẹ̀rọ Ìṣàn wọ̀nyí.  Àwọn ẹ̀dà náà yóò wà ní àìṣiṣẹ́."
-
-#: stream_api_keys.php
-msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
-msgstr ""
-
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Continue"
-msgstr "Tẹ̀síwájú"
-
-#: stream_api_keys.php
-msgid "Copy"
+msgid "Key"
 msgstr ""
 
 #: stream_api_keys.php
-msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgid "Created By"
 msgstr ""
 
 #: stream_api_keys.php
@@ -1350,59 +1451,19 @@ msgid "Created"
 msgstr ""
 
 #: stream_api_keys.php
-msgid "Created By"
-msgstr ""
-
-#: stream_api_keys.php stream_providers.php stream_receivers.php
-#: stream_rules.php
-msgid "Delete"
-msgstr "Pa rẹ́"
-
-#: stream_api_keys.php
-msgid "Key"
-msgstr ""
-
-#: stream_api_keys.php
 #, fuzzy
+#| msgid "Last Received"
 msgid "Last Refreshed"
 msgstr "Ìgbà Tí A Gbà Kẹ́yìn"
 
-#: stream_api_keys.php stream_rules.php
-msgid "Name"
-msgstr "Orúkọ"
-
-#: stream_api_keys.php
-#, php-format
-msgid "New API Key: %s"
-msgstr ""
-
 #: stream_api_keys.php
 #, fuzzy
+#| msgid "No Stream Data Sources"
 msgid "No Stream API Keys"
 msgstr "Kò Sí Orísun Dátà Ìṣàn"
 
-#: stream_api_keys.php
-msgid "Refresh one API Key at a time, as its new key is shown only once."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "Senders present it as a bearer token, for example in Telegraf:"
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The key is generated when you save, and shown once."
-msgstr ""
-
 #: stream_dashboard.php
-msgid "Invalid refresh interval."
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
 msgstr ""
 
 #: stream_dashboard.php
@@ -1410,25 +1471,32 @@ msgid "Invalid request."
 msgstr ""
 
 #: stream_dashboard.php
-msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
-msgstr ""
+#, fuzzy
+#| msgid "Unknown Collector"
+msgid "Unknown card."
+msgstr "Olùkójọ Dátà Àìmọ̀"
 
 #: stream_dashboard.php
 msgid "The layout is too large to save."
 msgstr ""
 
 #: stream_dashboard.php
-#, fuzzy
-msgid "Unknown card."
-msgstr "Olùkójọ Dátà Àìmọ̀"
+msgid "Invalid refresh interval."
+msgstr ""
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
+msgid "Search"
+msgstr "Ṣàwárí"
 
 #: stream_data_sources.php
-msgid "Data Source"
-msgstr "Orísun Dátà"
+msgid "State"
+msgstr "Ipò"
 
-#: stream_data_sources.php
-msgid "Data Template"
-msgstr "Àdàkọ Dátà"
+#: stream_data_sources.php stream_templates.php
+msgid "Rows"
+msgstr "Àwọn Ìlà"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
@@ -1443,108 +1511,54 @@ msgid "Go"
 msgstr "Lọ"
 
 #: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Ń Gbà: %s, Ó Dákẹ́: %s, A Kò Gbà Rí: %s, Ẹ̀rọ Kò Ṣiṣẹ́: %s, A Ti Dá Ẹ̀rọ Dúró: %s.  Orísun dátà kan dákẹ́ nígbà tí kò bá ti gba iye kankan fún àkókò tó ju Àkókò Ìparí Àìṣiṣẹ́ Ẹ̀rọ Ìṣàn ti Ẹ̀rọ rẹ̀ lọ (%s gẹ́gẹ́ bí àìyípadà).  A ń sọ àwọn iye ti Àwọn Ẹ̀rọ tí a dá dúró nù; Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ ń fi hàn bóyá àwọn olùfiránṣẹ́ wọn ṣì ń fi ránṣẹ́."
+
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "Orísun Dátà"
+
+#: stream_data_sources.php
+msgid "Data Template"
+msgstr "Àdàkọ Dátà"
+
+#: stream_data_sources.php
 msgid "Last Received"
 msgstr "Ìgbà Tí A Gbà Kẹ́yìn"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Ìgbà tí Olùkójọ Dátà yìí gba iye kan kẹ́yìn fún orísun dátà náà."
 
 #: stream_data_sources.php
 msgid "Last Sample"
 msgstr "Iye Tó Kẹ́yìn"
 
 #: stream_data_sources.php
-msgid "No Stream Data Sources"
-msgstr "Kò Sí Orísun Dátà Ìṣàn"
-
-#: stream_data_sources.php
-#, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "Ń Gbà: %s, Ó Dákẹ́: %s, A Kò Gbà Rí: %s, Ẹ̀rọ Kò Ṣiṣẹ́: %s, A Ti Dá Ẹ̀rọ Dúró: %s.  Orísun dátà kan dákẹ́ nígbà tí kò bá ti gba iye kankan fún àkókò tó ju Àkókò Ìparí Àìṣiṣẹ́ Ẹ̀rọ Ìṣàn ti Ẹ̀rọ rẹ̀ lọ (%s gẹ́gẹ́ bí àìyípadà).  A ń sọ àwọn iye ti Àwọn Ẹ̀rọ tí a dá dúró nù; Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ ń fi hàn bóyá àwọn olùfiránṣẹ́ wọn ṣì ń fi ránṣẹ́."
-
-#: stream_data_sources.php stream_templates.php
-msgid "Rows"
-msgstr "Àwọn Ìlà"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Search"
-msgstr "Ṣàwárí"
+msgid "The time the sender gave its newest value."
+msgstr "Àkókò tí olùfiránṣẹ́ fún iye rẹ̀ tó tuntun jùlọ."
 
 #: stream_data_sources.php
 msgid "Silent For"
 msgstr "Ó Ti Dákẹ́ Fún"
 
 #: stream_data_sources.php
-msgid "State"
-msgstr "Ipò"
-
-#: stream_data_sources.php
-msgid "The time the sender gave its newest value."
-msgstr "Àkókò tí olùfiránṣẹ́ fún iye rẹ̀ tó tuntun jùlọ."
-
-#: stream_data_sources.php
 msgid "Timeout"
 msgstr "Àkókò Ìparí"
 
 #: stream_data_sources.php
-msgid "When this Data Collector last received a value for the data source."
-msgstr "Ìgbà tí Olùkójọ Dátà yìí gba iye kan kẹ́yìn fún orísun dátà náà."
+msgid "No Stream Data Sources"
+msgstr "Kò Sí Orísun Dátà Ìṣàn"
 
 #: stream_devices.php
-#, fuzzy, php-format
-msgid "%d Ignored"
-msgstr "A Fojú Fò Ó"
+msgid "The sender is no longer reporting."
+msgstr "Olùfiránṣẹ́ náà kò ròyìn mọ́."
 
-#: stream_devices.php
-#, fuzzy, php-format
-msgid "%d No Template"
-msgstr "Àdàkọ"
-
-#: stream_devices.php
+#: stream_devices.php stream_metrics.php
 #, php-format
-msgid "%s values discarded, the last %s ago"
-msgstr "A sọ àwọn iye %s nù, èyí tó kẹ́yìn ní %s sẹ́yìn"
-
-#: stream_devices.php
-#, fuzzy
-msgid "A new Device for this sender is created on the Data Collector that receives it."
-msgstr "Olùkójọ Dátà ti Ẹ̀rọ Cacti náà.  Ẹ̀rọ Ìṣàn kan máa ń ṣí ara rẹ̀ nípò lọ sí Olùkójọ Dátà tí ó ń gba dátà rẹ̀."
-
-#: stream_devices.php
-msgid "Attached"
-msgstr "Ti So Mọ́"
-
-#: stream_devices.php
-msgid "Attached to Polled Devices"
-msgstr "Tí A So Mọ́ Àwọn Ẹ̀rọ Tí A Ń Ṣàyẹ̀wò"
-
-#: stream_devices.php
-msgid "Attached, Received Elsewhere"
-msgstr "Ti So Mọ́, A Ń Gbà Á Níbòmíràn"
-
-#: stream_devices.php
-msgid "Choose a Device that is not a Stream Device."
-msgstr "Yan Ẹ̀rọ kan tí kì í ṣe Ẹ̀rọ Ìṣàn."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-msgid "Class"
-msgstr "Ìpínsísọ̀rí"
-
-#: stream_devices.php
-msgid "Class Names"
-msgstr "Àwọn Orúkọ Ìpínsísọ̀rí"
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "Àwọn Ìpínsísọ̀rí"
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Clear Filters"
-msgstr "Pa Àwọn Àlẹ̀mọ́ Rẹ́"
-
-#: stream_devices.php
-msgid "Collector State"
-msgstr "Ipò Olùkójọ Dátà"
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "A ti parẹ́ àwọn àkọsílẹ̀ Ìwọ̀n Ìṣàn %s tí a kò tíì gbà fún àkókò tí ó ju %s lọ."
 
 #: stream_devices.php
 #, php-format
@@ -1552,95 +1566,65 @@ msgid "Detach Sender %s"
 msgstr "Tú Olùfiránṣẹ́ %s Kúrò"
 
 #: stream_devices.php
-msgid "Detach from its Device"
-msgstr "Tú kúrò lára Ẹ̀rọ rẹ̀"
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Ẹ̀rọ (orúkọ olùgbàlejò)"
-
-#: stream_devices.php
-msgid "Device Tags"
-msgstr "Àwọn Àmì Ẹ̀rọ"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "Ẹ̀rọ ti wà nínú Cacti tẹ́lẹ̀"
-
-#: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "Ẹ̀rọ kò tíì wà nínú Cacti"
-
-#: stream_devices.php
-#, php-format
-msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
-msgstr "Àwọn Ẹ̀rọ %s bá olùfiránṣẹ́ yìí mu, nítorí náà a kò tọ́jú dátà rẹ̀.  So ó mọ́ ọ̀kan nínú wọn."
-
-#: stream_devices.php
-msgid "Disabled, Still Receiving"
-msgstr "Àìṣiṣẹ́, Ṣì Ń Gbà"
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "ID"
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed"
-msgstr "Ìrí Tí Ó Kẹ́yìn"
-
-#: stream_devices.php
-msgid "Link"
-msgstr "So mọ́"
-
-#: stream_devices.php
 #, php-format
 msgid "Link Sender %s to a Device"
 msgstr "So Olùfiránṣẹ́ %s mọ́ Ẹ̀rọ kan"
 
 #: stream_devices.php
-msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
-msgstr "So olùfiránṣẹ́ náà mọ́ Ẹ̀rọ tó wà tẹ́lẹ̀, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry, tàbí tú u kúrò."
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "Tọ́jú dátà olùfiránṣẹ́ yìí sórí Ẹ̀rọ tó wà tẹ́lẹ̀ tí kì í ṣe Ẹ̀rọ Ìṣàn, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry.  Ẹ̀rọ náà yóò pa Àwòkọ Ẹ̀rọ rẹ̀, ọ̀nà wíwà rẹ̀ àti Olùkójọ Dátà rẹ̀ mọ́, yóò sì gba àwọn ìbéèrè dátà ti Àwòkọ Ẹ̀rọ olùfiránṣẹ́ náà pẹ̀lú dátà rẹ̀ tó kàn.  Àwọn Olùgbà lè gba tó ìṣẹ́jú márùn-ún láti ṣàkíyèsí.  Ẹ̀rọ Ìṣàn tí olùfiránṣẹ́ náà ti ń fún ní dátà títí di ìsinsìnyí yóò dẹ́kun gbígbà, a sì lè pa á rẹ́ lẹ́yìn náà."
 
 #: stream_devices.php
-msgid "Link to an existing Device"
-msgstr "So mọ́ Ẹ̀rọ tó wà tẹ́lẹ̀"
+msgid "The Device to store the sender's data on."
+msgstr "Ẹ̀rọ tí a ó tọ́jú dátà olùfiránṣẹ́ náà sí."
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "Dẹ́kun títọ́jú dátà olùfiránṣẹ́ yìí sórí Ẹ̀rọ rẹ̀.  A kò ní so olùfiránṣẹ́ náà mọ́ Ẹ̀rọ kan mọ́; bí Ìṣiṣẹ́ Aládàáṣe Ẹ̀rọ bá wà ní títàn, dátà rẹ̀ tó kàn yóò ṣẹ̀dá Ẹ̀rọ Ìṣàn tirẹ̀.  Ẹ̀rọ náà yóò pa àwọn àwòrán àti orísun dátà tí olùfiránṣẹ́ náà ń fún ní dátà mọ́, tí yóò dẹ́kun gbígbà.  Àwọn Olùgbà lè gba tó ìṣẹ́jú márùn-ún láti ṣàkíyèsí."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "A ti tú Olùfiránṣẹ́ %s kúrò."
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "Yan Ẹ̀rọ kan tí kì í ṣe Ẹ̀rọ Ìṣàn."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "A ti so Olùfiránṣẹ́ %s mọ́.  Ẹ̀rọ rẹ̀ yóò gba àwọn ìbéèrè dátà olùfiránṣẹ́ náà pẹ̀lú dátà rẹ̀ tó kàn."
 
 #: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_receivers.php
-msgid "Metrics"
-msgstr "Àwọn Ìwọ̀n"
+msgid "Class"
+msgstr "Ìpínsísọ̀rí"
 
 #: stream_devices.php
-msgid "Metrics ignored on Data Streams > All Metrics"
-msgstr ""
-
-#: stream_devices.php
-msgid "Metrics no Graph Template uses"
-msgstr "Àwọn ìwọ̀n tí Àdàkọ Gíráàfù kankan kò lò"
+msgid "Collector State"
+msgstr "Ipò Olùkójọ Dátà"
 
 #: stream_devices.php
 msgid "Needs Attention"
 msgstr "Ó Nílò Àkíyèsí"
 
 #: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "A Kò Rí Ẹ̀rọ Ìṣàn Kankan"
+msgid "Disabled, Still Receiving"
+msgstr "Àìṣiṣẹ́, Ṣì Ń Gbà"
 
 #: stream_devices.php
-#, fuzzy, php-format
-msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
-msgstr "Kò sí ohun tí a gbà fún %s.  Olùṣàyẹ̀wò ṣì ni ó ń pinnu bóyá Ẹ̀rọ náà ń ṣiṣẹ́."
+msgid "Attached to Polled Devices"
+msgstr "Tí A So Mọ́ Àwọn Ẹ̀rọ Tí A Ń Ṣàyẹ̀wò"
 
-#: stream_devices.php
-#, fuzzy, php-format
-msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
-msgstr "Kò sí ohun tí a gbà fún %s.  Olùṣàyẹ̀wò ṣì ni ó ń pinnu bóyá Ẹ̀rọ náà ń ṣiṣẹ́."
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Set/Refresh Filters"
+msgstr "Ṣètò/Sọ Àwọn Àlẹ̀mọ́ Dọ̀tun"
 
-#: stream_devices.php
-#, php-format
-msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
-msgstr ""
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Clear Filters"
+msgstr "Pa Àwọn Àlẹ̀mọ́ Rẹ́"
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -1650,73 +1634,157 @@ msgstr "Parẹ́ Pátápátá"
 msgid "Purge Filters"
 msgstr "Àwọn Àlẹ̀mọ́ Ìparẹ́ Pátápátá"
 
-#: stream_devices.php stream_metrics.php
-#, php-format
-msgid "Purged %s Stream Metric records that have not been received for longer than %s."
-msgstr "A ti parẹ́ àwọn àkọsílẹ̀ Ìwọ̀n Ìṣàn %s tí a kò tíì gbà fún àkókò tí ó ju %s lọ."
-
 #: stream_devices.php
-msgid "Received By"
-msgstr "Olùkójọ Tí Ó Gbà"
+msgid "Device (hostname)"
+msgstr "Ẹ̀rọ (orúkọ olùgbàlejò)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Orúkọ olùgbàlejò ti Ẹ̀rọ yìí."
 
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
 msgstr "Orúkọ Olùgbà"
 
-#: stream_devices.php stream_providers.php
-msgid "Records"
-msgstr "Àwọn Àkọsílẹ̀"
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Orúkọ Olùgbà Ìṣàn yìí."
 
 #: stream_devices.php
-#, php-format
-msgid "Sender %s detached."
-msgstr "A ti tú Olùfiránṣẹ́ %s kúrò."
+msgid "Received By"
+msgstr "Olùkójọ Tí Ó Gbà"
 
 #: stream_devices.php
-#, php-format
-msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
-msgstr "A ti so Olùfiránṣẹ́ %s mọ́.  Ẹ̀rọ rẹ̀ yóò gba àwọn ìbéèrè dátà olùfiránṣẹ́ náà pẹ̀lú dátà rẹ̀ tó kàn."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Set/Refresh Filters"
-msgstr "Ṣètò/Sọ Àwọn Àlẹ̀mọ́ Dọ̀tun"
-
-#: stream_devices.php
-msgid "Several Devices Match"
-msgstr "Àwọn Ẹ̀rọ Mélòó Kan Bá A Mu"
-
-#: stream_devices.php
-msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
-msgstr "Dẹ́kun títọ́jú dátà olùfiránṣẹ́ yìí sórí Ẹ̀rọ rẹ̀.  A kò ní so olùfiránṣẹ́ náà mọ́ Ẹ̀rọ kan mọ́; bí Ìṣiṣẹ́ Aládàáṣe Ẹ̀rọ bá wà ní títàn, dátà rẹ̀ tó kàn yóò ṣẹ̀dá Ẹ̀rọ Ìṣàn tirẹ̀.  Ẹ̀rọ náà yóò pa àwọn àwòrán àti orísun dátà tí olùfiránṣẹ́ náà ń fún ní dátà mọ́, tí yóò dẹ́kun gbígbà.  Àwọn Olùgbà lè gba tó ìṣẹ́jú márùn-ún láti ṣàkíyèsí."
-
-#: stream_devices.php
-msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
-msgstr "Tọ́jú dátà olùfiránṣẹ́ yìí sórí Ẹ̀rọ tó wà tẹ́lẹ̀ tí kì í ṣe Ẹ̀rọ Ìṣàn, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry.  Ẹ̀rọ náà yóò pa Àwòkọ Ẹ̀rọ rẹ̀, ọ̀nà wíwà rẹ̀ àti Olùkójọ Dátà rẹ̀ mọ́, yóò sì gba àwọn ìbéèrè dátà ti Àwòkọ Ẹ̀rọ olùfiránṣẹ́ náà pẹ̀lú dátà rẹ̀ tó kàn.  Àwọn Olùgbà lè gba tó ìṣẹ́jú márùn-ún láti ṣàkíyèsí.  Ẹ̀rọ Ìṣàn tí olùfiránṣẹ́ náà ti ń fún ní dátà títí di ìsinsìnyí yóò dẹ́kun gbígbà, a sì lè pa á rẹ́ lẹ́yìn náà."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "Streams"
-msgstr "Àwọn Ìṣàn"
-
-#: stream_devices.php
-msgid "Telemetry Silent"
-msgstr "Telemetry Ti Dákẹ́"
-
-#: stream_devices.php stream_metrics.php
-msgid "The Cacti Device ID of this Device."
-msgstr "ID Ẹ̀rọ Cacti ti Ẹ̀rọ yìí."
-
-#: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "Àwọn Orúkọ Ìpínsísọ̀rí tí a ń fún Olùgbà."
+msgid "The Data Collector that last received data from this sender."
+msgstr "Olùkójọ Dátà tí ó gba dátà kẹ́yìn láti ọ̀dọ̀ olùfiránṣẹ́ yìí."
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
 msgstr "Olùkójọ Dátà ti Ẹ̀rọ Cacti náà.  Ẹ̀rọ Ìṣàn kan máa ń ṣí ara rẹ̀ nípò lọ sí Olùkójọ Dátà tí ó ń gba dátà rẹ̀."
 
 #: stream_devices.php
-msgid "The Data Collector that last received data from this sender."
-msgstr "Olùkójọ Dátà tí ó gba dátà kẹ́yìn láti ọ̀dọ̀ olùfiránṣẹ́ yìí."
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "Bóyá Ẹ̀rọ náà ń ṣípò lọ sí Olùkójọ Dátà mìíràn, tàbí ó nílò àkíyèsí nítorí Àwọn Olùkójọpọ̀ Dátà tí ń gbà á kò fohùn ṣọ̀kan.  Gbé àsín lé e lórí fún àlàyé."
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "ID"
+
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "ID Ẹ̀rọ Cacti ti Ẹ̀rọ yìí."
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "Àwọn Àmì Ẹ̀rọ"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "Àwọn Àmì Ẹ̀rọ tí olùlò ṣàlàyé tí a ṣàwárí."
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "Àwọn Àkọsílẹ̀"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "Iye àwọn àkọsílẹ̀ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Àwọn Ìpínsísọ̀rí"
+
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "Iye àwọn ìpínsísọ̀rí lọ́wọ́lọ́wọ́ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_receivers.php
+msgid "Metrics"
+msgstr "Àwọn Ìwọ̀n"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
+msgstr "Iye àwọn ìwọ̀n lọ́wọ́lọ́wọ́ tí a ń tọ́jú fún àlàfo kọ̀ọ̀kan, àti iye tí Àdàkọ Gíráàfù kankan kò lò, èyí tí Àwọn Ìṣàn Dátà > Àwọn Ìwọ̀n ṣe àkójọ wọn."
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "Àwọn Orúkọ Ìpínsísọ̀rí"
+
+#: stream_devices.php
+msgid "The Class Names being fed to the Receiver."
+msgstr "Àwọn Orúkọ Ìpínsísọ̀rí tí a ń fún Olùgbà."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed"
+msgstr "Ìrí Tí Ó Kẹ́yìn"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Ìgbà tó kẹ́yìn tí Olùpèsè Ìṣàn yìí fi àwọn àkọsílẹ̀ sínú Cacti."
+
+#: stream_devices.php
+msgid "Link"
+msgstr "So mọ́"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "So olùfiránṣẹ́ náà mọ́ Ẹ̀rọ tó wà tẹ́lẹ̀, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry, tàbí tú u kúrò."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "Streams"
+msgstr "Àwọn Ìṣàn"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Ẹ̀rọ kò tíì wà nínú Cacti"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Ẹ̀rọ ti wà nínú Cacti tẹ́lẹ̀"
+
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "Àwọn Ẹ̀rọ %s bá olùfiránṣẹ́ yìí mu, nítorí náà a kò tọ́jú dátà rẹ̀.  So ó mọ́ ọ̀kan nínú wọn."
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "Àwọn Ẹ̀rọ Mélòó Kan Bá A Mu"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgid "A new Device for this sender is created on the Data Collector that receives it."
+msgstr "Olùkójọ Dátà ti Ẹ̀rọ Cacti náà.  Ẹ̀rọ Ìṣàn kan máa ń ṣí ara rẹ̀ nípò lọ sí Olùkójọ Dátà tí ó ń gba dátà rẹ̀."
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "Telemetry Ti Dákẹ́"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
+msgstr "Kò sí ohun tí a gbà fún %s.  Olùṣàyẹ̀wò ṣì ni ó ń pinnu bóyá Ẹ̀rọ náà ń ṣiṣẹ́."
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
+msgstr "Kò sí ohun tí a gbà fún %s.  Olùṣàyẹ̀wò ṣì ni ó ń pinnu bóyá Ẹ̀rọ náà ń ṣiṣẹ́."
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "Ti So Mọ́, A Ń Gbà Á Níbòmíràn"
 
 #: stream_devices.php
 #, php-format
@@ -1724,53 +1792,59 @@ msgid "The Device is polled by %s, and its sender reports to %s.  Its data is st
 msgstr "%s ni ó ń ṣàyẹ̀wò Ẹ̀rọ náà, olùfiránṣẹ́ rẹ̀ sì ń ròyìn sí %s.  A ń tọ́jú dátà rẹ̀ bákan náà, ṣùgbọ́n bí %s kò bá lè dé olupin àkọ́kọ́, dátà náà yóò sọnù títí yóò fi lè dé e.  Darí olùfiránṣẹ́ náà sí Olùkójọ Dátà ti Ẹ̀rọ náà fúnra rẹ̀ láti yẹra fún ìyẹn."
 
 #: stream_devices.php
-msgid "The Device to store the sender's data on."
-msgstr "Ẹ̀rọ tí a ó tọ́jú dátà olùfiránṣẹ́ náà sí."
-
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Orúkọ olùgbàlejò ti Ẹ̀rọ yìí."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Ìgbà tó kẹ́yìn tí Olùpèsè Ìṣàn yìí fi àwọn àkọsílẹ̀ sínú Cacti."
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "Orúkọ Olùgbà Ìṣàn yìí."
-
-#: stream_devices.php
-msgid "The number of current classes stored per interval."
-msgstr "Iye àwọn ìpínsísọ̀rí lọ́wọ́lọ́wọ́ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
-
-#: stream_devices.php
-#, fuzzy
-msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
-msgstr "Iye àwọn ìwọ̀n lọ́wọ́lọ́wọ́ tí a ń tọ́jú fún àlàfo kọ̀ọ̀kan, àti iye tí Àdàkọ Gíráàfù kankan kò lò, èyí tí Àwọn Ìṣàn Dátà > Àwọn Ìwọ̀n ṣe àkójọ wọn."
-
-#: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "Iye àwọn àkọsílẹ̀ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
-
-#: stream_devices.php
-msgid "The sender is no longer reporting."
-msgstr "Olùfiránṣẹ́ náà kò ròyìn mọ́."
+msgid "Attached"
+msgstr "Ti So Mọ́"
 
 #: stream_devices.php
 msgid "The sender's data is stored on this polled Device."
 msgstr "A ń tọ́jú dátà olùfiránṣẹ́ náà sórí Ẹ̀rọ yìí tí a ń ṣàyẹ̀wò."
 
 #: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "Àwọn Àmì Ẹ̀rọ tí olùlò ṣàlàyé tí a ṣàwárí."
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "A sọ àwọn iye %s nù, èyí tó kẹ́yìn ní %s sẹ́yìn"
 
 #: stream_devices.php
-msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
-msgstr "Bóyá Ẹ̀rọ náà ń ṣípò lọ sí Olùkójọ Dátà mìíràn, tàbí ó nílò àkíyèsí nítorí Àwọn Olùkójọpọ̀ Dátà tí ń gbà á kò fohùn ṣọ̀kan.  Gbé àsín lé e lórí fún àlàyé."
+#, fuzzy, php-format
+#| msgid "Template"
+msgid "%d No Template"
+msgstr "Àdàkọ"
 
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Data Source Type"
-msgstr "Irú Orísun Dátà"
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Àwọn ìwọ̀n tí Àdàkọ Gíráàfù kankan kò lò"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Ignored"
+msgid "%d Ignored"
+msgstr "A Fojú Fò Ó"
+
+#: stream_devices.php
+msgid "Metrics ignored on Data Streams > All Metrics"
+msgstr ""
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "Tú kúrò lára Ẹ̀rọ rẹ̀"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "So mọ́ Ẹ̀rọ tó wà tẹ́lẹ̀"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "A Kò Rí Ẹ̀rọ Ìṣàn Kankan"
+
+#: stream_metrics.php
+#, fuzzy
+#| msgid "Field Name"
+msgid "Field"
+msgstr "Orúkọ Pápá"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Àdàkọ"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -1781,70 +1855,76 @@ msgid "Device ID"
 msgstr "ID Ẹ̀rọ"
 
 #: stream_metrics.php
-#, fuzzy
-msgid "Field"
-msgstr "Orúkọ Pápá"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Field Name"
-msgstr "Orúkọ Pápá"
-
-#: stream_metrics.php
-msgid "Index"
-msgstr "Àtọ́ka"
-
-#: stream_metrics.php
 msgid "Interval"
 msgstr "Àlàfo-àkókò"
 
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "Àlàfo-àkókò ìṣàn tí olùpèsè ìṣàn pèsè."
+
 #: stream_metrics.php stream_metrics_inbound.php
-msgid "No Stream Metrics Found"
-msgstr "A Kò Rí Ìwọ̀n Ìṣàn Kankan"
-
-#: stream_metrics.php
-msgid "Tags"
-msgstr "Àwọn Àmì"
-
-#: stream_metrics.php
-msgid "Template"
-msgstr "Àdàkọ"
-
-#: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "Àtọ́ka Ìpínsísọ̀rí ti Ìwọ̀n yìí."
-
-#: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "Ìpínsísọ̀rí Dátà fún Ìwọ̀n náà."
-
-#: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "Orúkọ Pápá fún Ìwọ̀n yìí."
-
-#: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "Àwọn Àmì tí Ìwọ̀n yìí ń pèsè."
-
-#: stream_metrics.php
-msgid "The Value that was stored for the Metric."
-msgstr "Iye tí a tọ́jú fún Ìwọ̀n náà."
+msgid "Data Source Type"
+msgstr "Irú Orísun Dátà"
 
 #: stream_metrics.php
 msgid "The storage type for the Data Source provided by the stream provider."
 msgstr "Irú ìpamọ́ fún Orísun Dátà tí olùpèsè ìṣàn pèsè."
 
 #: stream_metrics.php
-msgid "The stream interval provided by the stream provider."
-msgstr "Àlàfo-àkókò ìṣàn tí olùpèsè ìṣàn pèsè."
+msgid "The Data Class for the Metric."
+msgstr "Ìpínsísọ̀rí Dátà fún Ìwọ̀n náà."
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "Àtọ́ka"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "Àtọ́ka Ìpínsísọ̀rí ti Ìwọ̀n yìí."
+
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "Field Name"
+msgstr "Orúkọ Pápá"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "Orúkọ Pápá fún Ìwọ̀n yìí."
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "Àwọn Àmì"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "Àwọn Àmì tí Ìwọ̀n yìí ń pèsè."
 
 #: stream_metrics.php
 msgid "Value"
 msgstr "Iye"
 
 #: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "Iye tí a tọ́jú fún Ìwọ̀n náà."
+
+#: stream_metrics.php
 #, fuzzy
+#| msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
 msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates, or whether it is ignored on Data Streams > All Metrics.  The Stream poller checks new metrics once a polling cycle."
 msgstr "Bóyá Àdàkọ Gíráàfù kan ń tọ́jú ìwọ̀n yìí, àti bóyá ó so pọ̀ mọ́ olùpèsè lórí Àwọn Ìṣàn Dátà > Àwọn Àdàkọ.  Olùṣàyẹ̀wò Ìṣàn ń ṣàyẹ̀wò àwọn ìwọ̀n tuntun lẹ́ẹ̀kan ní àyíká ìṣàyẹ̀wò kọ̀ọ̀kan."
+
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "No Stream Metrics Found"
+msgstr "A Kò Rí Ìwọ̀n Ìṣàn Kankan"
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Ignored"
+msgid "Ignore"
+msgstr "A Fojú Fò Ó"
+
+#: stream_metrics_inbound.php
+msgid "Stop Ignoring"
+msgstr ""
 
 #: stream_metrics_inbound.php
 msgid "Click 'Continue' to ignore the following Metric on every Device.  It is shown as an Ignored Data Source instead of No Graph Template."
@@ -1853,37 +1933,14 @@ msgstr[0] ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "Click 'Continue' to Delete the following Stream Provider."
+#| msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgid "Click 'Continue' to stop ignoring the following Metric."
 msgid_plural "Click 'Continue' to stop ignoring the following Metrics."
 msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Pa gbogbo Àwọn Olùpèsè Ìṣàn wọ̀nyí Rẹ́."
 
 #: stream_metrics_inbound.php
-msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
-msgstr ""
-
-#: stream_metrics_inbound.php
-#, fuzzy
-msgid "Ignore"
-msgstr "A Fojú Fò Ó"
-
-#: stream_metrics_inbound.php
-msgid "Instances"
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "Stop Ignoring"
+msgid "The provider that sends this metric, whichever Receiver it arrives on."
 msgstr ""
 
 #: stream_metrics_inbound.php
@@ -1892,35 +1949,59 @@ msgstr ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "The Field Name for this Metric."
 msgid "The Field Name of the metric."
 msgstr "Orúkọ Pápá fún Ìwọ̀n yìí."
 
 #: stream_metrics_inbound.php
-#, fuzzy
-msgid "The last time any sender reported this metric."
-msgstr "Àtọ́ka Ìpínsísọ̀rí ti Ìwọ̀n yìí."
-
-#: stream_metrics_inbound.php
-msgid "The provider that sends this metric, whichever Receiver it arrives on."
+msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
 msgstr ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "The storage type for the Data Source provided by the stream provider."
 msgid "The storage type the provider gives the metric."
 msgstr "Irú ìpamọ́ fún Orísun Dátà tí olùpèsè ìṣàn pèsè."
+
+#: stream_metrics_inbound.php
+msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Instances"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Class Index of this Metric."
+msgid "The last time any sender reported this metric."
+msgstr "Àtọ́ka Ìpínsísọ̀rí ti Ìwọ̀n yìí."
+
+#: stream_metrics_inbound.php
+msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
+msgstr ""
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Dá Dúró"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Mú Ṣiṣẹ́"
+
+#: stream_providers.php
+#, php-format
+msgid "The %s Provider cannot receive data over %s."
+msgstr "Olùpèsè %s kò lè gba dátà nípasẹ̀ %s."
 
 #: stream_providers.php
 #, php-format
 msgid "%d Stream Receivers of this Provider were disabled: only hashes of their HTTP/HTTPS credentials are kept, and a broker needs the credentials themselves.  Enter them again under Data Streams > Receivers."
 msgstr ""
-
-#: stream_providers.php stream_receivers.php
-msgid "Built-in"
-msgstr "Àbínibí"
-
-#: stream_providers.php
-msgid "Built-in Providers can not be Deleted."
-msgstr "A kò lè Pa Àwọn Olùpèsè Àbínibí Rẹ́."
 
 #: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
@@ -1928,31 +2009,14 @@ msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Pa gbogbo Àwọn Olùpèsè Ìṣàn wọ̀nyí Rẹ́."
 
 #: stream_providers.php
-msgid "Click 'Continue' to Disable the following Stream Provider."
-msgid_plural "Click 'Continue' to Disable all following Stream Providers."
-msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Dá gbogbo Àwọn Olùpèsè Ìṣàn wọ̀nyí Dúró."
-
-#: stream_providers.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Mú gbogbo Àwọn Olùpèsè Ìṣàn wọ̀nyí Ṣiṣẹ́."
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "Ṣeé Parẹ́"
-
-#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Pa Àwọn Olùpèsè Ìṣàn Rẹ́"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "Dá Dúró"
+#: stream_providers.php
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Dá gbogbo Àwọn Olùpèsè Ìṣàn wọ̀nyí Dúró."
 
 #: stream_providers.php
 msgid "Disable Stream Provider"
@@ -1960,93 +2024,110 @@ msgid_plural "Disable Stream Providers"
 msgstr[0] "Dá Àwọn Olùpèsè Ìṣàn Dúró"
 
 #: stream_providers.php
-msgid "ESPHome"
-msgstr "ESPHome"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "Mú Ṣiṣẹ́"
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Mú gbogbo Àwọn Olùpèsè Ìṣàn wọ̀nyí Ṣiṣẹ́."
 
 #: stream_providers.php
 msgid "Enable Stream Provider"
 msgid_plural "Enable Stream Providers"
 msgstr[0] "Mú Àwọn Olùpèsè Ìṣàn Ṣiṣẹ́"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enabled"
-msgstr "Ṣiṣẹ́"
-
-#: stream_providers.php
-msgid "Feeds"
-msgstr "Àwọn Ìfúnni"
+#: stream_providers.php stream_receivers.php
+msgid "Provider Name"
+msgstr "Orúkọ Olùpèsè"
 
 #: stream_providers.php stream_receivers.php
-msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "Tí o bá fẹ́ Dá gbogbo Àwọn Ìṣàn tó ń wá láti ọ̀dọ̀ olùpèsè yìí Dúró fún ìgbà díẹ̀, yọ àmì kúrò nínú àpótí ìṣàmì yìí."
-
-#: stream_providers.php stream_receivers.php
-msgid "In Use"
-msgstr "Ní Lílò"
-
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "Ǹjẹ́ Olùpèsè Ìṣàn yìí Ṣiṣẹ́?"
-
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed Active"
-msgstr "Ìṣiṣẹ́ Tó Kẹ́yìn Tí A Rí"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "Ọ̀nà"
+msgid "The Name for this Provider."
+msgstr "Orúkọ fún Olùpèsè yìí."
 
 #: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Olùpèsè Ìṣàn Tuntun"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "No"
-msgstr "Rárá"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "Àfikún Olùpèsè láti lò láti ṣe àgbéyẹ̀wò dátà tó ń wọlé."
 
 #: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "A Kò Rí Olùpèsè Ìṣàn Kankan"
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Classes Observed"
-msgstr "Iye Àwọn Ìpínsísọ̀rí Tí A Rí"
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Data Sources Created"
-msgstr "Iye Àwọn Orísun Dátà Tí A Ṣẹ̀dá"
+msgid "Telegraf"
+msgstr "Telegraf"
 
 #: stream_providers.php
-msgid "Number of Feeds Observed"
-msgstr "Iye Àwọn Ìfúnni Tí A Rí"
+msgid "Collectd"
+msgstr "Collectd"
 
 #: stream_providers.php
-msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
-msgstr ""
-
-#: stream_providers.php stream_receivers.php
-msgid "Provider Name"
-msgstr "Orúkọ Olùpèsè"
+msgid "StatsD"
+msgstr "StatsD"
 
 #: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "A kò lè Pa àwọn Olùpèsè tó wà ní lílò Rẹ́. A kò lè yọ àwọn Olùpèsè tó wà ní lílò kúrò. Pa Àwọn Gíráàfù Ìṣàn rẹ́ kí o tó yọ Olùpèsè náà kúrò."
+msgid "Tasmota"
+msgstr "Tasmota"
 
 #: stream_providers.php
 msgid "Shelly"
 msgstr "Shelly"
 
 #: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
 msgid "Sparkplug B"
 msgstr "Sparkplug B"
 
 #: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
+msgid "Method"
+msgstr "Ọ̀nà"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "Ọ̀nà tí olùgbà yìí ń lò láti gba dátà."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enabled"
+msgstr "Ṣiṣẹ́"
+
+#: stream_providers.php stream_receivers.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "Tí o bá fẹ́ Dá gbogbo Àwọn Ìṣàn tó ń wá láti ọ̀dọ̀ olùpèsè yìí Dúró fún ìgbà díẹ̀, yọ àmì kúrò nínú àpótí ìṣàmì yìí."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Classes Observed"
+msgstr "Iye Àwọn Ìpínsísọ̀rí Tí A Rí"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Iye Àwọn Ìpínsísọ̀rí Tí A Rí láti ọ̀dọ̀ Olùpèsè Ìṣàn yìí."
+
+#: stream_providers.php
+msgid "Number of Feeds Observed"
+msgstr "Iye Àwọn Ìfúnni Tí A Rí"
+
+#: stream_providers.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Iye àwọn ìfúnni tó ń wọlé sí Olùpèsè Ìṣàn yìí lọ́wọ́lọ́wọ́."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Data Sources Created"
+msgstr "Iye Àwọn Orísun Dátà Tí A Ṣẹ̀dá"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Iye Àwọn Orísun Dátà tí a so mọ́ Olùpèsè Ìṣàn yìí."
+
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed Active"
+msgstr "Ìṣiṣẹ́ Tó Kẹ́yìn Tí A Rí"
+
+#: stream_providers.php stream_receivers.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "Ìgbà tó kẹ́yìn tí olùpèsè Ìṣàn yìí gba dátà."
 
 #: stream_providers.php
 #, php-format
@@ -2057,83 +2138,73 @@ msgstr "Olùpèsè Ìṣàn [ṣàtúnṣe: %s]"
 msgid "Stream Provider [new]"
 msgstr "Olùpèsè Ìṣàn [tuntun]"
 
-#: stream_providers.php
-msgid "Tasmota"
-msgstr "Tasmota"
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
-#: stream_providers.php
-#, php-format
-msgid "The %s Provider cannot receive data over %s."
-msgstr "Olùpèsè %s kò lè gba dátà nípasẹ̀ %s."
-
 #: stream_providers.php stream_receivers.php
-msgid "The Name for this Provider."
-msgstr "Orúkọ fún Olùpèsè yìí."
+msgid "In Use"
+msgstr "Ní Lílò"
 
 #: stream_providers.php
-msgid "The Provider id"
-msgstr "ID Olùpèsè náà"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "Àfikún Olùpèsè láti lò láti ṣe àgbéyẹ̀wò dátà tó ń wọlé."
-
-#: stream_providers.php stream_receivers.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "Ìgbà tó kẹ́yìn tí olùpèsè Ìṣàn yìí gba dátà."
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "Ọ̀nà tí olùgbà yìí ń lò láti gba dátà."
+msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
+msgstr ""
 
 #: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Orúkọ Olùpèsè Ìṣàn yìí."
 
-#: stream_providers.php stream_receivers.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "Iye Àwọn Orísun Dátà tí a so mọ́ Olùpèsè Ìṣàn yìí."
-
 #: stream_providers.php
-msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "Iye Àwọn Ẹ̀rọ tí a fi sínú rẹ̀ ní ìṣẹ́jú tó kọjá fún Olùpèsè Ìṣàn yìí."
-
-#: stream_providers.php
-msgid "The number of Graphs Templates using this Provider."
-msgstr "Iye Àwọn Àdàkọ Gíráàfù tó ń lo Olùpèsè yìí."
+msgid "The Provider id"
+msgstr "ID Olùpèsè náà"
 
 #: stream_providers.php stream_receivers.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "Iye Àwọn Ìpínsísọ̀rí Tí A Rí láti ọ̀dọ̀ Olùpèsè Ìṣàn yìí."
+msgid "Deletable"
+msgstr "Ṣeé Parẹ́"
 
 #: stream_providers.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Iye àwọn ìfúnni tó ń wọlé sí Olùpèsè Ìṣàn yìí lọ́wọ́lọ́wọ́."
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "A kò lè Pa àwọn Olùpèsè tó wà ní lílò Rẹ́. A kò lè yọ àwọn Olùpèsè tó wà ní lílò kúrò. Pa Àwọn Gíráàfù Ìṣàn rẹ́ kí o tó yọ Olùpèsè náà kúrò."
+
+#: stream_providers.php
+msgid "Is this Stream Provider Enabled?"
+msgstr "Ǹjẹ́ Olùpèsè Ìṣàn yìí Ṣiṣẹ́?"
+
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "Àbínibí"
+
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "A kò lè Pa Àwọn Olùpèsè Àbínibí Rẹ́."
+
+#: stream_providers.php
+msgid "Feeds"
+msgstr "Àwọn Ìfúnni"
 
 #: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "Iye àwọn ìfúnni tó ń lo Olùpèsè Ìṣàn yìí."
 
 #: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "Iye Àwọn Ẹ̀rọ tí a fi sínú rẹ̀ ní ìṣẹ́jú tó kọjá fún Olùpèsè Ìṣàn yìí."
+
+#: stream_providers.php
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
 msgstr "Iye àwọn àkọsílẹ̀ tí a fi sínú rẹ̀ ní ìṣẹ́jú tó kọjá fún Olùpèsè Ìṣàn yìí."
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "Iye Àwọn Àdàkọ Gíráàfù tó ń lo Olùpèsè yìí."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "Rárá"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Bẹ́ẹ̀ Ni"
 
 #: stream_providers.php
-msgid "Zigbee2MQTT"
-msgstr "Zigbee2MQTT"
-
-#: stream_receivers.php
-#, php-format
-msgid "%d Seconds"
-msgstr "Ìṣẹ́jú-àáyá %d"
+msgid "No Stream Providers Found"
+msgstr "A Kò Rí Olùpèsè Ìṣàn Kankan"
 
 #: stream_receivers.php
 #, php-format
@@ -2141,60 +2212,14 @@ msgid "%s is not an address or a network in CIDR notation."
 msgstr ""
 
 #: stream_receivers.php
-#, fuzzy
-msgid "Allowed Devices"
-msgstr "Kò Sí Ẹ̀rọ"
-
-#: stream_receivers.php
-#, fuzzy
-msgid "Allowed Networks"
-msgstr "Àwọn Nẹ́tíwọ́ọ̀kì Àdírẹ́sì"
-
-#: stream_receivers.php
-msgid "Authentication Method"
+msgid "The API Key may be at most 1024 characters long."
 msgstr ""
 
 #: stream_receivers.php
-msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
-msgstr "Sàmì sí i nígbà tí àṣàyàn StoreRates ti collectd bá jẹ́ true fún olùgbà yìí, kí àwọn counter lè dé gẹ́gẹ́ bí ìwọ̀n fún ìṣẹ́jú-àáyá kan.  Àìyípadà collectd jẹ́ false fún write_http àti AMQP, àti true fún MQTT."
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Disable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Dá gbogbo Àwọn Olùgbà Ìṣàn wọ̀nyí Dúró."
-
-#: stream_receivers.php
-msgid "Click 'Continue' to Enable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Mú gbogbo Àwọn Olùgbà Ìṣàn wọ̀nyí Ṣiṣẹ́."
-
-#: stream_receivers.php
-msgid "Click 'Continue' to delete the following Stream Receiver."
-msgid_plural "Click 'Continue' to delete all following Stream Receivers."
-msgstr[0] "Tẹ 'Tẹ̀síwájú' láti pa gbogbo Àwọn Olùgbà Ìṣàn wọ̀nyí rẹ́."
-
-#: stream_receivers.php
-msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Connection Topic"
-msgstr "Kókó Ìsopọ̀"
-
-#: stream_receivers.php
-msgid "Delete Stream Receiver"
-msgid_plural "Delete Stream Receiver"
-msgstr[0] "Pa Olùgbà Ìṣàn Rẹ́"
-
-#: stream_receivers.php
-msgid "Disable Stream Receiver"
-msgid_plural "Disable Stream Receiver"
-msgstr[0] "Dá Olùgbà Ìṣàn Dúró"
-
-#: stream_receivers.php
-msgid "Enable Stream Receiver"
-msgid_plural "Enable Stream Receivers"
-msgstr[0] "Mú Àwọn Olùgbà Ìṣàn Ṣiṣẹ́"
+#, fuzzy
+#| msgid "User Password"
+msgid "Password"
+msgstr "Ọ̀rọ̀-ìgbaniwọlé Olùlò"
 
 #: stream_receivers.php
 #, php-format
@@ -2202,85 +2227,174 @@ msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, 
 msgstr ""
 
 #: stream_receivers.php
-msgid "Flush Interval"
-msgstr "Àlàfo-àkókò Flush"
-
-#: stream_receivers.php
-msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+#, php-format
+msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
 msgstr ""
 
 #: stream_receivers.php
-msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
-msgstr "Fún MQTT, kókó (topic) náà; olùgbà máa ń forúkọsílẹ̀ sí <topic>/#.  Fún AMQP, exchange náà; olùgbà máa ń so queue rẹ̀ mọ́ ọn pẹ̀lú #."
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "Olùgbà Ìṣàn [ṣàtúnṣe: %s]"
 
 #: stream_receivers.php
-msgid "Graph Templates"
-msgstr "Àwọn Àdàkọ Gíráfù"
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "Àwọn Gíráàfù Tó Ń Lò Ó"
-
-#: stream_receivers.php
-msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
-msgstr "Ìgbà mélòó ni a ń kó àwọn iye statsd jọ tí a sì ń tọ́jú wọn, bí flushInterval ti statsd daemon.  Mú un bá Profaili Orísun Dátà mu, ìṣẹ́jú 1 fún Àwọn Àwòkọ Ẹ̀rọ Ìṣàn.  Àwọn olùgbà HTTP/HTTPS máa ń flush ní àyíká ìṣàyẹ̀wò kọ̀ọ̀kan dípò bẹ́ẹ̀."
-
-#: stream_receivers.php
-msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
+#, php-format
+msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
 msgstr ""
 
 #: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "Tí Olùgbà kan bá jẹ́ Àbínibí, a kò lè pa á rẹ́. A lè ṣàtúnṣe rẹ̀, ṣùgbọ́n a kò lè pa á rẹ́."
+msgid "Click 'Continue' to delete the following Stream Receiver."
+msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgstr[0] "Tẹ 'Tẹ̀síwájú' láti pa gbogbo Àwọn Olùgbà Ìṣàn wọ̀nyí rẹ́."
 
 #: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "Ǹjẹ́ Olùgbà Ìṣàn yìí Ṣiṣẹ́?"
+msgid "Delete Stream Receiver"
+msgid_plural "Delete Stream Receiver"
+msgstr[0] "Pa Olùgbà Ìṣàn Rẹ́"
 
 #: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "Àwọn Ìwọ̀n Tí A So Mọ́"
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Dá gbogbo Àwọn Olùgbà Ìṣàn wọ̀nyí Dúró."
 
 #: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "Kò Sí Olùgbà Ìṣàn Kankan"
+msgid "Disable Stream Receiver"
+msgid_plural "Disable Stream Receiver"
+msgstr[0] "Dá Olùgbà Ìṣàn Dúró"
 
 #: stream_receivers.php
-msgid "Number of Devices Observed"
-msgstr "Iye Àwọn Ẹ̀rọ Tí A Rí"
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "Tẹ 'Tẹ̀síwájú' láti Mú gbogbo Àwọn Olùgbà Ìṣàn wọ̀nyí Ṣiṣẹ́."
 
 #: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "Iye Àwọn Ìwọ̀n Tí A Rí"
-
-#: stream_receivers.php
-msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
-msgstr ""
-
-#: stream_receivers.php
-#, fuzzy
-msgid "Password"
-msgstr "Ọ̀rọ̀-ìgbaniwọlé Olùlò"
+msgid "Enable Stream Receiver"
+msgid_plural "Enable Stream Receivers"
+msgstr[0] "Mú Àwọn Olùgbà Ìṣàn Ṣiṣẹ́"
 
 #: stream_receivers.php
 msgid "Poller Name"
 msgstr "Orúkọ Olùkójọpọ̀"
 
 #: stream_receivers.php
-msgid "Port Number"
-msgstr "Nọ́ńbà Pọ́ọ̀tì"
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Olùkójọpọ̀ Cacti tí yóò ṣiṣẹ́ iṣẹ́ Olùgbà Ìṣàn."
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "A kò lè pa àwọn Olùpèsè tó wà ní lílò rẹ́. Ní lílò túmọ̀ sí pé Gíráàfù kan tàbí Àdàkọ Gíráàfù kan ń tọ́ka sí i."
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Olùpèsè Ìṣàn tó ń fi dátà ránṣẹ́ sí Cacti"
 
 #: stream_receivers.php
 msgid "Server Name"
 msgstr "Orúkọ Sáfà"
 
 #: stream_receivers.php
-msgid "Stream Feed Stopped — Graphs Will Not Update Until Resolved"
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "Orúkọ olùgbàlejò sáfà tí a ó so pọ̀ mọ́.  Fún olùgbà UDP, àdírẹ́sì agbègbè tí a ó ti tẹ́tí sí; 0.0.0.0 ń tẹ́tí sí gbogbo àdírẹ́sì IPv4, :: sì ń tẹ́tí sí gbogbo àdírẹ́sì."
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "Nọ́ńbà Pọ́ọ̀tì"
+
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "Pọ́ọ̀tì sáfà tí a ó so pọ̀ mọ́.  Fún olùgbà UDP, pọ́ọ̀tì tí a ó tẹ́tí sí; statsd ń lo 8125."
+
+#: stream_receivers.php
+msgid "Authentication Method"
 msgstr ""
+
+#: stream_receivers.php
+msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
+msgstr ""
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "Orúkọ Olùlò"
+
+#: stream_receivers.php
+msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
+msgstr ""
+
+#: stream_receivers.php
+msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+#| msgid "No Device"
+msgid "Allowed Devices"
+msgstr "Kò Sí Ẹ̀rọ"
+
+#: stream_receivers.php
+msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+#| msgid "Address Networks"
+msgid "Allowed Networks"
+msgstr "Àwọn Nẹ́tíwọ́ọ̀kì Àdírẹ́sì"
+
+#: stream_receivers.php
+msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "Kókó Ìsopọ̀"
+
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "Fún MQTT, kókó (topic) náà; olùgbà máa ń forúkọsílẹ̀ sí <topic>/#.  Fún AMQP, exchange náà; olùgbà máa ń so queue rẹ̀ mọ́ ọn pẹ̀lú #."
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd Ń Fi Ìwọ̀n Fún Ìṣẹ́jú-àáyá Ránṣẹ́"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "Sàmì sí i nígbà tí àṣàyàn StoreRates ti collectd bá jẹ́ true fún olùgbà yìí, kí àwọn counter lè dé gẹ́gẹ́ bí ìwọ̀n fún ìṣẹ́jú-àáyá kan.  Àìyípadà collectd jẹ́ false fún write_http àti AMQP, àti true fún MQTT."
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "Àlàfo-àkókò Flush"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "Ìgbà mélòó ni a ń kó àwọn iye statsd jọ tí a sì ń tọ́jú wọn, bí flushInterval ti statsd daemon.  Mú un bá Profaili Orísun Dátà mu, ìṣẹ́jú 1 fún Àwọn Àwòkọ Ẹ̀rọ Ìṣàn.  Àwọn olùgbà HTTP/HTTPS máa ń flush ní àyíká ìṣàyẹ̀wò kọ̀ọ̀kan dípò bẹ́ẹ̀."
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "Ìṣẹ́jú-àáyá %d"
+
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "Iye Àwọn Ìwọ̀n Tí A Rí"
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Iye Àwọn Ìwọ̀n Tí A Rí láti ọ̀dọ̀ Olùpèsè Ìṣàn yìí."
+
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "Iye Àwọn Ẹ̀rọ Tí A Rí"
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Iye Àwọn Ẹ̀rọ tó ń wọlé sí Olùpèsè Ìṣàn yìí lọ́wọ́lọ́wọ́."
 
 #: stream_receivers.php
 #, php-format
@@ -2292,140 +2406,137 @@ msgid "Stream Receiver [new]"
 msgstr "Olùgbà Ìṣàn [tuntun]"
 
 #: stream_receivers.php
-msgid "The API Key may be at most 1024 characters long."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Olùkójọpọ̀ Cacti tí yóò ṣiṣẹ́ iṣẹ́ Olùgbà Ìṣàn."
-
-#: stream_receivers.php
-msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Olùpèsè Ìṣàn tó ń fi dátà ránṣẹ́ sí Cacti"
-
-#: stream_receivers.php
-#, fuzzy, php-format
-msgid "The Stream Receiver was saved disabled.  %s"
-msgstr "Olùgbà Ìṣàn [ṣàtúnṣe: %s]"
-
-#: stream_receivers.php
-msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "Iye Àwọn Ìwọ̀n Ìpínsísọ̀rí Tí A So Mọ́ Orísun Dátà Cacti kan."
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "Iye Àwọn Ìpínsísọ̀rí tí Olùgbà yìí ń gbà."
-
-#: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "Iye Àwọn Ẹ̀rọ tó ń wọlé sí Olùpèsè Ìṣàn yìí lọ́wọ́lọ́wọ́."
-
-#: stream_receivers.php
-msgid "The number of Graphs Templates using this Receiver."
-msgstr "Iye Àwọn Àdàkọ Gíráàfù tó ń lo Olùgbà yìí."
-
-#: stream_receivers.php
-msgid "The number of Graphs using this Provider."
-msgstr "Iye Àwọn Gíráàfù tó ń lo Olùpèsè yìí."
-
-#: stream_receivers.php
-msgid "The number of Metrics being received by this Receiver."
-msgstr "Iye Àwọn Ìwọ̀n tí Olùgbà yìí ń gbà."
-
-#: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "Iye Àwọn Ìwọ̀n Tí A Rí láti ọ̀dọ̀ Olùpèsè Ìṣàn yìí."
-
-#: stream_receivers.php
-msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
-msgstr "Orúkọ olùgbàlejò sáfà tí a ó so pọ̀ mọ́.  Fún olùgbà UDP, àdírẹ́sì agbègbè tí a ó ti tẹ́tí sí; 0.0.0.0 ń tẹ́tí sí gbogbo àdírẹ́sì IPv4, :: sì ń tẹ́tí sí gbogbo àdírẹ́sì."
-
-#: stream_receivers.php
-msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
-msgstr "Pọ́ọ̀tì sáfà tí a ó so pọ̀ mọ́.  Fún olùgbà UDP, pọ́ọ̀tì tí a ó tẹ́tí sí; statsd ń lo 8125."
-
-#: stream_receivers.php
-msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
-msgstr ""
-
-#: stream_receivers.php
-#, php-format
-msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
-msgstr ""
-
-#: stream_receivers.php
 #, php-format
 msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
 msgstr ""
 
 #: stream_receivers.php
-#, php-format
-msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
+msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
 msgstr ""
 
 #: stream_receivers.php
-msgid "Use TLS"
-msgstr ""
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "A kò lè pa àwọn Olùpèsè tó wà ní lílò rẹ́. Ní lílò túmọ̀ sí pé Gíráàfù kan tàbí Àdàkọ Gíráàfù kan ń tọ́ka sí i."
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "Orúkọ Olùlò"
+msgid "Is this Stream Receiver Enabled?"
+msgstr "Ǹjẹ́ Olùgbà Ìṣàn yìí Ṣiṣẹ́?"
 
 #: stream_receivers.php
 msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
 msgstr ""
 
 #: stream_receivers.php
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Tí Olùgbà kan bá jẹ́ Àbínibí, a kò lè pa á rẹ́. A lè ṣàtúnṣe rẹ̀, ṣùgbọ́n a kò lè pa á rẹ́."
+
+#: stream_receivers.php
+msgid "The number of Graphs using this Provider."
+msgstr "Iye Àwọn Gíráàfù tó ń lo Olùpèsè yìí."
+
+#: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "Iye Àwọn Ìpínsísọ̀rí tí Olùgbà yìí ń gbà."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Iye Àwọn Ìwọ̀n tí Olùgbà yìí ń gbà."
+
+#: stream_receivers.php
+msgid "Graphs Using"
+msgstr "Àwọn Gíráàfù Tó Ń Lò Ó"
+
+#: stream_receivers.php
+msgid "Mapped Metrics"
+msgstr "Àwọn Ìwọ̀n Tí A So Mọ́"
+
+#: stream_receivers.php
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Iye Àwọn Ìwọ̀n Ìpínsísọ̀rí Tí A So Mọ́ Orísun Dátà Cacti kan."
+
+#: stream_receivers.php
+msgid "Graph Templates"
+msgstr "Àwọn Àdàkọ Gíráfù"
+
+#: stream_receivers.php
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "Iye Àwọn Àdàkọ Gíráàfù tó ń lo Olùgbà yìí."
+
+#: stream_receivers.php
 msgid "Yes, Blocked"
 msgstr ""
 
 #: stream_receivers.php
-msgid "collectd Sends Rates"
-msgstr "collectd Ń Fi Ìwọ̀n Fún Ìṣẹ́jú-àáyá Ránṣẹ́"
+msgid "No Stream Receivers"
+msgstr "Kò Sí Olùgbà Ìṣàn Kankan"
 
 #: stream_rules.php
-#, php-format
-msgid "%d Stream Device was updated."
-msgid_plural "%d Stream Devices were updated."
-msgstr[0] "A ti ṣe ìmúdójúìwọ̀n Àwọn Ẹ̀rọ Ìṣàn %d."
+msgid "Duplicate"
+msgstr "Ẹ̀dà"
 
 #: stream_rules.php
-#, php-format
-msgid "%d more senders match, but an earlier rule matches them first."
-msgstr "Àwọn olùfiránṣẹ́ %d mìíràn bá a mu, ṣùgbọ́n òfin kan tí ó ṣáájú bá wọn mu kọ́kọ́."
+msgid "Apply to Existing Stream Devices"
+msgstr "Lò Ó Fún Àwọn Ẹ̀rọ Ìṣàn Tó Wà Tẹ́lẹ̀"
 
 #: stream_rules.php
-#, php-format
-msgid "%s (copy)"
-msgstr "%s (ẹ̀dà)"
+msgid "Stream Setting"
+msgstr "Ètò Ìṣàn"
 
 #: stream_rules.php
-msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
-msgstr "Regex tí kò ka lẹ́tà ńlá àti kékeré sí ìyàtọ̀ tí iye àmì náà gbọ́dọ̀ bá mu.  Fi sílẹ̀ ní òfo láti béèrè fún àmì náà nìkan."
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Àwọn ìrọ́pò: |host|, |host:N| (ìmú N ti àpẹẹrẹ orúkọ olùgbàlejò), |address|, |provider| àti |tag:name|.  Fi sílẹ̀ ní òfo fún àìyípadà Cacti."
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "Òfin"
 
 #: stream_rules.php
 msgid "A name for this rule."
 msgstr "Orúkọ fún òfin yìí."
 
 #: stream_rules.php
-msgid "A tag the sender must have, such as datacenter."
-msgstr "Àmì tí olùfiránṣẹ́ gbọ́dọ̀ ní, bí datacenter."
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "A ń ṣàyẹ̀wò àwọn òfin ní tẹ̀léntẹ̀lé, òfin àkọ́kọ́ tí ó ṣiṣẹ́ tí ó bá olùfiránṣẹ́ tuntun mu ló ń pinnu Ẹ̀rọ rẹ̀."
 
 #: stream_rules.php
-msgid "Address"
-msgstr "Àdírẹ́sì"
+msgid "Match"
+msgstr "Ìbámu"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "Bá àwọn olùfiránṣẹ́ ti olùpèsè yìí nìkan mu."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "Èyíkéyìí"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Ìbámu Orúkọ Olùgbàlejò"
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Bí a ṣe ń ka àpẹẹrẹ orúkọ olùgbàlejò.  Wildcard ń lo * àti ?, tí a lè lo ọ̀kọ̀ọ̀kan wọn gẹ́gẹ́ bí |host:N|.  Regex kò ka lẹ́tà ńlá àti kékeré sí ìyàtọ̀, kò sì so mọ́ ìbẹ̀rẹ̀ tàbí òpin àyàfi tí ó bá lo ^ àti $."
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "Orúkọ Olùgbàlejò Èyíkéyìí"
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Àmì Àrọ́pò (Wildcard)"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Ìlànà Àpẹẹrẹ (Regex)"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Àpẹẹrẹ Orúkọ Olùgbàlejò"
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Àpẹẹrẹ tí orúkọ olùgbàlejò tí a fi ránṣẹ́ gbọ́dọ̀ bá mu, fún àpẹẹrẹ web-* tàbí ^(nyc|lon)-r(\\d+)-."
 
 #: stream_rules.php
 msgid "Address Networks"
@@ -2436,34 +2547,119 @@ msgid "Addresses and CIDR networks, separated by commas or spaces, that the send
 msgstr "Àwọn àdírẹ́sì àti nẹ́tíwọ́ọ̀kì CIDR, tí a fi kọ́mà tàbí àlàfo yà sọ́tọ̀, tí olùfiránṣẹ́ gbọ́dọ̀ wà nínú wọn.  Fún HTTPS, èyí ni àdírẹ́sì tí dátà ti wá; MQTT àti AMQP máa ń fi broker wọn nìkan hàn, nítorí náà a máa ń yanjú orúkọ olùgbàlejò wọn dípò bẹ́ẹ̀."
 
 #: stream_rules.php
-msgid "Any"
-msgstr "Èyíkéyìí"
+msgid "Tag Name"
+msgstr "Orúkọ Àmì"
 
 #: stream_rules.php
-msgid "Any Hostname"
-msgstr "Orúkọ Olùgbàlejò Èyíkéyìí"
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Àmì tí olùfiránṣẹ́ gbọ́dọ̀ ní, bí datacenter."
 
 #: stream_rules.php
-msgid "Apply to Existing Stream Devices"
-msgstr "Lò Ó Fún Àwọn Ẹ̀rọ Ìṣàn Tó Wà Tẹ́lẹ̀"
+msgid "Tag Value Pattern"
+msgstr "Àpẹẹrẹ Iye Àmì"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Regex tí kò ka lẹ́tà ńlá àti kékeré sí ìyàtọ̀ tí iye àmì náà gbọ́dọ̀ bá mu.  Fi sílẹ̀ ní òfo láti béèrè fún àmì náà nìkan."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Fojú Fo Olùfiránṣẹ́"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Má ṣe ṣẹ̀dá Àwọn Ẹ̀rọ fún àwọn olùfiránṣẹ́ tí ó bá mu.  A ṣì ń gba dátà wọn a sì ń fi hàn lábẹ́ Àwọn Ìṣàn Dátà."
 
 #: stream_rules.php
 msgid "Attach To Existing Device"
 msgstr "So Mọ́ Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
 
 #: stream_rules.php
-#, php-format
-msgid "Attach by %s"
-msgstr "So mọ́ nípasẹ̀ %s"
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "Tọ́jú dátà olùfiránṣẹ́ náà sórí Ẹ̀rọ tó wà tẹ́lẹ̀ tí kì í ṣe Ẹ̀rọ Ìṣàn, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry, tí a rí nípasẹ̀ ọ̀wọ̀n yìí.  Ẹ̀rọ náà yóò pa Àwòkọ Ẹ̀rọ rẹ̀, ọ̀nà wíwà rẹ̀ àti Olùkójọ Dátà rẹ̀ mọ́, yóò sì gba àwọn ìbéèrè dátà ti Àwòkọ Ẹ̀rọ olùfiránṣẹ́ náà.  Nígbà tí Àwọn Ẹ̀rọ mélòó kan bá bá a mu, a kò yan èyíkéyìí, olùfiránṣẹ́ náà sì nílò àkíyèsí ní Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ.  Nígbà tí kò sí èyí tí ó bá a mu, a ó ṣẹ̀dá Ẹ̀rọ tuntun bí ó ti wà nísàlẹ̀."
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "Rárá, Lo Ètò So Mọ́ Àwọn Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "Orúkọ Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "Orúkọ tí a ó wá.  Orúkọ olùgbàlejò tàbí Orúkọ Ètò SNMP tún bá a mu gẹ́gẹ́ bí apá àkọ́kọ́ orúkọ kíkún."
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Ẹ̀rọ Tuntun"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Àwòkọ Ẹ̀rọ"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Àwòkọ Ẹ̀rọ, àti Ìsọ̀rí Ẹ̀rọ pẹ̀lú rẹ̀, ti Àwọn Ẹ̀rọ tuntun."
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Àìyípadà Olùpèsè"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "Àpèjúwe Ẹ̀rọ náà."
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Ibùdó"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "Orúkọ Ibùdó.  Orúkọ tuntun yóò ṣẹ̀dá Ibùdó náà."
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Ibi Tí Ó Wà"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "Ibi tí Ẹ̀rọ náà wà."
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "Ìdánimọ̀ Òde"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "Ìdánimọ̀ Òde Ẹ̀rọ náà."
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Bí ó ti pẹ́ tó tí Ẹ̀rọ náà lè wà láìsí dátà kí a tó kà á sí aláìṣiṣẹ́."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Àpẹẹrẹ Orúkọ Olùgbàlejò kì í ṣe àpẹẹrẹ tó tọ́."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Àpẹẹrẹ Iye Àmì kì í ṣe regex tó tọ́."
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "Àwọn Nẹ́tíwọ́ọ̀kì Àdírẹ́sì gbọ́dọ̀ jẹ́ àdírẹ́sì IP tàbí nẹ́tíwọ́ọ̀kì CIDR."
 
 #: stream_rules.php
 #, php-format
-msgid "Attach to %s"
-msgstr "So mọ́ %s"
+msgid "%s (copy)"
+msgstr "%s (ẹ̀dà)"
 
 #: stream_rules.php
-msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
-msgstr "Tẹ 'Tẹ̀síwájú' láti lo àwọn òfin wọ̀nyí fún Àwọn Ẹ̀rọ Ìṣàn tó wà tẹ́lẹ̀ tí àwọn òfin wọ̀nyí jẹ́ òfin àkọ́kọ́ tí ó bá wọn mu.  Àwọn iye tí àwọn òfin náà ṣètò yóò rọ́pò àwọn iye lọ́wọ́lọ́wọ́ ti Àwọn Ẹ̀rọ náà, títí kan àwọn tí a fi ọwọ́ ṣàtúnṣe.  Àwọn òfin fífojúfo kò ní yí Àwọn Ẹ̀rọ tó wà tẹ́lẹ̀ padà."
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "A ti ṣe ìmúdójúìwọ̀n Àwọn Ẹ̀rọ Ìṣàn %d."
 
 #: stream_rules.php
 msgid "Click 'Continue' to delete the following Stream Device Rule."
@@ -2476,155 +2672,18 @@ msgid_plural "Click 'Continue' to disable the following Stream Device Rules."
 msgstr[0] "Tẹ 'Tẹ̀síwájú' láti dá Àwọn Òfin Ẹ̀rọ Ìṣàn wọ̀nyí dúró."
 
 #: stream_rules.php
-msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
-msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
-msgstr[0] "Tẹ 'Tẹ̀síwájú' láti ṣe ẹ̀dà Àwọn Òfin Ẹ̀rọ Ìṣàn wọ̀nyí.  Àwọn ẹ̀dà náà yóò wà ní àìṣiṣẹ́."
-
-#: stream_rules.php
 msgid "Click 'Continue' to enable the following Stream Device Rule."
 msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
 msgstr[0] "Tẹ 'Tẹ̀síwájú' láti mú Àwọn Òfin Ẹ̀rọ Ìṣàn wọ̀nyí ṣiṣẹ́."
 
 #: stream_rules.php
-msgid "Device Template"
-msgstr "Àwòkọ Ẹ̀rọ"
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "Tẹ 'Tẹ̀síwájú' láti ṣe ẹ̀dà Àwọn Òfin Ẹ̀rọ Ìṣàn wọ̀nyí.  Àwọn ẹ̀dà náà yóò wà ní àìṣiṣẹ́."
 
 #: stream_rules.php
-msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
-msgstr "Má ṣe ṣẹ̀dá Àwọn Ẹ̀rọ fún àwọn olùfiránṣẹ́ tí ó bá mu.  A ṣì ń gba dátà wọn a sì ń fi hàn lábẹ́ Àwọn Ìṣàn Dátà."
-
-#: stream_rules.php
-msgid "Duplicate"
-msgstr "Ẹ̀dà"
-
-#: stream_rules.php
-msgid "Existing Device Name"
-msgstr "Orúkọ Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
-
-#: stream_rules.php
-msgid "External ID"
-msgstr "Ìdánimọ̀ Òde"
-
-#: stream_rules.php
-msgid "Hostname Match"
-msgstr "Ìbámu Orúkọ Olùgbàlejò"
-
-#: stream_rules.php
-msgid "Hostname Pattern"
-msgstr "Àpẹẹrẹ Orúkọ Olùgbàlejò"
-
-#: stream_rules.php
-msgid "How long the Device may go without data before it is down."
-msgstr "Bí ó ti pẹ́ tó tí Ẹ̀rọ náà lè wà láìsí dátà kí a tó kà á sí aláìṣiṣẹ́."
-
-#: stream_rules.php
-msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
-msgstr "Bí a ṣe ń ka àpẹẹrẹ orúkọ olùgbàlejò.  Wildcard ń lo * àti ?, tí a lè lo ọ̀kọ̀ọ̀kan wọn gẹ́gẹ́ bí |host:N|.  Regex kò ka lẹ́tà ńlá àti kékeré sí ìyàtọ̀, kò sì so mọ́ ìbẹ̀rẹ̀ tàbí òpin àyàfi tí ó bá lo ^ àti $."
-
-#: stream_rules.php
-msgid "Ignore Sender"
-msgstr "Fojú Fo Olùfiránṣẹ́"
-
-#: stream_rules.php
-msgid "Ignored"
-msgstr "A Fojú Fò Ó"
-
-#: stream_rules.php
-msgid "Location"
-msgstr "Ibi Tí Ó Wà"
-
-#: stream_rules.php
-msgid "Match"
-msgstr "Ìbámu"
-
-#: stream_rules.php
-msgid "Move Down"
-msgstr "Sún Sí Ìsàlẹ̀"
-
-#: stream_rules.php
-msgid "Move Up"
-msgstr "Sún Sí Òkè"
-
-#: stream_rules.php
-msgid "Networks"
-msgstr "Àwọn Nẹ́tíwọ́ọ̀kì"
-
-#: stream_rules.php
-msgid "New"
-msgstr "Tuntun"
-
-#: stream_rules.php
-msgid "New Device"
-msgstr "Ẹ̀rọ Tuntun"
-
-#: stream_rules.php
-msgid "No Stream Device Rules"
-msgstr "Kò Sí Òfin Ẹ̀rọ Ìṣàn"
-
-#: stream_rules.php
-msgid "No reporting senders match this rule."
-msgstr "Kò sí olùfiránṣẹ́ tí ń fi ránṣẹ́ tí ó bá òfin yìí mu."
-
-#: stream_rules.php
-msgid "No, Use the Attach to Existing Devices Setting"
-msgstr "Rárá, Lo Ètò So Mọ́ Àwọn Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
-
-#: stream_rules.php
-msgid "Only match senders of this provider."
-msgstr "Bá àwọn olùfiránṣẹ́ ti olùpèsè yìí nìkan mu."
-
-#: stream_rules.php
-msgid "Order"
-msgstr "Ètò Àtòjọ"
-
-#: stream_rules.php
-msgid "Provider Default"
-msgstr "Àìyípadà Olùpèsè"
-
-#: stream_rules.php
-msgid "Regex"
-msgstr "Àpẹẹrẹ Regex"
-
-#: stream_rules.php
-msgid "Regular Expression"
-msgstr "Ìlànà Àpẹẹrẹ (Regex)"
-
-#: stream_rules.php
-msgid "Rule"
-msgstr "Òfin"
-
-#: stream_rules.php
-msgid "Rule Name"
-msgstr "Orúkọ Òfin"
-
-#: stream_rules.php
-msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
-msgstr "A ń ṣàyẹ̀wò àwọn òfin ní tẹ̀léntẹ̀lé, òfin àkọ́kọ́ tí ó ṣiṣẹ́ tí ó bá olùfiránṣẹ́ tuntun mu ló ń pinnu Ẹ̀rọ rẹ̀."
-
-#: stream_rules.php
-msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
-msgstr "Àwọn òfin ló ń pinnu bí àwọn olùfiránṣẹ́ tuntun ṣe ń di Àwọn Ẹ̀rọ Cacti nígbà tí Ìṣiṣẹ́ Aládàáṣe Ẹ̀rọ bá ṣiṣẹ́ lábẹ́ Àwọn Ètò > Ìṣàn.  A ń ṣàyẹ̀wò wọn ní tẹ̀léntẹ̀lé, òfin àkọ́kọ́ tí ó ṣiṣẹ́ tí ó bá mu sì ni ó borí.  Àwọn olùfiránṣẹ́ tí kò bá òfin kankan mu yóò gba àwọn àìyípadà ti olùpèsè wọn."
-
-#: stream_rules.php
-msgid "Sender"
-msgstr "Olùfiránṣẹ́"
-
-#: stream_rules.php
-msgid "Senders This Rule Matches"
-msgstr "Àwọn Olùfiránṣẹ́ Tí Òfin Yìí Bá Mu"
-
-#: stream_rules.php
-#, php-format
-msgid "Several Devices Match: %s"
-msgstr "Àwọn Ẹ̀rọ Mélòó Kan Bá A Mu: %s"
-
-#: stream_rules.php
-msgid "Site"
-msgstr "Ibùdó"
-
-#: stream_rules.php
-msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
-msgstr "Tọ́jú dátà olùfiránṣẹ́ náà sórí Ẹ̀rọ tó wà tẹ́lẹ̀ tí kì í ṣe Ẹ̀rọ Ìṣàn, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry, tí a rí nípasẹ̀ ọ̀wọ̀n yìí.  Ẹ̀rọ náà yóò pa Àwòkọ Ẹ̀rọ rẹ̀, ọ̀nà wíwà rẹ̀ àti Olùkójọ Dátà rẹ̀ mọ́, yóò sì gba àwọn ìbéèrè dátà ti Àwòkọ Ẹ̀rọ olùfiránṣẹ́ náà.  Nígbà tí Àwọn Ẹ̀rọ mélòó kan bá bá a mu, a kò yan èyíkéyìí, olùfiránṣẹ́ náà sì nílò àkíyèsí ní Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ.  Nígbà tí kò sí èyí tí ó bá a mu, a ó ṣẹ̀dá Ẹ̀rọ tuntun bí ó ti wà nísàlẹ̀."
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Tẹ 'Tẹ̀síwájú' láti lo àwọn òfin wọ̀nyí fún Àwọn Ẹ̀rọ Ìṣàn tó wà tẹ́lẹ̀ tí àwọn òfin wọ̀nyí jẹ́ òfin àkọ́kọ́ tí ó bá wọn mu.  Àwọn iye tí àwọn òfin náà ṣètò yóò rọ́pò àwọn iye lọ́wọ́lọ́wọ́ ti Àwọn Ẹ̀rọ náà, títí kan àwọn tí a fi ọwọ́ ṣàtúnṣe.  Àwọn òfin fífojúfo kò ní yí Àwọn Ẹ̀rọ tó wà tẹ́lẹ̀ padà."
 
 #: stream_rules.php
 #, php-format
@@ -2636,68 +2695,92 @@ msgid "Stream Device Rule [new]"
 msgstr "Òfin Ẹ̀rọ Ìṣàn [tuntun]"
 
 #: stream_rules.php
-msgid "Stream Setting"
-msgstr "Ètò Ìṣàn"
+msgid "Senders This Rule Matches"
+msgstr "Àwọn Olùfiránṣẹ́ Tí Òfin Yìí Bá Mu"
 
 #: stream_rules.php
-msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
-msgstr "Àwọn ìrọ́pò: |host|, |host:N| (ìmú N ti àpẹẹrẹ orúkọ olùgbàlejò), |address|, |provider| àti |tag:name|.  Fi sílẹ̀ ní òfo fún àìyípadà Cacti."
+msgid "Sender"
+msgstr "Olùfiránṣẹ́"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "Àdírẹ́sì"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "A Fojú Fò Ó"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "So mọ́ %s"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "Àwọn Ẹ̀rọ Mélòó Kan Bá A Mu: %s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Tuntun"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Kò sí olùfiránṣẹ́ tí ń fi ránṣẹ́ tí ó bá òfin yìí mu."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "Àwọn olùfiránṣẹ́ %d mìíràn bá a mu, ṣùgbọ́n òfin kan tí ó ṣáájú bá wọn mu kọ́kọ́."
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Àpẹẹrẹ Regex"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Àwọn òfin ló ń pinnu bí àwọn olùfiránṣẹ́ tuntun ṣe ń di Àwọn Ẹ̀rọ Cacti nígbà tí Ìṣiṣẹ́ Aládàáṣe Ẹ̀rọ bá ṣiṣẹ́ lábẹ́ Àwọn Ètò > Ìṣàn.  A ń ṣàyẹ̀wò wọn ní tẹ̀léntẹ̀lé, òfin àkọ́kọ́ tí ó ṣiṣẹ́ tí ó bá mu sì ni ó borí.  Àwọn olùfiránṣẹ́ tí kò bá òfin kankan mu yóò gba àwọn àìyípadà ti olùpèsè wọn."
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Orúkọ Òfin"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Àwọn Nẹ́tíwọ́ọ̀kì"
 
 #: stream_rules.php
 msgid "Tag"
 msgstr "Àmì"
 
 #: stream_rules.php
-msgid "Tag Name"
-msgstr "Orúkọ Àmì"
+msgid "Order"
+msgstr "Ètò Àtòjọ"
 
 #: stream_rules.php
-msgid "Tag Value Pattern"
-msgstr "Àpẹẹrẹ Iye Àmì"
+#, php-format
+msgid "Attach by %s"
+msgstr "So mọ́ nípasẹ̀ %s"
 
 #: stream_rules.php
-msgid "The Address Networks must be IP addresses or CIDR networks."
-msgstr "Àwọn Nẹ́tíwọ́ọ̀kì Àdírẹ́sì gbọ́dọ̀ jẹ́ àdírẹ́sì IP tàbí nẹ́tíwọ́ọ̀kì CIDR."
+msgid "Move Down"
+msgstr "Sún Sí Ìsàlẹ̀"
 
 #: stream_rules.php
-msgid "The Device External ID."
-msgstr "Ìdánimọ̀ Òde Ẹ̀rọ náà."
+msgid "Move Up"
+msgstr "Sún Sí Òkè"
 
 #: stream_rules.php
-msgid "The Device Template, and with it the Device Class, of new Devices."
-msgstr "Àwòkọ Ẹ̀rọ, àti Ìsọ̀rí Ẹ̀rọ pẹ̀lú rẹ̀, ti Àwọn Ẹ̀rọ tuntun."
+msgid "No Stream Device Rules"
+msgstr "Kò Sí Òfin Ẹ̀rọ Ìṣàn"
 
-#: stream_rules.php
-msgid "The Device description."
-msgstr "Àpèjúwe Ẹ̀rọ náà."
+#: stream_templates.php
+msgid "Associate"
+msgstr "So Pọ̀"
 
-#: stream_rules.php
-msgid "The Device location."
-msgstr "Ibi tí Ẹ̀rọ náà wà."
-
-#: stream_rules.php
-msgid "The Hostname Pattern is not a valid pattern."
-msgstr "Àpẹẹrẹ Orúkọ Olùgbàlejò kì í ṣe àpẹẹrẹ tó tọ́."
-
-#: stream_rules.php
-msgid "The Site name.  A new name creates the Site."
-msgstr "Orúkọ Ibùdó.  Orúkọ tuntun yóò ṣẹ̀dá Ibùdó náà."
-
-#: stream_rules.php
-msgid "The Tag Value Pattern is not a valid regular expression."
-msgstr "Àpẹẹrẹ Iye Àmì kì í ṣe regex tó tọ́."
-
-#: stream_rules.php
-msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
-msgstr "Orúkọ tí a ó wá.  Orúkọ olùgbàlejò tàbí Orúkọ Ètò SNMP tún bá a mu gẹ́gẹ́ bí apá àkọ́kọ́ orúkọ kíkún."
-
-#: stream_rules.php
-msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
-msgstr "Àpẹẹrẹ tí orúkọ olùgbàlejò tí a fi ránṣẹ́ gbọ́dọ̀ bá mu, fún àpẹẹrẹ web-* tàbí ^(nyc|lon)-r(\\d+)-."
-
-#: stream_rules.php
-msgid "Wildcard"
-msgstr "Àmì Àrọ́pò (Wildcard)"
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "Tú Ìsopọ̀"
 
 #: stream_templates.php
 #, php-format
@@ -2710,12 +2793,20 @@ msgid "%d Graph Templates disassociated.  No new graphs are created of them; exi
 msgstr "Àwọn Àdàkọ Gíráàfù %d ti tú ìsopọ̀.  A kò ní ṣẹ̀dá gíráàfù tuntun láti ọ̀dọ̀ wọn; àwọn gíráàfù tó wà ni a ó pa mọ́."
 
 #: stream_templates.php
-msgid "Associate"
-msgstr "So Pọ̀"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Tẹ 'Tẹ̀síwájú' láti So àwọn Àdàkọ Gíráàfù wọ̀nyí Pọ̀ mọ́ àwọn olùpèsè wọn.  Lẹ́yìn náà Olùṣàyẹ̀wò Ìṣàn yóò ṣẹ̀dá àwọn gíráàfù wọn lórí gbogbo Ẹ̀rọ tí dátà rẹ̀ ti dé fún wọn."
 
 #: stream_templates.php
-msgid "Associated"
-msgstr "Ti So Pọ̀"
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Tẹ 'Tẹ̀síwájú' láti Tú Ìsopọ̀ àwọn Àdàkọ Gíráàfù wọ̀nyí kúrò lára àwọn olùpèsè wọn.  A kò ní ṣẹ̀dá gíráàfù tuntun láti ọ̀dọ̀ wọn; àwọn gíráàfù tó wà ni a ó pa mọ́."
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Àdàkọ Gíráàfù"
+
+#: stream_templates.php
+msgid "Data Template or Data Query"
+msgstr "Àdàkọ Dátà tàbí Ìbéèrè Dátà"
 
 #: stream_templates.php
 msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
@@ -2726,93 +2817,117 @@ msgid "Association"
 msgstr "Ìsopọ̀"
 
 #: stream_templates.php
-msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
-msgstr "Tẹ 'Tẹ̀síwájú' láti So àwọn Àdàkọ Gíráàfù wọ̀nyí Pọ̀ mọ́ àwọn olùpèsè wọn.  Lẹ́yìn náà Olùṣàyẹ̀wò Ìṣàn yóò ṣẹ̀dá àwọn gíráàfù wọn lórí gbogbo Ẹ̀rọ tí dátà rẹ̀ ti dé fún wọn."
-
-#: stream_templates.php
-msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
-msgstr "Tẹ 'Tẹ̀síwájú' láti Tú Ìsopọ̀ àwọn Àdàkọ Gíráàfù wọ̀nyí kúrò lára àwọn olùpèsè wọn.  A kò ní ṣẹ̀dá gíráàfù tuntun láti ọ̀dọ̀ wọn; àwọn gíráàfù tó wà ni a ó pa mọ́."
-
-#: stream_templates.php
-#, php-format
-msgid "Copy plugins/stream/resource/stream_queries/*.xml to resource/stream_queries/ or run the plugin upgrade. Missing: %s"
-msgstr ""
-
-#: stream_templates.php
-msgid "Data Template or Data Query"
-msgstr "Àdàkọ Dátà tàbí Ìbéèrè Dátà"
-
-#: stream_templates.php
-msgid "Disassociate"
-msgstr "Tú Ìsopọ̀"
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "Àdàkọ Gíráàfù"
-
-#: stream_templates.php
-msgid "Graphs of this Graph Template in Cacti."
-msgstr "Àwọn gíráàfù ti Àdàkọ Gíráàfù yìí nínú Cacti."
-
-#: stream_templates.php
-msgid "Manual"
-msgstr "Ọwọ́"
-
-#: stream_templates.php
-msgid "Missing Stream Data Query Files — Graphs Cannot Be Created Until Installed"
-msgstr ""
-
-#: stream_templates.php
-msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
-msgstr "Kò Sí Àwọn Àdàkọ Gíráàfù ti Àwọn Àdàkọ Dátà Ìṣàn tàbí Àwọn Ìbéèrè Dátà Ìṣàn"
-
-#: stream_templates.php
-msgid "Not Associated"
-msgstr "Kò So Pọ̀"
-
-#: stream_templates.php
 msgid "Set By"
 msgstr "Ẹni Tó Ṣètò"
-
-#: stream_templates.php
-msgid "Shipped"
-msgstr "Àtilẹ̀wá"
 
 #: stream_templates.php
 msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
 msgstr "Àtilẹ̀wá: Àdàkọ Gíráàfù kan láti inú àwọn Àwòkọ Ẹ̀rọ ti àfikún náà fúnra rẹ̀, tí a so pọ̀ nígbà tí a gbé e wọlé.  Ọwọ́: tí a ṣètò lórí ojú-ìwé yìí."
 
 #: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Àwọn gíráàfù ti Àdàkọ Gíráàfù yìí nínú Cacti."
+
+#: stream_templates.php
 msgid "Stream Templates"
 msgstr "Àwọn Àdàkọ Ìṣàn"
 
 #: stream_templates.php
+msgid "Associated"
+msgstr "Ti So Pọ̀"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "Kò So Pọ̀"
+
+#: stream_templates.php
 #, fuzzy
+#| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
 msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "Olùṣàyẹ̀wò Ìṣàn ń ṣẹ̀dá àwọn gíráàfù Ẹ̀rọ kan nígbà tí dátà wọn bá dé, ṣùgbọ́n láti inú àwọn Àdàkọ Gíráàfù tí a so pọ̀ mọ́ olùpèsè níbí nìkan.  Fi Àdàkọ Gíráàfù tí o ṣì ń kọ́ sílẹ̀ ní Kò So Pọ̀, lẹ́yìn náà So ó Pọ̀ nígbà tí ó bá ti ṣetán.  Àwọn Àdàkọ Gíráàfù ti àwọn Àwòkọ Ẹ̀rọ àfikún náà fúnra rẹ̀ ni a ń so pọ̀ nígbà tí a bá gbé wọn wọlé.  Àwọn Ìṣàn Dátà > Àwọn Ìwọ̀n ṣe àkójọ dátà tí Àdàkọ Gíráàfù kankan kò lò."
+
+#: stream_templates.php
+msgid "Manual"
+msgstr "Ọwọ́"
+
+#: stream_templates.php
+msgid "Shipped"
+msgstr "Àtilẹ̀wá"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Kò Sí Àwọn Àdàkọ Gíráàfù ti Àwọn Àdàkọ Dátà Ìṣàn tàbí Àwọn Ìbéèrè Dátà Ìṣàn"
 
 #, php-format
 #~ msgid "%d without a template"
 #~ msgstr "%d láìsí àdàkọ"
 
-#, php-format
-#~ msgid "%s (Compatible)"
-#~ msgstr "%s (Bá Mu)"
-
-#~ msgid "A Stream Device is down when no data has arrived from it for this long."
-#~ msgstr "Ẹ̀rọ Ìṣàn kò ṣiṣẹ́ nígbà tí dátà kankan kò bá ti dé láti ọ̀dọ̀ rẹ̀ fún àkókò tó gùn tó èyí."
-
-#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-#~ msgstr "Ní ìbámu pẹ̀lú Àwọn Ìṣàn Dátà tó ń wọlé, ìpínsísọ̀rí wo ló bá Àdàkọ Gíráàfù yìí mu."
+#~ msgid "The user name for the connection if any."
+#~ msgstr "Orúkọ olùlò fún ìsopọ̀ náà tí ó bá wà."
 
 #~ msgid "Bearer Token"
 #~ msgstr "Token Bearer"
 
-#~ msgid "Data Source Names"
-#~ msgstr "Àwọn Orúkọ Orísun Dátà"
+#, fuzzy
+#~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
+#~ msgstr "Fún àwọn olùpèsè HTTP/HTTPS, token àṣàyàn tí gbogbo ìbéèrè gbọ́dọ̀ fi hàn nínú àkọlé 'Authorization: Bearer <token>'.  Fi sílẹ̀ ní òfo láti gba àwọn ìbéèrè láìsí token."
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "Ọ̀rọ̀-ìgbaniwọlé olùlò fún ìsopọ̀ náà tí ó bá wà."
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Iye àwọn ìwọ̀n lọ́wọ́lọ́wọ́ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
+
+#, php-format
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Àdàkọ Ìṣàn [ṣàtúnṣe: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Àdàkọ Ìṣàn [tuntun]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Àwọn Àdàkọ Olùpèsè Ìṣàn"
+
+#~ msgid "Template Association"
+#~ msgstr "Ìsopọ̀ Àdàkọ"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Tí Àdàkọ Gíráàfù àti Dátà yìí bá Ti So Pọ̀ mọ́ Olùpèsè Ìṣàn yìí, Àdàkọ yìí yóò hàn gẹ́gẹ́ bí Tí A So Pọ̀."
 
 #~ msgid "Detected Class"
 #~ msgstr "Ìpínsísọ̀rí Tí A Ṣàwárí"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Ní ìbámu pẹ̀lú Àwọn Ìṣàn Dátà tó ń wọlé, ìpínsísọ̀rí wo ló bá Àdàkọ Gíráàfù yìí mu."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Orúkọ Àdàkọ Gíráàfù tí a so mọ́ Olùpèsè Ìṣàn yìí."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Orúkọ Àdàkọ Dátà tí a so mọ́ Olùpèsè Ìṣàn yìí."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Àwọn Orúkọ Orísun Dátà"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "Àwọn Orísun Dátà/Pápá tí a fi kún un láti inú Ìpínsísọ̀rí Ìṣàn yìí"
+
+#~ msgid "Unmapped"
+#~ msgstr "Kò So Mọ́"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "A Kò Rí Àdàkọ Olùpèsè Ìṣàn Kankan"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (Bá Mu)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "A ti pa àwọn àkọsílẹ̀ Ìwọ̀n Ìṣàn Aláìṣàkóso %s tí ó ti gbó rẹ́ pátápátá. Tí ó ti gbó túmọ̀ sí pé wọn kò ti ṣàn dátà fún ju ọjọ́ kan lọ."
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "Ẹ̀rọ Ìṣàn kò ṣiṣẹ́ nígbà tí dátà kankan kò bá ti dé láti ọ̀dọ̀ rẹ̀ fún àkókò tó gùn tó èyí."
 
 #, php-format
 #~ msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
@@ -2820,13 +2935,6 @@ msgstr "Olùṣàyẹ̀wò Ìṣàn ń ṣẹ̀dá àwọn gíráàfù Ẹ̀rọ
 
 #~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 #~ msgstr "Fún àwọn orísun irú AMQP bíi MQTT, Redis, Kafka, àti bẹ́ẹ̀ bẹ́ẹ̀ lọ, orúkọ Kókó náà."
-
-#, fuzzy
-#~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
-#~ msgstr "Fún àwọn olùpèsè HTTP/HTTPS, token àṣàyàn tí gbogbo ìbéèrè gbọ́dọ̀ fi hàn nínú àkọlé 'Authorization: Bearer <token>'.  Fi sílẹ̀ ní òfo láti gba àwọn ìbéèrè láìsí token."
-
-#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-#~ msgstr "Tí Àdàkọ Gíráàfù àti Dátà yìí bá Ti So Pọ̀ mọ́ Olùpèsè Ìṣàn yìí, Àdàkọ yìí yóò hàn gẹ́gẹ́ bí Tí A So Pọ̀."
 
 #~ msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
 #~ msgstr "Tí o bá fẹ́ kí a fi Àwọn Ẹ̀rọ Ìṣàn kún Cacti, ṣàmì sí àpótí ìṣàmì yìí."
@@ -2843,49 +2951,8 @@ msgstr "Olùṣàyẹ̀wò Ìṣàn ń ṣẹ̀dá àwọn gíráàfù Ẹ̀rọ
 #~ msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
 #~ msgstr "Tí o bá fẹ́ ṣètò Ààyè Cacti ní aládàáṣe, a ó lo orúkọ àmì yìí láti ṣe aládàáṣe ìṣẹ̀dá Ààyè àti ìṣàmì."
 
-#~ msgid "No Stream Provider Templates Found"
-#~ msgstr "A Kò Rí Àdàkọ Olùpèsè Ìṣàn Kankan"
-
-#, php-format
-#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-#~ msgstr "A ti pa àwọn àkọsílẹ̀ Ìwọ̀n Ìṣàn Aláìṣàkóso %s tí ó ti gbó rẹ́ pátápátá. Tí ó ti gbó túmọ̀ sí pé wọn kò ti ṣàn dátà fún ju ọjọ́ kan lọ."
-
-#~ msgid "Stream Provider Templates"
-#~ msgstr "Àwọn Àdàkọ Olùpèsè Ìṣàn"
-
-#, php-format
-#~ msgid "Stream Template [edit: %s]"
-#~ msgstr "Àdàkọ Ìṣàn [ṣàtúnṣe: %s]"
-
-#~ msgid "Stream Template [new]"
-#~ msgstr "Àdàkọ Ìṣàn [tuntun]"
-
-#~ msgid "Template Association"
-#~ msgstr "Ìsopọ̀ Àdàkọ"
-
-#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
-#~ msgstr "Àwọn Orísun Dátà/Pápá tí a fi kún un láti inú Ìpínsísọ̀rí Ìṣàn yìí"
-
-#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
-#~ msgstr "Orúkọ Àdàkọ Dátà tí a so mọ́ Olùpèsè Ìṣàn yìí."
-
-#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
-#~ msgstr "Orúkọ Àdàkọ Gíráàfù tí a so mọ́ Olùpèsè Ìṣàn yìí."
-
-#~ msgid "The number of current metrics stored per interval."
-#~ msgstr "Iye àwọn ìwọ̀n lọ́wọ́lọ́wọ́ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
-
 #~ msgid "The server hostname to connect to."
 #~ msgstr "Orúkọ olùgbàlejò sáfà láti sopọ̀ mọ́."
 
 #~ msgid "The server port to connect to."
 #~ msgstr "Pọ́ọ̀tì sáfà láti sopọ̀ mọ́."
-
-#~ msgid "The user name for the connection if any."
-#~ msgstr "Orúkọ olùlò fún ìsopọ̀ náà tí ó bá wà."
-
-#~ msgid "The users password for the connection if any."
-#~ msgstr "Ọ̀rọ̀-ìgbaniwọlé olùlò fún ìsopọ̀ náà tí ó bá wà."
-
-#~ msgid "Unmapped"
-#~ msgstr "Kò So Mọ́"

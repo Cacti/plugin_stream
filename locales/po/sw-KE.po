@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-19 22:01+0000\n"
+"POT-Creation-Date: 2026-12-16 14:56-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Swahili <developers@cacti.net>\n"
@@ -18,29 +18,73 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: includes/attach.php
-#, php-format
-msgid "Cacti Stream sender %s matches several Devices"
-msgstr "Mtumaji wa Mtiririko wa Cacti %s analingana na Vifaa kadhaa"
-
-#: includes/attach.php stream_rules.php
-msgid "Description"
-msgstr "Maelezo"
+msgid "Hostname, Description or SNMP System Name"
+msgstr "Jina la Mpangishi, Maelezo au Jina la Mfumo la SNMP"
 
 #: includes/attach.php stream_rules.php
 msgid "Hostname"
 msgstr "Jina la Mpangishi"
 
-#: includes/attach.php
-msgid "Hostname, Description or SNMP System Name"
-msgstr "Jina la Mpangishi, Maelezo au Jina la Mfumo la SNMP"
+#: includes/attach.php stream_rules.php
+msgid "Description"
+msgstr "Maelezo"
 
 #: includes/attach.php
 msgid "SNMP System Name"
 msgstr "Jina la Mfumo la SNMP"
 
+#: includes/attach.php
+#, php-format
+msgid "Cacti Stream sender %s matches several Devices"
+msgstr "Mtumaji wa Mtiririko wa Cacti %s analingana na Vifaa kadhaa"
+
 #: includes/collectors.php
-msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
-msgstr "Uhamishaji wa kiotomatiki wa Kikusanya Data wa Kifaa hiki unasimama hadi hili litatuliwe. Tazama Mitiririko ya Data > Vifaa."
+msgid "OK"
+msgstr "Sawa"
+
+#: includes/collectors.php stream_devices.php
+msgid "Moving"
+msgstr "Kinahamishwa"
+
+#: includes/collectors.php
+msgid "Checking Two Collectors"
+msgstr "Inakagua Vikusanyaji vya Data Viwili"
+
+#: includes/collectors.php
+msgid "Reporting to Two Collectors"
+msgstr "Kinaripoti kwa Vikusanyaji vya Data Viwili"
+
+#: includes/collectors.php
+msgid "Two Senders, One Name"
+msgstr "Watumaji Wawili, Jina Moja"
+
+#: includes/collectors.php
+msgid "Shared Broker Topic"
+msgstr "Mada ya Broker Inayoshirikiwa"
+
+#: includes/collectors.php
+msgid "Moving Too Often"
+msgstr "Kinahamishwa Mara Nyingi Mno"
+
+#: includes/collectors.php
+msgid "Collector Disabled"
+msgstr "Kikusanya Data Kimezimwa"
+
+#: includes/collectors.php
+msgid "Unknown Collector"
+msgstr "Kikusanya Data Kisichojulikana"
+
+#: includes/collectors.php
+msgid "Move Needed"
+msgstr "Uhamishaji Unahitajika"
+
+#: includes/collectors.php
+msgid "Waiting for Collector"
+msgstr "Kinasubiri Kikusanya Data"
+
+#: includes/collectors.php
+msgid "Collector Not Up"
+msgstr "Kikusanya Data Hakifanyi Kazi"
 
 #: includes/collectors.php
 #, php-format
@@ -48,498 +92,66 @@ msgid "Cacti Stream Device %s needs attention: %s"
 msgstr "Kifaa cha Mtiririko cha Cacti %s kinahitaji uangalizi: %s"
 
 #: includes/collectors.php
-msgid "Checking Two Collectors"
-msgstr "Inakagua Vikusanyaji vya Data Viwili"
-
-#: includes/collectors.php
-msgid "Collector Disabled"
-msgstr "Kikusanya Data Kimezimwa"
-
-#: includes/collectors.php
-msgid "Collector Not Up"
-msgstr "Kikusanya Data Hakifanyi Kazi"
-
-#: includes/collectors.php
-msgid "Move Needed"
-msgstr "Uhamishaji Unahitajika"
-
-#: includes/collectors.php stream_devices.php
-msgid "Moving"
-msgstr "Kinahamishwa"
-
-#: includes/collectors.php
-msgid "Moving Too Often"
-msgstr "Kinahamishwa Mara Nyingi Mno"
-
-#: includes/collectors.php
-msgid "OK"
-msgstr "Sawa"
-
-#: includes/collectors.php
-msgid "Reporting to Two Collectors"
-msgstr "Kinaripoti kwa Vikusanyaji vya Data Viwili"
-
-#: includes/collectors.php
-msgid "Shared Broker Topic"
-msgstr "Mada ya Broker Inayoshirikiwa"
-
-#: includes/collectors.php
 #, php-format
 msgid "Stream Device %s (Device ID %d, Data Collector %d) needs attention."
 msgstr "Kifaa cha Mtiririko %s (Kitambulisho cha Kifaa %d, Kikusanya Data %d) kinahitaji uangalizi."
 
 #: includes/collectors.php
-msgid "Two Senders, One Name"
-msgstr "Watumaji Wawili, Jina Moja"
-
-#: includes/collectors.php
-msgid "Unknown Collector"
-msgstr "Kikusanya Data Kisichojulikana"
-
-#: includes/collectors.php
-msgid "Waiting for Collector"
-msgstr "Kinasubiri Kikusanya Data"
+msgid "Automatic Data Collector moves of this Device stop until this is resolved.  See Data Streams > Devices."
+msgstr "Uhamishaji wa kiotomatiki wa Kikusanya Data wa Kifaa hiki unasimama hadi hili litatuliwe. Tazama Mitiririko ya Data > Vifaa."
 
 #: includes/core.php
 #, php-format
 msgid "The Stream plugin needs a Cacti release with Stream Device support (Cacti 1.2.32 or later with the Stream changes, or 1.3).  This Cacti lacks: %s."
 msgstr ""
 
-#: includes/dashboard.php includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minutes"
-msgstr "Dakika %d"
-
 #: includes/dashboard.php
-#, php-format
-msgid "%s metrics, %s ago"
+msgid "Overview"
 msgstr ""
 
-#: includes/dashboard.php
-#, php-format
-msgid "%s of %s"
-msgstr ""
+#: includes/dashboard.php stream_devices.php
+msgid "Stream Devices"
+msgstr "Vifaa vya Mtiririko"
 
 #: includes/dashboard.php
-#, php-format
-msgid "%s of batches arrived late"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "%s senders"
+#, fuzzy
+#| msgid "Sender"
+msgid "Sender Freshness"
 msgstr "Mtumaji"
 
 #: includes/dashboard.php
-#, php-format
-msgid "%s series, %s senders"
-msgstr ""
-
-#: includes/dashboard.php
-#, php-format
-msgid "%s, per %s"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "(none)"
-msgstr ""
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Coverage"
+msgstr "Kiolezo cha Grafu"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "1 Minute"
-msgstr "Dakika %d"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "1 to 5 Minutes"
-msgstr "Dakika %d"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "15 to 60 Minutes"
-msgstr "Dakika %d"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "5 to 15 Minutes"
-msgstr "Dakika %d"
-
-#: includes/dashboard.php stream_providers.php
-msgid "AMQP"
-msgstr "AMQP"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Active Senders"
-msgstr "Mtumaji"
+#| msgid "Data Source Type"
+msgid "Data Source Health"
+msgstr "Aina ya Chanzo cha Data"
 
 #: includes/dashboard.php
 msgid "Active Series"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Add Card"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Add a card..."
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php stream_data_sources.php
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_templates.php
-msgid "All"
-msgstr "Zote"
-
-#: includes/dashboard.php
-msgid "Ambiguous"
-msgstr ""
+#, fuzzy
+#| msgid "Sender"
+msgid "Active Senders"
+msgstr "Mtumaji"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Attach"
-msgstr "Imeunganishwa"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "Attached Polled Devices: %s"
-msgstr "Waliounganishwa na Vifaa Vinavyokusanywa na Poller"
-
-#: includes/dashboard.php
-msgid "Average run time"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Batches"
-msgstr "Ulinganishaji"
-
-#: includes/dashboard.php
-msgid "Batches that arrived late and values thrown away, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Classes with the most series"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collector Events"
-msgstr "Hali ya Kikusanya Data"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collector events"
-msgstr "Hali ya Kikusanya Data"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Collectors Receiving"
-msgstr "Hali ya Kikusanya Data"
-
-#: includes/dashboard.php stream_devices.php
-msgid "Data Collector"
-msgstr "Kikusanya Data"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "Data Collector %d"
-msgstr "Kikusanya Data"
-
-#: includes/dashboard.php
-msgid "Data Collector moves, escalations and their resolution, all providers"
-msgstr ""
-
-#: includes/dashboard.php setup.php
-msgid "Data Collectors"
-msgstr "Vikusanyaji vya Data"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Data Source Health"
-msgstr "Aina ya Chanzo cha Data"
-
-#: includes/dashboard.php stream_devices.php
-msgid "Detached"
-msgstr "Imetenganishwa"
-
-#: includes/dashboard.php
-msgid "Details"
-msgstr ""
-
-#: includes/dashboard.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_rules.php
-msgid "Device"
-msgstr "Kifaa"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Device Automation"
-msgstr "Wezesha Uotomatishaji wa Vifaa"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Disabled"
-msgstr "Kifaa Kimezimwa"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Device Down"
-msgstr "Kifaa Hakifanyi Kazi"
-
-#: includes/dashboard.php setup.php
-msgid "Device Rules"
-msgstr "Kanuni za Vifaa"
-
-#: includes/dashboard.php setup.php stream_devices.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-msgid "Devices"
-msgstr "Vifaa"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Down"
-msgstr "Kifaa Hakifanyi Kazi"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Graphed"
-msgstr "Kifaa Kimezimwa"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Devices Moving"
-msgstr "Kifaa Hakifanyi Kazi"
-
-#: includes/dashboard.php
-#, fuzzy
+#| msgid "Device Down"
 msgid "Devices Up and Down"
 msgstr "Kifaa Hakifanyi Kazi"
 
 #: includes/dashboard.php
-msgid "Devices created this hour"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php stream_devices.php
-msgid "Disabled"
-msgstr "Imezimwa"
-
-#: includes/dashboard.php
-msgid "Discarded"
-msgstr ""
-
-#: includes/dashboard.php
 #, fuzzy
-msgid "Down"
-msgstr "Sogeza Chini"
-
-#: includes/dashboard.php
-msgid "Drag to reorder card"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Enabled Receivers and those with senders, with their senders and series"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Escalations"
-msgstr "Barua Pepe ya Upandishaji"
-
-#: includes/dashboard.php
-msgid "Event"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graph Coverage"
-msgstr "Kiolezo cha Grafu"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graph Creation"
-msgstr "Kiolezo cha Grafu"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Graphed"
-msgstr "Kina Grafu"
-
-#: includes/dashboard.php stream_templates.php
-msgid "Graphs"
-msgstr "Grafu"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graphs created"
-msgstr "Kiolezo cha Grafu"
-
-#: includes/dashboard.php
-msgid "Graphs created from Stream data, all providers"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Graphs per Graph Template"
-msgstr "Kiolezo cha Grafu"
-
-#: includes/dashboard.php stream_providers.php
-msgid "HTTP/HTTPS"
-msgstr "HTTP/HTTPS"
-
-#: includes/dashboard.php
-msgid "How long each Stream poller cycle took, all Data Collectors"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#, fuzzy
-msgid "Ignored Data Source"
-msgstr "Vyanzo vya Data vya Mtiririko"
-
-#: includes/dashboard.php
-msgid "In Timespan"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Last 24 Hours"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Last Data"
-msgstr "Hakuna Data"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Last Run Time"
-msgstr "Ilipokelewa Mwisho"
-
-#: includes/dashboard.php
-#, php-format
-msgid "Last cycle %s ago"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late Batches"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Late and Discarded Data"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Hand"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Linked by Rule"
-msgstr ""
-
-#: includes/dashboard.php stream_providers.php
-msgid "MQTT"
-msgstr "MQTT"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Moved"
-msgstr "Sogeza Juu"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Moves"
-msgstr "Sogeza Juu"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Need Attention"
-msgstr "Inahitaji Uangalizi"
-
-#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
-#: stream_providers.php stream_receivers.php
-msgid "Never"
-msgstr "Kamwe"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Never Received"
-msgstr "Haijawahi Kupokelewa"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Device"
-msgstr "Hakuna Kifaa"
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "No Graph Template"
-msgstr "Hakuna Kiolezo cha Grafu"
-
-#: includes/dashboard.php
-msgid "No Receivers are enabled."
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "No Stream Devices yet."
-msgstr "Hakuna Kanuni za Vifaa vya Mtiririko"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "No Stream data sources yet."
-msgstr "Hakuna Vyanzo vya Data vya Mtiririko"
-
-#: includes/dashboard.php
-msgid "No history yet; the Stream poller records it every polling cycle."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No senders yet."
-msgstr ""
-
-#: includes/dashboard.php
-msgid "No series stored yet."
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Not Checked Yet"
-msgstr "Bado Hakijakaguliwa"
-
-#: includes/dashboard.php
-msgid "Off"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "On"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Open in a dialog"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Other"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Over 1 Hour"
-msgstr "Saa 1"
-
-#: includes/dashboard.php
-msgid "Overview"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_rules.php stream_templates.php
-msgid "Provider"
-msgstr "Mtoa Huduma"
-
-#: includes/dashboard.php
-#, fuzzy, php-format
-msgid "Provider %d"
-msgstr "Mtoa Huduma"
-
-#: includes/dashboard.php stream_devices.php stream_metrics.php
-msgid "Receiver"
-msgstr "Kipokezi"
+#| msgid "Stream Providers"
+msgid "Stream Poller"
+msgstr "Watoa Huduma wa Mtiririko"
 
 #: includes/dashboard.php setup.php stream_api_keys.php stream_receivers.php
 msgid "Receivers"
@@ -547,99 +159,12 @@ msgstr "Vipokezi"
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Receivers Up"
-msgstr "Vipokezi"
-
-#: includes/dashboard.php stream_data_sources.php
-msgid "Receiving"
-msgstr "Inapokea"
-
-#: includes/dashboard.php
-msgid "Recovering"
-msgstr ""
-
-#: includes/dashboard.php stream_api_keys.php
-msgid "Refresh"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Refresh all cards"
-msgstr "Weka/Onyesha Upya Vichujio"
-
-#: includes/dashboard.php
-msgid "Remove from page"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Resolved"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Run Time"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php
-msgid "Running"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Sender Freshness"
-msgstr "Mtumaji"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Sender Intervals"
-msgstr "Kipindi"
-
-#: includes/dashboard.php stream_rules.php
-#, fuzzy
-msgid "Senders"
-msgstr "Mtumaji"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders Linked to Existing Devices"
-msgstr "Unganisha na Kifaa kilichopo"
-
-#: includes/dashboard.php
-#, fuzzy
+#| msgid "Stream Providers"
 msgid "Senders by Provider"
 msgstr "Watoa Huduma wa Mtiririko"
 
 #: includes/dashboard.php
-msgid "Senders by how long ago their data last arrived"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders of the provider per Receiver"
-msgstr "Jina la Kipokezi hiki cha Mtiririko."
-
-#: includes/dashboard.php
-msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Senders per provider"
-msgstr "Watoa Huduma wa Mtiririko"
-
-#: includes/dashboard.php
-msgid "Senders that reported in the last five minutes, and their series without a Device"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders with the most metrics"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Senders, Stream Devices, series and data sources now"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Series"
+msgid "Series by Transport"
 msgstr ""
 
 #: includes/dashboard.php
@@ -648,45 +173,172 @@ msgstr ""
 
 #: includes/dashboard.php
 #, fuzzy
-msgid "Series Without a Device"
-msgstr "Unganisha Mtumaji %s na Kifaa"
+#| msgid "Enable Device Automation"
+msgid "Device Automation"
+msgstr "Wezesha Uotomatishaji wa Vifaa"
 
 #: includes/dashboard.php
-msgid "Series by Transport"
+#, fuzzy
+#| msgid "Classes"
+msgid "Top Classes"
+msgstr "Madaraja"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Top Senders"
+msgstr "Mtumaji"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graph Creation"
+msgstr "Kiolezo cha Grafu"
+
+#: includes/dashboard.php setup.php
+msgid "Data Collectors"
+msgstr "Vikusanyaji vya Data"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector Events"
+msgstr "Hali ya Kikusanya Data"
+
+#: includes/dashboard.php
+msgid "Late and Discarded Data"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Series updated in the last five minutes, per provider"
+#, fuzzy, php-format
+#| msgid "Provider"
+msgid "Provider %d"
+msgstr "Mtoa Huduma"
+
+#: includes/dashboard.php stream_providers.php
+msgid "HTTP/HTTPS"
+msgstr "HTTP/HTTPS"
+
+#: includes/dashboard.php stream_providers.php
+msgid "MQTT"
+msgstr "MQTT"
+
+#: includes/dashboard.php stream_providers.php
+msgid "AMQP"
+msgstr "AMQP"
+
+#: includes/dashboard.php stream_providers.php
+msgid "UDP"
+msgstr "UDP"
+
+#: includes/dashboard.php includes/functions.php
+msgid "Up"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Show less"
+msgid "Recovering"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Show more"
+#, fuzzy
+#| msgid "Move Down"
+msgid "Down"
+msgstr "Sogeza Chini"
+
+#: includes/dashboard.php
+msgid "Unknown"
 msgstr ""
+
+#: includes/dashboard.php includes/functions.php stream_devices.php
+msgid "Disabled"
+msgstr "Imezimwa"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "Under 1 Minute"
+msgstr "Dakika %d"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "1 to 5 Minutes"
+msgstr "Dakika %d"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "5 to 15 Minutes"
+msgstr "Dakika %d"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minutes"
+msgid "15 to 60 Minutes"
+msgstr "Dakika %d"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Over 1 Hour"
+msgstr "Saa 1"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Graphed"
+msgstr "Kina Grafu"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Template Not Associated"
+msgstr "Kiolezo Hakijahusishwa"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Graph Template"
+msgstr "Hakuna Kiolezo cha Grafu"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Ignored Data Source"
+msgstr "Vyanzo vya Data vya Mtiririko"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "No Device"
+msgstr "Hakuna Kifaa"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+msgid "Not Checked Yet"
+msgstr "Bado Hakijakaguliwa"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Receiving"
+msgstr "Inapokea"
 
 #: includes/dashboard.php stream_data_sources.php
 msgid "Silent"
 msgstr "Kimya"
 
-#: includes/dashboard.php
-#, fuzzy
-msgid "Silent Data Sources"
-msgstr "Vyanzo vya Data vya Mtiririko"
+#: includes/dashboard.php stream_data_sources.php
+msgid "Never Received"
+msgstr "Haijawahi Kupokelewa"
 
-#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
-#, fuzzy
-msgid "Status"
-msgstr "StatsD"
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Down"
+msgstr "Kifaa Hakifanyi Kazi"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Device Disabled"
+msgstr "Kifaa Kimezimwa"
 
 #: includes/dashboard.php
-msgid "Stored Series"
+msgid "Senders, Stream Devices, series and data sources now"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Stored series by data source type, and by sender interval"
+msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders by how long ago their data last arrived"
 msgstr ""
 
 #: includes/dashboard.php
@@ -694,85 +346,80 @@ msgid "Stored series by whether a Graph Template graphs them"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "Stored series per transport"
-msgstr ""
-
-#: includes/dashboard.php stream_devices.php
-msgid "Stream Devices"
-msgstr "Vifaa vya Mtiririko"
-
-#: includes/dashboard.php
-msgid "Stream Devices by status; the bar shows whether the Stream data of attached polled Devices arrives"
+msgid "Stream data sources by whether values still arrive, all providers"
 msgstr ""
 
 #: includes/dashboard.php
-#, fuzzy
-msgid "Stream Devices up and down"
-msgstr "Hakuna Vifaa vya Mtiririko Vilivyopatikana"
+msgid "Series updated in the last five minutes, per provider"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders that reported in the last five minutes, and their series without a Device"
+msgstr ""
 
 #: includes/dashboard.php
 msgid "Stream Devices up and down after each Stream poller cycle, all providers"
 msgstr ""
 
 #: includes/dashboard.php
+msgid "How long each Stream poller cycle took, all Data Collectors"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Enabled Receivers and those with senders, with their senders and series"
+msgstr ""
+
+#: includes/dashboard.php
 #, fuzzy
-msgid "Stream Poller"
+#| msgid "The name of this Stream Receiver."
+msgid "Senders of the provider per Receiver"
+msgstr "Jina la Kipokezi hiki cha Mtiririko."
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Senders per provider"
 msgstr "Watoa Huduma wa Mtiririko"
 
 #: includes/dashboard.php
-msgid "Stream data sources by whether values still arrive, all providers"
-msgstr ""
-
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-msgid "Template Not Associated"
-msgstr "Kiolezo Hakijahusishwa"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Time"
-msgstr "Muda wa Kuisha"
-
-#: includes/dashboard.php
-msgid "Timespan"
+msgid "Stored series per transport"
 msgstr ""
 
 #: includes/dashboard.php
-msgid "To"
-msgstr ""
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Top Classes"
-msgstr "Madaraja"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Top Senders"
-msgstr "Mtumaji"
-
-#: includes/dashboard.php stream_providers.php
-msgid "UDP"
-msgstr "UDP"
-
-#: includes/dashboard.php
-#, fuzzy
-msgid "Under 1 Minute"
-msgstr "Dakika %d"
-
-#: includes/dashboard.php
-msgid "Unknown"
-msgstr ""
-
-#: includes/dashboard.php includes/functions.php
-msgid "Up"
-msgstr ""
-
-#: includes/dashboard.php
-msgid "Values Discarded"
+msgid "Stored series by data source type, and by sender interval"
 msgstr ""
 
 #: includes/dashboard.php
 msgid "What creates Devices and graphs from Stream data, and Devices created in the last hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Classes with the most series"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders with the most metrics"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Graphs created from Stream data, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Senders per Data Collector, and Stream Devices moving or needing attention"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Data Collector moves, escalations and their resolution, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Batches that arrived late and values thrown away, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s, per %s"
 msgstr ""
 
 #: includes/dashboard.php
@@ -784,54 +431,451 @@ msgstr ""
 msgid "being counted"
 msgstr ""
 
+#: includes/dashboard.php stream_rules.php
+#, fuzzy
+#| msgid "Sender"
+msgid "Senders"
+msgstr "Mtumaji"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Down"
+msgstr "Kifaa Hakifanyi Kazi"
+
+#: includes/dashboard.php
+msgid "Stored Series"
+msgstr ""
+
+#: includes/dashboard.php stream_templates.php
+msgid "Graphs"
+msgstr "Grafu"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Silent Data Sources"
+msgstr "Vyanzo vya Data vya Mtiririko"
+
 #: includes/dashboard.php
 #, php-format
-msgid "min %s s, avg %s s, max %s s"
+msgid "%s of %s"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Receivers"
+msgid "Receivers Up"
+msgstr "Vipokezi"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Device Rules"
+msgid "No Stream Devices yet."
+msgstr "Hakuna Kanuni za Vifaa vya Mtiririko"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Attached to Polled Devices"
+msgid "Attached Polled Devices: %s"
+msgstr "Waliounganishwa na Vifaa Vinavyokusanywa na Poller"
+
+#: includes/dashboard.php
+msgid "No senders yet."
 msgstr ""
 
 #: includes/dashboard.php
 msgid "within 5 minutes"
 msgstr ""
 
-#: includes/dashboard_data.php
-msgid "Last 30 Days"
+#: includes/dashboard.php
+msgid "No series stored yet."
 msgstr ""
 
-#: includes/dashboard_data.php
+#: includes/dashboard.php
 #, fuzzy
-msgid "Last 6 Hours"
-msgstr "Saa %d"
+#| msgid "No Stream Data Sources"
+msgid "No Stream data sources yet."
+msgstr "Hakuna Vyanzo vya Data vya Mtiririko"
+
+#: includes/dashboard.php
+msgid "No history yet; the Stream poller records it every polling cycle."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link Sender %s to a Device"
+msgid "Series Without a Device"
+msgstr "Unganisha Mtumaji %s na Kifaa"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Devices Found"
+msgid "Stream Devices up and down"
+msgstr "Hakuna Vifaa vya Mtiririko Vilivyopatikana"
+
+#: includes/dashboard.php
+msgid "Run Time"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "min %s s, avg %s s, max %s s"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Average run time"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Data Collector"
+msgid "Data Collector %d"
+msgstr "Kikusanya Data"
+
+#: includes/dashboard.php
+#, php-format
+msgid "Last cycle %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Late"
+msgstr ""
+
+#: includes/dashboard.php includes/functions.php
+msgid "Running"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Data Collector"
+msgstr "Kikusanya Data"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Last Received"
+msgid "Last Run Time"
+msgstr "Ilipokelewa Mwisho"
+
+#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#, fuzzy
+#| msgid "StatsD"
+msgid "Status"
+msgstr "StatsD"
+
+#: includes/dashboard.php
+msgid "No Receivers are enabled."
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php stream_metrics.php
+msgid "Receiver"
+msgstr "Kipokezi"
+
+#: includes/dashboard.php
+msgid "Series"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Data"
+msgstr "Hakuna Data"
+
+#: includes/dashboard.php
+msgid "Other"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Interval"
+msgid "Sender Intervals"
+msgstr "Kipindi"
+
+#: includes/dashboard.php
+msgid "Off"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "On"
+msgstr ""
+
+#: includes/dashboard.php setup.php stream_devices.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Devices"
+msgstr "Vifaa"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Attached"
+msgid "Attach"
+msgstr "Imeunganishwa"
+
+#: includes/dashboard.php setup.php
+msgid "Device Rules"
+msgstr "Kanuni za Vifaa"
+
+#: includes/dashboard.php
+msgid "Devices created this hour"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Rule"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Linked by Hand"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Ambiguous"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Detached"
+msgstr "Imetenganishwa"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Link to an existing Device"
+msgid "Senders Linked to Existing Devices"
+msgstr "Unganisha na Kifaa kilichopo"
+
+#: includes/dashboard.php
+msgid "(none)"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s series, %s senders"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s metrics, %s ago"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Graphed"
+msgstr "Kifaa Kimezimwa"
+
+#: includes/dashboard.php
+msgid "Last 24 Hours"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "In Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs created"
+msgstr "Kiolezo cha Grafu"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Graph Template"
+msgid "Graphs per Graph Template"
+msgstr "Kiolezo cha Grafu"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collectors Receiving"
+msgstr "Hali ya Kikusanya Data"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "Devices Moving"
+msgstr "Kifaa Hakifanyi Kazi"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Needs Attention"
+msgid "Need Attention"
+msgstr "Inahitaji Uangalizi"
+
+#: includes/dashboard.php
+#, fuzzy, php-format
+#| msgid "Sender"
+msgid "%s senders"
+msgstr "Mtumaji"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moves"
+msgstr "Sogeza Juu"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Escalation Email"
+msgid "Escalations"
+msgstr "Barua Pepe ya Upandishaji"
+
+#: includes/dashboard.php
+msgid "Resolved"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Collector State"
+msgid "Collector events"
+msgstr "Hali ya Kikusanya Data"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Move Up"
+msgid "Moved"
+msgstr "Sogeza Juu"
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "Kifaa"
+
+#: includes/dashboard.php
+msgid "Event"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Timeout"
+msgid "Time"
+msgstr "Muda wa Kuisha"
+
+#: includes/dashboard.php
+msgid "To"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Match"
+msgid "Batches"
+msgstr "Ulinganishaji"
+
+#: includes/dashboard.php
+msgid "Late Batches"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Values Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+#, php-format
+msgid "%s of batches arrived late"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Discarded"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show more"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Show less"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Open in a dialog"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php
+msgid "Refresh"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Remove from page"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Details"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Drag to reorder card"
+msgstr ""
+
+#: includes/dashboard.php stream_api_keys.php stream_data_sources.php
+#: stream_providers.php stream_receivers.php
+msgid "Never"
+msgstr "Kamwe"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "%d Minute"
+msgid "1 Minute"
+msgstr "Dakika %d"
+
+#: includes/dashboard.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minutes"
+msgstr "Dakika %d"
+
+#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_rules.php stream_templates.php
+msgid "Provider"
+msgstr "Mtoa Huduma"
+
+#: includes/dashboard.php includes/functions.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_templates.php
+msgid "All"
+msgstr "Zote"
+
+#: includes/dashboard.php
+msgid "Timespan"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add Card"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Add a card..."
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Set/Refresh Filters"
+msgid "Refresh all cards"
+msgstr "Weka/Onyesha Upya Vichujio"
 
 #: includes/dashboard_data.php
 #, fuzzy
-msgid "Last Day"
-msgstr "Sampuli ya Mwisho"
-
-#: includes/dashboard_data.php
-#, fuzzy
+#| msgid "1 Hour"
 msgid "Last Hour"
 msgstr "Saa 1"
 
 #: includes/dashboard_data.php
 #, fuzzy
+#| msgid "%d Hours"
+msgid "Last 6 Hours"
+msgstr "Saa %d"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "Last Sample"
+msgid "Last Day"
+msgstr "Sampuli ya Mwisho"
+
+#: includes/dashboard_data.php
+#, fuzzy
+#| msgid "1 Week"
 msgid "Last Week"
 msgstr "Wiki 1"
 
-#: includes/functions.php stream_receivers.php
-#, php-format
-msgid "A %s receiver cannot use the %s Authentication Method."
+#: includes/dashboard_data.php
+msgid "Last 30 Days"
 msgstr ""
 
-#: includes/functions.php
-msgid "A receiver may not use the default guest/guest credentials."
-msgstr ""
-
-#: includes/functions.php
-msgid "A receiver using a User Name and Password needs both before it accepts data."
-msgstr ""
-
-#: includes/functions.php
-msgid "A receiver using an API Key needs the API Key before it accepts data."
+#: includes/functions.php includes/status.php stream_api_keys.php
+msgid "None"
 msgstr ""
 
 #: includes/functions.php stream_api_keys.php stream_receivers.php
@@ -839,11 +883,36 @@ msgid "API Key"
 msgstr ""
 
 #: includes/functions.php
-msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
+#, fuzzy
+#| msgid "User Password"
+msgid "User Name and Password"
+msgstr "Nenosiri la Mtumiaji"
+
+#: includes/functions.php stream_receivers.php
+#, php-format
+msgid "A %s receiver cannot use the %s Authentication Method."
 msgstr ""
 
 #: includes/functions.php
-msgid "Blocked"
+msgid "A receiver using an API Key needs the API Key before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver using a User Name and Password needs both before it accepts data."
+msgstr ""
+
+#: includes/functions.php
+msgid "A receiver may not use the default guest/guest credentials."
+msgstr ""
+
+#: includes/functions.php
+#, fuzzy
+#| msgid "Silent"
+msgid "Set"
+msgstr "Kimya"
+
+#: includes/functions.php
+msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_data_sources.php stream_devices.php
@@ -853,7 +922,7 @@ msgid "Clear"
 msgstr "Futa"
 
 #: includes/functions.php
-msgid "Clear the stored value"
+msgid "Not Set"
 msgstr ""
 
 #: includes/functions.php
@@ -861,27 +930,33 @@ msgid "Device Automation is off, so new senders do not become Devices and Device
 msgstr ""
 
 #: includes/functions.php
+msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php
 msgid "Its Provider is disabled under Data Streams > Providers, so it takes no data."
 msgstr ""
 
 #: includes/functions.php
-msgid "Missing Library"
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Provider Disabled"
+msgstr "Kifaa Kimezimwa"
+
+#: includes/functions.php
+msgid "Blocked"
 msgstr ""
 
 #: includes/functions.php
-msgid "Needs php-amqplib/php-amqplib.  See the Stream plugin README."
+msgid "Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams."
 msgstr ""
 
 #: includes/functions.php
-msgid "Needs php-mqtt/client, which Cacti 1.2.32 and later include."
-msgstr ""
-
-#: includes/functions.php includes/status.php stream_api_keys.php
-msgid "None"
+msgid "Standby"
 msgstr ""
 
 #: includes/functions.php
-msgid "Not Responding"
+msgid "The web server receives its streams, so it is up while the web server is."
 msgstr ""
 
 #: includes/functions.php
@@ -889,7 +964,11 @@ msgid "Not Running"
 msgstr ""
 
 #: includes/functions.php
-msgid "Not Set"
+msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
+msgstr ""
+
+#: includes/functions.php
+msgid "Not Responding"
 msgstr ""
 
 #: includes/functions.php
@@ -901,37 +980,6 @@ msgstr ""
 #, php-format
 msgid "Process %s, running since %s."
 msgstr ""
-
-#: includes/functions.php
-#, fuzzy
-msgid "Provider Disabled"
-msgstr "Kifaa Kimezimwa"
-
-#: includes/functions.php
-#, fuzzy
-msgid "Set"
-msgstr "Kimya"
-
-#: includes/functions.php
-msgid "Standby"
-msgstr ""
-
-#: includes/functions.php
-msgid "The receiver service has not started it, or it stopped.  Check the Cacti log and the receiver service."
-msgstr ""
-
-#: includes/functions.php
-msgid "The web server receives its streams, so it is up while the web server is."
-msgstr ""
-
-#: includes/functions.php
-msgid "Turn it on under Settings > Stream."
-msgstr ""
-
-#: includes/functions.php
-#, fuzzy
-msgid "User Name and Password"
-msgstr "Nenosiri la Mtumiaji"
 
 #: includes/install.php
 #, php-format
@@ -946,18 +994,9 @@ msgstr ""
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
-#: includes/intropage.php setup.php stream_dashboard.php
-#, fuzzy
-msgid "Data Streams Dashboard"
-msgstr "Mitiririko ya Data"
-
 #: includes/intropage.php
 #, php-format
 msgid "The %s card of the Data Streams Dashboard."
-msgstr ""
-
-#: includes/intropage.php
-msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
 msgstr ""
 
 #: includes/intropage.php
@@ -965,13 +1004,23 @@ msgid "This Data Streams panel is no longer available."
 msgstr ""
 
 #: includes/intropage.php
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish."
+msgstr ""
+
+#: includes/intropage.php setup.php stream_dashboard.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams Dashboard"
+msgstr "Mitiririko ya Data"
+
+#: includes/intropage.php
 msgid "You need the Data Stream Administration permission to view this panel."
 msgstr ""
 
-#: includes/status.php
+#: includes/status.php stream_receivers.php
 #, php-format
-msgid "%d Days"
-msgstr "Siku %d"
+msgid "%d Minute"
+msgstr "Dakika %d"
 
 #: includes/status.php
 #, php-format
@@ -983,23 +1032,6 @@ msgstr "Saa %d"
 msgid "%d Hours"
 msgstr "Saa %d"
 
-#: includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minute"
-msgstr "Dakika %d"
-
-#: includes/status.php
-msgid "1 Day"
-msgstr "Siku 1"
-
-#: includes/status.php
-msgid "1 Hour"
-msgstr "Saa 1"
-
-#: includes/status.php
-msgid "1 Week"
-msgstr "Wiki 1"
-
 #: includes/status.php
 msgid "And - Down when its Stream data is silent"
 msgstr ""
@@ -1008,78 +1040,140 @@ msgstr ""
 msgid "Or - Up while its Stream data arrives"
 msgstr ""
 
-#: setup.php
-msgid "(edit)"
-msgstr "(hariri)"
+#: includes/status.php
+msgid "1 Hour"
+msgstr "Saa 1"
+
+#: includes/status.php
+msgid "1 Day"
+msgstr "Siku 1"
+
+#: includes/status.php
+#, php-format
+msgid "%d Days"
+msgstr "Siku %d"
+
+#: includes/status.php
+msgid "1 Week"
+msgstr "Wiki 1"
 
 #: setup.php
-msgid "(save)"
-msgstr "(hifadhi)"
+msgid "Data Stream Administration"
+msgstr "Usimamizi wa Mitiririko ya Data"
 
 #: setup.php
-msgid "(view)"
-msgstr "(tazama)"
+msgid "Data Collection"
+msgstr "Ukusanyaji wa Data"
 
 #: setup.php
-msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
-msgstr "Kifaa kinachohamishwa mara hizi kwa siku kinaacha kuhamishwa na kinahitaji uangalizi, kwa kuwa mtumaji wake anaendelea kubadilisha Vikusanyaji vya Data."
+msgid "Dashboard"
+msgstr ""
 
 #: setup.php
-msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
-msgstr "Kifaa cha Mtiririko ni mali ya Kikusanya Data ambacho kipokezi chake cha Mtiririko kinapokea data yake, na hakiwezi kuhamishwa kwa mkono. Mtumaji wake anapoanza kuripoti kwa Kikusanya Data kingine, hamisha Kifaa huko. Ondoa alama ili Vifaa kama hivyo viwekewe alama kwenye Mitiririko ya Data > Vifaa badala yake."
+msgid "Data Streams"
+msgstr "Mitiririko ya Data"
+
+#: setup.php stream_providers.php
+msgid "Providers"
+msgstr "Watoa Huduma"
+
+#: setup.php stream_data_sources.php stream_providers.php
+msgid "Data Sources"
+msgstr "Vyanzo vya Data"
+
+#: setup.php stream_templates.php
+msgid "Templates"
+msgstr "Violezo"
 
 #: setup.php
 #, fuzzy
-msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
-msgstr "Kifaa cha Mtiririko hakifanyi kazi wakati hakuna data iliyowasili kutoka kwake kwa muda huu. Kila Kifaa kinaweza kubatilisha thamani hii. Kama ilivyo kwa Vifaa vinavyokusanywa na poller, kisha Hesabu za Kushindwa kwa Ping na za Kurejea zilizo chini ya Mipangilio > Kikusanyaji hutumika, ukaguzi mmoja kwa kila mzunguko wa ukusanyaji."
+#| msgid "Device Rules"
+msgid "Device Metrics"
+msgstr "Kanuni za Vifaa"
 
 #: setup.php
 #, fuzzy
-msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
-msgstr "Kifaa cha Mtiririko hakifanyi kazi wakati hakuna data iliyowasili kutoka kwake kwa muda huu.  Kwenye Kifaa kinachokusanywa na poller ambacho watumaji pia hukilisha data, vyanzo vyao vya data huwa kimya baada ya muda huu, jambo ambalo thold huonyesha kama hakipatikani; poller bado ndiyo huamua kama Kifaa kinafanya kazi."
-
-#: setup.php
-#, fuzzy
-msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
-msgstr "Mtumaji mpya ambaye jina lake linalingana na Kifaa kisicho Kifaa cha Mtiririko, kama vile ruta inayokusanywa na poller kwa SNMP ambayo pia hutiririsha telemetria, huhifadhi data yake kwenye Kifaa hicho badala ya Kifaa cha Mtiririko chake mwenyewe.  Kifaa hubakiza Kiolezo chake cha Kifaa, mbinu ya upatikanaji na Kikusanya Data, na hupata hoja za data za Kiolezo cha Kifaa cha mtumaji.  Jina la mpangishi au Jina la Mfumo la SNMP pia hulingana kama sehemu ya kwanza ya jina kamili.  Vifaa kadhaa vinapolingana, hakuna kinachochaguliwa.  Kanuni za Vifaa zinaweza kuunganisha watumaji kwa majina mengine."
+#| msgid "Metrics"
+msgid "All Metrics"
+msgstr "Vipimo"
 
 #: setup.php
 msgid "API Keys"
 msgstr ""
 
 #: setup.php
+msgid "System Administration"
+msgstr "Usimamizi wa Mfumo"
+
+#: setup.php stream_providers.php
+msgid "Stream Providers"
+msgstr "Watoa Huduma wa Mtiririko"
+
+#: setup.php
+msgid "(view)"
+msgstr "(tazama)"
+
+#: setup.php
+msgid "(save)"
+msgstr "(hifadhi)"
+
+#: setup.php stream_data_sources.php
+msgid "Stream Data Sources"
+msgstr "Vyanzo vya Data vya Mtiririko"
+
+#: setup.php stream_rules.php
+msgid "Stream Device Rules"
+msgstr "Kanuni za Vifaa vya Mtiririko"
+
+#: setup.php
+msgid "(edit)"
+msgstr "(hariri)"
+
+#: setup.php
 msgid "Actions"
 msgstr "Vitendo"
 
-#: setup.php
+#: setup.php stream_metrics.php
 #, fuzzy
-msgid "All Metrics"
-msgstr "Vipimo"
+#| msgid "Stream Device Rules"
+msgid "Stream Device Metrics"
+msgstr "Kanuni za Vifaa vya Mtiririko"
 
 #: setup.php stream_metrics_inbound.php
 #, fuzzy
+#| msgid "Stream Metrics"
 msgid "All Stream Metrics"
 msgstr "Vipimo vya Mtiririko"
 
-#: setup.php
-msgid "Attach to Existing Devices"
-msgstr "Unganisha na Vifaa Vilivyopo"
+#: setup.php stream_api_keys.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream API Keys"
+msgstr "Watoa Huduma wa Mtiririko"
+
+#: setup.php stream_receivers.php
+msgid "Stream Receivers"
+msgstr "Vipokezi vya Mtiririko"
 
 #: setup.php
-msgid "By Hostname or Address"
-msgstr "Kwa Jina la Mpangishi au Anwani"
+msgid "Stream Settings"
+msgstr "Mipangilio ya Mtiririko"
 
 #: setup.php
-msgid "By Hostname, Address, Description or SNMP System Name"
-msgstr "Kwa Jina la Mpangishi, Anwani, Maelezo au Jina la Mfumo la SNMP"
+msgid "Enable Device Automation"
+msgstr "Wezesha Uotomatishaji wa Vifaa"
 
 #: setup.php
-msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
-msgstr "Anwani za barua pepe zilizotenganishwa kwa koma zinazoarifiwa wakati Kifaa cha Mtiririko kinahitaji uangalizi, kama vile mtumaji anayeripoti kwa Vikusanyaji vya Data viwili kwa wakati mmoja. Acha tupu ili kuandika kwenye kumbukumbu tu."
+msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
+msgstr "Ikiwa unataka Vifaa vya Mtiririko viongezwe kwenye Cacti, weka alama kwenye kisanduku hiki. Mitiririko ya Data > Kanuni za Vifaa huamua Kiolezo cha Kifaa, Eneo, Mahali na thamani nyingine za Vifaa vipya, au hupuuza watumaji."
 
 #: setup.php
-msgid "Create Duplicate Interface Graphs"
-msgstr "Unda Grafu Rudufu za Violesura"
+msgid "Maximum New Devices per Hour"
+msgstr ""
+
+#: setup.php
+msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgstr ""
 
 #: setup.php
 msgid "Create Graphs from Stream Data"
@@ -1090,119 +1184,99 @@ msgid "Create a Device's graphs once the data they show arrives, whatever its De
 msgstr "Unda grafu za Kifaa mara tu data zinazoonyesha zinapowasili, bila kujali kile ambacho Kiolezo chake cha Kifaa kinaorodhesha: grafu ya Data ya Mtiririko wakati sehemu ya kila moja ya vyanzo vyake vya data imepokelewa, na grafu za Hoja ya Data ya Mtiririko kwa kila mfano unaoripoti.  Grafu iliyofutwa haiundwi tena.  Poller ya Mtiririko huziunda kwenye seva kuu, Vifaa mia kadhaa kwa kila mzunguko wa ukusanyaji."
 
 #: setup.php
-msgid "Dashboard"
-msgstr ""
-
-#: setup.php
-msgid "Data Collection"
-msgstr "Ukusanyaji wa Data"
-
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "Vyanzo vya Data"
-
-#: setup.php
-msgid "Data Stream Administration"
-msgstr "Usimamizi wa Mitiririko ya Data"
-
-#: setup.php
-msgid "Data Streams"
-msgstr "Mitiririko ya Data"
+msgid "Keep Latest Metric Values"
+msgstr "Hifadhi Thamani za Hivi Karibuni za Vipimo"
 
 #: setup.php
 #, fuzzy
-msgid "Device Metrics"
-msgstr "Kanuni za Vifaa"
+#| msgid "The latest value of every metric is kept for the Devices, Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
+msgstr "Thamani ya hivi karibuni ya kila kipimo huhifadhiwa kwa ajili ya kurasa za Vifaa, Vipimo na hoja za data.  Thamani zinazoacha kuwasili huondolewa baada ya muda huu.  Mfano wa Hoja ya Data ya Mtiririko unaoacha kuripoti hupoteza kielelezo chake wakati huo, na grafu zake huwa yatima, kama inavyotokea kielelezo cha SNMP kinapotoweka."
 
 #: setup.php
-msgid "Enable Device Automation"
-msgstr "Wezesha Uotomatishaji wa Vifaa"
+msgid "Pass Stream Values to Threshold Plugins"
+msgstr "Pitisha Thamani za Mtiririko kwa Programu-jalizi za Kizingiti"
 
 #: setup.php
-msgid "Escalation Email"
-msgstr "Barua Pepe ya Upandishaji"
+msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
+msgstr "Pitisha kila thamani inayoandikwa kwenye chanzo cha data cha Mtiririko kwa programu-jalizi zinazosoma thamani zilizokusanywa, kama vile thold, kama inavyofanya poller ya Cacti. Ondoa alama ili kuokoa kazi kwenye mifumo yenye shughuli nyingi isiyo na programu-jalizi kama hizo."
+
+#: setup.php stream_rules.php
+msgid "Stream Device Down Timeout"
+msgstr "Muda wa Kuisha wa Kifaa cha Mtiririko Kutofanya Kazi"
+
+#: setup.php
+#, fuzzy
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle."
+msgid "A Stream Device is down when no data has arrived from it for this long.  Each Device can override it.  As for polled Devices, the Ping Failure and Recovery Counts under Settings > Poller then apply, one check per polling cycle.  A polled Device with senders attached and a Stream Availability of And or Or uses it to decide whether its Stream data is silent."
+msgstr "Kifaa cha Mtiririko hakifanyi kazi wakati hakuna data iliyowasili kutoka kwake kwa muda huu. Kila Kifaa kinaweza kubatilisha thamani hii. Kama ilivyo kwa Vifaa vinavyokusanywa na poller, kisha Hesabu za Kushindwa kwa Ping na za Kurejea zilizo chini ya Mipangilio > Kikusanyaji hutumika, ukaguzi mmoja kwa kila mzunguko wa ukusanyaji."
 
 #: setup.php
 msgid "Existing Devices"
 msgstr "Vifaa Vilivyopo"
 
 #: setup.php
-msgid "Hand every value written to a Stream data source to the plugins that read polled values, such as thold, as Cacti's poller does.  Uncheck to save the work on busy systems without such plugins."
-msgstr "Pitisha kila thamani inayoandikwa kwenye chanzo cha data cha Mtiririko kwa programu-jalizi zinazosoma thamani zilizokusanywa, kama vile thold, kama inavyofanya poller ya Cacti. Ondoa alama ili kuokoa kazi kwenye mifumo yenye shughuli nyingi isiyo na programu-jalizi kama hizo."
+msgid "Attach to Existing Devices"
+msgstr "Unganisha na Vifaa Vilivyopo"
 
 #: setup.php
-msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
-msgstr ""
-
-#: setup.php
-msgid "If you wish Stream Devices to be added to Cacti, check this checkbox.  Data Streams > Device Rules decide the Device Template, Site, Location and other values of new Devices, or ignore senders."
-msgstr "Ikiwa unataka Vifaa vya Mtiririko viongezwe kwenye Cacti, weka alama kwenye kisanduku hiki. Mitiririko ya Data > Kanuni za Vifaa huamua Kiolezo cha Kifaa, Eneo, Mahali na thamani nyingine za Vifaa vipya, au hupuuza watumaji."
-
-#: setup.php
-msgid "Keep Latest Metric Values"
-msgstr "Hifadhi Thamani za Hivi Karibuni za Vipimo"
-
-#: setup.php
-msgid "Maximum New Devices per Hour"
-msgstr ""
-
-#: setup.php
-msgid "Move Stream Devices Automatically"
-msgstr "Hamisha Vifaa vya Mtiririko Kiotomatiki"
-
-#: setup.php
-msgid "Moves per Day"
-msgstr "Uhamishaji kwa Siku"
+#, fuzzy
+msgid "A new sender whose name matches a Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, stores its data on that Device instead of a Stream Device of its own.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  A hostname or SNMP System Name also matches as the first part of a fully qualified name.  When several Devices match, none is chosen.  Device Rules can attach senders by other names.  Attaching is part of Device Automation and only happens while it is enabled."
+msgstr "Mtumaji mpya ambaye jina lake linalingana na Kifaa kisicho Kifaa cha Mtiririko, kama vile ruta inayokusanywa na poller kwa SNMP ambayo pia hutiririsha telemetria, huhifadhi data yake kwenye Kifaa hicho badala ya Kifaa cha Mtiririko chake mwenyewe.  Kifaa hubakiza Kiolezo chake cha Kifaa, mbinu ya upatikanaji na Kikusanya Data, na hupata hoja za data za Kiolezo cha Kifaa cha mtumaji.  Jina la mpangishi au Jina la Mfumo la SNMP pia hulingana kama sehemu ya kwanza ya jina kamili.  Vifaa kadhaa vinapolingana, hakuna kinachochaguliwa.  Kanuni za Vifaa zinaweza kuunganisha watumaji kwa majina mengine."
 
 #: setup.php
 msgid "Never, Only Stream Devices"
 msgstr "Kamwe, Vifaa vya Mtiririko Pekee"
 
 #: setup.php
-msgid "Pass Stream Values to Threshold Plugins"
-msgstr "Pitisha Thamani za Mtiririko kwa Programu-jalizi za Kizingiti"
+msgid "By Hostname or Address"
+msgstr "Kwa Jina la Mpangishi au Anwani"
 
-#: setup.php stream_providers.php
-msgid "Providers"
-msgstr "Watoa Huduma"
+#: setup.php
+msgid "By Hostname, Address, Description or SNMP System Name"
+msgstr "Kwa Jina la Mpangishi, Anwani, Maelezo au Jina la Mfumo la SNMP"
+
+#: setup.php
+msgid "Create Duplicate Interface Graphs"
+msgstr "Unda Grafu Rudufu za Violesura"
+
+#: setup.php
+msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
+msgstr "Mtumaji anapounganishwa na Kifaa ambacho tayari kina grafu za violesura za SNMP, uotomatishaji huacha grafu za violesura za mtumaji, ambazo zingezirudia.  Hoja zao za data bado huongezwa, hivyo grafu zinaweza kuundwa kwenye ukurasa wa Unda Grafu.  Weka alama ili uotomatishaji uziunde pia."
+
+#: setup.php
+msgid "Move Stream Devices Automatically"
+msgstr "Hamisha Vifaa vya Mtiririko Kiotomatiki"
+
+#: setup.php
+msgid "A Stream Device belongs to the Data Collector whose Stream receiver gets its data, and cannot be moved by hand.  When its sender starts reporting to another Data Collector, move the Device there.  Uncheck to have such Devices flagged on Data Streams > Devices instead."
+msgstr "Kifaa cha Mtiririko ni mali ya Kikusanya Data ambacho kipokezi chake cha Mtiririko kinapokea data yake, na hakiwezi kuhamishwa kwa mkono. Mtumaji wake anapoanza kuripoti kwa Kikusanya Data kingine, hamisha Kifaa huko. Ondoa alama ili Vifaa kama hivyo viwekewe alama kwenye Mitiririko ya Data > Vifaa badala yake."
+
+#: setup.php
+msgid "Moves per Day"
+msgstr "Uhamishaji kwa Siku"
+
+#: setup.php
+msgid "A Device that moves this many times in a day stops moving and needs attention, as its sender keeps changing Data Collectors."
+msgstr "Kifaa kinachohamishwa mara hizi kwa siku kinaacha kuhamishwa na kinahitaji uangalizi, kwa kuwa mtumaji wake anaendelea kubadilisha Vikusanyaji vya Data."
+
+#: setup.php
+msgid "Escalation Email"
+msgstr "Barua Pepe ya Upandishaji"
+
+#: setup.php
+msgid "Comma separated email addresses told when a Stream Device needs attention, such as a sender reporting to two Data Collectors at once.  Leave empty to only log it."
+msgstr "Anwani za barua pepe zilizotenganishwa kwa koma zinazoarifiwa wakati Kifaa cha Mtiririko kinahitaji uangalizi, kama vile mtumaji anayeripoti kwa Vikusanyaji vya Data viwili kwa wakati mmoja. Acha tupu ili kuandika kwenye kumbukumbu tu."
 
 #: setup.php
 msgid "Stream"
 msgstr "Mtiririko"
 
-#: setup.php stream_api_keys.php
-#, fuzzy
-msgid "Stream API Keys"
-msgstr "Watoa Huduma wa Mtiririko"
-
 #: setup.php
-msgid "Stream Availability"
-msgstr ""
-
-#: setup.php stream_data_sources.php
-msgid "Stream Data Sources"
-msgstr "Vyanzo vya Data vya Mtiririko"
-
-#: setup.php stream_rules.php
-msgid "Stream Device Down Timeout"
-msgstr "Muda wa Kuisha wa Kifaa cha Mtiririko Kutofanya Kazi"
-
-#: setup.php stream_metrics.php
 #, fuzzy
-msgid "Stream Device Metrics"
-msgstr "Kanuni za Vifaa vya Mtiririko"
-
-#: setup.php stream_rules.php
-msgid "Stream Device Rules"
-msgstr "Kanuni za Vifaa vya Mtiririko"
-
-#: setup.php stream_providers.php
-msgid "Stream Providers"
-msgstr "Watoa Huduma wa Mtiririko"
-
-#: setup.php stream_receivers.php
-msgid "Stream Receivers"
-msgstr "Vipokezi vya Mtiririko"
+#| msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable; the poller still decides whether the Device is up."
+msgid "A Stream Device is down when no data has arrived from it for this long.  On a polled Device that senders also feed, their data sources are silent after this long, which thold shows as unavailable, and its Stream Availability decides whether that also makes the Device down."
+msgstr "Kifaa cha Mtiririko hakifanyi kazi wakati hakuna data iliyowasili kutoka kwake kwa muda huu.  Kwenye Kifaa kinachokusanywa na poller ambacho watumaji pia hukilisha data, vyanzo vyao vya data huwa kimya baada ya muda huu, jambo ambalo thold huonyesha kama hakipatikani; poller bado ndiyo huamua kama Kifaa kinafanya kazi."
 
 #: setup.php
 #, php-format
@@ -1210,86 +1284,12 @@ msgid "Stream Setting (%s)"
 msgstr "Mpangilio wa Mtiririko (%s)"
 
 #: setup.php
-msgid "Stream Settings"
-msgstr "Mipangilio ya Mtiririko"
-
-#: setup.php
-msgid "System Administration"
-msgstr "Usimamizi wa Mfumo"
-
-#: setup.php stream_templates.php
-msgid "Templates"
-msgstr "Violezo"
-
-#: setup.php
-#, fuzzy
-msgid "The latest value of every metric is kept for the Devices, Device Metrics, All Metrics and data query pages.  Values that stop arriving are removed after this long.  An instance of a Stream Data Query that stops reporting loses its index then, and its graphs become orphans, as an SNMP index that disappears does."
-msgstr "Thamani ya hivi karibuni ya kila kipimo huhifadhiwa kwa ajili ya kurasa za Vifaa, Vipimo na hoja za data.  Thamani zinazoacha kuwasili huondolewa baada ya muda huu.  Mfano wa Hoja ya Data ya Mtiririko unaoacha kuripoti hupoteza kielelezo chake wakati huo, na grafu zake huwa yatima, kama inavyotokea kielelezo cha SNMP kinapotoweka."
-
-#: setup.php
-msgid "The most Stream Devices Device Automation creates in an hour, so a sender inventing Device names cannot flood Cacti with Devices and Graphs.  Senders over the limit wait until the hour has passed.  0 means no limit."
+msgid "Stream Availability"
 msgstr ""
 
 #: setup.php
-msgid "When a sender attaches to a Device that already has SNMP interface graphs, automation leaves out the sender's interface graphs, which would repeat them.  Their data queries are still added, so the graphs can be created on the Create Graphs page.  Check to have automation create them too."
-msgstr "Mtumaji anapounganishwa na Kifaa ambacho tayari kina grafu za violesura za SNMP, uotomatishaji huacha grafu za violesura za mtumaji, ambazo zingezirudia.  Hoja zao za data bado huongezwa, hivyo grafu zinaweza kuundwa kwenye ukurasa wa Unda Grafu.  Weka alama ili uotomatishaji uziunde pia."
-
-#: stream.php
-#, php-format
-msgid "Agent not Supported: '%s'"
-msgstr "Wakala Hategemezwi: '%s'"
-
-#: stream.php
-msgid "Cacti Stream Receiver"
-msgstr "Kipokezi cha Mtiririko cha Cacti"
-
-#: stream.php
-msgid "Collectd HTTP"
-msgstr "Collectd HTTP"
-
-#: stream.php
-msgid "Collectd MQTT"
-msgstr "Collectd MQTT"
-
-#: stream.php
-msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
-msgstr "Wezesha Programu-jalizi ya Mtiririko kutoka kwenye Kiolesura cha Usimamizi wa Programu-jalizi cha Cacti ili uendelee!"
-
-#: stream.php
-msgid "Statsd HTTP"
-msgstr "Statsd HTTP"
-
-#: stream.php
-msgid "Statsd MQTT"
-msgstr "Statsd MQTT"
-
-#: stream.php
-msgid "Stream Plugin is Not Enabled"
-msgstr "Programu-jalizi ya Mtiririko Haijawashwa"
-
-#: stream.php
-msgid "Telegraf HTTP"
-msgstr "Telegraf HTTP"
-
-#: stream.php
-msgid "Telegraf MQTT"
-msgstr "Telegraf MQTT"
-
-#: stream.php
-msgid "The following Stream Protocols are currently Supported:"
-msgstr "Itifaki zifuatazo za Mtiririko Zinategemezwa kwa sasa:"
-
-#: stream.php
-msgid "The following Stream Protocols are currently under Development:"
-msgstr "Itifaki zifuatazo za Mtiririko zinaendelezwa kwa sasa:"
-
-#: stream.php
-msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
-msgstr "Sehemu hii ya mwisho imeundwa kwa ajili ya Vyanzo vya Data vya Mtiririko vinavyotegemea HTTP[S]. Sanidi Mtoa Huduma wako wa Mtiririko kutoka kwenye orodha ya HTTP[S] hapa chini ili aelekeze kwenye eneo hili na atumie umbizo la tokeo la JSON."
-
-#: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "Mlisho wa Mtiririko Usiotegemezwa"
+msgid "How the Stream data of a polled Device that senders are attached to combines with its Downed Device Detection.  And: the Device is down when its own check fails or no Stream data has arrived for the Stream Device Down Timeout.  Or: the Device is up while either its own check passes or its Stream data arrives.  None: only its own check counts.  Attaching a sender sets And."
+msgstr ""
 
 #: stream.php
 #, php-format
@@ -1297,11 +1297,129 @@ msgid "WARNING: The stream protocol detected but not supported.  Stream protocol
 msgstr ""
 
 #: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Mlisho wa Mtiririko Usiotegemezwa"
+
+#: stream.php
+msgid "Cacti Stream Receiver"
+msgstr "Kipokezi cha Mtiririko cha Cacti"
+
+#: stream.php
+msgid "Stream Plugin is Not Enabled"
+msgstr "Programu-jalizi ya Mtiririko Haijawashwa"
+
+#: stream.php
+msgid "Enable the Stream Plugin from Cacti's Plugin Management Interface to continue!"
+msgstr "Wezesha Programu-jalizi ya Mtiririko kutoka kwenye Kiolesura cha Usimamizi wa Programu-jalizi cha Cacti ili uendelee!"
+
+#: stream.php
+#, php-format
+msgid "Agent not Supported: '%s'"
+msgstr "Wakala Hategemezwi: '%s'"
+
+#: stream.php
+msgid "This endpoint is designed for HTTP[S] Based Stream Data Sources.  Configure your Stream Provider from the HTTP[S] list below to point to this location and use the JSON output format."
+msgstr "Sehemu hii ya mwisho imeundwa kwa ajili ya Vyanzo vya Data vya Mtiririko vinavyotegemea HTTP[S]. Sanidi Mtoa Huduma wako wa Mtiririko kutoka kwenye orodha ya HTTP[S] hapa chini ili aelekeze kwenye eneo hili na atumie umbizo la tokeo la JSON."
+
+#: stream.php
 msgid "When doing so, the Cacti Stream plugin will detect the Stream Data Type and then create Cacti Devices, Graphs, and Data Sources from these Streams."
 msgstr "Ukifanya hivyo, programu-jalizi ya Cacti Stream itagundua Aina ya Data ya Mtiririko kisha itaunda Vifaa, Grafu, na Vyanzo vya Data vya Cacti kutoka kwenye Mitiririko hii."
 
+#: stream.php
+msgid "The following Stream Protocols are currently Supported:"
+msgstr "Itifaki zifuatazo za Mtiririko Zinategemezwa kwa sasa:"
+
+#: stream.php
+msgid "Telegraf MQTT"
+msgstr "Telegraf MQTT"
+
+#: stream.php
+msgid "Telegraf HTTP"
+msgstr "Telegraf HTTP"
+
+#: stream.php
+msgid "Collectd HTTP"
+msgstr "Collectd HTTP"
+
+#: stream.php
+msgid "The following Stream Protocols are currently under Development:"
+msgstr "Itifaki zifuatazo za Mtiririko zinaendelezwa kwa sasa:"
+
+#: stream.php
+msgid "Collectd MQTT"
+msgstr "Collectd MQTT"
+
+#: stream.php
+msgid "Statsd MQTT"
+msgstr "Statsd MQTT"
+
+#: stream.php
+msgid "Statsd HTTP"
+msgstr "Statsd HTTP"
+
+#: stream_api_keys.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Delete"
+msgstr "Futa"
+
+#: stream_api_keys.php
+msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
+msgstr ""
+
+#: stream_api_keys.php
+#, fuzzy
+#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgstr[0] "Bofya 'Endelea' ili kurudufu Kanuni ya Kifaa cha Mtiririko ifuatayo. Nakala imezimwa."
+msgstr[1] "Bofya 'Endelea' ili kurudufu Kanuni za Vifaa vya Mtiririko zifuatazo. Nakala zimezimwa."
+
+#: stream_api_keys.php
+msgid "Refresh one API Key at a time, as its new key is shown only once."
+msgstr ""
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Cancel"
+msgstr "Ghairi"
+
+#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Continue"
+msgstr "Endelea"
+
+#: stream_api_keys.php
+#, php-format
+msgid "New API Key: %s"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Copy"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Senders present it as a bearer token, for example in Telegraf:"
+msgstr ""
+
+#: stream_api_keys.php stream_rules.php
+msgid "Name"
+msgstr "Jina"
+
 #: stream_api_keys.php
 msgid "A name for this key, such as the senders that use it."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
 msgstr ""
 
 #: stream_api_keys.php
@@ -1314,36 +1432,19 @@ msgid "API Key [new]"
 msgstr ""
 
 #: stream_api_keys.php
+msgid "The key is generated when you save, and shown once."
+msgstr ""
+
+#: stream_api_keys.php
 msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
 msgstr ""
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Cancel"
-msgstr "Ghairi"
-
 #: stream_api_keys.php
-#, fuzzy
-msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
-msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
-msgstr[0] "Bofya 'Endelea' ili kurudufu Kanuni ya Kifaa cha Mtiririko ifuatayo. Nakala imezimwa."
-msgstr[1] "Bofya 'Endelea' ili kurudufu Kanuni za Vifaa vya Mtiririko zifuatazo. Nakala zimezimwa."
-
-#: stream_api_keys.php
-msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
-msgstr ""
-
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
-msgid "Continue"
-msgstr "Endelea"
-
-#: stream_api_keys.php
-msgid "Copy"
+msgid "Key"
 msgstr ""
 
 #: stream_api_keys.php
-msgid "Copy this key now.  It is shown only once; only its hash is kept."
+msgid "Created By"
 msgstr ""
 
 #: stream_api_keys.php
@@ -1351,59 +1452,19 @@ msgid "Created"
 msgstr ""
 
 #: stream_api_keys.php
-msgid "Created By"
-msgstr ""
-
-#: stream_api_keys.php stream_providers.php stream_receivers.php
-#: stream_rules.php
-msgid "Delete"
-msgstr "Futa"
-
-#: stream_api_keys.php
-msgid "Key"
-msgstr ""
-
-#: stream_api_keys.php
 #, fuzzy
+#| msgid "Last Received"
 msgid "Last Refreshed"
 msgstr "Ilipokelewa Mwisho"
 
-#: stream_api_keys.php stream_rules.php
-msgid "Name"
-msgstr "Jina"
-
-#: stream_api_keys.php
-#, php-format
-msgid "New API Key: %s"
-msgstr ""
-
 #: stream_api_keys.php
 #, fuzzy
+#| msgid "No Stream Data Sources"
 msgid "No Stream API Keys"
 msgstr "Hakuna Vyanzo vya Data vya Mtiririko"
 
-#: stream_api_keys.php
-msgid "Refresh one API Key at a time, as its new key is shown only once."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "Senders present it as a bearer token, for example in Telegraf:"
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The Receivers of the API Key could not be read, so they were left unchanged.  Try again."
-msgstr ""
-
-#: stream_api_keys.php
-msgid "The key is generated when you save, and shown once."
-msgstr ""
-
 #: stream_dashboard.php
-msgid "Invalid refresh interval."
+msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
 msgstr ""
 
 #: stream_dashboard.php
@@ -1411,25 +1472,32 @@ msgid "Invalid request."
 msgstr ""
 
 #: stream_dashboard.php
-msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
-msgstr ""
+#, fuzzy
+#| msgid "Unknown Collector"
+msgid "Unknown card."
+msgstr "Kikusanya Data Kisichojulikana"
 
 #: stream_dashboard.php
 msgid "The layout is too large to save."
 msgstr ""
 
 #: stream_dashboard.php
-#, fuzzy
-msgid "Unknown card."
-msgstr "Kikusanya Data Kisichojulikana"
+msgid "Invalid refresh interval."
+msgstr ""
+
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
+msgid "Search"
+msgstr "Tafuta"
 
 #: stream_data_sources.php
-msgid "Data Source"
-msgstr "Chanzo cha Data"
+msgid "State"
+msgstr "Hali"
 
-#: stream_data_sources.php
-msgid "Data Template"
-msgstr "Kigezo cha Data"
+#: stream_data_sources.php stream_templates.php
+msgid "Rows"
+msgstr "Safu Mlalo"
 
 #: stream_data_sources.php stream_devices.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
@@ -1444,108 +1512,54 @@ msgid "Go"
 msgstr "Nenda"
 
 #: stream_data_sources.php
+#, php-format
+msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr "Inapokea: %s, Kimya: %s, Haijawahi Kupokelewa: %s, Kifaa Hakifanyi Kazi: %s, Kifaa Kimezimwa: %s. Chanzo cha data kiko kimya wakati hakijapokea thamani yoyote kwa muda mrefu kuliko Muda wa Kuisha wa Kifaa cha Mtiririko Kutofanya Kazi wa Kifaa chake (%s kwa chaguo-msingi). Thamani za Vifaa vilivyozimwa hutupwa; Mitiririko ya Data > Vifaa huonyesha kama watumaji wao bado wanaripoti."
+
+#: stream_data_sources.php
+msgid "Data Source"
+msgstr "Chanzo cha Data"
+
+#: stream_data_sources.php
+msgid "Data Template"
+msgstr "Kigezo cha Data"
+
+#: stream_data_sources.php
 msgid "Last Received"
 msgstr "Ilipokelewa Mwisho"
+
+#: stream_data_sources.php
+msgid "When this Data Collector last received a value for the data source."
+msgstr "Mara ya mwisho Kikusanya Data hiki kilipopokea thamani ya chanzo cha data."
 
 #: stream_data_sources.php
 msgid "Last Sample"
 msgstr "Sampuli ya Mwisho"
 
 #: stream_data_sources.php
-msgid "No Stream Data Sources"
-msgstr "Hakuna Vyanzo vya Data vya Mtiririko"
-
-#: stream_data_sources.php
-#, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "Inapokea: %s, Kimya: %s, Haijawahi Kupokelewa: %s, Kifaa Hakifanyi Kazi: %s, Kifaa Kimezimwa: %s. Chanzo cha data kiko kimya wakati hakijapokea thamani yoyote kwa muda mrefu kuliko Muda wa Kuisha wa Kifaa cha Mtiririko Kutofanya Kazi wa Kifaa chake (%s kwa chaguo-msingi). Thamani za Vifaa vilivyozimwa hutupwa; Mitiririko ya Data > Vifaa huonyesha kama watumaji wao bado wanaripoti."
-
-#: stream_data_sources.php stream_templates.php
-msgid "Rows"
-msgstr "Safu Mlalo"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Search"
-msgstr "Tafuta"
+msgid "The time the sender gave its newest value."
+msgstr "Wakati ambao mtumaji alitoa thamani yake mpya zaidi."
 
 #: stream_data_sources.php
 msgid "Silent For"
 msgstr "Kimya kwa Muda"
 
 #: stream_data_sources.php
-msgid "State"
-msgstr "Hali"
-
-#: stream_data_sources.php
-msgid "The time the sender gave its newest value."
-msgstr "Wakati ambao mtumaji alitoa thamani yake mpya zaidi."
-
-#: stream_data_sources.php
 msgid "Timeout"
 msgstr "Muda wa Kuisha"
 
 #: stream_data_sources.php
-msgid "When this Data Collector last received a value for the data source."
-msgstr "Mara ya mwisho Kikusanya Data hiki kilipopokea thamani ya chanzo cha data."
+msgid "No Stream Data Sources"
+msgstr "Hakuna Vyanzo vya Data vya Mtiririko"
 
 #: stream_devices.php
-#, fuzzy, php-format
-msgid "%d Ignored"
-msgstr "Imepuuzwa"
+msgid "The sender is no longer reporting."
+msgstr "Mtumaji haripoti tena."
 
-#: stream_devices.php
-#, fuzzy, php-format
-msgid "%d No Template"
-msgstr "Kiolezo"
-
-#: stream_devices.php
+#: stream_devices.php stream_metrics.php
 #, php-format
-msgid "%s values discarded, the last %s ago"
-msgstr "Thamani %s zimetupwa, ya mwisho %s zilizopita"
-
-#: stream_devices.php
-#, fuzzy
-msgid "A new Device for this sender is created on the Data Collector that receives it."
-msgstr "Kikusanya Data cha Kifaa cha Cacti. Kifaa cha Mtiririko hujihamisha chenyewe kwenda kwa Kikusanya Data kinachopokea data yake."
-
-#: stream_devices.php
-msgid "Attached"
-msgstr "Imeunganishwa"
-
-#: stream_devices.php
-msgid "Attached to Polled Devices"
-msgstr "Waliounganishwa na Vifaa Vinavyokusanywa na Poller"
-
-#: stream_devices.php
-msgid "Attached, Received Elsewhere"
-msgstr "Imeunganishwa, Inapokelewa Kwingine"
-
-#: stream_devices.php
-msgid "Choose a Device that is not a Stream Device."
-msgstr "Chagua Kifaa ambacho si Kifaa cha Mtiririko."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-msgid "Class"
-msgstr "Daraja"
-
-#: stream_devices.php
-msgid "Class Names"
-msgstr "Majina ya Madaraja"
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "Madaraja"
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Clear Filters"
-msgstr "Futa Vichujio"
-
-#: stream_devices.php
-msgid "Collector State"
-msgstr "Hali ya Kikusanya Data"
+msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgstr "Imesafisha rekodi %s za Vipimo vya Mtiririko ambazo hazijapokelewa kwa muda mrefu zaidi ya %s."
 
 #: stream_devices.php
 #, php-format
@@ -1553,95 +1567,65 @@ msgid "Detach Sender %s"
 msgstr "Tenganisha Mtumaji %s"
 
 #: stream_devices.php
-msgid "Detach from its Device"
-msgstr "Tenganisha na Kifaa chake"
-
-#: stream_devices.php
-msgid "Device (hostname)"
-msgstr "Kifaa (jina la mpangishi)"
-
-#: stream_devices.php
-msgid "Device Tags"
-msgstr "Lebo za Kifaa"
-
-#: stream_devices.php
-msgid "Device is already in Cacti"
-msgstr "Kifaa tayari kipo kwenye Cacti"
-
-#: stream_devices.php
-msgid "Device is not already in Cacti"
-msgstr "Kifaa bado hakipo kwenye Cacti"
-
-#: stream_devices.php
-#, php-format
-msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
-msgstr "Vifaa %s vinalingana na mtumaji huyu, kwa hivyo data yake haihifadhiwi.  Muunganishe na kimojawapo."
-
-#: stream_devices.php
-msgid "Disabled, Still Receiving"
-msgstr "Imezimwa, Bado Inapokea"
-
-#: stream_devices.php stream_providers.php
-msgid "ID"
-msgstr "Kitambulisho"
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed"
-msgstr "Ilionekana Mwisho"
-
-#: stream_devices.php
-msgid "Link"
-msgstr "Unganisha"
-
-#: stream_devices.php
 #, php-format
 msgid "Link Sender %s to a Device"
 msgstr "Unganisha Mtumaji %s na Kifaa"
 
 #: stream_devices.php
-msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
-msgstr "Unganisha mtumaji na Kifaa kilichopo, kama vile ruta inayokusanywa na poller kwa SNMP ambayo pia hutiririsha telemetria, au umtenganishe."
+msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
+msgstr "Hifadhi data ya mtumaji huyu kwenye Kifaa kilichopo ambacho si Kifaa cha Mtiririko, kama vile ruta inayokusanywa na poller kwa SNMP ambayo pia hutiririsha telemetria.  Kifaa hubakiza Kiolezo chake cha Kifaa, mbinu ya upatikanaji na Kikusanya Data, na hupata hoja za data za Kiolezo cha Kifaa cha mtumaji pamoja na data yake inayofuata.  Vipokezi huchukua hadi dakika tano kugundua.  Kifaa cha Mtiririko ambacho mtumaji alikuwa akikilisha hadi sasa huacha kupokea, na kinaweza kufutwa baadaye."
 
 #: stream_devices.php
-msgid "Link to an existing Device"
-msgstr "Unganisha na Kifaa kilichopo"
+msgid "The Device to store the sender's data on."
+msgstr "Kifaa cha kuhifadhi data ya mtumaji."
+
+#: stream_devices.php
+msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
+msgstr "Acha kuhifadhi data ya mtumaji huyu kwenye Kifaa chake.  Mtumaji hataunganishwa tena na Kifaa; Uotomatishaji wa Vifaa ukiwa umewashwa, data yake inayofuata huunda Kifaa cha Mtiririko chake mwenyewe.  Kifaa hubakiza grafu na vyanzo vya data ambavyo mtumaji alivilisha, ambavyo huacha kupokea.  Vipokezi huchukua hadi dakika tano kugundua."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s detached."
+msgstr "Mtumaji %s ametenganishwa."
+
+#: stream_devices.php
+msgid "Choose a Device that is not a Stream Device."
+msgstr "Chagua Kifaa ambacho si Kifaa cha Mtiririko."
+
+#: stream_devices.php
+#, php-format
+msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
+msgstr "Mtumaji %s ameunganishwa.  Kifaa chake hupata hoja za data za mtumaji pamoja na data yake inayofuata."
 
 #: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_receivers.php
-msgid "Metrics"
-msgstr "Vipimo"
+msgid "Class"
+msgstr "Daraja"
 
 #: stream_devices.php
-msgid "Metrics ignored on Data Streams > All Metrics"
-msgstr ""
-
-#: stream_devices.php
-msgid "Metrics no Graph Template uses"
-msgstr "Vipimo ambavyo hakuna Kiolezo cha Grafu kinachovitumia"
+msgid "Collector State"
+msgstr "Hali ya Kikusanya Data"
 
 #: stream_devices.php
 msgid "Needs Attention"
 msgstr "Inahitaji Uangalizi"
 
 #: stream_devices.php
-msgid "No Stream Devices Found"
-msgstr "Hakuna Vifaa vya Mtiririko Vilivyopatikana"
+msgid "Disabled, Still Receiving"
+msgstr "Imezimwa, Bado Inapokea"
 
 #: stream_devices.php
-#, fuzzy, php-format
-msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
-msgstr "Hakuna kilichopokelewa kwa %s.  Poller bado ndiyo huamua kama Kifaa kinafanya kazi."
+msgid "Attached to Polled Devices"
+msgstr "Waliounganishwa na Vifaa Vinavyokusanywa na Poller"
 
-#: stream_devices.php
-#, fuzzy, php-format
-msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
-msgstr "Hakuna kilichopokelewa kwa %s.  Poller bado ndiyo huamua kama Kifaa kinafanya kazi."
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Set/Refresh Filters"
+msgstr "Weka/Onyesha Upya Vichujio"
 
-#: stream_devices.php
-#, php-format
-msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
-msgstr ""
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Clear Filters"
+msgstr "Futa Vichujio"
 
 #: stream_devices.php stream_metrics.php
 msgid "Purge"
@@ -1651,73 +1635,157 @@ msgstr "Safisha"
 msgid "Purge Filters"
 msgstr "Safisha Vichujio"
 
-#: stream_devices.php stream_metrics.php
-#, php-format
-msgid "Purged %s Stream Metric records that have not been received for longer than %s."
-msgstr "Imesafisha rekodi %s za Vipimo vya Mtiririko ambazo hazijapokelewa kwa muda mrefu zaidi ya %s."
-
 #: stream_devices.php
-msgid "Received By"
-msgstr "Imepokelewa na"
+msgid "Device (hostname)"
+msgstr "Kifaa (jina la mpangishi)"
+
+#: stream_devices.php stream_metrics.php
+msgid "The hostname of this Device."
+msgstr "Jina la mpangishi la Kifaa hiki."
 
 #: stream_devices.php stream_metrics.php stream_receivers.php
 msgid "Receiver Name"
 msgstr "Jina la Kipokezi"
 
-#: stream_devices.php stream_providers.php
-msgid "Records"
-msgstr "Rekodi"
+#: stream_devices.php stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Jina la Kipokezi hiki cha Mtiririko."
 
 #: stream_devices.php
-#, php-format
-msgid "Sender %s detached."
-msgstr "Mtumaji %s ametenganishwa."
+msgid "Received By"
+msgstr "Imepokelewa na"
 
 #: stream_devices.php
-#, php-format
-msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
-msgstr "Mtumaji %s ameunganishwa.  Kifaa chake hupata hoja za data za mtumaji pamoja na data yake inayofuata."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Set/Refresh Filters"
-msgstr "Weka/Onyesha Upya Vichujio"
-
-#: stream_devices.php
-msgid "Several Devices Match"
-msgstr "Vifaa Kadhaa Vinalingana"
-
-#: stream_devices.php
-msgid "Stop storing this sender's data on its Device.  The sender is not attached to a Device again; with Device Automation on, its next data makes a Stream Device of its own.  The Device keeps the graphs and data sources the sender fed, which stop receiving.  Receivers take up to five minutes to notice."
-msgstr "Acha kuhifadhi data ya mtumaji huyu kwenye Kifaa chake.  Mtumaji hataunganishwa tena na Kifaa; Uotomatishaji wa Vifaa ukiwa umewashwa, data yake inayofuata huunda Kifaa cha Mtiririko chake mwenyewe.  Kifaa hubakiza grafu na vyanzo vya data ambavyo mtumaji alivilisha, ambavyo huacha kupokea.  Vipokezi huchukua hadi dakika tano kugundua."
-
-#: stream_devices.php
-msgid "Store this sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template with its next data.  Receivers take up to five minutes to notice.  A Stream Device the sender fed so far stops receiving, and can then be deleted."
-msgstr "Hifadhi data ya mtumaji huyu kwenye Kifaa kilichopo ambacho si Kifaa cha Mtiririko, kama vile ruta inayokusanywa na poller kwa SNMP ambayo pia hutiririsha telemetria.  Kifaa hubakiza Kiolezo chake cha Kifaa, mbinu ya upatikanaji na Kikusanya Data, na hupata hoja za data za Kiolezo cha Kifaa cha mtumaji pamoja na data yake inayofuata.  Vipokezi huchukua hadi dakika tano kugundua.  Kifaa cha Mtiririko ambacho mtumaji alikuwa akikilisha hadi sasa huacha kupokea, na kinaweza kufutwa baadaye."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "Streams"
-msgstr "Mitiririko"
-
-#: stream_devices.php
-msgid "Telemetry Silent"
-msgstr "Telemetria Kimya"
-
-#: stream_devices.php stream_metrics.php
-msgid "The Cacti Device ID of this Device."
-msgstr "Kitambulisho cha Kifaa cha Cacti cha Kifaa hiki."
-
-#: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "Majina ya Madaraja yanayotumwa kwa Kipokezi."
+msgid "The Data Collector that last received data from this sender."
+msgstr "Kikusanya Data kilichopokea data mwisho kutoka kwa mtumaji huyu."
 
 #: stream_devices.php
 msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
 msgstr "Kikusanya Data cha Kifaa cha Cacti. Kifaa cha Mtiririko hujihamisha chenyewe kwenda kwa Kikusanya Data kinachopokea data yake."
 
 #: stream_devices.php
-msgid "The Data Collector that last received data from this sender."
-msgstr "Kikusanya Data kilichopokea data mwisho kutoka kwa mtumaji huyu."
+msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
+msgstr "Iwapo Kifaa kinahamia kwa Kikusanya Data kingine, au kinahitaji uangalizi kwa sababu Vikusanyaji vya Data vinavyokipokea havikubaliani. Elea juu kwa maelezo zaidi."
+
+#: stream_devices.php stream_providers.php
+msgid "ID"
+msgstr "Kitambulisho"
+
+#: stream_devices.php stream_metrics.php
+msgid "The Cacti Device ID of this Device."
+msgstr "Kitambulisho cha Kifaa cha Cacti cha Kifaa hiki."
+
+#: stream_devices.php
+msgid "Device Tags"
+msgstr "Lebo za Kifaa"
+
+#: stream_devices.php
+msgid "The user defined Device Tags detected."
+msgstr "Lebo za Kifaa zilizofafanuliwa na mtumiaji zilizogunduliwa."
+
+#: stream_devices.php stream_providers.php
+msgid "Records"
+msgstr "Rekodi"
+
+#: stream_devices.php
+msgid "The number of records stored per interval."
+msgstr "Idadi ya rekodi zinazohifadhiwa kwa kila kipindi."
+
+#: stream_devices.php stream_providers.php stream_receivers.php
+msgid "Classes"
+msgstr "Madaraja"
+
+#: stream_devices.php
+msgid "The number of current classes stored per interval."
+msgstr "Idadi ya madaraja ya sasa yanayohifadhiwa kwa kila kipindi."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_receivers.php
+msgid "Metrics"
+msgstr "Vipimo"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
+msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
+msgstr "Idadi ya vipimo vya sasa vinavyohifadhiwa kwa kila kipindi, na ni vingapi ambavyo hakuna Kiolezo cha Grafu kinachovitumia, ambavyo Mitiririko ya Data > Vipimo huorodhesha."
+
+#: stream_devices.php
+msgid "Class Names"
+msgstr "Majina ya Madaraja"
+
+#: stream_devices.php
+msgid "The Class Names being fed to the Receiver."
+msgstr "Majina ya Madaraja yanayotumwa kwa Kipokezi."
+
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed"
+msgstr "Ilionekana Mwisho"
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "The last time this Stream Provider inserted records into Cacti."
+msgstr "Mara ya mwisho Mtoa Huduma huyu wa Mtiririko alipoingiza rekodi kwenye Cacti."
+
+#: stream_devices.php
+msgid "Link"
+msgstr "Unganisha"
+
+#: stream_devices.php
+msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgstr "Unganisha mtumaji na Kifaa kilichopo, kama vile ruta inayokusanywa na poller kwa SNMP ambayo pia hutiririsha telemetria, au umtenganishe."
+
+#: stream_devices.php stream_metrics.php stream_providers.php
+msgid "Streams"
+msgstr "Mitiririko"
+
+#: stream_devices.php
+msgid "Device is not already in Cacti"
+msgstr "Kifaa bado hakipo kwenye Cacti"
+
+#: stream_devices.php
+msgid "Device is already in Cacti"
+msgstr "Kifaa tayari kipo kwenye Cacti"
+
+#: stream_devices.php
+#, php-format
+msgid "Devices %s match this sender, so its data is not stored.  Link it to one of them."
+msgstr "Vifaa %s vinalingana na mtumaji huyu, kwa hivyo data yake haihifadhiwi.  Muunganishe na kimojawapo."
+
+#: stream_devices.php
+msgid "Several Devices Match"
+msgstr "Vifaa Kadhaa Vinalingana"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The Data Collector of the Cacti Device.  A Stream Device moves itself to the Data Collector that receives its data."
+msgid "A new Device for this sender is created on the Data Collector that receives it."
+msgstr "Kikusanya Data cha Kifaa cha Cacti. Kifaa cha Mtiririko hujihamisha chenyewe kwenda kwa Kikusanya Data kinachopokea data yake."
+
+#: stream_devices.php
+msgid "Telemetry Silent"
+msgstr "Telemetria Kimya"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is And, so the poller marks the Device down."
+msgstr "Hakuna kilichopokelewa kwa %s.  Poller bado ndiyo huamua kama Kifaa kinafanya kazi."
+
+#: stream_devices.php
+#, php-format
+msgid "Nothing received for %s.  Its Stream Availability is Or, so the Device is up only while its own check passes."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Nothing received for %s.  The poller still decides whether the Device is up."
+msgid "Nothing received for %s.  Its Stream Availability is None, so the poller alone decides whether the Device is up."
+msgstr "Hakuna kilichopokelewa kwa %s.  Poller bado ndiyo huamua kama Kifaa kinafanya kazi."
+
+#: stream_devices.php
+msgid "Attached, Received Elsewhere"
+msgstr "Imeunganishwa, Inapokelewa Kwingine"
 
 #: stream_devices.php
 #, php-format
@@ -1725,53 +1793,59 @@ msgid "The Device is polled by %s, and its sender reports to %s.  Its data is st
 msgstr "Kifaa kinakusanywa na %s, na mtumaji wake huripoti kwa %s.  Data yake huhifadhiwa hata hivyo, lakini ikiwa %s haiwezi kufikia seva kuu, data hupotea hadi itakapoweza.  Elekeza mtumaji kwenye Kikusanya Data cha Kifaa chenyewe ili kuepuka hilo."
 
 #: stream_devices.php
-msgid "The Device to store the sender's data on."
-msgstr "Kifaa cha kuhifadhi data ya mtumaji."
-
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Jina la mpangishi la Kifaa hiki."
-
-#: stream_devices.php stream_metrics.php stream_providers.php
-msgid "The last time this Stream Provider inserted records into Cacti."
-msgstr "Mara ya mwisho Mtoa Huduma huyu wa Mtiririko alipoingiza rekodi kwenye Cacti."
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "Jina la Kipokezi hiki cha Mtiririko."
-
-#: stream_devices.php
-msgid "The number of current classes stored per interval."
-msgstr "Idadi ya madaraja ya sasa yanayohifadhiwa kwa kila kipindi."
-
-#: stream_devices.php
-#, fuzzy
-msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
-msgstr "Idadi ya vipimo vya sasa vinavyohifadhiwa kwa kila kipindi, na ni vingapi ambavyo hakuna Kiolezo cha Grafu kinachovitumia, ambavyo Mitiririko ya Data > Vipimo huorodhesha."
-
-#: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "Idadi ya rekodi zinazohifadhiwa kwa kila kipindi."
-
-#: stream_devices.php
-msgid "The sender is no longer reporting."
-msgstr "Mtumaji haripoti tena."
+msgid "Attached"
+msgstr "Imeunganishwa"
 
 #: stream_devices.php
 msgid "The sender's data is stored on this polled Device."
 msgstr "Data ya mtumaji huhifadhiwa kwenye Kifaa hiki kinachokusanywa na poller."
 
 #: stream_devices.php
-msgid "The user defined Device Tags detected."
-msgstr "Lebo za Kifaa zilizofafanuliwa na mtumiaji zilizogunduliwa."
+#, php-format
+msgid "%s values discarded, the last %s ago"
+msgstr "Thamani %s zimetupwa, ya mwisho %s zilizopita"
 
 #: stream_devices.php
-msgid "Whether the Device is moving to another Data Collector, or needs attention because the Data Collectors receiving it disagree.  Hover for details."
-msgstr "Iwapo Kifaa kinahamia kwa Kikusanya Data kingine, au kinahitaji uangalizi kwa sababu Vikusanyaji vya Data vinavyokipokea havikubaliani. Elea juu kwa maelezo zaidi."
+#, fuzzy, php-format
+#| msgid "Template"
+msgid "%d No Template"
+msgstr "Kiolezo"
 
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Data Source Type"
-msgstr "Aina ya Chanzo cha Data"
+#: stream_devices.php
+msgid "Metrics no Graph Template uses"
+msgstr "Vipimo ambavyo hakuna Kiolezo cha Grafu kinachovitumia"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Ignored"
+msgid "%d Ignored"
+msgstr "Imepuuzwa"
+
+#: stream_devices.php
+msgid "Metrics ignored on Data Streams > All Metrics"
+msgstr ""
+
+#: stream_devices.php
+msgid "Detach from its Device"
+msgstr "Tenganisha na Kifaa chake"
+
+#: stream_devices.php
+msgid "Link to an existing Device"
+msgstr "Unganisha na Kifaa kilichopo"
+
+#: stream_devices.php
+msgid "No Stream Devices Found"
+msgstr "Hakuna Vifaa vya Mtiririko Vilivyopatikana"
+
+#: stream_metrics.php
+#, fuzzy
+#| msgid "Field Name"
+msgid "Field"
+msgstr "Jina la Sehemu"
+
+#: stream_metrics.php
+msgid "Template"
+msgstr "Kiolezo"
 
 #: stream_metrics.php
 msgid "Device Hostname"
@@ -1782,70 +1856,76 @@ msgid "Device ID"
 msgstr "Kitambulisho cha Kifaa"
 
 #: stream_metrics.php
-#, fuzzy
-msgid "Field"
-msgstr "Jina la Sehemu"
-
-#: stream_metrics.php stream_metrics_inbound.php
-msgid "Field Name"
-msgstr "Jina la Sehemu"
-
-#: stream_metrics.php
-msgid "Index"
-msgstr "Kielelezo"
-
-#: stream_metrics.php
 msgid "Interval"
 msgstr "Kipindi"
 
+#: stream_metrics.php
+msgid "The stream interval provided by the stream provider."
+msgstr "Kipindi cha mtiririko kinachotolewa na mtoa huduma wa mtiririko."
+
 #: stream_metrics.php stream_metrics_inbound.php
-msgid "No Stream Metrics Found"
-msgstr "Hakuna Vipimo vya Mtiririko Vilivyopatikana"
-
-#: stream_metrics.php
-msgid "Tags"
-msgstr "Lebo"
-
-#: stream_metrics.php
-msgid "Template"
-msgstr "Kiolezo"
-
-#: stream_metrics.php
-msgid "The Class Index of this Metric."
-msgstr "Kielelezo cha Daraja cha Kipimo hiki."
-
-#: stream_metrics.php
-msgid "The Data Class for the Metric."
-msgstr "Daraja la Data la Kipimo."
-
-#: stream_metrics.php
-msgid "The Field Name for this Metric."
-msgstr "Jina la Sehemu la Kipimo hiki."
-
-#: stream_metrics.php
-msgid "The Tags being provided by this Metric."
-msgstr "Lebo zinazotolewa na Kipimo hiki."
-
-#: stream_metrics.php
-msgid "The Value that was stored for the Metric."
-msgstr "Thamani iliyohifadhiwa kwa Kipimo hiki."
+msgid "Data Source Type"
+msgstr "Aina ya Chanzo cha Data"
 
 #: stream_metrics.php
 msgid "The storage type for the Data Source provided by the stream provider."
 msgstr "Aina ya hifadhi ya Chanzo cha Data inayotolewa na mtoa huduma wa mtiririko."
 
 #: stream_metrics.php
-msgid "The stream interval provided by the stream provider."
-msgstr "Kipindi cha mtiririko kinachotolewa na mtoa huduma wa mtiririko."
+msgid "The Data Class for the Metric."
+msgstr "Daraja la Data la Kipimo."
+
+#: stream_metrics.php
+msgid "Index"
+msgstr "Kielelezo"
+
+#: stream_metrics.php
+msgid "The Class Index of this Metric."
+msgstr "Kielelezo cha Daraja cha Kipimo hiki."
+
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "Field Name"
+msgstr "Jina la Sehemu"
+
+#: stream_metrics.php
+msgid "The Field Name for this Metric."
+msgstr "Jina la Sehemu la Kipimo hiki."
+
+#: stream_metrics.php
+msgid "Tags"
+msgstr "Lebo"
+
+#: stream_metrics.php
+msgid "The Tags being provided by this Metric."
+msgstr "Lebo zinazotolewa na Kipimo hiki."
 
 #: stream_metrics.php
 msgid "Value"
 msgstr "Thamani"
 
 #: stream_metrics.php
+msgid "The Value that was stored for the Metric."
+msgstr "Thamani iliyohifadhiwa kwa Kipimo hiki."
+
+#: stream_metrics.php
 #, fuzzy
+#| msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates.  The Stream poller checks new metrics once a polling cycle."
 msgid "Whether a Graph Template stores this metric, and whether it is associated with the provider on Data Streams > Templates, or whether it is ignored on Data Streams > All Metrics.  The Stream poller checks new metrics once a polling cycle."
 msgstr "Kama Kiolezo cha Grafu kinahifadhi kipimo hiki, na kama kimehusishwa na mtoa huduma kwenye Mitiririko ya Data > Violezo.  Poller ya Mtiririko hukagua vipimo vipya mara moja kwa kila mzunguko wa poller."
+
+#: stream_metrics.php stream_metrics_inbound.php
+msgid "No Stream Metrics Found"
+msgstr "Hakuna Vipimo vya Mtiririko Vilivyopatikana"
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "Ignored"
+msgid "Ignore"
+msgstr "Imepuuzwa"
+
+#: stream_metrics_inbound.php
+msgid "Stop Ignoring"
+msgstr ""
 
 #: stream_metrics_inbound.php
 msgid "Click 'Continue' to ignore the following Metric on every Device.  It is shown as an Ignored Data Source instead of No Graph Template."
@@ -1855,38 +1935,15 @@ msgstr[1] ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "Click 'Continue' to Delete the following Stream Provider."
+#| msgid_plural "Click 'Continue' to Delete all following Stream Providers."
 msgid "Click 'Continue' to stop ignoring the following Metric."
 msgid_plural "Click 'Continue' to stop ignoring the following Metrics."
 msgstr[0] "Bofya 'Endelea' ili Kufuta Mtoa Huduma wa Mtiririko afuataye."
 msgstr[1] "Bofya 'Endelea' ili Kufuta Watoa Huduma wote wa Mtiririko wafuatao."
 
 #: stream_metrics_inbound.php
-msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
-msgstr ""
-
-#: stream_metrics_inbound.php
-#, fuzzy
-msgid "Ignore"
-msgstr "Imepuuzwa"
-
-#: stream_metrics_inbound.php
-msgid "Instances"
-msgstr ""
-
-#: stream_metrics_inbound.php
-msgid "Stop Ignoring"
+msgid "The provider that sends this metric, whichever Receiver it arrives on."
 msgstr ""
 
 #: stream_metrics_inbound.php
@@ -1895,35 +1952,59 @@ msgstr ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "The Field Name for this Metric."
 msgid "The Field Name of the metric."
 msgstr "Jina la Sehemu la Kipimo hiki."
 
 #: stream_metrics_inbound.php
-#, fuzzy
-msgid "The last time any sender reported this metric."
-msgstr "Kielelezo cha Daraja cha Kipimo hiki."
-
-#: stream_metrics_inbound.php
-msgid "The provider that sends this metric, whichever Receiver it arrives on."
+msgid "Graphed when a Graph Template associated with the provider graphs the metric on any Device.  Otherwise Ignored Data Source when it is ignored, or else whether a Graph Template uses it at all."
 msgstr ""
 
 #: stream_metrics_inbound.php
 #, fuzzy
+#| msgid "The storage type for the Data Source provided by the stream provider."
 msgid "The storage type the provider gives the metric."
 msgstr "Aina ya hifadhi ya Chanzo cha Data inayotolewa na mtoa huduma wa mtiririko."
+
+#: stream_metrics_inbound.php
+msgid "How many senders report this metric.  Click it to see them on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "Instances"
+msgstr ""
+
+#: stream_metrics_inbound.php
+msgid "How many values of this metric are kept, one per sender and index, such as each CPU or disk."
+msgstr ""
+
+#: stream_metrics_inbound.php
+#, fuzzy
+#| msgid "The Class Index of this Metric."
+msgid "The last time any sender reported this metric."
+msgstr "Kielelezo cha Daraja cha Kipimo hiki."
+
+#: stream_metrics_inbound.php
+msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
+msgstr ""
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Lemaza"
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Wezesha"
+
+#: stream_providers.php
+#, php-format
+msgid "The %s Provider cannot receive data over %s."
+msgstr "Mtoa Huduma %s hawezi kupokea data kupitia %s."
 
 #: stream_providers.php
 #, php-format
 msgid "%d Stream Receivers of this Provider were disabled: only hashes of their HTTP/HTTPS credentials are kept, and a broker needs the credentials themselves.  Enter them again under Data Streams > Receivers."
 msgstr ""
-
-#: stream_providers.php stream_receivers.php
-msgid "Built-in"
-msgstr "Imejengwa Ndani"
-
-#: stream_providers.php
-msgid "Built-in Providers can not be Deleted."
-msgstr "Watoa Huduma Waliojengwa Ndani hawawezi Kufutwa."
 
 #: stream_providers.php
 msgid "Click 'Continue' to Delete the following Stream Provider."
@@ -1932,34 +2013,16 @@ msgstr[0] "Bofya 'Endelea' ili Kufuta Mtoa Huduma wa Mtiririko afuataye."
 msgstr[1] "Bofya 'Endelea' ili Kufuta Watoa Huduma wote wa Mtiririko wafuatao."
 
 #: stream_providers.php
-msgid "Click 'Continue' to Disable the following Stream Provider."
-msgid_plural "Click 'Continue' to Disable all following Stream Providers."
-msgstr[0] "Bofya 'Endelea' ili Kulemaza Mtoa Huduma wa Mtiririko afuataye."
-msgstr[1] "Bofya 'Endelea' ili Kulemaza Watoa Huduma wote wa Mtiririko wafuatao."
-
-#: stream_providers.php
-msgid "Click 'Continue' to Enable the following Stream Provider."
-msgid_plural "Click 'Continue' to Enable all following Stream Providers."
-msgstr[0] "Bofya 'Endelea' ili Kuwezesha Mtoa Huduma wa Mtiririko afuataye."
-msgstr[1] "Bofya 'Endelea' ili Kuwezesha Watoa Huduma wote wa Mtiririko wafuatao."
-
-#: stream_providers.php
-msgid "Collectd"
-msgstr "Collectd"
-
-#: stream_providers.php stream_receivers.php
-msgid "Deletable"
-msgstr "Inaweza Kufutwa"
-
-#: stream_providers.php
 msgid "Delete Stream Provider"
 msgid_plural "Delete Stream Providers"
 msgstr[0] "Futa Mtoa Huduma wa Mtiririko"
 msgstr[1] "Futa Watoa Huduma wa Mtiririko"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "Lemaza"
+#: stream_providers.php
+msgid "Click 'Continue' to Disable the following Stream Provider."
+msgid_plural "Click 'Continue' to Disable all following Stream Providers."
+msgstr[0] "Bofya 'Endelea' ili Kulemaza Mtoa Huduma wa Mtiririko afuataye."
+msgstr[1] "Bofya 'Endelea' ili Kulemaza Watoa Huduma wote wa Mtiririko wafuatao."
 
 #: stream_providers.php
 msgid "Disable Stream Provider"
@@ -1968,12 +2031,10 @@ msgstr[0] "Lemaza Mtoa Huduma wa Mtiririko"
 msgstr[1] "Lemaza Watoa Huduma wa Mtiririko"
 
 #: stream_providers.php
-msgid "ESPHome"
-msgstr "ESPHome"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "Wezesha"
+msgid "Click 'Continue' to Enable the following Stream Provider."
+msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgstr[0] "Bofya 'Endelea' ili Kuwezesha Mtoa Huduma wa Mtiririko afuataye."
+msgstr[1] "Bofya 'Endelea' ili Kuwezesha Watoa Huduma wote wa Mtiririko wafuatao."
 
 #: stream_providers.php
 msgid "Enable Stream Provider"
@@ -1981,81 +2042,101 @@ msgid_plural "Enable Stream Providers"
 msgstr[0] "Wezesha Mtoa Huduma wa Mtiririko"
 msgstr[1] "Wezesha Watoa Huduma wa Mtiririko"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enabled"
-msgstr "Imewashwa"
-
-#: stream_providers.php
-msgid "Feeds"
-msgstr "Milisho"
+#: stream_providers.php stream_receivers.php
+msgid "Provider Name"
+msgstr "Jina la Mtoa Huduma"
 
 #: stream_providers.php stream_receivers.php
-msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
-msgstr "Ikiwa unataka Kulemaza kwa muda Mitiririko yote inayotoka kwa mtoa huduma huyu, ondoa alama kwenye kisanduku hiki."
-
-#: stream_providers.php stream_receivers.php
-msgid "In Use"
-msgstr "Inatumika"
-
-#: stream_providers.php
-msgid "Is this Stream Provider Enabled?"
-msgstr "Je, Mtoa Huduma huyu wa Mtiririko Amewashwa?"
-
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed Active"
-msgstr "Ilionekana Hai Mwisho"
-
-#: stream_providers.php
-msgid "Method"
-msgstr "Mbinu"
+msgid "The Name for this Provider."
+msgstr "Jina la Mtoa Huduma huyu."
 
 #: stream_providers.php stream_receivers.php
 msgid "New Stream Provider"
 msgstr "Mtoa Huduma Mpya wa Mtiririko"
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "No"
-msgstr "Hapana"
+#: stream_providers.php
+msgid "The Provider plugin to use to process incoming data."
+msgstr "Programu-jalizi ya Mtoa Huduma ya kutumia kuchakata data inayoingia."
 
 #: stream_providers.php
-msgid "No Stream Providers Found"
-msgstr "Hakuna Watoa Huduma wa Mtiririko Waliopatikana"
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Classes Observed"
-msgstr "Idadi ya Madaraja Yaliyoonekana"
-
-#: stream_providers.php stream_receivers.php
-msgid "Number of Data Sources Created"
-msgstr "Idadi ya Vyanzo vya Data Vilivyoundwa"
+msgid "Telegraf"
+msgstr "Telegraf"
 
 #: stream_providers.php
-msgid "Number of Feeds Observed"
-msgstr "Idadi ya Milisho Iliyoonekana"
+msgid "Collectd"
+msgstr "Collectd"
 
 #: stream_providers.php
-msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
-msgstr ""
-
-#: stream_providers.php stream_receivers.php
-msgid "Provider Name"
-msgstr "Jina la Mtoa Huduma"
+msgid "StatsD"
+msgstr "StatsD"
 
 #: stream_providers.php
-msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
-msgstr "Watoa Huduma wanaotumika hawawezi Kufutwa. Watoa Huduma wanaotumika hawawezi kuondolewa. Futa Grafu za Mtiririko kabla ya kuondoa Mtoa Huduma."
+msgid "Tasmota"
+msgstr "Tasmota"
 
 #: stream_providers.php
 msgid "Shelly"
 msgstr "Shelly"
 
 #: stream_providers.php
+msgid "Zigbee2MQTT"
+msgstr "Zigbee2MQTT"
+
+#: stream_providers.php
+msgid "ESPHome"
+msgstr "ESPHome"
+
+#: stream_providers.php
 msgid "Sparkplug B"
 msgstr "Sparkplug B"
 
 #: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
+msgid "Method"
+msgstr "Mbinu"
+
+#: stream_providers.php
+msgid "The method used to receive data by this receiver."
+msgstr "Mbinu inayotumika kupokea data na kipokezi hiki."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "Enabled"
+msgstr "Imewashwa"
+
+#: stream_providers.php stream_receivers.php
+msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
+msgstr "Ikiwa unataka Kulemaza kwa muda Mitiririko yote inayotoka kwa mtoa huduma huyu, ondoa alama kwenye kisanduku hiki."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Classes Observed"
+msgstr "Idadi ya Madaraja Yaliyoonekana"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Observed Classes from this Stream Provider."
+msgstr "Idadi ya Madaraja Yaliyoonekana kutoka kwa Mtoa Huduma huyu wa Mtiririko."
+
+#: stream_providers.php
+msgid "Number of Feeds Observed"
+msgstr "Idadi ya Milisho Iliyoonekana"
+
+#: stream_providers.php
+msgid "The number of feeds currently coming into this Stream Provider."
+msgstr "Idadi ya milisho inayoingia kwa sasa kwa Mtoa Huduma huyu wa Mtiririko."
+
+#: stream_providers.php stream_receivers.php
+msgid "Number of Data Sources Created"
+msgstr "Idadi ya Vyanzo vya Data Vilivyoundwa"
+
+#: stream_providers.php stream_receivers.php
+msgid "The number of Data Sources mapped to this Stream Provider."
+msgstr "Idadi ya Vyanzo vya Data vilivyolinganishwa na Mtoa Huduma huyu wa Mtiririko."
+
+#: stream_providers.php stream_receivers.php
+msgid "Last Observed Active"
+msgstr "Ilionekana Hai Mwisho"
+
+#: stream_providers.php stream_receivers.php
+msgid "The last time that data was received by this Stream provider."
+msgstr "Mara ya mwisho data ilipopokelewa na Mtoa Huduma huyu wa Mtiririko."
 
 #: stream_providers.php
 #, php-format
@@ -2066,83 +2147,73 @@ msgstr "Mtoa Huduma wa Mtiririko [hariri: %s]"
 msgid "Stream Provider [new]"
 msgstr "Mtoa Huduma wa Mtiririko [mpya]"
 
-#: stream_providers.php
-msgid "Tasmota"
-msgstr "Tasmota"
-
-#: stream_providers.php
-msgid "Telegraf"
-msgstr "Telegraf"
-
-#: stream_providers.php
-#, php-format
-msgid "The %s Provider cannot receive data over %s."
-msgstr "Mtoa Huduma %s hawezi kupokea data kupitia %s."
-
 #: stream_providers.php stream_receivers.php
-msgid "The Name for this Provider."
-msgstr "Jina la Mtoa Huduma huyu."
+msgid "In Use"
+msgstr "Inatumika"
 
 #: stream_providers.php
-msgid "The Provider id"
-msgstr "Kitambulisho cha Mtoa Huduma"
-
-#: stream_providers.php
-msgid "The Provider plugin to use to process incoming data."
-msgstr "Programu-jalizi ya Mtoa Huduma ya kutumia kuchakata data inayoingia."
-
-#: stream_providers.php stream_receivers.php
-msgid "The last time that data was received by this Stream provider."
-msgstr "Mara ya mwisho data ilipopokelewa na Mtoa Huduma huyu wa Mtiririko."
-
-#: stream_providers.php
-msgid "The method used to receive data by this receiver."
-msgstr "Mbinu inayotumika kupokea data na kipokezi hiki."
+msgid "Only show Providers with an enabled Receiver, or that senders reported to in the last week."
+msgstr ""
 
 #: stream_providers.php
 msgid "The name of this Stream Provider."
 msgstr "Jina la Mtoa Huduma huyu wa Mtiririko."
 
-#: stream_providers.php stream_receivers.php
-msgid "The number of Data Sources mapped to this Stream Provider."
-msgstr "Idadi ya Vyanzo vya Data vilivyolinganishwa na Mtoa Huduma huyu wa Mtiririko."
-
 #: stream_providers.php
-msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
-msgstr "Idadi ya Vifaa vilivyoingizwa katika dakika iliyopita kwa Mtoa Huduma huyu wa Mtiririko."
-
-#: stream_providers.php
-msgid "The number of Graphs Templates using this Provider."
-msgstr "Idadi ya Violezo vya Grafu vinavyotumia Mtoa Huduma huyu."
+msgid "The Provider id"
+msgstr "Kitambulisho cha Mtoa Huduma"
 
 #: stream_providers.php stream_receivers.php
-msgid "The number of Observed Classes from this Stream Provider."
-msgstr "Idadi ya Madaraja Yaliyoonekana kutoka kwa Mtoa Huduma huyu wa Mtiririko."
+msgid "Deletable"
+msgstr "Inaweza Kufutwa"
 
 #: stream_providers.php
-msgid "The number of feeds currently coming into this Stream Provider."
-msgstr "Idadi ya milisho inayoingia kwa sasa kwa Mtoa Huduma huyu wa Mtiririko."
+msgid "Providers that are in use cannot be Deleted.  Providers in use can not be removed.  Delete Stream Graphs before removing the Provider."
+msgstr "Watoa Huduma wanaotumika hawawezi Kufutwa. Watoa Huduma wanaotumika hawawezi kuondolewa. Futa Grafu za Mtiririko kabla ya kuondoa Mtoa Huduma."
+
+#: stream_providers.php
+msgid "Is this Stream Provider Enabled?"
+msgstr "Je, Mtoa Huduma huyu wa Mtiririko Amewashwa?"
+
+#: stream_providers.php stream_receivers.php
+msgid "Built-in"
+msgstr "Imejengwa Ndani"
+
+#: stream_providers.php
+msgid "Built-in Providers can not be Deleted."
+msgstr "Watoa Huduma Waliojengwa Ndani hawawezi Kufutwa."
+
+#: stream_providers.php
+msgid "Feeds"
+msgstr "Milisho"
 
 #: stream_providers.php
 msgid "The number of feeds that are leverating this Stream Provider."
 msgstr "Idadi ya milisho inayotumia Mtoa Huduma huyu wa Mtiririko."
 
 #: stream_providers.php
+msgid "The number of Devices that were inserted in the last minute for this Stream Provider."
+msgstr "Idadi ya Vifaa vilivyoingizwa katika dakika iliyopita kwa Mtoa Huduma huyu wa Mtiririko."
+
+#: stream_providers.php
 msgid "The number of records that were inserted in the last minute for this Stream Provider."
 msgstr "Idadi ya rekodi zilizoingizwa katika dakika iliyopita kwa Mtoa Huduma huyu wa Mtiririko."
+
+#: stream_providers.php
+msgid "The number of Graphs Templates using this Provider."
+msgstr "Idadi ya Violezo vya Grafu vinavyotumia Mtoa Huduma huyu."
+
+#: stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "Hapana"
 
 #: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Yes"
 msgstr "Ndiyo"
 
 #: stream_providers.php
-msgid "Zigbee2MQTT"
-msgstr "Zigbee2MQTT"
-
-#: stream_receivers.php
-#, php-format
-msgid "%d Seconds"
-msgstr "Sekunde %d"
+msgid "No Stream Providers Found"
+msgstr "Hakuna Watoa Huduma wa Mtiririko Waliopatikana"
 
 #: stream_receivers.php
 #, php-format
@@ -2150,34 +2221,34 @@ msgid "%s is not an address or a network in CIDR notation."
 msgstr ""
 
 #: stream_receivers.php
-#, fuzzy
-msgid "Allowed Devices"
-msgstr "Hakuna Kifaa"
-
-#: stream_receivers.php
-#, fuzzy
-msgid "Allowed Networks"
-msgstr "Mitandao ya Anwani"
-
-#: stream_receivers.php
-msgid "Authentication Method"
+msgid "The API Key may be at most 1024 characters long."
 msgstr ""
 
 #: stream_receivers.php
-msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
-msgstr "Weka alama wakati chaguo la StoreRates la collectd ni true kwa kipokezi hiki, ili vihesabu vifike kama viwango kwa sekunde. Chaguo-msingi la collectd ni false kwa write_http na AMQP, na true kwa MQTT."
+#, fuzzy
+#| msgid "User Password"
+msgid "Password"
+msgstr "Nenosiri la Mtumiaji"
 
 #: stream_receivers.php
-msgid "Click 'Continue' to Disable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
-msgstr[0] "Bofya 'Endelea' ili Kulemaza Kipokezi cha Mtiririko kifuatacho."
-msgstr[1] "Bofya 'Endelea' ili Kulemaza Vipokezi vyote vya Mtiririko vifuatavyo."
+#, php-format
+msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
+msgstr ""
 
 #: stream_receivers.php
-msgid "Click 'Continue' to Enable the following Stream Receiver."
-msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
-msgstr[0] "Bofya 'Endelea' ili Kuwezesha Kipokezi cha Mtiririko kifuatacho."
-msgstr[1] "Bofya 'Endelea' ili Kuwezesha Vipokezi vyote vya Mtiririko vifuatavyo."
+#, php-format
+msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy, php-format
+msgid "The Stream Receiver was saved disabled.  %s"
+msgstr "Kipokezi cha Mtiririko [hariri: %s]"
+
+#: stream_receivers.php
+#, php-format
+msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
+msgstr ""
 
 #: stream_receivers.php
 msgid "Click 'Continue' to delete the following Stream Receiver."
@@ -2186,18 +2257,16 @@ msgstr[0] "Bofya 'Endelea' ili kufuta Kipokezi cha Mtiririko kifuatacho."
 msgstr[1] "Bofya 'Endelea' ili kufuta Vipokezi vyote vya Mtiririko vifuatavyo."
 
 #: stream_receivers.php
-msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Connection Topic"
-msgstr "Mada ya Muunganisho"
-
-#: stream_receivers.php
 msgid "Delete Stream Receiver"
 msgid_plural "Delete Stream Receiver"
 msgstr[0] "Futa Kipokezi cha Mtiririko"
 msgstr[1] "Futa Vipokezi vya Mtiririko"
+
+#: stream_receivers.php
+msgid "Click 'Continue' to Disable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Disable all following Stream Receivers."
+msgstr[0] "Bofya 'Endelea' ili Kulemaza Kipokezi cha Mtiririko kifuatacho."
+msgstr[1] "Bofya 'Endelea' ili Kulemaza Vipokezi vyote vya Mtiririko vifuatavyo."
 
 #: stream_receivers.php
 msgid "Disable Stream Receiver"
@@ -2206,96 +2275,141 @@ msgstr[0] "Lemaza Kipokezi cha Mtiririko"
 msgstr[1] "Lemaza Vipokezi vya Mtiririko"
 
 #: stream_receivers.php
+msgid "Click 'Continue' to Enable the following Stream Receiver."
+msgid_plural "Click 'Continue' to Enable all following Stream Receivers."
+msgstr[0] "Bofya 'Endelea' ili Kuwezesha Kipokezi cha Mtiririko kifuatacho."
+msgstr[1] "Bofya 'Endelea' ili Kuwezesha Vipokezi vyote vya Mtiririko vifuatavyo."
+
+#: stream_receivers.php
 msgid "Enable Stream Receiver"
 msgid_plural "Enable Stream Receivers"
 msgstr[0] "Wezesha Kipokezi cha Mtiririko"
 msgstr[1] "Wezesha Vipokezi vya Mtiririko"
 
 #: stream_receivers.php
-#, php-format
-msgid "Enter the %s again: only a hash of the one used over HTTP/HTTPS is kept, and a broker needs the %s itself."
-msgstr ""
-
-#: stream_receivers.php
-msgid "Flush Interval"
-msgstr "Kipindi cha Kumwaga (Flush)"
-
-#: stream_receivers.php
-msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
-msgstr ""
-
-#: stream_receivers.php
-msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
-msgstr "Kwa MQTT, mada; kipokezi hujisajili kwa <topic>/#. Kwa AMQP, exchange; kipokezi hufunga foleni yake kwake kwa #."
-
-#: stream_receivers.php
-msgid "Graph Templates"
-msgstr "Violezo vya Grafu"
-
-#: stream_receivers.php
-msgid "Graphs Using"
-msgstr "Grafu Zinazotumia"
-
-#: stream_receivers.php
-msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
-msgstr "Ni mara ngapi thamani za statsd hujumlishwa na kuhifadhiwa, kama flushInterval ya daemon ya statsd. Ilinganishe na Wasifu wa Chanzo cha Data, dakika 1 kwa Violezo vya Kifaa vya Mtiririko. Vipokezi vya HTTP/HTTPS humwaga kila mzunguko wa ukusanyaji badala yake."
-
-#: stream_receivers.php
-msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
-msgstr ""
-
-#: stream_receivers.php
-msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
-msgstr "Ikiwa Kipokezi Kimejengwa Ndani, hakiwezi kufutwa. Kinaweza kuhaririwa, lakini hakiwezi kufutwa."
-
-#: stream_receivers.php
-msgid "Is this Stream Receiver Enabled?"
-msgstr "Je, Kipokezi hiki cha Mtiririko Kimewashwa?"
-
-#: stream_receivers.php
-msgid "Mapped Metrics"
-msgstr "Vipimo Vilivyolinganishwa"
-
-#: stream_receivers.php
-msgid "No Stream Receivers"
-msgstr "Hakuna Vipokezi vya Mtiririko"
-
-#: stream_receivers.php
-msgid "Number of Devices Observed"
-msgstr "Idadi ya Vifaa Vilivyoonekana"
-
-#: stream_receivers.php
-msgid "Number of Metrics Observed"
-msgstr "Idadi ya Vipimo Vilivyoonekana"
-
-#: stream_receivers.php
-msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
-msgstr ""
-
-#: stream_receivers.php
-#, fuzzy
-msgid "Password"
-msgstr "Nenosiri la Mtumiaji"
-
-#: stream_receivers.php
 msgid "Poller Name"
 msgstr "Jina la Poller"
 
 #: stream_receivers.php
-msgid "Port Number"
-msgstr "Nambari ya Lango"
+msgid "The Cacti Poller that will run the Stream Receiver service."
+msgstr "Poller ya Cacti itakayoendesha huduma ya Kipokezi cha Mtiririko."
 
 #: stream_receivers.php
-msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
-msgstr "Watoa Huduma wanaotumika hawawezi kufutwa. Kutumika kunamaanisha kurejelewa na Grafu au Kiolezo cha Grafu."
+msgid "The Stream Provider sending data to Cacti"
+msgstr "Mtoa Huduma wa Mtiririko anayetuma data kwa Cacti"
 
 #: stream_receivers.php
 msgid "Server Name"
 msgstr "Jina la Seva"
 
 #: stream_receivers.php
-msgid "Stream Feed Stopped — Graphs Will Not Update Until Resolved"
+msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
+msgstr "Jina la mpangishi la seva ya kuunganisha. Kwa kipokezi cha UDP, anwani ya ndani ya kusikiliza; 0.0.0.0 husikiliza kwenye kila anwani ya IPv4 na :: kwenye kila anwani."
+
+#: stream_receivers.php
+msgid "Port Number"
+msgstr "Nambari ya Lango"
+
+#: stream_receivers.php
+msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
+msgstr "Lango la seva ya kuunganisha. Kwa kipokezi cha UDP, lango la kusikiliza; statsd hutumia 8125."
+
+#: stream_receivers.php
+msgid "Authentication Method"
 msgstr ""
+
+#: stream_receivers.php
+msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: Bearer <key>' header), User Name and Password (HTTP Basic), or None, which accepts data from anyone who can reach Cacti.  MQTT: User Name and Password, API Key for brokers that take a token (sent as the password with a User Name, or as the user name without one), or None for an anonymous broker.  AMQP: User Name and Password.  UDP: None.  The Data Streams README lists how common brokers take tokens."
+msgstr ""
+
+#: stream_receivers.php
+msgid "User Name"
+msgstr "Jina la Mtumiaji"
+
+#: stream_receivers.php
+msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
+msgstr ""
+
+#: stream_receivers.php
+msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
+msgstr ""
+
+#: stream_receivers.php
+msgid "For HTTP/HTTPS, the key senders present in an 'Authorization: Bearer <key>' header: letters, digits and ._~+/=- characters.  Data Streams > API Keys generates one, shows it once and gives it to the Receivers you choose.  For MQTT, the token or API key the broker issued, such as a JWT, up to 1024 characters; check Use TLS so it is not sent in clear text.  The stored key is never shown: leave the field blank to keep it, or Clear it.  See the Data Streams README for each broker."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Use TLS"
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connect to the MQTT or AMQP broker over TLS and verify its certificate against the system's trusted authorities, so the credentials and data are not sent in clear text.  Brokers usually take TLS on port 8883 (MQTT) or 5671 (AMQP)."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+#| msgid "No Device"
+msgid "Allowed Devices"
+msgstr "Hakuna Kifaa"
+
+#: stream_receivers.php
+msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
+msgstr ""
+
+#: stream_receivers.php
+#, fuzzy
+#| msgid "Address Networks"
+msgid "Allowed Networks"
+msgstr "Mitandao ya Anwani"
+
+#: stream_receivers.php
+msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
+msgstr ""
+
+#: stream_receivers.php
+msgid "Connection Topic"
+msgstr "Mada ya Muunganisho"
+
+#: stream_receivers.php
+msgid "For MQTT, the topic; the receiver subscribes to <topic>/#.  For AMQP, the exchange; the receiver binds its queue to it with #."
+msgstr "Kwa MQTT, mada; kipokezi hujisajili kwa <topic>/#. Kwa AMQP, exchange; kipokezi hufunga foleni yake kwake kwa #."
+
+#: stream_receivers.php
+msgid "collectd Sends Rates"
+msgstr "collectd Hutuma Viwango"
+
+#: stream_receivers.php
+msgid "Check when collectd's StoreRates option is true for this receiver, so counters arrive as per second rates.  collectd's default is false for write_http and AMQP, and true for MQTT."
+msgstr "Weka alama wakati chaguo la StoreRates la collectd ni true kwa kipokezi hiki, ili vihesabu vifike kama viwango kwa sekunde. Chaguo-msingi la collectd ni false kwa write_http na AMQP, na true kwa MQTT."
+
+#: stream_receivers.php
+msgid "Flush Interval"
+msgstr "Kipindi cha Kumwaga (Flush)"
+
+#: stream_receivers.php
+msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
+msgstr "Ni mara ngapi thamani za statsd hujumlishwa na kuhifadhiwa, kama flushInterval ya daemon ya statsd. Ilinganishe na Wasifu wa Chanzo cha Data, dakika 1 kwa Violezo vya Kifaa vya Mtiririko. Vipokezi vya HTTP/HTTPS humwaga kila mzunguko wa ukusanyaji badala yake."
+
+#: stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "Sekunde %d"
+
+#: stream_receivers.php
+msgid "Number of Metrics Observed"
+msgstr "Idadi ya Vipimo Vilivyoonekana"
+
+#: stream_receivers.php
+msgid "The number of Observed Metrics from this Stream Provider."
+msgstr "Idadi ya Vipimo Vilivyoonekana kutoka kwa Mtoa Huduma huyu wa Mtiririko."
+
+#: stream_receivers.php
+msgid "Number of Devices Observed"
+msgstr "Idadi ya Vifaa Vilivyoonekana"
+
+#: stream_receivers.php
+msgid "The number of Devices currently coming into this Stream Provider."
+msgstr "Idadi ya Vifaa vinavyoingia kwa sasa kwa Mtoa Huduma huyu wa Mtiririko."
 
 #: stream_receivers.php
 #, php-format
@@ -2307,141 +2421,137 @@ msgid "Stream Receiver [new]"
 msgstr "Kipokezi cha Mtiririko [mpya]"
 
 #: stream_receivers.php
-msgid "The API Key may be at most 1024 characters long."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The Cacti Poller that will run the Stream Receiver service."
-msgstr "Poller ya Cacti itakayoendesha huduma ya Kipokezi cha Mtiririko."
-
-#: stream_receivers.php
-msgid "The Device names this receiver accepts data for, separated by commas or spaces.  Wildcards * and ? match any text or character, for example web*.example.com.  Anyone holding the receiver's API Key or broker login can otherwise report as any Device, including existing ones.  Leave blank to accept every name."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The Stream Provider sending data to Cacti"
-msgstr "Mtoa Huduma wa Mtiririko anayetuma data kwa Cacti"
-
-#: stream_receivers.php
-#, fuzzy, php-format
-msgid "The Stream Receiver was saved disabled.  %s"
-msgstr "Kipokezi cha Mtiririko [hariri: %s]"
-
-#: stream_receivers.php
-msgid "The addresses and networks in CIDR notation that may send to this receiver, separated by commas or spaces, for example 10.1.0.0/16, 2001:db8::/32.  HTTP/HTTPS and UDP only: over MQTT and AMQP the sender is the broker.  Leave blank to accept every address."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The number of Class Metrics Mapped to a Cacti Data Source."
-msgstr "Idadi ya Vipimo vya Daraja Vilivyolinganishwa na Chanzo cha Data cha Cacti."
-
-#: stream_receivers.php
-msgid "The number of Classes being received by this Receiver."
-msgstr "Idadi ya Madaraja yanayopokelewa na Kipokezi hiki."
-
-#: stream_receivers.php
-msgid "The number of Devices currently coming into this Stream Provider."
-msgstr "Idadi ya Vifaa vinavyoingia kwa sasa kwa Mtoa Huduma huyu wa Mtiririko."
-
-#: stream_receivers.php
-msgid "The number of Graphs Templates using this Receiver."
-msgstr "Idadi ya Violezo vya Grafu vinavyotumia Kipokezi hiki."
-
-#: stream_receivers.php
-msgid "The number of Graphs using this Provider."
-msgstr "Idadi ya Grafu zinazotumia Mtoa Huduma huyu."
-
-#: stream_receivers.php
-msgid "The number of Metrics being received by this Receiver."
-msgstr "Idadi ya Vipimo vinavyopokelewa na Kipokezi hiki."
-
-#: stream_receivers.php
-msgid "The number of Observed Metrics from this Stream Provider."
-msgstr "Idadi ya Vipimo Vilivyoonekana kutoka kwa Mtoa Huduma huyu wa Mtiririko."
-
-#: stream_receivers.php
-msgid "The password that goes with the User Name; it may not be guest when the User Name is guest.  The stored password is never shown: leave the field blank to keep it, or Clear it."
-msgstr ""
-
-#: stream_receivers.php
-msgid "The server hostname to connect to.  For a UDP receiver, the local address to listen on; 0.0.0.0 listens on every IPv4 address and :: on every address."
-msgstr "Jina la mpangishi la seva ya kuunganisha. Kwa kipokezi cha UDP, anwani ya ndani ya kusikiliza; 0.0.0.0 husikiliza kwenye kila anwani ya IPv4 na :: kwenye kila anwani."
-
-#: stream_receivers.php
-msgid "The server port to connect to.  For a UDP receiver, the port to listen on; statsd uses 8125."
-msgstr "Lango la seva ya kuunganisha. Kwa kipokezi cha UDP, lango la kusikiliza; statsd hutumia 8125."
-
-#: stream_receivers.php
-msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
-msgstr ""
-
-#: stream_receivers.php
-#, php-format
-msgid "These Stream Receivers stay disabled until their Authentication Method has the API Key or credentials it needs: %s"
-msgstr ""
-
-#: stream_receivers.php
 #, php-format
 msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
 msgstr ""
 
 #: stream_receivers.php
-#, php-format
-msgid "This receiver sends its credentials to %s in clear text.  Check Use TLS unless the network to the broker is trusted."
+msgid "Only show Receivers that are enabled, or that senders reported to in the last week."
 msgstr ""
 
 #: stream_receivers.php
-msgid "Use TLS"
-msgstr ""
+msgid "Providers that are in use cannot be deleted.  In use is defined as being referenced by a Graph or a Graph Template."
+msgstr "Watoa Huduma wanaotumika hawawezi kufutwa. Kutumika kunamaanisha kurejelewa na Grafu au Kiolezo cha Grafu."
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "Jina la Mtumiaji"
+msgid "Is this Stream Receiver Enabled?"
+msgstr "Je, Kipokezi hiki cha Mtiririko Kimewashwa?"
 
 #: stream_receivers.php
 msgid "Whether the Receiver takes data now.  An HTTP/HTTPS Receiver is up while the web server is.  An MQTT, AMQP or UDP Receiver is a service process, which is Running while it reports once a minute.  Hover for details."
 msgstr ""
 
 #: stream_receivers.php
+msgid "If a Receiver is Built-in, it can not be deleted.  It can be edited, but not deleted."
+msgstr "Ikiwa Kipokezi Kimejengwa Ndani, hakiwezi kufutwa. Kinaweza kuhaririwa, lakini hakiwezi kufutwa."
+
+#: stream_receivers.php
+msgid "The number of Graphs using this Provider."
+msgstr "Idadi ya Grafu zinazotumia Mtoa Huduma huyu."
+
+#: stream_receivers.php
+msgid "The number of Classes being received by this Receiver."
+msgstr "Idadi ya Madaraja yanayopokelewa na Kipokezi hiki."
+
+#: stream_receivers.php
+msgid "The number of Metrics being received by this Receiver."
+msgstr "Idadi ya Vipimo vinavyopokelewa na Kipokezi hiki."
+
+#: stream_receivers.php
+msgid "Graphs Using"
+msgstr "Grafu Zinazotumia"
+
+#: stream_receivers.php
+msgid "Mapped Metrics"
+msgstr "Vipimo Vilivyolinganishwa"
+
+#: stream_receivers.php
+msgid "The number of Class Metrics Mapped to a Cacti Data Source."
+msgstr "Idadi ya Vipimo vya Daraja Vilivyolinganishwa na Chanzo cha Data cha Cacti."
+
+#: stream_receivers.php
+msgid "Graph Templates"
+msgstr "Violezo vya Grafu"
+
+#: stream_receivers.php
+msgid "The number of Graphs Templates using this Receiver."
+msgstr "Idadi ya Violezo vya Grafu vinavyotumia Kipokezi hiki."
+
+#: stream_receivers.php
 msgid "Yes, Blocked"
 msgstr ""
 
 #: stream_receivers.php
-msgid "collectd Sends Rates"
-msgstr "collectd Hutuma Viwango"
+msgid "No Stream Receivers"
+msgstr "Hakuna Vipokezi vya Mtiririko"
 
 #: stream_rules.php
-#, php-format
-msgid "%d Stream Device was updated."
-msgid_plural "%d Stream Devices were updated."
-msgstr[0] "Kifaa %d cha Mtiririko kimesasishwa."
-msgstr[1] "Vifaa %d vya Mtiririko vimesasishwa."
+msgid "Duplicate"
+msgstr "Rudufu"
 
 #: stream_rules.php
-#, php-format
-msgid "%d more senders match, but an earlier rule matches them first."
-msgstr "Watumaji %d zaidi wanalingana, lakini kanuni ya awali inawalinganisha kwanza."
+msgid "Apply to Existing Stream Devices"
+msgstr "Tumia kwa Vifaa vya Mtiririko Vilivyopo"
 
 #: stream_rules.php
-#, php-format
-msgid "%s (copy)"
-msgstr "%s (nakala)"
+msgid "Stream Setting"
+msgstr "Mpangilio wa Mtiririko"
 
 #: stream_rules.php
-msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
-msgstr "Usemi wa kawaida (regular expression) usiojali herufi kubwa au ndogo ambao thamani ya lebo lazima ilingane nao. Acha tupu ili kuhitaji lebo pekee."
+msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
+msgstr "Vibadala: |host|, |host:N| (kinasa cha N cha ruwaza ya jina la mpangishi), |address|, |provider| na |tag:name|. Acha tupu kwa chaguo-msingi la Cacti."
+
+#: stream_rules.php
+msgid "Rule"
+msgstr "Kanuni"
 
 #: stream_rules.php
 msgid "A name for this rule."
 msgstr "Jina la kanuni hii."
 
 #: stream_rules.php
-msgid "A tag the sender must have, such as datacenter."
-msgstr "Lebo ambayo mtumaji lazima awe nayo, kama vile datacenter."
+msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
+msgstr "Kanuni hukaguliwa kwa mfuatano, na kanuni ya kwanza iliyowezeshwa inayolingana na mtumaji mpya huamua Kifaa chake."
 
 #: stream_rules.php
-msgid "Address"
-msgstr "Anwani"
+msgid "Match"
+msgstr "Ulinganishaji"
+
+#: stream_rules.php
+msgid "Only match senders of this provider."
+msgstr "Linganisha tu watumaji wa mtoa huduma huyu."
+
+#: stream_rules.php
+msgid "Any"
+msgstr "Yoyote"
+
+#: stream_rules.php
+msgid "Hostname Match"
+msgstr "Ulinganishaji wa Jina la Mpangishi"
+
+#: stream_rules.php
+msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
+msgstr "Jinsi ruwaza ya jina la mpangishi inavyosomwa. Herufi-wakilishi (wildcard) hutumia * na ?, ambazo kila moja inaweza kutumika kama |host:N|. Usemi wa kawaida haujali herufi kubwa au ndogo na haujafungwa isipokuwa utumie ^ na $."
+
+#: stream_rules.php
+msgid "Any Hostname"
+msgstr "Jina Lolote la Mpangishi"
+
+#: stream_rules.php
+msgid "Wildcard"
+msgstr "Herufi-wakilishi"
+
+#: stream_rules.php
+msgid "Regular Expression"
+msgstr "Usemi wa Kawaida"
+
+#: stream_rules.php
+msgid "Hostname Pattern"
+msgstr "Ruwaza ya Jina la Mpangishi"
+
+#: stream_rules.php
+msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
+msgstr "Ruwaza ambayo jina la mpangishi lililoripotiwa lazima lilingane nayo, kwa mfano web-* au ^(nyc|lon)-r(\\d+)-."
 
 #: stream_rules.php
 msgid "Address Networks"
@@ -2452,34 +2562,120 @@ msgid "Addresses and CIDR networks, separated by commas or spaces, that the send
 msgstr "Anwani na mitandao ya CIDR, zilizotenganishwa kwa koma au nafasi, ambamo mtumaji lazima awe. Kwa HTTPS hii ni anwani ambayo data ilitoka; MQTT na AMQP hufichua broker wao tu, kwa hivyo jina lao la mpangishi hutatuliwa badala yake."
 
 #: stream_rules.php
-msgid "Any"
-msgstr "Yoyote"
+msgid "Tag Name"
+msgstr "Jina la Lebo"
 
 #: stream_rules.php
-msgid "Any Hostname"
-msgstr "Jina Lolote la Mpangishi"
+msgid "A tag the sender must have, such as datacenter."
+msgstr "Lebo ambayo mtumaji lazima awe nayo, kama vile datacenter."
 
 #: stream_rules.php
-msgid "Apply to Existing Stream Devices"
-msgstr "Tumia kwa Vifaa vya Mtiririko Vilivyopo"
+msgid "Tag Value Pattern"
+msgstr "Ruwaza ya Thamani ya Lebo"
+
+#: stream_rules.php
+msgid "A case insensitive regular expression the tag value must match.  Leave empty to only require the tag."
+msgstr "Usemi wa kawaida (regular expression) usiojali herufi kubwa au ndogo ambao thamani ya lebo lazima ilingane nao. Acha tupu ili kuhitaji lebo pekee."
+
+#: stream_rules.php
+msgid "Ignore Sender"
+msgstr "Puuza Mtumaji"
+
+#: stream_rules.php
+msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
+msgstr "Usiunde Vifaa kwa watumaji wanaolingana. Data yao bado inapokelewa na kuonyeshwa chini ya Mitiririko ya Data."
 
 #: stream_rules.php
 msgid "Attach To Existing Device"
 msgstr "Unganisha na Kifaa Kilichopo"
 
 #: stream_rules.php
-#, php-format
-msgid "Attach by %s"
-msgstr "Unganisha kwa %s"
+msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
+msgstr "Hifadhi data ya mtumaji kwenye Kifaa kilichopo ambacho si Kifaa cha Mtiririko, kama vile ruta inayokusanywa na poller kwa SNMP ambayo pia hutiririsha telemetria, kinachopatikana kwa safu hii.  Kifaa hubakiza Kiolezo chake cha Kifaa, mbinu ya upatikanaji na Kikusanya Data, na hupata hoja za data za Kiolezo cha Kifaa cha mtumaji.  Vifaa kadhaa vinapolingana, hakuna kinachochaguliwa na mtumaji anahitaji uangalizi katika Mitiririko ya Data > Vifaa.  Kisipolingana chochote, Kifaa kipya huundwa kama ilivyo hapa chini."
+
+#: stream_rules.php
+msgid "No, Use the Attach to Existing Devices Setting"
+msgstr "Hapana, Tumia Mpangilio wa Unganisha na Vifaa Vilivyopo"
+
+#: stream_rules.php
+msgid "Existing Device Name"
+msgstr "Jina la Kifaa Kilichopo"
+
+#: stream_rules.php
+msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
+msgstr "Jina la kutafuta.  Jina la mpangishi au Jina la Mfumo la SNMP pia hulingana kama sehemu ya kwanza ya jina kamili."
+
+#: stream_rules.php
+msgid "New Device"
+msgstr "Kifaa Kipya"
+
+#: stream_rules.php
+msgid "Device Template"
+msgstr "Kiolezo cha Kifaa"
+
+#: stream_rules.php
+msgid "The Device Template, and with it the Device Class, of new Devices."
+msgstr "Kiolezo cha Kifaa, na pamoja nacho Daraja la Kifaa, cha Vifaa vipya."
+
+#: stream_rules.php
+msgid "Provider Default"
+msgstr "Chaguo-msingi la Mtoa Huduma"
+
+#: stream_rules.php
+msgid "The Device description."
+msgstr "Maelezo ya Kifaa."
+
+#: stream_rules.php
+msgid "Site"
+msgstr "Eneo"
+
+#: stream_rules.php
+msgid "The Site name.  A new name creates the Site."
+msgstr "Jina la Eneo. Jina jipya huunda Eneo."
+
+#: stream_rules.php
+msgid "Location"
+msgstr "Mahali"
+
+#: stream_rules.php
+msgid "The Device location."
+msgstr "Mahali pa Kifaa."
+
+#: stream_rules.php
+msgid "External ID"
+msgstr "Kitambulisho cha Nje"
+
+#: stream_rules.php
+msgid "The Device External ID."
+msgstr "Kitambulisho cha Nje cha Kifaa."
+
+#: stream_rules.php
+msgid "How long the Device may go without data before it is down."
+msgstr "Muda ambao Kifaa kinaweza kukaa bila data kabla ya kuhesabiwa kuwa hakifanyi kazi."
+
+#: stream_rules.php
+msgid "The Hostname Pattern is not a valid pattern."
+msgstr "Ruwaza ya Jina la Mpangishi si ruwaza halali."
+
+#: stream_rules.php
+msgid "The Tag Value Pattern is not a valid regular expression."
+msgstr "Ruwaza ya Thamani ya Lebo si usemi wa kawaida halali."
+
+#: stream_rules.php
+msgid "The Address Networks must be IP addresses or CIDR networks."
+msgstr "Mitandao ya Anwani lazima iwe anwani za IP au mitandao ya CIDR."
 
 #: stream_rules.php
 #, php-format
-msgid "Attach to %s"
-msgstr "Unganisha na %s"
+msgid "%s (copy)"
+msgstr "%s (nakala)"
 
 #: stream_rules.php
-msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
-msgstr "Bofya 'Endelea' ili kutumia kanuni zifuatazo kwa Vifaa vya Mtiririko vilivyopo ambavyo kanuni hizo ndizo kanuni zao za kwanza zinazolingana. Thamani zinazowekwa na kanuni huandika juu ya thamani za sasa za Vifaa, zikiwemo zile zilizohaririwa kwa mkono. Kanuni za kupuuza hazibadilishi Vifaa vilivyopo."
+#, php-format
+msgid "%d Stream Device was updated."
+msgid_plural "%d Stream Devices were updated."
+msgstr[0] "Kifaa %d cha Mtiririko kimesasishwa."
+msgstr[1] "Vifaa %d vya Mtiririko vimesasishwa."
 
 #: stream_rules.php
 msgid "Click 'Continue' to delete the following Stream Device Rule."
@@ -2494,157 +2690,20 @@ msgstr[0] "Bofya 'Endelea' ili kulemaza Kanuni ya Kifaa cha Mtiririko ifuatayo."
 msgstr[1] "Bofya 'Endelea' ili kulemaza Kanuni za Vifaa vya Mtiririko zifuatazo."
 
 #: stream_rules.php
-msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
-msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
-msgstr[0] "Bofya 'Endelea' ili kurudufu Kanuni ya Kifaa cha Mtiririko ifuatayo. Nakala imezimwa."
-msgstr[1] "Bofya 'Endelea' ili kurudufu Kanuni za Vifaa vya Mtiririko zifuatazo. Nakala zimezimwa."
-
-#: stream_rules.php
 msgid "Click 'Continue' to enable the following Stream Device Rule."
 msgid_plural "Click 'Continue' to enable the following Stream Device Rules."
 msgstr[0] "Bofya 'Endelea' ili kuwezesha Kanuni ya Kifaa cha Mtiririko ifuatayo."
 msgstr[1] "Bofya 'Endelea' ili kuwezesha Kanuni za Vifaa vya Mtiririko zifuatazo."
 
 #: stream_rules.php
-msgid "Device Template"
-msgstr "Kiolezo cha Kifaa"
+msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+msgstr[0] "Bofya 'Endelea' ili kurudufu Kanuni ya Kifaa cha Mtiririko ifuatayo. Nakala imezimwa."
+msgstr[1] "Bofya 'Endelea' ili kurudufu Kanuni za Vifaa vya Mtiririko zifuatazo. Nakala zimezimwa."
 
 #: stream_rules.php
-msgid "Do not create Devices for matching senders.  Their data is still received and shown under Data Streams."
-msgstr "Usiunde Vifaa kwa watumaji wanaolingana. Data yao bado inapokelewa na kuonyeshwa chini ya Mitiririko ya Data."
-
-#: stream_rules.php
-msgid "Duplicate"
-msgstr "Rudufu"
-
-#: stream_rules.php
-msgid "Existing Device Name"
-msgstr "Jina la Kifaa Kilichopo"
-
-#: stream_rules.php
-msgid "External ID"
-msgstr "Kitambulisho cha Nje"
-
-#: stream_rules.php
-msgid "Hostname Match"
-msgstr "Ulinganishaji wa Jina la Mpangishi"
-
-#: stream_rules.php
-msgid "Hostname Pattern"
-msgstr "Ruwaza ya Jina la Mpangishi"
-
-#: stream_rules.php
-msgid "How long the Device may go without data before it is down."
-msgstr "Muda ambao Kifaa kinaweza kukaa bila data kabla ya kuhesabiwa kuwa hakifanyi kazi."
-
-#: stream_rules.php
-msgid "How the hostname pattern is read.  A wildcard uses * and ?, each of which can be used as |host:N|.  A regular expression is case insensitive and is not anchored unless it uses ^ and $."
-msgstr "Jinsi ruwaza ya jina la mpangishi inavyosomwa. Herufi-wakilishi (wildcard) hutumia * na ?, ambazo kila moja inaweza kutumika kama |host:N|. Usemi wa kawaida haujali herufi kubwa au ndogo na haujafungwa isipokuwa utumie ^ na $."
-
-#: stream_rules.php
-msgid "Ignore Sender"
-msgstr "Puuza Mtumaji"
-
-#: stream_rules.php
-msgid "Ignored"
-msgstr "Imepuuzwa"
-
-#: stream_rules.php
-msgid "Location"
-msgstr "Mahali"
-
-#: stream_rules.php
-msgid "Match"
-msgstr "Ulinganishaji"
-
-#: stream_rules.php
-msgid "Move Down"
-msgstr "Sogeza Chini"
-
-#: stream_rules.php
-msgid "Move Up"
-msgstr "Sogeza Juu"
-
-#: stream_rules.php
-msgid "Networks"
-msgstr "Mitandao"
-
-#: stream_rules.php
-msgid "New"
-msgstr "Mpya"
-
-#: stream_rules.php
-msgid "New Device"
-msgstr "Kifaa Kipya"
-
-#: stream_rules.php
-msgid "No Stream Device Rules"
-msgstr "Hakuna Kanuni za Vifaa vya Mtiririko"
-
-#: stream_rules.php
-msgid "No reporting senders match this rule."
-msgstr "Hakuna watumaji wanaoripoti wanaolingana na kanuni hii."
-
-#: stream_rules.php
-msgid "No, Use the Attach to Existing Devices Setting"
-msgstr "Hapana, Tumia Mpangilio wa Unganisha na Vifaa Vilivyopo"
-
-#: stream_rules.php
-msgid "Only match senders of this provider."
-msgstr "Linganisha tu watumaji wa mtoa huduma huyu."
-
-#: stream_rules.php
-msgid "Order"
-msgstr "Mpangilio"
-
-#: stream_rules.php
-msgid "Provider Default"
-msgstr "Chaguo-msingi la Mtoa Huduma"
-
-#: stream_rules.php
-msgid "Regex"
-msgstr "Usemi wa Kawaida"
-
-#: stream_rules.php
-msgid "Regular Expression"
-msgstr "Usemi wa Kawaida"
-
-#: stream_rules.php
-msgid "Rule"
-msgstr "Kanuni"
-
-#: stream_rules.php
-msgid "Rule Name"
-msgstr "Jina la Kanuni"
-
-#: stream_rules.php
-msgid "Rules are checked in sequence, and the first enabled rule that matches a new sender decides its Device."
-msgstr "Kanuni hukaguliwa kwa mfuatano, na kanuni ya kwanza iliyowezeshwa inayolingana na mtumaji mpya huamua Kifaa chake."
-
-#: stream_rules.php
-msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
-msgstr "Kanuni huamua jinsi watumaji wapya wanavyokuwa Vifaa vya Cacti wakati Uotomatishaji wa Vifaa umewashwa chini ya Mipangilio > Mtiririko. Hukaguliwa kwa mfuatano na kanuni ya kwanza iliyowezeshwa inayolingana hushinda. Watumaji wasiolingana na kanuni yoyote hupata chaguo-msingi za mtoa huduma wao."
-
-#: stream_rules.php
-msgid "Sender"
-msgstr "Mtumaji"
-
-#: stream_rules.php
-msgid "Senders This Rule Matches"
-msgstr "Watumaji Wanaolingana na Kanuni Hii"
-
-#: stream_rules.php
-#, php-format
-msgid "Several Devices Match: %s"
-msgstr "Vifaa Kadhaa Vinalingana: %s"
-
-#: stream_rules.php
-msgid "Site"
-msgstr "Eneo"
-
-#: stream_rules.php
-msgid "Store the sender's data on an existing Device that is not a Stream Device, such as an SNMP polled router that also streams telemetry, found by this column.  The Device keeps its Device Template, availability method and Data Collector, and gets the data queries of the sender's Device Template.  When several Devices match, none is chosen and the sender needs attention on Data Streams > Devices.  When none matches, a new Device is created as below."
-msgstr "Hifadhi data ya mtumaji kwenye Kifaa kilichopo ambacho si Kifaa cha Mtiririko, kama vile ruta inayokusanywa na poller kwa SNMP ambayo pia hutiririsha telemetria, kinachopatikana kwa safu hii.  Kifaa hubakiza Kiolezo chake cha Kifaa, mbinu ya upatikanaji na Kikusanya Data, na hupata hoja za data za Kiolezo cha Kifaa cha mtumaji.  Vifaa kadhaa vinapolingana, hakuna kinachochaguliwa na mtumaji anahitaji uangalizi katika Mitiririko ya Data > Vifaa.  Kisipolingana chochote, Kifaa kipya huundwa kama ilivyo hapa chini."
+msgid "Click 'Continue' to apply the following rules to the existing Stream Devices whose first matching rule they are.  The values the rules set overwrite the Devices' current values, including ones edited by hand.  Ignore rules do not change existing Devices."
+msgstr "Bofya 'Endelea' ili kutumia kanuni zifuatazo kwa Vifaa vya Mtiririko vilivyopo ambavyo kanuni hizo ndizo kanuni zao za kwanza zinazolingana. Thamani zinazowekwa na kanuni huandika juu ya thamani za sasa za Vifaa, zikiwemo zile zilizohaririwa kwa mkono. Kanuni za kupuuza hazibadilishi Vifaa vilivyopo."
 
 #: stream_rules.php
 #, php-format
@@ -2656,68 +2715,92 @@ msgid "Stream Device Rule [new]"
 msgstr "Kanuni ya Kifaa cha Mtiririko [mpya]"
 
 #: stream_rules.php
-msgid "Stream Setting"
-msgstr "Mpangilio wa Mtiririko"
+msgid "Senders This Rule Matches"
+msgstr "Watumaji Wanaolingana na Kanuni Hii"
 
 #: stream_rules.php
-msgid "Substitutions: |host|, |host:N| (the Nth capture of the hostname pattern), |address|, |provider| and |tag:name|.  Leave empty for Cacti's default."
-msgstr "Vibadala: |host|, |host:N| (kinasa cha N cha ruwaza ya jina la mpangishi), |address|, |provider| na |tag:name|. Acha tupu kwa chaguo-msingi la Cacti."
+msgid "Sender"
+msgstr "Mtumaji"
+
+#: stream_rules.php
+msgid "Address"
+msgstr "Anwani"
+
+#: stream_rules.php
+msgid "Ignored"
+msgstr "Imepuuzwa"
+
+#: stream_rules.php
+#, php-format
+msgid "Attach to %s"
+msgstr "Unganisha na %s"
+
+#: stream_rules.php
+#, php-format
+msgid "Several Devices Match: %s"
+msgstr "Vifaa Kadhaa Vinalingana: %s"
+
+#: stream_rules.php
+msgid "New"
+msgstr "Mpya"
+
+#: stream_rules.php
+msgid "No reporting senders match this rule."
+msgstr "Hakuna watumaji wanaoripoti wanaolingana na kanuni hii."
+
+#: stream_rules.php
+#, php-format
+msgid "%d more senders match, but an earlier rule matches them first."
+msgstr "Watumaji %d zaidi wanalingana, lakini kanuni ya awali inawalinganisha kwanza."
+
+#: stream_rules.php
+msgid "Regex"
+msgstr "Usemi wa Kawaida"
+
+#: stream_rules.php
+msgid "Rules decide how new senders become Cacti Devices when Device Automation is enabled under Settings > Stream.  They are checked in sequence and the first enabled rule that matches wins.  Senders that match no rule get their provider's defaults."
+msgstr "Kanuni huamua jinsi watumaji wapya wanavyokuwa Vifaa vya Cacti wakati Uotomatishaji wa Vifaa umewashwa chini ya Mipangilio > Mtiririko. Hukaguliwa kwa mfuatano na kanuni ya kwanza iliyowezeshwa inayolingana hushinda. Watumaji wasiolingana na kanuni yoyote hupata chaguo-msingi za mtoa huduma wao."
+
+#: stream_rules.php
+msgid "Rule Name"
+msgstr "Jina la Kanuni"
+
+#: stream_rules.php
+msgid "Networks"
+msgstr "Mitandao"
 
 #: stream_rules.php
 msgid "Tag"
 msgstr "Lebo"
 
 #: stream_rules.php
-msgid "Tag Name"
-msgstr "Jina la Lebo"
+msgid "Order"
+msgstr "Mpangilio"
 
 #: stream_rules.php
-msgid "Tag Value Pattern"
-msgstr "Ruwaza ya Thamani ya Lebo"
+#, php-format
+msgid "Attach by %s"
+msgstr "Unganisha kwa %s"
 
 #: stream_rules.php
-msgid "The Address Networks must be IP addresses or CIDR networks."
-msgstr "Mitandao ya Anwani lazima iwe anwani za IP au mitandao ya CIDR."
+msgid "Move Down"
+msgstr "Sogeza Chini"
 
 #: stream_rules.php
-msgid "The Device External ID."
-msgstr "Kitambulisho cha Nje cha Kifaa."
+msgid "Move Up"
+msgstr "Sogeza Juu"
 
 #: stream_rules.php
-msgid "The Device Template, and with it the Device Class, of new Devices."
-msgstr "Kiolezo cha Kifaa, na pamoja nacho Daraja la Kifaa, cha Vifaa vipya."
+msgid "No Stream Device Rules"
+msgstr "Hakuna Kanuni za Vifaa vya Mtiririko"
 
-#: stream_rules.php
-msgid "The Device description."
-msgstr "Maelezo ya Kifaa."
+#: stream_templates.php
+msgid "Associate"
+msgstr "Husisha"
 
-#: stream_rules.php
-msgid "The Device location."
-msgstr "Mahali pa Kifaa."
-
-#: stream_rules.php
-msgid "The Hostname Pattern is not a valid pattern."
-msgstr "Ruwaza ya Jina la Mpangishi si ruwaza halali."
-
-#: stream_rules.php
-msgid "The Site name.  A new name creates the Site."
-msgstr "Jina la Eneo. Jina jipya huunda Eneo."
-
-#: stream_rules.php
-msgid "The Tag Value Pattern is not a valid regular expression."
-msgstr "Ruwaza ya Thamani ya Lebo si usemi wa kawaida halali."
-
-#: stream_rules.php
-msgid "The name to look for.  A hostname or SNMP System Name also matches as the first part of a fully qualified name."
-msgstr "Jina la kutafuta.  Jina la mpangishi au Jina la Mfumo la SNMP pia hulingana kama sehemu ya kwanza ya jina kamili."
-
-#: stream_rules.php
-msgid "The pattern the reported hostname must match, for example web-* or ^(nyc|lon)-r(\\d+)-."
-msgstr "Ruwaza ambayo jina la mpangishi lililoripotiwa lazima lilingane nayo, kwa mfano web-* au ^(nyc|lon)-r(\\d+)-."
-
-#: stream_rules.php
-msgid "Wildcard"
-msgstr "Herufi-wakilishi"
+#: stream_templates.php
+msgid "Disassociate"
+msgstr "Tenganisha"
 
 #: stream_templates.php
 #, php-format
@@ -2730,12 +2813,20 @@ msgid "%d Graph Templates disassociated.  No new graphs are created of them; exi
 msgstr "Violezo %d vya Grafu vimetenganishwa.  Hakuna grafu mpya zitakazoundwa kutoka kwavyo; grafu zilizopo zinabaki."
 
 #: stream_templates.php
-msgid "Associate"
-msgstr "Husisha"
+msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
+msgstr "Bofya 'Endelea' ili Kuhusisha Violezo vifuatavyo vya Grafu na watoa huduma wao.  Kisha Poller ya Mtiririko huunda grafu zake kwenye kila Kifaa ambacho data yake imefika kwa ajili yake."
 
 #: stream_templates.php
-msgid "Associated"
-msgstr "Kimehusishwa"
+msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgstr "Bofya 'Endelea' ili Kutenganisha Violezo vifuatavyo vya Grafu na watoa huduma wao.  Hakuna grafu mpya zitakazoundwa kutoka kwavyo; grafu zilizopo zinabaki."
+
+#: stream_templates.php
+msgid "Graph Template"
+msgstr "Kiolezo cha Grafu"
+
+#: stream_templates.php
+msgid "Data Template or Data Query"
+msgstr "Kigezo cha Data au Hoja ya Data"
 
 #: stream_templates.php
 msgid "Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated."
@@ -2746,93 +2837,117 @@ msgid "Association"
 msgstr "Uhusishaji"
 
 #: stream_templates.php
-msgid "Click 'Continue' to Associate the following Graph Templates with their providers.  The Stream poller then creates their graphs on every Device whose data has arrived for them."
-msgstr "Bofya 'Endelea' ili Kuhusisha Violezo vifuatavyo vya Grafu na watoa huduma wao.  Kisha Poller ya Mtiririko huunda grafu zake kwenye kila Kifaa ambacho data yake imefika kwa ajili yake."
-
-#: stream_templates.php
-msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
-msgstr "Bofya 'Endelea' ili Kutenganisha Violezo vifuatavyo vya Grafu na watoa huduma wao.  Hakuna grafu mpya zitakazoundwa kutoka kwavyo; grafu zilizopo zinabaki."
-
-#: stream_templates.php
-#, php-format
-msgid "Copy plugins/stream/resource/stream_queries/*.xml to resource/stream_queries/ or run the plugin upgrade. Missing: %s"
-msgstr ""
-
-#: stream_templates.php
-msgid "Data Template or Data Query"
-msgstr "Kigezo cha Data au Hoja ya Data"
-
-#: stream_templates.php
-msgid "Disassociate"
-msgstr "Tenganisha"
-
-#: stream_templates.php
-msgid "Graph Template"
-msgstr "Kiolezo cha Grafu"
-
-#: stream_templates.php
-msgid "Graphs of this Graph Template in Cacti."
-msgstr "Grafu za Kiolezo hiki cha Grafu katika Cacti."
-
-#: stream_templates.php
-msgid "Manual"
-msgstr "Kwa Mkono"
-
-#: stream_templates.php
-msgid "Missing Stream Data Query Files — Graphs Cannot Be Created Until Installed"
-msgstr ""
-
-#: stream_templates.php
-msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
-msgstr "Hakuna Violezo vya Grafu vya Vigezo vya Data vya Mtiririko au Hoja za Data za Mtiririko"
-
-#: stream_templates.php
-msgid "Not Associated"
-msgstr "Haijahusishwa"
-
-#: stream_templates.php
 msgid "Set By"
 msgstr "Imewekwa Na"
-
-#: stream_templates.php
-msgid "Shipped"
-msgstr "Kilichojumuishwa"
 
 #: stream_templates.php
 msgid "Shipped: a Graph Template of the plugin's own Device Templates, associated when imported.  Manual: set on this page."
 msgstr "Kilichojumuishwa: Kiolezo cha Grafu cha Violezo vya Kifaa vya programu-jalizi yenyewe, kilichohusishwa kilipoingizwa.  Kwa Mkono: kimewekwa kwenye ukurasa huu."
 
 #: stream_templates.php
+msgid "Graphs of this Graph Template in Cacti."
+msgstr "Grafu za Kiolezo hiki cha Grafu katika Cacti."
+
+#: stream_templates.php
 msgid "Stream Templates"
 msgstr "Violezo vya Mtiririko"
 
 #: stream_templates.php
+msgid "Associated"
+msgstr "Kimehusishwa"
+
+#: stream_templates.php
+msgid "Not Associated"
+msgstr "Haijahusishwa"
+
+#: stream_templates.php
 #, fuzzy
+#| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
 msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "Poller ya Mtiririko huunda grafu za Kifaa mara data yake inapofika, lakini kutoka kwa Violezo vya Grafu vilivyohusishwa na mtoa huduma hapa pekee.  Acha Kiolezo cha Grafu ambacho bado unakiunda kikiwa Hakijahusishwa, kisha Kihusishe kikiwa tayari.  Violezo vya Grafu vya Violezo vya Kifaa vya programu-jalizi yenyewe huhusishwa vinapoingizwa.  Mitiririko ya Data > Vipimo huorodhesha data ambayo hakuna Kiolezo cha Grafu kinachoitumia."
+
+#: stream_templates.php
+msgid "Manual"
+msgstr "Kwa Mkono"
+
+#: stream_templates.php
+msgid "Shipped"
+msgstr "Kilichojumuishwa"
+
+#: stream_templates.php
+msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
+msgstr "Hakuna Violezo vya Grafu vya Vigezo vya Data vya Mtiririko au Hoja za Data za Mtiririko"
 
 #, php-format
 #~ msgid "%d without a template"
 #~ msgstr "%d bila kiolezo"
 
-#, php-format
-#~ msgid "%s (Compatible)"
-#~ msgstr "%s (Inaoana)"
-
-#~ msgid "A Stream Device is down when no data has arrived from it for this long."
-#~ msgstr "Kifaa cha Mtiririko hakifanyi kazi wakati hakuna data iliyowasili kutoka kwake kwa muda huu."
-
-#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
-#~ msgstr "Kulingana na Mitiririko ya Data inayoingia, ni daraja lipi linalofaa Kiolezo hiki cha Grafu."
+#~ msgid "The user name for the connection if any."
+#~ msgstr "Jina la mtumiaji la muunganisho ikiwa lipo."
 
 #~ msgid "Bearer Token"
 #~ msgstr "Tokeni ya Bearer"
 
-#~ msgid "Data Source Names"
-#~ msgstr "Majina ya Vyanzo vya Data"
+#, fuzzy
+#~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
+#~ msgstr "Kwa watoa huduma wa HTTP/HTTPS, tokeni ya hiari ambayo kila ombi lazima liwasilishe kwenye kichwa cha 'Authorization: Bearer <token>'. Acha tupu ili kukubali maombi bila tokeni."
+
+#~ msgid "The users password for the connection if any."
+#~ msgstr "Nenosiri la mtumiaji la muunganisho ikiwa lipo."
+
+#~ msgid "The number of current metrics stored per interval."
+#~ msgstr "Idadi ya vipimo vya sasa vinavyohifadhiwa kwa kila kipindi."
+
+#, php-format
+#~ msgid "Stream Template [edit: %s]"
+#~ msgstr "Kiolezo cha Mtiririko [hariri: %s]"
+
+#~ msgid "Stream Template [new]"
+#~ msgstr "Kiolezo cha Mtiririko [mpya]"
+
+#~ msgid "Stream Provider Templates"
+#~ msgstr "Violezo vya Mtoa Huduma wa Mtiririko"
+
+#~ msgid "Template Association"
+#~ msgstr "Uhusishaji wa Kiolezo"
+
+#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
+#~ msgstr "Ikiwa Kiolezo hiki cha Grafu na Kigezo cha Data Vimehusishwa na Mtoa Huduma huyu wa Mtiririko, Kiolezo hiki kitaonekana kama Kimehusishwa."
 
 #~ msgid "Detected Class"
 #~ msgstr "Daraja Lililogunduliwa"
+
+#~ msgid "Based upon inbound Data Streams, what class fits this Graph Template."
+#~ msgstr "Kulingana na Mitiririko ya Data inayoingia, ni daraja lipi linalofaa Kiolezo hiki cha Grafu."
+
+#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
+#~ msgstr "Jina la Kiolezo cha Grafu kilicholinganishwa na Mtoa Huduma huyu wa Mtiririko."
+
+#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
+#~ msgstr "Jina la Kigezo cha Data kilicholinganishwa na Mtoa Huduma huyu wa Mtiririko."
+
+#~ msgid "Data Source Names"
+#~ msgstr "Majina ya Vyanzo vya Data"
+
+#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
+#~ msgstr "Vyanzo vya Data/Sehemu zilizojumuishwa kutoka kwenye Daraja hili la Mtiririko"
+
+#~ msgid "Unmapped"
+#~ msgstr "Haijalinganishwa"
+
+#~ msgid "No Stream Provider Templates Found"
+#~ msgstr "Hakuna Violezo vya Mtoa Huduma wa Mtiririko Vilivyopatikana"
+
+#, php-format
+#~ msgid "%s (Compatible)"
+#~ msgstr "%s (Inaoana)"
+
+#, php-format
+#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
+#~ msgstr "Rekodi %s za Vipimo vya Mtiririko Zisizosimamiwa zilizopitwa na muda zimesafishwa. Kupitwa na muda kunamaanisha kuwa hazijatiririsha data kwa zaidi ya siku moja."
+
+#~ msgid "A Stream Device is down when no data has arrived from it for this long."
+#~ msgstr "Kifaa cha Mtiririko hakifanyi kazi wakati hakuna data iliyowasili kutoka kwake kwa muda huu."
 
 #, php-format
 #~ msgid "Detected collectd feed from host %s with agent %s, but Format is set to Collectd.  Change 'Format \"JSON\"' in your collectd.conf file and restart!"
@@ -2840,13 +2955,6 @@ msgstr "Poller ya Mtiririko huunda grafu za Kifaa mara data yake inapofika, laki
 
 #~ msgid "For AMQP Type sources such as MQTT, Reddis, Kafka, etc., the Topic name."
 #~ msgstr "Kwa vyanzo vya Aina ya AMQP kama vile MQTT, Redis, Kafka, n.k., jina la Mada."
-
-#, fuzzy
-#~ msgid "For HTTP/HTTPS providers, the token that every request must present in an 'Authorization: Bearer <token>' header.  A receiver without a token accepts nothing.  The stored token is never shown; leave the field blank to keep it."
-#~ msgstr "Kwa watoa huduma wa HTTP/HTTPS, tokeni ya hiari ambayo kila ombi lazima liwasilishe kwenye kichwa cha 'Authorization: Bearer <token>'. Acha tupu ili kukubali maombi bila tokeni."
-
-#~ msgid "If this Graph and Data Template are Associated with this Stream Provider, this Template will appear as Associated."
-#~ msgstr "Ikiwa Kiolezo hiki cha Grafu na Kigezo cha Data Vimehusishwa na Mtoa Huduma huyu wa Mtiririko, Kiolezo hiki kitaonekana kama Kimehusishwa."
 
 #~ msgid "If you wish Stream Devices to be added to Cacti, check this checkbox."
 #~ msgstr "Ikiwa unataka Vifaa vya Mtiririko viongezwe kwenye Cacti, weka alama kwenye kisanduku hiki."
@@ -2863,49 +2971,8 @@ msgstr "Poller ya Mtiririko huunda grafu za Kifaa mara data yake inapofika, laki
 #~ msgid "If you wish to automatically set the Cacti Site, this tag name will be used to automation the Site creation and mapping process."
 #~ msgstr "Ikiwa unataka kuweka Tovuti ya Cacti kiotomatiki, jina hili la lebo litatumika kuotomatisha mchakato wa uundaji na ulinganishaji wa Tovuti."
 
-#~ msgid "No Stream Provider Templates Found"
-#~ msgstr "Hakuna Violezo vya Mtoa Huduma wa Mtiririko Vilivyopatikana"
-
-#, php-format
-#~ msgid "Purged %s aged out Unmanaged Stream Metric records.  Aged out means that they have not streamed data in longer than one day."
-#~ msgstr "Rekodi %s za Vipimo vya Mtiririko Zisizosimamiwa zilizopitwa na muda zimesafishwa. Kupitwa na muda kunamaanisha kuwa hazijatiririsha data kwa zaidi ya siku moja."
-
-#~ msgid "Stream Provider Templates"
-#~ msgstr "Violezo vya Mtoa Huduma wa Mtiririko"
-
-#, php-format
-#~ msgid "Stream Template [edit: %s]"
-#~ msgstr "Kiolezo cha Mtiririko [hariri: %s]"
-
-#~ msgid "Stream Template [new]"
-#~ msgstr "Kiolezo cha Mtiririko [mpya]"
-
-#~ msgid "Template Association"
-#~ msgstr "Uhusishaji wa Kiolezo"
-
-#~ msgid "The Data Sources/Fields that are includes from this Stream Class"
-#~ msgstr "Vyanzo vya Data/Sehemu zilizojumuishwa kutoka kwenye Daraja hili la Mtiririko"
-
-#~ msgid "The name of the Data Template that is mapped to this Stream Provider."
-#~ msgstr "Jina la Kigezo cha Data kilicholinganishwa na Mtoa Huduma huyu wa Mtiririko."
-
-#~ msgid "The name of the Graph Template that is mapped to this Stream Provider."
-#~ msgstr "Jina la Kiolezo cha Grafu kilicholinganishwa na Mtoa Huduma huyu wa Mtiririko."
-
-#~ msgid "The number of current metrics stored per interval."
-#~ msgstr "Idadi ya vipimo vya sasa vinavyohifadhiwa kwa kila kipindi."
-
 #~ msgid "The server hostname to connect to."
 #~ msgstr "Jina la kipangishi la seva ya kuunganisha nayo."
 
 #~ msgid "The server port to connect to."
 #~ msgstr "Lango la seva ya kuunganisha nayo."
-
-#~ msgid "The user name for the connection if any."
-#~ msgstr "Jina la mtumiaji la muunganisho ikiwa lipo."
-
-#~ msgid "The users password for the connection if any."
-#~ msgstr "Nenosiri la mtumiaji la muunganisho ikiwa lipo."
-
-#~ msgid "Unmapped"
-#~ msgstr "Haijalinganishwa"
