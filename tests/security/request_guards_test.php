@@ -28,6 +28,8 @@
  * source.
  */
 
+require_once dirname(__DIR__, 2) . '/includes/functions.php';
+
 it('reorders Device Rules only on a POST, which Cacti\'s CSRF protection covers', function () {
 	$source = plugin_test_read_source('stream_rules.php');
 
