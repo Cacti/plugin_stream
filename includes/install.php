@@ -145,7 +145,19 @@ function stream_import_templates_start(string $filter = ''): bool {
 		return false;
 	}
 
-	// Only the worker can distinguish a live import from an expired registration.
+	// Install and upgrade can run under different OS users. A second worker may
+	// mistake a live importer for a dead PID. Only suppress the launch while
+	// its registration and its database connection are both still active.
+	if (db_column_exists('processes', 'connection_id') && db_fetch_cell_prepared('SELECT 1
+		FROM processes AS p
+		INNER JOIN information_schema.PROCESSLIST AS c ON c.ID = p.connection_id
+		WHERE p.tasktype = ? AND p.taskname = ? AND p.taskid = ?
+		AND UNIX_TIMESTAMP(p.started) + p.timeout >= UNIX_TIMESTAMP()',
+		array('stream', 'import_templates', 0))) {
+		return true;
+	}
+
+	// Older schemas and stale registrations still go through the worker's registry check.
 	$args = '-q ' . escapeshellarg($config['base_path'] . '/plugins/stream/stream_import_templates.php');
 
 	if ($filter !== '') {

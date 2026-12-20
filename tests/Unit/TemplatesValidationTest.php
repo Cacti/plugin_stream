@@ -33,6 +33,7 @@ it('filters imported device templates when a template filter is given', function
 	$savedConfig = $GLOBALS['__test_config'] ?? null;
 	$savedCalls  = $GLOBALS['__test_db_calls'] ?? null;
 	$savedRoutes = $GLOBALS['__test_db_routes'] ?? null;
+	$savedColumns = $GLOBALS['__test_columns'] ?? null;
 
 	@mkdir($base . '/cli', 0755, true);
 	file_put_contents($base . '/cli/import_template.php', '<?php exit(0);');
@@ -48,8 +49,15 @@ it('filters imported device templates when a template filter is given', function
 		expect($result['imported'])->toBe(array('cacti_host_template_sparkplug_b_device.xml'))
 			->and($result['failed'])->toBe(array());
 
-		// An old row may belong to a dead importer. The worker checks its timeout.
+		// Install started an importer and the upgrade hook runs before it ends.
+		$GLOBALS['__test_columns']['processes.connection_id'] = true;
 		$GLOBALS['__test_db_routes'][] = array('/FROM processes/', 1);
+		expect(stream_import_templates_start('sparkplug_b_device'))->toBeTrue();
+		expect(array_column($GLOBALS['__test_db_calls'], 'fn'))->not->toContain('exec_background');
+
+		// The connection disappeared, even though the registration may remain.
+		array_pop($GLOBALS['__test_db_routes']);
+		$GLOBALS['__test_db_routes'][] = array('/FROM processes/', 0);
 		expect(stream_import_templates_start('sparkplug_b_device'))->toBeTrue();
 
 		$background = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
@@ -64,6 +72,7 @@ it('filters imported device templates when a template filter is given', function
 		$GLOBALS['__test_config']       = $savedConfig;
 		$GLOBALS['__test_db_calls']     = $savedCalls;
 		$GLOBALS['__test_db_routes']    = $savedRoutes;
+		$GLOBALS['__test_columns']      = $savedColumns;
 		@unlink($base . '/cli/import_template.php');
 		@rmdir($base . '/cli');
 		@rmdir($base);
