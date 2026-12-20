@@ -44,7 +44,7 @@ register_shutdown_function(static function (): void {
 	if (function_exists('db_check_reconnect')) {
 		db_check_reconnect();
 	}
-	unregister_process('stream', 'import_templates', 0);
+	unregister_process('stream', 'import_templates', 0, (int) getmypid());
 });
 
 $filter = '';
@@ -57,8 +57,6 @@ foreach (array_slice($_SERVER['argv'] ?? array(), 1) as $arg) {
 
 $start  = microtime(true);
 $result = stream_import_templates(read_config_option('path_php_binary') ?: PHP_BINARY, $filter);
-
-unregister_process('stream', 'import_templates', 0);
 
 $message = sprintf('STREAM IMPORT: Time:%0.2f Imported:%d Failed:%d', microtime(true) - $start, cacti_sizeof($result['imported']), cacti_sizeof($result['failed']));
 

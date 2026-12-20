@@ -48,6 +48,8 @@ it('filters imported device templates when a template filter is given', function
 		expect($result['imported'])->toBe(array('cacti_host_template_sparkplug_b_device.xml'))
 			->and($result['failed'])->toBe(array());
 
+		// An old row may belong to a dead importer. The worker checks its timeout.
+		$GLOBALS['__test_db_routes'][] = array('/FROM processes/', 1);
 		expect(stream_import_templates_start('sparkplug_b_device'))->toBeTrue();
 
 		$background = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
