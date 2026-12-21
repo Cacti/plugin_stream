@@ -77,10 +77,21 @@ beforeEach(function () {
 });
 
 it('checks the database connection with a variable and keeps supervising in the Linux service', function () {
+	// Each stub is guarded on its own: another test file may already have loaded the
+	// plugin's real stream_daemon_receivers(), and declaring it twice is a fatal error.
 	if (!function_exists('register_process_start')) {
 		function register_process_start() { return true; }
+	}
+
+	if (!function_exists('stream_daemon_receivers')) {
 		function stream_daemon_receivers() { return array(); }
+	}
+
+	if (!function_exists('check_processes')) {
 		function check_processes() { $GLOBALS['receiver_reconnect']['supervised'] = true; }
+	}
+
+	if (!function_exists('heartbeat_process')) {
 		function heartbeat_process()
 		{
 			if (++$GLOBALS['receiver_reconnect']['heartbeats'] >= 2) {
