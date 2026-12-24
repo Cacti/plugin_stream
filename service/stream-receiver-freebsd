@@ -69,7 +69,8 @@ do {
 	sleep(10);
 
 	if (++$cycles % 30 == 0) {
-		db_check_reconnect(false, true);
+		$db_conn = false;
+		db_check_reconnect($db_conn, true);
 
 		stream_freebsd_supervise(false);
 	}
