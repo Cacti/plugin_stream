@@ -21,6 +21,8 @@
 * feature#36: Receive Telegraf, collectd, StatsD, Tasmota, Shelly, Zigbee2MQTT, ESPHome, Sparkplug B and Cisco model-driven telemetry over HTTP/HTTPS, MQTT, AMQP and UDP, create Devices with Device Rules, create graphs from the data that arrives, and write the values through Boost, Device status and thold
 * feature#39: Add a Receiver Authentication Method (None, API Key, or User Name and Password), API Keys for MQTT receivers, and read-only built-in Providers
 * feature#42: Add the Telegraf MariaDB/MySQL Server Device Template with about forty MariaDB and MySQL graphs
+* feature: Add about 130 MariaDB and MySQL detail graphs to the Telegraf MariaDB/MySQL Server Device Template, in 27 data queries by subject, so nearly every SHOW GLOBAL STATUS value Telegraf sends is graphed, and catalogue those values
+* issue: Write an unknown value to Boost for each item of a Stream data source that a batch has no value for, so RRDtool no longer refuses every update of a data source whose graphs use a field the sender does not report
 * feature#44: Add Stream Availability on the Device form, the All Metrics page with Ignore, the API Keys page, status pills and a reordered Data Streams menu
 * feature#51: Add the Data Streams Dashboard on Cacti's Card API with status, coverage, health and trend cards, filtered by Provider and Timespan
 * feature#53: Register the Dashboard cards as Intropage panels, list only the providers in use, and wait for the new plugin code to load before running the upgrade

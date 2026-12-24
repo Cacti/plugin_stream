@@ -359,6 +359,53 @@ function stream_boost_rows(array $saves, callable $lookup): array {
 }
 
 /**
+ * Unknown values for the items of each data source that a batch writes but
+ * has no value for.  Boost updates a Stream RRD file with a value for every
+ * data source item a graph uses, so a field the sender does not report, such
+ * as a status variable only another server version has, would otherwise
+ * leave every update of the file a value short and RRDtool would refuse it.
+ *
+ * @param array    $rows   The Boost rows of the batch, from stream_boost_rows().
+ * @param array    $saves  The cache rows of the batch.
+ * @param callable $lookup Returns the data source map of a Device.
+ *
+ * @return array Boost rows: local_data_id, rrd_name, time and output U.
+ */
+function stream_boost_unknown_rows(array $rows, array $saves, callable $lookup): array {
+	$names = array();
+
+	foreach (array_unique(array_map('intval', array_column($saves, 'host_id'))) as $host_id) {
+		if ($host_id <= 0) {
+			continue;
+		}
+
+		foreach ($lookup($host_id) as $targets) {
+			foreach ($targets as $target) {
+				$names[$target['local_data_id']][$target['rrd_name']] = true;
+			}
+		}
+	}
+
+	$written = array();
+
+	foreach ($rows as $row) {
+		$written[$row['local_data_id']][$row['time']][$row['rrd_name']] = true;
+	}
+
+	$unknown = array();
+
+	foreach ($written as $local_data_id => $times) {
+		foreach ($times as $time => $have) {
+			foreach (array_diff_key($names[$local_data_id] ?? array(), $have) as $rrd_name => $true) {
+				$unknown[] = array('local_data_id' => $local_data_id, 'rrd_name' => (string) $rrd_name, 'time' => $time, 'output' => 'U');
+			}
+		}
+	}
+
+	return $unknown;
+}
+
+/**
  * Writes the values of a batch that belong to Stream data sources to Boost.
  *
  * @param array $saves The cache rows of the batch.
@@ -392,10 +439,19 @@ function stream_write_boost(array $saves): int {
 		$values[] = array($row['local_data_id'], $row['rrd_name'], $row['time'], $row['output']);
 	}
 
+	$unknown = array();
+
+	foreach (stream_boost_unknown_rows($rows, $saves, 'stream_data_source_map') as $row) {
+		$unknown[] = array($row['local_data_id'], $row['rrd_name'], $row['time'], $row['output']);
+	}
+
 	// Primary key order, so receivers writing at once lock rows in the same order
-	usort($values, function ($a, $b) {
+	$order = function ($a, $b) {
 		return array($a[0], $a[1], $a[2]) <=> array($b[0], $b[1], $b[2]);
-	});
+	};
+
+	usort($values, $order);
+	usort($unknown, $order);
 
 	// Epoch seconds keep the time right when the PHP and MySQL time zones differ
 	stream_execute_rows('INSERT INTO poller_output_boost
@@ -404,6 +460,16 @@ function stream_write_boost(array $saves): int {
 		'(?, ?, FROM_UNIXTIME(?), ?)',
 		$values,
 		' ON DUPLICATE KEY UPDATE output = VALUES(output)');
+
+	// An unknown value never replaces one another batch already wrote for the same time
+	if (cacti_sizeof($unknown)) {
+		stream_execute_rows('INSERT INTO poller_output_boost
+			(local_data_id, rrd_name, time, output)
+			VALUES ',
+			'(?, ?, FROM_UNIXTIME(?), ?)',
+			$unknown,
+			' ON DUPLICATE KEY UPDATE output = output');
+	}
 
 	return cacti_sizeof($rows);
 }

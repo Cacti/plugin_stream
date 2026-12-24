@@ -192,10 +192,15 @@ def spec_field(dev, dt, field):
 
 
 def field_key(name):
-	"""Data query field names are XML element names."""
+	"""Data query field names are XML element names, and Cacti keeps 50
+	characters of them (snmp_field_name), so a longer one ends in a hash."""
 	key = ''.join(c if c.isalnum() or c == '_' else '_' for c in name)
+	key = key if key[0].isalpha() else 'f' + key
 
-	return key if key[0].isalpha() else 'f' + key
+	if len(key) > 50:
+		key = key[:41] + '_' + hashlib.md5(key.encode()).hexdigest()[:8]
+
+	return key
 
 
 # --------------------------------------------------------------------------
@@ -231,6 +236,8 @@ CDEF_WH_WATTS   = 'wh_watts'     # watt hours per second as watts
 CDEF_MWH_WATTS  = 'mwh_watts'    # milliwatt hours per second as watts
 CDEF_WMIN_WATTS = 'wmin_watts'   # watt minutes per second as watts
 CDEF_HUNDREDTHS = 'hundredths'   # IOS XR optics report hundredths of dBm, degrees, volts and mA
+CDEF_THOUSANDTHS = 'thousandths' # milliseconds per second, as a scaled seconds counter arrives, to seconds per second
+CDEF_DAYS       = 'days'         # seconds to days
 
 # Stream CDEFs: name and items (type, value); type 4 is a special data source, 6 a number, 2 an operator (3 *, 4 /)
 CDEFS = {
@@ -239,6 +246,8 @@ CDEFS = {
 	CDEF_MWH_WATTS:  ('Stream - Milliwatt Hours per Second to Watts', [(4, 'CURRENT_DATA_SOURCE'), (6, '3.6'), (2, '3')]),
 	CDEF_WMIN_WATTS: ('Stream - Watt Minutes per Second to Watts', [(4, 'CURRENT_DATA_SOURCE'), (6, '60'), (2, '3')]),
 	CDEF_HUNDREDTHS: ('Stream - Hundredths to Units', [(4, 'CURRENT_DATA_SOURCE'), (6, '100'), (2, '4')]),
+	CDEF_THOUSANDTHS: ('Stream - Thousandths to Units', [(4, 'CURRENT_DATA_SOURCE'), (6, '1000'), (2, '4')]),
+	CDEF_DAYS:       ('Stream - Seconds to Days', [(4, 'CURRENT_DATA_SOURCE'), (6, '86400'), (2, '4')]),
 }
 
 # A single value for metrics that their users name: ESPHome sensors and Sparkplug B metrics
@@ -1061,6 +1070,474 @@ def mysql_graph(key, name, label, items, **settings):
 	return graph
 
 
+# Colors in order for graphs of many series, such as the command counters
+PALETTE = ['blue', 'green', 'yellow', 'red', 'purple', 'teal', 'dorange', 'slate', 'pink', 'gray', 'in', 'out', 'orange']
+
+
+def stacked(series, cdef=None):
+	"""An area and stacked areas of (field, label) pairs, for rates that add up."""
+	return [(area if i == 0 else stack)(field, C[PALETTE[i]], label, cdef) for i, (field, label) in enumerate(series)]
+
+
+def lines(series, cdef=None):
+	"""Lines of (field, label) pairs, for values that do not add up."""
+	return [line1(field, C[PALETTE[i]], label, cdef) for i, (field, label) in enumerate(series)]
+
+
+def com(names):
+	"""Command counter (field, label) pairs: com_create_table is Create Table."""
+	return [('com_' + n, n.replace('_', ' ').title().replace('Db', 'Database').replace('Sql', 'SQL').replace('Xa ', 'XA ')) for n in names]
+
+
+def mysql_fields(graphs):
+	"""The fields of a query's graphs, in order and once each."""
+	fields = []
+
+	for graph in graphs:
+		for item in graph['items']:
+			if item[1] not in fields:
+				fields.append(item[1])
+
+	return fields
+
+
+def mysql_detail(key, name, cls, graphs, requires=None):
+	return mysql_query(key, name, cls, mysql_fields(graphs), graphs, requires)
+
+
+# More of SHOW GLOBAL STATUS and INNODB_METRICS, a query per subject.  These
+# are queries of their own rather than more fields of the queries above, so
+# data sources already made keep their RRD files as they are.  SHOW GLOBAL
+# STATUS is the source of what both report, since every server sends it while
+# mysql_innodb needs the PROCESS privilege; mysql_innodb is graphed for what
+# only it reports.  Graphs of features a server does not use stay flat.
+MYSQL_DETAIL = [
+	mysql_detail('mysql_statements', 'MySQL Statements and Rows', 'mysql', [
+		mysql_graph('mysql_queries', 'MySQL Queries', 'per second', [
+			area('queries', C['blue'], 'Statements'), line2('empty_queries', C['yellow'], 'Empty Results'),
+			line1('max_statement_time_exceeded', C['red'], 'Over max_statement_time')]),
+		mysql_graph('mysql_rows', 'MySQL Rows Read and Sent', 'rows per second', [
+			area('rows_read', C['green'], 'Read'), line2('rows_sent', C['blue'], 'Sent'), line1('rows_tmp_read', C['dorange'], 'Temporary Tables Read')]),
+		mysql_graph('mysql_scan_writes', 'MySQL Scanning Updates and Deletes', 'per second', [
+			line2('update_scan', C['yellow'], 'Updates Scanning a Table'), line2('delete_scan', C['red'], 'Deletes Scanning a Table')]),
+		mysql_graph('mariadb_optimizer', 'MariaDB Optimizer Activity', 'per second', [
+			area('subquery_cache_hit', C['green'], 'Subquery Cache Hits'), line2('subquery_cache_miss', C['red'], 'Subquery Cache Misses'),
+			line1('sort_priority_queue_sorts', C['blue'], 'Priority Queue Sorts'),
+			line1('optimizer_join_prefixes_check_calls', C['purple'], 'Join Prefix Checks')]),
+		mysql_graph('mysql_stored_executions', 'MySQL Triggers, Events and Views', 'per second', [
+			area('executed_triggers', C['blue'], 'Triggers Run'), line2('executed_events', C['green'], 'Events Run'),
+			line1('opened_views', C['dorange'], 'Views Opened')])]),
+	mysql_detail('mysql_prepared', 'MySQL Prepared Statements', 'mysql', [
+		mysql_graph('mysql_prepared_count', 'MySQL Prepared Statements Allocated', 'statements', [
+			area('prepared_stmt_count', C['blue'], 'Allocated')]),
+		mysql_graph('mysql_prepared_activity', 'MySQL Prepared Statement Fetches and Resets', 'per second',
+			stacked(com(['stmt_fetch', 'stmt_reset', 'stmt_reprepare', 'stmt_send_long_data']) + [('resultset_metadata_skipped', 'Metadata Skipped')])),
+		mysql_graph('mysql_sql_prepare', 'MySQL SQL PREPARE and EXECUTE', 'per second',
+			stacked(com(['prepare_sql', 'execute_sql', 'dealloc_sql', 'execute_immediate'])))]),
+	mysql_detail('mysql_schema_commands', 'MySQL Schema Commands', 'mysql', [
+		mysql_graph('mysql_table_commands', 'MySQL Table Definition Commands', 'per second',
+			stacked(com(['create_table', 'alter_table', 'drop_table', 'rename_table', 'truncate', 'create_index', 'drop_index',
+				'create_temporary_table', 'drop_temporary_table', 'alter_tablespace']))),
+		mysql_graph('mysql_database_commands', 'MySQL Database, View and Sequence Commands', 'per second',
+			stacked(com(['create_db', 'alter_db', 'alter_db_upgrade', 'drop_db', 'create_view', 'drop_view', 'create_sequence', 'alter_sequence',
+				'drop_sequence', 'create_server', 'alter_server', 'drop_server']))),
+		mysql_graph('mysql_routine_commands', 'MySQL Procedure and Function Commands', 'per second',
+			stacked(com(['create_procedure', 'alter_procedure', 'drop_procedure', 'create_function', 'alter_function', 'drop_function', 'create_udf',
+				'create_package', 'create_package_body', 'drop_package', 'drop_package_body', 'compound_sql']))),
+		mysql_graph('mysql_trigger_commands', 'MySQL Trigger and Event Commands', 'per second',
+			stacked(com(['create_trigger', 'drop_trigger', 'create_event', 'alter_event', 'drop_event'])))]),
+	mysql_detail('mysql_admin_commands', 'MySQL Administrative Commands', 'mysql', [
+		mysql_graph('mysql_session_commands', 'MySQL Session Commands', 'per second',
+			stacked(com(['set_option', 'change_db', 'admin_commands', 'do', 'empty_query', 'kill', 'help']))),
+		mysql_graph('mysql_handler_commands', 'MySQL HANDLER, Diagnostics and Signal Commands', 'per second',
+			stacked(com(['ha_open', 'ha_read', 'ha_close', 'get_diagnostics', 'signal', 'resignal', 'multi']))),
+		mysql_graph('mysql_lock_commands', 'MySQL Lock and Savepoint Commands', 'per second',
+			stacked(com(['lock_tables', 'unlock_tables', 'backup_lock', 'backup', 'savepoint', 'release_savepoint', 'rollback_to_savepoint']))),
+		mysql_graph('mysql_xa_commands', 'MySQL XA Transaction Commands', 'per second',
+			stacked(com(['xa_start', 'xa_end', 'xa_prepare', 'xa_commit', 'xa_rollback', 'xa_recover']))),
+		mysql_graph('mysql_maintenance_commands', 'MySQL Table Maintenance Commands', 'per second',
+			stacked(com(['analyze', 'check', 'checksum', 'optimize', 'repair', 'flush', 'assign_to_keycache', 'preload_keys']))),
+		mysql_graph('mysql_account_commands', 'MySQL Account Commands', 'per second',
+			stacked(com(['create_user', 'alter_user', 'drop_user', 'rename_user', 'grant', 'revoke', 'revoke_all', 'create_role', 'drop_role',
+				'grant_role', 'revoke_role']))),
+		mysql_graph('mysql_server_commands', 'MySQL Replication and Server Commands', 'per second',
+			stacked(com(['change_master', 'start_slave', 'stop_slave', 'start_all_slaves', 'stop_all_slaves', 'purge', 'purge_before_date', 'binlog',
+				'reset', 'install_plugin', 'uninstall_plugin', 'shutdown']) + [('opened_plugin_libraries', 'Plugin Libraries Opened')]))]),
+	mysql_detail('mysql_show_commands', 'MySQL Show Commands', 'mysql', [
+		mysql_graph('mysql_show_status_commands', 'MySQL Show Status Commands', 'per second',
+			stacked(com(['show_status', 'show_variables', 'show_processlist', 'show_engine_status', 'show_engine_logs', 'show_engine_mutex',
+				'show_slave_status', 'show_binlog_status', 'show_slave_hosts', 'show_warnings', 'show_errors', 'show_explain', 'show_analyze']))),
+		mysql_graph('mysql_show_schema_commands', 'MySQL Show Schema Commands', 'per second',
+			stacked(com(['show_databases', 'show_tables', 'show_fields', 'show_keys', 'show_table_status', 'show_open_tables', 'show_create_db',
+				'show_create_table', 'show_triggers', 'show_create_trigger', 'show_events', 'show_create_event']))),
+		mysql_graph('mysql_show_routine_commands', 'MySQL Show Account and Routine Commands', 'per second',
+			stacked(com(['show_grants', 'show_create_user', 'show_privileges', 'show_procedure_status', 'show_function_status', 'show_create_proc',
+				'show_create_func', 'show_package_status', 'show_package_body_status', 'show_create_package', 'show_create_package_body',
+				'show_create_server']))),
+		mysql_graph('mysql_show_server_commands', 'MySQL Show Server Commands', 'per second',
+			stacked(com(['show_binlogs', 'show_binlog_events', 'show_relaylog_events', 'show_plugins', 'show_storage_engines', 'show_charsets',
+				'show_collations', 'show_authors', 'show_contributors', 'show_generic', 'show_profile', 'show_profiles'])))]),
+	mysql_detail('mysql_accounts', 'MySQL Accounts and Privileges', 'mysql', [
+		mysql_graph('mysql_acl', 'MySQL Accounts and Privileges', 'entries', lines([
+			('acl_users', 'Users'), ('acl_roles', 'Roles'), ('acl_role_grants', 'Role Grants'), ('acl_proxy_users', 'Proxy Users'),
+			('acl_database_grants', 'Database Grants'), ('acl_table_grants', 'Table Grants'), ('acl_column_grants', 'Column Grants'),
+			('acl_procedure_grants', 'Procedure Grants'), ('acl_function_grants', 'Function Grants'),
+			('acl_package_spec_grants', 'Package Grants'), ('acl_package_body_grants', 'Package Body Grants')]))]),
+	mysql_detail('mysql_handler_detail', 'MySQL Handler Detail', 'mysql', [
+		mysql_graph('mysql_tmp_handlers', 'MySQL Temporary Table Handlers', 'rows per second', [
+			area('handler_tmp_write', C['green'], 'Write'), stack('handler_tmp_update', C['yellow'], 'Update'),
+			stack('handler_tmp_delete', C['red'], 'Delete')]),
+		mysql_graph('mysql_icp', 'MySQL Index Condition Pushdown', 'per second', [
+			area('handler_icp_attempts', C['blue'], 'Attempts'), line2('handler_icp_match', C['green'], 'Matches')]),
+		mysql_graph('mysql_mrr', 'MySQL Multi-Range Reads', 'per second', [
+			area('handler_mrr_init', C['blue'], 'Scans Started'), line2('handler_mrr_key_refills', C['dorange'], 'Key Buffer Refills'),
+			line2('handler_mrr_rowid_refills', C['red'], 'Rowid Buffer Refills')]),
+		mysql_graph('mysql_other_handlers', 'MySQL Other Handlers', 'per second', lines([
+			('handler_external_lock', 'External Locks'), ('handler_read_retry', 'Read Retries'),
+			('handler_read_rnd_deleted', 'Deleted Rows Skipped'), ('handler_discover', 'Table Discoveries')]))]),
+	mysql_detail('mysql_connection_detail', 'MySQL Connection and Thread Detail', 'mysql', [
+		mysql_graph('mysql_connection_errors', 'MySQL Connection Errors', 'per second', lines([
+			('connection_errors_accept', 'accept() Errors'), ('connection_errors_select', 'select() Errors'),
+			('connection_errors_peer_address', 'Peer Address Errors'), ('connection_errors_tcpwrap', 'TCP Wrapper Refusals'),
+			('aborted_connects_preauth', 'Aborted Before Authentication'), ('slow_launch_threads', 'Slow Thread Launches')])),
+		mysql_graph('mysql_thread_pool', 'MySQL Thread Pool', 'threads', [
+			area('threadpool_threads', C['blue'], 'Threads'), line2('threadpool_idle_threads', C['green'], 'Idle')]),
+		mysql_graph('mysql_delayed_rows', 'MySQL Delayed Insert Rows', 'rows per second', [
+			area('delayed_writes', C['green'], 'Written'), line2('delayed_errors', C['red'], 'Errors')]),
+		mysql_graph('mysql_delayed_queue', 'MySQL Delayed Insert Queue', 'count', [
+			area('not_flushed_delayed_rows', C['yellow'], 'Rows Waiting'), line2('delayed_insert_threads', C['blue'], 'Handler Threads')])]),
+	mysql_detail('mysql_server_detail', 'MySQL Server Detail', 'mysql', [
+		mysql_graph('mysql_uptime', 'MySQL Uptime', 'days', [
+			area('uptime', C['teal'], 'Since Start', CDEF_DAYS), line2('uptime_since_flush_status', C['blue'], 'Since FLUSH STATUS', CDEF_DAYS)]),
+		mysql_graph('mariadb_time', 'MariaDB Query, Busy and CPU Time', 'seconds per second', [
+			area('query_time', C['blue'], 'Query Time', CDEF_THOUSANDTHS), line2('busy_time', C['dorange'], 'Busy Time', CDEF_THOUSANDTHS),
+			line2('cpu_time', C['red'], 'CPU Time', CDEF_THOUSANDTHS)]),
+		mysql_graph('mariadb_tmp_space', 'MariaDB Temporary Space', 'bytes', [
+			area('tmp_space_used', C['blue'], 'Used'), line2('max_tmp_space_used', C['red'], 'Most Used')], base=1024),
+		mysql_graph('mariadb_initial_memory', 'MariaDB Memory Used at Startup', 'bytes', [
+			area('memory_used_initial', C['teal'], 'Memory Used at Startup')], base=1024),
+		mysql_graph('mysql_syncs', 'MySQL File Syncs', 'per second', [
+			area('syncs', C['blue'], 'my_sync() Calls'), line2('aria_transaction_log_syncs', C['dorange'], 'Aria Log Syncs')]),
+		mysql_graph('mysql_multi_engine', 'MySQL Multi-Engine Transactions', 'per second', lines([
+			('transactions_multi_engine', 'Multi-Engine'), ('rpl_transactions_multi_engine', 'Replicated Multi-Engine'),
+			('transactions_gtid_foreign_engine', 'GTID in Another Engine')])),
+		mysql_graph('mariadb_column_compression', 'MariaDB Column Compression', 'per second', [
+			area('column_compressions', C['blue'], 'Compressions'), line2('column_decompressions', C['green'], 'Decompressions')]),
+		mysql_graph('mysql_table_cache_instances', 'MySQL Table Cache Instances and Open Streams', 'count', [
+			line2('table_open_cache_active_instances', C['blue'], 'Table Cache Instances'), line2('open_streams', C['dorange'], 'Open Streams')]),
+		mysql_graph('mysql_page_sizes', 'MySQL Page Sizes', 'bytes', [
+			line2('innodb_page_size', C['blue'], 'InnoDB Page Size'), line2('tc_log_page_size', C['dorange'], 'TC Log Page Size')], base=1024)]),
+	mysql_detail('mysql_binlog', 'MySQL Binary Log', 'mysql', [
+		mysql_graph('mysql_binlog_written', 'MySQL Binary Log Written', 'bytes per second', [
+			area('binlog_bytes_written', C['purple'], 'Written')], base=1024),
+		mysql_graph('mysql_binlog_disk', 'MySQL Binary Log Disk Use', 'bytes', [
+			area('binlog_disk_use', C['blue'], 'Disk Use'), line2('binlog_snapshot_position', C['dorange'], 'Current File Position')], base=1024),
+		mysql_graph('mysql_binlog_cache', 'MySQL Binary Log Cache', 'transactions per second', [
+			area('binlog_cache_use', C['green'], 'Transaction Cache'), line2('binlog_cache_disk_use', C['red'], 'Transaction Cache to Disk'),
+			line1('binlog_stmt_cache_use', C['blue'], 'Statement Cache'), line1('binlog_stmt_cache_disk_use', C['dorange'], 'Statement Cache to Disk')]),
+		mysql_graph('mysql_binlog_group_commits', 'MySQL Binary Log Group Commits', 'per second', [
+			area('binlog_commits', C['green'], 'Commits'), line2('binlog_group_commits', C['blue'], 'Group Commits'),
+			line1('binlog_group_commit_trigger_count', C['purple'], 'Triggered by Count'),
+			line1('binlog_group_commit_trigger_timeout', C['dorange'], 'Triggered by Timeout'),
+			line1('binlog_group_commit_trigger_lock_wait', C['red'], 'Triggered by Lock Wait')]),
+		mysql_graph('mariadb_binlog_gtid_index', 'MariaDB Binary Log GTID Index', 'lookups per second', [
+			area('binlog_gtid_index_hit', C['green'], 'Hits'), line2('binlog_gtid_index_miss', C['red'], 'Misses')]),
+		mysql_graph('mysql_tc_log', 'MySQL Transaction Coordinator Log', 'pages', [
+			line2('tc_log_max_pages_used', C['blue'], 'Most Pages Used'), line2('tc_log_page_waits', C['red'], 'Page Waits per Second')])]),
+	mysql_detail('mysql_replication_primary', 'MySQL Replication Primary', 'mysql', [
+		mysql_graph('mysql_replicas_connected', 'MySQL Connected Replicas', 'replicas', [
+			area('slaves_connected', C['blue'], 'Connected'), line2('slaves_running', C['green'], 'Replica Threads Running'),
+			line2('rpl_semi_sync_master_clients', C['purple'], 'Semi-Sync Replicas')]),
+		mysql_graph('mysql_replica_registrations', 'MySQL Replica Registrations and GTID Waits', 'per second', lines([
+			('slave_connections', 'Replica Registrations'), ('master_gtid_wait_count', 'MASTER_GTID_WAIT() Calls'),
+			('master_gtid_wait_timeouts', 'MASTER_GTID_WAIT() Timeouts')])),
+		mysql_graph('mariadb_gtid_wait_time', 'MariaDB GTID Wait Time', 'microseconds per second', [
+			area('master_gtid_wait_time', C['dorange'], 'MASTER_GTID_WAIT() Time')])]),
+	mysql_detail('mysql_semisync', 'MySQL Semi-Sync Replication', 'mysql', [
+		mysql_graph('mysql_semisync_status', 'MySQL Semi-Sync Status', 'count', lines([
+			('rpl_semi_sync_master_status', 'Primary Enabled'), ('rpl_semi_sync_slave_status', 'Replica Enabled'),
+			('rpl_semi_sync_master_wait_sessions', 'Sessions Waiting')])),
+		mysql_graph('mysql_semisync_tx', 'MySQL Semi-Sync Transactions', 'per second', [
+			area('rpl_semi_sync_master_yes_tx', C['green'], 'Acknowledged'), stack('rpl_semi_sync_master_no_tx', C['red'], 'Not Acknowledged'),
+			line1('rpl_semi_sync_master_no_times', C['dorange'], 'Switched Off'), line1('rpl_semi_sync_master_tx_waits', C['blue'], 'Transaction Waits'),
+			line1('rpl_semi_sync_master_net_waits', C['purple'], 'Network Waits'),
+			line1('rpl_semi_sync_master_wait_pos_backtraverse', C['slate'], 'Waits Out of Order'),
+			line1('rpl_semi_sync_master_timefunc_failures', C['pink'], 'Time Function Failures')]),
+		mysql_graph('mysql_semisync_acks', 'MySQL Semi-Sync Acknowledgements', 'per second', lines([
+			('rpl_semi_sync_master_request_ack', 'Primary Requests'), ('rpl_semi_sync_master_get_ack', 'Primary Received'),
+			('rpl_semi_sync_slave_send_ack', 'Replica Sent')])),
+		mysql_graph('mysql_semisync_avg_wait', 'MySQL Semi-Sync Average Wait', 'microseconds', lines([
+			('rpl_semi_sync_master_tx_avg_wait_time', 'Transaction'), ('rpl_semi_sync_master_net_avg_wait_time', 'Network')])),
+		mysql_graph('mysql_semisync_wait_time', 'MySQL Semi-Sync Wait Time', 'microseconds per second', lines([
+			('rpl_semi_sync_master_tx_wait_time', 'Transaction'), ('rpl_semi_sync_master_net_wait_time', 'Network')]))]),
+	mysql_detail('mysql_replica_health', 'MySQL Replica Health', 'mysql', [
+		mysql_graph('mysql_replica_events', 'MySQL Replica Retries, Skips and Heartbeats', 'per second', lines([
+			('slave_retried_transactions', 'Retried Transactions'), ('slave_skipped_errors', 'Skipped Errors'),
+			('slave_received_heartbeats', 'Heartbeats Received')])),
+		mysql_graph('mysql_replica_state', 'MySQL Replica State', 'count', lines([
+			('slave_running', 'Replica Running'), ('slave_open_temp_tables', 'Open Temporary Tables'),
+			('slave_heartbeat_period', 'Heartbeat Period (seconds)')]))]),
+	mysql_detail('mysql_tls', 'MySQL TLS', 'mysql', [
+		mysql_graph('mysql_tls_handshakes', 'MySQL TLS Handshakes', 'per second', lines([
+			('ssl_accepts', 'Accepts Started'), ('ssl_finished_accepts', 'Accepts Finished'), ('ssl_accept_renegotiates', 'Accept Renegotiations'),
+			('ssl_client_connects', 'Connects Started'), ('ssl_finished_connects', 'Connects Finished'),
+			('ssl_connect_renegotiates', 'Connect Renegotiations')])),
+		mysql_graph('mysql_tls_session_cache', 'MySQL TLS Session Cache', 'per second', lines([
+			('ssl_session_cache_hits', 'Hits'), ('ssl_session_cache_misses', 'Misses'), ('ssl_session_cache_overflows', 'Overflows'),
+			('ssl_session_cache_timeouts', 'Timeouts'), ('ssl_sessions_reused', 'Sessions Reused'), ('ssl_callback_cache_hits', 'Callback Hits')])),
+		mysql_graph('mysql_tls_session_entries', 'MySQL TLS Session Cache Entries', 'entries', [
+			area('ssl_used_session_cache_entries', C['blue'], 'Used'), line2('ssl_session_cache_size', C['red'], 'Size')]),
+		mysql_graph('mysql_tls_settings', 'MySQL TLS Verification Settings', 'value', lines([
+			('ssl_verify_mode', 'Verify Mode'), ('ssl_verify_depth', 'Verify Depth'), ('ssl_ctx_verify_mode', 'Context Verify Mode'),
+			('ssl_ctx_verify_depth', 'Context Verify Depth'), ('ssl_default_timeout', 'Default Timeout (seconds)')]))]),
+	mysql_detail('mysql_cache_detail', 'MySQL Query Cache and Cache Blocks', 'mysql', [
+		mysql_graph('mysql_qcache_activity', 'MySQL Query Cache Activity', 'queries per second', [
+			area('qcache_hits', C['green'], 'Hits'), line2('qcache_inserts', C['blue'], 'Inserts'), line2('qcache_not_cached', C['yellow'], 'Not Cachable'),
+			line2('qcache_lowmem_prunes', C['red'], 'Low Memory Prunes')]),
+		mysql_graph('mysql_qcache_contents', 'MySQL Query Cache Contents', 'count', [
+			area('qcache_queries_in_cache', C['blue'], 'Queries Cached'), line2('qcache_total_blocks', C['slate'], 'Blocks'),
+			line2('qcache_free_blocks', C['dorange'], 'Free Blocks')]),
+		mysql_graph('mysql_qcache_memory', 'MySQL Query Cache Free Memory', 'bytes', [area('qcache_free_memory', C['teal'], 'Free Memory')], base=1024),
+		mysql_graph('mysql_key_cache_blocks', 'MySQL MyISAM Key Cache Blocks', 'blocks', [
+			area('key_blocks_used', C['blue'], 'Used'), stack('key_blocks_unused', C['gray'], 'Unused'),
+			line2('key_blocks_not_flushed', C['red'], 'Not Flushed'), line1('key_blocks_warm', C['dorange'], 'Warm')]),
+		mysql_graph('mariadb_aria_blocks', 'MariaDB Aria Page Cache Blocks', 'blocks', [
+			area('aria_pagecache_blocks_used', C['blue'], 'Used'), stack('aria_pagecache_blocks_unused', C['gray'], 'Unused'),
+			line2('aria_pagecache_blocks_not_flushed', C['red'], 'Not Flushed')])]),
+	mysql_detail('mysql_innodb_status', 'MySQL InnoDB Status', 'mysql', [
+		mysql_graph('mariadb_innodb_history', 'MariaDB InnoDB History List Length', 'undo log entries', [
+			area('innodb_history_list_length', C['dorange'], 'History List Length')]),
+		mysql_graph('mariadb_innodb_deadlocks', 'MariaDB InnoDB Deadlocks', 'per second', [line2('innodb_deadlocks', C['red'], 'Deadlocks')]),
+		mysql_graph('mysql_innodb_row_locks', 'MySQL InnoDB Row Lock Waiting', 'waits', [
+			area('innodb_row_lock_current_waits', C['yellow'], 'Waiting Now'), line2('innodb_row_lock_waits', C['red'], 'Waits per Second')]),
+		mysql_graph('mysql_innodb_row_lock_wait', 'MySQL InnoDB Row Lock Wait Time', 'milliseconds', [
+			area('innodb_row_lock_time_avg', C['blue'], 'Average Wait'), line2('innodb_row_lock_time_max', C['red'], 'Longest Wait'),
+			line1('innodb_row_lock_time', C['dorange'], 'Waited per Second')]),
+		mysql_graph('mysql_innodb_trx_ids', 'MySQL InnoDB Read Write Transactions', 'per second', [
+			area('innodb_max_trx_id', C['green'], 'Transaction IDs Assigned')]),
+		mysql_graph('mysql_innodb_doublewrite', 'MySQL InnoDB Doublewrite Buffer', 'per second', [
+			area('innodb_dblwr_pages_written', C['blue'], 'Pages Written'), line2('innodb_dblwr_writes', C['dorange'], 'Writes')]),
+		mysql_graph('mysql_innodb_files_undo', 'MySQL InnoDB Open Files and Undo Logs', 'count', [
+			area('innodb_num_open_files', C['blue'], 'Open Files'), line2('innodb_available_undo_logs', C['green'], 'Rollback Segments'),
+			line1('innodb_undo_truncations', C['dorange'], 'Undo Truncations per Second'),
+			line1('innodb_truncated_status_writes', C['gray'], 'Truncated Status Outputs per Second')])]),
+	mysql_detail('mysql_innodb_buffer_detail', 'MySQL InnoDB Buffer Pool Detail', 'mysql', [
+		mysql_graph('mysql_innodb_pool_pages', 'MySQL InnoDB Buffer Pool Pages', 'pages', [
+			area('innodb_buffer_pool_pages_dirty', C['red'], 'Dirty'), line2('innodb_buffer_pool_pages_old', C['blue'], 'Old Sublist'),
+			line1('innodb_buffer_pool_pages_misc', C['dorange'], 'Miscellaneous'), line2('innodb_buffer_pool_pages_total', C['slate'], 'Total'),
+			line1('innodb_buffer_pool_load_incomplete', C['gray'], 'Load Incomplete')]),
+		mysql_graph('mysql_innodb_flushing', 'MySQL InnoDB Page Flushing', 'pages per second', [
+			area('innodb_buffer_pool_pages_flushed', C['blue'], 'Flushed'), line2('innodb_buffer_pool_pages_lru_flushed', C['dorange'], 'Flushed from LRU'),
+			line2('innodb_buffer_pool_pages_lru_freed', C['green'], 'Freed from LRU'),
+			line1('innodb_buffer_pool_write_requests', C['purple'], 'Write Requests')]),
+		mysql_graph('mysql_innodb_lru', 'MySQL InnoDB Buffer Pool LRU', 'pages per second', [
+			area('innodb_buffer_pool_pages_made_young', C['green'], 'Made Young'),
+			line2('innodb_buffer_pool_pages_made_not_young', C['dorange'], 'Not Made Young')]),
+		mysql_graph('mysql_innodb_split_rnd', 'MySQL InnoDB Page Splits and Random Read Ahead', 'pages per second', [
+			line2('innodb_buffer_pool_pages_split', C['red'], 'Page Splits'),
+			line2('innodb_buffer_pool_read_ahead_rnd', C['blue'], 'Random Read Ahead')])]),
+	mysql_detail('mysql_innodb_internals', 'MySQL InnoDB Internals', 'mysql', [
+		mysql_graph('mysql_innodb_ahi', 'MySQL InnoDB Adaptive Hash Index', 'per second', [
+			area('innodb_adaptive_hash_hash_searches', C['green'], 'Hash Searches'),
+			line2('innodb_adaptive_hash_non_hash_searches', C['dorange'], 'B-tree Searches'),
+			line1('innodb_adaptive_hash_pages_added', C['blue'], 'Pages Added'), line1('innodb_adaptive_hash_rows_added', C['purple'], 'Rows Added')]),
+		mysql_graph('mariadb_innodb_memory', 'MariaDB InnoDB Memory', 'bytes', [
+			area('innodb_mem_dictionary', C['blue'], 'Dictionary'), stack('innodb_mem_adaptive_hash', C['green'], 'Adaptive Hash Index')], base=1024),
+		mysql_graph('mysql_innodb_master_thread', 'MySQL InnoDB Master Thread', 'per second', [
+			area('innodb_master_thread_active_loops', C['blue'], 'Active Loops'), line2('innodb_master_thread_idle_loops', C['gray'], 'Idle Loops'),
+			line1('innodb_background_log_sync', C['dorange'], 'Background Log Syncs')]),
+		mysql_graph('mysql_innodb_lsn_rates', 'MySQL InnoDB Log Sequence Number Rates', 'bytes per second', [
+			area('innodb_lsn_current', C['purple'], 'Generated'), line2('innodb_lsn_flushed', C['blue'], 'Flushed'),
+			line2('innodb_lsn_last_checkpoint', C['green'], 'Checkpointed'), line1('innodb_lsn_archived', C['dorange'], 'Archived')], base=1024),
+		mysql_graph('mariadb_innodb_async_queue', 'MariaDB InnoDB Asynchronous I/O Queue', 'requests', lines([
+			('innodb_async_reads_pending', 'Reads Pending'), ('innodb_async_reads_queue_size', 'Reads Queued'),
+			('innodb_async_reads_tasks_running', 'Read Tasks Running'), ('innodb_async_writes_pending', 'Writes Pending'),
+			('innodb_async_writes_queue_size', 'Writes Queued'), ('innodb_async_writes_tasks_running', 'Write Tasks Running')])),
+		mysql_graph('mariadb_innodb_async_requests', 'MariaDB InnoDB Asynchronous I/O Requests', 'per second', [
+			area('innodb_async_reads_total_count', C['in'], 'Reads'), line1('innodb_async_reads_total_enqueues', C['green'], 'Reads Queued'),
+			line2('innodb_async_writes_total_count', C['out'], 'Writes'), line1('innodb_async_writes_total_enqueues', C['blue'], 'Writes Queued')]),
+		mysql_graph('mariadb_innodb_async_waits', 'MariaDB InnoDB Asynchronous I/O Slot Waits', 'seconds per second', [
+			line2('innodb_async_reads_wait_slot_sec', C['in'], 'Reads', CDEF_THOUSANDTHS),
+			line2('innodb_async_writes_wait_slot_sec', C['out'], 'Writes', CDEF_THOUSANDTHS)]),
+		mysql_graph('mariadb_innodb_bulk', 'MariaDB InnoDB Bulk and Instant Operations', 'per second', [
+			line2('innodb_bulk_operations', C['blue'], 'Bulk Inserts'), line2('innodb_instant_alter_column', C['green'], 'Instant ALTER TABLE')]),
+		mysql_graph('mariadb_innodb_online_ddl', 'MariaDB InnoDB Online DDL Progress', 'percent', [
+			area('innodb_onlineddl_pct_progress', C['blue'], 'Progress', CDEF_HUNDREDTHS),
+			line2('innodb_onlineddl_rowlog_pct_used', C['red'], 'Row Log Used', CDEF_HUNDREDTHS)], upper=100),
+		mysql_graph('mariadb_innodb_online_ddl_rows', 'MariaDB InnoDB Online DDL Row Log', 'rows', [
+			area('innodb_onlineddl_rowlog_rows', C['dorange'], 'Rows in Row Log')]),
+		mysql_graph('mysql_innodb_redo_fsyncs', 'MySQL InnoDB Redo Log Fsyncs', 'per second', [area('innodb_os_log_fsyncs', C['purple'], 'Fsyncs')]),
+		mysql_graph('mysql_innodb_redo_pending', 'MySQL InnoDB Redo Log Pending I/O', 'operations', [
+			area('innodb_os_log_pending_writes', C['out'], 'Writes'), stack('innodb_os_log_pending_fsyncs', C['dorange'], 'Fsyncs')]),
+		mysql_graph('mysql_innodb_system_rows', 'MySQL InnoDB System Table Rows', 'rows per second', [
+			area('innodb_system_rows_read', C['green'], 'Read'), line2('innodb_system_rows_inserted', C['blue'], 'Inserted'),
+			line2('innodb_system_rows_updated', C['yellow'], 'Updated'), line2('innodb_system_rows_deleted', C['red'], 'Deleted')]),
+		mysql_graph('mariadb_innodb_cluster_reads', 'MariaDB InnoDB Secondary Index Clustered Reads', 'per second', [
+			area('innodb_secondary_index_triggered_cluster_reads', C['dorange'], 'Clustered Index Reads'),
+			line2('innodb_secondary_index_triggered_cluster_reads_avoided', C['green'], 'Avoided')]),
+		mysql_graph('mariadb_innodb_defragment', 'MariaDB InnoDB Defragmentation', 'per second', [
+			area('innodb_defragment_count', C['blue'], 'Defragmented'), line2('innodb_defragment_failures', C['red'], 'Failures'),
+			line1('innodb_defragment_compression_failures', C['dorange'], 'Compression Failures')])]),
+	mysql_detail('mysql_innodb_change_buffer', 'MySQL InnoDB Change Buffer', 'mysql', [
+		mysql_graph('mysql_innodb_ibuf_merges', 'MySQL InnoDB Change Buffer Merges', 'per second', [
+			area('innodb_ibuf_merges', C['blue'], 'Merges'), line2('innodb_ibuf_merged_inserts', C['green'], 'Inserts Merged'),
+			line1('innodb_ibuf_merged_deletes', C['red'], 'Deletes Merged'), line1('innodb_ibuf_merged_delete_marks', C['dorange'], 'Delete Marks Merged'),
+			line1('innodb_ibuf_discarded_inserts', C['purple'], 'Inserts Discarded'), line1('innodb_ibuf_discarded_deletes', C['pink'], 'Deletes Discarded'),
+			line1('innodb_ibuf_discarded_delete_marks', C['slate'], 'Delete Marks Discarded')]),
+		mysql_graph('mysql_innodb_ibuf_size', 'MySQL InnoDB Change Buffer Size', 'pages', [
+			area('innodb_ibuf_size', C['blue'], 'Size'), line2('innodb_ibuf_free_list', C['green'], 'Free List'),
+			line2('innodb_ibuf_segment_size', C['slate'], 'Segment Size')])],
+		requires='innodb_ibuf_merges'),
+	mysql_detail('mysql_innodb_compression', 'MySQL InnoDB Compression and Encryption', 'mysql', [
+		mysql_graph('mariadb_innodb_page_compression', 'MariaDB InnoDB Page Compression', 'pages per second', [
+			area('innodb_num_pages_page_compressed', C['blue'], 'Compressed'), line2('innodb_num_pages_page_decompressed', C['green'], 'Decompressed'),
+			line1('innodb_num_page_compressed_trim_op', C['dorange'], 'Trim Operations'),
+			line1('innodb_num_pages_page_compression_error', C['red'], 'Compression Errors')]),
+		mysql_graph('mariadb_innodb_compression_saved', 'MariaDB InnoDB Page Compression Saved', 'bytes', [
+			area('innodb_page_compression_saved', C['teal'], 'Saved')], base=1024),
+		mysql_graph('mariadb_innodb_encryption_pages', 'MariaDB InnoDB Encryption Pages', 'pages per second', lines([
+			('innodb_num_pages_encrypted', 'Encrypted'), ('innodb_num_pages_decrypted', 'Decrypted'),
+			('innodb_encryption_rotation_pages_read_from_cache', 'Rotation Read from Cache'),
+			('innodb_encryption_rotation_pages_read_from_disk', 'Rotation Read from Disk'),
+			('innodb_encryption_rotation_pages_modified', 'Rotation Modified'), ('innodb_encryption_rotation_pages_flushed', 'Rotation Flushed')])),
+		mysql_graph('mariadb_innodb_encryption_blocks', 'MariaDB InnoDB Encryption Blocks and Keys', 'per second', lines([
+			('innodb_encryption_n_merge_blocks_encrypted', 'Merge Encrypted'), ('innodb_encryption_n_merge_blocks_decrypted', 'Merge Decrypted'),
+			('innodb_encryption_n_rowlog_blocks_encrypted', 'Row Log Encrypted'), ('innodb_encryption_n_rowlog_blocks_decrypted', 'Row Log Decrypted'),
+			('innodb_encryption_n_temp_blocks_encrypted', 'Temporary Encrypted'), ('innodb_encryption_n_temp_blocks_decrypted', 'Temporary Decrypted'),
+			('innodb_encryption_num_key_requests', 'Key Requests')])),
+		mysql_graph('mariadb_innodb_rotation_iops', 'MariaDB InnoDB Key Rotation IOPS', 'operations per second', [
+			line2('innodb_encryption_rotation_estimated_iops', C['blue'], 'Estimated IOPS')]),
+		mysql_graph('mariadb_innodb_compression_libs', 'MariaDB InnoDB Compression Support', 'available', lines([
+			('innodb_have_lz4', 'LZ4'), ('innodb_have_lzo', 'LZO'), ('innodb_have_lzma', 'LZMA'), ('innodb_have_bzip2', 'bzip2'),
+			('innodb_have_snappy', 'Snappy'), ('innodb_have_punch_hole', 'Hole Punching')]))]),
+	mysql_detail('mysql_galera_detail', 'MySQL Galera Node', 'mysql', [
+		mysql_graph('mysql_galera_node', 'MySQL Galera Node State', 'state', lines([
+			('wsrep_connected', 'Connected'), ('wsrep_ready', 'Ready'), ('wsrep', 'Provider Loaded'), ('wsrep_local_index', 'Node Index')])),
+		mysql_graph('mysql_galera_threads', 'MySQL Galera Threads', 'threads', lines([
+			('wsrep_thread_count', 'All'), ('wsrep_applier_thread_count', 'Appliers'), ('wsrep_rollbacker_thread_count', 'Rollbackers')])),
+		mysql_graph('mysql_galera_aborts', 'MySQL Galera Brute Force Aborts and Membership Changes', 'per second', [
+			line2('wsrep_local_bf_aborts', C['red'], 'Brute Force Aborts'), line2('wsrep_cluster_conf_id', C['blue'], 'Membership Changes')])]),
+	mysql_detail('mysql_perf_schema_lost', 'MySQL Performance Schema Lost', 'mysql', [
+		mysql_graph('mysql_pfs_lost_classes', 'MySQL Performance Schema Lost Classes', 'lost since start', lines(
+			[('performance_schema_%s_classes_lost' % n, n.title()) for n in
+				['cond', 'file', 'memory', 'mutex', 'rwlock', 'socket', 'stage', 'statement', 'thread']])),
+		mysql_graph('mysql_pfs_lost_instances', 'MySQL Performance Schema Lost Instances', 'lost since start', lines(
+			[('performance_schema_%s_instances_lost' % n, n.title() + ' Instances') for n in ['cond', 'file', 'mutex', 'rwlock', 'socket', 'table', 'thread']] +
+			[('performance_schema_file_handles_lost', 'File Handles'), ('performance_schema_table_handles_lost', 'Table Handles')])),
+		mysql_graph('mysql_pfs_lost_stats', 'MySQL Performance Schema Lost Statistics', 'lost since start', lines(
+			[('performance_schema_%s_lost' % n, n.replace('_', ' ').title()) for n in
+				['accounts', 'hosts', 'users', 'digest', 'index_stat', 'table_lock_stat', 'locker', 'metadata_lock', 'nested_statement',
+				'prepared_statements', 'program', 'session_connect_attrs']]))]),
+	mysql_detail('mariadb_features', 'MariaDB Feature Usage', 'mysql', [
+		mysql_graph('mariadb_sql_features', 'MariaDB SQL Feature Usage', 'uses per second', stacked(
+			[('feature_' + n, n.replace('_', ' ').title().replace('Json', 'JSON').replace('Gis', 'GIS').replace('Xml', 'XML')) for n in
+				['json', 'subquery', 'window_functions', 'timezone', 'locale', 'fulltext', 'gis', 'xml', 'dynamic_columns',
+				'custom_aggregate_functions', 'insert_returning', 'into_outfile', 'into_variable']])),
+		mysql_graph('mariadb_schema_features', 'MariaDB Schema Feature Usage', 'uses per second', stacked(
+			[('feature_' + n, n.replace('_', ' ').title()) for n in
+				['check_constraint', 'trigger', 'invisible_columns', 'system_versioning', 'application_time_periods', 'delay_key_write',
+				'vector_index']]))]),
+	mysql_detail('mariadb_myrocks_rows', 'MariaDB MyRocks Rows and Keys', 'mysql', [
+		mysql_graph('mariadb_myrocks_rows', 'MariaDB MyRocks Rows', 'rows per second', [
+			area('rocksdb_rows_read', C['green'], 'Read'), line2('rocksdb_rows_inserted', C['blue'], 'Inserted'),
+			line2('rocksdb_rows_updated', C['yellow'], 'Updated'), line2('rocksdb_rows_deleted', C['red'], 'Deleted'),
+			line1('rocksdb_rows_deleted_blind', C['dorange'], 'Deleted Blind'), line1('rocksdb_rows_expired', C['purple'], 'Expired'),
+			line1('rocksdb_rows_filtered', C['slate'], 'Filtered')]),
+		mysql_graph('mariadb_myrocks_system_rows', 'MariaDB MyRocks System Table Rows', 'rows per second', [
+			area('rocksdb_system_rows_read', C['green'], 'Read'), line2('rocksdb_system_rows_inserted', C['blue'], 'Inserted'),
+			line2('rocksdb_system_rows_updated', C['yellow'], 'Updated'), line2('rocksdb_system_rows_deleted', C['red'], 'Deleted')]),
+		mysql_graph('mariadb_myrocks_queries', 'MariaDB MyRocks Lookups', 'per second', [
+			area('rocksdb_queries_point', C['blue'], 'Point Lookups'), stack('rocksdb_queries_range', C['green'], 'Range Scans'),
+			line1('rocksdb_covered_secondary_key_lookups', C['dorange'], 'Covered Secondary Key Lookups')]),
+		mysql_graph('mariadb_myrocks_iteration', 'MariaDB MyRocks Iteration', 'per second', lines([
+			('rocksdb_number_db_seek', 'Seeks'), ('rocksdb_number_db_seek_found', 'Seeks Found'), ('rocksdb_number_db_next', 'Next'),
+			('rocksdb_number_db_next_found', 'Next Found'), ('rocksdb_number_db_prev', 'Previous'), ('rocksdb_number_db_prev_found', 'Previous Found'),
+			('rocksdb_number_reseeks_iteration', 'Reseeks')])),
+		mysql_graph('mariadb_myrocks_keys', 'MariaDB MyRocks Keys', 'keys per second', lines([
+			('rocksdb_number_keys_read', 'Read'), ('rocksdb_number_keys_written', 'Written'), ('rocksdb_number_keys_updated', 'Updated'),
+			('rocksdb_number_multiget_get', 'Multiget Calls'), ('rocksdb_number_multiget_keys_read', 'Multiget Keys Read'),
+			('rocksdb_number_deletes_filtered', 'Deletes Filtered'), ('rocksdb_number_merge_failures', 'Merge Failures')])),
+		mysql_graph('mariadb_myrocks_sst_entries', 'MariaDB MyRocks SST Entries', 'entries per second', stacked([
+			('rocksdb_number_sst_entry_put', 'Put'), ('rocksdb_number_sst_entry_delete', 'Delete'),
+			('rocksdb_number_sst_entry_singledelete', 'Single Delete'), ('rocksdb_number_sst_entry_merge', 'Merge'),
+			('rocksdb_number_sst_entry_other', 'Other')])),
+		mysql_graph('mariadb_myrocks_locks', 'MariaDB MyRocks Lock Conflicts', 'per second', [
+			line2('rocksdb_row_lock_deadlocks', C['red'], 'Deadlocks'), line2('rocksdb_row_lock_wait_timeouts', C['purple'], 'Lock Wait Timeouts'),
+			line2('rocksdb_snapshot_conflict_errors', C['dorange'], 'Snapshot Conflicts')])],
+		requires='rocksdb_rows_read'),
+	mysql_detail('mariadb_myrocks_io', 'MariaDB MyRocks I/O and Compaction', 'mysql', [
+		mysql_graph('mariadb_myrocks_bytes', 'MariaDB MyRocks Bytes Read and Written', 'bytes per second', [
+			area('rocksdb_bytes_read', C['in'], 'Read'), line2('rocksdb_bytes_written', C['out'], 'Written'),
+			line1('rocksdb_iter_bytes_read', C['green'], 'Read by Iterators'), line1('rocksdb_number_multiget_bytes_read', C['teal'], 'Read by Multiget')],
+			base=1024),
+		mysql_graph('mariadb_myrocks_background_bytes', 'MariaDB MyRocks Flush, Compaction and WAL Bytes', 'bytes per second', lines([
+			('rocksdb_flush_write_bytes', 'Flush Written'), ('rocksdb_compact_read_bytes', 'Compaction Read'),
+			('rocksdb_compact_write_bytes', 'Compaction Written'), ('rocksdb_wal_bytes', 'WAL Written')]), base=1024),
+		mysql_graph('mariadb_myrocks_compaction_keys', 'MariaDB MyRocks Compaction', 'per second', lines([
+			('rocksdb_compaction_key_drop_new', 'Keys Dropped as Overwritten'), ('rocksdb_compaction_key_drop_obsolete', 'Keys Dropped as Obsolete'),
+			('rocksdb_compaction_key_drop_user', 'Keys Dropped by Filter'), ('rocksdb_manual_compactions_processed', 'Manual Compactions')])),
+		mysql_graph('mariadb_myrocks_running', 'MariaDB MyRocks Compactions and Iterators Running', 'count', [
+			line2('rocksdb_manual_compactions_running', C['blue'], 'Manual Compactions'), line2('rocksdb_num_iterators', C['green'], 'Iterators')]),
+		mysql_graph('mariadb_myrocks_writes', 'MariaDB MyRocks Writes and WAL Syncs', 'per second', lines([
+			('rocksdb_write_self', 'Written by Self'), ('rocksdb_write_other', 'Written by Another Thread'), ('rocksdb_write_wal', 'Written to WAL'),
+			('rocksdb_write_timedout', 'Timed Out'), ('rocksdb_wal_synced', 'WAL Syncs'), ('rocksdb_wal_group_syncs', 'WAL Group Syncs'),
+			('rocksdb_getupdatessince_calls', 'GetUpdatesSince Calls')])),
+		mysql_graph('mariadb_myrocks_stalls', 'MariaDB MyRocks Write Stalls', 'per second', lines([
+			('rocksdb_stall_total_slowdowns', 'All Slowdowns'), ('rocksdb_stall_total_stops', 'All Stops'),
+			('rocksdb_stall_memtable_limit_slowdowns', 'Memtable Slowdowns'), ('rocksdb_stall_memtable_limit_stops', 'Memtable Stops'),
+			('rocksdb_stall_l0_file_count_limit_slowdowns', 'L0 Files Slowdowns'), ('rocksdb_stall_l0_file_count_limit_stops', 'L0 Files Stops'),
+			('rocksdb_stall_locked_l0_file_count_limit_slowdowns', 'Locked L0 Slowdowns'),
+			('rocksdb_stall_locked_l0_file_count_limit_stops', 'Locked L0 Stops'),
+			('rocksdb_stall_pending_compaction_limit_slowdowns', 'Pending Compaction Slowdowns'),
+			('rocksdb_stall_pending_compaction_limit_stops', 'Pending Compaction Stops')])),
+		mysql_graph('mariadb_myrocks_stall_time', 'MariaDB MyRocks Write Stall Time', 'microseconds per second', [
+			area('rocksdb_stall_micros', C['red'], 'Stalled')]),
+		mysql_graph('mariadb_myrocks_files', 'MariaDB MyRocks Files and Superversions', 'per second', lines([
+			('rocksdb_no_file_opens', 'File Opens'), ('rocksdb_no_file_closes', 'File Closes'), ('rocksdb_no_file_errors', 'File Errors'),
+			('rocksdb_number_superversion_acquires', 'Superversion Acquires'), ('rocksdb_number_superversion_releases', 'Superversion Releases'),
+			('rocksdb_number_superversion_cleanups', 'Superversion Cleanups')]))],
+		requires='rocksdb_rows_read'),
+	mysql_detail('mariadb_myrocks_cache', 'MariaDB MyRocks Caches', 'mysql', [
+		mysql_graph('mariadb_myrocks_block_cache', 'MariaDB MyRocks Block Cache', 'per second', [
+			area('rocksdb_block_cache_hit', C['green'], 'Hits'), line2('rocksdb_block_cache_miss', C['red'], 'Misses'),
+			line1('rocksdb_block_cache_add', C['blue'], 'Adds'), line1('rocksdb_block_cache_add_failures', C['dorange'], 'Add Failures')]),
+		mysql_graph('mariadb_myrocks_block_cache_types', 'MariaDB MyRocks Block Cache by Block Type', 'per second', lines([
+			('rocksdb_block_cache_data_hit', 'Data Hits'), ('rocksdb_block_cache_data_miss', 'Data Misses'),
+			('rocksdb_block_cache_index_hit', 'Index Hits'), ('rocksdb_block_cache_index_miss', 'Index Misses'),
+			('rocksdb_block_cache_filter_hit', 'Filter Hits'), ('rocksdb_block_cache_filter_miss', 'Filter Misses'),
+			('rocksdb_block_cachecompressed_hit', 'Compressed Hits'), ('rocksdb_block_cachecompressed_miss', 'Compressed Misses')])),
+		mysql_graph('mariadb_myrocks_block_cache_adds', 'MariaDB MyRocks Block Cache Adds', 'blocks per second', lines([
+			('rocksdb_block_cache_data_add', 'Data'), ('rocksdb_block_cache_index_add', 'Index'), ('rocksdb_block_cache_filter_add', 'Filter'),
+			('rocksdb_number_block_not_compressed', 'Blocks Not Compressed')])),
+		mysql_graph('mariadb_myrocks_block_cache_bytes', 'MariaDB MyRocks Block Cache Bytes', 'bytes per second', lines([
+			('rocksdb_block_cache_bytes_read', 'Read'), ('rocksdb_block_cache_bytes_write', 'Written'),
+			('rocksdb_block_cache_data_bytes_insert', 'Data Inserted'), ('rocksdb_block_cache_index_bytes_insert', 'Index Inserted'),
+			('rocksdb_block_cache_filter_bytes_insert', 'Filter Inserted'), ('rocksdb_block_cache_index_bytes_evict', 'Index Evicted'),
+			('rocksdb_block_cache_filter_bytes_evict', 'Filter Evicted')]), base=1024),
+		mysql_graph('mariadb_myrocks_memtable', 'MariaDB MyRocks Memtable and Level Hits', 'per second', lines([
+			('rocksdb_memtable_hit', 'Memtable Hits'), ('rocksdb_memtable_miss', 'Memtable Misses'), ('rocksdb_get_hit_l0', 'L0 Hits'),
+			('rocksdb_get_hit_l1', 'L1 Hits'), ('rocksdb_get_hit_l2_and_up', 'L2 and Up Hits')])),
+		mysql_graph('mariadb_myrocks_memtable_size', 'MariaDB MyRocks Memtable Size', 'bytes', [
+			area('rocksdb_memtable_total', C['blue'], 'Total'), line2('rocksdb_memtable_unflushed', C['red'], 'Unflushed')], base=1024),
+		mysql_graph('mariadb_myrocks_bloom', 'MariaDB MyRocks Bloom Filters', 'per second', lines([
+			('rocksdb_bloom_filter_useful', 'Useful'), ('rocksdb_bloom_filter_full_positive', 'Full Positive'),
+			('rocksdb_bloom_filter_full_true_positive', 'Full True Positive'), ('rocksdb_bloom_filter_prefix_checked', 'Prefix Checked'),
+			('rocksdb_bloom_filter_prefix_useful', 'Prefix Useful')]))],
+		requires='rocksdb_rows_read'),
+	# MariaDB's INNODB_METRICS buffer_pool_size counts pages where MySQL's counts
+	# bytes, so it is stored but not graphed; Buffer Pool Pages graphs the total.
+	mysql_query('mysql_innodb_metrics_detail', 'MySQL InnoDB Metrics Detail', 'mysql_innodb',
+		['buffer_lru_batch_flush_total_pages', 'buffer_lru_batch_evict_total_pages', 'buffer_pool_size', 'innodb_activity_count',
+			'trx_undo_slots_cached'], [
+		mysql_graph('mysql_innodb_lru_batches', 'MySQL InnoDB LRU Batch Flushing and Eviction', 'pages per second', [
+			area('buffer_lru_batch_flush_total_pages', C['blue'], 'Flushed'), line2('buffer_lru_batch_evict_total_pages', C['dorange'], 'Evicted')]),
+		mysql_graph('mysql_innodb_activity', 'MySQL InnoDB Server Activity', 'per second', [
+			area('innodb_activity_count', C['blue'], 'Activity Count')]),
+		mysql_graph('mysql_innodb_undo_slots', 'MySQL InnoDB Undo Slots Cached', 'slots', [
+			area('trx_undo_slots_cached', C['green'], 'Cached Undo Slots')])]),
+]
+
+
 DEVICES.append({
 	'key': 'telegraf_mysql', 'name': 'Telegraf MariaDB/MySQL Server', 'class': 'database', 'provider': 'telegraf', 'prefix': 'Telegraf',
 	'include': ['telegraf_linux'], 'apps': True,
@@ -1209,7 +1686,7 @@ DEVICES.append({
 			mysql_graph('mariadb_aria_cache', 'MariaDB Aria Page Cache', 'pages per second', [
 				area('aria_pagecache_read_requests', C['green'], 'Read Requests'), line2('aria_pagecache_reads', C['red'], 'Disk Reads'),
 				line1('aria_pagecache_write_requests', C['blue'], 'Write Requests'), line1('aria_pagecache_writes', C['dorange'], 'Disk Writes')])]),
-	],
+	] + MYSQL_DETAIL,
 })
 
 

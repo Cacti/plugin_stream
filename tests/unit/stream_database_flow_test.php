@@ -522,6 +522,39 @@ it('writes received values to Boost and hands them to thold, or warns when Boost
 	expect(stream_flow_logged('/Stream data sources need Boost/'))->toBe(1);
 });
 
+it('writes unknown values for the items a batch lacks without replacing values already written', function () {
+	$GLOBALS['__test_config'] = array('stream_poller_output' => 'on', 'boost_rrd_update_enable' => 'on', 'path_rra' => '/var/rra');
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT provider\s+FROM stream_providers/', 'flowprov'),
+		array('/MAX\(CASE WHEN dif\.data_name = .provider/', array(
+			array('local_data_id' => 872, 'data_source_name' => 'idle', 'data_source_type_id' => 1, 'provider' => 'flowprov', 'class' => 'cpu'),
+			array('local_data_id' => 872, 'data_source_name' => 'steal', 'data_source_type_id' => 1, 'provider' => 'flowprov', 'class' => 'cpu'),
+		)),
+		array('/dl\.snmp_query_id, dl\.snmp_index/', array()),
+		array('/SELECT data_template_id, data_source_path/', array('data_template_id' => 5, 'data_source_path' => '<path_rra>/x_872.rrd')),
+	);
+
+	$saves = array(
+		array('host_id' => 881, 'provider_id' => 906, 'class' => 'cpu', 'class_index' => '', 'field' => 'idle', 'value' => '97.5', 'dstype' => 'gauge', 'date_observed' => date('Y-m-d H:i:s')),
+	);
+
+	expect(stream_write_boost($saves))->toBe(1);
+
+	$writes = stream_flow_writes('/INSERT INTO poller_output_boost/');
+
+	expect($writes)->toHaveCount(2)
+		->and($writes[0]['params'])->toContain('idle', '97.5')
+		->and($writes[1]['sql'])->toContain('output = output')
+		->and($writes[1]['params'])->toContain('steal', 'U')
+		->and($writes[1]['params'])->not->toContain('idle');
+
+	// thold is handed only the values that arrived
+	$times = $GLOBALS['__flow_calls']['api_plugin_hook_function'][0][1]['/var/rra/x_872.rrd']['times'];
+
+	expect(array_keys(reset($times)))->toBe(array('idle'));
+});
+
 it('hands thold an unknown value for data sources that went silent', function () {
 	$GLOBALS['__test_config'] = array('stream_poller_output' => 'on', 'stream_down_timeout' => '300', 'path_rra' => '/var/rra');
 

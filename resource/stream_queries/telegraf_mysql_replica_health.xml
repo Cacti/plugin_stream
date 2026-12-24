@@ -1,0 +1,50 @@
+<interface>
+	<name>Telegraf - MySQL Replica Health</name>
+	<description>The MySQL Replica Health that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<slave_retried_transactions>
+			<name>slave_retried_transactions</name>
+			<direction>output</direction>
+			<query_name>slave_retried_transactions</query_name>
+		</slave_retried_transactions>
+		<slave_skipped_errors>
+			<name>slave_skipped_errors</name>
+			<direction>output</direction>
+			<query_name>slave_skipped_errors</query_name>
+		</slave_skipped_errors>
+		<slave_received_heartbeats>
+			<name>slave_received_heartbeats</name>
+			<direction>output</direction>
+			<query_name>slave_received_heartbeats</query_name>
+		</slave_received_heartbeats>
+		<slave_running>
+			<name>slave_running</name>
+			<direction>output</direction>
+			<query_name>slave_running</query_name>
+		</slave_running>
+		<slave_open_temp_tables>
+			<name>slave_open_temp_tables</name>
+			<direction>output</direction>
+			<query_name>slave_open_temp_tables</query_name>
+		</slave_open_temp_tables>
+		<slave_heartbeat_period>
+			<name>slave_heartbeat_period</name>
+			<direction>output</direction>
+			<query_name>slave_heartbeat_period</query_name>
+		</slave_heartbeat_period>
+	</fields>
+</interface>

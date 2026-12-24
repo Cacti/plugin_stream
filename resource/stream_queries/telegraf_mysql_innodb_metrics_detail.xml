@@ -1,0 +1,45 @@
+<interface>
+	<name>Telegraf - MySQL InnoDB Metrics Detail</name>
+	<description>The MySQL InnoDB Metrics Detail that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql_innodb</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<buffer_lru_batch_flush_total_pages>
+			<name>Pages flushed by LRU batches</name>
+			<direction>output</direction>
+			<query_name>buffer_lru_batch_flush_total_pages</query_name>
+		</buffer_lru_batch_flush_total_pages>
+		<buffer_lru_batch_evict_total_pages>
+			<name>Pages evicted by LRU batches</name>
+			<direction>output</direction>
+			<query_name>buffer_lru_batch_evict_total_pages</query_name>
+		</buffer_lru_batch_evict_total_pages>
+		<buffer_pool_size>
+			<name>buffer_pool_size</name>
+			<direction>output</direction>
+			<query_name>buffer_pool_size</query_name>
+		</buffer_pool_size>
+		<innodb_activity_count>
+			<name>innodb_activity_count</name>
+			<direction>output</direction>
+			<query_name>innodb_activity_count</query_name>
+		</innodb_activity_count>
+		<trx_undo_slots_cached>
+			<name>Undo slots cached for reuse</name>
+			<direction>output</direction>
+			<query_name>trx_undo_slots_cached</query_name>
+		</trx_undo_slots_cached>
+	</fields>
+</interface>
