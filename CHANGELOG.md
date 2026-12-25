@@ -1,5 +1,13 @@
 ## ChangeLog
 
+--- develop ---
+
+* issue#64: Keep both receiver services running when they check the database connection after five minutes
+* issue#65: Keep the loaded receiver when a reload finds no row for it, redirect the Receivers page with a numeric id only, show names quoted in page messages as text escaped once on every supported Cacti, and end the form validation patterns with \z so a trailing newline fails
+* feature#72: Add about 130 MariaDB and MySQL detail graphs to the Telegraf MariaDB/MySQL Server Device Template, in 27 data queries by subject, so nearly every SHOW GLOBAL STATUS value Telegraf sends is graphed, and catalogue those values
+* issue#72: Write an unknown value to Boost for each item of a Stream data source that a batch has no value for, so RRDtool no longer refuses every update of a data source whose graphs use a field the sender does not report
+* issue#72: Copy new and changed Stream Data Query files into Cacti and import new and changed Device Templates in the background on upgrade, as an install does
+
 --- 1.3 ---
 
 * security#4: Refuse data from unauthenticated senders, never run the receiver service as root, cap the state kept per sender, escape sender supplied names on the Metrics and Devices pages, and reorder Device Rules with a CSRF protected POST
@@ -16,14 +24,9 @@
 * issue#55: Keep the Stream poller and API Keys page working when a database query fails, treating the failed read as an empty list, except that an API Key refresh, receiver change or delete whose receivers cannot be read is refused and leaves the existing key and its receivers in place
 * issue#57: Restore the built-in providers on MySQL 8 without replacing custom providers, and keep their enabled state when they are refreshed
 * issue#60: Take the upgrade, Device creation and Dashboard snapshot locks in Cacti's process registry so they hold across the nodes of a Galera cluster
-* issue#64: Keep both receiver services running when they check the database connection after five minutes
-* issue#65: Keep the loaded receiver when a reload finds no row for it, redirect the Receivers page with a numeric id only, show names quoted in page messages as text escaped once on every supported Cacti, and end the form validation patterns with \z so a trailing newline fails
 * feature#36: Receive Telegraf, collectd, StatsD, Tasmota, Shelly, Zigbee2MQTT, ESPHome, Sparkplug B and Cisco model-driven telemetry over HTTP/HTTPS, MQTT, AMQP and UDP, create Devices with Device Rules, create graphs from the data that arrives, and write the values through Boost, Device status and thold
 * feature#39: Add a Receiver Authentication Method (None, API Key, or User Name and Password), API Keys for MQTT receivers, and read-only built-in Providers
 * feature#42: Add the Telegraf MariaDB/MySQL Server Device Template with about forty MariaDB and MySQL graphs
-* feature#72: Add about 130 MariaDB and MySQL detail graphs to the Telegraf MariaDB/MySQL Server Device Template, in 27 data queries by subject, so nearly every SHOW GLOBAL STATUS value Telegraf sends is graphed, and catalogue those values
-* issue#72: Write an unknown value to Boost for each item of a Stream data source that a batch has no value for, so RRDtool no longer refuses every update of a data source whose graphs use a field the sender does not report
-* issue#72: Copy new and changed Stream Data Query files into Cacti and import new and changed Device Templates in the background on upgrade, as an install does
 * feature#44: Add Stream Availability on the Device form, the All Metrics page with Ignore, the API Keys page, status pills and a reordered Data Streams menu
 * feature#51: Add the Data Streams Dashboard on Cacti's Card API with status, coverage, health and trend cards, filtered by Provider and Timespan
 * feature#53: Register the Dashboard cards as Intropage panels, list only the providers in use, and wait for the new plugin code to load before running the upgrade
