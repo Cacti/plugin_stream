@@ -7,6 +7,7 @@
 * feature#72: Add about 130 MariaDB and MySQL detail graphs to the Telegraf MariaDB/MySQL Server Device Template, in 27 data queries by subject, so nearly every SHOW GLOBAL STATUS value Telegraf sends is graphed, and catalogue those values
 * issue#72: Write an unknown value to Boost for each item of a Stream data source that a batch has no value for, so RRDtool no longer refuses every update of a data source whose graphs use a field the sender does not report
 * issue#72: Copy new and changed Stream Data Query files into Cacti and import new and changed Device Templates in the background on upgrade, as an install does
+* issue#73: Run the upgrade on installs recorded at 1.3, so they receive the Data Queries and Device Templates added since
 
 --- 1.3 ---
 
