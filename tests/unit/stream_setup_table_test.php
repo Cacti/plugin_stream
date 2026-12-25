@@ -392,7 +392,17 @@ it('records each template it imports, and imports only the pending ones after an
 			->and($background[0]['args'])->toContain('--pending')
 			->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('importing 1 new or changed Device Templates in the background: cacti_host_template_telegraf_mariadbmysql_server.xml');
 
+		// The import it started, or one an install started, is still running: no second import
+		expect($GLOBALS['__test_config']['stream_template_import'])->toBeGreaterThan(time() - 5);
+
+		$GLOBALS['__test_db_calls'] = array();
+
+		stream_upgrade_resources();
+
+		expect(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'exec_background'))->toBeEmpty();
+
 		// Nothing pending, nothing started
+		$GLOBALS['__test_config']['stream_template_import'] = '';
 		$GLOBALS['__test_config']['stream_template_md5_telegraf_mariadbmysql_server'] = md5_file($mysql);
 		$GLOBALS['__test_db_calls'] = array();
 

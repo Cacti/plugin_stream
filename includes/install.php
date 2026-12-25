@@ -236,6 +236,9 @@ function stream_import_templates_start(bool $pending = false): bool {
 		return false;
 	}
 
+	// Until stream_import_templates.php clears it, an upgrade leaves the templates to the import already running
+	set_config_option('stream_template_import', time());
+
 	exec_background($php, '-q ' . escapeshellarg($config['base_path'] . '/plugins/stream/stream_import_templates.php') . ($pending ? ' --pending' : ''));
 
 	return true;
@@ -292,6 +295,11 @@ function stream_upgrade_resources(): void {
 	$pending = stream_templates_pending();
 
 	if (!cacti_sizeof($pending)) {
+		return;
+	}
+
+	// An import started within the hour, such as the one an install starts, imports them or has them recorded
+	if ((int) read_config_option('stream_template_import', true) > time() - 3600) {
 		return;
 	}
 

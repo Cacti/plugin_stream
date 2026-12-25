@@ -48,6 +48,8 @@ $result = stream_import_templates(read_config_option('path_php_binary') ?: PHP_B
 
 unregister_process('stream', 'import_templates', 0);
 
+set_config_option('stream_template_import', '');
+
 $message = sprintf('STREAM IMPORT: Time:%0.2f Imported:%d Failed:%d', microtime(true) - $start, cacti_sizeof($result['imported']), cacti_sizeof($result['failed']));
 
 cacti_log($message, false, 'SYSTEM');
