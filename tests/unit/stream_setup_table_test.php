@@ -304,6 +304,118 @@ it('imports the Device Templates in the background after an install, or says how
 	expect($background)->toHaveCount(2)
 		->and($background[0]['args'])->toContain('stream_import_templates.php');
 });
+
+it('finds the Device Templates an upgrade has to import: new, changed, or missing from Cacti', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$dir = sys_get_temp_dir() . '/stream_templates_' . getmypid();
+	@mkdir($dir);
+
+	$present = '00010391f4455bc27c25f8e1dd243834e4397e';
+	$absent  = '0001036d0bd7f7b37bc8b28ddc1f9b4b3b2c3c';
+	$object  = fn ($hash, $body = '') => "\t<hash_$hash>\n$body\t</hash_$hash>\n";
+	$files   = array(
+		'recorded'  => '<cacti>' . "\n" . $object($present) . '</cacti>',
+		'changed'   => '<cacti>' . "\n" . $object($present) . $object('02' . substr($present, 2)) . '</cacti>',
+		// A graph item listed in <items> carries hash_00 too, but is not a Graph Template
+		'unrecorded_present' => '<cacti>' . "\n" . $object($present, "\t\t<items>hash_$absent</items>\n") . $object('030103' . str_repeat('a', 32)) . '</cacti>',
+		'unrecorded_missing' => '<cacti>' . "\n" . $object($present) . $object($absent) . '</cacti>',
+	);
+
+	foreach ($files as $name => $xml) {
+		file_put_contents("$dir/cacti_host_template_$name.xml", $xml);
+	}
+
+	$GLOBALS['__test_config'] = array(
+		'stream_template_md5_recorded' => md5($files['recorded']),
+		'stream_template_md5_changed'  => md5('the file as it was'),
+	);
+
+	// Cacti has the Graph Template of $present and the Device Template, but not that of $absent
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM (graph_templates|host_template)\s+WHERE hash IN/', function ($sql, $params) {
+			return array_map(fn ($hash) => array('hash' => $hash), array_values(array_intersect($params, array('91f4455bc27c25f8e1dd243834e4397e'))));
+		}),
+	);
+
+	try {
+		expect(array_map('basename', stream_templates_pending($dir)))->toBe(array(
+			'cacti_host_template_changed.xml',
+			'cacti_host_template_unrecorded_missing.xml',
+		));
+
+		// A template Cacti already has is recorded, so a later change to it is found by its checksum
+		expect($GLOBALS['__test_config']['stream_template_md5_unrecorded_present'])->toBe(md5($files['unrecorded_present']))
+			->and($GLOBALS['__test_config'])->not->toHaveKey('stream_template_md5_unrecorded_missing');
+	} finally {
+		array_map('unlink', glob($dir . '/*.xml') ?: array());
+		@rmdir($dir);
+	}
+});
+
+it('records each template it imports, and imports only the pending ones after an upgrade', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$base  = sys_get_temp_dir() . '/stream_cacti_up_' . getmypid();
+	$saved = $GLOBALS['config']['base_path'];
+	$file  = realpath(__DIR__ . '/../../templates/cacti_host_template_esphome_node.xml');
+
+	@mkdir($base . '/cli', 0755, true);
+	file_put_contents($base . '/cli/import_template.php', '<?php exit(0);');
+
+	$GLOBALS['config']['base_path'] = $base;
+	$GLOBALS['__test_config']       = array();
+
+	try {
+		expect(stream_import_templates(PHP_BINARY, array($file))['imported'])->toBe(array('cacti_host_template_esphome_node.xml'))
+			->and($GLOBALS['__test_config']['stream_template_md5_esphome_node'])->toBe(md5_file($file));
+
+		// Every shipped template recorded but one, which changed since it was imported
+		$GLOBALS['__test_config'] = array('path_php_binary' => PHP_BINARY);
+
+		foreach (stream_template_files() as $template) {
+			$GLOBALS['__test_config'][stream_template_setting($template)] = md5_file($template);
+		}
+
+		$mysql = realpath(__DIR__ . '/../../templates/cacti_host_template_telegraf_mariadbmysql_server.xml');
+
+		$GLOBALS['__test_config']['stream_template_md5_telegraf_mariadbmysql_server'] = md5('the previous release');
+		$GLOBALS['__test_db_calls'] = array();
+		$GLOBALS['__test_cacti_log'] = array();
+
+		stream_upgrade_resources();
+
+		$background = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'exec_background'));
+
+		expect($background)->toHaveCount(1)
+			->and($background[0]['args'])->toContain('stream_import_templates.php')
+			->and($background[0]['args'])->toContain('--pending')
+			->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('importing 1 new or changed Device Templates in the background: cacti_host_template_telegraf_mariadbmysql_server.xml');
+
+		// The import it started, or one an install started, is still running: no second import
+		expect($GLOBALS['__test_config']['stream_template_import'])->toBeGreaterThan(time() - 5);
+
+		$GLOBALS['__test_db_calls'] = array();
+
+		stream_upgrade_resources();
+
+		expect(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'exec_background'))->toBeEmpty();
+
+		// Nothing pending, nothing started
+		$GLOBALS['__test_config']['stream_template_import'] = '';
+		$GLOBALS['__test_config']['stream_template_md5_telegraf_mariadbmysql_server'] = md5_file($mysql);
+		$GLOBALS['__test_db_calls'] = array();
+
+		stream_upgrade_resources();
+
+		expect(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'exec_background'))->toBeEmpty();
+	} finally {
+		$GLOBALS['config']['base_path'] = $saved;
+		@unlink($base . '/cli/import_template.php');
+		@rmdir($base . '/cli');
+		@rmdir($base);
+	}
+});
 it('refreshes existing providers by hash without changing their enabled state', function () {
 	stream_test_set_db_fetch_cell_prepared_return(40);
 

@@ -186,6 +186,30 @@ it('keeps the sample scale of user named metrics whose name matches a catalogue 
 	expect(array_column(array_merge(...array_values($map)), 'scale', 'local_data_id'))->toBe(array(61 => null));
 });
 
+it('writes an unknown value for each item of a data source that a batch has no value for', function () {
+	// A MariaDB status variable such as com_multi is only sent by some server versions
+	$map = stream_build_data_source_map(7, array(),
+		array(
+			array('local_data_id' => 71, 'snmp_query_id' => 6, 'snmp_index' => '127.0.0.1:3306', 'data_source_name' => 'com_kill', 'data_source_type_id' => 3),
+			array('local_data_id' => 71, 'snmp_query_id' => 6, 'snmp_index' => '127.0.0.1:3306', 'data_source_name' => 'com_multi', 'data_source_type_id' => 3),
+			array('local_data_id' => 72, 'snmp_query_id' => 6, 'snmp_index' => '127.0.0.1:3306', 'data_source_name' => 'com_do', 'data_source_type_id' => 3),
+		),
+		array(6 => array('provider' => 'telegraf', 'catalogue' => 'telegraf', 'class' => 'mysql', 'index_source' => 'class_index')));
+
+	$saves  = array(stream_test_save(901, 'mysql', '127.0.0.1:3306', 'com_kill', 4));
+	$lookup = fn ($host_id) => $map;
+	$time   = stream_test_boost_time();
+
+	// Data source 72 got no value at all, so it is left for the silent data source check
+	expect(stream_boost_unknown_rows(stream_boost_rows($saves, $lookup), $saves, $lookup))->toBe(array(
+		array('local_data_id' => 71, 'rrd_name' => 'com_multi', 'time' => $time, 'output' => 'U'),
+	));
+
+	$saves[] = stream_test_save(901, 'mysql', '127.0.0.1:3306', 'com_multi', 0);
+
+	expect(stream_boost_unknown_rows(stream_boost_rows($saves, $lookup), $saves, $lookup))->toBe(array());
+});
+
 it('leaves out collectd rates meant for counting data sources', function () {
 	$map   = stream_test_boost_map();
 	$saves = array(stream_test_save(902, 'interface', 'eth0', 'if_octets_rx', 812.4, 'gauge'));

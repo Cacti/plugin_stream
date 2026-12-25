@@ -1,0 +1,65 @@
+<interface>
+	<name>Telegraf - MySQL Galera Node</name>
+	<description>The MySQL Galera Node that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<wsrep_connected>
+			<name>wsrep_connected</name>
+			<direction>output</direction>
+			<query_name>wsrep_connected</query_name>
+		</wsrep_connected>
+		<wsrep_ready>
+			<name>wsrep_ready</name>
+			<direction>output</direction>
+			<query_name>wsrep_ready</query_name>
+		</wsrep_ready>
+		<wsrep>
+			<name>wsrep</name>
+			<direction>output</direction>
+			<query_name>wsrep</query_name>
+		</wsrep>
+		<wsrep_local_index>
+			<name>wsrep_local_index</name>
+			<direction>output</direction>
+			<query_name>wsrep_local_index</query_name>
+		</wsrep_local_index>
+		<wsrep_thread_count>
+			<name>wsrep_thread_count</name>
+			<direction>output</direction>
+			<query_name>wsrep_thread_count</query_name>
+		</wsrep_thread_count>
+		<wsrep_applier_thread_count>
+			<name>wsrep_applier_thread_count</name>
+			<direction>output</direction>
+			<query_name>wsrep_applier_thread_count</query_name>
+		</wsrep_applier_thread_count>
+		<wsrep_rollbacker_thread_count>
+			<name>wsrep_rollbacker_thread_count</name>
+			<direction>output</direction>
+			<query_name>wsrep_rollbacker_thread_count</query_name>
+		</wsrep_rollbacker_thread_count>
+		<wsrep_local_bf_aborts>
+			<name>wsrep_local_bf_aborts</name>
+			<direction>output</direction>
+			<query_name>wsrep_local_bf_aborts</query_name>
+		</wsrep_local_bf_aborts>
+		<wsrep_cluster_conf_id>
+			<name>Galera membership changes since the cluster started</name>
+			<direction>output</direction>
+			<query_name>wsrep_cluster_conf_id</query_name>
+		</wsrep_cluster_conf_id>
+	</fields>
+</interface>

@@ -85,21 +85,24 @@ function stream_import_profile_id(): int {
 }
 
 /**
- * Imports every Device Template the plugin ships, one file at a time, with
- * Cacti's own import_template.php.  Run by stream_import_templates.php in
- * the background after the plugin is installed.
+ * Imports Device Templates the plugin ships, one file at a time, with
+ * Cacti's own import_template.php, and records each file imported so an
+ * upgrade knows which ones are new or changed.  Run by
+ * stream_import_templates.php in the background after the plugin is
+ * installed or upgraded.
  *
- * @param string $php The PHP binary.
+ * @param string     $php   The PHP binary.
+ * @param array|null $files The template files, or null for all of them.
  *
  * @return array 'imported' and 'failed', the file names.
  */
-function stream_import_templates(string $php): array {
+function stream_import_templates(string $php, ?array $files = null): array {
 	global $config;
 
 	$profile = stream_import_profile_id();
 	$result  = array('imported' => array(), 'failed' => array());
 
-	foreach (glob(dirname(__DIR__) . '/templates/cacti_host_template_*.xml') ?: array() as $file) {
+	foreach ($files ?? stream_template_files() as $file) {
 		$command = escapeshellarg($php) . ' -q ' . escapeshellarg($config['base_path'] . '/cli/import_template.php') .
 			' --filename=' . escapeshellarg($file) .
 			($profile > 0 ? ' --profile-id=' . $profile : ' --with-profile');
@@ -111,6 +114,8 @@ function stream_import_templates(string $php): array {
 
 		if ($code == 0) {
 			$result['imported'][] = basename($file);
+
+			set_config_option(stream_template_setting($file), md5_file($file));
 		} else {
 			$result['failed'][] = basename($file);
 
@@ -122,12 +127,107 @@ function stream_import_templates(string $php): array {
 }
 
 /**
+ * The Device Template files the plugin ships.
+ *
+ * @param string $dir The templates directory, the plugin's by default.
+ *
+ * @return array The paths.
+ */
+function stream_template_files(string $dir = ''): array {
+	return glob(($dir != '' ? $dir : dirname(__DIR__) . '/templates') . '/cacti_host_template_*.xml') ?: array();
+}
+
+/**
+ * The setting that holds the checksum of a template file last imported.
+ *
+ * @param string $file The template file.
+ *
+ * @return string The setting name.
+ */
+function stream_template_setting(string $file): string {
+	return 'stream_template_md5_' . preg_replace('/^cacti_host_template_|\.xml$/', '', basename($file));
+}
+
+/**
+ * Tells whether Cacti lacks any Device, Graph or Data Template, Data Query
+ * or CDEF of a template file, by the hashes the file gives them.
+ *
+ * @param string $file The template file.
+ *
+ * @return bool True when one is missing.
+ */
+function stream_template_missing(string $file): bool {
+	$tables = array('00' => 'graph_templates', '01' => 'data_template', '02' => 'host_template', '04' => 'snmp_query', '05' => 'cdef');
+
+	// The objects the file defines are its top level elements; <items> lists of graph items also use hash_00
+	preg_match_all('/^\t<hash_(0[0-5])[0-9]{4}([0-9a-f]{32})>/m', (string) file_get_contents($file), $matches, PREG_SET_ORDER);
+
+	$wanted = array();
+
+	foreach ($matches as $match) {
+		if (isset($tables[$match[1]])) {
+			$wanted[$match[1]][$match[2]] = true;
+		}
+	}
+
+	foreach ($wanted as $code => $hashes) {
+		$hashes = array_keys($hashes);
+		$found  = db_fetch_assoc_prepared('SELECT hash
+			FROM ' . $tables[$code] . '
+			WHERE hash IN (' . implode(', ', array_fill(0, cacti_sizeof($hashes), '?')) . ')',
+			$hashes);
+
+		if (cacti_sizeof(array_diff($hashes, array_column(is_array($found) ? $found : array(), 'hash')))) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * The template files an upgrade has to import: those new or changed since
+ * they were last imported.  A file never recorded, as on installs from
+ * before files were recorded, is imported only when Cacti lacks one of its
+ * templates, so templates an administrator changed are not replaced
+ * without need; the others are recorded as imported.
+ *
+ * @param string $dir The templates directory, the plugin's by default.
+ *
+ * @return array The paths.
+ */
+function stream_templates_pending(string $dir = ''): array {
+	$pending = array();
+
+	foreach (stream_template_files($dir) as $file) {
+		$md5      = md5_file($file);
+		$recorded = read_config_option(stream_template_setting($file), true);
+
+		if ($recorded == $md5) {
+			continue;
+		}
+
+		if ($recorded == '' && !stream_template_missing($file)) {
+			set_config_option(stream_template_setting($file), $md5);
+
+			continue;
+		}
+
+		$pending[] = $file;
+	}
+
+	return $pending;
+}
+
+/**
  * Starts importing the Device Templates in the background, as importing all
  * of them takes longer than a page should.
  *
+ * @param bool $pending True to import only the new or changed templates.
+ *
  * @return bool False when Cacti's PHP binary is not set.
  */
-function stream_import_templates_start(): bool {
+function stream_import_templates_start(bool $pending = false): bool {
 	global $config;
 
 	$php = read_config_option('path_php_binary');
@@ -136,9 +236,32 @@ function stream_import_templates_start(): bool {
 		return false;
 	}
 
-	exec_background($php, '-q ' . escapeshellarg($config['base_path'] . '/plugins/stream/stream_import_templates.php'));
+	// Until stream_import_templates.php clears it, an upgrade leaves the templates to the import already running
+	set_config_option('stream_template_import', time());
+
+	exec_background($php, '-q ' . escapeshellarg($config['base_path'] . '/plugins/stream/stream_import_templates.php') . ($pending ? ' --pending' : ''));
 
 	return true;
+}
+
+/**
+ * Copies the Stream Data Query files into Cacti's resource directory,
+ * telling the administrator when they cannot be copied.
+ *
+ * @return void
+ */
+function stream_install_query_files(): void {
+	global $config;
+
+	$queries = stream_install_queries($config['base_path'] . '/plugins/stream/resource/stream_queries', $config['base_path'] . '/resource/stream_queries');
+
+	if ($queries['error'] != '') {
+		cacti_log('WARNING: Stream could not copy its Stream Data Query files: ' . $queries['error'], false, 'STREAM');
+
+		raise_message('stream_queries', stream_message_text(__('The Stream Data Query files could not be copied to Cacti\'s resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes.', $queries['error'], 'stream')), MESSAGE_LEVEL_WARN);
+	} elseif ($queries['copied'] > 0) {
+		cacti_log(sprintf('NOTE: Stream copied %d Stream Data Query files to resource/stream_queries', $queries['copied']), false, 'STREAM');
+	}
 }
 
 /**
@@ -149,19 +272,44 @@ function stream_import_templates_start(): bool {
  * @return void
  */
 function stream_install_resources(): void {
-	global $config;
-
-	$queries = stream_install_queries($config['base_path'] . '/plugins/stream/resource/stream_queries', $config['base_path'] . '/resource/stream_queries');
-
-	if ($queries['error'] != '') {
-		cacti_log('WARNING: Stream could not copy its Stream Data Query files: ' . $queries['error'], false, 'STREAM');
-
-		raise_message('stream_queries', stream_message_text(__('The Stream Data Query files could not be copied to Cacti\'s resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes.', $queries['error'], 'stream')), MESSAGE_LEVEL_WARN);
-	}
+	stream_install_query_files();
 
 	if (stream_import_templates_start()) {
 		raise_message('stream_import', __('The Stream Device Templates are being imported in the background.  They appear under Templates > Device in a few minutes, and the Cacti log tells when the import ends.', 'stream'), MESSAGE_LEVEL_INFO);
 	} else {
 		raise_message('stream_import', __('The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes.', 'stream'), MESSAGE_LEVEL_WARN);
+	}
+}
+
+/**
+ * Brings an upgraded install's resources up to date: copies new and changed
+ * Stream Data Query files into Cacti and imports, in the background, the
+ * Device Templates that are new or changed.  The Stream poller then
+ * associates their Graph Templates and creates the graphs.
+ *
+ * @return void
+ */
+function stream_upgrade_resources(): void {
+	stream_install_query_files();
+
+	$pending = stream_templates_pending();
+
+	if (!cacti_sizeof($pending)) {
+		return;
+	}
+
+	// An import started within the hour, such as the one an install starts, imports them or has them recorded
+	if ((int) read_config_option('stream_template_import', true) > time() - 3600) {
+		return;
+	}
+
+	$names = implode(', ', array_map('basename', $pending));
+
+	if (stream_import_templates_start(true)) {
+		cacti_log(sprintf('NOTE: Stream is importing %d new or changed Device Templates in the background: %s', cacti_sizeof($pending), $names), false, 'STREAM');
+	} else {
+		cacti_log(sprintf('WARNING: Stream could not import its new or changed Device Templates (%s), as the PHP Binary Path is not set', $names), false, 'STREAM');
+
+		raise_message('stream_import', __('The new or changed Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes.', 'stream'), MESSAGE_LEVEL_WARN);
 	}
 }

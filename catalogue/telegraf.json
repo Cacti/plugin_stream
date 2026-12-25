@@ -46079,6 +46079,15 @@
           "inferred": false
         },
         {
+          "field": "aborted_connects_preauth",
+          "ds_name": "aborted_cnncts_prth",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "access_denied_errors",
           "ds_name": "access_denied_err",
           "type": "DERIVE",
@@ -46086,6 +46095,132 @@
           "min": 0,
           "max": null,
           "description": "Connections and statements refused for missing privileges (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "acl_column_grants",
+          "ds_name": "acl_column_grants",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_database_grants",
+          "ds_name": "acl_database_grants",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_function_grants",
+          "ds_name": "acl_function_grants",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_package_body_grants",
+          "ds_name": "acl_pckg_bdy_grnts",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_package_spec_grants",
+          "ds_name": "acl_pckg_spc_grnts",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_procedure_grants",
+          "ds_name": "acl_procedure_grnts",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_proxy_users",
+          "ds_name": "acl_proxy_users",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_role_grants",
+          "ds_name": "acl_role_grants",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_roles",
+          "ds_name": "acl_roles",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_table_grants",
+          "ds_name": "acl_table_grants",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "acl_users",
+          "ds_name": "acl_users",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "aria_pagecache_blocks_not_flushed",
+          "ds_name": "ar_pgcc_blk_not_fls",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "aria_pagecache_blocks_unused",
+          "ds_name": "aria_pgcch_blk_unsd",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "aria_pagecache_blocks_used",
+          "ds_name": "aria_pgcch_blk_usd",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
           "inferred": false
         },
         {
@@ -46129,6 +46264,15 @@
           "inferred": false
         },
         {
+          "field": "aria_transaction_log_syncs",
+          "ds_name": "aria_txn_log_syncs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "binary_files_count",
           "ds_name": "binary_files_count",
           "type": "GAUGE",
@@ -46143,6 +46287,146 @@
           "type": "GAUGE",
           "unit": "bytes",
           "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_bytes_written",
+          "ds_name": "binlog_b_written",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_cache_disk_use",
+          "ds_name": "binlog_c_disk_use",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_cache_use",
+          "ds_name": "binlog_cache_use",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_commits",
+          "ds_name": "binlog_commits",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_disk_use",
+          "ds_name": "binlog_disk_use",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_group_commit_trigger_count",
+          "ds_name": "bnl_grp_cmm_trg_cnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_group_commit_trigger_lock_wait",
+          "ds_name": "bnl_grp_cm_tr_lc_wt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_group_commit_trigger_timeout",
+          "ds_name": "bnl_grp_cmm_trg_tmt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_group_commits",
+          "ds_name": "binlog_group_cmmts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_gtid_index_hit",
+          "ds_name": "binlog_gtid_idx_hit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_gtid_index_miss",
+          "ds_name": "binlog_gtid_idx_mss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_snapshot_position",
+          "ds_name": "binlog_snpsht_pstn",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_stmt_cache_disk_use",
+          "ds_name": "bnlg_stmt_c_dsk_use",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "binlog_stmt_cache_use",
+          "ds_name": "binlog_stmt_c_use",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "busy_time",
+          "ds_name": "busy_time",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
           "min": 0,
           "max": null,
           "inferred": false
@@ -46168,8 +46452,170 @@
           "inferred": false
         },
         {
+          "field": "column_compressions",
+          "ds_name": "column_compressions",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "column_decompressions",
+          "ds_name": "column_dcmprssns",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_admin_commands",
+          "ds_name": "com_admin_commands",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_db",
+          "ds_name": "com_alter_db",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_db_upgrade",
+          "ds_name": "com_alter_db_upgrd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_event",
+          "ds_name": "com_alter_event",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_function",
+          "ds_name": "com_alter_function",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_procedure",
+          "ds_name": "com_alter_procedure",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_sequence",
+          "ds_name": "com_alter_sequence",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_server",
+          "ds_name": "com_alter_server",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_table",
+          "ds_name": "com_alter_table",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_tablespace",
+          "ds_name": "com_alter_tblspc",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_alter_user",
+          "ds_name": "com_alter_user",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_analyze",
+          "ds_name": "com_analyze",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_assign_to_keycache",
+          "ds_name": "com_assign_to_kycch",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_backup",
+          "ds_name": "com_backup",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_backup_lock",
+          "ds_name": "com_backup_lock",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_begin",
           "ds_name": "com_begin",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_binlog",
+          "ds_name": "com_binlog",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46186,8 +46632,206 @@
           "inferred": false
         },
         {
+          "field": "com_change_db",
+          "ds_name": "com_change_db",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_change_master",
+          "ds_name": "com_change_master",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_check",
+          "ds_name": "com_check",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_checksum",
+          "ds_name": "com_checksum",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_commit",
           "ds_name": "com_commit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_compound_sql",
+          "ds_name": "com_compound_sql",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_db",
+          "ds_name": "com_create_db",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_event",
+          "ds_name": "com_create_event",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_function",
+          "ds_name": "com_create_function",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_index",
+          "ds_name": "com_create_index",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_package",
+          "ds_name": "com_create_package",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_package_body",
+          "ds_name": "com_create_pckg_bdy",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_procedure",
+          "ds_name": "com_create_prcdr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_role",
+          "ds_name": "com_create_role",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_sequence",
+          "ds_name": "com_create_sequence",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_server",
+          "ds_name": "com_create_server",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_table",
+          "ds_name": "com_create_table",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_temporary_table",
+          "ds_name": "com_crt_tmprry_tbl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_trigger",
+          "ds_name": "com_create_trigger",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_udf",
+          "ds_name": "com_create_udf",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_user",
+          "ds_name": "com_create_user",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_create_view",
+          "ds_name": "com_create_view",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_dealloc_sql",
+          "ds_name": "com_dealloc_sql",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46213,6 +46857,249 @@
           "inferred": false
         },
         {
+          "field": "com_do",
+          "ds_name": "com_do",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_db",
+          "ds_name": "com_drop_db",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_event",
+          "ds_name": "com_drop_event",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_function",
+          "ds_name": "com_drop_function",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_index",
+          "ds_name": "com_drop_index",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_package",
+          "ds_name": "com_drop_package",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_package_body",
+          "ds_name": "com_drop_pckg_bdy",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_procedure",
+          "ds_name": "com_drop_procedure",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_role",
+          "ds_name": "com_drop_role",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_sequence",
+          "ds_name": "com_drop_sequence",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_server",
+          "ds_name": "com_drop_server",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_table",
+          "ds_name": "com_drop_table",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_temporary_table",
+          "ds_name": "com_drop_tmprry_tbl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_trigger",
+          "ds_name": "com_drop_trigger",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_user",
+          "ds_name": "com_drop_user",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_drop_view",
+          "ds_name": "com_drop_view",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_empty_query",
+          "ds_name": "com_empty_query",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_execute_immediate",
+          "ds_name": "com_execute_immdt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_execute_sql",
+          "ds_name": "com_execute_sql",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_flush",
+          "ds_name": "com_flush",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_get_diagnostics",
+          "ds_name": "com_get_diagnostics",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_grant",
+          "ds_name": "com_grant",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_grant_role",
+          "ds_name": "com_grant_role",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_ha_close",
+          "ds_name": "com_ha_close",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_ha_open",
+          "ds_name": "com_ha_open",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_ha_read",
+          "ds_name": "com_ha_read",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_help",
+          "ds_name": "com_help",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_insert",
           "ds_name": "com_insert",
           "type": "DERIVE",
@@ -46231,8 +47118,125 @@
           "inferred": false
         },
         {
+          "field": "com_install_plugin",
+          "ds_name": "com_install_plugin",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_kill",
+          "ds_name": "com_kill",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_load",
           "ds_name": "com_load",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_lock_tables",
+          "ds_name": "com_lock_tables",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_multi",
+          "ds_name": "com_multi",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_optimize",
+          "ds_name": "com_optimize",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_preload_keys",
+          "ds_name": "com_preload_keys",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_prepare_sql",
+          "ds_name": "com_prepare_sql",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_purge",
+          "ds_name": "com_purge",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_purge_before_date",
+          "ds_name": "com_purge_before_dt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_release_savepoint",
+          "ds_name": "com_release_svpnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_rename_table",
+          "ds_name": "com_rename_table",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_rename_user",
+          "ds_name": "com_rename_user",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_repair",
+          "ds_name": "com_repair",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46258,6 +47262,51 @@
           "inferred": false
         },
         {
+          "field": "com_reset",
+          "ds_name": "com_reset",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_resignal",
+          "ds_name": "com_resignal",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_revoke",
+          "ds_name": "com_revoke",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_revoke_all",
+          "ds_name": "com_revoke_all",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_revoke_role",
+          "ds_name": "com_revoke_role",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_rollback",
           "ds_name": "com_rollback",
           "type": "DERIVE",
@@ -46267,8 +47316,512 @@
           "inferred": false
         },
         {
+          "field": "com_rollback_to_savepoint",
+          "ds_name": "com_rllbck_to_svpnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_savepoint",
+          "ds_name": "com_savepoint",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_select",
           "ds_name": "com_select",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_set_option",
+          "ds_name": "com_set_option",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_analyze",
+          "ds_name": "com_show_analyze",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_authors",
+          "ds_name": "com_show_authors",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_binlog_events",
+          "ds_name": "com_show_bnlg_evnts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_binlog_status",
+          "ds_name": "com_show_binlog_st",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_binlogs",
+          "ds_name": "com_show_binlogs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_charsets",
+          "ds_name": "com_show_charsets",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_collations",
+          "ds_name": "com_show_collations",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_contributors",
+          "ds_name": "com_show_cntrbtrs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_db",
+          "ds_name": "com_show_create_db",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_event",
+          "ds_name": "com_show_crt_evnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_func",
+          "ds_name": "com_show_create_fnc",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_package",
+          "ds_name": "com_show_crt_pckg",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_package_body",
+          "ds_name": "com_shw_crt_pck_bdy",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_proc",
+          "ds_name": "com_show_create_prc",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_server",
+          "ds_name": "com_show_create_srv",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_table",
+          "ds_name": "com_show_create_tbl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_trigger",
+          "ds_name": "com_show_crt_trggr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_create_user",
+          "ds_name": "com_show_create_usr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_databases",
+          "ds_name": "com_show_databases",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_engine_logs",
+          "ds_name": "com_show_engine_lgs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_engine_mutex",
+          "ds_name": "com_show_engine_mtx",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_engine_status",
+          "ds_name": "com_show_engine_st",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_errors",
+          "ds_name": "com_show_errors",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_events",
+          "ds_name": "com_show_events",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_explain",
+          "ds_name": "com_show_explain",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_fields",
+          "ds_name": "com_show_fields",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_function_status",
+          "ds_name": "com_show_fnctn_st",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_generic",
+          "ds_name": "com_show_generic",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_grants",
+          "ds_name": "com_show_grants",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_keys",
+          "ds_name": "com_show_keys",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_open_tables",
+          "ds_name": "com_show_open_tbls",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_package_body_status",
+          "ds_name": "com_shw_pckg_bdy_st",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_package_status",
+          "ds_name": "com_show_package_st",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_plugins",
+          "ds_name": "com_show_plugins",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_privileges",
+          "ds_name": "com_show_privileges",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_procedure_status",
+          "ds_name": "com_show_prcdr_st",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_processlist",
+          "ds_name": "com_show_prcsslst",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_profile",
+          "ds_name": "com_show_profile",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_profiles",
+          "ds_name": "com_show_profiles",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_relaylog_events",
+          "ds_name": "com_shw_rlylg_evnts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_slave_hosts",
+          "ds_name": "com_show_slave_hsts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_slave_status",
+          "ds_name": "com_show_slave_st",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_status",
+          "ds_name": "com_show_status",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_storage_engines",
+          "ds_name": "com_show_stor_engns",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_table_status",
+          "ds_name": "com_show_table_st",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_tables",
+          "ds_name": "com_show_tables",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_triggers",
+          "ds_name": "com_show_triggers",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_variables",
+          "ds_name": "com_show_variables",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_show_warnings",
+          "ds_name": "com_show_warnings",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_shutdown",
+          "ds_name": "com_shutdown",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_signal",
+          "ds_name": "com_signal",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_start_all_slaves",
+          "ds_name": "com_start_all_slvs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_start_slave",
+          "ds_name": "com_start_slave",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46294,8 +47847,89 @@
           "inferred": false
         },
         {
+          "field": "com_stmt_fetch",
+          "ds_name": "com_stmt_fetch",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "com_stmt_prepare",
           "ds_name": "com_stmt_prepare",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_stmt_reprepare",
+          "ds_name": "com_stmt_reprepare",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_stmt_reset",
+          "ds_name": "com_stmt_reset",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_stmt_send_long_data",
+          "ds_name": "com_stmt_snd_lng_dt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_stop_all_slaves",
+          "ds_name": "com_stop_all_slaves",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_stop_slave",
+          "ds_name": "com_stop_slave",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_truncate",
+          "ds_name": "com_truncate",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_uninstall_plugin",
+          "ds_name": "com_uninstall_plgn",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_unlock_tables",
+          "ds_name": "com_unlock_tables",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46314,6 +47948,69 @@
         {
           "field": "com_update_multi",
           "ds_name": "com_update_multi",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_xa_commit",
+          "ds_name": "com_xa_commit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_xa_end",
+          "ds_name": "com_xa_end",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_xa_prepare",
+          "ds_name": "com_xa_prepare",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_xa_recover",
+          "ds_name": "com_xa_recover",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_xa_rollback",
+          "ds_name": "com_xa_rollback",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "com_xa_start",
+          "ds_name": "com_xa_start",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "connection_errors_accept",
+          "ds_name": "conn_errors_accept",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46341,6 +48038,33 @@
           "inferred": false
         },
         {
+          "field": "connection_errors_peer_address",
+          "ds_name": "conn_err_pr_addrss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "connection_errors_select",
+          "ds_name": "conn_errors_select",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "connection_errors_tcpwrap",
+          "ds_name": "conn_errors_tcpwrap",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "connections",
           "ds_name": "connections",
           "type": "DERIVE",
@@ -46348,6 +48072,17 @@
           "min": 0,
           "max": null,
           "description": "Connection attempts since start",
+          "inferred": false
+        },
+        {
+          "field": "cpu_time",
+          "ds_name": "cpu_time",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
           "inferred": false
         },
         {
@@ -46378,6 +48113,249 @@
           "inferred": false
         },
         {
+          "field": "delayed_errors",
+          "ds_name": "delayed_errors",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "delayed_insert_threads",
+          "ds_name": "delayed_insert_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "delayed_writes",
+          "ds_name": "delayed_writes",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "delete_scan",
+          "ds_name": "delete_scan",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "empty_queries",
+          "ds_name": "empty_queries",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "executed_events",
+          "ds_name": "executed_events",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "executed_triggers",
+          "ds_name": "executed_triggers",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_application_time_periods",
+          "ds_name": "ftr_applctn_t_prds",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_check_constraint",
+          "ds_name": "ftr_chck_cnstrnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_custom_aggregate_functions",
+          "ds_name": "ftr_cstm_aggrg_fnct",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_delay_key_write",
+          "ds_name": "feature_dly_key_wr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_dynamic_columns",
+          "ds_name": "feature_dynmc_clmns",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_fulltext",
+          "ds_name": "feature_fulltext",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_gis",
+          "ds_name": "feature_gis",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_insert_returning",
+          "ds_name": "feature_ins_rtrnng",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_into_outfile",
+          "ds_name": "feature_into_otfl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_into_variable",
+          "ds_name": "feature_into_vrbl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_invisible_columns",
+          "ds_name": "ftr_invsbl_clmns",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_json",
+          "ds_name": "feature_json",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_locale",
+          "ds_name": "feature_locale",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_subquery",
+          "ds_name": "feature_subquery",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_system_versioning",
+          "ds_name": "ftr_systm_vrsnng",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_timezone",
+          "ds_name": "feature_timezone",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_trigger",
+          "ds_name": "feature_trigger",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_vector_index",
+          "ds_name": "feature_vector_idx",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_window_functions",
+          "ds_name": "feature_wndw_fnctns",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "feature_xml",
+          "ds_name": "feature_xml",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "handler_commit",
           "ds_name": "handler_commit",
           "type": "DERIVE",
@@ -46389,6 +48367,69 @@
         {
           "field": "handler_delete",
           "ds_name": "handler_delete",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_discover",
+          "ds_name": "handler_discover",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_external_lock",
+          "ds_name": "handler_extrnl_lck",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_icp_attempts",
+          "ds_name": "handler_icp_attmpts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_icp_match",
+          "ds_name": "handler_icp_match",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_mrr_init",
+          "ds_name": "handler_mrr_init",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_mrr_key_refills",
+          "ds_name": "hndlr_mrr_key_rflls",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_mrr_rowid_refills",
+          "ds_name": "hndlr_mrr_rwd_rflls",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46450,8 +48491,26 @@
           "inferred": false
         },
         {
+          "field": "handler_read_retry",
+          "ds_name": "handler_read_retry",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "handler_read_rnd",
           "ds_name": "handler_read_rnd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_read_rnd_deleted",
+          "ds_name": "handler_rd_rnd_del",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46495,6 +48554,33 @@
           "inferred": false
         },
         {
+          "field": "handler_tmp_delete",
+          "ds_name": "handler_tmp_delete",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_tmp_update",
+          "ds_name": "handler_tmp_update",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "handler_tmp_write",
+          "ds_name": "handler_tmp_write",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "handler_update",
           "ds_name": "handler_update",
           "type": "DERIVE",
@@ -46506,6 +48592,172 @@
         {
           "field": "handler_write",
           "ds_name": "handler_write",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_adaptive_hash_hash_searches",
+          "ds_name": "inn_adp_hsh_hsh_src",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_adaptive_hash_non_hash_searches",
+          "ds_name": "inn_adp_hs_no_hs_sr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_adaptive_hash_pages_added",
+          "ds_name": "inn_adp_hsh_pgs_add",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_adaptive_hash_rows_added",
+          "ds_name": "inn_adp_hsh_rws_add",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_reads_pending",
+          "ds_name": "innodb_async_rd_pnd",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_reads_queue_size",
+          "ds_name": "inndb_async_rd_q_sz",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_reads_tasks_running",
+          "ds_name": "innd_asy_rd_tsk_rnn",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_reads_total_count",
+          "ds_name": "innd_asy_rd_tot_cnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_reads_total_enqueues",
+          "ds_name": "innd_asy_rd_tot_enq",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_reads_wait_slot_sec",
+          "ds_name": "inn_asy_rd_wt_sl_se",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_writes_pending",
+          "ds_name": "innodb_async_wr_pnd",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_writes_queue_size",
+          "ds_name": "inndb_async_wr_q_sz",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_writes_tasks_running",
+          "ds_name": "innd_asy_wr_tsk_rnn",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_writes_total_count",
+          "ds_name": "innd_asy_wr_tot_cnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_writes_total_enqueues",
+          "ds_name": "innd_asy_wr_tot_enq",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_async_writes_wait_slot_sec",
+          "ds_name": "inn_asy_wr_wt_sl_se",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_available_undo_logs",
+          "ds_name": "innodb_avl_und_lgs",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_background_log_sync",
+          "ds_name": "inndb_bckg_log_sync",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46533,6 +48785,15 @@
           "inferred": false
         },
         {
+          "field": "innodb_buffer_pool_load_incomplete",
+          "ds_name": "innd_buf_pl_ld_incm",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "innodb_buffer_pool_pages_data",
           "ds_name": "inndb_buf_pl_pgs_dt",
           "type": "GAUGE",
@@ -46551,9 +48812,81 @@
           "inferred": false
         },
         {
+          "field": "innodb_buffer_pool_pages_flushed",
+          "ds_name": "innd_buf_pl_pgs_fls",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "innodb_buffer_pool_pages_free",
           "ds_name": "inndb_buf_pl_pgs_fr",
           "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_buffer_pool_pages_lru_flushed",
+          "ds_name": "inn_buf_pl_pg_lr_fl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_buffer_pool_pages_lru_freed",
+          "ds_name": "inn_buf_pl_pg_lr_fr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_buffer_pool_pages_made_not_young",
+          "ds_name": "innBufPlPgsMdNotYng",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_buffer_pool_pages_made_young",
+          "ds_name": "inn_buf_pl_pg_md_yn",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_buffer_pool_pages_misc",
+          "ds_name": "innd_buf_pl_pgs_msc",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_buffer_pool_pages_old",
+          "ds_name": "innd_buf_pl_pgs_old",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_buffer_pool_pages_split",
+          "ds_name": "innd_buf_pl_pgs_spl",
+          "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46589,6 +48922,15 @@
           "inferred": false
         },
         {
+          "field": "innodb_buffer_pool_read_ahead_rnd",
+          "ds_name": "inn_buf_pl_rd_ah_rn",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "innodb_buffer_pool_read_requests",
           "ds_name": "inndb_buf_pl_rd_req",
           "type": "DERIVE",
@@ -46618,6 +48960,15 @@
         {
           "field": "innodb_buffer_pool_write_requests",
           "ds_name": "inndb_buf_pl_wr_req",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_bulk_operations",
+          "ds_name": "innodb_bulk_ops",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -46721,6 +49072,331 @@
           "inferred": false
         },
         {
+          "field": "innodb_dblwr_pages_written",
+          "ds_name": "innodb_dblwr_pgs_wr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_dblwr_writes",
+          "ds_name": "innodb_dblwr_writes",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_deadlocks",
+          "ds_name": "innodb_deadlocks",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_defragment_compression_failures",
+          "ds_name": "inndb_dfrgm_cmpr_fl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_defragment_count",
+          "ds_name": "innodb_dfrgmnt_cnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_defragment_failures",
+          "ds_name": "innodb_dfrgmnt_fl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_n_merge_blocks_decrypted",
+          "ds_name": "inn_enc_n_mrg_bl_dc",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_n_merge_blocks_encrypted",
+          "ds_name": "inn_enc_n_mrg_bl_en",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_n_rowlog_blocks_decrypted",
+          "ds_name": "inn_enc_n_rwl_bl_dc",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_n_rowlog_blocks_encrypted",
+          "ds_name": "inn_enc_n_rwl_bl_en",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_n_temp_blocks_decrypted",
+          "ds_name": "inn_enc_n_tmp_bl_dc",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_n_temp_blocks_encrypted",
+          "ds_name": "inn_enc_n_tmp_bl_en",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_num_key_requests",
+          "ds_name": "inn_enc_num_key_req",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_rotation_estimated_iops",
+          "ds_name": "inn_enc_rtt_est_ips",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_rotation_pages_flushed",
+          "ds_name": "inn_enc_rtt_pgs_fls",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_rotation_pages_modified",
+          "ds_name": "inn_enc_rtt_pgs_mdf",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_rotation_pages_read_from_cache",
+          "ds_name": "in_en_rt_pg_rd_fr_c",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_encryption_rotation_pages_read_from_disk",
+          "ds_name": "innEncRttPgsRdFrmDs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_have_bzip2",
+          "ds_name": "innodb_have_bzip2",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_have_lz4",
+          "ds_name": "innodb_have_lz4",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_have_lzma",
+          "ds_name": "innodb_have_lzma",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_have_lzo",
+          "ds_name": "innodb_have_lzo",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_have_punch_hole",
+          "ds_name": "innodb_have_pnch_hl",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_have_snappy",
+          "ds_name": "innodb_have_snappy",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_history_list_length",
+          "ds_name": "inndb_hstr_lst_lngt",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Undo log entries not yet purged (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_discarded_delete_marks",
+          "ds_name": "inn_ibf_dsc_del_mrk",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_discarded_deletes",
+          "ds_name": "inndb_ibf_dscr_dlts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_discarded_inserts",
+          "ds_name": "inndb_ibf_dscr_insr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_free_list",
+          "ds_name": "innodb_ibuf_fr_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_merged_delete_marks",
+          "ds_name": "inn_ibf_mrg_del_mrk",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_merged_deletes",
+          "ds_name": "inndb_ibf_mrgd_dlts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_merged_inserts",
+          "ds_name": "inndb_ibf_mrgd_insr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_merges",
+          "ds_name": "innodb_ibuf_merges",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_segment_size",
+          "ds_name": "innodb_ibf_sgmnt_sz",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_ibuf_size",
+          "ds_name": "innodb_ibuf_size",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_instant_alter_column",
+          "ds_name": "innd_inst_altr_clmn",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "innodb_log_waits",
           "ds_name": "innodb_log_waits",
           "type": "DERIVE",
@@ -46748,9 +49424,239 @@
           "inferred": false
         },
         {
+          "field": "innodb_lsn_archived",
+          "ds_name": "innodb_lsn_archived",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_lsn_current",
+          "ds_name": "innodb_lsn_current",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Log sequence number; its rate is redo generated",
+          "inferred": false
+        },
+        {
+          "field": "innodb_lsn_flushed",
+          "ds_name": "innodb_lsn_flushed",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Log sequence number flushed; its rate is redo flushed",
+          "inferred": false
+        },
+        {
+          "field": "innodb_lsn_last_checkpoint",
+          "ds_name": "inndb_lsn_lst_chckp",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Log sequence number of the last checkpoint; its rate is redo checkpointed",
+          "inferred": false
+        },
+        {
+          "field": "innodb_master_thread_active_loops",
+          "ds_name": "inn_mst_thr_act_lps",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_master_thread_idle_loops",
+          "ds_name": "inn_mst_thr_idl_lps",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_max_trx_id",
+          "ds_name": "innodb_max_trx_id",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Next InnoDB transaction id; its rate is read write transactions started (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "innodb_mem_adaptive_hash",
+          "ds_name": "inndb_mem_adptv_hsh",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_mem_dictionary",
+          "ds_name": "innodb_mem_dctnry",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_num_open_files",
+          "ds_name": "innodb_num_open_fls",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_num_page_compressed_trim_op",
+          "ds_name": "inn_num_pg_cm_tr_op",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_num_pages_decrypted",
+          "ds_name": "inndb_num_pgs_dcryp",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_num_pages_encrypted",
+          "ds_name": "inndb_num_pgs_encry",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_num_pages_page_compressed",
+          "ds_name": "innd_num_pgs_pg_cmp",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_num_pages_page_compression_error",
+          "ds_name": "inn_num_pg_pg_cm_er",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_num_pages_page_decompressed",
+          "ds_name": "innd_num_pgs_pg_dcm",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_onlineddl_pct_progress",
+          "ds_name": "inndb_onln_pct_prgr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Online ALTER TABLE progress in hundredths of a percent (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "innodb_onlineddl_rowlog_pct_used",
+          "ds_name": "inn_onl_rwl_pct_usd",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Online ALTER TABLE row log use in hundredths of a percent (MariaDB)",
+          "inferred": false
+        },
+        {
+          "field": "innodb_onlineddl_rowlog_rows",
+          "ds_name": "inndb_onln_rwlg_rws",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_os_log_fsyncs",
+          "ds_name": "inndb_os_log_fsyncs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_os_log_pending_fsyncs",
+          "ds_name": "innd_os_log_pnd_fsy",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_os_log_pending_writes",
+          "ds_name": "inndb_os_log_pnd_wr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "innodb_os_log_written",
           "ds_name": "innodb_os_log_wr",
           "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_page_compression_saved",
+          "ds_name": "inndb_pg_cmprss_svd",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_page_size",
+          "ds_name": "innodb_page_size",
+          "type": "GAUGE",
           "unit": "bytes",
           "value_type": "integer",
           "min": 0,
@@ -46804,6 +49710,26 @@
           "inferred": false
         },
         {
+          "field": "innodb_row_lock_time_avg",
+          "ds_name": "inndb_row_lck_t_avg",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_row_lock_time_max",
+          "ds_name": "inndb_row_lck_t_max",
+          "type": "GAUGE",
+          "unit": "milliseconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "innodb_row_lock_waits",
           "ds_name": "innodb_row_lock_wts",
           "type": "DERIVE",
@@ -46849,6 +49775,87 @@
           "inferred": false
         },
         {
+          "field": "innodb_secondary_index_triggered_cluster_reads",
+          "ds_name": "inn_scn_id_tr_cl_rd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_secondary_index_triggered_cluster_reads_avoided",
+          "ds_name": "innScnIdxTrgClRdAvd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_system_rows_deleted",
+          "ds_name": "inndb_systm_rws_del",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_system_rows_inserted",
+          "ds_name": "inndb_systm_rws_ins",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_system_rows_read",
+          "ds_name": "innodb_systm_rws_rd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_system_rows_updated",
+          "ds_name": "inndb_systm_rws_upd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_truncated_status_writes",
+          "ds_name": "innodb_trnctd_st_wr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_undo_truncations",
+          "ds_name": "innodb_undo_trnctns",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "key_blocks_not_flushed",
+          "ds_name": "key_blk_not_flushed",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "key_blocks_unused",
           "ds_name": "key_blocks_unused",
           "type": "GAUGE",
@@ -46860,6 +49867,15 @@
         {
           "field": "key_blocks_used",
           "ds_name": "key_blocks_used",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "key_blocks_warm",
+          "ds_name": "key_blocks_warm",
           "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
@@ -46903,6 +49919,53 @@
           "inferred": false
         },
         {
+          "field": "master_gtid_wait_count",
+          "ds_name": "master_gtid_wt_cnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "master_gtid_wait_time",
+          "ds_name": "master_gtid_wait_t",
+          "type": "DERIVE",
+          "unit": "microseconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "master_gtid_wait_timeouts",
+          "ds_name": "master_gtid_wt_tmts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "max_statement_time_exceeded",
+          "ds_name": "max_sttmnt_t_excdd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "max_tmp_space_used",
+          "ds_name": "max_tmp_space_used",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "max_used_connections",
           "ds_name": "max_used_conn",
           "type": "GAUGE",
@@ -46923,8 +49986,36 @@
           "inferred": false
         },
         {
+          "field": "memory_used_initial",
+          "ds_name": "memory_used_initial",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "not_flushed_delayed_rows",
+          "ds_name": "not_flshd_dlyd_rws",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "open_files",
           "ds_name": "open_files",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "open_streams",
+          "ds_name": "open_streams",
           "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
@@ -46959,6 +50050,15 @@
           "inferred": false
         },
         {
+          "field": "opened_plugin_libraries",
+          "ds_name": "opened_plugin_lbrrs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "opened_table_definitions",
           "ds_name": "opened_table_dfntns",
           "type": "DERIVE",
@@ -46971,6 +50071,312 @@
           "field": "opened_tables",
           "ds_name": "opened_tables",
           "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "opened_views",
+          "ds_name": "opened_views",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "optimizer_join_prefixes_check_calls",
+          "ds_name": "optm_jn_prf_chc_cll",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_accounts_lost",
+          "ds_name": "prfrm_schm_accn_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_cond_classes_lost",
+          "ds_name": "prf_sch_cnd_cls_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_cond_instances_lost",
+          "ds_name": "prf_sch_cnd_ins_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_digest_lost",
+          "ds_name": "prfrm_schm_dgst_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_file_classes_lost",
+          "ds_name": "prfr_sch_fl_cls_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_file_handles_lost",
+          "ds_name": "prfr_sch_fl_hnd_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_file_instances_lost",
+          "ds_name": "prfr_sch_fl_ins_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_hosts_lost",
+          "ds_name": "prfrm_schm_hsts_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_index_stat_lost",
+          "ds_name": "prf_sch_idx_stt_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_locker_lost",
+          "ds_name": "prfrm_schm_lckr_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_memory_classes_lost",
+          "ds_name": "prf_sch_mem_cls_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_metadata_lock_lost",
+          "ds_name": "prf_sch_mtd_lck_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_mutex_classes_lost",
+          "ds_name": "prf_sch_mtx_cls_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_mutex_instances_lost",
+          "ds_name": "prf_sch_mtx_ins_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_nested_statement_lost",
+          "ds_name": "prf_sch_nst_stt_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_prepared_statements_lost",
+          "ds_name": "prf_sch_prp_stt_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_program_lost",
+          "ds_name": "prfrm_schm_prgr_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_rwlock_classes_lost",
+          "ds_name": "prf_sch_rwl_cls_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_rwlock_instances_lost",
+          "ds_name": "prf_sch_rwl_ins_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_session_connect_attrs_lost",
+          "ds_name": "prf_sch_ss_cn_at_ls",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_socket_classes_lost",
+          "ds_name": "prf_sch_sck_cls_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_socket_instances_lost",
+          "ds_name": "prf_sch_sck_ins_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_stage_classes_lost",
+          "ds_name": "prf_sch_stg_cls_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_statement_classes_lost",
+          "ds_name": "prf_sch_stt_cls_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_table_handles_lost",
+          "ds_name": "prf_sch_tbl_hnd_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_table_instances_lost",
+          "ds_name": "prf_sch_tbl_ins_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_table_lock_stat_lost",
+          "ds_name": "prf_sch_tb_lc_st_ls",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_thread_classes_lost",
+          "ds_name": "prf_sch_thr_cls_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_thread_instances_lost",
+          "ds_name": "prf_sch_thr_ins_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "performance_schema_users_lost",
+          "ds_name": "prfrm_schm_usrs_lst",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "prepared_stmt_count",
+          "ds_name": "prepared_stmt_count",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "qcache_free_blocks",
+          "ds_name": "qcache_free_blocks",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -47032,6 +50438,15 @@
           "inferred": false
         },
         {
+          "field": "qcache_total_blocks",
+          "ds_name": "qcache_total_blocks",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "queries",
           "ds_name": "queries",
           "type": "DERIVE",
@@ -47042,6 +50457,18 @@
           "inferred": false
         },
         {
+          "field": "query_time",
+          "ds_name": "query_time",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time spent running statements (MariaDB)",
+          "inferred": false
+        },
+        {
           "field": "questions",
           "ds_name": "questions",
           "type": "DERIVE",
@@ -47049,6 +50476,1205 @@
           "min": 0,
           "max": null,
           "description": "Statements sent by clients",
+          "inferred": false
+        },
+        {
+          "field": "resultset_metadata_skipped",
+          "ds_name": "rsltst_mtdt_skppd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_add",
+          "ds_name": "rocksdb_block_c_add",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_add_failures",
+          "ds_name": "rcksdb_blk_c_add_fl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_bytes_read",
+          "ds_name": "rocksdb_blk_c_b_rd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_bytes_write",
+          "ds_name": "rocksdb_blk_c_b_wr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_data_add",
+          "ds_name": "rcksdb_blk_c_dt_add",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_data_bytes_insert",
+          "ds_name": "rcks_blk_c_dt_b_ins",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_data_hit",
+          "ds_name": "rcksdb_blk_c_dt_hit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_data_miss",
+          "ds_name": "rcksdb_blk_c_dt_mss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_filter_add",
+          "ds_name": "rcks_blk_c_fltr_add",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_filter_bytes_evict",
+          "ds_name": "rck_blk_c_flt_b_evc",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_filter_bytes_insert",
+          "ds_name": "rck_blk_c_flt_b_ins",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_filter_hit",
+          "ds_name": "rcks_blk_c_fltr_hit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_filter_miss",
+          "ds_name": "rcks_blk_c_fltr_mss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_hit",
+          "ds_name": "rocksdb_block_c_hit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_index_add",
+          "ds_name": "rcksd_blk_c_idx_add",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_index_bytes_evict",
+          "ds_name": "rck_blk_c_idx_b_evc",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_index_bytes_insert",
+          "ds_name": "rck_blk_c_idx_b_ins",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_index_hit",
+          "ds_name": "rcksd_blk_c_idx_hit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_index_miss",
+          "ds_name": "rcksd_blk_c_idx_mss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cache_miss",
+          "ds_name": "rocksdb_blk_c_miss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cachecompressed_hit",
+          "ds_name": "rcksd_blk_cchcm_hit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_block_cachecompressed_miss",
+          "ds_name": "rcksd_blk_cchcm_mss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_bloom_filter_full_positive",
+          "ds_name": "rck_blm_flt_fll_pst",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_bloom_filter_full_true_positive",
+          "ds_name": "rck_blm_fl_fl_tr_ps",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_bloom_filter_prefix_checked",
+          "ds_name": "rck_blm_flt_prf_chc",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_bloom_filter_prefix_useful",
+          "ds_name": "rck_blm_flt_prf_usf",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_bloom_filter_useful",
+          "ds_name": "rcksd_blm_fltr_usfl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_bytes_read",
+          "ds_name": "rocksdb_bytes_read",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_bytes_written",
+          "ds_name": "rocksdb_b_written",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_compact_read_bytes",
+          "ds_name": "rocksdb_cmpct_rd_b",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_compact_write_bytes",
+          "ds_name": "rocksdb_cmpct_wr_b",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_compaction_key_drop_new",
+          "ds_name": "rck_cmp_key_drp_new",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_compaction_key_drop_obsolete",
+          "ds_name": "rck_cmp_key_drp_obs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_compaction_key_drop_user",
+          "ds_name": "rck_cmp_key_drp_usr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_covered_secondary_key_lookups",
+          "ds_name": "rck_cvr_scn_key_lkp",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_flush_write_bytes",
+          "ds_name": "rocksdb_flush_wr_b",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_get_hit_l0",
+          "ds_name": "rocksdb_get_hit_l0",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_get_hit_l1",
+          "ds_name": "rocksdb_get_hit_l1",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_get_hit_l2_and_up",
+          "ds_name": "rck_get_hi_l2_an_up",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_getupdatessince_calls",
+          "ds_name": "rcksdb_gtpdtss_clls",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_iter_bytes_read",
+          "ds_name": "rocksdb_iter_b_read",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_manual_compactions_processed",
+          "ds_name": "rcksd_mnl_cmpc_prcs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_manual_compactions_running",
+          "ds_name": "rcksd_mnl_cmpc_rnnn",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_memtable_hit",
+          "ds_name": "rocksdb_mmtbl_hit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_memtable_miss",
+          "ds_name": "rocksdb_mmtbl_mss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_memtable_total",
+          "ds_name": "rocksdb_mmtbl_tot",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_memtable_unflushed",
+          "ds_name": "rcksdb_mmtbl_unflsh",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_no_file_closes",
+          "ds_name": "rocksdb_no_fl_clss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_no_file_errors",
+          "ds_name": "rocksdb_no_file_err",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_no_file_opens",
+          "ds_name": "rocksdb_no_fl_opns",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_num_iterators",
+          "ds_name": "rocksdb_num_itrtrs",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_block_not_compressed",
+          "ds_name": "rck_num_blk_not_cmp",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_db_next",
+          "ds_name": "rocksdb_num_db_next",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_db_next_found",
+          "ds_name": "rcks_num_db_nxt_fnd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_db_prev",
+          "ds_name": "rocksdb_num_db_prev",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_db_prev_found",
+          "ds_name": "rcks_num_db_prv_fnd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_db_seek",
+          "ds_name": "rocksdb_num_db_seek",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_db_seek_found",
+          "ds_name": "rcksd_num_db_sk_fnd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_deletes_filtered",
+          "ds_name": "rcksd_num_dlts_fltr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_keys_read",
+          "ds_name": "rocksdb_num_keys_rd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_keys_updated",
+          "ds_name": "rocksdb_num_kys_upd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_keys_written",
+          "ds_name": "rocksdb_num_keys_wr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_merge_failures",
+          "ds_name": "rocksdb_num_mrg_fl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_multiget_bytes_read",
+          "ds_name": "rcksd_num_mltg_b_rd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_multiget_get",
+          "ds_name": "rcksd_num_mltgt_get",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_multiget_keys_read",
+          "ds_name": "rcks_num_mlt_kys_rd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_reseeks_iteration",
+          "ds_name": "rcksd_num_rsks_itrt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_sst_entry_delete",
+          "ds_name": "rck_num_sst_ent_del",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_sst_entry_merge",
+          "ds_name": "rck_num_sst_ent_mrg",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_sst_entry_other",
+          "ds_name": "rck_num_sst_ent_oth",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_sst_entry_put",
+          "ds_name": "rck_num_sst_ent_put",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_sst_entry_singledelete",
+          "ds_name": "rck_num_sst_ent_sng",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_superversion_acquires",
+          "ds_name": "rcksd_num_sprv_acqr",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_superversion_cleanups",
+          "ds_name": "rcksd_num_sprv_clnp",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_number_superversion_releases",
+          "ds_name": "rcksd_num_sprv_rlss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_queries_point",
+          "ds_name": "rocksdb_queries_pnt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_queries_range",
+          "ds_name": "rocksdb_queries_rng",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_row_lock_deadlocks",
+          "ds_name": "rcksd_row_lck_ddlck",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_row_lock_wait_timeouts",
+          "ds_name": "rcks_row_lck_wt_tmt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_rows_deleted",
+          "ds_name": "rocksdb_rows_del",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_rows_deleted_blind",
+          "ds_name": "rcksdb_rws_del_blnd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_rows_expired",
+          "ds_name": "rocksdb_rows_exprd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_rows_filtered",
+          "ds_name": "rocksdb_rows_fltrd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_rows_inserted",
+          "ds_name": "rocksdb_rows_ins",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_rows_read",
+          "ds_name": "rocksdb_rows_read",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_rows_updated",
+          "ds_name": "rocksdb_rows_upd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_snapshot_conflict_errors",
+          "ds_name": "rcksd_snps_cnfl_err",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_l0_file_count_limit_slowdowns",
+          "ds_name": "rckStlL0FlCntLmtSlw",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_l0_file_count_limit_stops",
+          "ds_name": "rckStlL0FlCntLmtStp",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_locked_l0_file_count_limit_slowdowns",
+          "ds_name": "rckStlLkL0FlCntLmSl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_locked_l0_file_count_limit_stops",
+          "ds_name": "rckStlLkL0FlCntLmSt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_memtable_limit_slowdowns",
+          "ds_name": "rck_stl_mmt_lmt_slw",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_memtable_limit_stops",
+          "ds_name": "rck_stl_mmt_lmt_stp",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_micros",
+          "ds_name": "rocksdb_stall_mcrs",
+          "type": "DERIVE",
+          "unit": "microseconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_pending_compaction_limit_slowdowns",
+          "ds_name": "rck_stl_pn_cm_lm_sl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_pending_compaction_limit_stops",
+          "ds_name": "rck_stl_pn_cm_lm_st",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_total_slowdowns",
+          "ds_name": "rcksd_stll_tot_slwd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_stall_total_stops",
+          "ds_name": "rcksd_stll_tot_stps",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_system_rows_deleted",
+          "ds_name": "rcksd_systm_rws_del",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_system_rows_inserted",
+          "ds_name": "rcksd_systm_rws_ins",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_system_rows_read",
+          "ds_name": "rcksdb_systm_rws_rd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_system_rows_updated",
+          "ds_name": "rcksd_systm_rws_upd",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_wal_bytes",
+          "ds_name": "rocksdb_wal_bytes",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_wal_group_syncs",
+          "ds_name": "rcksd_wal_grp_syncs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_wal_synced",
+          "ds_name": "rocksdb_wal_synced",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_write_other",
+          "ds_name": "rocksdb_write_other",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_write_self",
+          "ds_name": "rocksdb_write_self",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_write_timedout",
+          "ds_name": "rocksdb_wr_timedout",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rocksdb_write_wal",
+          "ds_name": "rocksdb_write_wal",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rows_read",
+          "ds_name": "rows_read",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rows_sent",
+          "ds_name": "rows_sent",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rows_tmp_read",
+          "ds_name": "rows_tmp_read",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_clients",
+          "ds_name": "rpl_sm_sync_mst_cli",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_get_ack",
+          "ds_name": "rpl_sm_syn_ms_ge_ac",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_net_avg_wait_time",
+          "ds_name": "rplSmSynMstNetAvWtT",
+          "type": "GAUGE",
+          "unit": "microseconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_net_wait_time",
+          "ds_name": "rp_sm_sy_ms_ne_wt_t",
+          "type": "DERIVE",
+          "unit": "microseconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_net_waits",
+          "ds_name": "rpl_sm_syn_ms_ne_wt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_no_times",
+          "ds_name": "rpl_sm_syn_ms_no_tm",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_no_tx",
+          "ds_name": "rpl_sm_syn_ms_no_tx",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_request_ack",
+          "ds_name": "rpl_sm_syn_ms_re_ac",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_status",
+          "ds_name": "rpl_sm_sync_mstr_st",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_timefunc_failures",
+          "ds_name": "rpl_sm_syn_ms_tm_fl",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_tx_avg_wait_time",
+          "ds_name": "rplSmSynMstTxAvgWtT",
+          "type": "GAUGE",
+          "unit": "microseconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_tx_wait_time",
+          "ds_name": "rp_sm_sy_ms_tx_wt_t",
+          "type": "DERIVE",
+          "unit": "microseconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_tx_waits",
+          "ds_name": "rpl_sm_syn_ms_tx_wt",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_wait_pos_backtraverse",
+          "ds_name": "rplSmSynMstWtPosBck",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_wait_sessions",
+          "ds_name": "rpl_sm_syn_ms_wt_ss",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_master_yes_tx",
+          "ds_name": "rpl_sm_syn_ms_ye_tx",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_slave_send_ack",
+          "ds_name": "rpl_sm_syn_sl_sn_ac",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_semi_sync_slave_status",
+          "ds_name": "rpl_sm_sync_slv_st",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "rpl_transactions_multi_engine",
+          "ds_name": "rpl_txn_multi_engn",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
           "inferred": false
         },
         {
@@ -47097,6 +51723,61 @@
           "inferred": false
         },
         {
+          "field": "slave_connections",
+          "ds_name": "slave_connections",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "slave_heartbeat_period",
+          "ds_name": "slave_heartbeat_prd",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "slave_open_temp_tables",
+          "ds_name": "slave_open_tmp_tbls",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "slave_received_heartbeats",
+          "ds_name": "slave_rx_heartbeats",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "slave_retried_transactions",
+          "ds_name": "slave_retried_txn",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "slave_running",
+          "ds_name": "slave_running",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "slave_seconds_behind_master",
           "ds_name": "slave_s_behind_mstr",
           "type": "GAUGE",
@@ -47118,6 +51799,15 @@
           "inferred": false
         },
         {
+          "field": "slave_skipped_errors",
+          "ds_name": "slave_skipped_err",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "slave_slave_io_running",
           "ds_name": "slave_slv_io_rnnng",
           "type": "GAUGE",
@@ -47136,6 +51826,33 @@
           "inferred": false
         },
         {
+          "field": "slaves_connected",
+          "ds_name": "slaves_connected",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "slaves_running",
+          "ds_name": "slaves_running",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "slow_launch_threads",
+          "ds_name": "slow_launch_threads",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "slow_queries",
           "ds_name": "slow_queries",
           "type": "DERIVE",
@@ -47147,6 +51864,15 @@
         {
           "field": "sort_merge_passes",
           "ds_name": "sort_merge_passes",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "sort_priority_queue_sorts",
+          "ds_name": "sort_prrty_q_srts",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -47181,6 +51907,204 @@
           "inferred": false
         },
         {
+          "field": "ssl_accept_renegotiates",
+          "ds_name": "ssl_accept_rngtts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_accepts",
+          "ds_name": "ssl_accepts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_callback_cache_hits",
+          "ds_name": "ssl_callback_c_hits",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_client_connects",
+          "ds_name": "ssl_client_connects",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_connect_renegotiates",
+          "ds_name": "ssl_connect_rngtts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_ctx_verify_depth",
+          "ds_name": "ssl_ctx_verify_dpth",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": 65535,
+          "inferred": false
+        },
+        {
+          "field": "ssl_ctx_verify_mode",
+          "ds_name": "ssl_ctx_verify_mode",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_default_timeout",
+          "ds_name": "ssl_default_timeout",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_finished_accepts",
+          "ds_name": "ssl_finished_accpts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_finished_connects",
+          "ds_name": "ssl_finished_cnncts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_session_cache_hits",
+          "ds_name": "ssl_session_c_hits",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_session_cache_misses",
+          "ds_name": "ssl_sess_c_misses",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_session_cache_overflows",
+          "ds_name": "ssl_sess_c_ovrflws",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_session_cache_size",
+          "ds_name": "ssl_session_c_size",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_session_cache_timeouts",
+          "ds_name": "ssl_sess_c_timeouts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_sessions_reused",
+          "ds_name": "ssl_sessions_reused",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_used_session_cache_entries",
+          "ds_name": "ssl_usd_sss_c_entrs",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "ssl_verify_depth",
+          "ds_name": "ssl_verify_depth",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": 65535,
+          "inferred": false
+        },
+        {
+          "field": "ssl_verify_mode",
+          "ds_name": "ssl_verify_mode",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "subquery_cache_hit",
+          "ds_name": "subquery_cache_hit",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "subquery_cache_miss",
+          "ds_name": "subquery_cache_miss",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "syncs",
+          "ds_name": "syncs",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "table_locks_immediate",
           "ds_name": "table_locks_immdt",
           "type": "DERIVE",
@@ -47193,6 +52117,15 @@
           "field": "table_locks_waited",
           "ds_name": "table_locks_waited",
           "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "table_open_cache_active_instances",
+          "ds_name": "tbl_opn_c_actv_inst",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -47220,6 +52153,52 @@
           "field": "table_open_cache_overflows",
           "ds_name": "table_opn_c_ovrflws",
           "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "tc_log_max_pages_used",
+          "ds_name": "tc_log_max_pgs_usd",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "tc_log_page_size",
+          "ds_name": "tc_log_page_size",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "tc_log_page_waits",
+          "ds_name": "tc_log_page_waits",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "threadpool_idle_threads",
+          "ds_name": "threadpool_idle_thr",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "threadpool_threads",
+          "ds_name": "threadpool_threads",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -47262,6 +52241,43 @@
           "inferred": false
         },
         {
+          "field": "tmp_space_used",
+          "ds_name": "tmp_space_used",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "transactions_gtid_foreign_engine",
+          "ds_name": "txn_gtid_frgn_engn",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "transactions_multi_engine",
+          "ds_name": "txn_multi_engine",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "update_scan",
+          "ds_name": "update_scan",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
           "field": "uptime",
           "ds_name": "uptime",
           "type": "GAUGE",
@@ -47272,8 +52288,55 @@
           "inferred": false
         },
         {
+          "field": "uptime_since_flush_status",
+          "ds_name": "uptime_snc_flsh_st",
+          "type": "GAUGE",
+          "unit": "seconds",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "wsrep",
+          "ds_name": "wsrep",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "wsrep_applier_thread_count",
+          "ds_name": "wsrep_applr_thr_cnt",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "wsrep_cluster_conf_id",
+          "ds_name": "wsrep_cl_conf_id",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Galera membership changes since the cluster started",
+          "inferred": false
+        },
+        {
           "field": "wsrep_cluster_size",
           "ds_name": "wsrep_cluster_size",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "wsrep_connected",
+          "ds_name": "wsrep_connected",
           "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
@@ -47330,6 +52393,24 @@
           "inferred": false
         },
         {
+          "field": "wsrep_local_bf_aborts",
+          "ds_name": "wsrep_lcl_bf_abrts",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "wsrep_local_index",
+          "ds_name": "wsrep_local_index",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": 65535,
+          "inferred": false
+        },
+        {
           "field": "wsrep_local_recv_queue",
           "ds_name": "wsrep_local_recv_q",
           "type": "GAUGE",
@@ -47341,6 +52422,33 @@
         {
           "field": "wsrep_local_send_queue",
           "ds_name": "wsrep_local_send_q",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "wsrep_ready",
+          "ds_name": "wsrep_ready",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "wsrep_rollbacker_thread_count",
+          "ds_name": "wsrp_rllbck_thr_cnt",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "wsrep_thread_count",
+          "ds_name": "wsrep_thread_count",
           "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
@@ -47361,6 +52469,26 @@
         "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/mysql/README.md"
       ],
       "fields": [
+        {
+          "field": "buffer_lru_batch_evict_total_pages",
+          "ds_name": "buf_lru_bt_ev_to_pg",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Pages evicted by LRU batches",
+          "inferred": false
+        },
+        {
+          "field": "buffer_lru_batch_flush_total_pages",
+          "ds_name": "buf_lru_bt_fl_to_pg",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Pages flushed by LRU batches",
+          "inferred": false
+        },
         {
           "field": "buffer_pool_pages_data",
           "ds_name": "buf_pool_pages_data",
@@ -47464,6 +52592,15 @@
         {
           "field": "dml_updates",
           "ds_name": "dml_updates",
+          "type": "DERIVE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "inferred": false
+        },
+        {
+          "field": "innodb_activity_count",
+          "ds_name": "innodb_activity_cnt",
           "type": "DERIVE",
           "value_type": "integer",
           "min": 0,
@@ -47592,6 +52729,16 @@
           "min": 0,
           "max": null,
           "description": "Undo log entries not yet purged: the InnoDB history list length",
+          "inferred": false
+        },
+        {
+          "field": "trx_undo_slots_cached",
+          "ds_name": "trx_undo_slots_cchd",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Undo slots cached for reuse",
           "inferred": false
         }
       ]

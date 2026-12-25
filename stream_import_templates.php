@@ -24,8 +24,10 @@
 
 /*
  * Imports every Device Template in plugins/stream/templates.  The plugin
- * starts it in the background when it is installed; it can also be run by
- * hand after an upgrade:  php plugins/stream/stream_import_templates.php
+ * starts it in the background when it is installed, and with --pending
+ * after an upgrade, to import only the templates that are new or changed
+ * since they were last imported.  It can also be run by hand:
+ *   php plugins/stream/stream_import_templates.php [--pending]
  */
 
 require(__DIR__ . '/../../include/cli_check.php');
@@ -41,9 +43,12 @@ if (!register_process_start('stream', 'import_templates', 0, 3600)) {
 }
 
 $start  = microtime(true);
-$result = stream_import_templates(read_config_option('path_php_binary') ?: PHP_BINARY);
+$files  = in_array('--pending', array_slice($argv, 1), true) ? stream_templates_pending() : null;
+$result = stream_import_templates(read_config_option('path_php_binary') ?: PHP_BINARY, $files);
 
 unregister_process('stream', 'import_templates', 0);
+
+set_config_option('stream_template_import', '');
 
 $message = sprintf('STREAM IMPORT: Time:%0.2f Imported:%d Failed:%d', microtime(true) - $start, cacti_sizeof($result['imported']), cacti_sizeof($result['failed']));
 

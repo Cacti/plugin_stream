@@ -327,6 +327,10 @@ function plugin_stream_check_upgrade() {
 	// Remove files tombstoned in manifest.json plus the dev-only tests/ tree.
 	stream_prune_files();
 
+	// New and changed Stream Data Query files and Device Templates, imported in the background
+	require_once(__DIR__ . '/includes/install.php');
+	stream_upgrade_resources();
+
 	set_config_option('stream_schema_version', $current);
 	set_config_option('stream_upgrade_code', $current);
 

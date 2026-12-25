@@ -359,6 +359,53 @@ function stream_boost_rows(array $saves, callable $lookup): array {
 }
 
 /**
+ * Unknown values for the items of each data source that a batch writes but
+ * has no value for.  Boost updates a Stream RRD file with a value for every
+ * data source item a graph uses, so a field the sender does not report, such
+ * as a status variable only another server version has, would otherwise
+ * leave every update of the file a value short and RRDtool would refuse it.
+ *
+ * @param array    $rows   The Boost rows of the batch, from stream_boost_rows().
+ * @param array    $saves  The cache rows of the batch.
+ * @param callable $lookup Returns the data source map of a Device.
+ *
+ * @return array Boost rows: local_data_id, rrd_name, time and output U.
+ */
+function stream_boost_unknown_rows(array $rows, array $saves, callable $lookup): array {
+	$names = array();
+
+	foreach (array_unique(array_map('intval', array_column($saves, 'host_id'))) as $host_id) {
+		if ($host_id <= 0) {
+			continue;
+		}
+
+		foreach ($lookup($host_id) as $targets) {
+			foreach ($targets as $target) {
+				$names[$target['local_data_id']][$target['rrd_name']] = true;
+			}
+		}
+	}
+
+	$written = array();
+
+	foreach ($rows as $row) {
+		$written[$row['local_data_id']][$row['time']][$row['rrd_name']] = true;
+	}
+
+	$unknown = array();
+
+	foreach ($written as $local_data_id => $times) {
+		foreach ($times as $time => $have) {
+			foreach (array_diff_key($names[$local_data_id] ?? array(), $have) as $rrd_name => $true) {
+				$unknown[] = array('local_data_id' => $local_data_id, 'rrd_name' => (string) $rrd_name, 'time' => $time, 'output' => 'U');
+			}
+		}
+	}
+
+	return $unknown;
+}
+
+/**
  * Writes the values of a batch that belong to Stream data sources to Boost.
  *
  * @param array $saves The cache rows of the batch.
@@ -388,24 +435,73 @@ function stream_write_boost(array $saves): int {
 
 	$values = array();
 
-	foreach ($rows as $row) {
+	foreach (array_merge($rows, stream_boost_unknown_rows($rows, $saves, 'stream_data_source_map')) as $row) {
 		$values[] = array($row['local_data_id'], $row['rrd_name'], $row['time'], $row['output']);
 	}
 
-	// Primary key order, so receivers writing at once lock rows in the same order
-	usort($values, function ($a, $b) {
-		return array($a[0], $a[1], $a[2]) <=> array($b[0], $b[1], $b[2]);
-	});
-
-	// Epoch seconds keep the time right when the PHP and MySQL time zones differ
-	stream_execute_rows('INSERT INTO poller_output_boost
-		(local_data_id, rrd_name, time, output)
-		VALUES ',
-		'(?, ?, FROM_UNIXTIME(?), ?)',
-		$values,
-		' ON DUPLICATE KEY UPDATE output = VALUES(output)');
+	// Each statement holds every value of a data source and time, real or unknown: Boost rotates
+	// poller_output_boost by renaming it, which waits for a statement, so a sample is never split
+	// between the table Boost takes and the new one.  An unknown value never replaces a value
+	// another batch already staged for the same time.
+	foreach (stream_boost_chunks($values, STREAM_SQL_ROWS) as $chunk) {
+		// Epoch seconds keep the time right when the PHP and MySQL time zones differ
+		stream_execute_rows('INSERT INTO poller_output_boost
+			(local_data_id, rrd_name, time, output)
+			VALUES ',
+			'(?, ?, FROM_UNIXTIME(?), ?)',
+			$chunk,
+			' ON DUPLICATE KEY UPDATE output = IF(VALUES(output) = \'U\', output, VALUES(output))',
+			cacti_sizeof($chunk));
+	}
 
 	return cacti_sizeof($rows);
+}
+
+/**
+ * Splits Boost values into statements of about $size rows, keeping all the
+ * values of a data source and time in one statement.  Each statement is in
+ * primary key order, so receivers writing at once lock rows in the same order.
+ *
+ * @param array $values Rows of local_data_id, rrd_name, time and output.
+ * @param int   $size   The rows a statement should hold; a group larger
+ *                      than this is kept whole.
+ *
+ * @return array The statements' rows.
+ */
+function stream_boost_chunks(array $values, int $size): array {
+	$groups = array();
+
+	foreach ($values as $value) {
+		$groups[$value[0] . '|' . $value[2]][] = $value;
+	}
+
+	ksort($groups, SORT_STRING);
+
+	$chunks = array();
+	$chunk  = array();
+
+	foreach ($groups as $group) {
+		if (cacti_sizeof($chunk) && cacti_sizeof($chunk) + cacti_sizeof($group) > $size) {
+			$chunks[] = $chunk;
+			$chunk    = array();
+		}
+
+		array_push($chunk, ...$group);
+	}
+
+	if (cacti_sizeof($chunk)) {
+		$chunks[] = $chunk;
+	}
+
+	foreach ($chunks as $i => $rows) {
+		usort($rows, function ($a, $b) {
+			return array($a[0], $a[1], $a[2]) <=> array($b[0], $b[1], $b[2]);
+		});
+
+		$chunks[$i] = $rows;
+	}
+
+	return $chunks;
 }
 
 /**

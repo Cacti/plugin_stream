@@ -1,0 +1,55 @@
+<interface>
+	<name>Telegraf - MySQL Replication Primary</name>
+	<description>The MySQL Replication Primary that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<slaves_connected>
+			<name>slaves_connected</name>
+			<direction>output</direction>
+			<query_name>slaves_connected</query_name>
+		</slaves_connected>
+		<slaves_running>
+			<name>slaves_running</name>
+			<direction>output</direction>
+			<query_name>slaves_running</query_name>
+		</slaves_running>
+		<rpl_semi_sync_master_clients>
+			<name>rpl_semi_sync_master_clients</name>
+			<direction>output</direction>
+			<query_name>rpl_semi_sync_master_clients</query_name>
+		</rpl_semi_sync_master_clients>
+		<slave_connections>
+			<name>slave_connections</name>
+			<direction>output</direction>
+			<query_name>slave_connections</query_name>
+		</slave_connections>
+		<master_gtid_wait_count>
+			<name>master_gtid_wait_count</name>
+			<direction>output</direction>
+			<query_name>master_gtid_wait_count</query_name>
+		</master_gtid_wait_count>
+		<master_gtid_wait_timeouts>
+			<name>master_gtid_wait_timeouts</name>
+			<direction>output</direction>
+			<query_name>master_gtid_wait_timeouts</query_name>
+		</master_gtid_wait_timeouts>
+		<master_gtid_wait_time>
+			<name>master_gtid_wait_time</name>
+			<direction>output</direction>
+			<query_name>master_gtid_wait_time</query_name>
+		</master_gtid_wait_time>
+	</fields>
+</interface>

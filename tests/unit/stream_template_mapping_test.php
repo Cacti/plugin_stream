@@ -297,7 +297,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(116);
+	expect($queries)->toHaveCount(143);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
@@ -387,6 +387,33 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 		'Telegraf - MySQL Replication'         => array('127.0.0.1:3306'),
 		'Telegraf - MySQL Galera Cluster'      => array('127.0.0.1:3306'),
 		'Telegraf - MySQL MyISAM and Aria Caches' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Statements and Rows' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Prepared Statements' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Schema Commands'     => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Administrative Commands' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Show Commands'       => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Accounts and Privileges' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Handler Detail'      => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Connection and Thread Detail' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Server Detail'       => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Binary Log'          => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Replication Primary' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Semi-Sync Replication' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Replica Health'      => array('127.0.0.1:3306'),
+		'Telegraf - MySQL TLS'                 => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Query Cache and Cache Blocks' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL InnoDB Status'       => array('127.0.0.1:3306'),
+		'Telegraf - MySQL InnoDB Buffer Pool Detail' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL InnoDB Internals'    => array('127.0.0.1:3306'),
+		'Telegraf - MySQL InnoDB Change Buffer' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL InnoDB Compression and Encryption' => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Galera Node'         => array('127.0.0.1:3306'),
+		'Telegraf - MySQL Performance Schema Lost' => array('127.0.0.1:3306'),
+		'Telegraf - MariaDB Feature Usage'     => array('127.0.0.1:3306'),
+		'Telegraf - MariaDB MyRocks Rows and Keys' => array('127.0.0.1:3306'),
+		'Telegraf - MariaDB MyRocks I/O and Compaction' => array('127.0.0.1:3306'),
+		'Telegraf - MariaDB MyRocks Caches'    => array('127.0.0.1:3306'),
+		'Telegraf - MySQL InnoDB Metrics Detail' => array('127.0.0.1:3306'),
 		'Telegraf - Redis'                     => array('localhost'),
 		'Telegraf - Redis Keyspace'            => array('db1'),
 		'Telegraf - Container CPU'             => array('zen_ritchie'),
@@ -559,7 +586,7 @@ it('makes the MariaDB/MySQL Server template carry the Linux host and application
 
 	expect(array_diff(explode('|', (string) $linux->graph_templates), $graphs))->toBe(array())
 		->and(array_diff(explode('|', (string) $linux->data_queries), $queries))->toBe(array())
-		->and($queries)->toHaveCount(count(explode('|', (string) $linux->data_queries)) + 12);
+		->and($queries)->toHaveCount(count(explode('|', (string) $linux->data_queries)) + 39);
 });
 
 it('lists for each IoT device only the instances of the readings it sends', function () {
