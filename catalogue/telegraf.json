@@ -46100,7 +46100,7 @@
         {
           "field": "acl_column_grants",
           "ds_name": "acl_column_grants",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46109,7 +46109,7 @@
         {
           "field": "acl_database_grants",
           "ds_name": "acl_database_grants",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46118,7 +46118,7 @@
         {
           "field": "acl_function_grants",
           "ds_name": "acl_function_grants",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46127,7 +46127,7 @@
         {
           "field": "acl_package_body_grants",
           "ds_name": "acl_pckg_bdy_grnts",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46136,7 +46136,7 @@
         {
           "field": "acl_package_spec_grants",
           "ds_name": "acl_pckg_spc_grnts",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46145,7 +46145,7 @@
         {
           "field": "acl_procedure_grants",
           "ds_name": "acl_procedure_grnts",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46154,7 +46154,7 @@
         {
           "field": "acl_proxy_users",
           "ds_name": "acl_proxy_users",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46163,7 +46163,7 @@
         {
           "field": "acl_role_grants",
           "ds_name": "acl_role_grants",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46172,7 +46172,7 @@
         {
           "field": "acl_roles",
           "ds_name": "acl_roles",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46181,7 +46181,7 @@
         {
           "field": "acl_table_grants",
           "ds_name": "acl_table_grants",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -46190,7 +46190,7 @@
         {
           "field": "acl_users",
           "ds_name": "acl_users",
-          "type": "DERIVE",
+          "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
           "max": null,
@@ -51957,7 +51957,7 @@
           "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
-          "max": null,
+          "max": 65535,
           "inferred": false
         },
         {
@@ -52065,7 +52065,7 @@
           "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
-          "max": null,
+          "max": 65535,
           "inferred": false
         },
         {
@@ -52407,7 +52407,7 @@
           "type": "GAUGE",
           "value_type": "integer",
           "min": 0,
-          "max": null,
+          "max": 65535,
           "inferred": false
         },
         {

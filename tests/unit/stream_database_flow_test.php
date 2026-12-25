@@ -543,16 +543,49 @@ it('writes unknown values for the items a batch lacks without replacing values a
 
 	$writes = stream_flow_writes('/INSERT INTO poller_output_boost/');
 
-	expect($writes)->toHaveCount(2)
-		->and($writes[0]['params'])->toContain('idle', '97.5')
-		->and($writes[1]['sql'])->toContain('output = output')
-		->and($writes[1]['params'])->toContain('steal', 'U')
-		->and($writes[1]['params'])->not->toContain('idle');
+	// One statement holds the sample's values, so Boost's table rotation cannot split them
+	expect($writes)->toHaveCount(1)
+		->and($writes[0]['params'])->toContain('idle', '97.5', 'steal', 'U')
+		->and($writes[0]['sql'])->toContain("output = IF(VALUES(output) = 'U', output, VALUES(output))");
 
 	// thold is handed only the values that arrived
 	$times = $GLOBALS['__flow_calls']['api_plugin_hook_function'][0][1]['/var/rra/x_872.rrd']['times'];
 
 	expect(array_keys(reset($times)))->toBe(array('idle'));
+});
+
+it('keeps every value of a data source and time in one Boost statement', function () {
+	$values = array();
+
+	foreach (array(3, 1, 2) as $local_data_id) {
+		foreach (array(120, 60) as $time) {
+			foreach (array('c', 'a', 'b') as $name) {
+				$values[] = array($local_data_id, $name, $time, '1');
+			}
+		}
+	}
+
+	$chunks = stream_boost_chunks($values, 4);
+
+	expect(array_sum(array_map('count', $chunks)))->toBe(18);
+
+	$seen = array();
+
+	foreach ($chunks as $i => $chunk) {
+		$keys = array_map(fn ($v) => array($v[0], $v[1], $v[2]), $chunk);
+		$sorted = $keys;
+		sort($sorted);
+
+		expect($keys)->toBe($sorted);
+
+		foreach ($chunk as $value) {
+			$seen[$value[0] . '|' . $value[2]][$i] = true;
+		}
+	}
+
+	// Each group of three is whole, and a statement takes another only while it stays within the size
+	expect(array_filter($seen, fn ($statements) => count($statements) > 1))->toBe(array())
+		->and(array_map('count', $chunks))->toBe(array_fill(0, 6, 3));
 });
 
 it('hands thold an unknown value for data sources that went silent', function () {
