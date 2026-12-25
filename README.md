@@ -147,7 +147,14 @@ Installing also prepares Cacti for the plugin:
   the 1 Minute Collection Data Source Profile when there is one, and says so
   when the Install button returns. The Cacti log has a `STREAM IMPORT` line
   when it ends. Run `php plugins/stream/stream_import_templates.php` to
-  import them again, for example after an upgrade.
+  import them all again.
+* An upgrade does the same for what changed: it copies new and changed Stream
+  Data Query files into `resource/stream_queries`, and imports in the
+  background only the Device Templates that are new or changed since they
+  were last imported, so templates that did not change keep any local edits.
+  `php plugins/stream/stream_import_templates.php --pending` does the same by
+  hand. The Stream poller then associates their Graph Templates and creates
+  the graphs.
 * It adds a **Default Device Rule**: new Devices take their Site and Location
   from the sender's `site` and `location` tags, and a sender attaches to an
   existing Device whose hostname, description or SNMP System Name it shares.

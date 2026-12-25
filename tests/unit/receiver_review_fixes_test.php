@@ -480,7 +480,7 @@ describe('linking a sender on the Stream Devices page', function () {
 describe('installing the plugin', function () {
 	beforeEach(function () {
 		// The copy reports the resource path, which comes from Cacti's base path, in its error
-		stream_test_load_script_functions('includes/install.php', array('stream_install_resources'), 'StreamInstallTest', STREAM_TEST_PAGE_STUBS
+		stream_test_load_script_functions('includes/install.php', array('stream_install_resources', 'stream_install_query_files'), 'StreamInstallTest', STREAM_TEST_PAGE_STUBS
 			. "function stream_install_queries(\$source, \$target) { return array('copied' => 0, 'error' => '<b>' . \$target . '</b> is not writable'); }\n"
 			. "function stream_import_templates_start() { return true; }\n"
 			. stream_test_core_source('lib/functions.php', array('raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title')));
