@@ -4,7 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: \nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-25 08:51-0500\nPO-Revision-Date: 2026-12-26 12:11+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/stream/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr "Project-Id-Version: \nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-25 08:51-0500\nPO-Revision-Date: 2026-12-26 12:23+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/stream/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
 
 #: includes/attach.php
 msgid "Hostname, Description or SNMP System Name"
@@ -723,7 +723,7 @@ msgstr "Tidsspann"
 
 #: includes/dashboard.php
 msgid "Add Card"
-msgstr "Lägg till kreditkort"
+msgstr "Lägg till kort"
 
 #: includes/dashboard.php
 msgid "Add a card..."
@@ -826,7 +826,7 @@ msgstr "En annan aktiverad HTTP/HTTPS-mottagare av denna tillhandahållare på s
 
 #: includes/functions.php
 msgid "Standby"
-msgstr "Standby"
+msgstr "Reservläge"
 
 #: includes/functions.php
 msgid "The web server receives its streams, so it is up while the web server is."
@@ -2654,7 +2654,7 @@ msgstr "Associerade grafmallar får grafer på varje enhet vars data har kommit 
 
 #: stream_templates.php
 msgid "Association"
-msgstr "Association"
+msgstr "Koppling"
 
 #: stream_templates.php
 msgid "Set By"
