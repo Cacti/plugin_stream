@@ -1114,7 +1114,7 @@ function stream_store_metrics_last(array $saves): bool {
 		'(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
 		array_values($rows),
 		' ON DUPLICATE KEY UPDATE
-			graphed = IF(host_id = VALUES(host_id), graphed, 0),
+			graphed = IF(host_id = VALUES(host_id) AND dstype = VALUES(dstype), graphed, 0),
 			host_id = VALUES(host_id),
 			interval_time = VALUES(interval_time),
 			dstype = VALUES(dstype),
@@ -1280,6 +1280,8 @@ function stream_device_template_key(string $provider, array $s, array $classes =
 			}
 
 			return 'telegraf_linux';
+		case 'otlp':
+			return 'otlp_host';
 		case 'collectd':
 			return 'collectd_linux';
 		case 'statsd':

@@ -1,0 +1,31 @@
+<interface>
+	<name>OpenTelemetry - Interface</name>
+	<description>The Interface that an OpenTelemetry stream reports</description>
+	<stream>
+		<provider>otlp</provider>
+		<catalogue>otlp</catalogue>
+		<class>system.network.io</class>
+		<index_source>class_index</index_source>
+		<overlaps>snmp_interface</overlaps>
+	</stream>
+	<index_order>device</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<device>
+			<name>Interface</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</device>
+		<receive>
+			<name>Bytes receive</name>
+			<direction>output</direction>
+			<query_name>receive</query_name>
+		</receive>
+		<transmit>
+			<name>Bytes transmit</name>
+			<direction>output</direction>
+			<query_name>transmit</query_name>
+		</transmit>
+	</fields>
+</interface>

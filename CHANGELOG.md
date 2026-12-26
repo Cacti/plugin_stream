@@ -13,6 +13,7 @@
 * feature#79: Accept a single gzip stream for OTLP/HTTP JSON and limit both the request and its decompressed data to 512 KiB
 * feature#80: Provide an OpenTelemetry Collector hostmetrics configuration and a sample request for checking a Receiver
 * feature#81: Show the last OTLP batch time, accepted and rejected points and reasons on the Receivers page
+* feature#82: Graph OpenTelemetry Host metrics for CPU, memory, uptime, load, disk I/O, filesystems and interfaces
 * issue#75: Index Telegraf's mysql_perf_schema rows by their server and every tag that tells them apart and name lock wait and file fields by their kind, with composite catalogue indexes and field_prefix, so its servers, tables, indexes and events no longer overwrite each other, bound indexes longer than the 191 characters stored with an md5, and catalogue its fields as DERIVE in seconds
 * issue#75: Write a metric's template state only when it changes and read only a data query's required fields when checking its indexes, so Devices sending tens of thousands of metrics are looked at in seconds
 * feature#75: Store the first sample of a MariaDB or MySQL counter after its server restarted, or after FLUSH STATUS, as unknown, told by the server's uptime through the catalogue's restart entry, so counters that start again draw no spikes

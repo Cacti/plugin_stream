@@ -1,0 +1,55 @@
+<interface>
+	<name>OpenTelemetry - CPU</name>
+	<description>The CPU that an OpenTelemetry stream reports</description>
+	<stream>
+		<provider>otlp</provider>
+		<catalogue>otlp</catalogue>
+		<class>system.cpu.time</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>cpu</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<cpu>
+			<name>CPU</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</cpu>
+		<user>
+			<name>Time spent in user, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)</name>
+			<direction>output</direction>
+			<query_name>user</query_name>
+		</user>
+		<system>
+			<name>Time spent in system, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)</name>
+			<direction>output</direction>
+			<query_name>system</query_name>
+		</system>
+		<wait>
+			<name>Time spent in wait, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)</name>
+			<direction>output</direction>
+			<query_name>wait</query_name>
+		</wait>
+		<nice>
+			<name>Time spent in nice, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)</name>
+			<direction>output</direction>
+			<query_name>nice</query_name>
+		</nice>
+		<interrupt>
+			<name>Time spent in interrupt, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)</name>
+			<direction>output</direction>
+			<query_name>interrupt</query_name>
+		</interrupt>
+		<softirq>
+			<name>Time spent in softirq, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)</name>
+			<direction>output</direction>
+			<query_name>softirq</query_name>
+		</softirq>
+		<steal>
+			<name>Time spent in steal, sent in seconds, stored x1000 as ms (rate /10 = percent of one CPU)</name>
+			<direction>output</direction>
+			<query_name>steal</query_name>
+		</steal>
+	</fields>
+</interface>

@@ -171,7 +171,7 @@ def load_catalogue(provider):
 	return {c['class']: c for c in doc['classes']}
 
 
-CATALOGUES = {p: load_catalogue(p) for p in ('telegraf', 'collectd', 'statsd', 'telegraf_statsd', 'tasmota', 'shelly', 'zigbee2mqtt', 'esphome', 'sparkplug', 'cisco_mdt')}
+CATALOGUES = {p: load_catalogue(p) for p in ('telegraf', 'collectd', 'otlp', 'statsd', 'telegraf_statsd', 'tasmota', 'shelly', 'zigbee2mqtt', 'esphome', 'sparkplug', 'cisco_mdt')}
 
 
 def cat_field(provider, cls, field):
@@ -841,6 +841,38 @@ def bgp_graphs(prefix, prefixes, messages):
 
 
 DEVICES += [
+	{
+		'key': 'otlp_host', 'name': 'OpenTelemetry Host', 'class': 'linux', 'provider': 'otlp', 'prefix': 'OpenTelemetry',
+		'data': [
+			{'key': 'memory', 'name': 'Memory', 'class': 'system.memory.usage', 'fields': ['used', 'free', 'buffered', 'cached'],
+				'graphs': [{'key': 'memory', 'name': 'Memory Usage', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+					area('used', C['blue'], 'Used'), stack('buffered', C['yellow'], 'Buffers'),
+					stack('cached', C['green'], 'Cached'), stack('free', C['gray'], 'Free')]}]},
+			{'key': 'uptime', 'name': 'Uptime', 'class': 'system.uptime', 'fields': ['value'],
+				'graphs': [{'key': 'uptime', 'name': 'Uptime', 'gclass': 'system', 'label': 'days', 'items': [
+					area('value', C['green'], 'Uptime', CDEF_DAYS)]}]},
+		] + [
+			{'key': 'load_' + period, 'name': 'Load Average ' + period, 'class': 'system.cpu.load_average.' + period, 'fields': ['value'],
+				'graphs': [simple_graph('load', 'value', 'Load Average ' + period, 'load', C['blue'], period, 'system')]}
+			for period in ('1m', '5m', '15m')
+		],
+		'queries': [
+			indexed('cpu', 'CPU', 'system.cpu.time', 'cpu', 'CPU', ['user', 'system', 'wait', 'nice', 'interrupt', 'softirq', 'steal'], [
+				{'key': 'cpu', 'name': 'CPU Usage', 'gclass': 'cpu', 'label': 'percent', 'upper': 100, 'rigid': True, 'items': [
+					area('user', C['blue'], 'User', CDEF_MS_PERCENT), stack('system', C['red'], 'System', CDEF_MS_PERCENT),
+					stack('wait', C['yellow'], 'Wait', CDEF_MS_PERCENT), stack('nice', C['green'], 'Nice', CDEF_MS_PERCENT),
+					stack('interrupt', C['purple'], 'IRQ', CDEF_MS_PERCENT), stack('softirq', C['orange'], 'Soft IRQ', CDEF_MS_PERCENT),
+					stack('steal', C['gray'], 'Steal', CDEF_MS_PERCENT)]}]),
+			indexed('filesystem', 'Filesystem', 'system.filesystem.usage', 'mountpoint', 'Mount Point', ['used', 'free', 'reserved'], [
+				{'key': 'space', 'name': 'Filesystem Usage', 'gclass': 'disk', 'label': 'bytes', 'base': 1024, 'items': [
+					area('used', C['blue'], 'Used'), stack('reserved', C['yellow'], 'Reserved'), stack('free', C['gray'], 'Free')]}]),
+			indexed('disk', 'Disk I/O', 'system.disk.io', 'device', 'Disk', ['read', 'write'], [
+				{'key': 'io', 'name': 'Disk I/O', 'gclass': 'disk', 'label': 'bytes per second', 'base': 1024, 'items': [
+					area('read', C['in'], 'Read'), line1('write', C['out'], 'Write')]}]),
+			indexed('network', 'Interface', 'system.network.io', 'device', 'Interface', ['receive', 'transmit'],
+				traffic_graphs('network', 'receive', 'transmit')),
+		],
+	},
 	{
 		'key': 'cisco_iosxe', 'name': 'Cisco IOS XE Telemetry Device', 'class': 'switch', 'provider': 'cisco_mdt', 'stream_provider': 'telegraf',
 		'prefix': 'Cisco IOS XE', 'min_default': 'U',
@@ -1968,6 +2000,12 @@ def graph_template(dev, dt, graph, indexed):
 	return out
 
 
+def query_description(dev, q, prefix):
+	article = 'an' if dev['provider'] == 'otlp' else 'a'
+
+	return '%s %s that %s %s stream reports' % (prefix, q['name'], article, dev['prefix'])
+
+
 def data_query(dev, q):
 	key    = '%s:%s' % (dev['key'], q['key'])
 	hash32 = h('data_query', key)
@@ -1975,7 +2013,7 @@ def data_query(dev, q):
 	index  = field_key(q['index'])
 
 	out  = '\t<%s>\n' % ref('data_query', hash32) + x('name', name, 2)
-	out += x('description', 'Queries the %s that a %s stream reports' % (q['name'], dev['prefix']), 2)
+	out += x('description', query_description(dev, q, 'Queries the'), 2)
 	out += x('xml_path', QUERY_PATH + '%s_%s.xml' % (dev['provider'], q['key']), 2)
 	out += x('data_input_id', ref('data_input_method', STREAM_QUERY), 2)
 	out += '\t\t<graphs>\n'
@@ -2024,7 +2062,7 @@ def resource_xml(dev, q):
 
 	out  = '<interface>\n'
 	out += x('name', '%s - %s' % (dev['prefix'], q['name']), 1)
-	out += x('description', 'The %s that a %s stream reports' % (q['name'], dev['prefix']), 1)
+	out += x('description', query_description(dev, q, 'The'), 1)
 	out += '\t<stream>\n'
 	out += x('provider', dev.get('stream_provider', dev['provider']), 2)
 	out += x('catalogue', dev['provider'], 2)

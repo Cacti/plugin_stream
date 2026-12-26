@@ -130,8 +130,11 @@ it('stores the latest values of a batch in key order, once per metric, and marks
 	expect(array_column(array_chunk($call['params'], 12), 2))->toBe(array('a', 'b'));
 	expect(array_chunk($call['params'], 12)[1][9])->toBe('3');
 
-	// graphed is compared with the old host_id, so it is assigned first
-	expect(strpos($call['sql'], 'graphed = IF(host_id = VALUES(host_id), graphed, 0)'))->toBeLessThan(strpos($call['sql'], 'host_id = VALUES(host_id),'));
+	// Both comparisons need the old row, so graphed is assigned first.
+	$check = 'graphed = IF(host_id = VALUES(host_id) AND dstype = VALUES(dstype), graphed, 0)';
+	expect($call['sql'])->toContain($check);
+	expect(strpos($call['sql'], $check))->toBeLessThan(strpos($call['sql'], 'host_id = VALUES(host_id),'))
+		->and(strpos($call['sql'], $check))->toBeLessThan(strpos($call['sql'], 'dstype = VALUES(dstype),', strpos($call['sql'], $check) + strlen($check)));
 });
 
 it('purges latest values older than the retention a chunk at a time', function () {

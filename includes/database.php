@@ -28,7 +28,7 @@
  * request still running the previous version's schema code from PHP's
  * opcode cache cannot record the new version as upgraded.
  */
-const STREAM_DATABASE_VERSION = '1.6';
+const STREAM_DATABASE_VERSION = '1.7';
 
 /**
  * Returns a copy of a table definition with its array primary key

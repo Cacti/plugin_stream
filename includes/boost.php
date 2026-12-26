@@ -327,6 +327,12 @@ function stream_boost_rows(array $saves, callable $lookup): array {
 			?? ($map[stream_data_source_key((int) $s['host_id'], $provider, (string) $s['class'], '*', (string) $s['field'])] ?? array());
 
 		foreach ($targets as $target) {
+			// A Collector can send a delta instead of a cumulative sum under the same metric name.
+			// A DERIVE data source would then take the difference of two deltas.
+			if ($provider === 'otlp' && ($s['dstype'] ?? 'gauge') !== $target['type']) {
+				continue;
+			}
+
 			// collectd StoreRates sends rates, which a counting data source cannot store
 			if (($s['dstype'] ?? 'gauge') == 'gauge' && ($target['type'] == 'counter' || $target['type'] == 'derive') && $provider == 'collectd') {
 				if (stream_notify('stream_rates', $target['local_data_id'])) {
