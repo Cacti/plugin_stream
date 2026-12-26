@@ -55,7 +55,8 @@ function stream_create_definition($data) {
 
 /**
  * Widens a varchar column of an existing table, which
- * api_plugin_db_table_create() leaves as it was created.
+ * api_plugin_db_table_create() leaves as it was created, to a longer
+ * varchar or to text.
  *
  * @param string $table      The table.
  * @param string $column     The column.
@@ -67,7 +68,7 @@ function stream_create_definition($data) {
 function stream_widen_column(string $table, string $column, int $length, string $definition): void {
 	// Identifiers cannot be bound, so only plain ones reach the ALTER TABLE
 	if (!preg_match('/^[a-z0-9_]+$/i', $table) || !preg_match('/^[a-z0-9_]+$/i', $column)
-		|| !preg_match('/^varchar\(\d+\)( NOT NULL)?( DEFAULT \'[^\'\\\\]*\')?$/i', $definition)) {
+		|| !preg_match('/^(varchar\(\d+\)( NOT NULL)?( DEFAULT \'[^\'\\\\]*\')?|text( NOT NULL)?)$/i', $definition)) {
 		cacti_log(sprintf('ERROR: Refusing to widen %s.%s with an invalid definition', $table, $column), false, 'STREAM');
 
 		return;
@@ -425,7 +426,8 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(191)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(' . STREAM_TAGS_LENGTH . ')', 'NULL' => true, 'default' => '');
+	// MySQL refuses a literal DEFAULT on a TEXT column
+	$data['columns'][] = array('name' => 'tags', 'type' => 'text', 'NULL' => true);
 	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['columns'][] = array('name' => 'graphed', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
@@ -446,8 +448,8 @@ function stream_setup_table() {
 	// field is part of the primary key, so fields cut to a common prefix would overwrite each other's row
 	stream_widen_column('stream_metrics_last', 'field', 191, "varchar(191) NOT NULL DEFAULT ''");
 
-	// Data query input fields show tags, and a container's Compose labels alone pass 255 characters
-	stream_widen_column('stream_metrics_last', 'tags', STREAM_TAGS_LENGTH, 'varchar(' . STREAM_TAGS_LENGTH . ") DEFAULT ''");
+	// Data query input fields show tags, a container's Compose labels alone pass 255 characters, and some tables' tags pass 2048
+	stream_widen_column('stream_metrics_last', 'tags', STREAM_TAGS_LENGTH, 'text');
 
 	// Metrics not yet looked at for graphs; a Device's graphs are created once its data arrives
 	if (!db_column_exists('stream_metrics_last', 'graphed')) {

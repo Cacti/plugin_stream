@@ -551,8 +551,8 @@ function stream_bounded_tags(string $tags, ?int $max = null): string {
 /**
  * The length stream_metrics_last.tags has on this install, read once an
  * hour.  An install that took a development build of the current version
- * before the column was widened keeps 255 characters until its next
- * upgrade; storing more would fail in strict SQL mode.
+ * before the column became TEXT keeps 255 or 2048 characters until its
+ * next upgrade; storing more would fail in strict SQL mode.
  *
  * @return int The length, at most STREAM_TAGS_LENGTH, or 255 when it cannot be read.
  */

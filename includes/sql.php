@@ -32,11 +32,12 @@
 const STREAM_SQL_ROWS = 1000;
 
 /**
- * The bytes a metric's tags, a JSON object, may take in stream_metrics_last.
- * Data query input fields show tags, such as a drive's serial number or a
- * container's image, and a container's Compose labels alone pass 255.
+ * The bytes a metric's tags, a JSON object, may take in stream_metrics_last,
+ * whose tags column is TEXT.  Data query input fields show tags, such as a
+ * drive's serial number or a container's image, a container's Compose labels
+ * alone pass 255, and some database tables' tags pass 2048.
  */
-const STREAM_TAGS_LENGTH = 2048;
+const STREAM_TAGS_LENGTH = 65535;
 
 /**
  * Writes rows with multi-row statements of at most $chunk rows each.  A

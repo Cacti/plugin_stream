@@ -318,7 +318,7 @@ it('keeps the tables and events of each server one Telegraf reads apart', functi
 it('keeps tags past the stored length as valid JSON, leaving out the longest values', function () {
 	$tags = array('container_image' => 'nginx', 'container_version' => '1.27');
 
-	for ($i = 0; $i < 40; $i++) {
+	for ($i = 0; $i < 1200; $i++) {
 		$tags['com.docker.compose.label' . $i] = str_repeat('x', 60);
 	}
 
@@ -333,13 +333,13 @@ it('keeps tags past the stored length as valid JSON, leaving out the longest val
 		->and(stream_bounded_tags('{"model":"CT1000P3PSSD8"}'))->toBe('{"model":"CT1000P3PSSD8"}')
 		->and(stream_bounded_tags(str_repeat('x', STREAM_TAGS_LENGTH + 1)))->toBe('');
 
-	// An install whose column is still 255 characters wide stores what fits, never more
+	// An install whose column is still 255 or 2048 characters wide stores what fits, never more
 	$narrow = stream_bounded_tags($json, 255);
 
 	expect(strlen($narrow))->toBeLessThanOrEqual(255)
 		->and(json_decode($narrow, true)['container_image'])->toBe('nginx');
 
-	foreach (array('255' => 255, '2048' => STREAM_TAGS_LENGTH, '65535' => STREAM_TAGS_LENGTH, '' => 255) as $column => $length) {
+	foreach (array('255' => 255, '2048' => 2048, '65535' => STREAM_TAGS_LENGTH, '4294967295' => STREAM_TAGS_LENGTH, '' => 255) as $column => $length) {
 		stream_cache_reset();
 		stream_test_set_db_fetch_cell_prepared_return((string) $column);
 
