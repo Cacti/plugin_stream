@@ -28,7 +28,7 @@
  * request still running the previous version's schema code from PHP's
  * opcode cache cannot record the new version as upgraded.
  */
-const STREAM_DATABASE_VERSION = '1.4';
+const STREAM_DATABASE_VERSION = '1.5';
 
 /**
  * Returns a copy of a table definition with its array primary key
@@ -165,6 +165,7 @@ function stream_setup_table() {
 		array(md5('plugin_stream:provider:zigbee2mqtt_mqtt'), 'Zigbee2MQTT MQTT', 'zigbee2mqtt', 'mqtt'),
 		array(md5('plugin_stream:provider:esphome_mqtt'),     'ESPHome MQTT',     'esphome',     'mqtt'),
 		array(md5('plugin_stream:provider:sparkplug_mqtt'),   'Sparkplug B MQTT', 'sparkplug',   'mqtt'),
+		array(md5('plugin_stream:provider:otlp_http'),   'OpenTelemetry HTTP/HTTPS', 'otlp', 'http'),
 	);
 
 	foreach ($providers as $provider) {
@@ -353,6 +354,7 @@ function stream_setup_table() {
 		array('zigbee2mqtt_mqtt', 'Zigbee2MQTT MQTT (Localhost)', '', 'localhost', 1883, '', '', 'zigbee2mqtt'),
 		array('esphome_mqtt',     'ESPHome MQTT (Localhost)',     '', 'localhost', 1883, '', '', 'homeassistant, esphome'),
 		array('sparkplug_mqtt',   'Sparkplug B MQTT (Localhost)', '', 'localhost', 1883, '', '', 'spBv1.0'),
+		array('otlp_http', 'OpenTelemetry HTTP/HTTPS', '', '', 0, '', '', ''),
 	);
 
 	foreach ($receivers as $receiver) {

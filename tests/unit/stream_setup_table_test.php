@@ -81,8 +81,11 @@ it('seeds the built-in stream providers and their default receivers', function (
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_providers') !== false;
 	});
 
-	// Telegraf and collectd by id, and the StatsD, AMQP and IoT providers by hash
-	expect($providerSeeds)->toHaveCount(15);
+	// Telegraf and collectd by id, and the OTLP, StatsD, AMQP and IoT providers by hash
+	expect($providerSeeds)->toHaveCount(16)
+		->and(array_column($providerSeeds, 'params'))->toContain(array(
+			md5('plugin_stream:provider:otlp_http'), 'OpenTelemetry HTTP/HTTPS', 'otlp', 'http',
+		));
 
 	foreach ($providerSeeds as $seed) {
 		expect($seed['sql'])->toContain('method, `system`)');
@@ -429,7 +432,7 @@ it('refreshes existing providers by hash without changing their enabled state', 
 		return str_starts_with($sql, 'UPDATE stream_providers');
 	});
 
-	expect($updates)->toHaveCount(11);
+	expect($updates)->toHaveCount(12);
 
 	foreach ($updates as $sql) {
 		expect($sql)->toContain('`system` = 1');
