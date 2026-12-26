@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-16 14:56-0500\n"
+"POT-Creation-Date: 2026-12-25 08:51-0500\n"
 "PO-Revision-Date: 2024-11-12 14:43-0500\n"
 "Last-Translator: Mark Brugnoli-Vinten <netniv@cacti.net>\n"
 "Language-Team: Spanish <http://translate.cacti.net/projects/cacti/audit/es-ES/>\n"
@@ -993,6 +993,10 @@ msgstr ""
 
 #: includes/install.php
 msgid "The Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
+msgstr ""
+
+#: includes/install.php
+msgid "The new or changed Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes."
 msgstr ""
 
 #: includes/intropage.php
