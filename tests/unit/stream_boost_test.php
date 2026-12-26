@@ -115,6 +115,17 @@ it('writes each value to the Stream data source that stores its field', function
 	));
 });
 
+it('writes the first sample of a counter after its server restarted as unknown, and a gauge as it is', function () {
+	$map   = stream_test_boost_map();
+	$saves = array(
+		stream_test_save(902, 'interface', 'eth0', 'if_octets_rx', 3284081640, 'derive') + array('restarted' => true),
+		stream_test_save(901, 'cpu', 'cpu-total', 'time_user', 12345.67, 'counter') + array('restarted' => true),
+		stream_test_save(901, 'mem', '', 'used', 5) + array('restarted' => true),
+	);
+
+	expect(array_column(stream_boost_rows($saves, fn ($host_id) => $map), 'output'))->toBe(array('U', 'U', '5'));
+});
+
 it('writes the Unix time a value was sent at, also in the hour repeated when DST ends', function () {
 	$zone = date_default_timezone_get();
 

@@ -388,10 +388,24 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 
 		unset($tags['agent_host'], $tags['host'], $tags['hostname']);
 
-		$index_tag   = stream_telegraf_index_tag($class, $tags, $catalogue);
-		$class_index = $index_tag !== '' ? (string) $tags[$index_tag] : '';
+		// The server whose uptime tells when this row's counters started again, read before index tags are taken out
+		$restart = stream_catalogue_class($catalogue, $class)['restart'] ?? null;
+		$restart = is_array($restart) && isset($tags[$restart['tag'] ?? '']) ? array(
+			'class'    => (string) $restart['class'],
+			'field'    => (string) $restart['field'],
+			'instance' => stream_bounded_index((string) $tags[$restart['tag']]),
+		) : null;
 
-		unset($tags[$index_tag]);
+		$index_tags  = stream_telegraf_index_tags($class, $tags, $catalogue);
+		$class_index = stream_bounded_index(implode('.', array_map(function ($tag) use ($tags) {
+			return (string) $tags[$tag];
+		}, $index_tags)));
+
+		foreach ($index_tags as $tag) {
+			unset($tags[$tag]);
+		}
+
+		$prefix = stream_telegraf_field_prefix($class, $tags, $catalogue);
 
 		$time = stream_normalize_timestamp($json['timestamp'] ?? time());
 
@@ -415,12 +429,19 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 				continue;
 			}
 
+			$name  = $prefix . $name;
 			$entry = stream_catalogue_field($catalogue, $class, (string) $name);
 
 			$save['field']  = (string) $name;
 			$save['value']  = $value;
 			$save['dstype'] = strtolower($entry['type'] ?? 'gauge');
 			$save['scale']  = $entry['scale'] ?? 1;
+
+			if ($restart !== null && ($save['dstype'] == 'counter' || $save['dstype'] == 'derive')) {
+				$save['restart'] = $restart;
+			} else {
+				unset($save['restart']);
+			}
 
 			$csaves[] = $save;
 			$metrics++;
@@ -471,37 +492,93 @@ function stream_telegraf_catalogue_class(string $measurement, array $tags): arra
 }
 
 /**
- * Chooses the tag that distinguishes the instances of a Telegraf measurement:
+ * Keeps an index within the 191 characters that stream_metrics,
+ * stream_metrics_last and Cacti's host_snmp_cache store.  A longer one,
+ * such as a composite server.schema.table.index of long names, keeps its
+ * start and ends in an md5 of the whole value, so the stored rows, the
+ * graphs and Boost all use the same key and two long indexes that differ
+ * only at the end stay apart.
+ *
+ * @param string $index The index.
+ *
+ * @return string The index, at most 191 bytes.
+ */
+function stream_bounded_index(string $index): string {
+	if (strlen($index) <= 191) {
+		return $index;
+	}
+
+	return mb_strcut($index, 0, 158, 'UTF-8') . '~' . md5($index);
+}
+
+/**
+ * Chooses the tags that distinguish the instances of a Telegraf measurement:
  * the index the catalogue names for the measurement, otherwise the first of
- * the tags Telegraf commonly uses for that purpose.
+ * the tags Telegraf commonly uses for that purpose.  A catalogue index may
+ * name several tags separated by commas, for a measurement that carries
+ * different kinds of rows, such as mysql_perf_schema's tables, indexes and
+ * events; the index is then the values of those the metric carries, in
+ * that order, joined with '.' (cacti.host, cacti.host.PRIMARY).
  *
  * @param string $class     The measurement name.
  * @param array  $tags      The metric's tags, without the Device tags.
  * @param string $catalogue The catalogue of the measurement.
  *
- * @return string The tag name, or '' when the measurement has a single instance.
+ * @return array The tag names, empty when the measurement has a single instance.
  */
-function stream_telegraf_index_tag(string $class, array $tags, string $catalogue = 'telegraf'): string {
+function stream_telegraf_index_tags(string $class, array $tags, string $catalogue = 'telegraf'): array {
 	$entry = stream_catalogue_class($catalogue, $class);
 	$index = (string) ($entry['index'] ?? '');
 
-	if ($index !== '' && isset($tags[$index])) {
-		return $index;
+	$named = array_values(array_filter(array_map('trim', explode(',', $index)), function ($tag) use ($tags) {
+		return $tag !== '' && isset($tags[$tag]);
+	}));
+
+	if (cacti_sizeof($named)) {
+		return $named;
 	}
 
 	// A catalogued measurement without an index has one instance per Device
 	if ($catalogue != 'telegraf' && cacti_sizeof($entry) && $index === '') {
-		return '';
+		return array();
 	}
 
 	foreach (array('cpu', 'interface', 'ifDescr', 'device', 'name', 'path', 'container_name', 'db', 'server', 'instance') as $candidate) {
 		// win_perf_counters names the one instance of objects such as Memory and System '------'
 		if (isset($tags[$candidate]) && !($candidate == 'instance' && $tags[$candidate] === '------')) {
-			return $candidate;
+			return array($candidate);
 		}
 	}
 
-	return '';
+	return array();
+}
+
+/**
+ * Builds the prefix that the catalogue's field_prefix tags give a Telegraf
+ * metric's field names, and removes those tags.  Some inputs send the same
+ * field names in rows that a tag tells apart, such as mysql_perf_schema's
+ * lock wait counts and times (perf_query) and file reads and writes (mode);
+ * the tag's value becomes part of the field name so each is a field of its
+ * own: sql_lock_waits_seconds_total_read_normal, write_file_events_total.
+ *
+ * @param string $class     The measurement name.
+ * @param array  $tags      The metric's tags; the prefix tags are removed.
+ * @param string $catalogue The catalogue of the measurement.
+ *
+ * @return string The prefix, each tag value followed by '_', or ''.
+ */
+function stream_telegraf_field_prefix(string $class, array &$tags, string $catalogue = 'telegraf'): string {
+	$prefix = '';
+
+	foreach (stream_catalogue_class($catalogue, $class)['field_prefix'] ?? array() as $tag) {
+		if (isset($tags[$tag]) && (string) $tags[$tag] !== '') {
+			$prefix .= (string) $tags[$tag] . '_';
+
+			unset($tags[$tag]);
+		}
+	}
+
+	return $prefix;
 }
 
 /**
@@ -849,6 +926,8 @@ function stream_detect_templates_and_store(&$saves) {
 
 	unset($s);
 
+	$saves = stream_counter_restarts($saves);
+
 	stream_store_metrics_last($saves);
 
 	// Record which Data Collector heard from each Device; a Device reporting to two of them is stored by its own
@@ -859,6 +938,115 @@ function stream_detect_templates_and_store(&$saves) {
 	}
 
 	return true;
+}
+
+/**
+ * Marks the samples of counters that span a restart of the server they come
+ * from, so Boost stores them as unknown instead of a rate across the
+ * restart.  A counter that a restart sets back to zero falls, which a
+ * COUNTER or DERIVE data source already turns into an unknown value or a
+ * wrap, but one that was small, or that the server counts quickly after it
+ * starts, can climb past its old value before the next sample, and RRDtool
+ * then draws a spike.  The catalogue's restart entry names the class and
+ * field that report the server's uptime (for MariaDB and MySQL, the mysql
+ * class's uptime, or uptime_since_flush_status, which FLUSH STATUS also
+ * resets) and the tag naming the server.  The server started at the time of
+ * its latest uptime sample less the uptime; a counter whose previous sample
+ * is older than that spans the restart.  The value is still stored as the
+ * metric's latest value, so the next sample is a rate from it.
+ *
+ * @param array $saves The normalized metric rows of a batch; rows of a
+ *                     catalogued counter carry restart: class, field and
+ *                     instance.
+ *
+ * @return array The rows, those spanning a restart with restarted true.
+ */
+function stream_counter_restarts(array $saves): array {
+	$groups = array();
+
+	foreach ($saves as $i => $s) {
+		if (isset($s['restart']) && is_array($s['restart'])) {
+			$key = implode("\x1f", array((int) $s['provider_id'], (int) $s['receiver_id'], (string) $s['host'], $s['restart']['class'], $s['restart']['field'], $s['restart']['instance']));
+
+			$groups[$key][] = $i;
+		}
+	}
+
+	foreach ($groups as $members) {
+		$first  = $saves[$members[0]];
+		$marker = $first['restart'];
+		$start  = null;
+		$seen   = 0;
+
+		// The uptime in this batch is the newest, otherwise the one stored last
+		foreach ($saves as $s) {
+			if ($s['class'] == $marker['class'] && (string) ($s['class_index'] ?? '') === $marker['instance'] && $s['field'] == $marker['field']
+				&& $s['provider_id'] == $first['provider_id'] && $s['receiver_id'] == $first['receiver_id'] && $s['host'] == $first['host']
+				&& (int) $s['time'] >= $seen) {
+				$seen  = (int) $s['time'];
+				$start = $seen - (int) round((float) $s['value']);
+			}
+		}
+
+		if ($start === null) {
+			$uptime = db_fetch_row_prepared('SELECT value, last_observed
+				FROM stream_metrics_last
+				WHERE provider_id = ?
+				AND receiver_id = ?
+				AND host = ?
+				AND field = ?
+				AND class = ?
+				AND class_index = ?',
+				array((int) $first['provider_id'], (int) $first['receiver_id'], substr((string) $first['host'], 0, 64), $marker['field'], $marker['class'], $marker['instance']));
+
+			if (!cacti_sizeof($uptime) || !is_numeric($uptime['value'])) {
+				continue;
+			}
+
+			$start = (int) strtotime((string) $uptime['last_observed']) - (int) round((float) $uptime['value']);
+		}
+
+		$newest = max(array_map(function ($i) use ($saves) {
+			return (int) $saves[$i]['time'];
+		}, $members));
+
+		// Every counter has been sampled since a restart this long ago
+		if ($start <= 0 || $newest - $start > 3600) {
+			continue;
+		}
+
+		$classes = array();
+
+		foreach ($members as $i) {
+			$classes[(string) $saves[$i]['class']] = true;
+		}
+
+		// The counters not sampled since the server started, two seconds allowed for the rounding of the uptime and times
+		$stale = array();
+
+		foreach (array_keys($classes) as $class) {
+			$rows = db_fetch_assoc_prepared('SELECT field, class_index
+				FROM stream_metrics_last
+				WHERE provider_id = ?
+				AND receiver_id = ?
+				AND host = ?
+				AND class = ?
+				AND last_observed < ?',
+				array((int) $first['provider_id'], (int) $first['receiver_id'], substr((string) $first['host'], 0, 64), $class, date('Y-m-d H:i:s', $start - 2)));
+
+			foreach (is_array($rows) ? $rows : array() as $row) {
+				$stale[$class . "\x1f" . $row['class_index'] . "\x1f" . $row['field']] = true;
+			}
+		}
+
+		foreach ($members as $i) {
+			if (isset($stale[$saves[$i]['class'] . "\x1f" . ($saves[$i]['class_index'] ?? '') . "\x1f" . $saves[$i]['field']]) && (int) $saves[$i]['time'] >= $start) {
+				$saves[$i]['restarted'] = true;
+			}
+		}
+	}
+
+	return $saves;
 }
 
 /**

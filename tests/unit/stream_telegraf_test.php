@@ -175,3 +175,137 @@ it('stores Telegraf data source types from the catalogue', function () {
 		->and($rows['net.bytes_recv']['dstype'])->toBe('counter')
 		->and($rows['not_catalogued.value']['dstype'])->toBe('gauge');
 });
+
+it('indexes mysql_perf_schema rows by every tag that tells them apart and names lock and file fields by their kind', function () {
+	$metric = function (array $tags, array $fields) {
+		return array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => '127.0.0.1:3306') + $tags, 'fields' => $fields, 'timestamp' => 1764979200);
+	};
+
+	$payload = json_encode(array(
+		$metric(array('schema' => 'cacti', 'name' => 'host'), array('table_io_waits_total_fetch' => 10.0)),
+		$metric(array('schema' => 'cacti', 'name' => 'host', 'index' => 'PRIMARY'), array('index_io_waits_total_fetch' => 7.0)),
+		$metric(array('schema' => 'cacti', 'table' => 'host', 'perf_query' => 'sql_lock_waits_seconds_total'), array('read_normal' => 1.5)),
+		$metric(array('schema' => 'cacti', 'table' => 'host', 'perf_query' => 'external_lock_waits_total'), array('read' => 3.0)),
+		$metric(array('event_name' => 'wait/io/file/sql/binlog', 'mode' => 'write'), array('file_events_bytes_totals' => 4096.0)),
+	));
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	$rows = stream_test_stored_metrics();
+
+	expect($rows['mysql_perf_schema.table_io_waits_total_fetch']['class_index'])->toBe('127.0.0.1:3306.cacti.host')
+		->and($rows['mysql_perf_schema.table_io_waits_total_fetch']['tags'])->toBe('[]')
+		->and($rows['mysql_perf_schema.index_io_waits_total_fetch']['class_index'])->toBe('127.0.0.1:3306.cacti.host.PRIMARY')
+		// A lock wait time is a field of its own, stored in milliseconds, of the table the I/O rows use
+		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['class_index'])->toBe('127.0.0.1:3306.cacti.host')
+		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['dstype'])->toBe('derive')
+		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['value'])->toBe('1500')
+		->and($rows['mysql_perf_schema.external_lock_waits_total_read']['value'])->toBe('3')
+		->and($rows['mysql_perf_schema.write_file_events_bytes_totals']['class_index'])->toBe('127.0.0.1:3306.wait/io/file/sql/binlog')
+		->and($rows['mysql_perf_schema.write_file_events_bytes_totals']['tags'])->toBe('[]');
+});
+
+it('names the uptime of their server on the MariaDB and MySQL counters, not on gauges', function () {
+	$looked  = array();
+	$payload = json_encode(array(
+		array('name' => 'mysql', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306'), 'fields' => array('queries' => 10, 'uptime' => 50), 'timestamp' => 1764979200),
+		array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306', 'event_name' => 'idle'), 'fields' => array('events_waits_total' => 3.0), 'timestamp' => 1764979200),
+	));
+
+	// The batch's uptime says db1 started 50 seconds before it, so its counters are looked up; queries waits for FLUSH STATUS's uptime
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT value, last_observed/', function ($sql, $params) use (&$looked) {
+			$looked[] = $params[3];
+
+			return array();
+		}),
+		array('/SELECT field, class_index\s+FROM stream_metrics_last/', function ($sql, $params) use (&$looked) {
+			$looked[] = $params[3];
+
+			return array();
+		}),
+	);
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	expect($looked)->toEqualCanonicalizing(array('uptime_since_flush_status', 'mysql_perf_schema'));
+
+	$GLOBALS['__test_db_routes'] = array();
+});
+
+it('marks the counter samples that span a restart of their server, and only those', function () {
+	$now  = time() - 60;
+	$save = function (string $class, string $index, string $field, $value, int $time, bool $counter = true) {
+		$save = array('provider_id' => 1, 'receiver_id' => 2, 'host' => '192.0.2.10', 'host_id' => 5, 'class' => $class, 'class_index' => $index,
+			'field' => $field, 'value' => (string) $value, 'dstype' => $counter ? 'derive' : 'gauge', 'time' => $time, 'date_observed' => date('Y-m-d H:i:s', $time));
+
+		return $counter ? $save + array('restart' => array('class' => 'mysql', 'field' => 'uptime', 'instance' => 'db1:3306')) : $save;
+	};
+
+	$stale = 0;
+
+	// db1 started 30 seconds ago; idle was last sampled before that, binlog after it, and new_event never
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT value, last_observed/', array('value' => '30', 'last_observed' => date('Y-m-d H:i:s', $now))),
+		array('/SELECT field, class_index\s+FROM stream_metrics_last/', function ($sql, $params) use ($now, &$stale) {
+			$stale++;
+
+			expect($params[4])->toBe(date('Y-m-d H:i:s', $now - 32));
+
+			return array(array('field' => 'events_waits_total', 'class_index' => 'db1:3306.idle'));
+		}),
+	);
+
+	$saves = stream_counter_restarts(array(
+		$save('mysql_perf_schema', 'db1:3306.idle', 'events_waits_total', 4, $now + 10),
+		$save('mysql_perf_schema', 'db1:3306.wait/io/file/sql/binlog', 'events_waits_total', 9, $now + 10),
+		$save('mysql_perf_schema', 'db1:3306.new_event', 'events_waits_total', 2, $now + 10),
+	));
+
+	expect(array_map(fn ($s) => !empty($s['restarted']), $saves))->toBe(array(true, false, false))
+		->and($stale)->toBe(1);
+
+	// The batch's own uptime is the newest; a start this long ago needs no look for counters not sampled since
+	$saves = stream_counter_restarts(array(
+		$save('mysql', 'db1:3306', 'uptime', 7200, $now, false),
+		$save('mysql_perf_schema', 'db1:3306.idle', 'events_waits_total', 4, $now),
+	));
+
+	expect(!empty($saves[1]['restarted']))->toBeFalse()
+		->and($stale)->toBe(1);
+
+	$GLOBALS['__test_db_routes'] = array();
+});
+
+it('keeps the tables and events of each server one Telegraf reads apart', function () {
+	$payload = json_encode(array(
+		array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306', 'schema' => 'mysql', 'name' => 'user'), 'fields' => array('table_io_waits_total_fetch' => 900000.0), 'timestamp' => 1764979200),
+		array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => 'db2:3306', 'schema' => 'mysql', 'name' => 'user'), 'fields' => array('table_io_waits_total_fetch' => 12.0), 'timestamp' => 1764979200),
+	));
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	$stored = array();
+
+	foreach ($GLOBALS['__test_db_calls'] as $call) {
+		if ($call['fn'] === 'db_execute_prepared' && strpos($call['sql'], 'INSERT INTO stream_metrics_last') === 0) {
+			foreach (array_chunk($call['params'], 12) as $values) {
+				$stored[$values[8]] = $values[9];
+			}
+		}
+	}
+
+	expect($stored)->toBe(array('db1:3306.mysql.user' => '900000', 'db2:3306.mysql.user' => '12'));
+});
+
+it('bounds a long index to the stored length, keeping long indexes that differ at the end apart', function () {
+	$long = str_repeat('s', 64) . '.' . str_repeat('t', 64) . '.' . str_repeat('i', 63);
+
+	expect(stream_bounded_index('127.0.0.1:3306.cacti.host'))->toBe('127.0.0.1:3306.cacti.host')
+		->and(strlen(stream_bounded_index('db:3306.' . $long . 'a')))->toBe(191)
+		->and(stream_bounded_index('db:3306.' . $long . 'a'))->not->toBe(stream_bounded_index('db:3306.' . $long . 'b'))
+		->and(stream_bounded_index('db:3306.' . $long . 'a'))->toStartWith('db:3306.' . str_repeat('s', 64));
+
+	// A cut never splits a multi-byte character
+	expect(mb_check_encoding(stream_bounded_index(str_repeat('é', 120)), 'UTF-8'))->toBeTrue();
+});

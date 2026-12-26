@@ -651,10 +651,11 @@ it('answers Stream data queries from the streamed instances and re-runs them whe
 	expect(stream_run_data_query(array('result' => false, 'host_id' => 890, 'snmp_query_id' => 93))['result'])->toBeFalse();
 	expect(stream_run_data_query(array('host_id' => 890)))->toBe(array('host_id' => 890));
 
-	// eth1 appeared, so the query is run again
+	// eth1 appeared, so the query is run again and the Device is looked at again for its graphs
 	expect(stream_reindex_devices(1))->toBe(1);
 	expect($GLOBALS['__flow_calls']['run_data_query'])->toBe(array(array(890, 92)));
 	expect(stream_flow_writes('/SET hsq\.reindex_method = \?/'))->toHaveCount(1);
+	expect(stream_flow_writes('/SET graphed = 0/'))->toHaveCount(1);
 });
 
 it('applies Device Rules to existing Stream Devices, overwriting what the rule sets', function () {
@@ -874,6 +875,61 @@ function stream_flow_states(): array {
 
 	return $states;
 }
+
+it('writes only the template states that changed', function () {
+	$row = function (string $field, ?int $state) {
+		$row = array('provider_id' => 1, 'receiver_id' => 1, 'host' => 'g1', 'class' => 'mysql_perf_schema', 'class_index' => 'cacti.host', 'field' => $field);
+
+		return $state === null ? $row : $row + array('template_state' => $state);
+	};
+
+	stream_graph_store_states(910, array($row('same', STREAM_TEMPLATE_ASSOCIATED), $row('changed', STREAM_TEMPLATE_NONE), $row('new', 0), $row('unknown', null)),
+		array(STREAM_TEMPLATE_ASSOCIATED, STREAM_TEMPLATE_ASSOCIATED, STREAM_TEMPLATE_ASSOCIATED, STREAM_TEMPLATE_NONE));
+
+	expect(stream_flow_states())->toBe(array(
+		STREAM_TEMPLATE_ASSOCIATED => array(array('g1', 'mysql_perf_schema', 'cacti.host', 'changed'), array('g1', 'mysql_perf_schema', 'cacti.host', 'new')),
+		STREAM_TEMPLATE_NONE       => array(array('g1', 'mysql_perf_schema', 'cacti.host', 'unknown')),
+	));
+});
+
+it('adds a requires_nonzero query to the Device while all its indexes are idle, so the re-index finds the first to become active', function () {
+	stream_cache_set('graph_templates', 'queries', array(77 => array('provider' => 'telegraf', 'class' => 'mysql_perf_schema',
+		'requires' => 'table_io_waits_total_fetch', 'requires_nonzero' => 'on')), 300);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT DISTINCT snmp_index\s+FROM host_snmp_cache/', array()),
+		array('/FROM snmp_query_graph/', array()),
+	);
+
+	$rows = array(array('provider' => 'telegraf', 'class' => 'mysql_perf_schema', 'class_index' => 'db:3306.cacti.host', 'field' => 'table_io_waits_total_fetch', 'value' => '0', 'tags' => '[]'));
+
+	expect(stream_graph_query_graphs(910, $rows, array(), false))->toBe(0);
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_snmp_query/'))->toHaveCount(1);
+	expect($GLOBALS['__flow_calls']['run_data_query'] ?? array())->toBe(array());
+
+	stream_cache_reset();
+});
+
+it('reads only the required fields of a Stream data query when it only needs its indexes', function () {
+	$reads = array();
+
+	$GLOBALS['__test_db_routes'] = array(array('/FROM stream_metrics_last AS sml/', function ($sql, $params) use (&$reads) {
+		$reads[] = array('sql' => $sql, 'params' => $params);
+
+		return array();
+	}));
+
+	$stream = array('provider' => 'telegraf', 'class' => 'mysql_perf_schema', 'requires' => 'table_io_waits_total_fetch|table_io_waits_total_insert');
+
+	stream_data_query_indexes(34, $stream);
+	stream_data_query_rows(34, $stream);
+
+	expect($reads[0]['sql'])->toContain('AND sml.field IN (?, ?)')
+		->and($reads[0]['params'])->toBe(array(34, 'telegraf', 'mysql_perf_schema', 'table_io_waits_total_fetch', 'table_io_waits_total_insert'))
+		// The data query itself also takes the tags of the other fields
+		->and($reads[1]['sql'])->not->toContain('sml.field IN')
+		->and($reads[1]['params'])->toBe(array(34, 'telegraf', 'mysql_perf_schema'));
+});
 
 it('creates the graphs whose data has arrived, and only those', function () {
 	$GLOBALS['__test_config'] = array('stream_graph_automation' => 'on', 'stream_graph_templates' => 'before');

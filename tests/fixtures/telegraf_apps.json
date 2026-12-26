@@ -1037,6 +1037,249 @@
     "trx_rseg_history_len": 128,
     "trx_undo_slots_cached": 19
    }
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "schema": "cacti",
+    "name": "host"
+   },
+   "fields": {
+    "table_io_waits_total_fetch": 48211.0,
+    "table_io_waits_total_insert": 12.0,
+    "table_io_waits_total_update": 3051.0,
+    "table_io_waits_total_delete": 2.0,
+    "table_io_waits_seconds_total_fetch": 0.412883,
+    "table_io_waits_seconds_total_insert": 0.001204,
+    "table_io_waits_seconds_total_update": 0.093318,
+    "table_io_waits_seconds_total_delete": 0.000377
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "schema": "cacti",
+    "name": "settings_tree"
+   },
+   "fields": {
+    "table_io_waits_total_fetch": 0.0,
+    "table_io_waits_total_insert": 0.0,
+    "table_io_waits_total_update": 0.0,
+    "table_io_waits_total_delete": 0.0,
+    "table_io_waits_seconds_total_fetch": 0.0,
+    "table_io_waits_seconds_total_insert": 0.0,
+    "table_io_waits_seconds_total_update": 0.0,
+    "table_io_waits_seconds_total_delete": 0.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "schema": "cacti",
+    "name": "host",
+    "index": "PRIMARY"
+   },
+   "fields": {
+    "index_io_waits_total_fetch": 40177.0,
+    "index_io_waits_seconds_total_fetch": 0.301556
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "schema": "cacti",
+    "name": "host",
+    "index": "NONE"
+   },
+   "fields": {
+    "index_io_waits_total_fetch": 8034.0,
+    "index_io_waits_seconds_total_fetch": 0.111327,
+    "index_io_waits_total_insert": 12.0,
+    "index_io_waits_total_update": 3051.0,
+    "index_io_waits_total_delete": 2.0,
+    "index_io_waits_seconds_total_insert": 0.001204,
+    "index_io_waits_seconds_total_update": 0.093318,
+    "index_io_waits_seconds_total_delete": 0.000377
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "schema": "cacti",
+    "table": "host",
+    "perf_query": "sql_lock_waits_total"
+   },
+   "fields": {
+    "read_normal": 2210.0,
+    "read_with_shared_locks": 0.0,
+    "read_high_priority": 0.0,
+    "read_no_insert": 0.0,
+    "write_normal": 0.0,
+    "write_allow_write": 0.0,
+    "write_concurrent_insert": 0.0,
+    "write_low_priority": 431.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "schema": "cacti",
+    "table": "host",
+    "perf_query": "external_lock_waits_total"
+   },
+   "fields": {
+    "read": 2210.0,
+    "write": 431.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "schema": "cacti",
+    "table": "host",
+    "perf_query": "sql_lock_waits_seconds_total"
+   },
+   "fields": {
+    "read_normal": 0.018822,
+    "read_with_shared_locks": 0.0,
+    "read_high_priority": 0.0,
+    "read_no_insert": 0.0,
+    "write_normal": 0.0,
+    "write_allow_write": 0.0,
+    "write_concurrent_insert": 0.0,
+    "write_low_priority": 0.00441
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "schema": "cacti",
+    "table": "host",
+    "perf_query": "external_lock_waits_seconds_total"
+   },
+   "fields": {
+    "read": 0.009731,
+    "write": 0.002118
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "event_name": "wait/io/file/innodb/innodb_data_file"
+   },
+   "fields": {
+    "events_waits_total": 91852.0,
+    "events_waits_seconds_total": 14.882105
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "event_name": "wait/lock/metadata/sql/mdl"
+   },
+   "fields": {
+    "events_waits_total": 0.0,
+    "events_waits_seconds_total": 0.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "event_name": "wait/io/file/innodb/innodb_data_file",
+    "mode": "misc"
+   },
+   "fields": {
+    "file_events_total": 66105.0,
+    "file_events_seconds_total": 11.204331
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "event_name": "wait/io/file/innodb/innodb_data_file",
+    "mode": "read"
+   },
+   "fields": {
+    "file_events_total": 25747.0,
+    "file_events_seconds_total": 2.71839,
+    "file_events_bytes_totals": 421838848.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "event_name": "wait/io/file/innodb/innodb_data_file",
+    "mode": "write"
+   },
+   "fields": {
+    "file_events_total": 66105.0,
+    "file_events_seconds_total": 0.959384,
+    "file_events_bytes_totals": 1938292736.0
+   },
+   "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_perf_schema",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80",
+    "schema": "cacti",
+    "digest": "6d959340f5147fa30f6fb3200511e73c",
+    "digest_text": "INSERT INTO `plugin_hmib_processes` ( `pid` , `taskid` , `poller_id` , `started` ) VALUES (...)"
+   },
+   "fields": {
+    "events_statements_total": 9120.0,
+    "events_statements_seconds_total": 2.093112,
+    "events_statements_errors_total": 0.0,
+    "events_statements_warnings_total": 0.0,
+    "events_statements_rows_affected_total": 9120.0,
+    "events_statements_rows_sent_total": 0.0,
+    "events_statements_rows_examined_total": 0.0,
+    "events_statements_tmp_tables_total": 0.0,
+    "events_statements_tmp_disk_tables_total": 0.0,
+    "events_statements_sort_merge_passes_total": 0.0,
+    "events_statements_sort_rows_total": 0.0,
+    "events_statements_no_index_used_total": 0.0
+   },
+   "timestamp": 1796500000
   }
  ]
 }

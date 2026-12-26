@@ -38,6 +38,10 @@
  *   <index_source> 'field' to use the field names of <class>, for metrics
  *                  named by their users (ESPHome, Sparkplug B)
  *   <requires>     a field an index must report to be listed
+ *   <requires_nonzero> 'on' when a <requires> field must also have a value
+ *                  other than zero, so of instances that are mostly idle,
+ *                  such as a database's tables, only the active get graphs;
+ *                  an index already cached stays while it is reported
  *   <overlaps>     'snmp_interface' when its graphs repeat a polled Device's
  *                  SNMP interface graphs; automation leaves them out on
  *                  Devices that are also polled (includes/attach.php)
@@ -82,7 +86,8 @@ function stream_run_data_query($arguments) {
 		return $arguments;
 	}
 
-	$tags = stream_select_data_query_index_tags(stream_data_query_rows((int) $arguments['host_id'], $query['stream']), $query['stream']);
+	$keep = ($query['stream']['requires_nonzero'] ?? '') == 'on' ? stream_data_query_cached_indexes((int) $arguments['host_id'], (int) $arguments['snmp_query_id']) : array();
+	$tags = stream_select_data_query_index_tags(stream_data_query_rows((int) $arguments['host_id'], $query['stream']), $query['stream'], false, $keep);
 
 	$arguments['result'] = stream_store_data_query_cache((int) $arguments['host_id'], (int) $arguments['snmp_query_id'], $query, array_map('strval', array_keys($tags)), $tags);
 
@@ -90,47 +95,72 @@ function stream_run_data_query($arguments) {
 }
 
 /**
+ * The indexes a Device's index cache holds for a data query.
+ *
+ * @param int $host_id       The Device.
+ * @param int $snmp_query_id The data query.
+ *
+ * @return array The indexes.
+ */
+function stream_data_query_cached_indexes(int $host_id, int $snmp_query_id): array {
+	return array_map('strval', array_column(db_fetch_assoc_prepared('SELECT DISTINCT snmp_index
+		FROM host_snmp_cache
+		WHERE host_id = ?
+		AND snmp_query_id = ?',
+		array($host_id, $snmp_query_id)) ?: array(), 'snmp_index'));
+}
+
+/**
  * Lists the indexes a Stream data query finds for a Device.
  *
  * @param int   $host_id The Device.
  * @param array $stream  The <stream> block of the data query XML file.
+ * @param array $keep    Indexes already cached, see stream_select_data_query_indexes().
  *
  * @return array The indexes, sorted.
  */
-function stream_data_query_indexes(int $host_id, array $stream): array {
-	return stream_select_data_query_indexes(stream_data_query_rows($host_id, $stream), $stream);
+function stream_data_query_indexes(int $host_id, array $stream, array $keep = array()): array {
+	return stream_select_data_query_indexes(stream_data_query_rows($host_id, $stream, true), $stream, false, $keep);
 }
 
 /**
  * Reads the stored stream rows a Stream data query picks its indexes from.
  *
- * @param int   $host_id The Device.
- * @param array $stream  The <stream> block of the data query XML file.
+ * @param int   $host_id      The Device.
+ * @param array $stream       The <stream> block of the data query XML file.
+ * @param bool  $indexes_only True when only the indexes are wanted, not the
+ *                            tags of each: a query with <requires> then reads
+ *                            only the required fields, which decide its
+ *                            indexes, instead of every row of a large class.
  *
- * @return array Rows of class, class_index, field and tags.
+ * @return array Rows of class, class_index, field, value and tags.
  */
-function stream_data_query_rows(int $host_id, array $stream): array {
-	$provider = (string) ($stream['provider'] ?? '');
-	$source   = (string) ($stream['index_source'] ?? 'class_index');
+function stream_data_query_rows(int $host_id, array $stream, bool $indexes_only = false): array {
+	$provider  = (string) ($stream['provider'] ?? '');
+	$source    = (string) ($stream['index_source'] ?? 'class_index');
+	$requires  = $indexes_only ? array_values(array_filter(array_map('trim', explode('|', (string) ($stream['requires'] ?? ''))), 'strlen')) : array();
+	$sql_where = 'WHERE sml.host_id = ?
+		AND sp.provider = ?';
+	$params    = array($host_id, $provider);
 
-	if ($source == 'class') {
-		$rows = db_fetch_assoc_prepared('SELECT sml.class, sml.class_index, sml.field, sml.tags
-			FROM stream_metrics_last AS sml
-			INNER JOIN stream_providers AS sp
-			ON sp.id = sml.provider_id
-			WHERE sml.host_id = ?
-			AND sp.provider = ?',
-			array($host_id, $provider));
-	} else {
-		$rows = db_fetch_assoc_prepared('SELECT sml.class, sml.class_index, sml.field, sml.tags
-			FROM stream_metrics_last AS sml
-			INNER JOIN stream_providers AS sp
-			ON sp.id = sml.provider_id
-			WHERE sml.host_id = ?
-			AND sp.provider = ?
-			AND sml.class = ?',
-			array($host_id, $provider, (string) ($stream['class'] ?? '')));
+	if ($source != 'class') {
+		$sql_where .= '
+		AND sml.class = ?';
+		$params[]   = (string) ($stream['class'] ?? '');
 	}
+
+	if (cacti_sizeof($requires)) {
+		$sql_where .= '
+		AND sml.field IN (' . implode(', ', array_fill(0, cacti_sizeof($requires), '?')) . ')';
+		$params     = array_merge($params, $requires);
+	}
+
+	$rows = db_fetch_assoc_prepared("SELECT sml.class, sml.class_index, sml.field, sml.value, sml.tags
+		FROM stream_metrics_last AS sml
+		INNER JOIN stream_providers AS sp
+		ON sp.id = sml.provider_id
+		$sql_where",
+		$params);
 
 	return is_array($rows) ? $rows : array();
 }
@@ -149,31 +179,43 @@ function stream_data_query_rows(int $host_id, array $stream): array {
  * A <requires> field keeps only the indexes that report that field, so a
  * graph is made only where its data exists.  Alternatives are separated by
  * |, for queries whose indexes are different objects reporting different
- * fields, such as the NX-OS BGP peer statistics and address families.
+ * fields, such as the NX-OS BGP peer statistics and address families.  With
+ * <requires_nonzero> on, the field must also have a value other than zero;
+ * $all lists the indexes regardless, for telling which metrics a query's
+ * templates would store once their index becomes active.  An index in
+ * $keep, one the Device's index cache already has, only has to report a
+ * required field, so counters that a restart of the server sets back to
+ * zero do not drop the indexes of existing graphs.
  *
- * @param array $rows   Rows with class, class_index, field and tags.
+ * @param array $rows   Rows with class, class_index, field, value and tags.
  * @param array $stream The <stream> block of the data query XML file.
+ * @param bool  $all    True to ignore <requires_nonzero>.
+ * @param array $keep   Indexes already cached for the Device.
  *
  * @return array The distinct indexes, sorted.
  */
-function stream_select_data_query_indexes(array $rows, array $stream): array {
-	return array_map('strval', array_keys(stream_select_data_query_index_tags($rows, $stream)));
+function stream_select_data_query_indexes(array $rows, array $stream, bool $all = false, array $keep = array()): array {
+	return array_map('strval', array_keys(stream_select_data_query_index_tags($rows, $stream, $all, $keep)));
 }
 
 /**
  * Picks the indexes out of stored stream rows, with the tags of each, which
  * input fields named tag:<name> show.  See stream_select_data_query_indexes().
  *
- * @param array $rows   Rows with class, class_index, field and tags.
+ * @param array $rows   Rows with class, class_index, field, value and tags.
  * @param array $stream The <stream> block of the data query XML file.
+ * @param bool  $all    True to ignore <requires_nonzero>.
+ * @param array $keep   Indexes already cached for the Device.
  *
  * @return array Index => tags, sorted by index.
  */
-function stream_select_data_query_index_tags(array $rows, array $stream): array {
+function stream_select_data_query_index_tags(array $rows, array $stream, bool $all = false, array $keep = array()): array {
 	$source   = (string) ($stream['index_source'] ?? 'class_index');
 	$filter   = isset($stream['filter']) && is_array($stream['filter']) ? $stream['filter'] : array();
 	$match    = (string) ($stream['class_match'] ?? '');
 	$requires = array_filter(array_map('trim', explode('|', (string) ($stream['requires'] ?? ''))), 'strlen');
+	$nonzero  = !$all && cacti_sizeof($requires) && ($stream['requires_nonzero'] ?? '') == 'on';
+	$keep     = array_flip(array_map('strval', $keep));
 	$indexes  = array();
 	$present  = array();
 
@@ -201,7 +243,7 @@ function stream_select_data_query_index_tags(array $rows, array $stream): array 
 			continue;
 		}
 
-		if (!cacti_sizeof($requires) || in_array((string) ($row['field'] ?? ''), $requires, true)) {
+		if (!cacti_sizeof($requires) || (in_array((string) ($row['field'] ?? ''), $requires, true) && (!$nonzero || isset($keep[$index]) || (float) ($row['value'] ?? 0) != 0))) {
 			$present[$index] = true;
 		}
 
@@ -317,13 +359,9 @@ function stream_reindex_devices(int $poller_id): int {
 			continue;
 		}
 
-		$indexes = stream_data_query_indexes((int) $q['host_id'], $query['stream']);
+		$cached = stream_data_query_cached_indexes((int) $q['host_id'], (int) $q['snmp_query_id']);
 
-		$cached = array_column(db_fetch_assoc_prepared('SELECT DISTINCT snmp_index
-			FROM host_snmp_cache
-			WHERE host_id = ?
-			AND snmp_query_id = ?',
-			[$q['host_id'], $q['snmp_query_id']]) ?: [], 'snmp_index');
+		$indexes = stream_data_query_indexes((int) $q['host_id'], $query['stream'], $cached);
 
 		sort($indexes, SORT_STRING);
 		sort($cached, SORT_STRING);
@@ -335,6 +373,15 @@ function stream_reindex_devices(int $poller_id): int {
 			run_data_query($q['host_id'], $q['snmp_query_id']);
 
 			ob_end_clean();
+
+			// An index that became active, such as a table first used, has its graphs made by the next graph run
+			if (cacti_sizeof(array_diff($indexes, $cached))) {
+				db_execute_prepared('UPDATE stream_metrics_last
+					SET graphed = 0
+					WHERE host_id = ?
+					AND graphed = 1',
+					array($q['host_id']));
+			}
 
 			$reindexed++;
 		}

@@ -189,7 +189,7 @@ function stream_create_device_graphs(int $host_id): int {
 		return 0;
 	}
 
-	$rows = db_fetch_assoc_prepared('SELECT sp.provider, sml.provider_id, sml.receiver_id, sml.host, sml.class, sml.class_index, sml.field, sml.tags
+	$rows = db_fetch_assoc_prepared('SELECT sp.provider, sml.provider_id, sml.receiver_id, sml.host, sml.class, sml.class_index, sml.field, sml.value, sml.tags, sml.template_state
 		FROM stream_metrics_last AS sml
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sml.provider_id
@@ -557,12 +557,19 @@ function stream_graph_query_graphs(int $host_id, array $rows, array $received, b
 			continue;
 		}
 
-		$indexes = stream_select_data_query_indexes(stream_graph_query_rows($rows, $stream), $stream);
+		$query_rows = stream_graph_query_rows($rows, $stream);
+		$nonzero    = ($stream['requires_nonzero'] ?? '') == 'on';
+		$keep       = $nonzero ? stream_data_query_cached_indexes($host_id, $snmp_query_id) : array();
+		$indexes    = stream_select_data_query_indexes($query_rows, $stream, false, $keep);
 
-		if (!cacti_sizeof($indexes)) {
+		// Indexes still idle under <requires_nonzero> get no graphs, but their metrics have a template waiting
+		$idle = $nonzero ? array_values(array_diff(stream_select_data_query_indexes($query_rows, $stream, true), $indexes)) : array();
+
+		if (!cacti_sizeof($indexes) && !cacti_sizeof($idle)) {
 			continue;
 		}
 
+		// Added even while every index is idle, so the re-index finds the first to become active
 		stream_graph_add_query($host_id, $snmp_query_id, $indexes);
 
 		// Their data is still used, so the metrics count as having a template
@@ -593,6 +600,10 @@ function stream_graph_query_graphs(int $host_id, array $rows, array $received, b
 				if ($ready && $associated && !$overlaps) {
 					$created += stream_graph_create($host_id, (int) $query_graph['graph_template_id'], $snmp_query_id, (string) $index, (int) $query_graph['id'], $index_on);
 				}
+			}
+
+			foreach ($idle as $index) {
+				stream_graph_index_ready($host_id, $snmp_query_id, $stream, (string) $index, $data_sources, $received, $consumers);
 			}
 		}
 	}
@@ -737,11 +748,7 @@ function stream_graph_add_query(int $host_id, int $snmp_query_id, array $indexes
 		VALUES (?, ?, ?)',
 		array($host_id, $snmp_query_id, DATA_QUERY_AUTOINDEX_NONE));
 
-	$cached = array_column(db_fetch_assoc_prepared('SELECT DISTINCT snmp_index
-		FROM host_snmp_cache
-		WHERE host_id = ?
-		AND snmp_query_id = ?',
-		[$host_id, $snmp_query_id]) ?: [], 'snmp_index');
+	$cached = stream_data_query_cached_indexes($host_id, $snmp_query_id);
 
 	$indexes = array_map('strval', $indexes);
 
@@ -909,11 +916,14 @@ function stream_graph_metric_states(int $host_id, array $rows, array $consumers)
 
 /**
  * Records the template state of a Device's metrics for Data Streams >
- * Metrics, a few hundred rows per statement.
+ * Metrics, a few hundred rows per statement.  Rows read with their stored
+ * template_state are only written when it changes, as a Device can send tens
+ * of thousands of metrics, such as a database server's tables and indexes.
  *
  * @param int   $host_id The Device.
  * @param array $rows    The Device's metrics, with provider_id, receiver_id,
- *                       host, class, class_index and field.
+ *                       host, class, class_index, field and optionally
+ *                       template_state.
  * @param array $states  Row number => state.
  *
  * @return void
@@ -922,6 +932,10 @@ function stream_graph_store_states(int $host_id, array $rows, array $states): vo
 	$by_state = array();
 
 	foreach ($states as $i => $state) {
+		if (isset($rows[$i]['template_state']) && (int) $rows[$i]['template_state'] === (int) $state) {
+			continue;
+		}
+
 		$by_state[$state][] = $rows[$i];
 	}
 

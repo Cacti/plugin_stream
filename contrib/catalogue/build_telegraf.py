@@ -1008,8 +1008,13 @@ def build(checkout, version, overrides):
             if 'tags' in extra:
                 tags = list(extra['tags'])
             index = extra['index'] if 'index' in extra else choose_index(tags)
-            if index and index not in tags:
-                tags.insert(0, index)
+            # A composite index names several tags separated by commas
+            for index_tag in reversed([t.strip() for t in index.split(',') if t.strip()] if index else []):
+                if index_tag not in tags:
+                    tags.insert(0, index_tag)
+            for prefix_tag in extra.get('field_prefix', []):
+                if prefix_tag not in tags:
+                    tags.append(prefix_tag)
 
             fields = []
             used = set()
@@ -1108,6 +1113,12 @@ def build(checkout, version, overrides):
             if 'filter' in extra:
                 # Rows whose tag has another value (per CPU, per device) would share the index; keep only this one
                 entry_class['filter'] = extra['filter']
+            if 'field_prefix' in extra:
+                # Rows that send the same field names, told apart by these tags, store each as a field of its own
+                entry_class['field_prefix'] = extra['field_prefix']
+            if 'restart' in extra:
+                # The uptime of the server a row is from, so a counter's first sample after a restart is not a rate across it
+                entry_class['restart'] = extra['restart']
             if name in classes:
                 # Several plugins can emit the same measurement; the class
                 # belongs to the plugin of the same name, otherwise to the

@@ -92,9 +92,11 @@ Every inbound metric is stored as `class`, `class_index` and `field`:
 | `plugin` | no | The upstream plugin, sensor path or device family that produces it |
 | `category` | yes | One of the categories below |
 | `description` | yes | Short description |
-| `index` | yes | The tag or key that distinguishes instances, `""` for a single instance |
+| `index` | yes | The tag or key that distinguishes instances, `""` for a single instance. Telegraf classes whose rows are different kinds of object may name several tags separated by commas; the values of those a row carries, in that order, joined with `.` are its index, such as `mysql_perf_schema`'s `server,schema,name,table,index,event_name,digest` (`127.0.0.1:3306.cacti.host`, `127.0.0.1:3306.cacti.host.PRIMARY`, `127.0.0.1:3306.wait/io/file/sql/binlog`). An index longer than the 191 characters stored keeps its start and ends in an md5 of the whole value |
 | `tags` | no | Other tags that identify the series |
 | `filter` | no | `{"tag": ..., "value": ...}`: only rows whose tag has this value are stored, for providers that also send per CPU or per device rows that would share the index, such as Docker's `cpu=cpu-total` row |
+| `field_prefix` | no | Telegraf: a list of tags whose values, each followed by `_`, prefix the field names of a row, for rows that send the same field names with a different meaning, such as `mysql_perf_schema`'s lock wait counts and times (`perf_query`: `sql_lock_waits_seconds_total_read_normal`) and file reads and writes (`mode`: `write_file_events_total`); the field entries list the prefixed names |
+| `restart` | no | Telegraf: `{"class": ..., "field": ..., "tag": ...}`, the class and field that report the uptime of the server a row's counters come from, and the tag naming that server (the class's index, such as `mysql`'s `server`). The server started at its latest uptime sample's time less the uptime; the first sample of a COUNTER or DERIVE field whose previous sample is older is written to Boost as unknown, so a counter that a restart, or for `uptime_since_flush_status` FLUSH STATUS, sets back is never drawn as a rate across it |
 | `popular` | no | `true` for commonly deployed classes, used to order suggestions |
 | `references` | no | Class specific documentation |
 | `fields` | yes | The numeric fields; text fields are left out because they cannot be graphed |

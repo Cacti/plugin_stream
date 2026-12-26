@@ -1,0 +1,32 @@
+<interface>
+	<name>Telegraf - MySQL Wait Events</name>
+	<description>The MySQL Wait Events that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql_perf_schema</class>
+		<index_source>class_index</index_source>
+		<requires>events_waits_total</requires>
+		<requires_nonzero>on</requires_nonzero>
+	</stream>
+	<index_order>event_name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<event_name>
+			<name>Event</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</event_name>
+		<events_waits_total>
+			<name>Wait events of this instrument</name>
+			<direction>output</direction>
+			<query_name>events_waits_total</query_name>
+		</events_waits_total>
+		<events_waits_seconds_total>
+			<name>Time waited on this instrument</name>
+			<direction>output</direction>
+			<query_name>events_waits_seconds_total</query_name>
+		</events_waits_seconds_total>
+	</fields>
+</interface>
