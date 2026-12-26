@@ -20,6 +20,8 @@ what it looks like, take [a tour of the Data Streams pages](#a-tour-of-the-data-
 * Telegraf and collectd over HTTPS, MQTT and AMQP, and StatsD over UDP,
   HTTPS, MQTT and AMQP, with its own aggregation like the statsd daemon.
   See [Configuring Receivers](docs/RECEIVERS.md).
+* OpenTelemetry host and process metrics over
+  [OTLP/HTTP JSON](docs/RECEIVERS.md#opentelemetry).
 * Tasmota, Shelly (Gen1 and Gen2+), Zigbee2MQTT, ESPHome and Sparkplug B
   devices read straight from their MQTT broker, each physical device its own
   Cacti Device. See [IoT devices over MQTT](docs/RECEIVERS.md#iot-devices-over-mqtt).
@@ -241,7 +243,8 @@ covers each transport.
 
 * **HTTP/HTTPS.** Senders post to `https://<cacti>/cacti/plugins/stream/stream.php`
   on any Data Collector. The plugin recognises the Provider from the
-  User-Agent (or `?provider=statsd` for StatsD lines), and uses that
+  User-Agent or an explicit endpoint (`?provider=otlp` for OpenTelemetry,
+  `?provider=statsd` for StatsD lines) and uses that
   Provider's enabled HTTP/HTTPS Receiver on the Data Collector that got the
   request. When a collector has more than one, the one with the lowest id is
   **Up** and takes the data, and the others show **Standby**. The Receiver
