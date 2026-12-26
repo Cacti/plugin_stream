@@ -297,7 +297,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(148);
+	expect($queries)->toHaveCount(156);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
@@ -373,6 +373,14 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 		'Telegraf - Disk Space'                => array('/', '/dev', '/home', '/mnt', '/net'),
 		'Telegraf - Disk I/O'                  => array('centos/var_log', 'sda', 'sda1'),
 		'Telegraf - Interface'                 => array('eth0'),
+		'Telegraf - SMART Drive Health'        => array('nvme0', 'sda', 'sdb'),
+		'Telegraf - SMART NVMe Health Log'     => array('nvme0'),
+		'Telegraf - SMART SATA Drive Errors'   => array('sda', 'sdb'),
+		'Telegraf - SMART Raw Error Rates'     => array('sda', 'sdb'),
+		'Telegraf - SMART SSD Life'            => array('sda'),
+		'Telegraf - Disk Space Used Percent'   => array('/', '/dev', '/home', '/mnt', '/net'),
+		'Telegraf - CPU Frequency'             => array('0', '1'),
+		'Telegraf - MySQL Configured Limits'   => array('127.0.0.1:3306'),
 		'Telegraf - Nginx'                     => array('localhost'),
 		'Telegraf - MySQL'                     => array('127.0.0.1:3306'),
 		'Telegraf - MySQL Connections'         => array('127.0.0.1:3306'),
@@ -442,6 +450,15 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 	expect(array_unique(array_column(array_filter($rows, function ($row) {
 		return $row['class'] == 'docker_container_net';
 	}), 'tags')))->toHaveCount(1);
+
+	// Each drive's identity tags reach the index cache through the SMART queries' tag inputs
+	$smart = stream_test_data_queries()['Telegraf - SMART Drive Health'];
+	$tags  = stream_select_data_query_index_tags(array_filter($rows, fn ($row) => $row['class'] == 'smart_device'), $smart['stream']);
+
+	expect(stream_data_query_tag_inputs($smart))->toBe(array('model' => 'model', 'serial_no' => 'serial_no', 'wwn' => 'wwn', 'capacity' => 'capacity'))
+		->and($tags['sda']['serial_no'])->toBe('1338094E3D78')
+		->and($tags['sda']['model'])->toBe('MTFDDAK256MAM-1K1')
+		->and($tags['nvme0']['model'])->toBe('CT1000P3PSSD8');
 });
 
 it('fills every collectd Linux Host data source from the collectd example', function () {
@@ -514,6 +531,41 @@ it('lists an index of a requires_nonzero query once a required count is not zero
 	unset($stream['requires_nonzero']);
 
 	expect(stream_select_data_query_indexes($rows, $stream))->toBe(array('cacti.host', 'cacti.idle', 'cacti.poller'));
+});
+
+it('leaves out tables stamped with a date or time, which Boost and FlowView create by the thousands, from the table and index queries', function () {
+	$queries = stream_test_data_queries();
+	$rows    = array();
+	$kept    = array('db:3306.cacti.plugin_flowview_raw', 'db:3306.cacti.poller_output_boost', 'db:3306.cacti.poller_output_boost_arch_x', 'db:3306.cacti.weathermap_2024');
+	$stamped = array('db:3306.cacti.poller_output_boost_arch_1798246871', 'db:3306.cacti.poller_output_boost_arch_1798246871.PRIMARY',
+		'db:3306.cacti.plugin_flowview_raw_202635915', 'db:3306.cacti.plugin_flowview_raw_202635915.keycol');
+
+	foreach (array_merge($kept, $stamped) as $index) {
+		foreach (array('table_io_waits_total_fetch', 'index_io_waits_total_fetch', 'sql_lock_waits_total_read_normal') as $field) {
+			$rows[] = array('class' => 'mysql_perf_schema', 'class_index' => $index, 'field' => $field, 'value' => '5', 'tags' => '[]');
+		}
+	}
+
+	sort($kept);
+
+	foreach (array('Telegraf - MySQL Table I/O', 'Telegraf - MySQL Index I/O', 'Telegraf - MySQL Table Lock Waits') as $name) {
+		expect(stream_select_data_query_indexes($rows, $queries[$name]['stream']))->toBe($kept, $name);
+	}
+
+	// An expression that does not compile leaves every index
+	expect(stream_select_data_query_indexes($rows, array('index_exclude' => '(')))->toHaveCount(8);
+
+	// Listing every index, to tell which metrics have a template, includes those left out on purpose
+	expect(stream_select_data_query_indexes($rows, $queries['Telegraf - MySQL Table I/O']['stream'], true))->toHaveCount(8);
+
+	// A slash is escaped once, whether or not the expression already escapes it
+	$paths = array(array('class' => 'x', 'class_index' => 'foo/bar', 'field' => 'f', 'tags' => '[]'), array('class' => 'x', 'class_index' => 'foo/baz', 'field' => 'f', 'tags' => '[]'));
+
+	foreach (array('^foo\/bar$', '^foo/bar$', '^foo\\\\?/bar$') as $expression) {
+		expect(stream_select_data_query_indexes($paths, array('index_exclude' => $expression)))->toBe(array('foo/baz'), $expression);
+	}
+
+	expect(stream_data_query_pattern('a\/b/c\\\\/d'))->toBe('/a\/b\/c\\\\\/d/');
 });
 
 it('lists NX-OS BGP peer statistics and address families, which report different fields, as BGP Peer indexes', function () {
@@ -616,7 +668,7 @@ it('makes the MariaDB/MySQL Server template carry the Linux host and application
 
 	expect(array_diff(explode('|', (string) $linux->graph_templates), $graphs))->toBe(array())
 		->and(array_diff(explode('|', (string) $linux->data_queries), $queries))->toBe(array())
-		->and($queries)->toHaveCount(count(explode('|', (string) $linux->data_queries)) + 44);
+		->and($queries)->toHaveCount(count(explode('|', (string) $linux->data_queries)) + 45);
 });
 
 it('lists for each IoT device only the instances of the readings it sends', function () {

@@ -1,0 +1,91 @@
+<interface>
+	<name>Telegraf - SMART NVMe Health Log</name>
+	<description>The SMART NVMe Health Log that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>smart_device</class>
+		<index_source>class_index</index_source>
+		<requires>percentage_used</requires>
+	</stream>
+	<index_order>device</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<device>
+			<name>Drive</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</device>
+		<model>
+			<name>Model</name>
+			<direction>input</direction>
+			<query_name>tag:model</query_name>
+		</model>
+		<serial_no>
+			<name>Serial Number</name>
+			<direction>input</direction>
+			<query_name>tag:serial_no</query_name>
+		</serial_no>
+		<wwn>
+			<name>World Wide Name</name>
+			<direction>input</direction>
+			<query_name>tag:wwn</query_name>
+		</wwn>
+		<capacity>
+			<name>Capacity (bytes)</name>
+			<direction>input</direction>
+			<query_name>tag:capacity</query_name>
+		</capacity>
+		<percentage_used>
+			<name>NVMe: vendor estimate of the endurance used; may pass 100</name>
+			<direction>output</direction>
+			<query_name>percentage_used</query_name>
+		</percentage_used>
+		<available_spare>
+			<name>NVMe: remaining spare capacity</name>
+			<direction>output</direction>
+			<query_name>available_spare</query_name>
+		</available_spare>
+		<available_spare_threshold>
+			<name>NVMe: available spare below which the drive warns</name>
+			<direction>output</direction>
+			<query_name>available_spare_threshold</query_name>
+		</available_spare_threshold>
+		<health_ok>
+			<name>1 when smartctl reports the overall health self-assessment PASSED (OK for SAS)</name>
+			<direction>output</direction>
+			<query_name>health_ok</query_name>
+		</health_ok>
+		<media_errors>
+			<name>NVMe: unrecovered data integrity errors</name>
+			<direction>output</direction>
+			<query_name>media_errors</query_name>
+		</media_errors>
+		<error_log_entries>
+			<name>NVMe: error information log entries</name>
+			<direction>output</direction>
+			<query_name>error_log_entries</query_name>
+		</error_log_entries>
+		<critical_warning>
+			<name>NVMe: critical warning bit mask (spare, temperature, reliability, read only, backup)</name>
+			<direction>output</direction>
+			<query_name>critical_warning</query_name>
+		</critical_warning>
+		<unsafe_shutdowns>
+			<name>NVMe: power losses without a shutdown notification</name>
+			<direction>output</direction>
+			<query_name>unsafe_shutdowns</query_name>
+		</unsafe_shutdowns>
+		<warning_temperature_time>
+			<name>NVMe: minutes above the warning composite temperature</name>
+			<direction>output</direction>
+			<query_name>warning_temperature_time</query_name>
+		</warning_temperature_time>
+		<critical_temperature_time>
+			<name>NVMe: minutes above the critical composite temperature</name>
+			<direction>output</direction>
+			<query_name>critical_temperature_time</query_name>
+		</critical_temperature_time>
+	</fields>
+</interface>

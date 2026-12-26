@@ -1,0 +1,45 @@
+<interface>
+	<name>Telegraf - Disk Space Used Percent</name>
+	<description>The Disk Space Used Percent that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>disk</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>path</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<path>
+			<name>Mount Point</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</path>
+		<device>
+			<name>Device</name>
+			<direction>input</direction>
+			<query_name>tag:device</query_name>
+		</device>
+		<fstype>
+			<name>File System</name>
+			<direction>input</direction>
+			<query_name>tag:fstype</query_name>
+		</fstype>
+		<label>
+			<name>Label</name>
+			<direction>input</direction>
+			<query_name>tag:label</query_name>
+		</label>
+		<used_percent>
+			<name>used_percent</name>
+			<direction>output</direction>
+			<query_name>used_percent</query_name>
+		</used_percent>
+		<inodes_used_percent>
+			<name>inodes_used_percent</name>
+			<direction>output</direction>
+			<query_name>inodes_used_percent</query_name>
+		</inodes_used_percent>
+	</fields>
+</interface>

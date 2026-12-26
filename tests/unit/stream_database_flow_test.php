@@ -658,6 +658,40 @@ it('answers Stream data queries from the streamed instances and re-runs them whe
 	expect(stream_flow_writes('/SET graphed = 0/'))->toHaveCount(1);
 });
 
+it('re-runs a Stream data query whose cached tag values changed, such as the serial number of a replaced drive', function () {
+	$GLOBALS['__flow_returns']['get_data_query_array'] = array(
+		'stream' => array('provider' => 'telegraf', 'class' => 'smart_device', 'requires' => 'health_ok'),
+		'fields' => array(
+			'device'    => array('direction' => 'input', 'query_name' => 'index'),
+			'serial_no' => array('direction' => 'input', 'query_name' => 'tag:serial_no'),
+			'health_ok' => array('direction' => 'output', 'query_name' => 'health_ok'),
+		),
+	);
+
+	$cached_serial = 'OLD123';
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT hsq\.host_id, hsq\.snmp_query_id/', array(array('host_id' => 890, 'snmp_query_id' => 94))),
+		array('/FROM stream_metrics_last AS sml/', array(
+			array('class' => 'smart_device', 'class_index' => 'sda', 'field' => 'health_ok', 'value' => '1', 'tags' => '{"model":"MTFDDAK256MAM-1K1","serial_no":"NEW456"}'),
+		)),
+		array('/SELECT DISTINCT snmp_index\s+FROM host_snmp_cache/', array(array('snmp_index' => 'sda'))),
+		array('/SELECT snmp_index, field_name, field_value/', function () use (&$cached_serial) {
+			return array(array('snmp_index' => 'sda', 'field_name' => 'serial_no', 'field_value' => $cached_serial));
+		}),
+	);
+
+	expect(stream_reindex_devices(1))->toBe(1);
+	expect($GLOBALS['__flow_calls']['run_data_query'])->toBe(array(array(890, 94)));
+
+	// The same drive again: nothing to do
+	$GLOBALS['__flow_calls']['run_data_query'] = array();
+	$cached_serial = 'NEW456';
+
+	expect(stream_reindex_devices(1))->toBe(0);
+	expect($GLOBALS['__flow_calls']['run_data_query'])->toBe(array());
+});
+
 it('applies Device Rules to existing Stream Devices, overwriting what the rule sets', function () {
 	$GLOBALS['__test_db_routes'] = array(
 		array('/SELECT \* FROM stream_device_rules WHERE enabled/', array(

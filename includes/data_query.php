@@ -42,6 +42,9 @@
  *                  other than zero, so of instances that are mostly idle,
  *                  such as a database's tables, only the active get graphs;
  *                  an index already cached stays while it is reported
+ *   <index_exclude> a regular expression of indexes that get no graphs,
+ *                  such as tables a program creates and drops as it runs
+ *                  (Cacti's Boost archive tables)
  *   <overlaps>     'snmp_interface' when its graphs repeat a polled Device's
  *                  SNMP interface graphs; automation leaves them out on
  *                  Devices that are also polled (includes/attach.php)
@@ -155,14 +158,41 @@ function stream_data_query_rows(int $host_id, array $stream, bool $indexes_only 
 		$params     = array_merge($params, $requires);
 	}
 
+	// The newest row first, whose tags win, so a drive replaced under the same name shows its own serial number
 	$rows = db_fetch_assoc_prepared("SELECT sml.class, sml.class_index, sml.field, sml.value, sml.tags
 		FROM stream_metrics_last AS sml
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sml.provider_id
-		$sql_where",
+		$sql_where
+		ORDER BY sml.last_observed DESC",
 		$params);
 
 	return is_array($rows) ? $rows : array();
+}
+
+/**
+ * Turns a regular expression written without delimiters, as in a data query
+ * XML file, into a PCRE pattern delimited by '/'.  Only slashes that are not
+ * already escaped are escaped, so both a/b and a\/b match "a/b".
+ *
+ * @param string $expression The expression.
+ *
+ * @return string The pattern.
+ */
+function stream_data_query_pattern(string $expression): string {
+	$pattern = '';
+	$escaped = false;
+
+	foreach (str_split($expression) as $char) {
+		if ($char == '/' && !$escaped) {
+			$pattern .= '\\';
+		}
+
+		$pattern .= $char;
+		$escaped  = $char == '\\' && !$escaped;
+	}
+
+	return '/' . $pattern . '/';
 }
 
 /**
@@ -181,15 +211,15 @@ function stream_data_query_rows(int $host_id, array $stream, bool $indexes_only 
  * |, for queries whose indexes are different objects reporting different
  * fields, such as the NX-OS BGP peer statistics and address families.  With
  * <requires_nonzero> on, the field must also have a value other than zero;
- * $all lists the indexes regardless, for telling which metrics a query's
- * templates would store once their index becomes active.  An index in
+ * $all lists the indexes regardless, including those <index_exclude> leaves
+ * out, for telling which metrics a query's templates would store.  An index in
  * $keep, one the Device's index cache already has, only has to report a
  * required field, so counters that a restart of the server sets back to
  * zero do not drop the indexes of existing graphs.
  *
  * @param array $rows   Rows with class, class_index, field, value and tags.
  * @param array $stream The <stream> block of the data query XML file.
- * @param bool  $all    True to ignore <requires_nonzero>.
+ * @param bool  $all    True to ignore <requires_nonzero> and <index_exclude>.
  * @param array $keep   Indexes already cached for the Device.
  *
  * @return array The distinct indexes, sorted.
@@ -204,7 +234,7 @@ function stream_select_data_query_indexes(array $rows, array $stream, bool $all 
  *
  * @param array $rows   Rows with class, class_index, field, value and tags.
  * @param array $stream The <stream> block of the data query XML file.
- * @param bool  $all    True to ignore <requires_nonzero>.
+ * @param bool  $all    True to ignore <requires_nonzero> and <index_exclude>.
  * @param array $keep   Indexes already cached for the Device.
  *
  * @return array Index => tags, sorted by index.
@@ -215,6 +245,33 @@ function stream_select_data_query_index_tags(array $rows, array $stream, bool $a
 	$match    = (string) ($stream['class_match'] ?? '');
 	$requires = array_filter(array_map('trim', explode('|', (string) ($stream['requires'] ?? ''))), 'strlen');
 	$nonzero  = !$all && cacti_sizeof($requires) && ($stream['requires_nonzero'] ?? '') == 'on';
+	// Indexes left out on purpose still count as having a template when every index is listed
+	$exclude  = (string) ($stream['index_exclude'] ?? '');
+	$exclude  = $exclude != '' && !$all ? stream_data_query_pattern($exclude) : '';
+
+	// An invalid expression excludes nothing rather than every index
+	if ($exclude != '') {
+		set_error_handler(function () {
+			return true;
+		});
+
+		$valid = preg_match($exclude, '') !== false;
+
+		restore_error_handler();
+
+		if (!$valid) {
+			static $logged = array();
+
+			if (!isset($logged[$exclude])) {
+				$logged[$exclude] = true;
+
+				cacti_log(sprintf('WARNING: Stream Data Query <index_exclude> %s is not a valid regular expression and is ignored', $stream['index_exclude']), false, 'STREAM');
+			}
+
+			$exclude = '';
+		}
+	}
+
 	$keep     = array_flip(array_map('strval', $keep));
 	$indexes  = array();
 	$present  = array();
@@ -228,7 +285,7 @@ function stream_select_data_query_index_tags(array $rows, array $stream, bool $a
 				continue;
 			}
 
-			if ($match != '' && !preg_match('/' . str_replace('/', '\/', $match) . '/', (string) ($row['class'] ?? ''))) {
+			if ($match != '' && !preg_match(stream_data_query_pattern($match), (string) ($row['class'] ?? ''))) {
 				continue;
 			}
 
@@ -240,6 +297,10 @@ function stream_select_data_query_index_tags(array $rows, array $stream, bool $a
 		}
 
 		if ($index === '') {
+			continue;
+		}
+
+		if ($exclude != '' && preg_match($exclude, $index) === 1) {
 			continue;
 		}
 
@@ -360,13 +421,21 @@ function stream_reindex_devices(int $poller_id): int {
 		}
 
 		$cached = stream_data_query_cached_indexes((int) $q['host_id'], (int) $q['snmp_query_id']);
+		$inputs = stream_data_query_tag_inputs($query);
 
-		$indexes = stream_data_query_indexes((int) $q['host_id'], $query['stream'], $cached);
+		if (cacti_sizeof($inputs)) {
+			// The tags of each index are read as the data query reads them, so a replaced drive's serial number is cached again
+			$tags    = stream_select_data_query_index_tags(stream_data_query_rows((int) $q['host_id'], $query['stream']), $query['stream'], false, $cached);
+			$indexes = array_map('strval', array_keys($tags));
+		} else {
+			$tags    = array();
+			$indexes = stream_data_query_indexes((int) $q['host_id'], $query['stream'], $cached);
+		}
 
 		sort($indexes, SORT_STRING);
 		sort($cached, SORT_STRING);
 
-		if ($indexes != $cached) {
+		if ($indexes != $cached || (cacti_sizeof($inputs) && stream_data_query_tags_changed((int) $q['host_id'], (int) $q['snmp_query_id'], $inputs, $tags))) {
 			// On a remote Data Collector Cacti prints the query log for its remote agent; this caller has no use for it
 			ob_start();
 
@@ -388,4 +457,63 @@ function stream_reindex_devices(int $poller_id): int {
 	}
 
 	return $reindexed;
+}
+
+/**
+ * The input fields of a data query that show a tag of each index, such as
+ * a drive's model or serial number.
+ *
+ * @param array $query The data query XML file as an array.
+ *
+ * @return array Field name => tag name.
+ */
+function stream_data_query_tag_inputs(array $query): array {
+	$inputs = array();
+
+	foreach ($query['fields'] ?? array() as $field_name => $field) {
+		$query_name = (string) ($field['query_name'] ?? '');
+
+		if (($field['direction'] ?? '') == 'input' && strpos($query_name, 'tag:') === 0) {
+			$inputs[$field_name] = substr($query_name, 4);
+		}
+	}
+
+	return $inputs;
+}
+
+/**
+ * Tells whether the tag values a Device's index cache holds for a data query
+ * differ from the tags its indexes report now, or are missing, as when the
+ * query gained a tag input after the cache was filled.
+ *
+ * @param int   $host_id       The Device.
+ * @param int   $snmp_query_id The data query.
+ * @param array $inputs        Field name => tag name, see stream_data_query_tag_inputs().
+ * @param array $tags          Index => tags, see stream_select_data_query_index_tags().
+ *
+ * @return bool True when the cache should be filled again.
+ */
+function stream_data_query_tags_changed(int $host_id, int $snmp_query_id, array $inputs, array $tags): bool {
+	$cached = array();
+
+	$rows = db_fetch_assoc_prepared('SELECT snmp_index, field_name, field_value
+		FROM host_snmp_cache
+		WHERE host_id = ?
+		AND snmp_query_id = ?
+		AND field_name IN (' . implode(', ', array_fill(0, cacti_sizeof($inputs), '?')) . ')',
+		array_merge(array($host_id, $snmp_query_id), array_map('strval', array_keys($inputs))));
+
+	foreach (is_array($rows) ? $rows : array() as $row) {
+		$cached[(string) $row['snmp_index']][(string) $row['field_name']] = (string) $row['field_value'];
+	}
+
+	foreach ($tags as $index => $index_tags) {
+		foreach ($inputs as $field_name => $tag) {
+			if (($cached[(string) $index][(string) $field_name] ?? null) !== (string) ($index_tags[$tag] ?? '')) {
+				return true;
+			}
+		}
+	}
+
+	return false;
 }

@@ -121,6 +121,30 @@ it('widens the field columns that older installs created 40 characters wide', fu
 	));
 });
 
+it('turns a varchar tags column into TEXT and leaves a TEXT one alone', function () {
+	foreach (array(255 => 1, 2048 => 1, 65535 => 0) as $length => $count) {
+		$GLOBALS['__test_db_calls'] = array();
+
+		stream_test_set_db_fetch_cell_prepared_return($length);
+
+		try {
+			stream_setup_table();
+		} finally {
+			stream_test_set_db_fetch_cell_prepared_return(null);
+		}
+
+		$alters = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+			return $call['fn'] === 'db_execute' && strpos($call['sql'], 'MODIFY `tags`') !== false;
+		}));
+
+		expect($alters)->toHaveCount($count, "length $length");
+
+		if ($count) {
+			expect($alters[0]['sql'])->toBe('ALTER TABLE `stream_metrics_last` MODIFY `tags` text');
+		}
+	}
+});
+
 it('looks again at the metrics graphed before their template state was recorded', function () {
 	stream_setup_table();
 

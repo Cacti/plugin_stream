@@ -407,6 +407,10 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 
 		$prefix = stream_telegraf_field_prefix($class, $tags, $catalogue);
 
+		// Fields another class catalogues under a prefix, such as MySQL variables as mysql's variable_<name>, are stored there
+		$store_as = stream_catalogue_class($catalogue, $class)['store_as'] ?? null;
+		$store_as = is_array($store_as) && ($store_as['class'] ?? '') !== '' ? $store_as : null;
+
 		$time = stream_normalize_timestamp($json['timestamp'] ?? time());
 
 		$save = array(
@@ -431,6 +435,18 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 
 			$name  = $prefix . $name;
 			$entry = stream_catalogue_field($catalogue, $class, (string) $name);
+
+			$save['class'] = $class;
+
+			if ($store_as !== null) {
+				$stored = stream_catalogue_field($catalogue, (string) $store_as['class'], (string) ($store_as['field_prefix'] ?? '') . $name);
+
+				if (cacti_sizeof($stored)) {
+					$save['class'] = (string) $store_as['class'];
+					$name          = (string) ($store_as['field_prefix'] ?? '') . $name;
+					$entry         = $stored;
+				}
+			}
 
 			$save['field']  = (string) $name;
 			$save['value']  = $value;
@@ -489,6 +505,68 @@ function stream_telegraf_catalogue_class(string $measurement, array $tags): arra
 	}
 
 	return array('telegraf', $measurement);
+}
+
+/**
+ * Keeps a metric's tags, a JSON object, within the stored length as valid
+ * JSON.  Cutting the text would leave it undecodable, so every tag of the
+ * index would go missing from the data query input fields; instead the
+ * longest values are left out until the rest fit.
+ *
+ * @param string   $tags The tags as JSON.
+ * @param int|null $max  The bytes they may take, STREAM_TAGS_LENGTH by default.
+ *
+ * @return string The tags, at most $max bytes.
+ */
+function stream_bounded_tags(string $tags, ?int $max = null): string {
+	$max = $max ?? STREAM_TAGS_LENGTH;
+
+	if (strlen($tags) <= $max) {
+		return $tags;
+	}
+
+	$decoded = json_decode($tags, true);
+
+	if (!is_array($decoded)) {
+		return '';
+	}
+
+	uasort($decoded, function ($a, $b) {
+		return strlen((string) json_encode($b)) <=> strlen((string) json_encode($a));
+	});
+
+	while (cacti_sizeof($decoded)) {
+		array_shift($decoded);
+
+		$json = (string) json_encode($decoded);
+
+		if (strlen($json) <= $max) {
+			return $json;
+		}
+	}
+
+	return '';
+}
+
+/**
+ * The length stream_metrics_last.tags has on this install, read once an
+ * hour.  An install that took a development build of the current version
+ * before the column became TEXT keeps 255 or 2048 characters until its
+ * next upgrade; storing more would fail in strict SQL mode.
+ *
+ * @return int The length, at most STREAM_TAGS_LENGTH, or 255 when it cannot be read.
+ */
+function stream_tags_length(): int {
+	$length = (int) stream_cache_get('schema', 'tags_length', 3600, function () {
+		return (int) db_fetch_cell_prepared('SELECT CHARACTER_MAXIMUM_LENGTH
+			FROM information_schema.COLUMNS
+			WHERE TABLE_SCHEMA = DATABASE()
+			AND TABLE_NAME = ?
+			AND COLUMN_NAME = ?',
+			array('stream_metrics_last', 'tags'));
+	});
+
+	return $length > 0 ? min($length, STREAM_TAGS_LENGTH) : 255;
 }
 
 /**
@@ -1083,7 +1161,8 @@ function stream_device_template_pending(?int $template_id = null): int {
  * @return bool True when every chunk was written.
  */
 function stream_store_metrics_last(array $saves): bool {
-	$rows = array();
+	$rows        = array();
+	$tags_length = stream_tags_length();
 
 	foreach ($saves as $s) {
 		$row = array(
@@ -1098,7 +1177,7 @@ function stream_store_metrics_last(array $saves): bool {
 			substr((string) ($s['class_index'] ?? ''), 0, 191),
 			// Values are cut to their column sizes, which strict SQL modes would otherwise reject
 			substr(stream_rrd_value((string) $s['value'], (string) ($s['dstype'] ?? 'gauge'), (float) ($s['scale'] ?? 1)), 0, 40),
-			substr((string) ($s['tags'] ?? ''), 0, 255),
+			stream_bounded_tags((string) ($s['tags'] ?? ''), $tags_length),
 			$s['date_observed'],
 		);
 

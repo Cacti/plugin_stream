@@ -277,6 +277,23 @@ it('marks the counter samples that span a restart of their server, and only thos
 	$GLOBALS['__test_db_routes'] = array();
 });
 
+it('stores the MySQL variables the mysql class catalogues beside its status values, and the others as they arrive', function () {
+	$payload = json_encode(array(
+		array('name' => 'mysql_variables', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306'),
+			'fields' => array('max_connections' => 151, 'max_allowed_packet' => 16777216, 'version_comment' => 'MariaDB Server'), 'timestamp' => 1764979200),
+	));
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	$rows = stream_test_stored_metrics();
+
+	expect(array_keys($rows))->toEqualCanonicalizing(array('mysql.variable_max_connections', 'mysql_variables.max_allowed_packet'))
+		->and($rows['mysql.variable_max_connections']['class_index'])->toBe('db1:3306')
+		->and($rows['mysql.variable_max_connections']['value'])->toBe('151')
+		->and($rows['mysql.variable_max_connections']['dstype'])->toBe('gauge')
+		->and($rows['mysql_variables.max_allowed_packet']['class_index'])->toBe('db1:3306');
+});
+
 it('keeps the tables and events of each server one Telegraf reads apart', function () {
 	$payload = json_encode(array(
 		array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306', 'schema' => 'mysql', 'name' => 'user'), 'fields' => array('table_io_waits_total_fetch' => 900000.0), 'timestamp' => 1764979200),
@@ -296,6 +313,41 @@ it('keeps the tables and events of each server one Telegraf reads apart', functi
 	}
 
 	expect($stored)->toBe(array('db1:3306.mysql.user' => '900000', 'db2:3306.mysql.user' => '12'));
+});
+
+it('keeps tags past the stored length as valid JSON, leaving out the longest values', function () {
+	$tags = array('container_image' => 'nginx', 'container_version' => '1.27');
+
+	for ($i = 0; $i < 1200; $i++) {
+		$tags['com.docker.compose.label' . $i] = str_repeat('x', 60);
+	}
+
+	$json    = json_encode($tags);
+	$bounded = stream_bounded_tags($json);
+	$decoded = json_decode($bounded, true);
+
+	expect(strlen($json))->toBeGreaterThan(STREAM_TAGS_LENGTH)
+		->and(strlen($bounded))->toBeLessThanOrEqual(STREAM_TAGS_LENGTH)
+		->and($decoded['container_image'])->toBe('nginx')
+		->and($decoded['container_version'])->toBe('1.27')
+		->and(stream_bounded_tags('{"model":"CT1000P3PSSD8"}'))->toBe('{"model":"CT1000P3PSSD8"}')
+		->and(stream_bounded_tags(str_repeat('x', STREAM_TAGS_LENGTH + 1)))->toBe('');
+
+	// An install whose column is still 255 or 2048 characters wide stores what fits, never more
+	$narrow = stream_bounded_tags($json, 255);
+
+	expect(strlen($narrow))->toBeLessThanOrEqual(255)
+		->and(json_decode($narrow, true)['container_image'])->toBe('nginx');
+
+	foreach (array('255' => 255, '2048' => 2048, '65535' => STREAM_TAGS_LENGTH, '4294967295' => STREAM_TAGS_LENGTH, '' => 255) as $column => $length) {
+		stream_cache_reset();
+		stream_test_set_db_fetch_cell_prepared_return((string) $column);
+
+		expect(stream_tags_length())->toBe($length, "column $column");
+	}
+
+	stream_cache_reset();
+	stream_test_set_db_fetch_cell_prepared_return('');
 });
 
 it('bounds a long index to the stored length, keeping long indexes that differ at the end apart', function () {

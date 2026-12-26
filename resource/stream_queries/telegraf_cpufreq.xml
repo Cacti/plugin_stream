@@ -1,0 +1,45 @@
+<interface>
+	<name>Telegraf - CPU Frequency</name>
+	<description>The CPU Frequency that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>linux_cpu</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>cpu</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<cpu>
+			<name>CPU</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</cpu>
+		<scaling_cur_freq>
+			<name>scaling_cur_freq</name>
+			<direction>output</direction>
+			<query_name>scaling_cur_freq</query_name>
+		</scaling_cur_freq>
+		<scaling_min_freq>
+			<name>scaling_min_freq</name>
+			<direction>output</direction>
+			<query_name>scaling_min_freq</query_name>
+		</scaling_min_freq>
+		<scaling_max_freq>
+			<name>scaling_max_freq</name>
+			<direction>output</direction>
+			<query_name>scaling_max_freq</query_name>
+		</scaling_max_freq>
+		<cpuinfo_min_freq>
+			<name>cpuinfo_min_freq</name>
+			<direction>output</direction>
+			<query_name>cpuinfo_min_freq</query_name>
+		</cpuinfo_min_freq>
+		<cpuinfo_max_freq>
+			<name>cpuinfo_max_freq</name>
+			<direction>output</direction>
+			<query_name>cpuinfo_max_freq</query_name>
+		</cpuinfo_max_freq>
+	</fields>
+</interface>

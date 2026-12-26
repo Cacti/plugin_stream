@@ -238,6 +238,7 @@ CDEF_WMIN_WATTS = 'wmin_watts'   # watt minutes per second as watts
 CDEF_HUNDREDTHS = 'hundredths'   # IOS XR optics report hundredths of dBm, degrees, volts and mA
 CDEF_THOUSANDTHS = 'thousandths' # milliseconds per second, as a scaled seconds counter arrives, to seconds per second
 CDEF_DAYS       = 'days'         # seconds to days
+CDEF_PERCENT    = 'percent'      # a 0 or 1 status as 0 or 100, beside percentages
 
 # Stream CDEFs: name and items (type, value); type 4 is a special data source, 6 a number, 2 an operator (3 *, 4 /)
 CDEFS = {
@@ -248,6 +249,7 @@ CDEFS = {
 	CDEF_HUNDREDTHS: ('Stream - Hundredths to Units', [(4, 'CURRENT_DATA_SOURCE'), (6, '100'), (2, '4')]),
 	CDEF_THOUSANDTHS: ('Stream - Thousandths to Units', [(4, 'CURRENT_DATA_SOURCE'), (6, '1000'), (2, '4')]),
 	CDEF_DAYS:       ('Stream - Seconds to Days', [(4, 'CURRENT_DATA_SOURCE'), (6, '86400'), (2, '4')]),
+	CDEF_PERCENT:    ('Stream - Units to Percent', [(4, 'CURRENT_DATA_SOURCE'), (6, '100'), (2, '3')]),
 }
 
 # A single value for metrics that their users name: ESPHome sensors and Sparkplug B metrics
@@ -258,6 +260,72 @@ UNIT_INPUTS     = [('unit', 'Unit', 'tag:unit')]
 # Tasmota sensor objects by what they measure; several sensors of a kind arrive as DS18B20-1, SHT3X-0x44
 TASMOTA_TEMPERATURE = '^(DS18B20|DS18S20|BME280|BMP280|BME680|AM2301|DHT11|DHT22|SHT3X|SHT4X|SI7021|HTU21|SCD30|SCD40|ESP32)(-.+)?$'
 TASMOTA_HUMIDITY    = '^(BME280|BME680|AM2301|DHT11|DHT22|SHT3X|SHT4X|SI7021|HTU21|SCD30|SCD40)(-.+)?$'
+
+# Telegraf's smart input (smartctl, with nvme-cli for the NVMe health log) sends a
+# smart_device row per drive.  Its values are the drive's own totals and states, kept as
+# GAUGE so a threshold can fire on any media error, reallocated sector or a health check
+# that fails.  Every drive gets the health, temperature and power on graphs; NVMe drives
+# their health log, SATA drives their error attributes and SSDs their normalized life left,
+# each only where the drive reports such a value.
+def smart_query(key, name, fields, graphs, requires):
+	return {'key': key, 'name': name, 'class': 'smart_device', 'index': 'device', 'index_title': 'Drive', 'fields': fields,
+		'graphs': graphs, 'requires': requires, 'inputs': SMART_INPUTS}
+
+
+# The drive's identity, for the Create Graphs page, graph titles and thold (|query_model|, |query_serial_no|)
+SMART_INPUTS = [('model', 'Model', 'tag:model'), ('serial_no', 'Serial Number', 'tag:serial_no'), ('wwn', 'World Wide Name', 'tag:wwn'),
+	('capacity', 'Capacity (bytes)', 'tag:capacity')]
+
+
+SMART_SATA_ERRORS = ['reallocated_sectors_count', 'pending_sector_count', 'uncorrectable_sector_count', 'realloc_event_count',
+	'udma_crc_errors', 'command_timeout', 'end_to_end_error', 'uncorrectable_errors']
+SMART_SSD_LIFE    = ['percent_lifetime_remain', 'wear_leveling_count', 'media_wearout_indicator']
+SMART_RAW_RATES   = ['read_error_rate', 'seek_error_rate', 'soft_read_error_rate', 'spin_retry_count']
+
+SMART_QUERIES = [
+	smart_query('smart_health', 'SMART Drive Health', ['health_ok', 'exit_status', 'temp_c', 'power_on_hours', 'power_cycle_count'], [
+		{'key': 'smart_health', 'name': 'SMART Drive Health', 'gclass': 'disk', 'label': 'status', 'items': [
+			area('health_ok', C['green'], 'Health Check Passed (1)'), line2('exit_status', C['red'], 'smartctl Exit Status')]},
+		{'key': 'smart_temperature', 'name': 'SMART Drive Temperature', 'gclass': 'disk', 'label': 'degrees Celsius', 'autoscale': 1, 'items': [
+			line2('temp_c', C['red'], 'Temperature')]},
+		{'key': 'smart_power_on', 'name': 'SMART Power On Hours', 'gclass': 'disk', 'label': 'hours', 'items': [
+			area('power_on_hours', C['blue'], 'Power On Hours')]},
+		{'key': 'smart_power_cycles', 'name': 'SMART Power Cycles', 'gclass': 'disk', 'label': 'power cycles', 'items': [
+			area('power_cycle_count', C['teal'], 'Power Cycles')]}],
+		'health_ok'),
+	smart_query('smart_nvme', 'SMART NVMe Health Log', ['percentage_used', 'available_spare', 'available_spare_threshold', 'health_ok',
+		'media_errors', 'error_log_entries', 'critical_warning', 'unsafe_shutdowns', 'warning_temperature_time', 'critical_temperature_time'], [
+		{'key': 'smart_nvme_wear', 'name': 'SMART NVMe Health and Wear', 'gclass': 'disk', 'label': 'percent', 'upper': 100, 'items': [
+			area('percentage_used', C['dorange'], 'Endurance Used'), line2('available_spare', C['green'], 'Available Spare'),
+			line1('available_spare_threshold', C['red'], 'Available Spare Threshold'),
+			line2('health_ok', C['blue'], 'Health Check Passed (100)', CDEF_PERCENT)]},
+		{'key': 'smart_nvme_errors', 'name': 'SMART NVMe Errors and Warnings', 'gclass': 'disk', 'label': 'count', 'items': [
+			line2('media_errors', C['red'], 'Media and Data Integrity Errors'), line2('error_log_entries', C['dorange'], 'Error Log Entries'),
+			line2('critical_warning', C['purple'], 'Critical Warning Bits'), line1('unsafe_shutdowns', C['slate'], 'Unsafe Shutdowns')]},
+		{'key': 'smart_nvme_temp_time', 'name': 'SMART NVMe Time Over Temperature', 'gclass': 'disk', 'label': 'minutes', 'items': [
+			area('warning_temperature_time', C['yellow'], 'Above Warning'), line2('critical_temperature_time', C['red'], 'Above Critical')]}],
+		'percentage_used'),
+	smart_query('smart_sata', 'SMART SATA Drive Errors', SMART_SATA_ERRORS, [
+		{'key': 'smart_sata_sectors', 'name': 'SMART Sector Health', 'gclass': 'disk', 'label': 'sectors', 'items': [
+			line2('reallocated_sectors_count', C['red'], 'Reallocated'), line2('pending_sector_count', C['dorange'], 'Pending'),
+			line2('uncorrectable_sector_count', C['purple'], 'Offline Uncorrectable'), line1('realloc_event_count', C['slate'], 'Reallocation Events')]},
+		{'key': 'smart_sata_errors', 'name': 'SMART Interface and Command Errors', 'gclass': 'disk', 'label': 'count', 'items': [
+			line2('udma_crc_errors', C['red'], 'Interface CRC Errors'), line2('uncorrectable_errors', C['purple'], 'Reported Uncorrectable'),
+			line2('command_timeout', C['dorange'], 'Command Timeouts'), line1('end_to_end_error', C['slate'], 'End to End Errors')]}],
+		'|'.join(SMART_SATA_ERRORS)),
+	# Drives with few attributes, such as some low cost SSDs, report only a raw error rate
+	smart_query('smart_rates', 'SMART Raw Error Rates', SMART_RAW_RATES, [
+		{'key': 'smart_rates', 'name': 'SMART Raw Error Rates', 'gclass': 'disk', 'label': 'raw value', 'items': [
+			line2('read_error_rate', C['red'], 'Read Error Rate'), line2('seek_error_rate', C['dorange'], 'Seek Error Rate'),
+			line1('soft_read_error_rate', C['purple'], 'Soft Read Error Rate'), line1('spin_retry_count', C['slate'], 'Spin Retries')]}],
+		'|'.join(SMART_RAW_RATES)),
+	smart_query('smart_ssd', 'SMART SSD Life', SMART_SSD_LIFE, [
+		{'key': 'smart_ssd_life', 'name': 'SMART SSD Life Remaining', 'gclass': 'disk', 'label': 'percent (normalized)', 'upper': 100, 'items': [
+			line2('percent_lifetime_remain', C['green'], 'Percent Lifetime Remaining'), line2('wear_leveling_count', C['blue'], 'Wear Leveling Count'),
+			line2('media_wearout_indicator', C['dorange'], 'Media Wearout Indicator')]}],
+		'|'.join(SMART_SSD_LIFE)),
+]
+
 
 DEVICES = [
 	{
@@ -295,6 +363,36 @@ DEVICES = [
 					stack('tcp_close_wait', C['dorange'], 'Close Wait'), stack('tcp_syn_sent', C['purple'], 'SYN Sent'),
 					stack('tcp_syn_recv', C['red'], 'SYN Received'), line1('tcp_listen', C['blue'], 'Listening'),
 					line1('udp_socket', C['slate'], 'UDP Sockets')]}]},
+			# Data templates of their own beside Memory and System, so the data sources made from those keep their RRD files
+			{'key': 'mem_detail', 'name': 'Memory Detail', 'class': 'mem',
+				'fields': ['committed_as', 'commit_limit', 'active', 'inactive', 'dirty', 'write_back', 'mapped', 'shared', 'page_tables',
+					'swap_cached', 'sreclaimable', 'sunreclaim'],
+				'graphs': [
+					{'key': 'mem_commit', 'name': 'Memory Commit', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+						area('committed_as', C['blue'], 'Committed'), line2('commit_limit', C['red'], 'Commit Limit')]},
+					{'key': 'mem_detail', 'name': 'Memory Detail', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+						line2('active', C['blue'], 'Active'), line2('inactive', C['teal'], 'Inactive'), line1('mapped', C['green'], 'Mapped'),
+						line1('shared', C['purple'], 'Shared'), line1('page_tables', C['slate'], 'Page Tables'), line1('swap_cached', C['pink'], 'Swap Cached'),
+						line1('dirty', C['dorange'], 'Dirty'), line1('write_back', C['red'], 'Writeback')]},
+					{'key': 'mem_slab', 'name': 'Kernel Slab Memory', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+						area('sreclaimable', C['green'], 'Reclaimable'), stack('sunreclaim', C['dorange'], 'Unreclaimable')]}]},
+			{'key': 'system_detail', 'name': 'System Detail', 'class': 'system', 'fields': ['uptime', 'n_cpus', 'n_physical_cpus'],
+				'graphs': [
+					{'key': 'uptime', 'name': 'Uptime', 'gclass': 'system', 'label': 'days', 'items': [
+						area('uptime', C['teal'], 'Uptime', CDEF_DAYS)]},
+					{'key': 'cpu_count', 'name': 'CPU Count', 'gclass': 'system', 'label': 'CPUs', 'items': [
+						area('n_cpus', C['blue'], 'Logical CPUs'), line2('n_physical_cpus', C['dorange'], 'Physical Cores')]}]},
+			# file-max is not graphed: Linux reports it as 2^63-1 unless it is limited
+			{'key': 'sysctl_fs', 'name': 'File System Handles', 'class': 'linux_sysctl_fs',
+				'fields': ['file-nr', 'aio-nr', 'aio-max-nr', 'inode-nr', 'inode-free-nr', 'dentry-nr', 'dentry-unused-nr'],
+				'graphs': [
+					{'key': 'file_handles', 'name': 'Open File Handles', 'gclass': 'system', 'label': 'handles', 'items': [
+						area('file-nr', C['blue'], 'Allocated')]},
+					{'key': 'aio_requests', 'name': 'Asynchronous I/O Requests', 'gclass': 'system', 'label': 'requests', 'items': [
+						area('aio-nr', C['green'], 'In Use'), line2('aio-max-nr', C['red'], 'Limit (aio-max-nr)')]},
+					{'key': 'vfs_cache', 'name': 'Kernel Inode and Dentry Cache', 'gclass': 'system', 'label': 'entries', 'items': [
+						line2('inode-nr', C['blue'], 'Inodes'), line1('inode-free-nr', C['teal'], 'Free Inodes'),
+						line2('dentry-nr', C['dorange'], 'Dentries'), line1('dentry-unused-nr', C['yellow'], 'Unused Dentries')]}]},
 		],
 		'queries': [
 			{'key': 'cpu', 'name': 'CPU', 'class': 'cpu', 'index': 'cpu', 'index_title': 'CPU',
@@ -304,6 +402,7 @@ DEVICES = [
 					stack('usage_nice', C['green'], 'Nice'), stack('usage_irq', C['purple'], 'IRQ'), stack('usage_softirq', C['orange'], 'Soft IRQ'),
 					stack('usage_steal', C['gray'], 'Steal')]}]},
 			{'key': 'disk', 'name': 'Disk Space', 'class': 'disk', 'index': 'path', 'index_title': 'Mount Point',
+				'inputs': [('device', 'Device', 'tag:device'), ('fstype', 'File System', 'tag:fstype'), ('label', 'Label', 'tag:label')],
 				'fields': ['used', 'free', 'total', 'used_percent', 'inodes_used', 'inodes_free', 'inodes_total'],
 				'graphs': [
 					{'key': 'disk', 'name': 'Disk Space', 'gclass': 'disk', 'label': 'bytes', 'base': 1024, 'items': [
@@ -311,6 +410,7 @@ DEVICES = [
 					{'key': 'inodes', 'name': 'Disk Inodes', 'gclass': 'disk', 'label': 'inodes', 'items': [
 						area('inodes_used', C['purple'], 'Used'), stack('inodes_free', C['teal'], 'Free'), line1('inodes_total', C['slate'], 'Total')]}]},
 			{'key': 'diskio', 'name': 'Disk I/O', 'class': 'diskio', 'index': 'name', 'index_title': 'Device',
+				'inputs': [('serial', 'Serial Number', 'tag:serial'), ('wwid', 'World Wide ID', 'tag:wwid')],
 				'fields': ['read_bytes', 'write_bytes', 'reads', 'writes', 'io_time', 'weighted_io_time', 'read_time', 'write_time'],
 				'graphs': [
 					{'key': 'diskio_bytes', 'name': 'Disk Throughput', 'gclass': 'diskio', 'label': 'bytes per second', 'base': 1024, 'items': [
@@ -329,7 +429,22 @@ DEVICES = [
 					{'key': 'net_errors', 'name': 'Interface Errors and Drops', 'gclass': 'net', 'label': 'per second', 'items': [
 						line2('err_in', C['red'], 'Errors In'), line2('err_out', C['dorange'], 'Errors Out'),
 						line1('drop_in', C['purple'], 'Drops In'), line1('drop_out', C['pink'], 'Drops Out')]}]},
-		],
+			# Percentages a threshold can use whatever the size of the file system; a query of its own beside Disk Space
+			{'key': 'disk_used', 'name': 'Disk Space Used Percent', 'class': 'disk', 'index': 'path', 'index_title': 'Mount Point',
+				'inputs': [('device', 'Device', 'tag:device'), ('fstype', 'File System', 'tag:fstype'), ('label', 'Label', 'tag:label')],
+				'fields': ['used_percent', 'inodes_used_percent'],
+				'graphs': [{'key': 'disk_used', 'name': 'Disk Space Used', 'gclass': 'disk', 'label': 'percent', 'upper': 100, 'items': [
+					area('used_percent', C['blue'], 'Space Used'), line2('inodes_used_percent', C['purple'], 'Inodes Used')]}]},
+			# linux_cpu reports kilohertz; the hardware and governor bounds frame the current frequency
+			{'key': 'cpufreq', 'name': 'CPU Frequency', 'class': 'linux_cpu', 'index': 'cpu', 'index_title': 'CPU',
+				'fields': ['scaling_cur_freq', 'scaling_min_freq', 'scaling_max_freq', 'cpuinfo_min_freq', 'cpuinfo_max_freq'],
+				'graphs': [{'key': 'cpufreq', 'name': 'CPU Frequency', 'gclass': 'cpu', 'label': 'MHz', 'items': [
+					area('scaling_cur_freq', C['blue'], 'Current', CDEF_THOUSANDTHS),
+					line1('scaling_min_freq', C['teal'], 'Governor Minimum', CDEF_THOUSANDTHS),
+					line1('scaling_max_freq', C['dorange'], 'Governor Maximum', CDEF_THOUSANDTHS),
+					line2('cpuinfo_min_freq', C['green'], 'Hardware Minimum', CDEF_THOUSANDTHS),
+					line2('cpuinfo_max_freq', C['red'], 'Hardware Maximum', CDEF_THOUSANDTHS)]}]},
+		] + SMART_QUERIES,
 	},
 	{
 		'key': 'collectd_linux', 'name': 'collectd Linux Host', 'class': 'linux', 'provider': 'collectd', 'prefix': 'collectd',
@@ -994,6 +1109,7 @@ APPS = {
 				{'key': 'mysql_problems', 'name': 'MySQL Slow Queries and Aborted Connects', 'gclass': 'mysql', 'label': 'per second', 'items': [
 					line2('slow_queries', C['dorange'], 'Slow Queries'), line2('aborted_connects', C['red'], 'Aborted Connects')]}]},
 		{'key': 'redis', 'name': 'Redis', 'class': 'redis', 'index': 'server', 'index_title': 'Server',
+			'inputs': [('port', 'Port', 'tag:port')],
 			'fields': ['clients', 'blocked_clients', 'used_memory', 'used_memory_rss', 'instantaneous_ops_per_sec', 'keyspace_hits', 'keyspace_misses',
 				'evicted_keys', 'expired_keys', 'total_net_input_bytes', 'total_net_output_bytes'],
 			'graphs': [
@@ -1014,14 +1130,17 @@ APPS = {
 			'graphs': [{'key': 'redis_keys', 'name': 'Redis Keys', 'gclass': 'unspecified', 'label': 'keys', 'items': [
 				area('keys', C['blue'], 'Keys'), line2('expires', C['yellow'], 'With Expiry')]}]},
 		{'key': 'docker_cpu', 'name': 'Container CPU', 'class': 'docker_container_cpu', 'index': 'container_name', 'index_title': 'Container',
+			'inputs': [('container_image', 'Image', 'tag:container_image'), ('container_version', 'Image Version', 'tag:container_version')],
 			'fields': ['usage_percent'],
 			'graphs': [{'key': 'docker_cpu', 'name': 'Container CPU', 'gclass': 'cpu', 'label': 'percent of one CPU', 'items': [
 				area('usage_percent', C['blue'], 'CPU')]}]},
 		{'key': 'docker_mem', 'name': 'Container Memory', 'class': 'docker_container_mem', 'index': 'container_name', 'index_title': 'Container',
+			'inputs': [('container_image', 'Image', 'tag:container_image'), ('container_version', 'Image Version', 'tag:container_version')],
 			'fields': ['usage', 'limit', 'usage_percent'],
 			'graphs': [{'key': 'docker_mem', 'name': 'Container Memory', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
 				area('usage', C['blue'], 'Used'), line1('limit', C['slate'], 'Limit')]}]},
 		{'key': 'docker_net', 'name': 'Container Network', 'class': 'docker_container_net', 'index': 'container_name', 'index_title': 'Container',
+			'inputs': [('container_image', 'Image', 'tag:container_image'), ('container_version', 'Image Version', 'tag:container_version')],
 			'fields': ['rx_bytes', 'tx_bytes', 'rx_packets', 'tx_packets', 'rx_errors', 'tx_errors', 'rx_dropped', 'tx_dropped'],
 			'graphs': [
 				{'key': 'docker_net_traffic', 'name': 'Container Traffic', 'gclass': 'net', 'label': 'bits per second', 'items': [
@@ -1031,6 +1150,7 @@ APPS = {
 					line2('rx_errors', C['red'], 'Errors In'), line2('tx_errors', C['dorange'], 'Errors Out'),
 					line1('rx_dropped', C['purple'], 'Drops In'), line1('tx_dropped', C['pink'], 'Drops Out')]}]},
 		{'key': 'docker_blkio', 'name': 'Container Block I/O', 'class': 'docker_container_blkio', 'index': 'container_name', 'index_title': 'Container',
+			'inputs': [('container_image', 'Image', 'tag:container_image'), ('container_version', 'Image Version', 'tag:container_version')],
 			'fields': ['io_service_bytes_recursive_read', 'io_service_bytes_recursive_write', 'io_serviced_recursive_read', 'io_serviced_recursive_write'],
 			'graphs': [
 				{'key': 'docker_blkio_bytes', 'name': 'Container Disk Throughput', 'gclass': 'diskio', 'label': 'bytes per second', 'base': 1024, 'items': [
@@ -1548,10 +1668,19 @@ MYSQL_DETAIL = [
 # arrive in seconds and are stored as milliseconds, so the time graphs show seconds waited
 # per second: 1 is one thread waiting all the time.  gather_perf_events_statements' digests
 # are not graphed: Telegraf sends the 250 slowest seen in the last day, a ranking whose
-# members come and go, not a set of instances to keep graphs of.
-def pfs_query(key, name, index, index_title, graphs, requires):
+# members come and go, not a set of instances to keep graphs of.  Nor are tables whose name
+# ends in a date or time stamp of six digits or more, which a program creates and drops as it
+# runs and which stack up by the thousands: Cacti's Boost archive tables,
+# poller_output_boost_arch_<unix time>, and FlowView's plugin_flowview_raw_<year day hour>.
+PFS_TABLE_EXCLUDE = r'_[0-9]{6,}(\.|$)'
+
+
+def pfs_query(key, name, index, index_title, graphs, requires, exclude=None):
 	q = mysql_query(key, name, 'mysql_perf_schema', mysql_fields(graphs), graphs, '|'.join(requires))
 	q.update({'index': index, 'index_title': index_title, 'requires_nonzero': True})
+
+	if exclude:
+		q['index_exclude'] = exclude
 
 	return q
 
@@ -1567,13 +1696,13 @@ MYSQL_PERF_SCHEMA = [
 			stacked([('table_io_waits_total_' + op, label) for op, label in PFS_IO])),
 		mysql_graph('mysql_pfs_table_io_time', 'MySQL Table I/O Wait Time', 'seconds per second',
 			stacked([('table_io_waits_seconds_total_' + op, label) for op, label in PFS_IO], CDEF_THOUSANDTHS))],
-		['table_io_waits_total_' + op for op, _ in PFS_IO]),
+		['table_io_waits_total_' + op for op, _ in PFS_IO], PFS_TABLE_EXCLUDE),
 	pfs_query('mysql_pfs_index_io', 'MySQL Index I/O', 'table_index', 'Index', [
 		mysql_graph('mysql_pfs_index_io', 'MySQL Index I/O', 'rows per second',
 			stacked([('index_io_waits_total_' + op, label) for op, label in PFS_IO])),
 		mysql_graph('mysql_pfs_index_io_time', 'MySQL Index I/O Wait Time', 'seconds per second',
 			stacked([('index_io_waits_seconds_total_' + op, label) for op, label in PFS_IO], CDEF_THOUSANDTHS))],
-		['index_io_waits_total_' + op for op, _ in PFS_IO]),
+		['index_io_waits_total_' + op for op, _ in PFS_IO], PFS_TABLE_EXCLUDE),
 	pfs_query('mysql_pfs_table_locks', 'MySQL Table Lock Waits', 'table', 'Table', [
 		mysql_graph('mysql_pfs_table_locks', 'MySQL Table Lock Waits', 'waits per second',
 			stacked([('sql_lock_waits_total_' + op, 'SQL ' + label) for op, label in PFS_SQL_LOCKS] +
@@ -1582,7 +1711,7 @@ MYSQL_PERF_SCHEMA = [
 			stacked([('sql_lock_waits_seconds_total_' + op, 'SQL ' + label) for op, label in PFS_SQL_LOCKS] +
 				[('external_lock_waits_seconds_total_read', 'External Read'), ('external_lock_waits_seconds_total_write', 'External Write')],
 				CDEF_THOUSANDTHS))],
-		['sql_lock_waits_total_' + op for op, _ in PFS_SQL_LOCKS] + ['external_lock_waits_total_read', 'external_lock_waits_total_write']),
+		['sql_lock_waits_total_' + op for op, _ in PFS_SQL_LOCKS] + ['external_lock_waits_total_read', 'external_lock_waits_total_write'], PFS_TABLE_EXCLUDE),
 	pfs_query('mysql_pfs_wait_events', 'MySQL Wait Events', 'event_name', 'Event', [
 		mysql_graph('mysql_pfs_wait_events', 'MySQL Wait Events', 'waits per second', [
 			area('events_waits_total', C['blue'], 'Waits')]),
@@ -1599,6 +1728,29 @@ MYSQL_PERF_SCHEMA = [
 			('read_file_events_seconds_total', 'Reads'), ('write_file_events_seconds_total', 'Writes'),
 			('misc_file_events_seconds_total', 'Other Operations')], CDEF_THOUSANDTHS))],
 		['read_file_events_total', 'write_file_events_total', 'misc_file_events_seconds_total']),
+]
+
+
+# The configured limits, from SHOW GLOBAL VARIABLES, beside the usage they bound.  Telegraf 1.41
+# only gathers the variables when interval_slow is set; the plugin stores the ones the mysql class
+# catalogues as variable_<name> in that class (store_as), so a graph can draw both.
+MYSQL_LIMITS = [
+	mysql_detail('mysql_limits', 'MySQL Configured Limits', 'mysql', [
+		mysql_graph('mysql_limit_connections', 'MySQL Connections and max_connections', 'connections', [
+			area('threads_connected', C['blue'], 'Connected'), line2('max_used_connections', C['dorange'], 'Most Used Since Start'),
+			line2('variable_max_connections', C['red'], 'max_connections')]),
+		mysql_graph('mysql_limit_files', 'MySQL Open Files and open_files_limit', 'files', [
+			area('open_files', C['blue'], 'Open Files'), line2('variable_open_files_limit', C['red'], 'open_files_limit')]),
+		mysql_graph('mysql_limit_tables', 'MySQL Table Caches and Their Sizes', 'tables', [
+			area('open_tables', C['blue'], 'Open Tables'), line2('variable_table_open_cache', C['red'], 'table_open_cache'),
+			line2('open_table_definitions', C['green'], 'Open Table Definitions'),
+			line1('variable_table_definition_cache', C['dorange'], 'table_definition_cache')]),
+		mysql_graph('mysql_limit_threads', 'MySQL Thread Cache and thread_cache_size', 'threads', [
+			area('threads_cached', C['teal'], 'Cached Threads'), line2('variable_thread_cache_size', C['red'], 'thread_cache_size')]),
+		mysql_graph('mysql_limit_buffer_pool', 'MySQL InnoDB Buffer Pool Data and innodb_buffer_pool_size', 'bytes', [
+			area('innodb_buffer_pool_bytes_data', C['blue'], 'Data'), line2('variable_innodb_buffer_pool_size', C['red'], 'innodb_buffer_pool_size')],
+			base=1024)],
+		requires='variable_max_connections'),
 ]
 
 
@@ -1750,7 +1902,7 @@ DEVICES.append({
 			mysql_graph('mariadb_aria_cache', 'MariaDB Aria Page Cache', 'pages per second', [
 				area('aria_pagecache_read_requests', C['green'], 'Read Requests'), line2('aria_pagecache_reads', C['red'], 'Disk Reads'),
 				line1('aria_pagecache_write_requests', C['blue'], 'Write Requests'), line1('aria_pagecache_writes', C['dorange'], 'Disk Writes')])]),
-	] + MYSQL_DETAIL + MYSQL_PERF_SCHEMA,
+	] + MYSQL_DETAIL + MYSQL_PERF_SCHEMA + MYSQL_LIMITS,
 })
 
 
@@ -2051,6 +2203,9 @@ def resource_xml(dev, q):
 
 	if q.get('requires_nonzero'):
 		out += x('requires_nonzero', 'on', 2)
+
+	if 'index_exclude' in q:
+		out += x('index_exclude', q['index_exclude'], 2)
 
 	# Interface graphs repeat what SNMP graphs on a Device that is also polled
 	if any(g['name'].startswith('Interface') for g in q['graphs']):

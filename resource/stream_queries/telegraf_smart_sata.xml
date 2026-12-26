@@ -1,0 +1,81 @@
+<interface>
+	<name>Telegraf - SMART SATA Drive Errors</name>
+	<description>The SMART SATA Drive Errors that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>smart_device</class>
+		<index_source>class_index</index_source>
+		<requires>reallocated_sectors_count|pending_sector_count|uncorrectable_sector_count|realloc_event_count|udma_crc_errors|command_timeout|end_to_end_error|uncorrectable_errors</requires>
+	</stream>
+	<index_order>device</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<device>
+			<name>Drive</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</device>
+		<model>
+			<name>Model</name>
+			<direction>input</direction>
+			<query_name>tag:model</query_name>
+		</model>
+		<serial_no>
+			<name>Serial Number</name>
+			<direction>input</direction>
+			<query_name>tag:serial_no</query_name>
+		</serial_no>
+		<wwn>
+			<name>World Wide Name</name>
+			<direction>input</direction>
+			<query_name>tag:wwn</query_name>
+		</wwn>
+		<capacity>
+			<name>Capacity (bytes)</name>
+			<direction>input</direction>
+			<query_name>tag:capacity</query_name>
+		</capacity>
+		<reallocated_sectors_count>
+			<name>SATA attribute 5: sectors remapped to spares</name>
+			<direction>output</direction>
+			<query_name>reallocated_sectors_count</query_name>
+		</reallocated_sectors_count>
+		<pending_sector_count>
+			<name>SATA attribute 197: unstable sectors waiting to be remapped</name>
+			<direction>output</direction>
+			<query_name>pending_sector_count</query_name>
+		</pending_sector_count>
+		<uncorrectable_sector_count>
+			<name>SATA attribute 198: sectors that could not be read or written</name>
+			<direction>output</direction>
+			<query_name>uncorrectable_sector_count</query_name>
+		</uncorrectable_sector_count>
+		<realloc_event_count>
+			<name>SATA attribute 196: remap operations</name>
+			<direction>output</direction>
+			<query_name>realloc_event_count</query_name>
+		</realloc_event_count>
+		<udma_crc_errors>
+			<name>SATA attribute 199: interface CRC errors, usually a cable or connector</name>
+			<direction>output</direction>
+			<query_name>udma_crc_errors</query_name>
+		</udma_crc_errors>
+		<command_timeout>
+			<name>SATA attribute 188: aborted operations; some vendors pack several counters</name>
+			<direction>output</direction>
+			<query_name>command_timeout</query_name>
+		</command_timeout>
+		<end_to_end_error>
+			<name>SATA attribute 184: parity errors between the host and the media</name>
+			<direction>output</direction>
+			<query_name>end_to_end_error</query_name>
+		</end_to_end_error>
+		<uncorrectable_errors>
+			<name>SATA attribute 187: errors ECC could not correct</name>
+			<direction>output</direction>
+			<query_name>uncorrectable_errors</query_name>
+		</uncorrectable_errors>
+	</fields>
+</interface>

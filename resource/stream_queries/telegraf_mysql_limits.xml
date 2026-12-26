@@ -1,0 +1,86 @@
+<interface>
+	<name>Telegraf - MySQL Configured Limits</name>
+	<description>The MySQL Configured Limits that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql</class>
+		<index_source>class_index</index_source>
+		<requires>variable_max_connections</requires>
+	</stream>
+	<index_order>server</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<server>
+			<name>Server</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</server>
+		<threads_connected>
+			<name>threads_connected</name>
+			<direction>output</direction>
+			<query_name>threads_connected</query_name>
+		</threads_connected>
+		<max_used_connections>
+			<name>max_used_connections</name>
+			<direction>output</direction>
+			<query_name>max_used_connections</query_name>
+		</max_used_connections>
+		<variable_max_connections>
+			<name>SHOW GLOBAL VARIABLES: Most client connections allowed (max_connections)</name>
+			<direction>output</direction>
+			<query_name>variable_max_connections</query_name>
+		</variable_max_connections>
+		<open_files>
+			<name>open_files</name>
+			<direction>output</direction>
+			<query_name>open_files</query_name>
+		</open_files>
+		<variable_open_files_limit>
+			<name>SHOW GLOBAL VARIABLES: File descriptors the server may open (open_files_limit)</name>
+			<direction>output</direction>
+			<query_name>variable_open_files_limit</query_name>
+		</variable_open_files_limit>
+		<open_tables>
+			<name>open_tables</name>
+			<direction>output</direction>
+			<query_name>open_tables</query_name>
+		</open_tables>
+		<variable_table_open_cache>
+			<name>SHOW GLOBAL VARIABLES: Open tables kept in the table cache (table_open_cache)</name>
+			<direction>output</direction>
+			<query_name>variable_table_open_cache</query_name>
+		</variable_table_open_cache>
+		<open_table_definitions>
+			<name>open_table_definitions</name>
+			<direction>output</direction>
+			<query_name>open_table_definitions</query_name>
+		</open_table_definitions>
+		<variable_table_definition_cache>
+			<name>SHOW GLOBAL VARIABLES: Table definitions kept in the definition cache (table_definition_cache)</name>
+			<direction>output</direction>
+			<query_name>variable_table_definition_cache</query_name>
+		</variable_table_definition_cache>
+		<threads_cached>
+			<name>threads_cached</name>
+			<direction>output</direction>
+			<query_name>threads_cached</query_name>
+		</threads_cached>
+		<variable_thread_cache_size>
+			<name>SHOW GLOBAL VARIABLES: Threads kept for reuse (thread_cache_size)</name>
+			<direction>output</direction>
+			<query_name>variable_thread_cache_size</query_name>
+		</variable_thread_cache_size>
+		<innodb_buffer_pool_bytes_data>
+			<name>innodb_buffer_pool_bytes_data</name>
+			<direction>output</direction>
+			<query_name>innodb_buffer_pool_bytes_data</query_name>
+		</innodb_buffer_pool_bytes_data>
+		<variable_innodb_buffer_pool_size>
+			<name>SHOW GLOBAL VARIABLES: InnoDB buffer pool size (innodb_buffer_pool_size)</name>
+			<direction>output</direction>
+			<query_name>variable_innodb_buffer_pool_size</query_name>
+		</variable_innodb_buffer_pool_size>
+	</fields>
+</interface>

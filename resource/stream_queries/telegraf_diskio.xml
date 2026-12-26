@@ -16,6 +16,16 @@
 			<direction>input</direction>
 			<query_name>index</query_name>
 		</name>
+		<serial>
+			<name>Serial Number</name>
+			<direction>input</direction>
+			<query_name>tag:serial</query_name>
+		</serial>
+		<wwid>
+			<name>World Wide ID</name>
+			<direction>input</direction>
+			<query_name>tag:wwid</query_name>
+		</wwid>
 		<read_bytes>
 			<name>read_bytes</name>
 			<direction>output</direction>

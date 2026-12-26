@@ -1119,6 +1119,9 @@ def build(checkout, version, overrides):
             if 'restart' in extra:
                 # The uptime of the server a row is from, so a counter's first sample after a restart is not a rate across it
                 entry_class['restart'] = extra['restart']
+            if 'store_as' in extra:
+                # Fields the target class catalogues under a prefix are stored there, beside the values they belong with
+                entry_class['store_as'] = extra['store_as']
             if name in classes:
                 # Several plugins can emit the same measurement; the class
                 # belongs to the plugin of the same name, otherwise to the

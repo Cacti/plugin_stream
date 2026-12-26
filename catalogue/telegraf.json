@@ -52298,6 +52298,68 @@
           "inferred": false
         },
         {
+          "field": "variable_innodb_buffer_pool_size",
+          "ds_name": "var_bp_size",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: InnoDB buffer pool size (innodb_buffer_pool_size)",
+          "inferred": false
+        },
+        {
+          "field": "variable_max_connections",
+          "ds_name": "var_max_conn",
+          "type": "GAUGE",
+          "unit": "connections",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: Most client connections allowed (max_connections)",
+          "inferred": false
+        },
+        {
+          "field": "variable_open_files_limit",
+          "ds_name": "var_open_files_lim",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: File descriptors the server may open (open_files_limit)",
+          "inferred": false
+        },
+        {
+          "field": "variable_table_definition_cache",
+          "ds_name": "var_tbl_def_cache",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: Table definitions kept in the definition cache (table_definition_cache)",
+          "inferred": false
+        },
+        {
+          "field": "variable_table_open_cache",
+          "ds_name": "var_tbl_open_cache",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: Open tables kept in the table cache (table_open_cache)",
+          "inferred": false
+        },
+        {
+          "field": "variable_thread_cache_size",
+          "ds_name": "var_thread_cache",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: Threads kept for reuse (thread_cache_size)",
+          "inferred": false
+        },
+        {
           "field": "wsrep",
           "ds_name": "wsrep",
           "type": "GAUGE",
@@ -53653,6 +53715,88 @@
         "class": "mysql",
         "field": "uptime",
         "tag": "server"
+      }
+    },
+    {
+      "class": "mysql_variables",
+      "plugin": "mysql",
+      "category": "Databases",
+      "description": "SHOW GLOBAL VARIABLES, gathered only when interval_slow is set (Telegraf 1.41); a value catalogued in the mysql class as variable_<name> is stored there, beside the status values it limits",
+      "index": "server",
+      "tags": [
+        "server"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/mysql/README.md"
+      ],
+      "fields": [
+        {
+          "field": "innodb_buffer_pool_size",
+          "ds_name": "innodb_buf_pool_sz",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "InnoDB buffer pool size (innodb_buffer_pool_size)",
+          "inferred": false
+        },
+        {
+          "field": "max_connections",
+          "ds_name": "max_connections",
+          "type": "GAUGE",
+          "unit": "connections",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Most client connections allowed (max_connections)",
+          "inferred": false
+        },
+        {
+          "field": "open_files_limit",
+          "ds_name": "open_files_limit",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "File descriptors the server may open (open_files_limit)",
+          "inferred": false
+        },
+        {
+          "field": "table_definition_cache",
+          "ds_name": "table_definition_c",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Table definitions kept in the definition cache (table_definition_cache)",
+          "inferred": false
+        },
+        {
+          "field": "table_open_cache",
+          "ds_name": "table_open_cache",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Open tables kept in the table cache (table_open_cache)",
+          "inferred": false
+        },
+        {
+          "field": "thread_cache_size",
+          "ds_name": "thread_cache_size",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Threads kept for reuse (thread_cache_size)",
+          "inferred": false
+        }
+      ],
+      "store_as": {
+        "class": "mysql",
+        "field_prefix": "variable_"
       }
     },
     {
@@ -78809,7 +78953,7 @@
       "class": "smart_device",
       "plugin": "smart",
       "category": "Storage",
-      "description": "Collects Self-Monitoring, Analysis and Reporting Technology information for storage devices information using the smartmontools package.",
+      "description": "Health of each drive smartctl reads: the overall assessment, temperature and the NVMe health log or the SATA attributes Telegraf maps to fields (1.41: smart.go deviceFieldIDs, deviceFieldNames and nvmeDeviceFields); counts are the drive's totals",
       "index": "device",
       "tags": [
         "capacity",
@@ -78829,40 +78973,73 @@
           "field": "available_spare",
           "ds_name": "available_spare",
           "type": "GAUGE",
-          "min": null,
-          "max": null,
+          "unit": "percent",
+          "value_type": "integer",
+          "min": 0,
+          "max": 100,
+          "description": "NVMe: remaining spare capacity",
           "inferred": false
         },
         {
           "field": "available_spare_threshold",
           "ds_name": "avail_spare_thrshld",
           "type": "GAUGE",
-          "min": null,
+          "unit": "percent",
+          "value_type": "integer",
+          "min": 0,
+          "max": 100,
+          "description": "NVMe: available spare below which the drive warns",
+          "inferred": false
+        },
+        {
+          "field": "command_timeout",
+          "ds_name": "command_timeout",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
           "max": null,
+          "description": "SATA attribute 188: aborted operations; some vendors pack several counters",
           "inferred": false
         },
         {
           "field": "critical_temperature_time",
           "ds_name": "critical_temp_time",
           "type": "GAUGE",
-          "min": null,
+          "unit": "minutes",
+          "value_type": "integer",
+          "min": 0,
           "max": null,
+          "description": "NVMe: minutes above the critical composite temperature",
           "inferred": false
         },
         {
           "field": "critical_warning",
           "ds_name": "critical_warning",
           "type": "GAUGE",
-          "min": null,
+          "value_type": "integer",
+          "min": 0,
+          "max": 255,
+          "description": "NVMe: critical warning bit mask (spare, temperature, reliability, read only, backup)",
+          "inferred": false
+        },
+        {
+          "field": "end_to_end_error",
+          "ds_name": "end_to_end_error",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
           "max": null,
+          "description": "SATA attribute 184: parity errors between the host and the media",
           "inferred": false
         },
         {
           "field": "error_log_entries",
           "ds_name": "error_log_entries",
           "type": "GAUGE",
+          "value_type": "integer",
           "min": 0,
           "max": null,
+          "description": "NVMe: error information log entries",
           "inferred": false
         },
         {
@@ -78870,8 +79047,9 @@
           "ds_name": "exit_status",
           "type": "GAUGE",
           "value_type": "integer",
-          "min": null,
-          "max": null,
+          "min": 0,
+          "max": 255,
+          "description": "smartctl exit status bit mask; not 0 when smartctl found a problem or could not read the device",
           "inferred": false
         },
         {
@@ -78881,54 +79059,81 @@
           "value_type": "boolean",
           "min": 0,
           "max": 1,
+          "description": "1 when smartctl reports the overall health self-assessment PASSED (OK for SAS)",
           "inferred": false
         },
         {
           "field": "media_errors",
           "ds_name": "media_errors",
           "type": "GAUGE",
+          "value_type": "integer",
           "min": 0,
           "max": null,
+          "description": "NVMe: unrecovered data integrity errors",
           "inferred": false
         },
         {
           "field": "media_wearout_indicator",
           "ds_name": "media_wrt_indctr",
           "type": "GAUGE",
-          "min": null,
+          "unit": "percent",
+          "value_type": "integer",
+          "min": 0,
+          "max": 255,
+          "description": "SSD Media_Wearout_Indicator normalized value: life left",
+          "inferred": false
+        },
+        {
+          "field": "pending_sector_count",
+          "ds_name": "pending_sectors",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
           "max": null,
+          "description": "SATA attribute 197: unstable sectors waiting to be remapped",
           "inferred": false
         },
         {
           "field": "percent_lifetime_remain",
           "ds_name": "pct_lifetime_remain",
           "type": "GAUGE",
-          "min": null,
-          "max": null,
+          "unit": "percent",
+          "value_type": "integer",
+          "min": 0,
+          "max": 255,
+          "description": "SSD Percent_Lifetime_Remain normalized value: life left",
           "inferred": false
         },
         {
           "field": "percentage_used",
           "ds_name": "percentage_used",
           "type": "GAUGE",
-          "min": null,
-          "max": null,
+          "unit": "percent",
+          "value_type": "integer",
+          "min": 0,
+          "max": 255,
+          "description": "NVMe: vendor estimate of the endurance used; may pass 100",
           "inferred": false
         },
         {
           "field": "power_cycle_count",
           "ds_name": "power_cycle_count",
           "type": "GAUGE",
+          "value_type": "integer",
           "min": 0,
           "max": null,
+          "description": "Times the drive has been powered on",
           "inferred": false
         },
         {
           "field": "power_on_hours",
           "ds_name": "power_on_hours",
           "type": "GAUGE",
+          "unit": "hours",
+          "value_type": "integer",
           "min": 0,
           "max": null,
+          "description": "Hours the drive has been powered on",
           "inferred": false
         },
         {
@@ -78938,14 +79143,57 @@
           "value_type": "integer",
           "min": 0,
           "max": null,
+          "description": "SATA attribute 1 raw value; vendor specific",
+          "inferred": false
+        },
+        {
+          "field": "realloc_event_count",
+          "ds_name": "realloc_event_count",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SATA attribute 196: remap operations",
+          "inferred": false
+        },
+        {
+          "field": "reallocated_sectors_count",
+          "ds_name": "reallocated_sectors",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SATA attribute 5: sectors remapped to spares",
           "inferred": false
         },
         {
           "field": "seek_error_rate",
           "ds_name": "seek_error_rate",
           "type": "GAUGE",
+          "value_type": "integer",
           "min": 0,
           "max": null,
+          "description": "SATA attribute 7 raw value; vendor specific",
+          "inferred": false
+        },
+        {
+          "field": "soft_read_error_rate",
+          "ds_name": "soft_read_err_rate",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SATA attribute 201 raw value; vendor specific",
+          "inferred": false
+        },
+        {
+          "field": "spin_retry_count",
+          "ds_name": "spin_retry_count",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SATA attribute 10: spin up retries",
           "inferred": false
         },
         {
@@ -78956,6 +79204,7 @@
           "value_type": "integer",
           "min": null,
           "max": null,
+          "description": "Drive temperature (SATA attribute 190 or 194, NVMe Temperature)",
           "inferred": false
         },
         {
@@ -78965,30 +79214,59 @@
           "value_type": "integer",
           "min": 0,
           "max": null,
+          "description": "SATA attribute 199: interface CRC errors, usually a cable or connector",
+          "inferred": false
+        },
+        {
+          "field": "uncorrectable_errors",
+          "ds_name": "uncorrectable_errs",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SATA attribute 187: errors ECC could not correct",
+          "inferred": false
+        },
+        {
+          "field": "uncorrectable_sector_count",
+          "ds_name": "uncorrectable_sects",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SATA attribute 198: sectors that could not be read or written",
           "inferred": false
         },
         {
           "field": "unsafe_shutdowns",
           "ds_name": "unsafe_shutdowns",
           "type": "GAUGE",
+          "value_type": "integer",
           "min": 0,
           "max": null,
+          "description": "NVMe: power losses without a shutdown notification",
           "inferred": false
         },
         {
           "field": "warning_temperature_time",
           "ds_name": "warning_temp_time",
           "type": "GAUGE",
-          "min": null,
+          "unit": "minutes",
+          "value_type": "integer",
+          "min": 0,
           "max": null,
+          "description": "NVMe: minutes above the warning composite temperature",
           "inferred": false
         },
         {
           "field": "wear_leveling_count",
           "ds_name": "wear_leveling_count",
           "type": "GAUGE",
-          "min": null,
-          "max": null,
+          "unit": "percent",
+          "value_type": "integer",
+          "min": 0,
+          "max": 255,
+          "description": "SSD Wear_Leveling_Count normalized value: life left",
           "inferred": false
         }
       ]

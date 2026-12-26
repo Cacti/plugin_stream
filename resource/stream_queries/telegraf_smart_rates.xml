@@ -1,0 +1,61 @@
+<interface>
+	<name>Telegraf - SMART Raw Error Rates</name>
+	<description>The SMART Raw Error Rates that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>smart_device</class>
+		<index_source>class_index</index_source>
+		<requires>read_error_rate|seek_error_rate|soft_read_error_rate|spin_retry_count</requires>
+	</stream>
+	<index_order>device</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<device>
+			<name>Drive</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</device>
+		<model>
+			<name>Model</name>
+			<direction>input</direction>
+			<query_name>tag:model</query_name>
+		</model>
+		<serial_no>
+			<name>Serial Number</name>
+			<direction>input</direction>
+			<query_name>tag:serial_no</query_name>
+		</serial_no>
+		<wwn>
+			<name>World Wide Name</name>
+			<direction>input</direction>
+			<query_name>tag:wwn</query_name>
+		</wwn>
+		<capacity>
+			<name>Capacity (bytes)</name>
+			<direction>input</direction>
+			<query_name>tag:capacity</query_name>
+		</capacity>
+		<read_error_rate>
+			<name>SATA attribute 1 raw value; vendor specific</name>
+			<direction>output</direction>
+			<query_name>read_error_rate</query_name>
+		</read_error_rate>
+		<seek_error_rate>
+			<name>SATA attribute 7 raw value; vendor specific</name>
+			<direction>output</direction>
+			<query_name>seek_error_rate</query_name>
+		</seek_error_rate>
+		<soft_read_error_rate>
+			<name>SATA attribute 201 raw value; vendor specific</name>
+			<direction>output</direction>
+			<query_name>soft_read_error_rate</query_name>
+		</soft_read_error_rate>
+		<spin_retry_count>
+			<name>SATA attribute 10: spin up retries</name>
+			<direction>output</direction>
+			<query_name>spin_retry_count</query_name>
+		</spin_retry_count>
+	</fields>
+</interface>

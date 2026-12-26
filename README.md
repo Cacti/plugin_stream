@@ -434,8 +434,9 @@ The details are in [docs/](docs/):
   HTTPS (API Keys, trusted senders), MQTT (broker authentication), StatsD,
   AMQP, collectd, IoT devices and Cisco model-driven telemetry.
 * **[docs/TEMPLATES.md](docs/TEMPLATES.md)** - the shipped Device Templates,
-  how graphs follow the data, the Device Metrics and All Metrics pages, and
-  Stream Data Queries.
+  how graphs follow the data, the Device Metrics and All Metrics pages,
+  Stream Data Queries, and
+  [leaving tables out of the MariaDB/MySQL performance_schema graphs](docs/TEMPLATES.md#leaving-tables-out-of-the-performance_schema-graphs).
 * **[docs/DEVICES.md](docs/DEVICES.md)** - Device Rules, Device status, and
   attaching telemetry to polled Devices, including Stream Availability.
 * **[docs/OPERATIONS.md](docs/OPERATIONS.md)** - thresholds, remote Data
@@ -516,6 +517,11 @@ Planned after the first release:
 * Metric template states are recorded when the Stream poller looks at a
   Device, so a template imported or associated since shows on Data Streams
   > All Metrics and Device Metrics after the next polling cycle.
+* Leaving more tables out of the MariaDB/MySQL performance_schema graphs
+  means editing the `<index_exclude>` expression of three data query files,
+  which an upgrade replaces, or adding a `tagdrop` to Telegraf; see
+  [Leaving tables out of the performance_schema graphs](docs/TEMPLATES.md#leaving-tables-out-of-the-performance_schema-graphs).
+  A setting for it is planned.
 
 Bugs and feature requests for the plugin are handled in
 [GitHub issues](https://github.com/Cacti/plugin_stream/issues). Search the

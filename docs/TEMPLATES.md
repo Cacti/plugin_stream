@@ -7,6 +7,7 @@ and the pages that show what the received data is used for.
 
 * [Device Templates](#device-templates)
   * [MariaDB and MySQL servers](#mariadb-and-mysql-servers)
+    * [Leaving tables out of the performance_schema graphs](#leaving-tables-out-of-the-performance_schema-graphs)
   * [Graphs follow the data](#graphs-follow-the-data)
   * [Stream Data Queries](#stream-data-queries)
 
@@ -36,7 +37,7 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 
 | Device Template | Device Class | Graphs |
 |-----------------|--------------|--------|
-| Telegraf Linux Host | Linux Related | Memory, Swap, Load Average, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections; per CPU, mount point, disk and interface: CPU Utilization, Disk Space, Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
+| Telegraf Linux Host | Linux Related | Memory, Memory Commit (committed against the commit limit), Memory Detail, Kernel Slab Memory, Swap, Load Average, CPU Count (logical and physical), Uptime, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections, Open File Handles, Asynchronous I/O Requests (against aio-max-nr), Kernel Inode and Dentry Cache; per CPU, mount point, disk and interface: CPU Utilization, CPU Frequency (against the hardware and governor bounds), Disk Space, Disk Space Used (space and inodes percent), Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops; per drive with the smart input: SMART Drive Health, Temperature, Power On Hours and Power Cycles, NVMe Health and Wear, Errors and Warnings and Time Over Temperature, SATA Sector Health, Interface and Command Errors and Raw Error Rates, SSD Life Remaining |
 | Telegraf Windows Host | Windows Related | Memory, Paging Activity, Context Switches and System Calls, Processor Queue Length; per processor, volume, disk, adapter and paging file: CPU Utilization, Volume Free Space, Volume Busy Time, Disk Throughput, Disk Operations, Disk Queue Length, Interface Traffic, Packets, Errors and Discards, Paging File Usage |
 | Telegraf MariaDB/MySQL Server | Database Related | Everything Telegraf Linux Host has; per server: MySQL Connections, Connection Attempts, Thread Cache, Select Types, Sorts, Temporary Objects, Table Locks, Read, Write and Transaction Handlers, Transactions, Other Write Commands, Prepared Statements, Open Files and Tables, File and Table Openings, Table Open Cache, InnoDB Buffer Pool Data, Page Activity, Read Ahead and Free Page Waits, Data Throughput, Data Operations, Redo Log Written, Redo Log Operations, Pending I/O, History List Length, Deadlocks and Lock Timeouts, Row Lock Waits, Row Lock Time, MyISAM Key Cache; when reported: InnoDB Row Operations and Checkpoint Age (MySQL), InnoDB Checkpoint Age, Memory Used and Aria Page Cache (MariaDB), Replication Lag, Galera Cluster Size, Queues and Flow Control; detail graphs per subject: Queries, Rows Read and Sent, Optimizer Activity, Triggers, Events and Views, Prepared Statement Activity, Schema, Administrative and Show Commands by kind, Accounts and Privileges, Temporary Table, Index Condition Pushdown, Multi-Range Read and Other Handlers, Connection Errors, Thread Pool, Delayed Inserts, Uptime, Query, Busy and CPU Time, Temporary Space, File Syncs, Binary Log Written, Disk Use, Cache and Group Commits, Connected Replicas, Semi-Sync Replication, TLS Handshakes and Session Cache, Query Cache, MyISAM and Aria Cache Blocks, InnoDB History List Length, Deadlocks and Row Lock Waits from SHOW STATUS, Read Write Transactions, Doublewrite Buffer, Buffer Pool Pages, Page Flushing and LRU, Adaptive Hash Index, Log Sequence Number Rates, Asynchronous I/O, Online DDL, Page Compression, Encryption, Performance Schema Lost Instruments, MariaDB Feature Usage, Replica Health, Galera Node State, InnoDB LRU Batches, Activity Count and Cached Undo Slots; when reported: InnoDB Change Buffer and MyRocks; per active table, index and performance_schema instrument: Table I/O and Wait Time, Table Lock Waits and Wait Time, Index I/O and Wait Time, Wait Events and Wait Event Time, File I/O Operations, Bytes and Wait Time |
 | collectd Linux Host | Linux Related | Load Average, Memory, Swap, Swap I/O, Processes, Process Forks, Logged in Users, Available Entropy, Context Switches; per CPU, filesystem, disk and interface: CPU Usage, Filesystem Usage, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
@@ -72,6 +73,49 @@ objects and counters of Telegraf's sample configuration (Processor as
 Interface as `win_net`, System as `win_system`, Memory as `win_mem` and Paging
 File as `win_swap`), with formatted values.
 
+### Drive health (S.M.A.R.T.)
+
+The Telegraf Linux Host template, and the MariaDB/MySQL template that
+includes it, graph the `smart_device` rows of Telegraf's smart input, one
+graph set per drive. Every drive gets SMART Drive Health (the overall health
+check and smartctl's exit status), Drive Temperature, Power On Hours and
+Power Cycles. NVMe drives add SMART NVMe Health and Wear (endurance used,
+available spare and its threshold, and the health check as 100 when it
+passes), NVMe Errors and Warnings, and NVMe Time Over Temperature. SATA drives
+add Sector Health (reallocated, pending and offline uncorrectable sectors) and
+Interface and Command Errors, drives that report a raw error rate Raw Error
+Rates, and SSDs that report a
+normalized wear attribute SSD Life Remaining. The values are the drive's own
+totals and states, stored as GAUGE, so a threshold can fire on any media
+error, reallocated or pending sector, CRC error or a failed health check. The
+raw error rates are vendor specific; on some drives they are packed counters.
+Telegraf 1.41 reports smartctl's exit status as 0 for a SATA drive whose power
+mode is ACTIVE or IDLE whatever smartctl returned, so set thresholds on the
+health check rather than the exit status for those drives.
+Each drive's model, serial number, World Wide Name and capacity are input
+fields of the SMART queries, so they show on the Create Graphs page and can
+name a drive in graph titles and thold (`|query_model|`, `|query_serial_no|`);
+a drive replaced under the same device name has them updated at the next
+re-index.
+
+smartctl must be installed, and Telegraf needs sudo to run it. smartctl
+reports every NVMe value graphed here; nvme-cli is only needed for the vendor
+specific attributes that `enable_extensions` adds:
+
+```toml
+[[inputs.smart]]
+  use_sudo = true
+  enable_extensions = ["auto-on"]
+```
+
+```text
+Cmnd_Alias SMARTCTL = /usr/sbin/smartctl
+Cmnd_Alias NVME = /usr/sbin/nvme
+telegraf ALL=(ALL) NOPASSWD: SMARTCTL, NVME
+Defaults!SMARTCTL !logfile, !syslog, !pam_session
+Defaults!NVME !logfile, !syslog, !pam_session
+```
+
 ### MariaDB and MySQL servers
 
 The Telegraf MariaDB/MySQL Server template adds about forty graphs to those
@@ -105,7 +149,26 @@ GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
   # gather_replica_status = true
   ## Older MySQL and MariaDB: SHOW SLAVE STATUS instead
   # gather_slave_status = true
+  ## SHOW GLOBAL VARIABLES, for the Configured Limits graphs; Telegraf 1.41
+  ## gathers the variables only when interval_slow is set, at most that often
+  interval_slow = "1s"
 ```
+
+Telegraf keeps one "last gathered" time for the variables per
+`[[inputs.mysql]]` section, not per server, and reads a section's servers in
+parallel, so with several servers in one section the first to finish can
+make the others skip their variables and leave gaps in their limit lines.
+Give each server its own `[[inputs.mysql]]` section for these graphs.
+
+The MySQL Configured Limits graphs draw usage against the limit the server
+is configured with: Connections and max_connections, Open Files and
+open_files_limit, the table caches and table_open_cache and
+table_definition_cache, the Thread Cache and thread_cache_size, and the
+InnoDB Buffer Pool data and innodb_buffer_pool_size. Telegraf sends the
+variables as mysql_variables; the plugin stores those six in the mysql
+class as variable_<name>, beside the status values, and the rest as they
+arrive. An interval_slow longer than the agent interval leaves gaps in the
+limit lines, as Boost stores the other samples without them.
 
 * MariaDB and MySQL report different status variables, and a graph is only
   made once one of its values arrives, so each server gets the graphs of its
@@ -171,6 +234,63 @@ first batch includes the `mysql` input, and Telegraf Linux Host for other Telegr
 providers get their own template, Shelly by the generation of its topics.
 The template gives the Device its data queries and Graph Templates; its
 graphs follow the data, as described next.
+
+#### Leaving tables out of the performance_schema graphs
+
+Some programs create a table per hour, day or run and drop it later, so a
+database can hold thousands of them at once: Cacti's Boost keeps
+`poller_output_boost_arch_<unix time>` tables and FlowView a
+`plugin_flowview_raw_<year day hour>` table per hour. Graphs of such tables
+become orphans when the table is dropped. The Table I/O, Index I/O and Table
+Lock Waits data queries therefore leave out every table whose name ends in a
+stamp of six digits or more, with this `<index_exclude>` regular expression
+in their `<stream>` block:
+
+```xml
+<index_exclude>_[0-9]{6,}(\.|$)</index_exclude>
+```
+
+The expression is matched against the whole index, `server.schema.table`
+for tables and `server.schema.table.index` for indexes, so `(\.|$)` ends
+the table name. Tables the expression leaves out get no graphs, but their
+metrics count as having a template on Data Streams > All Metrics.
+
+To leave out other tables, extend the expression in the three files in
+Cacti's `resource/stream_queries` directory, `telegraf_mysql_pfs_table_io.xml`,
+`telegraf_mysql_pfs_index_io.xml` and `telegraf_mysql_pfs_table_locks.xml`,
+with alternatives separated by `|`. For example, to also leave out the
+`audit_log_` tables and every table of a `scratch` schema:
+
+```xml
+<index_exclude>_[0-9]{6,}(\.|$)|\.audit_log_|\.scratch\.</index_exclude>
+```
+
+The next Stream poller run re-indexes the Devices: the tables that now match
+lose their indexes, and their existing graphs become orphans, which you can
+delete under Management > Graphs. An upgrade of the plugin copies the
+shipped query files over changed ones, so make the change again after an
+upgrade, or keep it in Telegraf instead.
+
+Leaving the tables out in Telegraf also spares sending and storing their
+values, which matters with thousands of tables. Add a `tagdrop` at the end
+of the `[[inputs.mysql]]` section; Table I/O and Index I/O rows name the
+table in the `name` tag and Table Lock Waits rows in the `table` tag, and
+the values are glob patterns:
+
+```toml
+[[inputs.mysql]]
+  ## ... the settings above ...
+
+  ## Must come last in the section, after every plain setting
+  [inputs.mysql.tagdrop]
+    name  = ["plugin_flowview_raw_*", "poller_output_boost_arch_*"]
+    table = ["plugin_flowview_raw_*", "poller_output_boost_arch_*"]
+```
+
+A tagdrop applies to every measurement of the input, so name only tables
+that should not be graphed at all. The plugin's own expression keeps
+working with it, and a future release of the plugin will make these
+exclusions a setting instead of a file edit.
 
 ### Graphs follow the data
 
@@ -313,6 +433,21 @@ graphs of what it reports. The `<stream>` block can also index:
   those in use get graphs; an instance that becomes active later gets its
   graphs at the next re-index, and one that already has graphs stays while
   it is reported, so a server restart that zeroes the counters keeps them.
+* only instances whose index does not match an `<index_exclude>` regular
+  expression, for objects a program creates and drops as it runs: the
+  MariaDB/MySQL table and index queries leave out tables whose name ends
+  in a date or time stamp of six digits or more (`_[0-9]{6,}`), which stack
+  up by the thousands, such as Cacti's Boost archive tables
+  (`poller_output_boost_arch_<unix time>`) and FlowView's raw flow tables
+  (`plugin_flowview_raw_<year day hour>`).
+
+An input field whose query name is `tag:<name>` stores that tag of each
+index in the Device's index cache, as Cacti stores an SNMP query's
+descriptive columns: the SMART queries keep each drive's model, serial number,
+World Wide Name and capacity, Disk Space each mount's device, file system and
+label, Disk I/O each disk's serial number and World Wide ID, the Docker
+queries each container's image and version, and Redis its port. A re-index
+also runs when a cached tag value no longer matches what the index reports.
 
 Interface queries carry `<overlaps>snmp_interface</overlaps>`: on a Device
 that is also polled and already has an SNMP interface query, graph creation
