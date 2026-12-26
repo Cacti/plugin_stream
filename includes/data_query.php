@@ -42,6 +42,9 @@
  *                  other than zero, so of instances that are mostly idle,
  *                  such as a database's tables, only the active get graphs;
  *                  an index already cached stays while it is reported
+ *   <index_exclude> a regular expression of indexes that get no graphs,
+ *                  such as tables a program creates and drops as it runs
+ *                  (Cacti's Boost archive tables)
  *   <overlaps>     'snmp_interface' when its graphs repeat a polled Device's
  *                  SNMP interface graphs; automation leaves them out on
  *                  Devices that are also polled (includes/attach.php)
@@ -215,6 +218,32 @@ function stream_select_data_query_index_tags(array $rows, array $stream, bool $a
 	$match    = (string) ($stream['class_match'] ?? '');
 	$requires = array_filter(array_map('trim', explode('|', (string) ($stream['requires'] ?? ''))), 'strlen');
 	$nonzero  = !$all && cacti_sizeof($requires) && ($stream['requires_nonzero'] ?? '') == 'on';
+	$exclude  = (string) ($stream['index_exclude'] ?? '');
+	$exclude  = $exclude != '' ? '/' . str_replace('/', '\/', $exclude) . '/' : '';
+
+	// An invalid expression excludes nothing rather than every index
+	if ($exclude != '') {
+		set_error_handler(function () {
+			return true;
+		});
+
+		$valid = preg_match($exclude, '') !== false;
+
+		restore_error_handler();
+
+		if (!$valid) {
+			static $logged = array();
+
+			if (!isset($logged[$exclude])) {
+				$logged[$exclude] = true;
+
+				cacti_log(sprintf('WARNING: Stream Data Query <index_exclude> %s is not a valid regular expression and is ignored', $stream['index_exclude']), false, 'STREAM');
+			}
+
+			$exclude = '';
+		}
+	}
+
 	$keep     = array_flip(array_map('strval', $keep));
 	$indexes  = array();
 	$present  = array();
@@ -240,6 +269,10 @@ function stream_select_data_query_index_tags(array $rows, array $stream, bool $a
 		}
 
 		if ($index === '') {
+			continue;
+		}
+
+		if ($exclude != '' && preg_match($exclude, $index) === 1) {
 			continue;
 		}
 

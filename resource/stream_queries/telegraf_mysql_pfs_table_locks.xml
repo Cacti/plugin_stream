@@ -8,6 +8,7 @@
 		<index_source>class_index</index_source>
 		<requires>sql_lock_waits_total_read_normal|sql_lock_waits_total_read_with_shared_locks|sql_lock_waits_total_read_high_priority|sql_lock_waits_total_read_no_insert|sql_lock_waits_total_write_normal|sql_lock_waits_total_write_allow_write|sql_lock_waits_total_write_concurrent_insert|sql_lock_waits_total_write_low_priority|external_lock_waits_total_read|external_lock_waits_total_write</requires>
 		<requires_nonzero>on</requires_nonzero>
+		<index_exclude>\.poller_output_boost_arch_[0-9]+(\.|$)</index_exclude>
 	</stream>
 	<index_order>table</index_order>
 	<index_order_type>alphabetic</index_order_type>
