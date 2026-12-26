@@ -152,7 +152,8 @@ Check **Data Streams > All Metrics** for the host and process metrics in
 cumulative sum becomes GAUGE. A monotonic sum becomes DERIVE for cumulative
 values and ABSOLUTE for deltas. For example, `system.cpu.time` uses the
 CPU as its index and the CPU state as its field. Stream scales seconds
-to milliseconds. No OTLP graph or Device templates ship with this receiver.
+to milliseconds. The [OpenTelemetry Host template](TEMPLATES.md#opentelemetry-host)
+uses gauges and cumulative sums.
 
 Limit each batch to 512 KiB, 4,096 points and 64 accepted hosts. Success
 returns `{}`. Check `partialSuccess.rejectedDataPoints` for points that
