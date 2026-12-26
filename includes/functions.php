@@ -388,6 +388,14 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 
 		unset($tags['agent_host'], $tags['host'], $tags['hostname']);
 
+		// The server whose uptime tells when this row's counters started again, read before index tags are taken out
+		$restart = stream_catalogue_class($catalogue, $class)['restart'] ?? null;
+		$restart = is_array($restart) && isset($tags[$restart['tag'] ?? '']) ? array(
+			'class'    => (string) $restart['class'],
+			'field'    => (string) $restart['field'],
+			'instance' => stream_bounded_index((string) $tags[$restart['tag']]),
+		) : null;
+
 		$index_tags  = stream_telegraf_index_tags($class, $tags, $catalogue);
 		$class_index = stream_bounded_index(implode('.', array_map(function ($tag) use ($tags) {
 			return (string) $tags[$tag];
@@ -428,6 +436,12 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 			$save['value']  = $value;
 			$save['dstype'] = strtolower($entry['type'] ?? 'gauge');
 			$save['scale']  = $entry['scale'] ?? 1;
+
+			if ($restart !== null && ($save['dstype'] == 'counter' || $save['dstype'] == 'derive')) {
+				$save['restart'] = $restart;
+			} else {
+				unset($save['restart']);
+			}
 
 			$csaves[] = $save;
 			$metrics++;
@@ -912,6 +926,8 @@ function stream_detect_templates_and_store(&$saves) {
 
 	unset($s);
 
+	$saves = stream_counter_restarts($saves);
+
 	stream_store_metrics_last($saves);
 
 	// Record which Data Collector heard from each Device; a Device reporting to two of them is stored by its own
@@ -922,6 +938,115 @@ function stream_detect_templates_and_store(&$saves) {
 	}
 
 	return true;
+}
+
+/**
+ * Marks the samples of counters that span a restart of the server they come
+ * from, so Boost stores them as unknown instead of a rate across the
+ * restart.  A counter that a restart sets back to zero falls, which a
+ * COUNTER or DERIVE data source already turns into an unknown value or a
+ * wrap, but one that was small, or that the server counts quickly after it
+ * starts, can climb past its old value before the next sample, and RRDtool
+ * then draws a spike.  The catalogue's restart entry names the class and
+ * field that report the server's uptime (for MariaDB and MySQL, the mysql
+ * class's uptime, or uptime_since_flush_status, which FLUSH STATUS also
+ * resets) and the tag naming the server.  The server started at the time of
+ * its latest uptime sample less the uptime; a counter whose previous sample
+ * is older than that spans the restart.  The value is still stored as the
+ * metric's latest value, so the next sample is a rate from it.
+ *
+ * @param array $saves The normalized metric rows of a batch; rows of a
+ *                     catalogued counter carry restart: class, field and
+ *                     instance.
+ *
+ * @return array The rows, those spanning a restart with restarted true.
+ */
+function stream_counter_restarts(array $saves): array {
+	$groups = array();
+
+	foreach ($saves as $i => $s) {
+		if (isset($s['restart']) && is_array($s['restart'])) {
+			$key = implode("\x1f", array((int) $s['provider_id'], (int) $s['receiver_id'], (string) $s['host'], $s['restart']['class'], $s['restart']['field'], $s['restart']['instance']));
+
+			$groups[$key][] = $i;
+		}
+	}
+
+	foreach ($groups as $members) {
+		$first  = $saves[$members[0]];
+		$marker = $first['restart'];
+		$start  = null;
+		$seen   = 0;
+
+		// The uptime in this batch is the newest, otherwise the one stored last
+		foreach ($saves as $s) {
+			if ($s['class'] == $marker['class'] && (string) ($s['class_index'] ?? '') === $marker['instance'] && $s['field'] == $marker['field']
+				&& $s['provider_id'] == $first['provider_id'] && $s['receiver_id'] == $first['receiver_id'] && $s['host'] == $first['host']
+				&& (int) $s['time'] >= $seen) {
+				$seen  = (int) $s['time'];
+				$start = $seen - (int) round((float) $s['value']);
+			}
+		}
+
+		if ($start === null) {
+			$uptime = db_fetch_row_prepared('SELECT value, last_observed
+				FROM stream_metrics_last
+				WHERE provider_id = ?
+				AND receiver_id = ?
+				AND host = ?
+				AND field = ?
+				AND class = ?
+				AND class_index = ?',
+				array((int) $first['provider_id'], (int) $first['receiver_id'], substr((string) $first['host'], 0, 64), $marker['field'], $marker['class'], $marker['instance']));
+
+			if (!cacti_sizeof($uptime) || !is_numeric($uptime['value'])) {
+				continue;
+			}
+
+			$start = (int) strtotime((string) $uptime['last_observed']) - (int) round((float) $uptime['value']);
+		}
+
+		$newest = max(array_map(function ($i) use ($saves) {
+			return (int) $saves[$i]['time'];
+		}, $members));
+
+		// Every counter has been sampled since a restart this long ago
+		if ($start <= 0 || $newest - $start > 3600) {
+			continue;
+		}
+
+		$classes = array();
+
+		foreach ($members as $i) {
+			$classes[(string) $saves[$i]['class']] = true;
+		}
+
+		// The counters not sampled since the server started, two seconds allowed for the rounding of the uptime and times
+		$stale = array();
+
+		foreach (array_keys($classes) as $class) {
+			$rows = db_fetch_assoc_prepared('SELECT field, class_index
+				FROM stream_metrics_last
+				WHERE provider_id = ?
+				AND receiver_id = ?
+				AND host = ?
+				AND class = ?
+				AND last_observed < ?',
+				array((int) $first['provider_id'], (int) $first['receiver_id'], substr((string) $first['host'], 0, 64), $class, date('Y-m-d H:i:s', $start - 2)));
+
+			foreach (is_array($rows) ? $rows : array() as $row) {
+				$stale[$class . "\x1f" . $row['class_index'] . "\x1f" . $row['field']] = true;
+			}
+		}
+
+		foreach ($members as $i) {
+			if (isset($stale[$saves[$i]['class'] . "\x1f" . ($saves[$i]['class_index'] ?? '') . "\x1f" . $saves[$i]['field']]) && (int) $saves[$i]['time'] >= $start) {
+				$saves[$i]['restarted'] = true;
+			}
+		}
+	}
+
+	return $saves;
 }
 
 /**

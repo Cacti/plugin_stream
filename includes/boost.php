@@ -349,8 +349,10 @@ function stream_boost_rows(array $saves, callable $lookup): array {
 				'local_data_id' => $target['local_data_id'],
 				'rrd_name'      => $target['rrd_name'],
 				'time'          => $time,
-				// A catalogued field has its scale; a user named metric brings its own from the parser
-				'output'        => stream_rrd_value((string) $s['value'], $target['type'], $target['scale'] ?? (float) ($s['scale'] ?? 1)),
+				// A catalogued field has its scale; a user named metric brings its own from the parser.  A counter's
+				// first sample after its server restarted is unknown, so the next one is a rate from the new start
+				'output'        => !empty($s['restarted']) && ($target['type'] == 'counter' || $target['type'] == 'derive')
+					? 'U' : stream_rrd_value((string) $s['value'], $target['type'], $target['scale'] ?? (float) ($s['scale'] ?? 1)),
 			);
 		}
 	}

@@ -1116,6 +1116,9 @@ def build(checkout, version, overrides):
             if 'field_prefix' in extra:
                 # Rows that send the same field names, told apart by these tags, store each as a field of its own
                 entry_class['field_prefix'] = extra['field_prefix']
+            if 'restart' in extra:
+                # The uptime of the server a row is from, so a counter's first sample after a restart is not a rate across it
+                entry_class['restart'] = extra['restart']
             if name in classes:
                 # Several plugins can emit the same measurement; the class
                 # belongs to the plugin of the same name, otherwise to the

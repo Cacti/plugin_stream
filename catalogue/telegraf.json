@@ -52455,7 +52455,12 @@
           "max": null,
           "inferred": false
         }
-      ]
+      ],
+      "restart": {
+        "class": "mysql",
+        "field": "uptime_since_flush_status",
+        "tag": "server"
+      }
     },
     {
       "class": "mysql_innodb",
@@ -52741,7 +52746,12 @@
           "description": "Undo slots cached for reuse",
           "inferred": false
         }
-      ]
+      ],
+      "restart": {
+        "class": "mysql",
+        "field": "uptime",
+        "tag": "server"
+      }
     },
     {
       "class": "mysql_perf_schema",
@@ -53397,7 +53407,12 @@
       "field_prefix": [
         "perf_query",
         "mode"
-      ]
+      ],
+      "restart": {
+        "class": "mysql",
+        "field": "uptime",
+        "tag": "server"
+      }
     },
     {
       "class": "mysql_process_list",
@@ -53633,7 +53648,12 @@
           "max": null,
           "inferred": false
         }
-      ]
+      ],
+      "restart": {
+        "class": "mysql",
+        "field": "uptime",
+        "tag": "server"
+      }
     },
     {
       "class": "nats",

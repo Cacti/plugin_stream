@@ -205,6 +205,78 @@ it('indexes mysql_perf_schema rows by every tag that tells them apart and names 
 		->and($rows['mysql_perf_schema.write_file_events_bytes_totals']['tags'])->toBe('[]');
 });
 
+it('names the uptime of their server on the MariaDB and MySQL counters, not on gauges', function () {
+	$looked  = array();
+	$payload = json_encode(array(
+		array('name' => 'mysql', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306'), 'fields' => array('queries' => 10, 'uptime' => 50), 'timestamp' => 1764979200),
+		array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306', 'event_name' => 'idle'), 'fields' => array('events_waits_total' => 3.0), 'timestamp' => 1764979200),
+	));
+
+	// The batch's uptime says db1 started 50 seconds before it, so its counters are looked up; queries waits for FLUSH STATUS's uptime
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT value, last_observed/', function ($sql, $params) use (&$looked) {
+			$looked[] = $params[3];
+
+			return array();
+		}),
+		array('/SELECT field, class_index\s+FROM stream_metrics_last/', function ($sql, $params) use (&$looked) {
+			$looked[] = $params[3];
+
+			return array();
+		}),
+	);
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	expect($looked)->toEqualCanonicalizing(array('uptime_since_flush_status', 'mysql_perf_schema'));
+
+	$GLOBALS['__test_db_routes'] = array();
+});
+
+it('marks the counter samples that span a restart of their server, and only those', function () {
+	$now  = time() - 60;
+	$save = function (string $class, string $index, string $field, $value, int $time, bool $counter = true) {
+		$save = array('provider_id' => 1, 'receiver_id' => 2, 'host' => '192.0.2.10', 'host_id' => 5, 'class' => $class, 'class_index' => $index,
+			'field' => $field, 'value' => (string) $value, 'dstype' => $counter ? 'derive' : 'gauge', 'time' => $time, 'date_observed' => date('Y-m-d H:i:s', $time));
+
+		return $counter ? $save + array('restart' => array('class' => 'mysql', 'field' => 'uptime', 'instance' => 'db1:3306')) : $save;
+	};
+
+	$stale = 0;
+
+	// db1 started 30 seconds ago; idle was last sampled before that, binlog after it, and new_event never
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT value, last_observed/', array('value' => '30', 'last_observed' => date('Y-m-d H:i:s', $now))),
+		array('/SELECT field, class_index\s+FROM stream_metrics_last/', function ($sql, $params) use ($now, &$stale) {
+			$stale++;
+
+			expect($params[4])->toBe(date('Y-m-d H:i:s', $now - 32));
+
+			return array(array('field' => 'events_waits_total', 'class_index' => 'db1:3306.idle'));
+		}),
+	);
+
+	$saves = stream_counter_restarts(array(
+		$save('mysql_perf_schema', 'db1:3306.idle', 'events_waits_total', 4, $now + 10),
+		$save('mysql_perf_schema', 'db1:3306.wait/io/file/sql/binlog', 'events_waits_total', 9, $now + 10),
+		$save('mysql_perf_schema', 'db1:3306.new_event', 'events_waits_total', 2, $now + 10),
+	));
+
+	expect(array_map(fn ($s) => !empty($s['restarted']), $saves))->toBe(array(true, false, false))
+		->and($stale)->toBe(1);
+
+	// The batch's own uptime is the newest; a start this long ago needs no look for counters not sampled since
+	$saves = stream_counter_restarts(array(
+		$save('mysql', 'db1:3306', 'uptime', 7200, $now, false),
+		$save('mysql_perf_schema', 'db1:3306.idle', 'events_waits_total', 4, $now),
+	));
+
+	expect(!empty($saves[1]['restarted']))->toBeFalse()
+		->and($stale)->toBe(1);
+
+	$GLOBALS['__test_db_routes'] = array();
+});
+
 it('keeps the tables and events of each server one Telegraf reads apart', function () {
 	$payload = json_encode(array(
 		array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306', 'schema' => 'mysql', 'name' => 'user'), 'fields' => array('table_io_waits_total_fetch' => 900000.0), 'timestamp' => 1764979200),

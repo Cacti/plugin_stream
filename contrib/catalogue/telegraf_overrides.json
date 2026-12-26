@@ -2,7 +2,7 @@
   "_comment": [
     "Curated corrections applied by contrib/catalogue/build_telegraf.py.",
     "plugins.<plugin>: category, popular, counter_type (the type used for cumulative fields: COUNTER for kernel/hardware totals, DERIVE for application totals), rename_measurements, skip_measurements, merge_into (fold every parsed measurement into one), strip_field_prefix (regex removed from field names), curated (catalogue a plugin the builder otherwise skips because its fields come from configuration, such as win_perf_counters, from the measurements listed here).",
-    "plugins.<plugin>.measurements.<measurement or *>: index (a tag, or several separated by commas whose values present on a row are joined with . into its index), field_prefix (tags whose values, followed by _, prefix the field names of a row, for measurements whose rows send the same field names), tags, description, filter ({tag, value}: keep only the rows whose tag has that value, such as Docker's cpu-total row), drop_fields, patterns (ordered list of {match, type, unit, min, max, drop}; the first match wins) and fields.<field> {type, unit, min, max, ds_name, value_type, description, scale, drop}. Fields named here that the README does not list are added. Float COUNTER/DERIVE fields get scale and the stored unit from SCALES in the builder; an explicit scale (in a field or pattern) wins and keeps the given unit, scale 1 marks floats that are always whole numbers.",
+    "plugins.<plugin>.measurements.<measurement or *>: index (a tag, or several separated by commas whose values present on a row are joined with . into its index), field_prefix (tags whose values, followed by _, prefix the field names of a row, for measurements whose rows send the same field names), restart ({class, field, tag}: the class and field that report the uptime of the server a row is from, and the tag naming that server, so the first sample of a counter after a restart is stored as unknown instead of a rate across it), tags, description, filter ({tag, value}: keep only the rows whose tag has that value, such as Docker's cpu-total row), drop_fields, patterns (ordered list of {match, type, unit, min, max, drop}; the first match wins) and fields.<field> {type, unit, min, max, ds_name, value_type, description, scale, drop}. Fields named here that the README does not list are added. Float COUNTER/DERIVE fields get scale and the stored unit from SCALES in the builder; an explicit scale (in a field or pattern) wins and keeps the given unit, scale 1 marks floats that are always whole numbers.",
     "Types were checked against the README and the plugin source (plugins/inputs/<name>/*.go) of the catalogued release: system wide values read from /proc, sysfs or hardware registers that only grow are COUNTER; totals kept by an application, process, container or guest that restart at zero are DERIVE with min 0; everything Telegraf computes per interval (rates, percentages, per-second averages) is GAUGE."
   ],
   "notes": [
@@ -458,6 +458,7 @@
       "measurements": {
         "mysql": {
           "index": "server",
+          "restart": {"class": "mysql", "field": "uptime_since_flush_status", "tag": "server"},
           "tags": ["server"],
           "description": "MySQL/MariaDB SHOW GLOBAL STATUS (lower-cased variable names) and selected global variables; the full set depends on the server version",
           "patterns": [
@@ -1177,6 +1178,7 @@
         },
         "mysql_users": {
           "index": "user",
+          "restart": {"class": "mysql", "field": "uptime", "tag": "server"},
           "tags": ["user"],
           "patterns": [{"match": "^(concurrent_connections)$", "type": "GAUGE", "min": 0}, {"match": ".", "type": "DERIVE"}],
           "fields": {
@@ -1205,6 +1207,7 @@
         },
         "mysql_perf_schema": {
           "index": "server,schema,name,table,index,event_name,digest",
+          "restart": {"class": "mysql", "field": "uptime", "tag": "server"},
           "field_prefix": ["perf_query", "mode"],
           "description": "performance_schema summaries; one row per table (server.schema.table), index (server.schema.table.index), wait or file event (server.event_name) or statement digest (server.schema.digest) of each server Telegraf reads, all cumulative since the server started.  Lock wait rows carry their perf_query and file rows their mode in the field name; *_seconds_total fields arrive in seconds (the README says milliseconds; the source divides picoseconds by 1e12)",
           "patterns": [{"match": ".", "type": "DERIVE", "min": 0}],
@@ -1271,6 +1274,7 @@
         },
         "mysql_innodb": {
           "index": "",
+          "restart": {"class": "mysql", "field": "uptime", "tag": "server"},
           "description": "information_schema.INNODB_METRICS counters with status enabled; most are cumulative",
           "patterns": [
             {"match": "(_current|_pages_free|_pages_total|_pages_data|_pages_dirty|_bytes_data|_bytes_dirty|_pending.*|_active|_size|_count_current|^trx_active_transactions|^lock_row_lock_current_waits|^buffer_pool_size|^log_lsn_.*|^log_max_.*|^os_pending.*)$", "type": "GAUGE"},

@@ -153,6 +153,12 @@ GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
   digests are stored but not graphed: Telegraf sends the 250 slowest seen in
   the last day, a ranking whose members change, so ignore them on Data
   Streams > All Metrics.
+* The MariaDB and MySQL counters start again from zero when the server
+  restarts, and SHOW GLOBAL STATUS counters also when FLUSH STATUS runs. The
+  plugin compares each counter's previous sample with the server's start,
+  told by its `uptime` (`uptime_since_flush_status` for SHOW GLOBAL STATUS),
+  and stores the first sample after a restart as unknown, so a counter that
+  climbs past its old value soon after the restart is not drawn as a spike.
 
 When **Enable Device Automation** creates a Device, it gets the template of
 its provider: collectd Linux Host for collectd, Telegraf StatsD Application
