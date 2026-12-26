@@ -16,6 +16,16 @@
 			<direction>input</direction>
 			<query_name>index</query_name>
 		</container_name>
+		<container_image>
+			<name>Image</name>
+			<direction>input</direction>
+			<query_name>tag:container_image</query_name>
+		</container_image>
+		<container_version>
+			<name>Image Version</name>
+			<direction>input</direction>
+			<query_name>tag:container_version</query_name>
+		</container_version>
 		<usage>
 			<name>usage</name>
 			<direction>output</direction>

@@ -14,6 +14,7 @@
 * feature#75: Store the first sample of a MariaDB or MySQL counter after its server restarted, or after FLUSH STATUS, as unknown, told by the server's uptime through the catalogue's restart entry, so counters that start again draw no spikes
 * feature#76: Add an <index_exclude> regular expression to Stream Data Queries, and leave Cacti's Boost archive tables (poller_output_boost_arch_<time>), which Boost creates and drops each run, out of the MariaDB/MySQL table, index and lock wait graphs
 * feature#76: Add S.M.A.R.T. drive health graphs to the Telegraf Linux Host Device Template from Telegraf's smart input: health check, temperature, power on hours and cycles for every drive, NVMe health and wear (endurance used, available spare), errors and time over temperature, SATA sector health, interface and command errors and raw error rates, and SSD life remaining, and catalogue every smart_device field Telegraf 1.41 sends
+* feature#76: Cache each index's identifying tags as data query input fields (SMART drive model, serial number, World Wide Name and capacity; mount device, file system and label; disk serial number and World Wide ID; container image and version; Redis port), and re-index when a cached tag value changes, such as a replaced drive's serial number
 
 --- 1.3 ---
 

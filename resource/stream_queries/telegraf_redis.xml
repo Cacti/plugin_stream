@@ -16,6 +16,11 @@
 			<direction>input</direction>
 			<query_name>index</query_name>
 		</server>
+		<port>
+			<name>Port</name>
+			<direction>input</direction>
+			<query_name>tag:port</query_name>
+		</port>
 		<clients>
 			<name>clients</name>
 			<direction>output</direction>

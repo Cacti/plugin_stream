@@ -393,13 +393,21 @@ function stream_reindex_devices(int $poller_id): int {
 		}
 
 		$cached = stream_data_query_cached_indexes((int) $q['host_id'], (int) $q['snmp_query_id']);
+		$inputs = stream_data_query_tag_inputs($query);
 
-		$indexes = stream_data_query_indexes((int) $q['host_id'], $query['stream'], $cached);
+		if (cacti_sizeof($inputs)) {
+			// The tags of each index are read as the data query reads them, so a replaced drive's serial number is cached again
+			$tags    = stream_select_data_query_index_tags(stream_data_query_rows((int) $q['host_id'], $query['stream']), $query['stream'], false, $cached);
+			$indexes = array_map('strval', array_keys($tags));
+		} else {
+			$tags    = array();
+			$indexes = stream_data_query_indexes((int) $q['host_id'], $query['stream'], $cached);
+		}
 
 		sort($indexes, SORT_STRING);
 		sort($cached, SORT_STRING);
 
-		if ($indexes != $cached) {
+		if ($indexes != $cached || (cacti_sizeof($inputs) && stream_data_query_tags_changed((int) $q['host_id'], (int) $q['snmp_query_id'], $inputs, $tags))) {
 			// On a remote Data Collector Cacti prints the query log for its remote agent; this caller has no use for it
 			ob_start();
 
@@ -421,4 +429,63 @@ function stream_reindex_devices(int $poller_id): int {
 	}
 
 	return $reindexed;
+}
+
+/**
+ * The input fields of a data query that show a tag of each index, such as
+ * a drive's model or serial number.
+ *
+ * @param array $query The data query XML file as an array.
+ *
+ * @return array Field name => tag name.
+ */
+function stream_data_query_tag_inputs(array $query): array {
+	$inputs = array();
+
+	foreach ($query['fields'] ?? array() as $field_name => $field) {
+		$query_name = (string) ($field['query_name'] ?? '');
+
+		if (($field['direction'] ?? '') == 'input' && strpos($query_name, 'tag:') === 0) {
+			$inputs[$field_name] = substr($query_name, 4);
+		}
+	}
+
+	return $inputs;
+}
+
+/**
+ * Tells whether the tag values a Device's index cache holds for a data query
+ * differ from the tags its indexes report now, or are missing, as when the
+ * query gained a tag input after the cache was filled.
+ *
+ * @param int   $host_id       The Device.
+ * @param int   $snmp_query_id The data query.
+ * @param array $inputs        Field name => tag name, see stream_data_query_tag_inputs().
+ * @param array $tags          Index => tags, see stream_select_data_query_index_tags().
+ *
+ * @return bool True when the cache should be filled again.
+ */
+function stream_data_query_tags_changed(int $host_id, int $snmp_query_id, array $inputs, array $tags): bool {
+	$cached = array();
+
+	$rows = db_fetch_assoc_prepared('SELECT snmp_index, field_name, field_value
+		FROM host_snmp_cache
+		WHERE host_id = ?
+		AND snmp_query_id = ?
+		AND field_name IN (' . implode(', ', array_fill(0, cacti_sizeof($inputs), '?')) . ')',
+		array_merge(array($host_id, $snmp_query_id), array_map('strval', array_keys($inputs))));
+
+	foreach (is_array($rows) ? $rows : array() as $row) {
+		$cached[(string) $row['snmp_index']][(string) $row['field_name']] = (string) $row['field_value'];
+	}
+
+	foreach ($tags as $index => $index_tags) {
+		foreach ($inputs as $field_name => $tag) {
+			if (($cached[(string) $index][(string) $field_name] ?? null) !== (string) ($index_tags[$tag] ?? '')) {
+				return true;
+			}
+		}
+	}
+
+	return false;
 }

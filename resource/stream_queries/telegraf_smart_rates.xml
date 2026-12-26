@@ -17,6 +17,26 @@
 			<direction>input</direction>
 			<query_name>index</query_name>
 		</device>
+		<model>
+			<name>Model</name>
+			<direction>input</direction>
+			<query_name>tag:model</query_name>
+		</model>
+		<serial_no>
+			<name>Serial Number</name>
+			<direction>input</direction>
+			<query_name>tag:serial_no</query_name>
+		</serial_no>
+		<wwn>
+			<name>World Wide Name</name>
+			<direction>input</direction>
+			<query_name>tag:wwn</query_name>
+		</wwn>
+		<capacity>
+			<name>Capacity (bytes)</name>
+			<direction>input</direction>
+			<query_name>tag:capacity</query_name>
+		</capacity>
 		<read_error_rate>
 			<name>SATA attribute 1 raw value; vendor specific</name>
 			<direction>output</direction>

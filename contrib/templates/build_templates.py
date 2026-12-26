@@ -269,7 +269,12 @@ TASMOTA_HUMIDITY    = '^(BME280|BME680|AM2301|DHT11|DHT22|SHT3X|SHT4X|SI7021|HTU
 # each only where the drive reports such a value.
 def smart_query(key, name, fields, graphs, requires):
 	return {'key': key, 'name': name, 'class': 'smart_device', 'index': 'device', 'index_title': 'Drive', 'fields': fields,
-		'graphs': graphs, 'requires': requires}
+		'graphs': graphs, 'requires': requires, 'inputs': SMART_INPUTS}
+
+
+# The drive's identity, for the Create Graphs page, graph titles and thold (|query_model|, |query_serial_no|)
+SMART_INPUTS = [('model', 'Model', 'tag:model'), ('serial_no', 'Serial Number', 'tag:serial_no'), ('wwn', 'World Wide Name', 'tag:wwn'),
+	('capacity', 'Capacity (bytes)', 'tag:capacity')]
 
 
 SMART_SATA_ERRORS = ['reallocated_sectors_count', 'pending_sector_count', 'uncorrectable_sector_count', 'realloc_event_count',
@@ -367,6 +372,7 @@ DEVICES = [
 					stack('usage_nice', C['green'], 'Nice'), stack('usage_irq', C['purple'], 'IRQ'), stack('usage_softirq', C['orange'], 'Soft IRQ'),
 					stack('usage_steal', C['gray'], 'Steal')]}]},
 			{'key': 'disk', 'name': 'Disk Space', 'class': 'disk', 'index': 'path', 'index_title': 'Mount Point',
+				'inputs': [('device', 'Device', 'tag:device'), ('fstype', 'File System', 'tag:fstype'), ('label', 'Label', 'tag:label')],
 				'fields': ['used', 'free', 'total', 'used_percent', 'inodes_used', 'inodes_free', 'inodes_total'],
 				'graphs': [
 					{'key': 'disk', 'name': 'Disk Space', 'gclass': 'disk', 'label': 'bytes', 'base': 1024, 'items': [
@@ -374,6 +380,7 @@ DEVICES = [
 					{'key': 'inodes', 'name': 'Disk Inodes', 'gclass': 'disk', 'label': 'inodes', 'items': [
 						area('inodes_used', C['purple'], 'Used'), stack('inodes_free', C['teal'], 'Free'), line1('inodes_total', C['slate'], 'Total')]}]},
 			{'key': 'diskio', 'name': 'Disk I/O', 'class': 'diskio', 'index': 'name', 'index_title': 'Device',
+				'inputs': [('serial', 'Serial Number', 'tag:serial'), ('wwid', 'World Wide ID', 'tag:wwid')],
 				'fields': ['read_bytes', 'write_bytes', 'reads', 'writes', 'io_time', 'weighted_io_time', 'read_time', 'write_time'],
 				'graphs': [
 					{'key': 'diskio_bytes', 'name': 'Disk Throughput', 'gclass': 'diskio', 'label': 'bytes per second', 'base': 1024, 'items': [
@@ -1057,6 +1064,7 @@ APPS = {
 				{'key': 'mysql_problems', 'name': 'MySQL Slow Queries and Aborted Connects', 'gclass': 'mysql', 'label': 'per second', 'items': [
 					line2('slow_queries', C['dorange'], 'Slow Queries'), line2('aborted_connects', C['red'], 'Aborted Connects')]}]},
 		{'key': 'redis', 'name': 'Redis', 'class': 'redis', 'index': 'server', 'index_title': 'Server',
+			'inputs': [('port', 'Port', 'tag:port')],
 			'fields': ['clients', 'blocked_clients', 'used_memory', 'used_memory_rss', 'instantaneous_ops_per_sec', 'keyspace_hits', 'keyspace_misses',
 				'evicted_keys', 'expired_keys', 'total_net_input_bytes', 'total_net_output_bytes'],
 			'graphs': [
@@ -1077,14 +1085,17 @@ APPS = {
 			'graphs': [{'key': 'redis_keys', 'name': 'Redis Keys', 'gclass': 'unspecified', 'label': 'keys', 'items': [
 				area('keys', C['blue'], 'Keys'), line2('expires', C['yellow'], 'With Expiry')]}]},
 		{'key': 'docker_cpu', 'name': 'Container CPU', 'class': 'docker_container_cpu', 'index': 'container_name', 'index_title': 'Container',
+			'inputs': [('container_image', 'Image', 'tag:container_image'), ('container_version', 'Image Version', 'tag:container_version')],
 			'fields': ['usage_percent'],
 			'graphs': [{'key': 'docker_cpu', 'name': 'Container CPU', 'gclass': 'cpu', 'label': 'percent of one CPU', 'items': [
 				area('usage_percent', C['blue'], 'CPU')]}]},
 		{'key': 'docker_mem', 'name': 'Container Memory', 'class': 'docker_container_mem', 'index': 'container_name', 'index_title': 'Container',
+			'inputs': [('container_image', 'Image', 'tag:container_image'), ('container_version', 'Image Version', 'tag:container_version')],
 			'fields': ['usage', 'limit', 'usage_percent'],
 			'graphs': [{'key': 'docker_mem', 'name': 'Container Memory', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
 				area('usage', C['blue'], 'Used'), line1('limit', C['slate'], 'Limit')]}]},
 		{'key': 'docker_net', 'name': 'Container Network', 'class': 'docker_container_net', 'index': 'container_name', 'index_title': 'Container',
+			'inputs': [('container_image', 'Image', 'tag:container_image'), ('container_version', 'Image Version', 'tag:container_version')],
 			'fields': ['rx_bytes', 'tx_bytes', 'rx_packets', 'tx_packets', 'rx_errors', 'tx_errors', 'rx_dropped', 'tx_dropped'],
 			'graphs': [
 				{'key': 'docker_net_traffic', 'name': 'Container Traffic', 'gclass': 'net', 'label': 'bits per second', 'items': [
@@ -1094,6 +1105,7 @@ APPS = {
 					line2('rx_errors', C['red'], 'Errors In'), line2('tx_errors', C['dorange'], 'Errors Out'),
 					line1('rx_dropped', C['purple'], 'Drops In'), line1('tx_dropped', C['pink'], 'Drops Out')]}]},
 		{'key': 'docker_blkio', 'name': 'Container Block I/O', 'class': 'docker_container_blkio', 'index': 'container_name', 'index_title': 'Container',
+			'inputs': [('container_image', 'Image', 'tag:container_image'), ('container_version', 'Image Version', 'tag:container_version')],
 			'fields': ['io_service_bytes_recursive_read', 'io_service_bytes_recursive_write', 'io_serviced_recursive_read', 'io_serviced_recursive_write'],
 			'graphs': [
 				{'key': 'docker_blkio_bytes', 'name': 'Container Disk Throughput', 'gclass': 'diskio', 'label': 'bytes per second', 'base': 1024, 'items': [

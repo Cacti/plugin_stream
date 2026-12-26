@@ -16,6 +16,21 @@
 			<direction>input</direction>
 			<query_name>index</query_name>
 		</path>
+		<device>
+			<name>Device</name>
+			<direction>input</direction>
+			<query_name>tag:device</query_name>
+		</device>
+		<fstype>
+			<name>File System</name>
+			<direction>input</direction>
+			<query_name>tag:fstype</query_name>
+		</fstype>
+		<label>
+			<name>Label</name>
+			<direction>input</direction>
+			<query_name>tag:label</query_name>
+		</label>
 		<used>
 			<name>used</name>
 			<direction>output</direction>

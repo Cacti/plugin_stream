@@ -447,6 +447,15 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 	expect(array_unique(array_column(array_filter($rows, function ($row) {
 		return $row['class'] == 'docker_container_net';
 	}), 'tags')))->toHaveCount(1);
+
+	// Each drive's identity tags reach the index cache through the SMART queries' tag inputs
+	$smart = stream_test_data_queries()['Telegraf - SMART Drive Health'];
+	$tags  = stream_select_data_query_index_tags(array_filter($rows, fn ($row) => $row['class'] == 'smart_device'), $smart['stream']);
+
+	expect(stream_data_query_tag_inputs($smart))->toBe(array('model' => 'model', 'serial_no' => 'serial_no', 'wwn' => 'wwn', 'capacity' => 'capacity'))
+		->and($tags['sda']['serial_no'])->toBe('1338094E3D78')
+		->and($tags['sda']['model'])->toBe('MTFDDAK256MAM-1K1')
+		->and($tags['nvme0']['model'])->toBe('CT1000P3PSSD8');
 });
 
 it('fills every collectd Linux Host data source from the collectd example', function () {

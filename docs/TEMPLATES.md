@@ -88,6 +88,11 @@ normalized wear attribute SSD Life Remaining. The values are the drive's own
 totals and states, stored as GAUGE, so a threshold can fire on any media
 error, reallocated or pending sector, CRC error or a failed health check. The
 raw error rates are vendor specific; on some drives they are packed counters.
+Each drive's model, serial number, World Wide Name and capacity are input
+fields of the SMART queries, so they show on the Create Graphs page and can
+name a drive in graph titles and thold (`|query_model|`, `|query_serial_no|`);
+a drive replaced under the same device name has them updated at the next
+re-index.
 
 smartctl and, for NVMe drives, nvme-cli must be installed, and Telegraf needs
 sudo for both:
@@ -351,6 +356,14 @@ graphs of what it reports. The `<stream>` block can also index:
   expression, for objects a program creates and drops as it runs: the
   MariaDB/MySQL table and index queries leave out Cacti's Boost archive
   tables, `poller_output_boost_arch_<time>`, which Boost makes each run.
+
+An input field whose query name is `tag:<name>` stores that tag of each
+index in the Device's index cache, as Cacti stores an SNMP query's
+descriptive columns: the SMART queries keep each drive's model, serial number,
+World Wide Name and capacity, Disk Space each mount's device, file system and
+label, Disk I/O each disk's serial number and World Wide ID, the Docker
+queries each container's image and version, and Redis its port. A re-index
+also runs when a cached tag value no longer matches what the index reports.
 
 Interface queries carry `<overlaps>snmp_interface</overlaps>`: on a Device
 that is also polled and already has an SNMP interface query, graph creation
