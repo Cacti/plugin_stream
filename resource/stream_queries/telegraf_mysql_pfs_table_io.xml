@@ -1,0 +1,62 @@
+<interface>
+	<name>Telegraf - MySQL Table I/O</name>
+	<description>The MySQL Table I/O that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql_perf_schema</class>
+		<index_source>class_index</index_source>
+		<requires>table_io_waits_total_fetch|table_io_waits_total_insert|table_io_waits_total_update|table_io_waits_total_delete</requires>
+		<requires_nonzero>on</requires_nonzero>
+	</stream>
+	<index_order>table</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<table>
+			<name>Table</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</table>
+		<table_io_waits_total_fetch>
+			<name>Rows the table I/O waits counted for fetch operations</name>
+			<direction>output</direction>
+			<query_name>table_io_waits_total_fetch</query_name>
+		</table_io_waits_total_fetch>
+		<table_io_waits_total_insert>
+			<name>Rows the table I/O waits counted for insert operations</name>
+			<direction>output</direction>
+			<query_name>table_io_waits_total_insert</query_name>
+		</table_io_waits_total_insert>
+		<table_io_waits_total_update>
+			<name>Rows the table I/O waits counted for update operations</name>
+			<direction>output</direction>
+			<query_name>table_io_waits_total_update</query_name>
+		</table_io_waits_total_update>
+		<table_io_waits_total_delete>
+			<name>Rows the table I/O waits counted for delete operations</name>
+			<direction>output</direction>
+			<query_name>table_io_waits_total_delete</query_name>
+		</table_io_waits_total_delete>
+		<table_io_waits_seconds_total_fetch>
+			<name>Time waited on table I/O for fetch operations</name>
+			<direction>output</direction>
+			<query_name>table_io_waits_seconds_total_fetch</query_name>
+		</table_io_waits_seconds_total_fetch>
+		<table_io_waits_seconds_total_insert>
+			<name>Time waited on table I/O for insert operations</name>
+			<direction>output</direction>
+			<query_name>table_io_waits_seconds_total_insert</query_name>
+		</table_io_waits_seconds_total_insert>
+		<table_io_waits_seconds_total_update>
+			<name>Time waited on table I/O for update operations</name>
+			<direction>output</direction>
+			<query_name>table_io_waits_seconds_total_update</query_name>
+		</table_io_waits_seconds_total_update>
+		<table_io_waits_seconds_total_delete>
+			<name>Time waited on table I/O for delete operations</name>
+			<direction>output</direction>
+			<query_name>table_io_waits_seconds_total_delete</query_name>
+		</table_io_waits_seconds_total_delete>
+	</fields>
+</interface>

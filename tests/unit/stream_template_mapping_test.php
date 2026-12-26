@@ -297,7 +297,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(143);
+	expect($queries)->toHaveCount(148);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
@@ -414,6 +414,12 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 		'Telegraf - MariaDB MyRocks I/O and Compaction' => array('127.0.0.1:3306'),
 		'Telegraf - MariaDB MyRocks Caches'    => array('127.0.0.1:3306'),
 		'Telegraf - MySQL InnoDB Metrics Detail' => array('127.0.0.1:3306'),
+		// Idle tables, indexes and events (all counts zero) are left out
+		'Telegraf - MySQL Table I/O'           => array('cacti.host'),
+		'Telegraf - MySQL Index I/O'           => array('cacti.host.NONE', 'cacti.host.PRIMARY'),
+		'Telegraf - MySQL Table Lock Waits'    => array('cacti.host'),
+		'Telegraf - MySQL Wait Events'         => array('wait/io/file/innodb/innodb_data_file'),
+		'Telegraf - MySQL File I/O'            => array('wait/io/file/innodb/innodb_data_file'),
 		'Telegraf - Redis'                     => array('localhost'),
 		'Telegraf - Redis Keyspace'            => array('db1'),
 		'Telegraf - Container CPU'             => array('zen_ritchie'),
@@ -484,6 +490,27 @@ it('fills every collectd Linux Host data source from the collectd example', func
 		'collectd - Disk I/O'   => array('sda'),
 		'collectd - Interface'  => array('eth0'),
 	));
+});
+
+it('lists an index of a requires_nonzero query once a required count is not zero', function () {
+	$stream = array('class' => 'mysql_perf_schema', 'requires' => 'table_io_waits_total_fetch|table_io_waits_total_insert', 'requires_nonzero' => 'on');
+	$rows   = array();
+
+	foreach (array(array('cacti.host', '0', '12'), array('cacti.poller', '3', '0'), array('cacti.idle', '0', '0')) as $row) {
+		$rows[] = array('class' => 'mysql_perf_schema', 'class_index' => $row[0], 'field' => 'table_io_waits_total_fetch', 'value' => $row[1], 'tags' => '{}');
+		$rows[] = array('class' => 'mysql_perf_schema', 'class_index' => $row[0], 'field' => 'table_io_waits_total_insert', 'value' => $row[2], 'tags' => '{}');
+		$rows[] = array('class' => 'mysql_perf_schema', 'class_index' => $row[0], 'field' => 'table_io_waits_seconds_total_fetch', 'value' => '5', 'tags' => '{}');
+	}
+
+	expect(stream_select_data_query_indexes($rows, $stream))->toBe(array('cacti.host', 'cacti.poller'));
+
+	// Every index, for telling which metrics the query's templates store once active
+	expect(stream_select_data_query_indexes($rows, $stream, true))->toBe(array('cacti.host', 'cacti.idle', 'cacti.poller'));
+
+	// Without requires_nonzero a required field only has to be reported
+	unset($stream['requires_nonzero']);
+
+	expect(stream_select_data_query_indexes($rows, $stream))->toBe(array('cacti.host', 'cacti.idle', 'cacti.poller'));
 });
 
 it('lists NX-OS BGP peer statistics and address families, which report different fields, as BGP Peer indexes', function () {
@@ -586,7 +613,7 @@ it('makes the MariaDB/MySQL Server template carry the Linux host and application
 
 	expect(array_diff(explode('|', (string) $linux->graph_templates), $graphs))->toBe(array())
 		->and(array_diff(explode('|', (string) $linux->data_queries), $queries))->toBe(array())
-		->and($queries)->toHaveCount(count(explode('|', (string) $linux->data_queries)) + 39);
+		->and($queries)->toHaveCount(count(explode('|', (string) $linux->data_queries)) + 44);
 });
 
 it('lists for each IoT device only the instances of the readings it sends', function () {

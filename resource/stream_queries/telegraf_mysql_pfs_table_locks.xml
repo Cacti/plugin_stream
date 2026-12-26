@@ -1,0 +1,122 @@
+<interface>
+	<name>Telegraf - MySQL Table Lock Waits</name>
+	<description>The MySQL Table Lock Waits that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql_perf_schema</class>
+		<index_source>class_index</index_source>
+		<requires>sql_lock_waits_total_read_normal|sql_lock_waits_total_read_with_shared_locks|sql_lock_waits_total_read_high_priority|sql_lock_waits_total_read_no_insert|sql_lock_waits_total_write_normal|sql_lock_waits_total_write_allow_write|sql_lock_waits_total_write_concurrent_insert|sql_lock_waits_total_write_low_priority|external_lock_waits_total_read|external_lock_waits_total_write</requires>
+		<requires_nonzero>on</requires_nonzero>
+	</stream>
+	<index_order>table</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<table>
+			<name>Table</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</table>
+		<sql_lock_waits_total_read_normal>
+			<name>SQL table lock waits for normal reads</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_total_read_normal</query_name>
+		</sql_lock_waits_total_read_normal>
+		<sql_lock_waits_total_read_with_shared_locks>
+			<name>SQL table lock waits for reads with shared locks</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_total_read_with_shared_locks</query_name>
+		</sql_lock_waits_total_read_with_shared_locks>
+		<sql_lock_waits_total_read_high_priority>
+			<name>SQL table lock waits for high priority reads</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_total_read_high_priority</query_name>
+		</sql_lock_waits_total_read_high_priority>
+		<sql_lock_waits_total_read_no_insert>
+			<name>SQL table lock waits for reads without concurrent inserts</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_total_read_no_insert</query_name>
+		</sql_lock_waits_total_read_no_insert>
+		<sql_lock_waits_total_write_normal>
+			<name>SQL table lock waits for normal writes</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_total_write_normal</query_name>
+		</sql_lock_waits_total_write_normal>
+		<sql_lock_waits_total_write_allow_write>
+			<name>SQL table lock waits for writes allowing writes</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_total_write_allow_write</query_name>
+		</sql_lock_waits_total_write_allow_write>
+		<sql_lock_waits_total_write_concurrent_insert>
+			<name>SQL table lock waits for concurrent insert writes</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_total_write_concurrent_insert</query_name>
+		</sql_lock_waits_total_write_concurrent_insert>
+		<sql_lock_waits_total_write_low_priority>
+			<name>SQL table lock waits for low priority writes</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_total_write_low_priority</query_name>
+		</sql_lock_waits_total_write_low_priority>
+		<external_lock_waits_total_read>
+			<name>External (storage engine) lock waits for reads</name>
+			<direction>output</direction>
+			<query_name>external_lock_waits_total_read</query_name>
+		</external_lock_waits_total_read>
+		<external_lock_waits_total_write>
+			<name>External (storage engine) lock waits for writes</name>
+			<direction>output</direction>
+			<query_name>external_lock_waits_total_write</query_name>
+		</external_lock_waits_total_write>
+		<sql_lock_waits_seconds_total_read_normal>
+			<name>Time waited on SQL table locks for normal reads</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_seconds_total_read_normal</query_name>
+		</sql_lock_waits_seconds_total_read_normal>
+		<sql_lock_waits_seconds_total_read_with_sh_925d05ab>
+			<name>Time waited on SQL table locks for reads with shared locks</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_seconds_total_read_with_shared_locks</query_name>
+		</sql_lock_waits_seconds_total_read_with_sh_925d05ab>
+		<sql_lock_waits_seconds_total_read_high_priority>
+			<name>Time waited on SQL table locks for high priority reads</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_seconds_total_read_high_priority</query_name>
+		</sql_lock_waits_seconds_total_read_high_priority>
+		<sql_lock_waits_seconds_total_read_no_insert>
+			<name>Time waited on SQL table locks for reads without concurrent inserts</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_seconds_total_read_no_insert</query_name>
+		</sql_lock_waits_seconds_total_read_no_insert>
+		<sql_lock_waits_seconds_total_write_normal>
+			<name>Time waited on SQL table locks for normal writes</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_seconds_total_write_normal</query_name>
+		</sql_lock_waits_seconds_total_write_normal>
+		<sql_lock_waits_seconds_total_write_allow_write>
+			<name>Time waited on SQL table locks for writes allowing writes</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_seconds_total_write_allow_write</query_name>
+		</sql_lock_waits_seconds_total_write_allow_write>
+		<sql_lock_waits_seconds_total_write_concur_4e8da383>
+			<name>Time waited on SQL table locks for concurrent insert writes</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_seconds_total_write_concurrent_insert</query_name>
+		</sql_lock_waits_seconds_total_write_concur_4e8da383>
+		<sql_lock_waits_seconds_total_write_low_priority>
+			<name>Time waited on SQL table locks for low priority writes</name>
+			<direction>output</direction>
+			<query_name>sql_lock_waits_seconds_total_write_low_priority</query_name>
+		</sql_lock_waits_seconds_total_write_low_priority>
+		<external_lock_waits_seconds_total_read>
+			<name>Time waited on external (storage engine) locks for reads</name>
+			<direction>output</direction>
+			<query_name>external_lock_waits_seconds_total_read</query_name>
+		</external_lock_waits_seconds_total_read>
+		<external_lock_waits_seconds_total_write>
+			<name>Time waited on external (storage engine) locks for writes</name>
+			<direction>output</direction>
+			<query_name>external_lock_waits_seconds_total_write</query_name>
+		</external_lock_waits_seconds_total_write>
+	</fields>
+</interface>

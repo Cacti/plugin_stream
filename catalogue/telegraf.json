@@ -52747,23 +52747,221 @@
       "class": "mysql_perf_schema",
       "plugin": "mysql",
       "category": "Databases",
-      "description": "Gathers statistics from MySQL server instances.",
-      "index": "",
-      "tags": [],
+      "description": "performance_schema summaries; one row per table (schema.table), index (schema.table.index), wait or file event (event_name) or statement digest (schema.digest), all cumulative since the server started.  Lock wait rows carry their perf_query and file rows their mode in the field name; *_seconds_total fields arrive in seconds (the README says milliseconds; the source divides picoseconds by 1e12)",
+      "index": "schema,name,table,index,event_name,digest",
+      "tags": [
+        "digest",
+        "event_name",
+        "index",
+        "mode",
+        "name",
+        "perf_query",
+        "schema",
+        "table"
+      ],
       "popular": true,
       "references": [
         "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/mysql/README.md"
       ],
       "fields": [
         {
+          "field": "events_statements_errors_total",
+          "ds_name": "stmt_errors",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Statements of this digest that failed",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_no_index_used_total",
+          "ds_name": "stmt_no_index_used",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Statements of this digest that used no index",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_rows_affected_total",
+          "ds_name": "stmt_rows_affected",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Rows changed by statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_rows_examined_total",
+          "ds_name": "stmt_rows_examined",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Rows examined by statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_rows_sent_total",
+          "ds_name": "stmt_rows_sent",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Rows sent by statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_seconds_total",
+          "ds_name": "stmt_seconds",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time spent in statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_sort_merge_passes_total",
+          "ds_name": "stmt_sort_merges",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Sort merge passes of statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_sort_rows_total",
+          "ds_name": "stmt_sort_rows",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Rows sorted by statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_tmp_disk_tables_total",
+          "ds_name": "stmt_tmp_disk_tbls",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "On disk temporary tables made by statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_tmp_tables_total",
+          "ds_name": "stmt_tmp_tables",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Temporary tables made by statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_total",
+          "ds_name": "stmt_count",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_statements_warnings_total",
+          "ds_name": "stmt_warnings",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Warnings of statements of this digest",
+          "inferred": false
+        },
+        {
+          "field": "events_waits_seconds_total",
+          "ds_name": "ev_waits_s",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on this instrument",
+          "inferred": false
+        },
+        {
+          "field": "events_waits_total",
+          "ds_name": "ev_waits",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Wait events of this instrument",
+          "inferred": false
+        },
+        {
+          "field": "external_lock_waits_seconds_total_read",
+          "ds_name": "elws_read",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on external (storage engine) locks for reads",
+          "inferred": false
+        },
+        {
+          "field": "external_lock_waits_seconds_total_write",
+          "ds_name": "elws_write",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on external (storage engine) locks for writes",
+          "inferred": false
+        },
+        {
+          "field": "external_lock_waits_total_read",
+          "ds_name": "elw_read",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "External (storage engine) lock waits for reads",
+          "inferred": false
+        },
+        {
+          "field": "external_lock_waits_total_write",
+          "ds_name": "elw_write",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "External (storage engine) lock waits for writes",
+          "inferred": false
+        },
+        {
           "field": "index_io_waits_seconds_total_delete",
           "ds_name": "idx_io_wts_s_tot_de",
           "type": "DERIVE",
           "scale": 1000,
-          "unit": "microseconds",
+          "unit": "milliseconds",
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Time waited on index I/O for delete operations",
           "inferred": false
         },
         {
@@ -52771,10 +52969,11 @@
           "ds_name": "idx_io_wts_s_tot_ft",
           "type": "DERIVE",
           "scale": 1000,
-          "unit": "microseconds",
+          "unit": "milliseconds",
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Time waited on index I/O for fetch operations",
           "inferred": false
         },
         {
@@ -52782,10 +52981,11 @@
           "ds_name": "idx_io_wts_s_tot_in",
           "type": "DERIVE",
           "scale": 1000,
-          "unit": "microseconds",
+          "unit": "milliseconds",
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Time waited on index I/O for insert operations",
           "inferred": false
         },
         {
@@ -52793,10 +52993,11 @@
           "ds_name": "idx_io_wts_s_tot_up",
           "type": "DERIVE",
           "scale": 1000,
-          "unit": "microseconds",
+          "unit": "milliseconds",
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Time waited on index I/O for update operations",
           "inferred": false
         },
         {
@@ -52806,6 +53007,7 @@
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Rows the index I/O waits counted for delete operations",
           "inferred": false
         },
         {
@@ -52815,6 +53017,7 @@
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Rows the index I/O waits counted for fetch operations",
           "inferred": false
         },
         {
@@ -52824,6 +53027,7 @@
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Rows the index I/O waits counted for insert operations",
           "inferred": false
         },
         {
@@ -52833,6 +53037,238 @@
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Rows the index I/O waits counted for update operations",
+          "inferred": false
+        },
+        {
+          "field": "misc_file_events_seconds_total",
+          "ds_name": "misc_file_events_s",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on file miscellaneous operations",
+          "inferred": false
+        },
+        {
+          "field": "misc_file_events_total",
+          "ds_name": "misc_file_events",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Telegraf sends the write count here, not the miscellaneous operation count",
+          "inferred": false
+        },
+        {
+          "field": "read_file_events_bytes_totals",
+          "ds_name": "rd_file_bytes",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Bytes of file reads",
+          "inferred": false
+        },
+        {
+          "field": "read_file_events_seconds_total",
+          "ds_name": "rd_file_events_s",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on file read operations",
+          "inferred": false
+        },
+        {
+          "field": "read_file_events_total",
+          "ds_name": "rd_file_events",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "File read operations",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_seconds_total_read_high_priority",
+          "ds_name": "slws_rd_high_prio",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on SQL table locks for high priority reads",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_seconds_total_read_no_insert",
+          "ds_name": "slws_rd_no_insert",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on SQL table locks for reads without concurrent inserts",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_seconds_total_read_normal",
+          "ds_name": "slws_rd_normal",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on SQL table locks for normal reads",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_seconds_total_read_with_shared_locks",
+          "ds_name": "slws_rd_shared",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on SQL table locks for reads with shared locks",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_seconds_total_write_allow_write",
+          "ds_name": "slws_wr_allow_write",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on SQL table locks for writes allowing writes",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_seconds_total_write_concurrent_insert",
+          "ds_name": "slws_wr_concurrent",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on SQL table locks for concurrent insert writes",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_seconds_total_write_low_priority",
+          "ds_name": "slws_wr_low_prio",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on SQL table locks for low priority writes",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_seconds_total_write_normal",
+          "ds_name": "slws_wr_normal",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on SQL table locks for normal writes",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_total_read_high_priority",
+          "ds_name": "slw_rd_high_prio",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "SQL table lock waits for high priority reads",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_total_read_no_insert",
+          "ds_name": "slw_rd_no_insert",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "SQL table lock waits for reads without concurrent inserts",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_total_read_normal",
+          "ds_name": "slw_rd_normal",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "SQL table lock waits for normal reads",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_total_read_with_shared_locks",
+          "ds_name": "slw_rd_shared",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "SQL table lock waits for reads with shared locks",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_total_write_allow_write",
+          "ds_name": "slw_wr_allow_write",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "SQL table lock waits for writes allowing writes",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_total_write_concurrent_insert",
+          "ds_name": "slw_wr_concurrent",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "SQL table lock waits for concurrent insert writes",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_total_write_low_priority",
+          "ds_name": "slw_wr_low_prio",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "SQL table lock waits for low priority writes",
+          "inferred": false
+        },
+        {
+          "field": "sql_lock_waits_total_write_normal",
+          "ds_name": "slw_wr_normal",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "SQL table lock waits for normal writes",
           "inferred": false
         },
         {
@@ -52840,10 +53276,11 @@
           "ds_name": "tbl_io_wts_s_tot_de",
           "type": "DERIVE",
           "scale": 1000,
-          "unit": "microseconds",
+          "unit": "milliseconds",
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Time waited on table I/O for delete operations",
           "inferred": false
         },
         {
@@ -52851,10 +53288,11 @@
           "ds_name": "tbl_io_wts_s_tot_ft",
           "type": "DERIVE",
           "scale": 1000,
-          "unit": "microseconds",
+          "unit": "milliseconds",
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Time waited on table I/O for fetch operations",
           "inferred": false
         },
         {
@@ -52862,10 +53300,11 @@
           "ds_name": "tbl_io_wts_s_tot_in",
           "type": "DERIVE",
           "scale": 1000,
-          "unit": "microseconds",
+          "unit": "milliseconds",
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Time waited on table I/O for insert operations",
           "inferred": false
         },
         {
@@ -52873,10 +53312,11 @@
           "ds_name": "tbl_io_wts_s_tot_up",
           "type": "DERIVE",
           "scale": 1000,
-          "unit": "microseconds",
+          "unit": "milliseconds",
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Time waited on table I/O for update operations",
           "inferred": false
         },
         {
@@ -52886,6 +53326,7 @@
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Rows the table I/O waits counted for delete operations",
           "inferred": false
         },
         {
@@ -52895,6 +53336,7 @@
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Rows the table I/O waits counted for fetch operations",
           "inferred": false
         },
         {
@@ -52904,6 +53346,7 @@
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Rows the table I/O waits counted for insert operations",
           "inferred": false
         },
         {
@@ -52913,8 +53356,46 @@
           "value_type": "float",
           "min": 0,
           "max": null,
+          "description": "Rows the table I/O waits counted for update operations",
+          "inferred": false
+        },
+        {
+          "field": "write_file_events_bytes_totals",
+          "ds_name": "wr_file_bytes",
+          "type": "DERIVE",
+          "unit": "bytes",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Bytes of file writes",
+          "inferred": false
+        },
+        {
+          "field": "write_file_events_seconds_total",
+          "ds_name": "wr_file_events_s",
+          "type": "DERIVE",
+          "scale": 1000,
+          "unit": "milliseconds",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "Time waited on file write operations",
+          "inferred": false
+        },
+        {
+          "field": "write_file_events_total",
+          "ds_name": "wr_file_events",
+          "type": "DERIVE",
+          "value_type": "float",
+          "min": 0,
+          "max": null,
+          "description": "File write operations",
           "inferred": false
         }
+      ],
+      "field_prefix": [
+        "perf_query",
+        "mode"
       ]
     },
     {

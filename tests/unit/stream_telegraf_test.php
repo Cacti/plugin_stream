@@ -175,3 +175,32 @@ it('stores Telegraf data source types from the catalogue', function () {
 		->and($rows['net.bytes_recv']['dstype'])->toBe('counter')
 		->and($rows['not_catalogued.value']['dstype'])->toBe('gauge');
 });
+
+it('indexes mysql_perf_schema rows by every tag that tells them apart and names lock and file fields by their kind', function () {
+	$metric = function (array $tags, array $fields) {
+		return array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => '127.0.0.1:3306') + $tags, 'fields' => $fields, 'timestamp' => 1764979200);
+	};
+
+	$payload = json_encode(array(
+		$metric(array('schema' => 'cacti', 'name' => 'host'), array('table_io_waits_total_fetch' => 10.0)),
+		$metric(array('schema' => 'cacti', 'name' => 'host', 'index' => 'PRIMARY'), array('index_io_waits_total_fetch' => 7.0)),
+		$metric(array('schema' => 'cacti', 'table' => 'host', 'perf_query' => 'sql_lock_waits_seconds_total'), array('read_normal' => 1.5)),
+		$metric(array('schema' => 'cacti', 'table' => 'host', 'perf_query' => 'external_lock_waits_total'), array('read' => 3.0)),
+		$metric(array('event_name' => 'wait/io/file/sql/binlog', 'mode' => 'write'), array('file_events_bytes_totals' => 4096.0)),
+	));
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	$rows = stream_test_stored_metrics();
+
+	expect($rows['mysql_perf_schema.table_io_waits_total_fetch']['class_index'])->toBe('cacti.host')
+		->and($rows['mysql_perf_schema.table_io_waits_total_fetch']['tags'])->toBe('{"server":"127.0.0.1:3306"}')
+		->and($rows['mysql_perf_schema.index_io_waits_total_fetch']['class_index'])->toBe('cacti.host.PRIMARY')
+		// A lock wait time is a field of its own, stored in milliseconds, of the table the I/O rows use
+		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['class_index'])->toBe('cacti.host')
+		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['dstype'])->toBe('derive')
+		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['value'])->toBe('1500')
+		->and($rows['mysql_perf_schema.external_lock_waits_total_read']['value'])->toBe('3')
+		->and($rows['mysql_perf_schema.write_file_events_bytes_totals']['class_index'])->toBe('wait/io/file/sql/binlog')
+		->and($rows['mysql_perf_schema.write_file_events_bytes_totals']['tags'])->toBe('{"server":"127.0.0.1:3306"}');
+});

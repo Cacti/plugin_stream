@@ -1,0 +1,57 @@
+<interface>
+	<name>Telegraf - MySQL File I/O</name>
+	<description>The MySQL File I/O that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>mysql_perf_schema</class>
+		<index_source>class_index</index_source>
+		<requires>read_file_events_total|write_file_events_total|misc_file_events_seconds_total</requires>
+		<requires_nonzero>on</requires_nonzero>
+	</stream>
+	<index_order>event_name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<event_name>
+			<name>File Event</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</event_name>
+		<read_file_events_total>
+			<name>File read operations</name>
+			<direction>output</direction>
+			<query_name>read_file_events_total</query_name>
+		</read_file_events_total>
+		<write_file_events_total>
+			<name>File write operations</name>
+			<direction>output</direction>
+			<query_name>write_file_events_total</query_name>
+		</write_file_events_total>
+		<read_file_events_bytes_totals>
+			<name>Bytes of file reads</name>
+			<direction>output</direction>
+			<query_name>read_file_events_bytes_totals</query_name>
+		</read_file_events_bytes_totals>
+		<write_file_events_bytes_totals>
+			<name>Bytes of file writes</name>
+			<direction>output</direction>
+			<query_name>write_file_events_bytes_totals</query_name>
+		</write_file_events_bytes_totals>
+		<read_file_events_seconds_total>
+			<name>Time waited on file read operations</name>
+			<direction>output</direction>
+			<query_name>read_file_events_seconds_total</query_name>
+		</read_file_events_seconds_total>
+		<write_file_events_seconds_total>
+			<name>Time waited on file write operations</name>
+			<direction>output</direction>
+			<query_name>write_file_events_seconds_total</query_name>
+		</write_file_events_seconds_total>
+		<misc_file_events_seconds_total>
+			<name>Time waited on file miscellaneous operations</name>
+			<direction>output</direction>
+			<query_name>misc_file_events_seconds_total</query_name>
+		</misc_file_events_seconds_total>
+	</fields>
+</interface>

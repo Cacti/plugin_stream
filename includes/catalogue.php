@@ -229,6 +229,12 @@ function stream_catalogue_validate(array $document, string $provider): array {
 			$errors[] = "$label index must be a string";
 		}
 
+		if (isset($class['field_prefix']) && (!is_array($class['field_prefix']) || !count($class['field_prefix']) || count(array_filter($class['field_prefix'], function ($tag) {
+			return !is_string($tag) || $tag === '';
+		})))) {
+			$errors[] = "$label field_prefix must be a list of tag names";
+		}
+
 		if (isset($class['filter']) && (!is_string($class['filter']['tag'] ?? null) || $class['filter']['tag'] === '' || !is_string($class['filter']['value'] ?? null))) {
 			$errors[] = "$label filter must name a tag and a value";
 		}

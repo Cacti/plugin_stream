@@ -38,7 +38,7 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 |-----------------|--------------|--------|
 | Telegraf Linux Host | Linux Related | Memory, Swap, Load Average, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections; per CPU, mount point, disk and interface: CPU Utilization, Disk Space, Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
 | Telegraf Windows Host | Windows Related | Memory, Paging Activity, Context Switches and System Calls, Processor Queue Length; per processor, volume, disk, adapter and paging file: CPU Utilization, Volume Free Space, Volume Busy Time, Disk Throughput, Disk Operations, Disk Queue Length, Interface Traffic, Packets, Errors and Discards, Paging File Usage |
-| Telegraf MariaDB/MySQL Server | Database Related | Everything Telegraf Linux Host has; per server: MySQL Connections, Connection Attempts, Thread Cache, Select Types, Sorts, Temporary Objects, Table Locks, Read, Write and Transaction Handlers, Transactions, Other Write Commands, Prepared Statements, Open Files and Tables, File and Table Openings, Table Open Cache, InnoDB Buffer Pool Data, Page Activity, Read Ahead and Free Page Waits, Data Throughput, Data Operations, Redo Log Written, Redo Log Operations, Pending I/O, History List Length, Deadlocks and Lock Timeouts, Row Lock Waits, Row Lock Time, MyISAM Key Cache; when reported: InnoDB Row Operations and Checkpoint Age (MySQL), InnoDB Checkpoint Age, Memory Used and Aria Page Cache (MariaDB), Replication Lag, Galera Cluster Size, Queues and Flow Control; detail graphs per subject: Queries, Rows Read and Sent, Optimizer Activity, Triggers, Events and Views, Prepared Statement Activity, Schema, Administrative and Show Commands by kind, Accounts and Privileges, Temporary Table, Index Condition Pushdown, Multi-Range Read and Other Handlers, Connection Errors, Thread Pool, Delayed Inserts, Uptime, Query, Busy and CPU Time, Temporary Space, File Syncs, Binary Log Written, Disk Use, Cache and Group Commits, Connected Replicas, Semi-Sync Replication, TLS Handshakes and Session Cache, Query Cache, MyISAM and Aria Cache Blocks, InnoDB History List Length, Deadlocks and Row Lock Waits from SHOW STATUS, Read Write Transactions, Doublewrite Buffer, Buffer Pool Pages, Page Flushing and LRU, Adaptive Hash Index, Log Sequence Number Rates, Asynchronous I/O, Online DDL, Page Compression, Encryption, Performance Schema Lost Instruments, MariaDB Feature Usage, Replica Health, Galera Node State, InnoDB LRU Batches, Activity Count and Cached Undo Slots; when reported: InnoDB Change Buffer and MyRocks |
+| Telegraf MariaDB/MySQL Server | Database Related | Everything Telegraf Linux Host has; per server: MySQL Connections, Connection Attempts, Thread Cache, Select Types, Sorts, Temporary Objects, Table Locks, Read, Write and Transaction Handlers, Transactions, Other Write Commands, Prepared Statements, Open Files and Tables, File and Table Openings, Table Open Cache, InnoDB Buffer Pool Data, Page Activity, Read Ahead and Free Page Waits, Data Throughput, Data Operations, Redo Log Written, Redo Log Operations, Pending I/O, History List Length, Deadlocks and Lock Timeouts, Row Lock Waits, Row Lock Time, MyISAM Key Cache; when reported: InnoDB Row Operations and Checkpoint Age (MySQL), InnoDB Checkpoint Age, Memory Used and Aria Page Cache (MariaDB), Replication Lag, Galera Cluster Size, Queues and Flow Control; detail graphs per subject: Queries, Rows Read and Sent, Optimizer Activity, Triggers, Events and Views, Prepared Statement Activity, Schema, Administrative and Show Commands by kind, Accounts and Privileges, Temporary Table, Index Condition Pushdown, Multi-Range Read and Other Handlers, Connection Errors, Thread Pool, Delayed Inserts, Uptime, Query, Busy and CPU Time, Temporary Space, File Syncs, Binary Log Written, Disk Use, Cache and Group Commits, Connected Replicas, Semi-Sync Replication, TLS Handshakes and Session Cache, Query Cache, MyISAM and Aria Cache Blocks, InnoDB History List Length, Deadlocks and Row Lock Waits from SHOW STATUS, Read Write Transactions, Doublewrite Buffer, Buffer Pool Pages, Page Flushing and LRU, Adaptive Hash Index, Log Sequence Number Rates, Asynchronous I/O, Online DDL, Page Compression, Encryption, Performance Schema Lost Instruments, MariaDB Feature Usage, Replica Health, Galera Node State, InnoDB LRU Batches, Activity Count and Cached Undo Slots; when reported: InnoDB Change Buffer and MyRocks; per active table, index and performance_schema instrument: Table I/O and Wait Time, Table Lock Waits and Wait Time, Index I/O and Wait Time, Wait Events and Wait Event Time, File I/O Operations, Bytes and Wait Time |
 | collectd Linux Host | Linux Related | Load Average, Memory, Swap, Swap I/O, Processes, Process Forks, Logged in Users, Available Entropy, Context Switches; per CPU, filesystem, disk and interface: CPU Usage, Filesystem Usage, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
 | StatsD Application | Application Related | per metric: Counter, Gauge, Timer Latency, Timer Rate, Set Size |
 | Telegraf StatsD Application | Application Related | per metric: Counter, Gauge, Timing Latency, Timing Rate, Set Size |
@@ -136,6 +136,22 @@ GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
   merges or MyRocks rows. MySQL
   8.0 removed the query cache and MariaDB disables it by default, MariaDB
   11.0 removed the change buffer and MySQL 8.4 disables it by default.
+* With `performance_schema = ON` and Telegraf's `gather_table_io_waits`,
+  `gather_index_io_waits`, `gather_table_lock_waits`, `gather_event_waits`
+  and `gather_file_events_stats`, each table (`schema.table`) gets Table I/O,
+  Table I/O Wait Time, Table Lock Waits and Table Lock Wait Time graphs, each
+  index (`schema.table.index`; `NONE` is I/O that used no index, and the only
+  index Telegraf sends insert, update and delete counts for) Index I/O and
+  Index I/O Wait Time, each
+  wait instrument (`event_name`) Wait Events and Wait Event Time, and each
+  file instrument File I/O Operations, Bytes and Wait Time. Only tables,
+  indexes and instruments with a count other than zero get graphs, as most
+  are never used. The wait times are seconds waited per second, so 1 is one
+  thread waiting all the time. Telegraf's misc file rows repeat the write
+  count, so only their time is graphed. `gather_perf_events_statements`
+  digests are stored but not graphed: Telegraf sends the 250 slowest seen in
+  the last day, a ranking whose members change, so ignore them on Data
+  Streams > All Metrics.
 
 When **Enable Device Automation** creates a Device, it gets the template of
 its provider: collectd Linux Host for collectd, Telegraf StatsD Application
@@ -285,6 +301,10 @@ graphs of what it reports. The `<stream>` block can also index:
   without a battery gets no Battery graph.  Alternatives are separated by
   `|`: NX-OS reports a BGP peer's message counters and its prefix counts on
   different objects, so its query requires `msgRcvd|acceptedPaths`.
+  With `<requires_nonzero>on</requires_nonzero>` the field must also have a
+  value other than zero, so of a database's many tables and indexes only
+  those in use get graphs; an instance that becomes active later gets its
+  graphs at the next re-index.
 
 Interface queries carry `<overlaps>snmp_interface</overlaps>`: on a Device
 that is also polled and already has an SNMP interface query, graph creation

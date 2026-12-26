@@ -1538,6 +1538,69 @@ MYSQL_DETAIL = [
 ]
 
 
+# performance_schema, gathered by Telegraf's gather_table_io_waits, gather_index_io_waits,
+# gather_table_lock_waits, gather_event_waits and gather_file_events_stats, arrives as
+# mysql_perf_schema: a row per table (schema.table), index (schema.table.index) and wait or
+# file event (its event_name), every value cumulative since the server started.  A database
+# has many tables, indexes and instruments that are never used, so an instance only gets
+# graphs once one of its counts is not zero (requires_nonzero).  The *_seconds_total values
+# arrive in seconds and are stored as milliseconds, so the time graphs show seconds waited
+# per second: 1 is one thread waiting all the time.  gather_perf_events_statements' digests
+# are not graphed: Telegraf sends the 250 slowest seen in the last day, a ranking whose
+# members come and go, not a set of instances to keep graphs of.
+def pfs_query(key, name, index, index_title, graphs, requires):
+	q = mysql_query(key, name, 'mysql_perf_schema', mysql_fields(graphs), graphs, '|'.join(requires))
+	q.update({'index': index, 'index_title': index_title, 'requires_nonzero': True})
+
+	return q
+
+
+PFS_IO = [('fetch', 'Fetch'), ('insert', 'Insert'), ('update', 'Update'), ('delete', 'Delete')]
+PFS_SQL_LOCKS = [('read_normal', 'Read'), ('read_with_shared_locks', 'Read with Shared Locks'), ('read_high_priority', 'Read High Priority'),
+	('read_no_insert', 'Read No Insert'), ('write_normal', 'Write'), ('write_allow_write', 'Write Allow Write'),
+	('write_concurrent_insert', 'Write Concurrent Insert'), ('write_low_priority', 'Write Low Priority')]
+
+MYSQL_PERF_SCHEMA = [
+	pfs_query('mysql_pfs_table_io', 'MySQL Table I/O', 'table', 'Table', [
+		mysql_graph('mysql_pfs_table_io', 'MySQL Table I/O', 'rows per second',
+			stacked([('table_io_waits_total_' + op, label) for op, label in PFS_IO])),
+		mysql_graph('mysql_pfs_table_io_time', 'MySQL Table I/O Wait Time', 'seconds per second',
+			stacked([('table_io_waits_seconds_total_' + op, label) for op, label in PFS_IO], CDEF_THOUSANDTHS))],
+		['table_io_waits_total_' + op for op, _ in PFS_IO]),
+	pfs_query('mysql_pfs_index_io', 'MySQL Index I/O', 'table_index', 'Index', [
+		mysql_graph('mysql_pfs_index_io', 'MySQL Index I/O', 'rows per second',
+			stacked([('index_io_waits_total_' + op, label) for op, label in PFS_IO])),
+		mysql_graph('mysql_pfs_index_io_time', 'MySQL Index I/O Wait Time', 'seconds per second',
+			stacked([('index_io_waits_seconds_total_' + op, label) for op, label in PFS_IO], CDEF_THOUSANDTHS))],
+		['index_io_waits_total_' + op for op, _ in PFS_IO]),
+	pfs_query('mysql_pfs_table_locks', 'MySQL Table Lock Waits', 'table', 'Table', [
+		mysql_graph('mysql_pfs_table_locks', 'MySQL Table Lock Waits', 'waits per second',
+			stacked([('sql_lock_waits_total_' + op, 'SQL ' + label) for op, label in PFS_SQL_LOCKS] +
+				[('external_lock_waits_total_read', 'External Read'), ('external_lock_waits_total_write', 'External Write')])),
+		mysql_graph('mysql_pfs_table_lock_time', 'MySQL Table Lock Wait Time', 'seconds per second',
+			stacked([('sql_lock_waits_seconds_total_' + op, 'SQL ' + label) for op, label in PFS_SQL_LOCKS] +
+				[('external_lock_waits_seconds_total_read', 'External Read'), ('external_lock_waits_seconds_total_write', 'External Write')],
+				CDEF_THOUSANDTHS))],
+		['sql_lock_waits_total_' + op for op, _ in PFS_SQL_LOCKS] + ['external_lock_waits_total_read', 'external_lock_waits_total_write']),
+	pfs_query('mysql_pfs_wait_events', 'MySQL Wait Events', 'event_name', 'Event', [
+		mysql_graph('mysql_pfs_wait_events', 'MySQL Wait Events', 'waits per second', [
+			area('events_waits_total', C['blue'], 'Waits')]),
+		mysql_graph('mysql_pfs_wait_event_time', 'MySQL Wait Event Time', 'seconds per second', [
+			area('events_waits_seconds_total', C['red'], 'Time Waited', CDEF_THOUSANDTHS)])],
+		['events_waits_total']),
+	# Telegraf's misc rows repeat the write count as file_events_total, so only their time is graphed
+	pfs_query('mysql_pfs_file_io', 'MySQL File I/O', 'event_name', 'File Event', [
+		mysql_graph('mysql_pfs_file_io', 'MySQL File I/O Operations', 'operations per second', [
+			area('read_file_events_total', C['in'], 'Reads'), line2('write_file_events_total', C['out'], 'Writes')]),
+		mysql_graph('mysql_pfs_file_bytes', 'MySQL File I/O Bytes', 'bytes per second', [
+			area('read_file_events_bytes_totals', C['in'], 'Read'), line2('write_file_events_bytes_totals', C['out'], 'Written')], base=1024),
+		mysql_graph('mysql_pfs_file_time', 'MySQL File I/O Wait Time', 'seconds per second', stacked([
+			('read_file_events_seconds_total', 'Reads'), ('write_file_events_seconds_total', 'Writes'),
+			('misc_file_events_seconds_total', 'Other Operations')], CDEF_THOUSANDTHS))],
+		['read_file_events_total', 'write_file_events_total', 'misc_file_events_seconds_total']),
+]
+
+
 DEVICES.append({
 	'key': 'telegraf_mysql', 'name': 'Telegraf MariaDB/MySQL Server', 'class': 'database', 'provider': 'telegraf', 'prefix': 'Telegraf',
 	'include': ['telegraf_linux'], 'apps': True,
@@ -1686,7 +1749,7 @@ DEVICES.append({
 			mysql_graph('mariadb_aria_cache', 'MariaDB Aria Page Cache', 'pages per second', [
 				area('aria_pagecache_read_requests', C['green'], 'Read Requests'), line2('aria_pagecache_reads', C['red'], 'Disk Reads'),
 				line1('aria_pagecache_write_requests', C['blue'], 'Write Requests'), line1('aria_pagecache_writes', C['dorange'], 'Disk Writes')])]),
-	] + MYSQL_DETAIL,
+	] + MYSQL_DETAIL + MYSQL_PERF_SCHEMA,
 })
 
 
@@ -1984,6 +2047,9 @@ def resource_xml(dev, q):
 
 	if 'requires' in q:
 		out += x('requires', q['requires'], 2)
+
+	if q.get('requires_nonzero'):
+		out += x('requires_nonzero', 'on', 2)
 
 	# Interface graphs repeat what SNMP graphs on a Device that is also polled
 	if any(g['name'].startswith('Interface') for g in q['graphs']):

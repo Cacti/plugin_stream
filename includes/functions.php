@@ -388,10 +388,16 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 
 		unset($tags['agent_host'], $tags['host'], $tags['hostname']);
 
-		$index_tag   = stream_telegraf_index_tag($class, $tags, $catalogue);
-		$class_index = $index_tag !== '' ? (string) $tags[$index_tag] : '';
+		$index_tags  = stream_telegraf_index_tags($class, $tags, $catalogue);
+		$class_index = implode('.', array_map(function ($tag) use ($tags) {
+			return (string) $tags[$tag];
+		}, $index_tags));
 
-		unset($tags[$index_tag]);
+		foreach ($index_tags as $tag) {
+			unset($tags[$tag]);
+		}
+
+		$prefix = stream_telegraf_field_prefix($class, $tags, $catalogue);
 
 		$time = stream_normalize_timestamp($json['timestamp'] ?? time());
 
@@ -415,6 +421,7 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 				continue;
 			}
 
+			$name  = $prefix . $name;
 			$entry = stream_catalogue_field($catalogue, $class, (string) $name);
 
 			$save['field']  = (string) $name;
@@ -471,37 +478,73 @@ function stream_telegraf_catalogue_class(string $measurement, array $tags): arra
 }
 
 /**
- * Chooses the tag that distinguishes the instances of a Telegraf measurement:
+ * Chooses the tags that distinguish the instances of a Telegraf measurement:
  * the index the catalogue names for the measurement, otherwise the first of
- * the tags Telegraf commonly uses for that purpose.
+ * the tags Telegraf commonly uses for that purpose.  A catalogue index may
+ * name several tags separated by commas, for a measurement that carries
+ * different kinds of rows, such as mysql_perf_schema's tables, indexes and
+ * events; the index is then the values of those the metric carries, in
+ * that order, joined with '.' (cacti.host, cacti.host.PRIMARY).
  *
  * @param string $class     The measurement name.
  * @param array  $tags      The metric's tags, without the Device tags.
  * @param string $catalogue The catalogue of the measurement.
  *
- * @return string The tag name, or '' when the measurement has a single instance.
+ * @return array The tag names, empty when the measurement has a single instance.
  */
-function stream_telegraf_index_tag(string $class, array $tags, string $catalogue = 'telegraf'): string {
+function stream_telegraf_index_tags(string $class, array $tags, string $catalogue = 'telegraf'): array {
 	$entry = stream_catalogue_class($catalogue, $class);
 	$index = (string) ($entry['index'] ?? '');
 
-	if ($index !== '' && isset($tags[$index])) {
-		return $index;
+	$named = array_values(array_filter(array_map('trim', explode(',', $index)), function ($tag) use ($tags) {
+		return $tag !== '' && isset($tags[$tag]);
+	}));
+
+	if (cacti_sizeof($named)) {
+		return $named;
 	}
 
 	// A catalogued measurement without an index has one instance per Device
 	if ($catalogue != 'telegraf' && cacti_sizeof($entry) && $index === '') {
-		return '';
+		return array();
 	}
 
 	foreach (array('cpu', 'interface', 'ifDescr', 'device', 'name', 'path', 'container_name', 'db', 'server', 'instance') as $candidate) {
 		// win_perf_counters names the one instance of objects such as Memory and System '------'
 		if (isset($tags[$candidate]) && !($candidate == 'instance' && $tags[$candidate] === '------')) {
-			return $candidate;
+			return array($candidate);
 		}
 	}
 
-	return '';
+	return array();
+}
+
+/**
+ * Builds the prefix that the catalogue's field_prefix tags give a Telegraf
+ * metric's field names, and removes those tags.  Some inputs send the same
+ * field names in rows that a tag tells apart, such as mysql_perf_schema's
+ * lock wait counts and times (perf_query) and file reads and writes (mode);
+ * the tag's value becomes part of the field name so each is a field of its
+ * own: sql_lock_waits_seconds_total_read_normal, write_file_events_total.
+ *
+ * @param string $class     The measurement name.
+ * @param array  $tags      The metric's tags; the prefix tags are removed.
+ * @param string $catalogue The catalogue of the measurement.
+ *
+ * @return string The prefix, each tag value followed by '_', or ''.
+ */
+function stream_telegraf_field_prefix(string $class, array &$tags, string $catalogue = 'telegraf'): string {
+	$prefix = '';
+
+	foreach (stream_catalogue_class($catalogue, $class)['field_prefix'] ?? array() as $tag) {
+		if (isset($tags[$tag]) && (string) $tags[$tag] !== '') {
+			$prefix .= (string) $tags[$tag] . '_';
+
+			unset($tags[$tag]);
+		}
+	}
+
+	return $prefix;
 }
 
 /**

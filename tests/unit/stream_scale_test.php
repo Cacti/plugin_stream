@@ -154,8 +154,8 @@ it('purges latest values older than the retention a chunk at a time', function (
 });
 
 it('takes no index from the one instance of a Windows performance object', function () {
-	expect(stream_telegraf_index_tag('win_scale_object', array('instance' => '------', 'objectname' => 'Memory')))->toBe('');
-	expect(stream_telegraf_index_tag('win_scale_object', array('instance' => 'C:', 'objectname' => 'LogicalDisk')))->toBe('instance');
+	expect(stream_telegraf_index_tags('win_scale_object', array('instance' => '------', 'objectname' => 'Memory')))->toBe(array());
+	expect(stream_telegraf_index_tags('win_scale_object', array('instance' => 'C:', 'objectname' => 'LogicalDisk')))->toBe(array('instance'));
 });
 
 it('gives a new Stream Device its template through the save hook, so Cacti does not run graph automation', function () {
