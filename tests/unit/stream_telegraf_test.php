@@ -332,6 +332,22 @@ it('keeps tags past the stored length as valid JSON, leaving out the longest val
 		->and($decoded['container_version'])->toBe('1.27')
 		->and(stream_bounded_tags('{"model":"CT1000P3PSSD8"}'))->toBe('{"model":"CT1000P3PSSD8"}')
 		->and(stream_bounded_tags(str_repeat('x', STREAM_TAGS_LENGTH + 1)))->toBe('');
+
+	// An install whose column is still 255 characters wide stores what fits, never more
+	$narrow = stream_bounded_tags($json, 255);
+
+	expect(strlen($narrow))->toBeLessThanOrEqual(255)
+		->and(json_decode($narrow, true)['container_image'])->toBe('nginx');
+
+	foreach (array('255' => 255, '2048' => STREAM_TAGS_LENGTH, '65535' => STREAM_TAGS_LENGTH, '' => 255) as $column => $length) {
+		stream_cache_reset();
+		stream_test_set_db_fetch_cell_prepared_return((string) $column);
+
+		expect(stream_tags_length())->toBe($length, "column $column");
+	}
+
+	stream_cache_reset();
+	stream_test_set_db_fetch_cell_prepared_return('');
 });
 
 it('bounds a long index to the stored length, keeping long indexes that differ at the end apart', function () {

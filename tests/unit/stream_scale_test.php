@@ -124,7 +124,7 @@ it('stores the latest values of a batch in key order, once per metric, and marks
 
 	expect(stream_store_metrics_last(array($save('b', 'idle', '1'), $save('a', 'user', '2'), $save('b', 'idle', '3'))))->toBeTrue();
 
-	$call = $GLOBALS['__test_db_calls'][0];
+	$call = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => strpos($call['sql'], 'INSERT INTO stream_metrics_last') === 0))[0];
 
 	expect(array_chunk($call['params'], 12))->toHaveCount(2);
 	expect(array_column(array_chunk($call['params'], 12), 2))->toBe(array('a', 'b'));

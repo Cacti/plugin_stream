@@ -154,6 +154,12 @@ GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
   interval_slow = "1s"
 ```
 
+Telegraf keeps one "last gathered" time for the variables per
+`[[inputs.mysql]]` section, not per server, and reads a section's servers in
+parallel, so with several servers in one section the first to finish can
+make the others skip their variables and leave gaps in their limit lines.
+Give each server its own `[[inputs.mysql]]` section for these graphs.
+
 The MySQL Configured Limits graphs draw usage against the limit the server
 is configured with: Connections and max_connections, Open Files and
 open_files_limit, the table caches and table_open_cache and
