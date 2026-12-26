@@ -100,7 +100,7 @@ function form_save() {
 			$save['method']   = $builtin['method'];
 		} else {
 			$save['hash']     = get_nfilter_request_var('hash');
-			$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^(telegraf|collectd|statsd|tasmota|shelly|zigbee2mqtt|esphome|sparkplug)\z', false, 3);
+			$save['provider'] = form_input_validate(get_nfilter_request_var('provider'), 'provider', '^(telegraf|collectd|otlp|statsd|tasmota|shelly|zigbee2mqtt|esphome|sparkplug)\z', false, 3);
 			$save['method']   = form_input_validate(get_nfilter_request_var('receive_method'), 'receive_method', '^(http|mqtt|udp|amqp)\z', false, 3);
 		}
 
@@ -298,6 +298,7 @@ function provider_edit() {
 			'array'         => array(
 				'telegraf'    => __('Telegraf', 'stream'),
 				'collectd'    => __('Collectd', 'stream'),
+				'otlp'        => __('OpenTelemetry', 'stream'),
 				'statsd'      => __('StatsD', 'stream'),
 				'tasmota'     => __('Tasmota', 'stream'),
 				'shelly'      => __('Shelly', 'stream'),

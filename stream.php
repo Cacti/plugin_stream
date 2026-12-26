@@ -32,12 +32,60 @@ if (cacti_sizeof(stream_core_missing())) {
 	stream_require_core_support('The Stream HTTP/HTTPS receiver');
 }
 
-$raw_post = file_get_contents('php://input');
 $enabled  = api_plugin_is_enabled('stream');
 $host     = get_client_addr();
 
 stream_sender_address($host);
 $agent    = $_SERVER['HTTP_USER_AGENT'] ?? '';
+
+// Exporters can append /v1/metrics or set the complete metrics endpoint explicitly.
+if (($_SERVER['PATH_INFO'] ?? '') === '/v1/metrics' || get_nfilter_request_var('provider') === 'otlp') {
+	if (!$enabled) {
+		http_response_code(404);
+
+		exit(0);
+	}
+
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+		header('Allow: POST');
+		http_response_code(405);
+
+		exit(0);
+	}
+
+	$receiver = stream_http_accept('otlp', $host);
+	$media    = trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]);
+	$encoding = strtolower(trim($_SERVER['HTTP_CONTENT_ENCODING'] ?? 'identity'));
+
+	header('Content-Type: application/json');
+
+	if (strcasecmp($media, 'application/json') !== 0 || $encoding !== 'identity') {
+		http_response_code(415);
+		print json_encode(array('code' => 3, 'message' => 'Expected uncompressed OTLP JSON'));
+
+		exit(0);
+	}
+
+	require_once(__DIR__ . '/includes/otlp.php');
+
+	$body = file_get_contents('php://input', false, null, 0, 524289);
+
+	if ($body === false || strlen($body) > 524288) {
+		http_response_code(413);
+		print json_encode(array('code' => 8, 'message' => 'OTLP batch too large'));
+
+		exit(0);
+	}
+
+	list($status, $response) = stream_otlp_http($body, $receiver);
+
+	http_response_code($status);
+	print json_encode($response);
+
+	exit(0);
+}
+
+$raw_post = file_get_contents('php://input');
 
 // collectd's write_http sends its Command (PUTVAL) format unless Format "JSON" is set
 if ($enabled && stripos($agent, 'collectd') !== false && !is_json($raw_post)) {
@@ -126,6 +174,7 @@ print '<ul>';
 print '<li>' . __('Telegraf MQTT', 'stream') . '</li>';
 print '<li>' . __('Telegraf HTTP', 'stream') . '</li>';
 print '<li>' . __('Collectd HTTP', 'stream') . '</li>';
+print '<li>' . __('OpenTelemetry HTTP/JSON', 'stream') . '</li>';
 print '</ul>';
 
 print '<p>' . __('The following Stream Protocols are currently under Development:', 'stream') . '</p>';
