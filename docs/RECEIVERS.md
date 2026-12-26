@@ -160,6 +160,19 @@ were skipped, including uncatalogued fields, unsupported aggregations,
 disallowed hosts and timestamps outside the Stream sample window. Split
 a batch that returns HTTP 413 before sending it again.
 
+Hover over **Up** in **Data Streams > Receivers** to see the time and
+outcome of the last authenticated OTLP request. Up means this Receiver
+takes requests. A failed request shows its HTTP status. For a decoded
+batch, the tooltip gives accepted and rejected point counts by reason.
+
+* **Host** covers missing, invalid or disallowed host names.
+* **Unsupported** covers unknown metrics and unsupported aggregations.
+* **Invalid** covers bad values, timestamps, fields and dimensions.
+* **Filtered** counts points removed by Stream's final policy and time checks.
+
+Only the most recent outcome is kept. Counts describe ingestion, not
+the number of graphs or RRD updates.
+
 #### Send host metrics from a Linux Collector
 
 Use [otel-hostmetrics.yaml](../examples/otel-hostmetrics.yaml) with one
