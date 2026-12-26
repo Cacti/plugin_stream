@@ -1212,6 +1212,10 @@ msgid "Collectd HTTP"
 msgstr ""
 
 #: stream.php
+msgid "OpenTelemetry HTTP/JSON"
+msgstr ""
+
+#: stream.php
 msgid "The following Stream Protocols are currently under Development:"
 msgstr ""
 
@@ -1906,6 +1910,10 @@ msgstr ""
 
 #: stream_providers.php
 msgid "StatsD"
+msgstr ""
+
+#: stream_providers.php
+msgid "OpenTelemetry"
 msgstr ""
 
 #: stream_providers.php

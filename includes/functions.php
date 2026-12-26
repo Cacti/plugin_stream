@@ -721,7 +721,7 @@ function is_json($string) {
  * @param array &$saves Reference to the list of normalized metric rows
  *                       to process/store.
  *
- * @return bool Always returns true.
+ * @return bool Whether the latest metric values were stored.
  *
  * @global array $config Cacti global configuration array; used when
  *                        auto-creating a new device via api_device_save().
@@ -928,7 +928,7 @@ function stream_detect_templates_and_store(&$saves) {
 
 	$saves = stream_counter_restarts($saves);
 
-	stream_store_metrics_last($saves);
+	$stored = stream_store_metrics_last($saves);
 
 	// Record which Data Collector heard from each Device; a Device reporting to two of them is stored by its own
 	$store = stream_collector_admit($saves);
@@ -937,7 +937,7 @@ function stream_detect_templates_and_store(&$saves) {
 		stream_write_boost($store);
 	}
 
-	return true;
+	return $stored;
 }
 
 /**
@@ -1549,7 +1549,7 @@ function stream_http_receiver(string $provider, int $poller_id): array {
  * @return array The receiver row, or an empty array.
  */
 function stream_http_receiver_row(string $provider, int $poller_id): array {
-	$receiver = db_fetch_row_prepared('SELECT sr.id, sr.provider_id, sr.auth_method, sr.token, sr.username, sr.password, sr.allowed_networks, sp.method
+	$receiver = db_fetch_row_prepared('SELECT sr.id, sr.provider_id, sr.auth_method, sr.token, sr.username, sr.password, sr.allowed_hosts, sr.allowed_networks, sp.method
 		FROM stream_receivers AS sr
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sr.provider_id
@@ -2511,6 +2511,8 @@ function stream_provider_methods(string $provider): array {
 		case 'telegraf':
 		case 'collectd':
 			return array('http', 'mqtt', 'amqp');
+		case 'otlp':
+			return array('http');
 		case 'statsd':
 			return array('http', 'mqtt', 'udp', 'amqp');
 		case 'tasmota':
