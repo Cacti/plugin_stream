@@ -196,7 +196,7 @@ function stream_test_stored_fields(array $rows): array {
 	return $fields;
 }
 
-it('ships fifteen Device Templates with Device Classes and the 1.2.32 hash version', function () {
+it('ships sixteen Device Templates with Device Classes and the 1.2.32 hash version', function () {
 	$devices = array();
 
 	foreach (stream_test_templates()['02'] as $hash => $node) {
@@ -209,6 +209,7 @@ it('ships fifteen Device Templates with Device Classes and the 1.2.32 hash versi
 		'Telegraf Linux Host'         => 'linux',
 		'Telegraf MariaDB/MySQL Server' => 'database',
 		'collectd Linux Host'         => 'linux',
+		'OpenTelemetry Host'          => 'linux',
 		'Telegraf Windows Host'       => 'windows',
 		'StatsD Application'          => 'application',
 		'Telegraf StatsD Application' => 'application',
@@ -268,6 +269,7 @@ it('ships one file per Device Template, named and self contained as Cacti export
 		'cacti_host_template_cisco_nx-os_telemetry_switch.xml'  => 'Cisco NX-OS Telemetry Switch',
 		'cacti_host_template_collectd_linux_host.xml'          => 'collectd Linux Host',
 		'cacti_host_template_esphome_node.xml'                 => 'ESPHome Node',
+		'cacti_host_template_opentelemetry_host.xml'           => 'OpenTelemetry Host',
 		'cacti_host_template_shelly_gen1_device.xml'           => 'Shelly Gen1 Device',
 		'cacti_host_template_shelly_gen2_device.xml'           => 'Shelly Gen2+ Device',
 		'cacti_host_template_sparkplug_b_device.xml'           => 'Sparkplug B Device',
@@ -297,7 +299,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(148);
+	expect($queries)->toHaveCount(152);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
@@ -581,6 +583,7 @@ it('picks the Device Template of new Devices by provider and the metric that fou
 		array('telegraf', array('class' => 'win_cpu', 'tags' => '{}'), 'telegraf_windows', 'Telegraf Windows Host'),
 		array('telegraf', array('class' => 'mysql', 'tags' => '{}'), 'telegraf_mysql', 'Telegraf MariaDB/MySQL Server'),
 		array('telegraf', array('class' => 'api_requests', 'tags' => '{"metric_type":"counter"}'), 'telegraf_statsd_application', 'Telegraf StatsD Application'),
+		array('otlp', array('class' => 'system.uptime', 'tags' => ''), 'otlp_host', 'OpenTelemetry Host'),
 		array('collectd', array('class' => 'cpu', 'tags' => ''), 'collectd_linux', 'collectd Linux Host'),
 		array('statsd', array('class' => 'statsd_counter', 'tags' => ''), 'statsd_application', 'StatsD Application'),
 	);
@@ -762,15 +765,17 @@ it('stores Cisco telemetry by the router or switch Telegraf decoded it for, and 
 		}
 	}
 
+	$ios_xe = 'cat9300-access-1';
+
 	expect($found)->toBe(array(
-		'Cisco IOS XE - Interface Statistics'           => array('cat9300-access-1' => 'GigabitEthernet1/0/1,TenGigabitEthernet1/1/1'),
-		'Cisco IOS XE - Interfaces'                     => array('cat9300-access-1' => 'Vlan10'),
-		'Cisco IOS XE - CPU'                            => array('cat9300-access-1' => 'Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization'),
-		'Cisco IOS XE - Memory Pools'                   => array('cat9300-access-1' => 'Processor,lsmpi_io'),
-		'Cisco IOS XE - Environment Sensors'            => array('cat9300-access-1' => 'Temp: Coretemp,V1: 12v'),
-		'Cisco IOS XE - Transceivers'                   => array('cat9300-access-1' => 'TenGigabitEthernet1/1/1'),
-		'Cisco IOS XE - BGP Neighbors'                  => array('cat9300-access-1' => '10.0.0.2'),
-		'Cisco IOS XE - PoE Ports'                      => array('cat9300-access-1' => 'GigabitEthernet1/0/5'),
+		'Cisco IOS XE - Interface Statistics'           => array($ios_xe => 'GigabitEthernet1/0/1,TenGigabitEthernet1/1/1'),
+		'Cisco IOS XE - Interfaces'                     => array($ios_xe => 'Vlan10'),
+		'Cisco IOS XE - CPU'                            => array($ios_xe => 'Cisco-IOS-XE-process-cpu-oper:cpu-usage/cpu-utilization'),
+		'Cisco IOS XE - Memory Pools'                   => array($ios_xe => 'Processor,lsmpi_io'),
+		'Cisco IOS XE - Environment Sensors'            => array($ios_xe => 'Temp: Coretemp,V1: 12v'),
+		'Cisco IOS XE - Transceivers'                   => array($ios_xe => 'TenGigabitEthernet1/1/1'),
+		'Cisco IOS XE - BGP Neighbors'                  => array($ios_xe => '10.0.0.2'),
+		'Cisco IOS XE - PoE Ports'                      => array($ios_xe => 'GigabitEthernet1/0/5'),
 		'Cisco IOS XR - Interface Counters'             => array('asr9k-pe1' => 'Bundle-Ether1,HundredGigE0/0/0/0'),
 		'Cisco IOS XR - Interface Data Rates'           => array('asr9k-pe1' => 'HundredGigE0/0/0/0'),
 		'Cisco IOS XR - CPU'                            => array('asr9k-pe1' => '0/RSP0/CPU0'),

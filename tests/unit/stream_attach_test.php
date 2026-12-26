@@ -118,6 +118,7 @@ it('marks every interface Stream data query as repeating SNMP interface graphs, 
 		'cisco_mdt_xr_counters_all',
 		'cisco_mdt_xr_rate',
 		'collectd_interface',
+		'otlp_network',
 		'telegraf_net',
 		'telegraf_win_net',
 	));

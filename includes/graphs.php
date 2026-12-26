@@ -189,7 +189,7 @@ function stream_create_device_graphs(int $host_id): int {
 		return 0;
 	}
 
-	$rows = db_fetch_assoc_prepared('SELECT sp.provider, sml.provider_id, sml.receiver_id, sml.host, sml.class, sml.class_index, sml.field, sml.value, sml.tags, sml.template_state
+	$rows = db_fetch_assoc_prepared('SELECT sp.provider, sml.provider_id, sml.receiver_id, sml.host, sml.class, sml.class_index, sml.field, sml.value, sml.tags, sml.template_state, sml.dstype
 		FROM stream_metrics_last AS sml
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sml.provider_id
@@ -247,7 +247,7 @@ function stream_create_device_graphs(int $host_id): int {
  * @param int   $host_id The Device.
  * @param array $rows    Rows of provider, class, class_index and field.
  *
- * @return array Key => true.
+ * @return array Key => true or the set of received OTLP data source types.
  */
 function stream_graph_keys(int $host_id, array $rows): array {
 	$keys = array();
@@ -257,8 +257,15 @@ function stream_graph_keys(int $host_id, array $rows): array {
 		$class    = (string) $row['class'];
 		$field    = (string) $row['field'];
 
-		$keys[stream_data_source_key($host_id, $provider, $class, (string) $row['class_index'], $field)] = true;
-		$keys[stream_data_source_key($host_id, $provider, $class, '*', $field)]                         = true;
+		foreach (array((string) $row['class_index'], '*') as $index) {
+			$key = stream_data_source_key($host_id, $provider, $class, $index, $field);
+
+			if ($provider === 'otlp') {
+				$keys[$key][$row['dstype'] ?? 'gauge'] = true;
+			} else {
+				$keys[$key] = true;
+			}
+		}
 	}
 
 	return $keys;
@@ -375,6 +382,10 @@ function stream_graph_ready_plain(int $host_id, array $data_sources, array $grap
 		$stream[$data_template_id] = true;
 
 		foreach (stream_graph_row_keys($host_id, $row + array('local_data_id' => $data_template_id), null) as $key) {
+			if (!stream_graph_type_matches($received, $key, $row)) {
+				continue;
+			}
+
 			foreach ($users[$data_template_id] ?? array() as $graph_template_id) {
 				$consumers[$key][$graph_template_id] = (string) $row['provider'];
 			}
@@ -405,6 +416,26 @@ function stream_graph_ready_plain(int $host_id, array $data_sources, array $grap
 }
 
 /**
+ * Match the aggregation Boost will write. Only OTLP reports different
+ * aggregations for the same field.
+ *
+ * @param array  $received The Device's keys from stream_graph_keys().
+ * @param string $key      The field key.
+ * @param array  $row      The target data source.
+ *
+ * @return bool Whether a reported aggregation is compatible with the target.
+ */
+function stream_graph_type_matches(array $received, string $key, array $row): bool {
+	if (!is_array($received[$key] ?? null)) {
+		return true;
+	}
+
+	$type = STREAM_DS_TYPE_NAMES[(int) $row['data_source_type_id']] ?? 'gauge';
+
+	return isset($received[$key][$type]);
+}
+
+/**
  * Tells whether a data source would receive one of the Device's metrics.
  *
  * @param int        $host_id  The Device.
@@ -418,7 +449,7 @@ function stream_graph_ready_plain(int $host_id, array $data_sources, array $grap
  */
 function stream_graph_row_received(int $host_id, array $row, ?array $stream, array $received): bool {
 	foreach (stream_graph_row_keys($host_id, $row, $stream) as $key) {
-		if (isset($received[$key])) {
+		if (isset($received[$key]) && stream_graph_type_matches($received, $key, $row)) {
 			return true;
 		}
 	}
@@ -477,6 +508,10 @@ function stream_graph_index_ready(int $host_id, int $snmp_query_id, array $strea
 			'data_source_name'    => (string) $row['data_source_name'],
 			'data_source_type_id' => (int) $row['data_source_type_id'],
 		), $stream) as $key) {
+			if (!stream_graph_type_matches($received, $key, $row)) {
+				continue;
+			}
+
 			if (isset($row['graph_template_id'])) {
 				$consumers[$key][(int) $row['graph_template_id']] = (string) ($stream['provider'] ?? '');
 			}

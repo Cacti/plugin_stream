@@ -6,6 +6,7 @@ and the pages that show what the received data is used for.
 ## Contents
 
 * [Device Templates](#device-templates)
+  * [OpenTelemetry Host](#opentelemetry-host)
   * [MariaDB and MySQL servers](#mariadb-and-mysql-servers)
   * [Graphs follow the data](#graphs-follow-the-data)
   * [Stream Data Queries](#stream-data-queries)
@@ -36,6 +37,7 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 
 | Device Template | Device Class | Graphs |
 |-----------------|--------------|--------|
+| OpenTelemetry Host | Linux Related | Memory, uptime, load averages, CPU usage per CPU, filesystem usage per mount point, disk I/O per disk and traffic per interface |
 | Telegraf Linux Host | Linux Related | Memory, Swap, Load Average, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections; per CPU, mount point, disk and interface: CPU Utilization, Disk Space, Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
 | Telegraf Windows Host | Windows Related | Memory, Paging Activity, Context Switches and System Calls, Processor Queue Length; per processor, volume, disk, adapter and paging file: CPU Utilization, Volume Free Space, Volume Busy Time, Disk Throughput, Disk Operations, Disk Queue Length, Interface Traffic, Packets, Errors and Discards, Paging File Usage |
 | Telegraf MariaDB/MySQL Server | Database Related | Everything Telegraf Linux Host has; per server: MySQL Connections, Connection Attempts, Thread Cache, Select Types, Sorts, Temporary Objects, Table Locks, Read, Write and Transaction Handlers, Transactions, Other Write Commands, Prepared Statements, Open Files and Tables, File and Table Openings, Table Open Cache, InnoDB Buffer Pool Data, Page Activity, Read Ahead and Free Page Waits, Data Throughput, Data Operations, Redo Log Written, Redo Log Operations, Pending I/O, History List Length, Deadlocks and Lock Timeouts, Row Lock Waits, Row Lock Time, MyISAM Key Cache; when reported: InnoDB Row Operations and Checkpoint Age (MySQL), InnoDB Checkpoint Age, Memory Used and Aria Page Cache (MariaDB), Replication Lag, Galera Cluster Size, Queues and Flow Control; detail graphs per subject: Queries, Rows Read and Sent, Optimizer Activity, Triggers, Events and Views, Prepared Statement Activity, Schema, Administrative and Show Commands by kind, Accounts and Privileges, Temporary Table, Index Condition Pushdown, Multi-Range Read and Other Handlers, Connection Errors, Thread Pool, Delayed Inserts, Uptime, Query, Busy and CPU Time, Temporary Space, File Syncs, Binary Log Written, Disk Use, Cache and Group Commits, Connected Replicas, Semi-Sync Replication, TLS Handshakes and Session Cache, Query Cache, MyISAM and Aria Cache Blocks, InnoDB History List Length, Deadlocks and Row Lock Waits from SHOW STATUS, Read Write Transactions, Doublewrite Buffer, Buffer Pool Pages, Page Flushing and LRU, Adaptive Hash Index, Log Sequence Number Rates, Asynchronous I/O, Online DDL, Page Compression, Encryption, Performance Schema Lost Instruments, MariaDB Feature Usage, Replica Health, Galera Node State, InnoDB LRU Batches, Activity Count and Cached Undo Slots; when reported: InnoDB Change Buffer and MyRocks; per active table, index and performance_schema instrument: Table I/O and Wait Time, Table Lock Waits and Wait Time, Index I/O and Wait Time, Wait Events and Wait Event Time, File I/O Operations, Bytes and Wait Time |
@@ -71,6 +73,20 @@ objects and counters of Telegraf's sample configuration (Processor as
 `win_cpu`, LogicalDisk as `win_disk`, PhysicalDisk as `win_diskio`, Network
 Interface as `win_net`, System as `win_system`, Memory as `win_mem` and Paging
 File as `win_swap`), with formatted values.
+
+### OpenTelemetry Host
+
+Use the [hostmetrics Collector example](RECEIVERS.md#send-host-metrics-from-a-linux-collector)
+with Device Automation enabled. New OTLP Devices select **OpenTelemetry
+Host** unless a Device Rule selects another template. For existing
+Devices, assign the template in Data Streams. Allow a poller cycle for
+new graphs and send another sample to populate their data sources.
+
+Use cumulative sums for CPU time, disk bytes and interface bytes. The
+CPU graph converts milliseconds per second to percent per logical CPU.
+Disk I/O uses bytes per second and traffic uses bits per second. Stream
+skips points whose aggregation type differs from the data source, so
+delta counts cannot produce misleading rates on cumulative graphs.
 
 ### MariaDB and MySQL servers
 

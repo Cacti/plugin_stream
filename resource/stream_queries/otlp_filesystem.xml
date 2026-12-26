@@ -1,0 +1,35 @@
+<interface>
+	<name>OpenTelemetry - Filesystem</name>
+	<description>The Filesystem that an OpenTelemetry stream reports</description>
+	<stream>
+		<provider>otlp</provider>
+		<catalogue>otlp</catalogue>
+		<class>system.filesystem.usage</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>mountpoint</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<mountpoint>
+			<name>Mount Point</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</mountpoint>
+		<used>
+			<name>Bytes used</name>
+			<direction>output</direction>
+			<query_name>used</query_name>
+		</used>
+		<free>
+			<name>Bytes free</name>
+			<direction>output</direction>
+			<query_name>free</query_name>
+		</free>
+		<reserved>
+			<name>Bytes reserved</name>
+			<direction>output</direction>
+			<query_name>reserved</query_name>
+		</reserved>
+	</fields>
+</interface>
