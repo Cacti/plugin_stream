@@ -1548,10 +1548,17 @@ MYSQL_DETAIL = [
 # arrive in seconds and are stored as milliseconds, so the time graphs show seconds waited
 # per second: 1 is one thread waiting all the time.  gather_perf_events_statements' digests
 # are not graphed: Telegraf sends the 250 slowest seen in the last day, a ranking whose
-# members come and go, not a set of instances to keep graphs of.
-def pfs_query(key, name, index, index_title, graphs, requires):
+# members come and go, not a set of instances to keep graphs of.  Nor are Cacti's Boost
+# archive tables, poller_output_boost_arch_<time>, which Boost creates and drops each run.
+PFS_TABLE_EXCLUDE = r'\.poller_output_boost_arch_[0-9]+(\.|$)'
+
+
+def pfs_query(key, name, index, index_title, graphs, requires, exclude=None):
 	q = mysql_query(key, name, 'mysql_perf_schema', mysql_fields(graphs), graphs, '|'.join(requires))
 	q.update({'index': index, 'index_title': index_title, 'requires_nonzero': True})
+
+	if exclude:
+		q['index_exclude'] = exclude
 
 	return q
 
@@ -1567,13 +1574,13 @@ MYSQL_PERF_SCHEMA = [
 			stacked([('table_io_waits_total_' + op, label) for op, label in PFS_IO])),
 		mysql_graph('mysql_pfs_table_io_time', 'MySQL Table I/O Wait Time', 'seconds per second',
 			stacked([('table_io_waits_seconds_total_' + op, label) for op, label in PFS_IO], CDEF_THOUSANDTHS))],
-		['table_io_waits_total_' + op for op, _ in PFS_IO]),
+		['table_io_waits_total_' + op for op, _ in PFS_IO], PFS_TABLE_EXCLUDE),
 	pfs_query('mysql_pfs_index_io', 'MySQL Index I/O', 'table_index', 'Index', [
 		mysql_graph('mysql_pfs_index_io', 'MySQL Index I/O', 'rows per second',
 			stacked([('index_io_waits_total_' + op, label) for op, label in PFS_IO])),
 		mysql_graph('mysql_pfs_index_io_time', 'MySQL Index I/O Wait Time', 'seconds per second',
 			stacked([('index_io_waits_seconds_total_' + op, label) for op, label in PFS_IO], CDEF_THOUSANDTHS))],
-		['index_io_waits_total_' + op for op, _ in PFS_IO]),
+		['index_io_waits_total_' + op for op, _ in PFS_IO], PFS_TABLE_EXCLUDE),
 	pfs_query('mysql_pfs_table_locks', 'MySQL Table Lock Waits', 'table', 'Table', [
 		mysql_graph('mysql_pfs_table_locks', 'MySQL Table Lock Waits', 'waits per second',
 			stacked([('sql_lock_waits_total_' + op, 'SQL ' + label) for op, label in PFS_SQL_LOCKS] +
@@ -1582,7 +1589,7 @@ MYSQL_PERF_SCHEMA = [
 			stacked([('sql_lock_waits_seconds_total_' + op, 'SQL ' + label) for op, label in PFS_SQL_LOCKS] +
 				[('external_lock_waits_seconds_total_read', 'External Read'), ('external_lock_waits_seconds_total_write', 'External Write')],
 				CDEF_THOUSANDTHS))],
-		['sql_lock_waits_total_' + op for op, _ in PFS_SQL_LOCKS] + ['external_lock_waits_total_read', 'external_lock_waits_total_write']),
+		['sql_lock_waits_total_' + op for op, _ in PFS_SQL_LOCKS] + ['external_lock_waits_total_read', 'external_lock_waits_total_write'], PFS_TABLE_EXCLUDE),
 	pfs_query('mysql_pfs_wait_events', 'MySQL Wait Events', 'event_name', 'Event', [
 		mysql_graph('mysql_pfs_wait_events', 'MySQL Wait Events', 'waits per second', [
 			area('events_waits_total', C['blue'], 'Waits')]),
@@ -2051,6 +2058,9 @@ def resource_xml(dev, q):
 
 	if q.get('requires_nonzero'):
 		out += x('requires_nonzero', 'on', 2)
+
+	if 'index_exclude' in q:
+		out += x('index_exclude', q['index_exclude'], 2)
 
 	# Interface graphs repeat what SNMP graphs on a Device that is also polled
 	if any(g['name'].startswith('Interface') for g in q['graphs']):

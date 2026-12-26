@@ -8,6 +8,7 @@
 		<index_source>class_index</index_source>
 		<requires>index_io_waits_total_fetch|index_io_waits_total_insert|index_io_waits_total_update|index_io_waits_total_delete</requires>
 		<requires_nonzero>on</requires_nonzero>
+		<index_exclude>\.poller_output_boost_arch_[0-9]+(\.|$)</index_exclude>
 	</stream>
 	<index_order>table_index</index_order>
 	<index_order_type>alphabetic</index_order_type>

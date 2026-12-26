@@ -313,6 +313,10 @@ graphs of what it reports. The `<stream>` block can also index:
   those in use get graphs; an instance that becomes active later gets its
   graphs at the next re-index, and one that already has graphs stays while
   it is reported, so a server restart that zeroes the counters keeps them.
+* only instances whose index does not match an `<index_exclude>` regular
+  expression, for objects a program creates and drops as it runs: the
+  MariaDB/MySQL table and index queries leave out Cacti's Boost archive
+  tables, `poller_output_boost_arch_<time>`, which Boost makes each run.
 
 Interface queries carry `<overlaps>snmp_interface</overlaps>`: on a Device
 that is also polled and already has an SNMP interface query, graph creation

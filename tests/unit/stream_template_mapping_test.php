@@ -516,6 +516,24 @@ it('lists an index of a requires_nonzero query once a required count is not zero
 	expect(stream_select_data_query_indexes($rows, $stream))->toBe(array('cacti.host', 'cacti.idle', 'cacti.poller'));
 });
 
+it('leaves out Cacti\'s Boost archive tables, which Boost creates and drops each run, from the table and index queries', function () {
+	$queries = stream_test_data_queries();
+	$rows    = array();
+
+	foreach (array('db:3306.cacti.poller_output_boost', 'db:3306.cacti.poller_output_boost_arch_1798246871', 'db:3306.cacti.poller_output_boost_arch_1798246871.PRIMARY', 'db:3306.cacti.poller_output_boost_arch_x') as $index) {
+		foreach (array('table_io_waits_total_fetch', 'index_io_waits_total_fetch', 'sql_lock_waits_total_read_normal') as $field) {
+			$rows[] = array('class' => 'mysql_perf_schema', 'class_index' => $index, 'field' => $field, 'value' => '5', 'tags' => '[]');
+		}
+	}
+
+	foreach (array('Telegraf - MySQL Table I/O', 'Telegraf - MySQL Index I/O', 'Telegraf - MySQL Table Lock Waits') as $name) {
+		expect(stream_select_data_query_indexes($rows, $queries[$name]['stream']))->toBe(array('db:3306.cacti.poller_output_boost', 'db:3306.cacti.poller_output_boost_arch_x'), $name);
+	}
+
+	// An expression that does not compile leaves every index
+	expect(stream_select_data_query_indexes($rows, array('index_exclude' => '(')))->toHaveCount(4);
+});
+
 it('lists NX-OS BGP peer statistics and address families, which report different fields, as BGP Peer indexes', function () {
 	$query = stream_test_data_queries()['Cisco NX-OS - BGP Peers'];
 	$peer  = 'sys/bgp/inst/dom-default/peer-[10.0.0.5]/ent-[10.0.0.5]';

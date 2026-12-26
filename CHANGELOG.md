@@ -12,6 +12,7 @@
 * issue#75: Index Telegraf's mysql_perf_schema rows by their server and every tag that tells them apart and name lock wait and file fields by their kind, with composite catalogue indexes and field_prefix, so its servers, tables, indexes and events no longer overwrite each other, bound indexes longer than the 191 characters stored with an md5, and catalogue its fields as DERIVE in seconds
 * issue#75: Write a metric's template state only when it changes and read only a data query's required fields when checking its indexes, so Devices sending tens of thousands of metrics are looked at in seconds
 * feature#75: Store the first sample of a MariaDB or MySQL counter after its server restarted, or after FLUSH STATUS, as unknown, told by the server's uptime through the catalogue's restart entry, so counters that start again draw no spikes
+* feature#76: Add an <index_exclude> regular expression to Stream Data Queries, and leave Cacti's Boost archive tables (poller_output_boost_arch_<time>), which Boost creates and drops each run, out of the MariaDB/MySQL table, index and lock wait graphs
 
 --- 1.3 ---
 
