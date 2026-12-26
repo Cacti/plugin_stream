@@ -276,3 +276,62 @@ it('upgrades again when older cached code stamped the version without the code m
 	unset($GLOBALS['__test_config']['stream_schema_version'], $GLOBALS['__test_config']['stream_upgrade_code']);
 	$GLOBALS['__test_db_routes'] = array();
 });
+
+it('upgrades an install recorded at the 1.3 release once, importing its new templates', function () {
+	require_once $GLOBALS['config']['base_path'] . '/plugins/stream/includes/database.php';
+
+	$recorded = '1.3';
+	$config   = $GLOBALS['__test_config'] ?? array();
+
+	$GLOBALS['__test_config']['stream_schema_version'] = $recorded;
+	$GLOBALS['__test_config']['stream_upgrade_code']   = $recorded;
+	$GLOBALS['__test_config']['path_php_binary']       = PHP_BINARY;
+
+	// plugin_config holds what the last upgrade wrote to it
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM plugin_config/', function () use (&$recorded) {
+			return $recorded;
+		}),
+		array('/GET_LOCK/', 1),
+	);
+
+	$real = $GLOBALS['config']['base_path'];
+	$base = sys_get_temp_dir() . '/stream-upg-' . uniqid();
+	mkdir($base . '/plugins/stream/includes', 0777, true);
+	copy($real . '/plugins/stream/INFO', $base . '/plugins/stream/INFO');
+	file_put_contents($base . '/plugins/stream/includes/database.php', "<?php\n");
+	$GLOBALS['config']['base_path'] = $base;
+
+	$upgrade = function () use (&$recorded): array {
+		$GLOBALS['__test_db_calls'] = array();
+		test_set_current_page('stream.php');
+		plugin_stream_check_upgrade();
+
+		foreach ($GLOBALS['__test_db_calls'] as $call) {
+			if (str_contains($call['sql'] ?? '', 'UPDATE plugin_config')) {
+				$recorded = $call['params'][0];
+			}
+		}
+
+		return array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'exec_background'));
+	};
+
+	try {
+		$first  = $upgrade();
+		$second = $upgrade();
+		$writes = array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'db_execute_prepared');
+		$info   = plugin_stream_version();
+		$stamp  = $GLOBALS['__test_config']['stream_upgrade_code'];
+	} finally {
+		$GLOBALS['config']['base_path'] = $real;
+		$GLOBALS['__test_config']       = $config;
+		$GLOBALS['__test_db_routes']    = array();
+	}
+
+	expect($first)->toHaveCount(1)
+		->and($first[0]['args'])->toContain('stream_import_templates.php')->toContain('--pending')
+		->and($recorded)->toBe($info['version'])
+		->and($stamp)->toBe($info['version'])
+		->and($second)->toBeEmpty()
+		->and($writes)->toBeEmpty();
+});

@@ -31,7 +31,7 @@ require_once(__DIR__ . '/includes/notifications.php');
  * of the previous version from PHP's opcode cache, or from a copy still in
  * progress, cannot record the new version as upgraded.
  */
-const STREAM_SETUP_VERSION = '1.3';
+const STREAM_SETUP_VERSION = '1.4';
 
 /**
  * The plugin's web pages, which make up its realm.  Each of them, besides
