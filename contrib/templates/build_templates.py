@@ -275,6 +275,7 @@ def smart_query(key, name, fields, graphs, requires):
 SMART_SATA_ERRORS = ['reallocated_sectors_count', 'pending_sector_count', 'uncorrectable_sector_count', 'realloc_event_count',
 	'udma_crc_errors', 'command_timeout', 'end_to_end_error', 'uncorrectable_errors']
 SMART_SSD_LIFE    = ['percent_lifetime_remain', 'wear_leveling_count', 'media_wearout_indicator']
+SMART_RAW_RATES   = ['read_error_rate', 'seek_error_rate', 'soft_read_error_rate', 'spin_retry_count']
 
 SMART_QUERIES = [
 	smart_query('smart_health', 'SMART Drive Health', ['health_ok', 'exit_status', 'temp_c', 'power_on_hours', 'power_cycle_count'], [
@@ -299,17 +300,20 @@ SMART_QUERIES = [
 		{'key': 'smart_nvme_temp_time', 'name': 'SMART NVMe Time Over Temperature', 'gclass': 'disk', 'label': 'minutes', 'items': [
 			area('warning_temperature_time', C['yellow'], 'Above Warning'), line2('critical_temperature_time', C['red'], 'Above Critical')]}],
 		'percentage_used'),
-	smart_query('smart_sata', 'SMART SATA Drive Errors', SMART_SATA_ERRORS + ['read_error_rate', 'seek_error_rate', 'soft_read_error_rate', 'spin_retry_count'], [
+	smart_query('smart_sata', 'SMART SATA Drive Errors', SMART_SATA_ERRORS, [
 		{'key': 'smart_sata_sectors', 'name': 'SMART Sector Health', 'gclass': 'disk', 'label': 'sectors', 'items': [
 			line2('reallocated_sectors_count', C['red'], 'Reallocated'), line2('pending_sector_count', C['dorange'], 'Pending'),
 			line2('uncorrectable_sector_count', C['purple'], 'Offline Uncorrectable'), line1('realloc_event_count', C['slate'], 'Reallocation Events')]},
 		{'key': 'smart_sata_errors', 'name': 'SMART Interface and Command Errors', 'gclass': 'disk', 'label': 'count', 'items': [
 			line2('udma_crc_errors', C['red'], 'Interface CRC Errors'), line2('uncorrectable_errors', C['purple'], 'Reported Uncorrectable'),
-			line2('command_timeout', C['dorange'], 'Command Timeouts'), line1('end_to_end_error', C['slate'], 'End to End Errors')]},
-		{'key': 'smart_sata_rates', 'name': 'SMART Raw Error Rates', 'gclass': 'disk', 'label': 'raw value', 'items': [
+			line2('command_timeout', C['dorange'], 'Command Timeouts'), line1('end_to_end_error', C['slate'], 'End to End Errors')]}],
+		'|'.join(SMART_SATA_ERRORS)),
+	# Drives with few attributes, such as some low cost SSDs, report only a raw error rate
+	smart_query('smart_rates', 'SMART Raw Error Rates', SMART_RAW_RATES, [
+		{'key': 'smart_rates', 'name': 'SMART Raw Error Rates', 'gclass': 'disk', 'label': 'raw value', 'items': [
 			line2('read_error_rate', C['red'], 'Read Error Rate'), line2('seek_error_rate', C['dorange'], 'Seek Error Rate'),
 			line1('soft_read_error_rate', C['purple'], 'Soft Read Error Rate'), line1('spin_retry_count', C['slate'], 'Spin Retries')]}],
-		'|'.join(SMART_SATA_ERRORS)),
+		'|'.join(SMART_RAW_RATES)),
 	smart_query('smart_ssd', 'SMART SSD Life', SMART_SSD_LIFE, [
 		{'key': 'smart_ssd_life', 'name': 'SMART SSD Life Remaining', 'gclass': 'disk', 'label': 'percent (normalized)', 'upper': 100, 'items': [
 			line2('percent_lifetime_remain', C['green'], 'Percent Lifetime Remaining'), line2('wear_leveling_count', C['blue'], 'Wear Leveling Count'),

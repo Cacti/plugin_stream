@@ -81,8 +81,9 @@ check and smartctl's exit status), Drive Temperature, Power On Hours and
 Power Cycles. NVMe drives add SMART NVMe Health and Wear (endurance used,
 available spare and its threshold, and the health check as 100 when it
 passes), NVMe Errors and Warnings, and NVMe Time Over Temperature. SATA drives
-add Sector Health (reallocated, pending and offline uncorrectable sectors),
-Interface and Command Errors and Raw Error Rates, and SSDs that report a
+add Sector Health (reallocated, pending and offline uncorrectable sectors) and
+Interface and Command Errors, drives that report a raw error rate Raw Error
+Rates, and SSDs that report a
 normalized wear attribute SSD Life Remaining. The values are the drive's own
 totals and states, stored as GAUGE, so a threshold can fire on any media
 error, reallocated or pending sector, CRC error or a failed health check. The

@@ -57,25 +57,5 @@
 			<direction>output</direction>
 			<query_name>uncorrectable_errors</query_name>
 		</uncorrectable_errors>
-		<read_error_rate>
-			<name>SATA attribute 1 raw value; vendor specific</name>
-			<direction>output</direction>
-			<query_name>read_error_rate</query_name>
-		</read_error_rate>
-		<seek_error_rate>
-			<name>SATA attribute 7 raw value; vendor specific</name>
-			<direction>output</direction>
-			<query_name>seek_error_rate</query_name>
-		</seek_error_rate>
-		<soft_read_error_rate>
-			<name>SATA attribute 201 raw value; vendor specific</name>
-			<direction>output</direction>
-			<query_name>soft_read_error_rate</query_name>
-		</soft_read_error_rate>
-		<spin_retry_count>
-			<name>SATA attribute 10: spin up retries</name>
-			<direction>output</direction>
-			<query_name>spin_retry_count</query_name>
-		</spin_retry_count>
 	</fields>
 </interface>

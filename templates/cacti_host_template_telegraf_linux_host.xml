@@ -3,7 +3,7 @@
 		<name>Telegraf Linux Host</name>
 		<class>linux</class>
 		<graph_templates>hash_0001038fc9ac96df20981e45af5af5c9f69cd7|hash_000103f033051b5e3eed8d06693a01b80cf9b2|hash_00010363e47847fc8ae7f59495c690ac4b2b8a|hash_000103b55f08f2e58173c2908a0dee97f8dcaa|hash_000103e158f51d432f0e6d63b94d9702a2e57b|hash_0001039f15ad76415ad2adad7d3686565b49dc|hash_000103b731b6fd8fba88baef2cdb83dda0dedf|hash_000103a5bf041562ec77e90310021b87f0c786</graph_templates>
-		<data_queries>hash_04010347bd434559bb87521028ff9758187f48|hash_040103a8fbb378b23fecb9065f6cac46d8757a|hash_0401031c1e96defa47bb5f0a512d9c494562a2|hash_0401030671a8c04a91b0247932dcfdbf297829|hash_040103f04cf039d58834e9a3e33357509fdfc5|hash_0401037793358a13897452c34d5bd5975d99d7|hash_0401036e8a3fc1c81f8ea37dd9427ecc94900e|hash_040103236e7885c9a8c3c343f3698422b31f63|hash_04010311a745439832766981cd87dcf200fe5f|hash_040103e09630ebfb9311d214e6fb3b24e59b71|hash_04010366cfdff1bc418da60edf493bf39085bd|hash_040103760b820b0049cd0779d106d86a1f80a5|hash_0401034f464e6d90ff123bce81227b03331ae3|hash_0401033d42ffcfd7bd3aeff75071ca23b331c5|hash_04010349472ea757ed8e696df07b5e25109f14|hash_0401039fdbf56b1cb5fe87e5e904c041cb72e0</data_queries>
+		<data_queries>hash_04010347bd434559bb87521028ff9758187f48|hash_040103a8fbb378b23fecb9065f6cac46d8757a|hash_0401031c1e96defa47bb5f0a512d9c494562a2|hash_0401030671a8c04a91b0247932dcfdbf297829|hash_040103f04cf039d58834e9a3e33357509fdfc5|hash_0401037793358a13897452c34d5bd5975d99d7|hash_0401036e8a3fc1c81f8ea37dd9427ecc94900e|hash_040103236e7885c9a8c3c343f3698422b31f63|hash_04010311a745439832766981cd87dcf200fe5f|hash_040103e09630ebfb9311d214e6fb3b24e59b71|hash_04010366cfdff1bc418da60edf493bf39085bd|hash_040103760b820b0049cd0779d106d86a1f80a5|hash_0401034f464e6d90ff123bce81227b03331ae3|hash_0401033d42ffcfd7bd3aeff75071ca23b331c5|hash_04010349472ea757ed8e696df07b5e25109f14|hash_04010328f045f65a3b47ef32ae9dfc20a6dafa|hash_0401039fdbf56b1cb5fe87e5e904c041cb72e0</data_queries>
 	</hash_020103515bac33f676a76fd08a13ff15a6b887>
 	<hash_0001038fc9ac96df20981e45af5af5c9f69cd7>
 		<name>Telegraf - Memory Usage</name>
@@ -13885,7 +13885,7 @@
 			</hash_0901033b2395c3637a8e282b9e5d37b03a8617>
 		</inputs>
 	</hash_000103c90f56111160dc82ee8a2442820b3479>
-	<hash_00010324bde43f97d18744259a7becd8718fa8>
+	<hash_000103aa015c6cb53372cba2fe03269e4903e1>
 		<name>Telegraf - SMART Raw Error Rates</name>
 		<class>disk</class>
 		<multiple></multiple>
@@ -13953,9 +13953,9 @@
 			<legend_direction>0</legend_direction>
 		</graph>
 		<items>
-			<hash_100103e00e8317ccc31bdd4789c7be228fb358>
+			<hash_100103b6d184f7834df79a47f9dee96af4f37a>
 				<graph_type_id>5</graph_type_id>
-				<task_item_id>hash_08010339450e7c94f1c22f74f894f28f576e75</task_item_id>
+				<task_item_id>hash_0801035006f3b4ab3cd2c6273bc8ab5e1c7ab1</task_item_id>
 				<color_id>C24641</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>1</consolidation_function_id>
@@ -13971,10 +13971,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>1</sequence>
-			</hash_100103e00e8317ccc31bdd4789c7be228fb358>
-			<hash_10010325c8dcb1d4c6bcdfe29506f0fdf77dc4>
+			</hash_100103b6d184f7834df79a47f9dee96af4f37a>
+			<hash_100103c0d917265b410e40b6ff835811cd42de>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_08010339450e7c94f1c22f74f894f28f576e75</task_item_id>
+				<task_item_id>hash_0801035006f3b4ab3cd2c6273bc8ab5e1c7ab1</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>4</consolidation_function_id>
@@ -13990,10 +13990,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>2</sequence>
-			</hash_10010325c8dcb1d4c6bcdfe29506f0fdf77dc4>
-			<hash_10010356df145b7182cd02f34a8bc5fe83624c>
+			</hash_100103c0d917265b410e40b6ff835811cd42de>
+			<hash_100103ffd9b9cf7dcd428654c793adb874634c>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_08010339450e7c94f1c22f74f894f28f576e75</task_item_id>
+				<task_item_id>hash_0801035006f3b4ab3cd2c6273bc8ab5e1c7ab1</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>1</consolidation_function_id>
@@ -14009,10 +14009,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>3</sequence>
-			</hash_10010356df145b7182cd02f34a8bc5fe83624c>
-			<hash_1001032b6a7f4885f3de7c2fe782bb8941f525>
+			</hash_100103ffd9b9cf7dcd428654c793adb874634c>
+			<hash_1001039a772b680201fe98d8a211357cd43a1d>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_08010339450e7c94f1c22f74f894f28f576e75</task_item_id>
+				<task_item_id>hash_0801035006f3b4ab3cd2c6273bc8ab5e1c7ab1</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>3</consolidation_function_id>
@@ -14028,10 +14028,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>4</sequence>
-			</hash_1001032b6a7f4885f3de7c2fe782bb8941f525>
-			<hash_1001034c7ff9b3dfc1042954b63f460e2d7835>
+			</hash_1001039a772b680201fe98d8a211357cd43a1d>
+			<hash_100103bead09d338d89a1d8c09f41df82eeebd>
 				<graph_type_id>5</graph_type_id>
-				<task_item_id>hash_080103e85421634f5f4980f0e4bd3459b3aa6a</task_item_id>
+				<task_item_id>hash_080103eac2dee7fc3e52de90fe80c0a3a74aef</task_item_id>
 				<color_id>F88017</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>1</consolidation_function_id>
@@ -14047,10 +14047,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>5</sequence>
-			</hash_1001034c7ff9b3dfc1042954b63f460e2d7835>
-			<hash_100103de7633393854a90d244f146d0285b26a>
+			</hash_100103bead09d338d89a1d8c09f41df82eeebd>
+			<hash_1001036123f51908b36300f65c6b4ee99412a8>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_080103e85421634f5f4980f0e4bd3459b3aa6a</task_item_id>
+				<task_item_id>hash_080103eac2dee7fc3e52de90fe80c0a3a74aef</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>4</consolidation_function_id>
@@ -14066,10 +14066,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>6</sequence>
-			</hash_100103de7633393854a90d244f146d0285b26a>
-			<hash_1001034e7935a6ae1aa5c3cfc2fde910eb3938>
+			</hash_1001036123f51908b36300f65c6b4ee99412a8>
+			<hash_1001035f396ac68a8576b652afff27d4cfcd7f>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_080103e85421634f5f4980f0e4bd3459b3aa6a</task_item_id>
+				<task_item_id>hash_080103eac2dee7fc3e52de90fe80c0a3a74aef</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>1</consolidation_function_id>
@@ -14085,10 +14085,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>7</sequence>
-			</hash_1001034e7935a6ae1aa5c3cfc2fde910eb3938>
-			<hash_10010335c935a46bbb156f3e21effd020d4bbf>
+			</hash_1001035f396ac68a8576b652afff27d4cfcd7f>
+			<hash_1001039012ba5c6660d22f78ef2eb919f362d3>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_080103e85421634f5f4980f0e4bd3459b3aa6a</task_item_id>
+				<task_item_id>hash_080103eac2dee7fc3e52de90fe80c0a3a74aef</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>3</consolidation_function_id>
@@ -14104,10 +14104,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>8</sequence>
-			</hash_10010335c935a46bbb156f3e21effd020d4bbf>
-			<hash_100103dc9cb81e2fbe4484398fbc9f03b0605b>
+			</hash_1001039012ba5c6660d22f78ef2eb919f362d3>
+			<hash_10010390406bcb119b5f1b1c4ea0afc12a252e>
 				<graph_type_id>4</graph_type_id>
-				<task_item_id>hash_0801031c894d411ab3a37dc1f65ff722106c32</task_item_id>
+				<task_item_id>hash_0801037aa67e2810f66f0e1bbd1f6b008a7752</task_item_id>
 				<color_id>9172EC</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>1</consolidation_function_id>
@@ -14123,10 +14123,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>9</sequence>
-			</hash_100103dc9cb81e2fbe4484398fbc9f03b0605b>
-			<hash_1001038e7ebf81bed9b4516d79db413eddaa1f>
+			</hash_10010390406bcb119b5f1b1c4ea0afc12a252e>
+			<hash_10010347375d66ef14932d9c6f7188282ab331>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_0801031c894d411ab3a37dc1f65ff722106c32</task_item_id>
+				<task_item_id>hash_0801037aa67e2810f66f0e1bbd1f6b008a7752</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>4</consolidation_function_id>
@@ -14142,10 +14142,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>10</sequence>
-			</hash_1001038e7ebf81bed9b4516d79db413eddaa1f>
-			<hash_1001038e909c96b7cc07a22ba772086ae29dfc>
+			</hash_10010347375d66ef14932d9c6f7188282ab331>
+			<hash_100103db410cea85a3d6b392f17b26417ddb5c>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_0801031c894d411ab3a37dc1f65ff722106c32</task_item_id>
+				<task_item_id>hash_0801037aa67e2810f66f0e1bbd1f6b008a7752</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>1</consolidation_function_id>
@@ -14161,10 +14161,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>11</sequence>
-			</hash_1001038e909c96b7cc07a22ba772086ae29dfc>
-			<hash_10010380252929d5fd9655f0f96783c12daa87>
+			</hash_100103db410cea85a3d6b392f17b26417ddb5c>
+			<hash_1001037b2c95640b17641828e5a2041cb57168>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_0801031c894d411ab3a37dc1f65ff722106c32</task_item_id>
+				<task_item_id>hash_0801037aa67e2810f66f0e1bbd1f6b008a7752</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>3</consolidation_function_id>
@@ -14180,10 +14180,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>12</sequence>
-			</hash_10010380252929d5fd9655f0f96783c12daa87>
-			<hash_100103b4ac943693f795f7ff66dd4cf23ea71c>
+			</hash_1001037b2c95640b17641828e5a2041cb57168>
+			<hash_100103d94fc487d33ed56a1e48bd80f7a8f31f>
 				<graph_type_id>4</graph_type_id>
-				<task_item_id>hash_08010310f7b9a7d65fb6a0d66b8e67d9b58f8d</task_item_id>
+				<task_item_id>hash_0801035ad99ed868e35238e1a99810b9d78541</task_item_id>
 				<color_id>2B3856</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>1</consolidation_function_id>
@@ -14199,10 +14199,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>13</sequence>
-			</hash_100103b4ac943693f795f7ff66dd4cf23ea71c>
-			<hash_1001036bba51110eda733247cc348f7748ed5c>
+			</hash_100103d94fc487d33ed56a1e48bd80f7a8f31f>
+			<hash_100103a6792c5962306260d19b29c5b4de4a4f>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_08010310f7b9a7d65fb6a0d66b8e67d9b58f8d</task_item_id>
+				<task_item_id>hash_0801035ad99ed868e35238e1a99810b9d78541</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>4</consolidation_function_id>
@@ -14218,10 +14218,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>14</sequence>
-			</hash_1001036bba51110eda733247cc348f7748ed5c>
-			<hash_100103371bd8278b281dfd55e3fc59b4b6f643>
+			</hash_100103a6792c5962306260d19b29c5b4de4a4f>
+			<hash_1001036cfba5d57833600dbe21b7337c488241>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_08010310f7b9a7d65fb6a0d66b8e67d9b58f8d</task_item_id>
+				<task_item_id>hash_0801035ad99ed868e35238e1a99810b9d78541</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>1</consolidation_function_id>
@@ -14237,10 +14237,10 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>15</sequence>
-			</hash_100103371bd8278b281dfd55e3fc59b4b6f643>
-			<hash_10010374e586e8153eb7d2e2fadcfa771e228b>
+			</hash_1001036cfba5d57833600dbe21b7337c488241>
+			<hash_10010363f53c16752fddbc9ed5bc4dbb4b359c>
 				<graph_type_id>9</graph_type_id>
-				<task_item_id>hash_08010310f7b9a7d65fb6a0d66b8e67d9b58f8d</task_item_id>
+				<task_item_id>hash_0801035ad99ed868e35238e1a99810b9d78541</task_item_id>
 				<color_id>0</color_id>
 				<alpha>FF</alpha>
 				<consolidation_function_id>3</consolidation_function_id>
@@ -14256,35 +14256,35 @@
 				<dashes></dashes>
 				<dash_offset>0</dash_offset>
 				<sequence>16</sequence>
-			</hash_10010374e586e8153eb7d2e2fadcfa771e228b>
+			</hash_10010363f53c16752fddbc9ed5bc4dbb4b359c>
 		</items>
 		<inputs>
-			<hash_0901031b460ee8edbaae2d3b6356d822dbecb0>
+			<hash_09010351aed5ff49dbb3e7fae4d59947e256a1>
 				<name>Read Error Rate Data Source</name>
 				<description></description>
 				<column_name>task_item_id</column_name>
-				<items>hash_000103e00e8317ccc31bdd4789c7be228fb358|hash_00010325c8dcb1d4c6bcdfe29506f0fdf77dc4|hash_00010356df145b7182cd02f34a8bc5fe83624c|hash_0001032b6a7f4885f3de7c2fe782bb8941f525</items>
-			</hash_0901031b460ee8edbaae2d3b6356d822dbecb0>
-			<hash_090103171e49f49525f1247fc0a498af4b74f0>
+				<items>hash_000103b6d184f7834df79a47f9dee96af4f37a|hash_000103c0d917265b410e40b6ff835811cd42de|hash_000103ffd9b9cf7dcd428654c793adb874634c|hash_0001039a772b680201fe98d8a211357cd43a1d</items>
+			</hash_09010351aed5ff49dbb3e7fae4d59947e256a1>
+			<hash_0901037eb33e499f2a98f645011b8895543b0f>
 				<name>Seek Error Rate Data Source</name>
 				<description></description>
 				<column_name>task_item_id</column_name>
-				<items>hash_0001034c7ff9b3dfc1042954b63f460e2d7835|hash_000103de7633393854a90d244f146d0285b26a|hash_0001034e7935a6ae1aa5c3cfc2fde910eb3938|hash_00010335c935a46bbb156f3e21effd020d4bbf</items>
-			</hash_090103171e49f49525f1247fc0a498af4b74f0>
-			<hash_090103b66b9ee7d3396e69751b9d5e0d6418f5>
+				<items>hash_000103bead09d338d89a1d8c09f41df82eeebd|hash_0001036123f51908b36300f65c6b4ee99412a8|hash_0001035f396ac68a8576b652afff27d4cfcd7f|hash_0001039012ba5c6660d22f78ef2eb919f362d3</items>
+			</hash_0901037eb33e499f2a98f645011b8895543b0f>
+			<hash_090103c288c389cffaedb70e654c857f927d04>
 				<name>Soft Read Error Rate Data Source</name>
 				<description></description>
 				<column_name>task_item_id</column_name>
-				<items>hash_000103dc9cb81e2fbe4484398fbc9f03b0605b|hash_0001038e7ebf81bed9b4516d79db413eddaa1f|hash_0001038e909c96b7cc07a22ba772086ae29dfc|hash_00010380252929d5fd9655f0f96783c12daa87</items>
-			</hash_090103b66b9ee7d3396e69751b9d5e0d6418f5>
-			<hash_090103db571bca50c264be4ea4309c5de1e899>
+				<items>hash_00010390406bcb119b5f1b1c4ea0afc12a252e|hash_00010347375d66ef14932d9c6f7188282ab331|hash_000103db410cea85a3d6b392f17b26417ddb5c|hash_0001037b2c95640b17641828e5a2041cb57168</items>
+			</hash_090103c288c389cffaedb70e654c857f927d04>
+			<hash_090103aa81672f66fd2899e1b9ea6eb68eb481>
 				<name>Spin Retries Data Source</name>
 				<description></description>
 				<column_name>task_item_id</column_name>
-				<items>hash_000103b4ac943693f795f7ff66dd4cf23ea71c|hash_0001036bba51110eda733247cc348f7748ed5c|hash_000103371bd8278b281dfd55e3fc59b4b6f643|hash_00010374e586e8153eb7d2e2fadcfa771e228b</items>
-			</hash_090103db571bca50c264be4ea4309c5de1e899>
+				<items>hash_000103d94fc487d33ed56a1e48bd80f7a8f31f|hash_000103a6792c5962306260d19b29c5b4de4a4f|hash_0001036cfba5d57833600dbe21b7337c488241|hash_00010363f53c16752fddbc9ed5bc4dbb4b359c</items>
+			</hash_090103aa81672f66fd2899e1b9ea6eb68eb481>
 		</inputs>
-	</hash_00010324bde43f97d18744259a7becd8718fa8>
+	</hash_000103aa015c6cb53372cba2fe03269e4903e1>
 	<hash_0001032e79a36738b2e5ebacd21324d6045298>
 		<name>Telegraf - SMART SSD Life Remaining</name>
 		<class>disk</class>
@@ -17216,62 +17216,6 @@
 				<t_data_input_field_id></t_data_input_field_id>
 				<data_input_field_id>0</data_input_field_id>
 			</hash_0801038eae9cc731be6f5cad0534bb2abab6eb>
-			<hash_08010339450e7c94f1c22f74f894f28f576e75>
-				<t_data_source_name></t_data_source_name>
-				<data_source_name>read_error_rate</data_source_name>
-				<t_rrd_minimum></t_rrd_minimum>
-				<rrd_minimum>0</rrd_minimum>
-				<t_rrd_maximum></t_rrd_maximum>
-				<rrd_maximum>U</rrd_maximum>
-				<t_data_source_type_id></t_data_source_type_id>
-				<data_source_type_id>1</data_source_type_id>
-				<t_rrd_heartbeat></t_rrd_heartbeat>
-				<rrd_heartbeat>600</rrd_heartbeat>
-				<t_data_input_field_id></t_data_input_field_id>
-				<data_input_field_id>0</data_input_field_id>
-			</hash_08010339450e7c94f1c22f74f894f28f576e75>
-			<hash_080103e85421634f5f4980f0e4bd3459b3aa6a>
-				<t_data_source_name></t_data_source_name>
-				<data_source_name>seek_error_rate</data_source_name>
-				<t_rrd_minimum></t_rrd_minimum>
-				<rrd_minimum>0</rrd_minimum>
-				<t_rrd_maximum></t_rrd_maximum>
-				<rrd_maximum>U</rrd_maximum>
-				<t_data_source_type_id></t_data_source_type_id>
-				<data_source_type_id>1</data_source_type_id>
-				<t_rrd_heartbeat></t_rrd_heartbeat>
-				<rrd_heartbeat>600</rrd_heartbeat>
-				<t_data_input_field_id></t_data_input_field_id>
-				<data_input_field_id>0</data_input_field_id>
-			</hash_080103e85421634f5f4980f0e4bd3459b3aa6a>
-			<hash_0801031c894d411ab3a37dc1f65ff722106c32>
-				<t_data_source_name></t_data_source_name>
-				<data_source_name>soft_read_err_rate</data_source_name>
-				<t_rrd_minimum></t_rrd_minimum>
-				<rrd_minimum>0</rrd_minimum>
-				<t_rrd_maximum></t_rrd_maximum>
-				<rrd_maximum>U</rrd_maximum>
-				<t_data_source_type_id></t_data_source_type_id>
-				<data_source_type_id>1</data_source_type_id>
-				<t_rrd_heartbeat></t_rrd_heartbeat>
-				<rrd_heartbeat>600</rrd_heartbeat>
-				<t_data_input_field_id></t_data_input_field_id>
-				<data_input_field_id>0</data_input_field_id>
-			</hash_0801031c894d411ab3a37dc1f65ff722106c32>
-			<hash_08010310f7b9a7d65fb6a0d66b8e67d9b58f8d>
-				<t_data_source_name></t_data_source_name>
-				<data_source_name>spin_retry_count</data_source_name>
-				<t_rrd_minimum></t_rrd_minimum>
-				<rrd_minimum>0</rrd_minimum>
-				<t_rrd_maximum></t_rrd_maximum>
-				<rrd_maximum>U</rrd_maximum>
-				<t_data_source_type_id></t_data_source_type_id>
-				<data_source_type_id>1</data_source_type_id>
-				<t_rrd_heartbeat></t_rrd_heartbeat>
-				<rrd_heartbeat>600</rrd_heartbeat>
-				<t_data_input_field_id></t_data_input_field_id>
-				<data_input_field_id>0</data_input_field_id>
-			</hash_08010310f7b9a7d65fb6a0d66b8e67d9b58f8d>
 		</items>
 		<data>
 			<item_000>
@@ -17291,6 +17235,96 @@
 			</item_002>
 		</data>
 	</hash_010103a13af7b3b952c5a25aae1f6a9821452c>
+	<hash_0101039f443c43b0b315e3e71a7ba7ecb697f2>
+		<name>Telegraf - SMART Raw Error Rates</name>
+		<ds>
+			<t_name>on</t_name>
+			<name>|host_description| - Telegraf - SMART Raw Error Rates - |query_device|</name>
+			<data_source_path></data_source_path>
+			<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
+			<t_data_source_profile_id></t_data_source_profile_id>
+			<data_source_profile_id>hash_20010366d35da8f75c912ede3dbe901fedcae0</data_source_profile_id>
+			<t_rrd_step></t_rrd_step>
+			<rrd_step>60</rrd_step>
+			<t_active></t_active>
+			<active>on</active>
+		</ds>
+		<items>
+			<hash_0801035006f3b4ab3cd2c6273bc8ab5e1c7ab1>
+				<t_data_source_name></t_data_source_name>
+				<data_source_name>read_error_rate</data_source_name>
+				<t_rrd_minimum></t_rrd_minimum>
+				<rrd_minimum>0</rrd_minimum>
+				<t_rrd_maximum></t_rrd_maximum>
+				<rrd_maximum>U</rrd_maximum>
+				<t_data_source_type_id></t_data_source_type_id>
+				<data_source_type_id>1</data_source_type_id>
+				<t_rrd_heartbeat></t_rrd_heartbeat>
+				<rrd_heartbeat>600</rrd_heartbeat>
+				<t_data_input_field_id></t_data_input_field_id>
+				<data_input_field_id>0</data_input_field_id>
+			</hash_0801035006f3b4ab3cd2c6273bc8ab5e1c7ab1>
+			<hash_080103eac2dee7fc3e52de90fe80c0a3a74aef>
+				<t_data_source_name></t_data_source_name>
+				<data_source_name>seek_error_rate</data_source_name>
+				<t_rrd_minimum></t_rrd_minimum>
+				<rrd_minimum>0</rrd_minimum>
+				<t_rrd_maximum></t_rrd_maximum>
+				<rrd_maximum>U</rrd_maximum>
+				<t_data_source_type_id></t_data_source_type_id>
+				<data_source_type_id>1</data_source_type_id>
+				<t_rrd_heartbeat></t_rrd_heartbeat>
+				<rrd_heartbeat>600</rrd_heartbeat>
+				<t_data_input_field_id></t_data_input_field_id>
+				<data_input_field_id>0</data_input_field_id>
+			</hash_080103eac2dee7fc3e52de90fe80c0a3a74aef>
+			<hash_0801037aa67e2810f66f0e1bbd1f6b008a7752>
+				<t_data_source_name></t_data_source_name>
+				<data_source_name>soft_read_err_rate</data_source_name>
+				<t_rrd_minimum></t_rrd_minimum>
+				<rrd_minimum>0</rrd_minimum>
+				<t_rrd_maximum></t_rrd_maximum>
+				<rrd_maximum>U</rrd_maximum>
+				<t_data_source_type_id></t_data_source_type_id>
+				<data_source_type_id>1</data_source_type_id>
+				<t_rrd_heartbeat></t_rrd_heartbeat>
+				<rrd_heartbeat>600</rrd_heartbeat>
+				<t_data_input_field_id></t_data_input_field_id>
+				<data_input_field_id>0</data_input_field_id>
+			</hash_0801037aa67e2810f66f0e1bbd1f6b008a7752>
+			<hash_0801035ad99ed868e35238e1a99810b9d78541>
+				<t_data_source_name></t_data_source_name>
+				<data_source_name>spin_retry_count</data_source_name>
+				<t_rrd_minimum></t_rrd_minimum>
+				<rrd_minimum>0</rrd_minimum>
+				<t_rrd_maximum></t_rrd_maximum>
+				<rrd_maximum>U</rrd_maximum>
+				<t_data_source_type_id></t_data_source_type_id>
+				<data_source_type_id>1</data_source_type_id>
+				<t_rrd_heartbeat></t_rrd_heartbeat>
+				<rrd_heartbeat>600</rrd_heartbeat>
+				<t_data_input_field_id></t_data_input_field_id>
+				<data_input_field_id>0</data_input_field_id>
+			</hash_0801035ad99ed868e35238e1a99810b9d78541>
+		</items>
+		<data>
+			<item_000>
+				<data_input_field_id>hash_07010361e7ba6365438e97220f02756a227a4a</data_input_field_id>
+				<t_value>on</t_value>
+				<value></value>
+			</item_000>
+			<item_001>
+				<data_input_field_id>hash_07010358300df7bedfb0360a3b1d716ba744b3</data_input_field_id>
+				<t_value>on</t_value>
+				<value></value>
+			</item_001>
+			<item_002>
+				<data_input_field_id>hash_0701033db8579028a6890a60a3d0622d319b6f</data_input_field_id>
+				<t_value>on</t_value>
+				<value></value>
+			</item_002>
+		</data>
+	</hash_0101039f443c43b0b315e3e71a7ba7ecb697f2>
 	<hash_010103d7a5dc2babde4c83817a80c491aa2917>
 		<name>Telegraf - SMART SSD Life</name>
 		<ds>
@@ -20021,26 +20055,6 @@
 						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
 						<data_template_rrd_id>hash_0801038eae9cc731be6f5cad0534bb2abab6eb</data_template_rrd_id>
 					</item_007>
-					<item_008>
-						<snmp_field_name>read_error_rate</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_08010339450e7c94f1c22f74f894f28f576e75</data_template_rrd_id>
-					</item_008>
-					<item_009>
-						<snmp_field_name>seek_error_rate</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_080103e85421634f5f4980f0e4bd3459b3aa6a</data_template_rrd_id>
-					</item_009>
-					<item_010>
-						<snmp_field_name>soft_read_error_rate</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_0801031c894d411ab3a37dc1f65ff722106c32</data_template_rrd_id>
-					</item_010>
-					<item_011>
-						<snmp_field_name>spin_retry_count</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_08010310f7b9a7d65fb6a0d66b8e67d9b58f8d</data_template_rrd_id>
-					</item_011>
 				</rrd>
 				<sv_graph>
 					<hash_120103eebefefcb93b09d64bf073ba895c3e9d>
@@ -20102,26 +20116,6 @@
 						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
 						<data_template_rrd_id>hash_0801038eae9cc731be6f5cad0534bb2abab6eb</data_template_rrd_id>
 					</item_007>
-					<item_008>
-						<snmp_field_name>read_error_rate</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_08010339450e7c94f1c22f74f894f28f576e75</data_template_rrd_id>
-					</item_008>
-					<item_009>
-						<snmp_field_name>seek_error_rate</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_080103e85421634f5f4980f0e4bd3459b3aa6a</data_template_rrd_id>
-					</item_009>
-					<item_010>
-						<snmp_field_name>soft_read_error_rate</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_0801031c894d411ab3a37dc1f65ff722106c32</data_template_rrd_id>
-					</item_010>
-					<item_011>
-						<snmp_field_name>spin_retry_count</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_08010310f7b9a7d65fb6a0d66b8e67d9b58f8d</data_template_rrd_id>
-					</item_011>
 				</rrd>
 				<sv_graph>
 					<hash_1201032489edfd5f4dc7163166feae3170872c>
@@ -20139,89 +20133,57 @@
 					</hash_130103a7bbe31d9a17a71734f7e06914405152>
 				</sv_data_source>
 			</hash_110103b72a95c91a1851e8b8a5abf5516602a3>
-			<hash_110103d10518c45d122433f74d14217bd8f7a6>
-				<graph_template_id>hash_00010324bde43f97d18744259a7becd8718fa8</graph_template_id>
+		</graphs>
+	</hash_04010349472ea757ed8e696df07b5e25109f14>
+	<hash_04010328f045f65a3b47ef32ae9dfc20a6dafa>
+		<name>Telegraf - SMART Raw Error Rates</name>
+		<description>Queries the SMART Raw Error Rates that a Telegraf stream reports</description>
+		<xml_path>&lt;path_cacti&gt;/resource/stream_queries/telegraf_smart_rates.xml</xml_path>
+		<data_input_id>hash_0301038489967af7ec4addacc6a67ca4e36c16</data_input_id>
+		<graphs>
+			<hash_110103d02ce6bf2926ac28d1c9ff1ef30bd7e6>
+				<graph_template_id>hash_000103aa015c6cb53372cba2fe03269e4903e1</graph_template_id>
 				<name>SMART Raw Error Rates</name>
 				<rrd>
 					<item_000>
-						<snmp_field_name>reallocated_sectors_count</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_0801039c4f99aa17cd1c3954185d7345606a57</data_template_rrd_id>
+						<snmp_field_name>read_error_rate</snmp_field_name>
+						<data_template_id>hash_0101039f443c43b0b315e3e71a7ba7ecb697f2</data_template_id>
+						<data_template_rrd_id>hash_0801035006f3b4ab3cd2c6273bc8ab5e1c7ab1</data_template_rrd_id>
 					</item_000>
 					<item_001>
-						<snmp_field_name>pending_sector_count</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_0801037a00af9e5a6ceed1518e91b46fd26ae6</data_template_rrd_id>
+						<snmp_field_name>seek_error_rate</snmp_field_name>
+						<data_template_id>hash_0101039f443c43b0b315e3e71a7ba7ecb697f2</data_template_id>
+						<data_template_rrd_id>hash_080103eac2dee7fc3e52de90fe80c0a3a74aef</data_template_rrd_id>
 					</item_001>
 					<item_002>
-						<snmp_field_name>uncorrectable_sector_count</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_08010334e34ae4f6ad832596dc71223ee3fb90</data_template_rrd_id>
+						<snmp_field_name>soft_read_error_rate</snmp_field_name>
+						<data_template_id>hash_0101039f443c43b0b315e3e71a7ba7ecb697f2</data_template_id>
+						<data_template_rrd_id>hash_0801037aa67e2810f66f0e1bbd1f6b008a7752</data_template_rrd_id>
 					</item_002>
 					<item_003>
-						<snmp_field_name>realloc_event_count</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_080103bbe4744f0691e88c858e9c882489ee3f</data_template_rrd_id>
-					</item_003>
-					<item_004>
-						<snmp_field_name>udma_crc_errors</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_080103523f74b78e39d0601ecd1bc4f6bba8fd</data_template_rrd_id>
-					</item_004>
-					<item_005>
-						<snmp_field_name>command_timeout</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_0801036a8b4c6b508a22bf14c645287b30f4e6</data_template_rrd_id>
-					</item_005>
-					<item_006>
-						<snmp_field_name>end_to_end_error</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_080103469e6207f93f04581137554bfb34fa74</data_template_rrd_id>
-					</item_006>
-					<item_007>
-						<snmp_field_name>uncorrectable_errors</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_0801038eae9cc731be6f5cad0534bb2abab6eb</data_template_rrd_id>
-					</item_007>
-					<item_008>
-						<snmp_field_name>read_error_rate</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_08010339450e7c94f1c22f74f894f28f576e75</data_template_rrd_id>
-					</item_008>
-					<item_009>
-						<snmp_field_name>seek_error_rate</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_080103e85421634f5f4980f0e4bd3459b3aa6a</data_template_rrd_id>
-					</item_009>
-					<item_010>
-						<snmp_field_name>soft_read_error_rate</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_0801031c894d411ab3a37dc1f65ff722106c32</data_template_rrd_id>
-					</item_010>
-					<item_011>
 						<snmp_field_name>spin_retry_count</snmp_field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
-						<data_template_rrd_id>hash_08010310f7b9a7d65fb6a0d66b8e67d9b58f8d</data_template_rrd_id>
-					</item_011>
+						<data_template_id>hash_0101039f443c43b0b315e3e71a7ba7ecb697f2</data_template_id>
+						<data_template_rrd_id>hash_0801035ad99ed868e35238e1a99810b9d78541</data_template_rrd_id>
+					</item_003>
 				</rrd>
 				<sv_graph>
-					<hash_1201032352319734e692742470931a79183ce6>
+					<hash_120103b46dc32a62ab379050ec05ca3e92dd44>
 						<field_name>title</field_name>
 						<sequence>1</sequence>
 						<text>|host_description| - SMART Raw Error Rates - |query_device|</text>
-					</hash_1201032352319734e692742470931a79183ce6>
+					</hash_120103b46dc32a62ab379050ec05ca3e92dd44>
 				</sv_graph>
 				<sv_data_source>
-					<hash_130103816dee3408e66293c0227504deb468a3>
+					<hash_1301036c3bafe55bdd6a0395bf10cd6e346ed7>
 						<field_name>name</field_name>
-						<data_template_id>hash_010103a13af7b3b952c5a25aae1f6a9821452c</data_template_id>
+						<data_template_id>hash_0101039f443c43b0b315e3e71a7ba7ecb697f2</data_template_id>
 						<sequence>1</sequence>
-						<text>|host_description| - Telegraf SMART SATA Drive Errors - |query_device|</text>
-					</hash_130103816dee3408e66293c0227504deb468a3>
+						<text>|host_description| - Telegraf SMART Raw Error Rates - |query_device|</text>
+					</hash_1301036c3bafe55bdd6a0395bf10cd6e346ed7>
 				</sv_data_source>
-			</hash_110103d10518c45d122433f74d14217bd8f7a6>
+			</hash_110103d02ce6bf2926ac28d1c9ff1ef30bd7e6>
 		</graphs>
-	</hash_04010349472ea757ed8e696df07b5e25109f14>
+	</hash_04010328f045f65a3b47ef32ae9dfc20a6dafa>
 	<hash_0401039fdbf56b1cb5fe87e5e904c041cb72e0>
 		<name>Telegraf - SMART SSD Life</name>
 		<description>Queries the SMART SSD Life that a Telegraf stream reports</description>

@@ -297,7 +297,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(152);
+	expect($queries)->toHaveCount(153);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
@@ -376,6 +376,7 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 		'Telegraf - SMART Drive Health'        => array('nvme0', 'sda', 'sdb'),
 		'Telegraf - SMART NVMe Health Log'     => array('nvme0'),
 		'Telegraf - SMART SATA Drive Errors'   => array('sda', 'sdb'),
+		'Telegraf - SMART Raw Error Rates'     => array('sda', 'sdb'),
 		'Telegraf - SMART SSD Life'            => array('sda'),
 		'Telegraf - Nginx'                     => array('localhost'),
 		'Telegraf - MySQL'                     => array('127.0.0.1:3306'),
