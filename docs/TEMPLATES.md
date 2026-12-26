@@ -36,7 +36,7 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 
 | Device Template | Device Class | Graphs |
 |-----------------|--------------|--------|
-| Telegraf Linux Host | Linux Related | Memory, Swap, Load Average, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections; per CPU, mount point, disk and interface: CPU Utilization, Disk Space, Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
+| Telegraf Linux Host | Linux Related | Memory, Swap, Load Average, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections; per CPU, mount point, disk and interface: CPU Utilization, Disk Space, Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops; per drive with the smart input: SMART Drive Health, Temperature, Power On Hours and Power Cycles, NVMe Health and Wear, Errors and Warnings and Time Over Temperature, SATA Sector Health, Interface and Command Errors and Raw Error Rates, SSD Life Remaining |
 | Telegraf Windows Host | Windows Related | Memory, Paging Activity, Context Switches and System Calls, Processor Queue Length; per processor, volume, disk, adapter and paging file: CPU Utilization, Volume Free Space, Volume Busy Time, Disk Throughput, Disk Operations, Disk Queue Length, Interface Traffic, Packets, Errors and Discards, Paging File Usage |
 | Telegraf MariaDB/MySQL Server | Database Related | Everything Telegraf Linux Host has; per server: MySQL Connections, Connection Attempts, Thread Cache, Select Types, Sorts, Temporary Objects, Table Locks, Read, Write and Transaction Handlers, Transactions, Other Write Commands, Prepared Statements, Open Files and Tables, File and Table Openings, Table Open Cache, InnoDB Buffer Pool Data, Page Activity, Read Ahead and Free Page Waits, Data Throughput, Data Operations, Redo Log Written, Redo Log Operations, Pending I/O, History List Length, Deadlocks and Lock Timeouts, Row Lock Waits, Row Lock Time, MyISAM Key Cache; when reported: InnoDB Row Operations and Checkpoint Age (MySQL), InnoDB Checkpoint Age, Memory Used and Aria Page Cache (MariaDB), Replication Lag, Galera Cluster Size, Queues and Flow Control; detail graphs per subject: Queries, Rows Read and Sent, Optimizer Activity, Triggers, Events and Views, Prepared Statement Activity, Schema, Administrative and Show Commands by kind, Accounts and Privileges, Temporary Table, Index Condition Pushdown, Multi-Range Read and Other Handlers, Connection Errors, Thread Pool, Delayed Inserts, Uptime, Query, Busy and CPU Time, Temporary Space, File Syncs, Binary Log Written, Disk Use, Cache and Group Commits, Connected Replicas, Semi-Sync Replication, TLS Handshakes and Session Cache, Query Cache, MyISAM and Aria Cache Blocks, InnoDB History List Length, Deadlocks and Row Lock Waits from SHOW STATUS, Read Write Transactions, Doublewrite Buffer, Buffer Pool Pages, Page Flushing and LRU, Adaptive Hash Index, Log Sequence Number Rates, Asynchronous I/O, Online DDL, Page Compression, Encryption, Performance Schema Lost Instruments, MariaDB Feature Usage, Replica Health, Galera Node State, InnoDB LRU Batches, Activity Count and Cached Undo Slots; when reported: InnoDB Change Buffer and MyRocks; per active table, index and performance_schema instrument: Table I/O and Wait Time, Table Lock Waits and Wait Time, Index I/O and Wait Time, Wait Events and Wait Event Time, File I/O Operations, Bytes and Wait Time |
 | collectd Linux Host | Linux Related | Load Average, Memory, Swap, Swap I/O, Processes, Process Forks, Logged in Users, Available Entropy, Context Switches; per CPU, filesystem, disk and interface: CPU Usage, Filesystem Usage, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
@@ -71,6 +71,39 @@ objects and counters of Telegraf's sample configuration (Processor as
 `win_cpu`, LogicalDisk as `win_disk`, PhysicalDisk as `win_diskio`, Network
 Interface as `win_net`, System as `win_system`, Memory as `win_mem` and Paging
 File as `win_swap`), with formatted values.
+
+### Drive health (S.M.A.R.T.)
+
+The Telegraf Linux Host template, and the MariaDB/MySQL template that
+includes it, graph the `smart_device` rows of Telegraf's smart input, one
+graph set per drive. Every drive gets SMART Drive Health (the overall health
+check and smartctl's exit status), Drive Temperature, Power On Hours and
+Power Cycles. NVMe drives add SMART NVMe Health and Wear (endurance used,
+available spare and its threshold, and the health check as 100 when it
+passes), NVMe Errors and Warnings, and NVMe Time Over Temperature. SATA drives
+add Sector Health (reallocated, pending and offline uncorrectable sectors),
+Interface and Command Errors and Raw Error Rates, and SSDs that report a
+normalized wear attribute SSD Life Remaining. The values are the drive's own
+totals and states, stored as GAUGE, so a threshold can fire on any media
+error, reallocated or pending sector, CRC error or a failed health check. The
+raw error rates are vendor specific; on some drives they are packed counters.
+
+smartctl and, for NVMe drives, nvme-cli must be installed, and Telegraf needs
+sudo for both:
+
+```toml
+[[inputs.smart]]
+  use_sudo = true
+  enable_extensions = ["auto-on"]
+```
+
+```text
+Cmnd_Alias SMARTCTL = /usr/sbin/smartctl
+Cmnd_Alias NVME = /usr/sbin/nvme
+telegraf ALL=(ALL) NOPASSWD: SMARTCTL, NVME
+Defaults!SMARTCTL !logfile, !syslog, !pam_session
+Defaults!NVME !logfile, !syslog, !pam_session
+```
 
 ### MariaDB and MySQL servers
 

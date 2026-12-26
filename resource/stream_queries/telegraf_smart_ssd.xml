@@ -1,0 +1,36 @@
+<interface>
+	<name>Telegraf - SMART SSD Life</name>
+	<description>The SMART SSD Life that a Telegraf stream reports</description>
+	<stream>
+		<provider>telegraf</provider>
+		<catalogue>telegraf</catalogue>
+		<class>smart_device</class>
+		<index_source>class_index</index_source>
+		<requires>percent_lifetime_remain|wear_leveling_count|media_wearout_indicator</requires>
+	</stream>
+	<index_order>device</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<device>
+			<name>Drive</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</device>
+		<percent_lifetime_remain>
+			<name>SSD Percent_Lifetime_Remain normalized value: life left</name>
+			<direction>output</direction>
+			<query_name>percent_lifetime_remain</query_name>
+		</percent_lifetime_remain>
+		<wear_leveling_count>
+			<name>SSD Wear_Leveling_Count normalized value: life left</name>
+			<direction>output</direction>
+			<query_name>wear_leveling_count</query_name>
+		</wear_leveling_count>
+		<media_wearout_indicator>
+			<name>SSD Media_Wearout_Indicator normalized value: life left</name>
+			<direction>output</direction>
+			<query_name>media_wearout_indicator</query_name>
+		</media_wearout_indicator>
+	</fields>
+</interface>

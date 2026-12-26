@@ -238,6 +238,7 @@ CDEF_WMIN_WATTS = 'wmin_watts'   # watt minutes per second as watts
 CDEF_HUNDREDTHS = 'hundredths'   # IOS XR optics report hundredths of dBm, degrees, volts and mA
 CDEF_THOUSANDTHS = 'thousandths' # milliseconds per second, as a scaled seconds counter arrives, to seconds per second
 CDEF_DAYS       = 'days'         # seconds to days
+CDEF_PERCENT    = 'percent'      # a 0 or 1 status as 0 or 100, beside percentages
 
 # Stream CDEFs: name and items (type, value); type 4 is a special data source, 6 a number, 2 an operator (3 *, 4 /)
 CDEFS = {
@@ -248,6 +249,7 @@ CDEFS = {
 	CDEF_HUNDREDTHS: ('Stream - Hundredths to Units', [(4, 'CURRENT_DATA_SOURCE'), (6, '100'), (2, '4')]),
 	CDEF_THOUSANDTHS: ('Stream - Thousandths to Units', [(4, 'CURRENT_DATA_SOURCE'), (6, '1000'), (2, '4')]),
 	CDEF_DAYS:       ('Stream - Seconds to Days', [(4, 'CURRENT_DATA_SOURCE'), (6, '86400'), (2, '4')]),
+	CDEF_PERCENT:    ('Stream - Units to Percent', [(4, 'CURRENT_DATA_SOURCE'), (6, '100'), (2, '3')]),
 }
 
 # A single value for metrics that their users name: ESPHome sensors and Sparkplug B metrics
@@ -258,6 +260,63 @@ UNIT_INPUTS     = [('unit', 'Unit', 'tag:unit')]
 # Tasmota sensor objects by what they measure; several sensors of a kind arrive as DS18B20-1, SHT3X-0x44
 TASMOTA_TEMPERATURE = '^(DS18B20|DS18S20|BME280|BMP280|BME680|AM2301|DHT11|DHT22|SHT3X|SHT4X|SI7021|HTU21|SCD30|SCD40|ESP32)(-.+)?$'
 TASMOTA_HUMIDITY    = '^(BME280|BME680|AM2301|DHT11|DHT22|SHT3X|SHT4X|SI7021|HTU21|SCD30|SCD40)(-.+)?$'
+
+# Telegraf's smart input (smartctl, with nvme-cli for the NVMe health log) sends a
+# smart_device row per drive.  Its values are the drive's own totals and states, kept as
+# GAUGE so a threshold can fire on any media error, reallocated sector or a health check
+# that fails.  Every drive gets the health, temperature and power on graphs; NVMe drives
+# their health log, SATA drives their error attributes and SSDs their normalized life left,
+# each only where the drive reports such a value.
+def smart_query(key, name, fields, graphs, requires):
+	return {'key': key, 'name': name, 'class': 'smart_device', 'index': 'device', 'index_title': 'Drive', 'fields': fields,
+		'graphs': graphs, 'requires': requires}
+
+
+SMART_SATA_ERRORS = ['reallocated_sectors_count', 'pending_sector_count', 'uncorrectable_sector_count', 'realloc_event_count',
+	'udma_crc_errors', 'command_timeout', 'end_to_end_error', 'uncorrectable_errors']
+SMART_SSD_LIFE    = ['percent_lifetime_remain', 'wear_leveling_count', 'media_wearout_indicator']
+
+SMART_QUERIES = [
+	smart_query('smart_health', 'SMART Drive Health', ['health_ok', 'exit_status', 'temp_c', 'power_on_hours', 'power_cycle_count'], [
+		{'key': 'smart_health', 'name': 'SMART Drive Health', 'gclass': 'disk', 'label': 'status', 'items': [
+			area('health_ok', C['green'], 'Health Check Passed (1)'), line2('exit_status', C['red'], 'smartctl Exit Status')]},
+		{'key': 'smart_temperature', 'name': 'SMART Drive Temperature', 'gclass': 'disk', 'label': 'degrees Celsius', 'autoscale': 1, 'items': [
+			line2('temp_c', C['red'], 'Temperature')]},
+		{'key': 'smart_power_on', 'name': 'SMART Power On Hours', 'gclass': 'disk', 'label': 'hours', 'items': [
+			area('power_on_hours', C['blue'], 'Power On Hours')]},
+		{'key': 'smart_power_cycles', 'name': 'SMART Power Cycles', 'gclass': 'disk', 'label': 'power cycles', 'items': [
+			area('power_cycle_count', C['teal'], 'Power Cycles')]}],
+		'health_ok'),
+	smart_query('smart_nvme', 'SMART NVMe Health Log', ['percentage_used', 'available_spare', 'available_spare_threshold', 'health_ok',
+		'media_errors', 'error_log_entries', 'critical_warning', 'unsafe_shutdowns', 'warning_temperature_time', 'critical_temperature_time'], [
+		{'key': 'smart_nvme_wear', 'name': 'SMART NVMe Health and Wear', 'gclass': 'disk', 'label': 'percent', 'upper': 100, 'items': [
+			area('percentage_used', C['dorange'], 'Endurance Used'), line2('available_spare', C['green'], 'Available Spare'),
+			line1('available_spare_threshold', C['red'], 'Available Spare Threshold'),
+			line2('health_ok', C['blue'], 'Health Check Passed (100)', CDEF_PERCENT)]},
+		{'key': 'smart_nvme_errors', 'name': 'SMART NVMe Errors and Warnings', 'gclass': 'disk', 'label': 'count', 'items': [
+			line2('media_errors', C['red'], 'Media and Data Integrity Errors'), line2('error_log_entries', C['dorange'], 'Error Log Entries'),
+			line2('critical_warning', C['purple'], 'Critical Warning Bits'), line1('unsafe_shutdowns', C['slate'], 'Unsafe Shutdowns')]},
+		{'key': 'smart_nvme_temp_time', 'name': 'SMART NVMe Time Over Temperature', 'gclass': 'disk', 'label': 'minutes', 'items': [
+			area('warning_temperature_time', C['yellow'], 'Above Warning'), line2('critical_temperature_time', C['red'], 'Above Critical')]}],
+		'percentage_used'),
+	smart_query('smart_sata', 'SMART SATA Drive Errors', SMART_SATA_ERRORS + ['read_error_rate', 'seek_error_rate', 'soft_read_error_rate', 'spin_retry_count'], [
+		{'key': 'smart_sata_sectors', 'name': 'SMART Sector Health', 'gclass': 'disk', 'label': 'sectors', 'items': [
+			line2('reallocated_sectors_count', C['red'], 'Reallocated'), line2('pending_sector_count', C['dorange'], 'Pending'),
+			line2('uncorrectable_sector_count', C['purple'], 'Offline Uncorrectable'), line1('realloc_event_count', C['slate'], 'Reallocation Events')]},
+		{'key': 'smart_sata_errors', 'name': 'SMART Interface and Command Errors', 'gclass': 'disk', 'label': 'count', 'items': [
+			line2('udma_crc_errors', C['red'], 'Interface CRC Errors'), line2('uncorrectable_errors', C['purple'], 'Reported Uncorrectable'),
+			line2('command_timeout', C['dorange'], 'Command Timeouts'), line1('end_to_end_error', C['slate'], 'End to End Errors')]},
+		{'key': 'smart_sata_rates', 'name': 'SMART Raw Error Rates', 'gclass': 'disk', 'label': 'raw value', 'items': [
+			line2('read_error_rate', C['red'], 'Read Error Rate'), line2('seek_error_rate', C['dorange'], 'Seek Error Rate'),
+			line1('soft_read_error_rate', C['purple'], 'Soft Read Error Rate'), line1('spin_retry_count', C['slate'], 'Spin Retries')]}],
+		'|'.join(SMART_SATA_ERRORS)),
+	smart_query('smart_ssd', 'SMART SSD Life', SMART_SSD_LIFE, [
+		{'key': 'smart_ssd_life', 'name': 'SMART SSD Life Remaining', 'gclass': 'disk', 'label': 'percent (normalized)', 'upper': 100, 'items': [
+			line2('percent_lifetime_remain', C['green'], 'Percent Lifetime Remaining'), line2('wear_leveling_count', C['blue'], 'Wear Leveling Count'),
+			line2('media_wearout_indicator', C['dorange'], 'Media Wearout Indicator')]}],
+		'|'.join(SMART_SSD_LIFE)),
+]
+
 
 DEVICES = [
 	{
@@ -329,7 +388,7 @@ DEVICES = [
 					{'key': 'net_errors', 'name': 'Interface Errors and Drops', 'gclass': 'net', 'label': 'per second', 'items': [
 						line2('err_in', C['red'], 'Errors In'), line2('err_out', C['dorange'], 'Errors Out'),
 						line1('drop_in', C['purple'], 'Drops In'), line1('drop_out', C['pink'], 'Drops Out')]}]},
-		],
+		] + SMART_QUERIES,
 	},
 	{
 		'key': 'collectd_linux', 'name': 'collectd Linux Host', 'class': 'linux', 'provider': 'collectd', 'prefix': 'collectd',
