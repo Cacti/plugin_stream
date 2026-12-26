@@ -283,6 +283,28 @@ it('ships one file per Device Template, named and self contained as Cacti export
 	));
 });
 
+it('formats each graph legend for what its values mean', function () {
+	$objects = stream_test_templates();
+	$formats = array();
+
+	foreach ($objects['00'] as $graph) {
+		$label = (string) $graph->graph->vertical_label;
+
+		foreach ($graph->items->children() as $item) {
+			if ((string) $item->graph_type_id === '9') {
+				$formats[$label][(string) $objects['06'][substr((string) $item->gprint_id, 11)]->gprint_text] = true;
+			}
+		}
+	}
+
+	expect(array_keys($formats['percent']))->toBe(array('%8.2lf %%'))
+		->and(array_keys($formats['sectors']))->toBe(array('%8.0lf'))
+		->and(array_keys($formats['degrees']))->toBe(array('%8.2lf'))
+		->and(array_keys($formats['bytes per second']))->toBe(array('%8.2lf %s'))
+		// Threads created per second beside cached threads keeps its SI prefix rather than rounding to 0
+		->and(array_keys($formats['threads']))->toEqualCanonicalizing(array('%8.0lf', '%8.2lf %s'));
+});
+
 it('stores only catalogued data sources in every Stream Data template', function () {
 	$templates = stream_test_data_templates();
 
