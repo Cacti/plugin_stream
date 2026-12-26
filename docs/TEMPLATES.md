@@ -7,6 +7,7 @@ and the pages that show what the received data is used for.
 
 * [Device Templates](#device-templates)
   * [MariaDB and MySQL servers](#mariadb-and-mysql-servers)
+    * [Leaving tables out of the performance_schema graphs](#leaving-tables-out-of-the-performance_schema-graphs)
   * [Graphs follow the data](#graphs-follow-the-data)
   * [Stream Data Queries](#stream-data-queries)
 
@@ -227,6 +228,63 @@ first batch includes the `mysql` input, and Telegraf Linux Host for other Telegr
 providers get their own template, Shelly by the generation of its topics.
 The template gives the Device its data queries and Graph Templates; its
 graphs follow the data, as described next.
+
+#### Leaving tables out of the performance_schema graphs
+
+Some programs create a table per hour, day or run and drop it later, so a
+database can hold thousands of them at once: Cacti's Boost keeps
+`poller_output_boost_arch_<unix time>` tables and FlowView a
+`plugin_flowview_raw_<year day hour>` table per hour. Graphs of such tables
+become orphans when the table is dropped. The Table I/O, Index I/O and Table
+Lock Waits data queries therefore leave out every table whose name ends in a
+stamp of six digits or more, with this `<index_exclude>` regular expression
+in their `<stream>` block:
+
+```xml
+<index_exclude>_[0-9]{6,}(\.|$)</index_exclude>
+```
+
+The expression is matched against the whole index, `server.schema.table`
+for tables and `server.schema.table.index` for indexes, so `(\.|$)` ends
+the table name. Tables the expression leaves out get no graphs, but their
+metrics count as having a template on Data Streams > All Metrics.
+
+To leave out other tables, extend the expression in the three files in
+Cacti's `resource/stream_queries` directory, `telegraf_mysql_pfs_table_io.xml`,
+`telegraf_mysql_pfs_index_io.xml` and `telegraf_mysql_pfs_table_locks.xml`,
+with alternatives separated by `|`. For example, to also leave out the
+`audit_log_` tables and every table of a `scratch` schema:
+
+```xml
+<index_exclude>_[0-9]{6,}(\.|$)|\.audit_log_|\.scratch\.</index_exclude>
+```
+
+The next Stream poller run re-indexes the Devices: the tables that now match
+lose their indexes, and their existing graphs become orphans, which you can
+delete under Management > Graphs. An upgrade of the plugin copies the
+shipped query files over changed ones, so make the change again after an
+upgrade, or keep it in Telegraf instead.
+
+Leaving the tables out in Telegraf also spares sending and storing their
+values, which matters with thousands of tables. Add a `tagdrop` at the end
+of the `[[inputs.mysql]]` section; Table I/O and Index I/O rows name the
+table in the `name` tag and Table Lock Waits rows in the `table` tag, and
+the values are glob patterns:
+
+```toml
+[[inputs.mysql]]
+  ## ... the settings above ...
+
+  ## Must come last in the section, after every plain setting
+  [inputs.mysql.tagdrop]
+    name  = ["plugin_flowview_raw_*", "poller_output_boost_arch_*"]
+    table = ["plugin_flowview_raw_*", "poller_output_boost_arch_*"]
+```
+
+A tagdrop applies to every measurement of the input, so name only tables
+that should not be graphed at all. The plugin's own expression keeps
+working with it, and a future release of the plugin will make these
+exclusions a setting instead of a file edit.
 
 ### Graphs follow the data
 
