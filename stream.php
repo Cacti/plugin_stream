@@ -54,34 +54,39 @@ if (($_SERVER['PATH_INFO'] ?? '') === '/v1/metrics' || get_nfilter_request_var('
 	}
 
 	$receiver = stream_http_accept('otlp', $host);
+	require_once(__DIR__ . '/includes/otlp.php');
+
 	$media    = trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]);
 	$encoding = strtolower(trim($_SERVER['HTTP_CONTENT_ENCODING'] ?? 'identity'));
 
 	header('Content-Type: application/json');
 
 	if (strcasecmp($media, 'application/json') !== 0) {
+		stream_otlp_record($receiver['id'], 415);
 		http_response_code(415);
 		print json_encode(array('code' => 3, 'message' => 'Expected OTLP JSON'));
 
 		exit(0);
 	}
 
-	require_once(__DIR__ . '/includes/otlp.php');
-
 	$body = file_get_contents('php://input', false, null, 0, STREAM_OTLP_MAX_BYTES + 1);
 
 	if ($body === false) {
+		stream_otlp_record($receiver['id'], 400);
 		http_response_code(400);
 		print json_encode(array('code' => 3, 'message' => 'Cannot read OTLP request'));
 
 		exit(0);
 	}
 
-	list($status, $response) = stream_otlp_body($body, $encoding);
+	$result = stream_otlp_body($body, $encoding);
 
-	if ($status === 200) {
-		list($status, $response) = stream_otlp_http($response, $receiver);
+	if ($result[0] === 200) {
+		$result = stream_otlp_http($result[1], $receiver);
 	}
+
+	list($status, $response) = $result;
+	stream_otlp_record($receiver['id'], $status, $result[2] ?? array());
 
 	http_response_code($status);
 	print json_encode($response);

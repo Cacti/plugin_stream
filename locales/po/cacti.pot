@@ -765,6 +765,20 @@ msgstr ""
 msgid "Last 30 Days"
 msgstr ""
 
+#: includes/functions.php
+#, php-format
+msgid "OTLP at %1$s UTC. Accepted %2$d, rejected %3$d. Host %4$d, unsupported %5$d, invalid %6$d, filtered %7$d."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Last OTLP request at %1$s UTC returned HTTP %2$d."
+msgstr ""
+
+#: includes/functions.php
+msgid "No OTLP batch recorded yet."
+msgstr ""
+
 #: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""

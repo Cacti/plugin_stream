@@ -28,7 +28,7 @@
  * request still running the previous version's schema code from PHP's
  * opcode cache cannot record the new version as upgraded.
  */
-const STREAM_DATABASE_VERSION = '1.5';
+const STREAM_DATABASE_VERSION = '1.6';
 
 /**
  * Returns a copy of a table definition with its array primary key
@@ -199,6 +199,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'token', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'store_rates', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'allowed_hosts', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'otlp_last_batch', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'allowed_networks', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -255,6 +256,10 @@ function stream_setup_table() {
 	// The Device names and sender networks a receiver's key or broker login is trusted for; empty allows all
 	if (!db_column_exists('stream_receivers', 'allowed_hosts')) {
 		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'allowed_hosts', 'type' => 'varchar(1024)', 'NULL' => false, 'default' => '', 'after' => 'tls'));
+	}
+
+	if (!db_column_exists('stream_receivers', 'otlp_last_batch')) {
+		api_plugin_db_add_column('stream', 'stream_receivers', array('name' => 'otlp_last_batch', 'type' => 'varchar(255)', 'NULL' => false, 'default' => ''));
 	}
 
 	if (!db_column_exists('stream_receivers', 'allowed_networks')) {

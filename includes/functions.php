@@ -2577,6 +2577,35 @@ function stream_automation_notice(int $colspan = 1): void {
 }
 
 /**
+ * Explain the last authenticated OTLP batch without changing service status.
+ *
+ * @param string $summary The last batch recorded by this Receiver.
+ *
+ * @return string Localized text for the status tooltip.
+ */
+function stream_otlp_status_title(string $summary): string {
+	$batch = json_decode($summary, true);
+
+	if (empty($batch['time']) || !is_int($batch['time']) || !isset($batch['status'])) {
+		return __('No OTLP batch recorded yet.', 'stream');
+	}
+
+	$time = gmdate('Y-m-d H:i:s', $batch['time']);
+
+	if ($batch['status'] !== 200) {
+		return sprintf(__('Last OTLP request at %1$s UTC returned HTTP %2$d.', 'stream'), $time, (int) $batch['status']);
+	}
+
+	$host        = (int) ($batch['host'] ?? 0);
+	$unsupported = (int) ($batch['unsupported'] ?? 0);
+	$invalid     = (int) ($batch['invalid'] ?? 0);
+	$filtered    = (int) ($batch['filtered'] ?? 0);
+
+	return sprintf(__('OTLP at %1$s UTC. Accepted %2$d, rejected %3$d. Host %4$d, unsupported %5$d, invalid %6$d, filtered %7$d.', 'stream'),
+		$time, (int) ($batch['accepted'] ?? 0), $host + $unsupported + $invalid + $filtered, $host, $unsupported, $invalid, $filtered);
+}
+
+/**
  * Tells whether a Stream Receiver takes data now.  An HTTP/HTTPS receiver is
  * up while the web server is, but only the first enabled one of a provider
  * on a Data Collector receives its streams.  An MQTT, AMQP or UDP receiver
@@ -2612,6 +2641,10 @@ function stream_receiver_status(array $r, array $primary, array $processes): arr
 	if ($r['method'] == 'http') {
 		if (!isset($primary[$r['id']])) {
 			return array(__('Standby', 'stream'), 'deviceRecovering', __('Another enabled HTTP/HTTPS Receiver of this provider on the same Data Collector has a lower id, and it takes the streams.', 'stream'));
+		}
+
+		if (($r['provider'] ?? '') === 'otlp') {
+			return array(__('Up', 'stream'), 'deviceUp', stream_otlp_status_title($r['otlp_last_batch'] ?? ''));
 		}
 
 		return array(__('Up', 'stream'), 'deviceUp', __('The web server receives its streams, so it is up while the web server is.', 'stream'));
