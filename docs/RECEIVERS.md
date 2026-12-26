@@ -8,6 +8,7 @@ they fit together, see [Providers and Receivers](../README.md#providers-and-rece
 
 * [Overview](#overview)
   * [HTTPS](#https)
+  * [OpenTelemetry](#opentelemetry)
   * [MQTT](#mqtt)
   * [StatsD](#statsd)
   * [AMQP](#amqp)
@@ -39,7 +40,7 @@ processes, besides Disabled, Provider Disabled and Blocked.
 ### HTTPS
 
 HTTP/HTTPS providers post JSON to `https://<cacti>/cacti/plugins/stream/stream.php`.
-The plugin recognises the provider from its User-Agent and stores the data
+The plugin recognises the provider from its User-Agent or endpoint and stores the data
 with that provider's enabled HTTP/HTTPS Stream Receiver on the Data
 Collector that received the request.
 
@@ -127,6 +128,37 @@ collectd:
   </Node>
 </Plugin>
 ```
+
+### OpenTelemetry
+
+Enable the **OpenTelemetry HTTP/HTTPS** Provider and Receiver. Assign the
+Receiver an API Key and restrict **Allowed Networks** to your Collectors
+and **Allowed Devices** to the hosts they report. The network check uses
+the client address. Each resource needs its own `host.name` (at most 64
+characters), even when one Collector sends data for many hosts.
+
+Set your exporter's metrics URL to
+`https://<cacti>/cacti/plugins/stream/stream.php?provider=otlp`. If your web
+server passes path information to PHP, you can also use
+`stream.php/v1/metrics`. Send an OTLP/HTTP JSON metrics POST
+with `Content-Type: application/json` and `Authorization: Bearer <key>`.
+Select JSON encoding explicitly. To compress the request, send one gzip
+stream with `Content-Encoding: gzip`. PHP needs zlib for gzip support.
+The 512 KiB limit applies before and after decompression. Binary protobuf, gRPC,
+logs and traces are unsupported.
+
+Check **Data Streams > All Metrics** for the host and process metrics in
+[the OTLP catalogue](../catalogue/otlp.json). A gauge or non-monotonic
+cumulative sum becomes GAUGE. A monotonic sum becomes DERIVE for cumulative
+values and ABSOLUTE for deltas. For example, `system.cpu.time` uses the
+CPU as its index and the CPU state as its field. Stream scales seconds
+to milliseconds. No OTLP graph or Device templates ship with this receiver.
+
+Limit each batch to 512 KiB, 4,096 points and 64 accepted hosts. Success
+returns `{}`. Check `partialSuccess.rejectedDataPoints` for points that
+were skipped, including uncatalogued fields, unsupported aggregations,
+disallowed hosts and timestamps outside the Stream sample window. Split
+a batch that returns HTTP 413 before sending it again.
 
 ### MQTT
 
