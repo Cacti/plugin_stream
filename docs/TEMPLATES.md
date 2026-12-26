@@ -88,14 +88,18 @@ normalized wear attribute SSD Life Remaining. The values are the drive's own
 totals and states, stored as GAUGE, so a threshold can fire on any media
 error, reallocated or pending sector, CRC error or a failed health check. The
 raw error rates are vendor specific; on some drives they are packed counters.
+Telegraf 1.41 reports smartctl's exit status as 0 for a SATA drive whose power
+mode is ACTIVE or IDLE whatever smartctl returned, so set thresholds on the
+health check rather than the exit status for those drives.
 Each drive's model, serial number, World Wide Name and capacity are input
 fields of the SMART queries, so they show on the Create Graphs page and can
 name a drive in graph titles and thold (`|query_model|`, `|query_serial_no|`);
 a drive replaced under the same device name has them updated at the next
 re-index.
 
-smartctl and, for NVMe drives, nvme-cli must be installed, and Telegraf needs
-sudo for both:
+smartctl must be installed, and Telegraf needs sudo to run it. smartctl
+reports every NVMe value graphed here; nvme-cli is only needed for the vendor
+specific attributes that `enable_extensions` adds:
 
 ```toml
 [[inputs.smart]]

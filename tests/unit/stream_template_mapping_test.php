@@ -546,6 +546,18 @@ it('leaves out Cacti\'s Boost archive tables, which Boost creates and drops each
 
 	// An expression that does not compile leaves every index
 	expect(stream_select_data_query_indexes($rows, array('index_exclude' => '(')))->toHaveCount(4);
+
+	// Listing every index, to tell which metrics have a template, includes those left out on purpose
+	expect(stream_select_data_query_indexes($rows, $queries['Telegraf - MySQL Table I/O']['stream'], true))->toHaveCount(4);
+
+	// A slash is escaped once, whether or not the expression already escapes it
+	$paths = array(array('class' => 'x', 'class_index' => 'foo/bar', 'field' => 'f', 'tags' => '[]'), array('class' => 'x', 'class_index' => 'foo/baz', 'field' => 'f', 'tags' => '[]'));
+
+	foreach (array('^foo\/bar$', '^foo/bar$', '^foo\\\\?/bar$') as $expression) {
+		expect(stream_select_data_query_indexes($paths, array('index_exclude' => $expression)))->toBe(array('foo/baz'), $expression);
+	}
+
+	expect(stream_data_query_pattern('a\/b/c\\\\/d'))->toBe('/a\/b\/c\\\\\/d/');
 });
 
 it('lists NX-OS BGP peer statistics and address families, which report different fields, as BGP Peer indexes', function () {

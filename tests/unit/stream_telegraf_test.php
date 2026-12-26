@@ -298,6 +298,25 @@ it('keeps the tables and events of each server one Telegraf reads apart', functi
 	expect($stored)->toBe(array('db1:3306.mysql.user' => '900000', 'db2:3306.mysql.user' => '12'));
 });
 
+it('keeps tags past the stored length as valid JSON, leaving out the longest values', function () {
+	$tags = array('container_image' => 'nginx', 'container_version' => '1.27');
+
+	for ($i = 0; $i < 40; $i++) {
+		$tags['com.docker.compose.label' . $i] = str_repeat('x', 60);
+	}
+
+	$json    = json_encode($tags);
+	$bounded = stream_bounded_tags($json);
+	$decoded = json_decode($bounded, true);
+
+	expect(strlen($json))->toBeGreaterThan(STREAM_TAGS_LENGTH)
+		->and(strlen($bounded))->toBeLessThanOrEqual(STREAM_TAGS_LENGTH)
+		->and($decoded['container_image'])->toBe('nginx')
+		->and($decoded['container_version'])->toBe('1.27')
+		->and(stream_bounded_tags('{"model":"CT1000P3PSSD8"}'))->toBe('{"model":"CT1000P3PSSD8"}')
+		->and(stream_bounded_tags(str_repeat('x', STREAM_TAGS_LENGTH + 1)))->toBe('');
+});
+
 it('bounds a long index to the stored length, keeping long indexes that differ at the end apart', function () {
 	$long = str_repeat('s', 64) . '.' . str_repeat('t', 64) . '.' . str_repeat('i', 63);
 

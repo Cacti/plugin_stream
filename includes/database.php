@@ -22,6 +22,8 @@
  +-------------------------------------------------------------------------+
 */
 
+require_once(__DIR__ . '/sql.php');
+
 /*
  * The version of the schema this file creates, which must equal the version
  * in INFO.  plugin_stream_check_upgrade() only upgrades when it does, so a
@@ -423,7 +425,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'field', 'type' => 'varchar(191)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'class_index', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(255)', 'NULL' => true, 'default' => '');
+	$data['columns'][] = array('name' => 'tags', 'type' => 'varchar(' . STREAM_TAGS_LENGTH . ')', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'value', 'type' => 'varchar(40)', 'NULL' => true, 'default' => '');
 	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['columns'][] = array('name' => 'graphed', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
@@ -443,6 +445,9 @@ function stream_setup_table() {
 
 	// field is part of the primary key, so fields cut to a common prefix would overwrite each other's row
 	stream_widen_column('stream_metrics_last', 'field', 191, "varchar(191) NOT NULL DEFAULT ''");
+
+	// Data query input fields show tags, and a container's Compose labels alone pass 255 characters
+	stream_widen_column('stream_metrics_last', 'tags', STREAM_TAGS_LENGTH, 'varchar(' . STREAM_TAGS_LENGTH . ") DEFAULT ''");
 
 	// Metrics not yet looked at for graphs; a Device's graphs are created once its data arrives
 	if (!db_column_exists('stream_metrics_last', 'graphed')) {

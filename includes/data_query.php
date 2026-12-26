@@ -158,14 +158,41 @@ function stream_data_query_rows(int $host_id, array $stream, bool $indexes_only 
 		$params     = array_merge($params, $requires);
 	}
 
+	// The newest row first, whose tags win, so a drive replaced under the same name shows its own serial number
 	$rows = db_fetch_assoc_prepared("SELECT sml.class, sml.class_index, sml.field, sml.value, sml.tags
 		FROM stream_metrics_last AS sml
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sml.provider_id
-		$sql_where",
+		$sql_where
+		ORDER BY sml.last_observed DESC",
 		$params);
 
 	return is_array($rows) ? $rows : array();
+}
+
+/**
+ * Turns a regular expression written without delimiters, as in a data query
+ * XML file, into a PCRE pattern delimited by '/'.  Only slashes that are not
+ * already escaped are escaped, so both a/b and a\/b match "a/b".
+ *
+ * @param string $expression The expression.
+ *
+ * @return string The pattern.
+ */
+function stream_data_query_pattern(string $expression): string {
+	$pattern = '';
+	$escaped = false;
+
+	foreach (str_split($expression) as $char) {
+		if ($char == '/' && !$escaped) {
+			$pattern .= '\\';
+		}
+
+		$pattern .= $char;
+		$escaped  = $char == '\\' && !$escaped;
+	}
+
+	return '/' . $pattern . '/';
 }
 
 /**
@@ -184,15 +211,15 @@ function stream_data_query_rows(int $host_id, array $stream, bool $indexes_only 
  * |, for queries whose indexes are different objects reporting different
  * fields, such as the NX-OS BGP peer statistics and address families.  With
  * <requires_nonzero> on, the field must also have a value other than zero;
- * $all lists the indexes regardless, for telling which metrics a query's
- * templates would store once their index becomes active.  An index in
+ * $all lists the indexes regardless, including those <index_exclude> leaves
+ * out, for telling which metrics a query's templates would store.  An index in
  * $keep, one the Device's index cache already has, only has to report a
  * required field, so counters that a restart of the server sets back to
  * zero do not drop the indexes of existing graphs.
  *
  * @param array $rows   Rows with class, class_index, field, value and tags.
  * @param array $stream The <stream> block of the data query XML file.
- * @param bool  $all    True to ignore <requires_nonzero>.
+ * @param bool  $all    True to ignore <requires_nonzero> and <index_exclude>.
  * @param array $keep   Indexes already cached for the Device.
  *
  * @return array The distinct indexes, sorted.
@@ -207,7 +234,7 @@ function stream_select_data_query_indexes(array $rows, array $stream, bool $all 
  *
  * @param array $rows   Rows with class, class_index, field, value and tags.
  * @param array $stream The <stream> block of the data query XML file.
- * @param bool  $all    True to ignore <requires_nonzero>.
+ * @param bool  $all    True to ignore <requires_nonzero> and <index_exclude>.
  * @param array $keep   Indexes already cached for the Device.
  *
  * @return array Index => tags, sorted by index.
@@ -218,8 +245,9 @@ function stream_select_data_query_index_tags(array $rows, array $stream, bool $a
 	$match    = (string) ($stream['class_match'] ?? '');
 	$requires = array_filter(array_map('trim', explode('|', (string) ($stream['requires'] ?? ''))), 'strlen');
 	$nonzero  = !$all && cacti_sizeof($requires) && ($stream['requires_nonzero'] ?? '') == 'on';
+	// Indexes left out on purpose still count as having a template when every index is listed
 	$exclude  = (string) ($stream['index_exclude'] ?? '');
-	$exclude  = $exclude != '' ? '/' . str_replace('/', '\/', $exclude) . '/' : '';
+	$exclude  = $exclude != '' && !$all ? stream_data_query_pattern($exclude) : '';
 
 	// An invalid expression excludes nothing rather than every index
 	if ($exclude != '') {
@@ -257,7 +285,7 @@ function stream_select_data_query_index_tags(array $rows, array $stream, bool $a
 				continue;
 			}
 
-			if ($match != '' && !preg_match('/' . str_replace('/', '\/', $match) . '/', (string) ($row['class'] ?? ''))) {
+			if ($match != '' && !preg_match(stream_data_query_pattern($match), (string) ($row['class'] ?? ''))) {
 				continue;
 			}
 

@@ -504,7 +504,7 @@
    "fields": {
     "command_timeout": 0,
     "end_to_end_error": 0,
-    "exit_status": 4,
+    "exit_status": 0,
     "health_ok": true,
     "pending_sector_count": 8,
     "power_cycle_count": 1207,

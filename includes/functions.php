@@ -492,6 +492,44 @@ function stream_telegraf_catalogue_class(string $measurement, array $tags): arra
 }
 
 /**
+ * Keeps a metric's tags, a JSON object, within the stored length as valid
+ * JSON.  Cutting the text would leave it undecodable, so every tag of the
+ * index would go missing from the data query input fields; instead the
+ * longest values are left out until the rest fit.
+ *
+ * @param string $tags The tags as JSON.
+ *
+ * @return string The tags, at most STREAM_TAGS_LENGTH bytes.
+ */
+function stream_bounded_tags(string $tags): string {
+	if (strlen($tags) <= STREAM_TAGS_LENGTH) {
+		return $tags;
+	}
+
+	$decoded = json_decode($tags, true);
+
+	if (!is_array($decoded)) {
+		return '';
+	}
+
+	uasort($decoded, function ($a, $b) {
+		return strlen((string) json_encode($b)) <=> strlen((string) json_encode($a));
+	});
+
+	while (cacti_sizeof($decoded)) {
+		array_shift($decoded);
+
+		$json = (string) json_encode($decoded);
+
+		if (strlen($json) <= STREAM_TAGS_LENGTH) {
+			return $json;
+		}
+	}
+
+	return '';
+}
+
+/**
  * Keeps an index within the 191 characters that stream_metrics,
  * stream_metrics_last and Cacti's host_snmp_cache store.  A longer one,
  * such as a composite server.schema.table.index of long names, keeps its
@@ -1098,7 +1136,7 @@ function stream_store_metrics_last(array $saves): bool {
 			substr((string) ($s['class_index'] ?? ''), 0, 191),
 			// Values are cut to their column sizes, which strict SQL modes would otherwise reject
 			substr(stream_rrd_value((string) $s['value'], (string) ($s['dstype'] ?? 'gauge'), (float) ($s['scale'] ?? 1)), 0, 40),
-			substr((string) ($s['tags'] ?? ''), 0, 255),
+			stream_bounded_tags((string) ($s['tags'] ?? '')),
 			$s['date_observed'],
 		);
 

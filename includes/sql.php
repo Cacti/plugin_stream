@@ -32,6 +32,13 @@
 const STREAM_SQL_ROWS = 1000;
 
 /**
+ * The bytes a metric's tags, a JSON object, may take in stream_metrics_last.
+ * Data query input fields show tags, such as a drive's serial number or a
+ * container's image, and a container's Compose labels alone pass 255.
+ */
+const STREAM_TAGS_LENGTH = 2048;
+
+/**
  * Writes rows with multi-row statements of at most $chunk rows each.  A
  * statement that fails is written again a row at a time, so one row MySQL
  * rejects loses only itself, not the rest of its statement.
