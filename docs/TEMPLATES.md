@@ -371,8 +371,11 @@ graphs of what it reports. The `<stream>` block can also index:
   it is reported, so a server restart that zeroes the counters keeps them.
 * only instances whose index does not match an `<index_exclude>` regular
   expression, for objects a program creates and drops as it runs: the
-  MariaDB/MySQL table and index queries leave out Cacti's Boost archive
-  tables, `poller_output_boost_arch_<time>`, which Boost makes each run.
+  MariaDB/MySQL table and index queries leave out tables whose name ends
+  in a date or time stamp of six digits or more (`_[0-9]{6,}`), which stack
+  up by the thousands, such as Cacti's Boost archive tables
+  (`poller_output_boost_arch_<unix time>`) and FlowView's raw flow tables
+  (`plugin_flowview_raw_<year day hour>`).
 
 An input field whose query name is `tag:<name>` stores that tag of each
 index in the Device's index cache, as Cacti stores an SNMP query's

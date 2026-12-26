@@ -1668,9 +1668,11 @@ MYSQL_DETAIL = [
 # arrive in seconds and are stored as milliseconds, so the time graphs show seconds waited
 # per second: 1 is one thread waiting all the time.  gather_perf_events_statements' digests
 # are not graphed: Telegraf sends the 250 slowest seen in the last day, a ranking whose
-# members come and go, not a set of instances to keep graphs of.  Nor are Cacti's Boost
-# archive tables, poller_output_boost_arch_<time>, which Boost creates and drops each run.
-PFS_TABLE_EXCLUDE = r'\.poller_output_boost_arch_[0-9]+(\.|$)'
+# members come and go, not a set of instances to keep graphs of.  Nor are tables whose name
+# ends in a date or time stamp of six digits or more, which a program creates and drops as it
+# runs and which stack up by the thousands: Cacti's Boost archive tables,
+# poller_output_boost_arch_<unix time>, and FlowView's plugin_flowview_raw_<year day hour>.
+PFS_TABLE_EXCLUDE = r'_[0-9]{6,}(\.|$)'
 
 
 def pfs_query(key, name, index, index_title, graphs, requires, exclude=None):

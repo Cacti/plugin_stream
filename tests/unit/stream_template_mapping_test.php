@@ -533,25 +533,30 @@ it('lists an index of a requires_nonzero query once a required count is not zero
 	expect(stream_select_data_query_indexes($rows, $stream))->toBe(array('cacti.host', 'cacti.idle', 'cacti.poller'));
 });
 
-it('leaves out Cacti\'s Boost archive tables, which Boost creates and drops each run, from the table and index queries', function () {
+it('leaves out tables stamped with a date or time, which Boost and FlowView create by the thousands, from the table and index queries', function () {
 	$queries = stream_test_data_queries();
 	$rows    = array();
+	$kept    = array('db:3306.cacti.plugin_flowview_raw', 'db:3306.cacti.poller_output_boost', 'db:3306.cacti.poller_output_boost_arch_x', 'db:3306.cacti.weathermap_2024');
+	$stamped = array('db:3306.cacti.poller_output_boost_arch_1798246871', 'db:3306.cacti.poller_output_boost_arch_1798246871.PRIMARY',
+		'db:3306.cacti.plugin_flowview_raw_202635915', 'db:3306.cacti.plugin_flowview_raw_202635915.keycol');
 
-	foreach (array('db:3306.cacti.poller_output_boost', 'db:3306.cacti.poller_output_boost_arch_1798246871', 'db:3306.cacti.poller_output_boost_arch_1798246871.PRIMARY', 'db:3306.cacti.poller_output_boost_arch_x') as $index) {
+	foreach (array_merge($kept, $stamped) as $index) {
 		foreach (array('table_io_waits_total_fetch', 'index_io_waits_total_fetch', 'sql_lock_waits_total_read_normal') as $field) {
 			$rows[] = array('class' => 'mysql_perf_schema', 'class_index' => $index, 'field' => $field, 'value' => '5', 'tags' => '[]');
 		}
 	}
 
+	sort($kept);
+
 	foreach (array('Telegraf - MySQL Table I/O', 'Telegraf - MySQL Index I/O', 'Telegraf - MySQL Table Lock Waits') as $name) {
-		expect(stream_select_data_query_indexes($rows, $queries[$name]['stream']))->toBe(array('db:3306.cacti.poller_output_boost', 'db:3306.cacti.poller_output_boost_arch_x'), $name);
+		expect(stream_select_data_query_indexes($rows, $queries[$name]['stream']))->toBe($kept, $name);
 	}
 
 	// An expression that does not compile leaves every index
-	expect(stream_select_data_query_indexes($rows, array('index_exclude' => '(')))->toHaveCount(4);
+	expect(stream_select_data_query_indexes($rows, array('index_exclude' => '(')))->toHaveCount(8);
 
 	// Listing every index, to tell which metrics have a template, includes those left out on purpose
-	expect(stream_select_data_query_indexes($rows, $queries['Telegraf - MySQL Table I/O']['stream'], true))->toHaveCount(4);
+	expect(stream_select_data_query_indexes($rows, $queries['Telegraf - MySQL Table I/O']['stream'], true))->toHaveCount(8);
 
 	// A slash is escaped once, whether or not the expression already escapes it
 	$paths = array(array('class' => 'x', 'class_index' => 'foo/bar', 'field' => 'f', 'tags' => '[]'), array('class' => 'x', 'class_index' => 'foo/baz', 'field' => 'f', 'tags' => '[]'));
