@@ -532,6 +532,56 @@
     "wwn": "5000c500a1b2c3d4"
    },
    "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "cpuinfo_max_freq": 4700000,
+    "cpuinfo_min_freq": 800000,
+    "scaling_cur_freq": 2394112,
+    "scaling_max_freq": 4700000,
+    "scaling_min_freq": 800000
+   },
+   "name": "linux_cpu",
+   "tags": {
+    "cpu": "0",
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "cpuinfo_max_freq": 4700000,
+    "cpuinfo_min_freq": 800000,
+    "scaling_cur_freq": 3101000,
+    "scaling_max_freq": 4700000,
+    "scaling_min_freq": 800000
+   },
+   "name": "linux_cpu",
+   "tags": {
+    "cpu": "1",
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
+  },
+  {
+   "fields": {
+    "aio-max-nr": 1048576,
+    "aio-nr": 12288,
+    "dentry-age-limit": 45,
+    "dentry-nr": 318402,
+    "dentry-unused-nr": 201377,
+    "dentry-want-pages": 0,
+    "file-max": 9223372036854775807,
+    "file-nr": 7968,
+    "inode-free-nr": 994,
+    "inode-nr": 132210,
+    "inode-preshrink-nr": 0
+   },
+   "name": "linux_sysctl_fs",
+   "tags": {
+    "host": "192.0.2.50"
+   },
+   "timestamp": 1764979200
   }
  ]
 }

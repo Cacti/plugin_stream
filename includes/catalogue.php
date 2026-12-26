@@ -241,6 +241,10 @@ function stream_catalogue_validate(array $document, string $provider): array {
 			$errors[] = "$label restart must name a class, a field and a tag";
 		}
 
+		if (isset($class['store_as']) && (!is_string($class['store_as']['class'] ?? null) || $class['store_as']['class'] === '' || !is_string($class['store_as']['field_prefix'] ?? null))) {
+			$errors[] = "$label store_as must name a class and a field_prefix";
+		}
+
 		if (isset($class['filter']) && (!is_string($class['filter']['tag'] ?? null) || $class['filter']['tag'] === '' || !is_string($class['filter']['value'] ?? null))) {
 			$errors[] = "$label filter must name a tag and a value";
 		}

@@ -2,7 +2,7 @@
   "_comment": [
     "Curated corrections applied by contrib/catalogue/build_telegraf.py.",
     "plugins.<plugin>: category, popular, counter_type (the type used for cumulative fields: COUNTER for kernel/hardware totals, DERIVE for application totals), rename_measurements, skip_measurements, merge_into (fold every parsed measurement into one), strip_field_prefix (regex removed from field names), curated (catalogue a plugin the builder otherwise skips because its fields come from configuration, such as win_perf_counters, from the measurements listed here).",
-    "plugins.<plugin>.measurements.<measurement or *>: index (a tag, or several separated by commas whose values present on a row are joined with . into its index), field_prefix (tags whose values, followed by _, prefix the field names of a row, for measurements whose rows send the same field names), restart ({class, field, tag}: the class and field that report the uptime of the server a row is from, and the tag naming that server, so the first sample of a counter after a restart is stored as unknown instead of a rate across it), tags, description, filter ({tag, value}: keep only the rows whose tag has that value, such as Docker's cpu-total row), drop_fields, patterns (ordered list of {match, type, unit, min, max, drop}; the first match wins) and fields.<field> {type, unit, min, max, ds_name, value_type, description, scale, drop}. Fields named here that the README does not list are added. Float COUNTER/DERIVE fields get scale and the stored unit from SCALES in the builder; an explicit scale (in a field or pattern) wins and keeps the given unit, scale 1 marks floats that are always whole numbers.",
+    "plugins.<plugin>.measurements.<measurement or *>: index (a tag, or several separated by commas whose values present on a row are joined with . into its index), field_prefix (tags whose values, followed by _, prefix the field names of a row, for measurements whose rows send the same field names), store_as ({class, field_prefix}: store the fields of a row that the target class catalogues as field_prefix<name> in that class instead, such as MySQL variables beside the status values they limit), restart ({class, field, tag}: the class and field that report the uptime of the server a row is from, and the tag naming that server, so the first sample of a counter after a restart is stored as unknown instead of a rate across it), tags, description, filter ({tag, value}: keep only the rows whose tag has that value, such as Docker's cpu-total row), drop_fields, patterns (ordered list of {match, type, unit, min, max, drop}; the first match wins) and fields.<field> {type, unit, min, max, ds_name, value_type, description, scale, drop}. Fields named here that the README does not list are added. Float COUNTER/DERIVE fields get scale and the stored unit from SCALES in the builder; an explicit scale (in a field or pattern) wins and keeps the given unit, scale 1 marks floats that are always whole numbers.",
     "Types were checked against the README and the plugin source (plugins/inputs/<name>/*.go) of the catalogued release: system wide values read from /proc, sysfs or hardware registers that only grow are COUNTER; totals kept by an application, process, container or guest that restart at zero are DERIVE with min 0; everything Telegraf computes per interval (rates, percentages, per-second averages) is GAUGE."
   ],
   "notes": [
@@ -496,6 +496,12 @@
             {"match": ".", "type": "GAUGE"}
           ],
           "fields": {
+            "variable_max_connections": {"value_type": "integer", "type": "GAUGE", "min": 0, "unit": "connections", "ds_name": "var_max_conn", "description": "SHOW GLOBAL VARIABLES: Most client connections allowed (max_connections)"},
+            "variable_open_files_limit": {"value_type": "integer", "type": "GAUGE", "min": 0, "ds_name": "var_open_files_lim", "description": "SHOW GLOBAL VARIABLES: File descriptors the server may open (open_files_limit)"},
+            "variable_table_open_cache": {"value_type": "integer", "type": "GAUGE", "min": 0, "ds_name": "var_tbl_open_cache", "description": "SHOW GLOBAL VARIABLES: Open tables kept in the table cache (table_open_cache)"},
+            "variable_table_definition_cache": {"value_type": "integer", "type": "GAUGE", "min": 0, "ds_name": "var_tbl_def_cache", "description": "SHOW GLOBAL VARIABLES: Table definitions kept in the definition cache (table_definition_cache)"},
+            "variable_thread_cache_size": {"value_type": "integer", "type": "GAUGE", "min": 0, "ds_name": "var_thread_cache", "description": "SHOW GLOBAL VARIABLES: Threads kept for reuse (thread_cache_size)"},
+            "variable_innodb_buffer_pool_size": {"value_type": "integer", "type": "GAUGE", "min": 0, "unit": "bytes", "ds_name": "var_bp_size", "description": "SHOW GLOBAL VARIABLES: InnoDB buffer pool size (innodb_buffer_pool_size)"},
             "aborted_clients": {"value_type": "integer", "description": "Connections aborted because the client died"},
             "aborted_connects": {"value_type": "integer", "description": "Failed attempts to connect"},
             "access_denied_errors": {"value_type": "integer", "description": "Connections and statements refused for missing privileges (MariaDB)"},
@@ -1197,6 +1203,20 @@
             "wsrep_ready": {"value_type": "integer", "min": 0},
             "wsrep_rollbacker_thread_count": {"value_type": "integer", "min": 0},
             "wsrep_thread_count": {"value_type": "integer", "min": 0}
+          }
+        },
+        "mysql_variables": {
+          "index": "server",
+          "store_as": {"class": "mysql", "field_prefix": "variable_"},
+          "description": "SHOW GLOBAL VARIABLES, gathered only when interval_slow is set (Telegraf 1.41); a value catalogued in the mysql class as variable_<name> is stored there, beside the status values it limits",
+          "patterns": [{"match": ".", "type": "GAUGE", "min": 0}],
+          "fields": {
+            "max_connections": {"value_type": "integer", "unit": "connections", "description": "Most client connections allowed (max_connections)"},
+            "open_files_limit": {"value_type": "integer", "description": "File descriptors the server may open (open_files_limit)"},
+            "table_open_cache": {"value_type": "integer", "description": "Open tables kept in the table cache (table_open_cache)"},
+            "table_definition_cache": {"value_type": "integer", "description": "Table definitions kept in the definition cache (table_definition_cache)"},
+            "thread_cache_size": {"value_type": "integer", "description": "Threads kept for reuse (thread_cache_size)"},
+            "innodb_buffer_pool_size": {"value_type": "integer", "unit": "bytes", "description": "InnoDB buffer pool size (innodb_buffer_pool_size)"}
           }
         },
         "mysql_process_list": {

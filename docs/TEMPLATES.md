@@ -36,7 +36,7 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 
 | Device Template | Device Class | Graphs |
 |-----------------|--------------|--------|
-| Telegraf Linux Host | Linux Related | Memory, Swap, Load Average, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections; per CPU, mount point, disk and interface: CPU Utilization, Disk Space, Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops; per drive with the smart input: SMART Drive Health, Temperature, Power On Hours and Power Cycles, NVMe Health and Wear, Errors and Warnings and Time Over Temperature, SATA Sector Health, Interface and Command Errors and Raw Error Rates, SSD Life Remaining |
+| Telegraf Linux Host | Linux Related | Memory, Memory Commit (committed against the commit limit), Memory Detail, Kernel Slab Memory, Swap, Load Average, CPU Count (logical and physical), Uptime, Logged in Users, Processes, Context Switches and Interrupts, Process Forks, TCP Connections, Open File Handles, Asynchronous I/O Requests (against aio-max-nr), Kernel Inode and Dentry Cache; per CPU, mount point, disk and interface: CPU Utilization, CPU Frequency (against the hardware and governor bounds), Disk Space, Disk Space Used (space and inodes percent), Disk Inodes, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops; per drive with the smart input: SMART Drive Health, Temperature, Power On Hours and Power Cycles, NVMe Health and Wear, Errors and Warnings and Time Over Temperature, SATA Sector Health, Interface and Command Errors and Raw Error Rates, SSD Life Remaining |
 | Telegraf Windows Host | Windows Related | Memory, Paging Activity, Context Switches and System Calls, Processor Queue Length; per processor, volume, disk, adapter and paging file: CPU Utilization, Volume Free Space, Volume Busy Time, Disk Throughput, Disk Operations, Disk Queue Length, Interface Traffic, Packets, Errors and Discards, Paging File Usage |
 | Telegraf MariaDB/MySQL Server | Database Related | Everything Telegraf Linux Host has; per server: MySQL Connections, Connection Attempts, Thread Cache, Select Types, Sorts, Temporary Objects, Table Locks, Read, Write and Transaction Handlers, Transactions, Other Write Commands, Prepared Statements, Open Files and Tables, File and Table Openings, Table Open Cache, InnoDB Buffer Pool Data, Page Activity, Read Ahead and Free Page Waits, Data Throughput, Data Operations, Redo Log Written, Redo Log Operations, Pending I/O, History List Length, Deadlocks and Lock Timeouts, Row Lock Waits, Row Lock Time, MyISAM Key Cache; when reported: InnoDB Row Operations and Checkpoint Age (MySQL), InnoDB Checkpoint Age, Memory Used and Aria Page Cache (MariaDB), Replication Lag, Galera Cluster Size, Queues and Flow Control; detail graphs per subject: Queries, Rows Read and Sent, Optimizer Activity, Triggers, Events and Views, Prepared Statement Activity, Schema, Administrative and Show Commands by kind, Accounts and Privileges, Temporary Table, Index Condition Pushdown, Multi-Range Read and Other Handlers, Connection Errors, Thread Pool, Delayed Inserts, Uptime, Query, Busy and CPU Time, Temporary Space, File Syncs, Binary Log Written, Disk Use, Cache and Group Commits, Connected Replicas, Semi-Sync Replication, TLS Handshakes and Session Cache, Query Cache, MyISAM and Aria Cache Blocks, InnoDB History List Length, Deadlocks and Row Lock Waits from SHOW STATUS, Read Write Transactions, Doublewrite Buffer, Buffer Pool Pages, Page Flushing and LRU, Adaptive Hash Index, Log Sequence Number Rates, Asynchronous I/O, Online DDL, Page Compression, Encryption, Performance Schema Lost Instruments, MariaDB Feature Usage, Replica Health, Galera Node State, InnoDB LRU Batches, Activity Count and Cached Undo Slots; when reported: InnoDB Change Buffer and MyRocks; per active table, index and performance_schema instrument: Table I/O and Wait Time, Table Lock Waits and Wait Time, Index I/O and Wait Time, Wait Events and Wait Event Time, File I/O Operations, Bytes and Wait Time |
 | collectd Linux Host | Linux Related | Load Average, Memory, Swap, Swap I/O, Processes, Process Forks, Logged in Users, Available Entropy, Context Switches; per CPU, filesystem, disk and interface: CPU Usage, Filesystem Usage, Disk Throughput, Disk Operations, Disk Utilization, Interface Traffic, Packets, Errors and Drops |
@@ -148,7 +148,20 @@ GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
   # gather_replica_status = true
   ## Older MySQL and MariaDB: SHOW SLAVE STATUS instead
   # gather_slave_status = true
+  ## SHOW GLOBAL VARIABLES, for the Configured Limits graphs; Telegraf 1.41
+  ## gathers the variables only when interval_slow is set, at most that often
+  interval_slow = "1s"
 ```
+
+The MySQL Configured Limits graphs draw usage against the limit the server
+is configured with: Connections and max_connections, Open Files and
+open_files_limit, the table caches and table_open_cache and
+table_definition_cache, the Thread Cache and thread_cache_size, and the
+InnoDB Buffer Pool data and innodb_buffer_pool_size. Telegraf sends the
+variables as mysql_variables; the plugin stores those six in the mysql
+class as variable_<name>, beside the status values, and the rest as they
+arrive. An interval_slow longer than the agent interval leaves gaps in the
+limit lines, as Boost stores the other samples without them.
 
 * MariaDB and MySQL report different status variables, and a graph is only
   made once one of its values arrives, so each server gets the graphs of its

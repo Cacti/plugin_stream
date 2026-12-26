@@ -1280,6 +1280,24 @@
     "events_statements_no_index_used_total": 0.0
    },
    "timestamp": 1796500000
+  },
+  {
+   "name": "mysql_variables",
+   "tags": {
+    "server": "127.0.0.1:3306",
+    "host": "192.0.2.80"
+   },
+   "timestamp": 1796500000,
+   "fields": {
+    "max_connections": 151,
+    "open_files_limit": 32768,
+    "table_open_cache": 2000,
+    "table_definition_cache": 400,
+    "thread_cache_size": 151,
+    "innodb_buffer_pool_size": 8589934592,
+    "max_allowed_packet": 16777216,
+    "version_comment": "MariaDB Server"
+   }
   }
  ]
 }

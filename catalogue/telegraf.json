@@ -52298,6 +52298,68 @@
           "inferred": false
         },
         {
+          "field": "variable_innodb_buffer_pool_size",
+          "ds_name": "var_bp_size",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: InnoDB buffer pool size (innodb_buffer_pool_size)",
+          "inferred": false
+        },
+        {
+          "field": "variable_max_connections",
+          "ds_name": "var_max_conn",
+          "type": "GAUGE",
+          "unit": "connections",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: Most client connections allowed (max_connections)",
+          "inferred": false
+        },
+        {
+          "field": "variable_open_files_limit",
+          "ds_name": "var_open_files_lim",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: File descriptors the server may open (open_files_limit)",
+          "inferred": false
+        },
+        {
+          "field": "variable_table_definition_cache",
+          "ds_name": "var_tbl_def_cache",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: Table definitions kept in the definition cache (table_definition_cache)",
+          "inferred": false
+        },
+        {
+          "field": "variable_table_open_cache",
+          "ds_name": "var_tbl_open_cache",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: Open tables kept in the table cache (table_open_cache)",
+          "inferred": false
+        },
+        {
+          "field": "variable_thread_cache_size",
+          "ds_name": "var_thread_cache",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "SHOW GLOBAL VARIABLES: Threads kept for reuse (thread_cache_size)",
+          "inferred": false
+        },
+        {
           "field": "wsrep",
           "ds_name": "wsrep",
           "type": "GAUGE",
@@ -53653,6 +53715,88 @@
         "class": "mysql",
         "field": "uptime",
         "tag": "server"
+      }
+    },
+    {
+      "class": "mysql_variables",
+      "plugin": "mysql",
+      "category": "Databases",
+      "description": "SHOW GLOBAL VARIABLES, gathered only when interval_slow is set (Telegraf 1.41); a value catalogued in the mysql class as variable_<name> is stored there, beside the status values it limits",
+      "index": "server",
+      "tags": [
+        "server"
+      ],
+      "popular": true,
+      "references": [
+        "https://github.com/influxdata/telegraf/blob/v1.40.4/plugins/inputs/mysql/README.md"
+      ],
+      "fields": [
+        {
+          "field": "innodb_buffer_pool_size",
+          "ds_name": "innodb_buf_pool_sz",
+          "type": "GAUGE",
+          "unit": "bytes",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "InnoDB buffer pool size (innodb_buffer_pool_size)",
+          "inferred": false
+        },
+        {
+          "field": "max_connections",
+          "ds_name": "max_connections",
+          "type": "GAUGE",
+          "unit": "connections",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Most client connections allowed (max_connections)",
+          "inferred": false
+        },
+        {
+          "field": "open_files_limit",
+          "ds_name": "open_files_limit",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "File descriptors the server may open (open_files_limit)",
+          "inferred": false
+        },
+        {
+          "field": "table_definition_cache",
+          "ds_name": "table_definition_c",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Table definitions kept in the definition cache (table_definition_cache)",
+          "inferred": false
+        },
+        {
+          "field": "table_open_cache",
+          "ds_name": "table_open_cache",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Open tables kept in the table cache (table_open_cache)",
+          "inferred": false
+        },
+        {
+          "field": "thread_cache_size",
+          "ds_name": "thread_cache_size",
+          "type": "GAUGE",
+          "value_type": "integer",
+          "min": 0,
+          "max": null,
+          "description": "Threads kept for reuse (thread_cache_size)",
+          "inferred": false
+        }
+      ],
+      "store_as": {
+        "class": "mysql",
+        "field_prefix": "variable_"
       }
     },
     {

@@ -363,6 +363,36 @@ DEVICES = [
 					stack('tcp_close_wait', C['dorange'], 'Close Wait'), stack('tcp_syn_sent', C['purple'], 'SYN Sent'),
 					stack('tcp_syn_recv', C['red'], 'SYN Received'), line1('tcp_listen', C['blue'], 'Listening'),
 					line1('udp_socket', C['slate'], 'UDP Sockets')]}]},
+			# Data templates of their own beside Memory and System, so the data sources made from those keep their RRD files
+			{'key': 'mem_detail', 'name': 'Memory Detail', 'class': 'mem',
+				'fields': ['committed_as', 'commit_limit', 'active', 'inactive', 'dirty', 'write_back', 'mapped', 'shared', 'page_tables',
+					'swap_cached', 'sreclaimable', 'sunreclaim'],
+				'graphs': [
+					{'key': 'mem_commit', 'name': 'Memory Commit', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+						area('committed_as', C['blue'], 'Committed'), line2('commit_limit', C['red'], 'Commit Limit')]},
+					{'key': 'mem_detail', 'name': 'Memory Detail', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+						line2('active', C['blue'], 'Active'), line2('inactive', C['teal'], 'Inactive'), line1('mapped', C['green'], 'Mapped'),
+						line1('shared', C['purple'], 'Shared'), line1('page_tables', C['slate'], 'Page Tables'), line1('swap_cached', C['pink'], 'Swap Cached'),
+						line1('dirty', C['dorange'], 'Dirty'), line1('write_back', C['red'], 'Writeback')]},
+					{'key': 'mem_slab', 'name': 'Kernel Slab Memory', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+						area('sreclaimable', C['green'], 'Reclaimable'), stack('sunreclaim', C['dorange'], 'Unreclaimable')]}]},
+			{'key': 'system_detail', 'name': 'System Detail', 'class': 'system', 'fields': ['uptime', 'n_cpus', 'n_physical_cpus'],
+				'graphs': [
+					{'key': 'uptime', 'name': 'Uptime', 'gclass': 'system', 'label': 'days', 'items': [
+						area('uptime', C['teal'], 'Uptime', CDEF_DAYS)]},
+					{'key': 'cpu_count', 'name': 'CPU Count', 'gclass': 'system', 'label': 'CPUs', 'items': [
+						area('n_cpus', C['blue'], 'Logical CPUs'), line2('n_physical_cpus', C['dorange'], 'Physical Cores')]}]},
+			# file-max is not graphed: Linux reports it as 2^63-1 unless it is limited
+			{'key': 'sysctl_fs', 'name': 'File System Handles', 'class': 'linux_sysctl_fs',
+				'fields': ['file-nr', 'aio-nr', 'aio-max-nr', 'inode-nr', 'inode-free-nr', 'dentry-nr', 'dentry-unused-nr'],
+				'graphs': [
+					{'key': 'file_handles', 'name': 'Open File Handles', 'gclass': 'system', 'label': 'handles', 'items': [
+						area('file-nr', C['blue'], 'Allocated')]},
+					{'key': 'aio_requests', 'name': 'Asynchronous I/O Requests', 'gclass': 'system', 'label': 'requests', 'items': [
+						area('aio-nr', C['green'], 'In Use'), line2('aio-max-nr', C['red'], 'Limit (aio-max-nr)')]},
+					{'key': 'vfs_cache', 'name': 'Kernel Inode and Dentry Cache', 'gclass': 'system', 'label': 'entries', 'items': [
+						line2('inode-nr', C['blue'], 'Inodes'), line1('inode-free-nr', C['teal'], 'Free Inodes'),
+						line2('dentry-nr', C['dorange'], 'Dentries'), line1('dentry-unused-nr', C['yellow'], 'Unused Dentries')]}]},
 		],
 		'queries': [
 			{'key': 'cpu', 'name': 'CPU', 'class': 'cpu', 'index': 'cpu', 'index_title': 'CPU',
@@ -399,6 +429,21 @@ DEVICES = [
 					{'key': 'net_errors', 'name': 'Interface Errors and Drops', 'gclass': 'net', 'label': 'per second', 'items': [
 						line2('err_in', C['red'], 'Errors In'), line2('err_out', C['dorange'], 'Errors Out'),
 						line1('drop_in', C['purple'], 'Drops In'), line1('drop_out', C['pink'], 'Drops Out')]}]},
+			# Percentages a threshold can use whatever the size of the file system; a query of its own beside Disk Space
+			{'key': 'disk_used', 'name': 'Disk Space Used Percent', 'class': 'disk', 'index': 'path', 'index_title': 'Mount Point',
+				'inputs': [('device', 'Device', 'tag:device'), ('fstype', 'File System', 'tag:fstype'), ('label', 'Label', 'tag:label')],
+				'fields': ['used_percent', 'inodes_used_percent'],
+				'graphs': [{'key': 'disk_used', 'name': 'Disk Space Used', 'gclass': 'disk', 'label': 'percent', 'upper': 100, 'items': [
+					area('used_percent', C['blue'], 'Space Used'), line2('inodes_used_percent', C['purple'], 'Inodes Used')]}]},
+			# linux_cpu reports kilohertz; the hardware and governor bounds frame the current frequency
+			{'key': 'cpufreq', 'name': 'CPU Frequency', 'class': 'linux_cpu', 'index': 'cpu', 'index_title': 'CPU',
+				'fields': ['scaling_cur_freq', 'scaling_min_freq', 'scaling_max_freq', 'cpuinfo_min_freq', 'cpuinfo_max_freq'],
+				'graphs': [{'key': 'cpufreq', 'name': 'CPU Frequency', 'gclass': 'cpu', 'label': 'MHz', 'items': [
+					area('scaling_cur_freq', C['blue'], 'Current', CDEF_THOUSANDTHS),
+					line1('scaling_min_freq', C['teal'], 'Governor Minimum', CDEF_THOUSANDTHS),
+					line1('scaling_max_freq', C['dorange'], 'Governor Maximum', CDEF_THOUSANDTHS),
+					line2('cpuinfo_min_freq', C['green'], 'Hardware Minimum', CDEF_THOUSANDTHS),
+					line2('cpuinfo_max_freq', C['red'], 'Hardware Maximum', CDEF_THOUSANDTHS)]}]},
 		] + SMART_QUERIES,
 	},
 	{
@@ -1684,6 +1729,29 @@ MYSQL_PERF_SCHEMA = [
 ]
 
 
+# The configured limits, from SHOW GLOBAL VARIABLES, beside the usage they bound.  Telegraf 1.41
+# only gathers the variables when interval_slow is set; the plugin stores the ones the mysql class
+# catalogues as variable_<name> in that class (store_as), so a graph can draw both.
+MYSQL_LIMITS = [
+	mysql_detail('mysql_limits', 'MySQL Configured Limits', 'mysql', [
+		mysql_graph('mysql_limit_connections', 'MySQL Connections and max_connections', 'connections', [
+			area('threads_connected', C['blue'], 'Connected'), line2('max_used_connections', C['dorange'], 'Most Used Since Start'),
+			line2('variable_max_connections', C['red'], 'max_connections')]),
+		mysql_graph('mysql_limit_files', 'MySQL Open Files and open_files_limit', 'files', [
+			area('open_files', C['blue'], 'Open Files'), line2('variable_open_files_limit', C['red'], 'open_files_limit')]),
+		mysql_graph('mysql_limit_tables', 'MySQL Table Caches and Their Sizes', 'tables', [
+			area('open_tables', C['blue'], 'Open Tables'), line2('variable_table_open_cache', C['red'], 'table_open_cache'),
+			line2('open_table_definitions', C['green'], 'Open Table Definitions'),
+			line1('variable_table_definition_cache', C['dorange'], 'table_definition_cache')]),
+		mysql_graph('mysql_limit_threads', 'MySQL Thread Cache and thread_cache_size', 'threads', [
+			area('threads_cached', C['teal'], 'Cached Threads'), line2('variable_thread_cache_size', C['red'], 'thread_cache_size')]),
+		mysql_graph('mysql_limit_buffer_pool', 'MySQL InnoDB Buffer Pool Data and innodb_buffer_pool_size', 'bytes', [
+			area('innodb_buffer_pool_bytes_data', C['blue'], 'Data'), line2('variable_innodb_buffer_pool_size', C['red'], 'innodb_buffer_pool_size')],
+			base=1024)],
+		requires='variable_max_connections'),
+]
+
+
 DEVICES.append({
 	'key': 'telegraf_mysql', 'name': 'Telegraf MariaDB/MySQL Server', 'class': 'database', 'provider': 'telegraf', 'prefix': 'Telegraf',
 	'include': ['telegraf_linux'], 'apps': True,
@@ -1832,7 +1900,7 @@ DEVICES.append({
 			mysql_graph('mariadb_aria_cache', 'MariaDB Aria Page Cache', 'pages per second', [
 				area('aria_pagecache_read_requests', C['green'], 'Read Requests'), line2('aria_pagecache_reads', C['red'], 'Disk Reads'),
 				line1('aria_pagecache_write_requests', C['blue'], 'Write Requests'), line1('aria_pagecache_writes', C['dorange'], 'Disk Writes')])]),
-	] + MYSQL_DETAIL + MYSQL_PERF_SCHEMA,
+	] + MYSQL_DETAIL + MYSQL_PERF_SCHEMA + MYSQL_LIMITS,
 })
 
 

@@ -297,7 +297,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(153);
+	expect($queries)->toHaveCount(156);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
@@ -378,6 +378,9 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 		'Telegraf - SMART SATA Drive Errors'   => array('sda', 'sdb'),
 		'Telegraf - SMART Raw Error Rates'     => array('sda', 'sdb'),
 		'Telegraf - SMART SSD Life'            => array('sda'),
+		'Telegraf - Disk Space Used Percent'   => array('/', '/dev', '/home', '/mnt', '/net'),
+		'Telegraf - CPU Frequency'             => array('0', '1'),
+		'Telegraf - MySQL Configured Limits'   => array('127.0.0.1:3306'),
 		'Telegraf - Nginx'                     => array('localhost'),
 		'Telegraf - MySQL'                     => array('127.0.0.1:3306'),
 		'Telegraf - MySQL Connections'         => array('127.0.0.1:3306'),
@@ -660,7 +663,7 @@ it('makes the MariaDB/MySQL Server template carry the Linux host and application
 
 	expect(array_diff(explode('|', (string) $linux->graph_templates), $graphs))->toBe(array())
 		->and(array_diff(explode('|', (string) $linux->data_queries), $queries))->toBe(array())
-		->and($queries)->toHaveCount(count(explode('|', (string) $linux->data_queries)) + 44);
+		->and($queries)->toHaveCount(count(explode('|', (string) $linux->data_queries)) + 45);
 });
 
 it('lists for each IoT device only the instances of the readings it sends', function () {

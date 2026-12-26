@@ -277,6 +277,23 @@ it('marks the counter samples that span a restart of their server, and only thos
 	$GLOBALS['__test_db_routes'] = array();
 });
 
+it('stores the MySQL variables the mysql class catalogues beside its status values, and the others as they arrive', function () {
+	$payload = json_encode(array(
+		array('name' => 'mysql_variables', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306'),
+			'fields' => array('max_connections' => 151, 'max_allowed_packet' => 16777216, 'version_comment' => 'MariaDB Server'), 'timestamp' => 1764979200),
+	));
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	$rows = stream_test_stored_metrics();
+
+	expect(array_keys($rows))->toEqualCanonicalizing(array('mysql.variable_max_connections', 'mysql_variables.max_allowed_packet'))
+		->and($rows['mysql.variable_max_connections']['class_index'])->toBe('db1:3306')
+		->and($rows['mysql.variable_max_connections']['value'])->toBe('151')
+		->and($rows['mysql.variable_max_connections']['dstype'])->toBe('gauge')
+		->and($rows['mysql_variables.max_allowed_packet']['class_index'])->toBe('db1:3306');
+});
+
 it('keeps the tables and events of each server one Telegraf reads apart', function () {
 	$payload = json_encode(array(
 		array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306', 'schema' => 'mysql', 'name' => 'user'), 'fields' => array('table_io_waits_total_fetch' => 900000.0), 'timestamp' => 1764979200),

@@ -407,6 +407,10 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 
 		$prefix = stream_telegraf_field_prefix($class, $tags, $catalogue);
 
+		// Fields another class catalogues under a prefix, such as MySQL variables as mysql's variable_<name>, are stored there
+		$store_as = stream_catalogue_class($catalogue, $class)['store_as'] ?? null;
+		$store_as = is_array($store_as) && ($store_as['class'] ?? '') !== '' ? $store_as : null;
+
 		$time = stream_normalize_timestamp($json['timestamp'] ?? time());
 
 		$save = array(
@@ -431,6 +435,18 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 
 			$name  = $prefix . $name;
 			$entry = stream_catalogue_field($catalogue, $class, (string) $name);
+
+			$save['class'] = $class;
+
+			if ($store_as !== null) {
+				$stored = stream_catalogue_field($catalogue, (string) $store_as['class'], (string) ($store_as['field_prefix'] ?? '') . $name);
+
+				if (cacti_sizeof($stored)) {
+					$save['class'] = (string) $store_as['class'];
+					$name          = (string) ($store_as['field_prefix'] ?? '') . $name;
+					$entry         = $stored;
+				}
+			}
 
 			$save['field']  = (string) $name;
 			$save['value']  = $value;
