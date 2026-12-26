@@ -1204,9 +1204,9 @@
           }
         },
         "mysql_perf_schema": {
-          "index": "schema,name,table,index,event_name,digest",
+          "index": "server,schema,name,table,index,event_name,digest",
           "field_prefix": ["perf_query", "mode"],
-          "description": "performance_schema summaries; one row per table (schema.table), index (schema.table.index), wait or file event (event_name) or statement digest (schema.digest), all cumulative since the server started.  Lock wait rows carry their perf_query and file rows their mode in the field name; *_seconds_total fields arrive in seconds (the README says milliseconds; the source divides picoseconds by 1e12)",
+          "description": "performance_schema summaries; one row per table (server.schema.table), index (server.schema.table.index), wait or file event (server.event_name) or statement digest (server.schema.digest) of each server Telegraf reads, all cumulative since the server started.  Lock wait rows carry their perf_query and file rows their mode in the field name; *_seconds_total fields arrive in seconds (the README says milliseconds; the source divides picoseconds by 1e12)",
           "patterns": [{"match": ".", "type": "DERIVE", "min": 0}],
           "fields": {
             "table_io_waits_total_fetch": {"value_type": "float", "scale": 1, "description": "Rows the table I/O waits counted for fetch operations"},

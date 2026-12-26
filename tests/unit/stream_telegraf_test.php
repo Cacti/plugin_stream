@@ -193,14 +193,47 @@ it('indexes mysql_perf_schema rows by every tag that tells them apart and names 
 
 	$rows = stream_test_stored_metrics();
 
-	expect($rows['mysql_perf_schema.table_io_waits_total_fetch']['class_index'])->toBe('cacti.host')
-		->and($rows['mysql_perf_schema.table_io_waits_total_fetch']['tags'])->toBe('{"server":"127.0.0.1:3306"}')
-		->and($rows['mysql_perf_schema.index_io_waits_total_fetch']['class_index'])->toBe('cacti.host.PRIMARY')
+	expect($rows['mysql_perf_schema.table_io_waits_total_fetch']['class_index'])->toBe('127.0.0.1:3306.cacti.host')
+		->and($rows['mysql_perf_schema.table_io_waits_total_fetch']['tags'])->toBe('[]')
+		->and($rows['mysql_perf_schema.index_io_waits_total_fetch']['class_index'])->toBe('127.0.0.1:3306.cacti.host.PRIMARY')
 		// A lock wait time is a field of its own, stored in milliseconds, of the table the I/O rows use
-		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['class_index'])->toBe('cacti.host')
+		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['class_index'])->toBe('127.0.0.1:3306.cacti.host')
 		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['dstype'])->toBe('derive')
 		->and($rows['mysql_perf_schema.sql_lock_waits_seconds_total_read_normal']['value'])->toBe('1500')
 		->and($rows['mysql_perf_schema.external_lock_waits_total_read']['value'])->toBe('3')
-		->and($rows['mysql_perf_schema.write_file_events_bytes_totals']['class_index'])->toBe('wait/io/file/sql/binlog')
-		->and($rows['mysql_perf_schema.write_file_events_bytes_totals']['tags'])->toBe('{"server":"127.0.0.1:3306"}');
+		->and($rows['mysql_perf_schema.write_file_events_bytes_totals']['class_index'])->toBe('127.0.0.1:3306.wait/io/file/sql/binlog')
+		->and($rows['mysql_perf_schema.write_file_events_bytes_totals']['tags'])->toBe('[]');
+});
+
+it('keeps the tables and events of each server one Telegraf reads apart', function () {
+	$payload = json_encode(array(
+		array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => 'db1:3306', 'schema' => 'mysql', 'name' => 'user'), 'fields' => array('table_io_waits_total_fetch' => 900000.0), 'timestamp' => 1764979200),
+		array('name' => 'mysql_perf_schema', 'tags' => array('host' => '192.0.2.10', 'server' => 'db2:3306', 'schema' => 'mysql', 'name' => 'user'), 'fields' => array('table_io_waits_total_fetch' => 12.0), 'timestamp' => 1764979200),
+	));
+
+	process_telegraf($payload, '198.51.100.1', 2, 1);
+
+	$stored = array();
+
+	foreach ($GLOBALS['__test_db_calls'] as $call) {
+		if ($call['fn'] === 'db_execute_prepared' && strpos($call['sql'], 'INSERT INTO stream_metrics_last') === 0) {
+			foreach (array_chunk($call['params'], 12) as $values) {
+				$stored[$values[8]] = $values[9];
+			}
+		}
+	}
+
+	expect($stored)->toBe(array('db1:3306.mysql.user' => '900000', 'db2:3306.mysql.user' => '12'));
+});
+
+it('bounds a long index to the stored length, keeping long indexes that differ at the end apart', function () {
+	$long = str_repeat('s', 64) . '.' . str_repeat('t', 64) . '.' . str_repeat('i', 63);
+
+	expect(stream_bounded_index('127.0.0.1:3306.cacti.host'))->toBe('127.0.0.1:3306.cacti.host')
+		->and(strlen(stream_bounded_index('db:3306.' . $long . 'a')))->toBe(191)
+		->and(stream_bounded_index('db:3306.' . $long . 'a'))->not->toBe(stream_bounded_index('db:3306.' . $long . 'b'))
+		->and(stream_bounded_index('db:3306.' . $long . 'a'))->toStartWith('db:3306.' . str_repeat('s', 64));
+
+	// A cut never splits a multi-byte character
+	expect(mb_check_encoding(stream_bounded_index(str_repeat('é', 120)), 'UTF-8'))->toBeTrue();
 });

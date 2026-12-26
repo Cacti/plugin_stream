@@ -892,6 +892,24 @@ it('writes only the template states that changed', function () {
 	));
 });
 
+it('adds a requires_nonzero query to the Device while all its indexes are idle, so the re-index finds the first to become active', function () {
+	stream_cache_set('graph_templates', 'queries', array(77 => array('provider' => 'telegraf', 'class' => 'mysql_perf_schema',
+		'requires' => 'table_io_waits_total_fetch', 'requires_nonzero' => 'on')), 300);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT DISTINCT snmp_index\s+FROM host_snmp_cache/', array()),
+		array('/FROM snmp_query_graph/', array()),
+	);
+
+	$rows = array(array('provider' => 'telegraf', 'class' => 'mysql_perf_schema', 'class_index' => 'db:3306.cacti.host', 'field' => 'table_io_waits_total_fetch', 'value' => '0', 'tags' => '[]'));
+
+	expect(stream_graph_query_graphs(910, $rows, array(), false))->toBe(0);
+	expect(stream_flow_writes('/INSERT IGNORE INTO host_snmp_query/'))->toHaveCount(1);
+	expect($GLOBALS['__flow_calls']['run_data_query'] ?? array())->toBe(array());
+
+	stream_cache_reset();
+});
+
 it('reads only the required fields of a Stream data query when it only needs its indexes', function () {
 	$reads = array();
 

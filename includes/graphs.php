@@ -558,18 +558,19 @@ function stream_graph_query_graphs(int $host_id, array $rows, array $received, b
 		}
 
 		$query_rows = stream_graph_query_rows($rows, $stream);
-		$indexes    = stream_select_data_query_indexes($query_rows, $stream);
+		$nonzero    = ($stream['requires_nonzero'] ?? '') == 'on';
+		$keep       = $nonzero ? stream_data_query_cached_indexes($host_id, $snmp_query_id) : array();
+		$indexes    = stream_select_data_query_indexes($query_rows, $stream, false, $keep);
 
 		// Indexes still idle under <requires_nonzero> get no graphs, but their metrics have a template waiting
-		$idle = ($stream['requires_nonzero'] ?? '') == 'on' ? array_values(array_diff(stream_select_data_query_indexes($query_rows, $stream, true), $indexes)) : array();
+		$idle = $nonzero ? array_values(array_diff(stream_select_data_query_indexes($query_rows, $stream, true), $indexes)) : array();
 
 		if (!cacti_sizeof($indexes) && !cacti_sizeof($idle)) {
 			continue;
 		}
 
-		if (cacti_sizeof($indexes)) {
-			stream_graph_add_query($host_id, $snmp_query_id, $indexes);
-		}
+		// Added even while every index is idle, so the re-index finds the first to become active
+		stream_graph_add_query($host_id, $snmp_query_id, $indexes);
 
 		// Their data is still used, so the metrics count as having a template
 		$overlaps = $polled && read_config_option('stream_attach_duplicates') != 'on' && stream_query_overlaps($stream, $own);
@@ -747,11 +748,7 @@ function stream_graph_add_query(int $host_id, int $snmp_query_id, array $indexes
 		VALUES (?, ?, ?)',
 		array($host_id, $snmp_query_id, DATA_QUERY_AUTOINDEX_NONE));
 
-	$cached = array_column(db_fetch_assoc_prepared('SELECT DISTINCT snmp_index
-		FROM host_snmp_cache
-		WHERE host_id = ?
-		AND snmp_query_id = ?',
-		[$host_id, $snmp_query_id]) ?: [], 'snmp_index');
+	$cached = stream_data_query_cached_indexes($host_id, $snmp_query_id);
 
 	$indexes = array_map('strval', $indexes);
 

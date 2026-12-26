@@ -389,9 +389,9 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 		unset($tags['agent_host'], $tags['host'], $tags['hostname']);
 
 		$index_tags  = stream_telegraf_index_tags($class, $tags, $catalogue);
-		$class_index = implode('.', array_map(function ($tag) use ($tags) {
+		$class_index = stream_bounded_index(implode('.', array_map(function ($tag) use ($tags) {
 			return (string) $tags[$tag];
-		}, $index_tags));
+		}, $index_tags)));
 
 		foreach ($index_tags as $tag) {
 			unset($tags[$tag]);
@@ -475,6 +475,26 @@ function stream_telegraf_catalogue_class(string $measurement, array $tags): arra
 	}
 
 	return array('telegraf', $measurement);
+}
+
+/**
+ * Keeps an index within the 191 characters that stream_metrics,
+ * stream_metrics_last and Cacti's host_snmp_cache store.  A longer one,
+ * such as a composite server.schema.table.index of long names, keeps its
+ * start and ends in an md5 of the whole value, so the stored rows, the
+ * graphs and Boost all use the same key and two long indexes that differ
+ * only at the end stay apart.
+ *
+ * @param string $index The index.
+ *
+ * @return string The index, at most 191 bytes.
+ */
+function stream_bounded_index(string $index): string {
+	if (strlen($index) <= 191) {
+		return $index;
+	}
+
+	return mb_strcut($index, 0, 158, 'UTF-8') . '~' . md5($index);
 }
 
 /**

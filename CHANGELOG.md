@@ -8,8 +8,8 @@
 * issue#72: Write an unknown value to Boost for each item of a Stream data source that a batch has no value for, so RRDtool no longer refuses every update of a data source whose graphs use a field the sender does not report
 * issue#72: Copy new and changed Stream Data Query files into Cacti and import new and changed Device Templates in the background on upgrade, as an install does
 * issue#73: Run the upgrade on installs recorded at 1.3, so they receive the Data Queries and Device Templates added since
-* feature#75: Graph the performance_schema data Telegraf sends for MariaDB and MySQL: Table I/O, Index I/O, Table Lock Waits, Wait Events and File I/O for each table, index and instrument in use, with a <requires_nonzero> data query option that leaves idle ones out
-* issue#75: Index Telegraf's mysql_perf_schema rows by every tag that tells them apart and name lock wait and file fields by their kind, with composite catalogue indexes and field_prefix, so its tables, indexes and events no longer overwrite each other, and catalogue its fields as DERIVE in seconds
+* feature#75: Graph the performance_schema data Telegraf sends for MariaDB and MySQL: Table I/O, Index I/O, Table Lock Waits, Wait Events and File I/O for each table, index and instrument in use, with a <requires_nonzero> data query option that leaves idle ones out and keeps those with graphs while they are reported
+* issue#75: Index Telegraf's mysql_perf_schema rows by their server and every tag that tells them apart and name lock wait and file fields by their kind, with composite catalogue indexes and field_prefix, so its servers, tables, indexes and events no longer overwrite each other, bound indexes longer than the 191 characters stored with an md5, and catalogue its fields as DERIVE in seconds
 * issue#75: Write a metric's template state only when it changes and read only a data query's required fields when checking its indexes, so Devices sending tens of thousands of metrics are looked at in seconds
 
 --- 1.3 ---

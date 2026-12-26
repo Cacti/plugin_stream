@@ -1540,10 +1540,11 @@ MYSQL_DETAIL = [
 
 # performance_schema, gathered by Telegraf's gather_table_io_waits, gather_index_io_waits,
 # gather_table_lock_waits, gather_event_waits and gather_file_events_stats, arrives as
-# mysql_perf_schema: a row per table (schema.table), index (schema.table.index) and wait or
-# file event (its event_name), every value cumulative since the server started.  A database
+# mysql_perf_schema: a row per table (server.schema.table), index (server.schema.table.index)
+# and wait or file event (server.event_name) of each server Telegraf reads, every value
+# cumulative since the server started.  A database
 # has many tables, indexes and instruments that are never used, so an instance only gets
-# graphs once one of its counts is not zero (requires_nonzero).  The *_seconds_total values
+# graphs once one of its counts is not zero (requires_nonzero), and keeps them while reported.  The *_seconds_total values
 # arrive in seconds and are stored as milliseconds, so the time graphs show seconds waited
 # per second: 1 is one thread waiting all the time.  gather_perf_events_statements' digests
 # are not graphed: Telegraf sends the 250 slowest seen in the last day, a ranking whose

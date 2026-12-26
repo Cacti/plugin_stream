@@ -415,11 +415,11 @@ it('fills every Telegraf data source from the Telegraf examples', function () {
 		'Telegraf - MariaDB MyRocks Caches'    => array('127.0.0.1:3306'),
 		'Telegraf - MySQL InnoDB Metrics Detail' => array('127.0.0.1:3306'),
 		// Idle tables, indexes and events (all counts zero) are left out
-		'Telegraf - MySQL Table I/O'           => array('cacti.host'),
-		'Telegraf - MySQL Index I/O'           => array('cacti.host.NONE', 'cacti.host.PRIMARY'),
-		'Telegraf - MySQL Table Lock Waits'    => array('cacti.host'),
-		'Telegraf - MySQL Wait Events'         => array('wait/io/file/innodb/innodb_data_file'),
-		'Telegraf - MySQL File I/O'            => array('wait/io/file/innodb/innodb_data_file'),
+		'Telegraf - MySQL Table I/O'           => array('127.0.0.1:3306.cacti.host'),
+		'Telegraf - MySQL Index I/O'           => array('127.0.0.1:3306.cacti.host.NONE', '127.0.0.1:3306.cacti.host.PRIMARY'),
+		'Telegraf - MySQL Table Lock Waits'    => array('127.0.0.1:3306.cacti.host'),
+		'Telegraf - MySQL Wait Events'         => array('127.0.0.1:3306.wait/io/file/innodb/innodb_data_file'),
+		'Telegraf - MySQL File I/O'            => array('127.0.0.1:3306.wait/io/file/innodb/innodb_data_file'),
 		'Telegraf - Redis'                     => array('localhost'),
 		'Telegraf - Redis Keyspace'            => array('db1'),
 		'Telegraf - Container CPU'             => array('zen_ritchie'),
@@ -506,6 +506,9 @@ it('lists an index of a requires_nonzero query once a required count is not zero
 
 	// Every index, for telling which metrics the query's templates store once active
 	expect(stream_select_data_query_indexes($rows, $stream, true))->toBe(array('cacti.host', 'cacti.idle', 'cacti.poller'));
+
+	// An index already cached stays while it is reported, so a restart that zeroes the counters keeps its graphs
+	expect(stream_select_data_query_indexes($rows, $stream, false, array('cacti.idle', 'cacti.dropped')))->toBe(array('cacti.host', 'cacti.idle', 'cacti.poller'));
 
 	// Without requires_nonzero a required field only has to be reported
 	unset($stream['requires_nonzero']);

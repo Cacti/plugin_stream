@@ -138,9 +138,10 @@ GRANT SLAVE MONITOR ON *.* TO 'telegraf'@'localhost';
   11.0 removed the change buffer and MySQL 8.4 disables it by default.
 * With `performance_schema = ON` and Telegraf's `gather_table_io_waits`,
   `gather_index_io_waits`, `gather_table_lock_waits`, `gather_event_waits`
-  and `gather_file_events_stats`, each table (`schema.table`) gets Table I/O,
+  and `gather_file_events_stats`, each table (`server.schema.table`, where server is the
+  `server` Telegraf reads, such as `127.0.0.1:3306`) gets Table I/O,
   Table I/O Wait Time, Table Lock Waits and Table Lock Wait Time graphs, each
-  index (`schema.table.index`; `NONE` is I/O that used no index, and the only
+  index (`server.schema.table.index`; `NONE` is I/O that used no index, and the only
   index Telegraf sends insert, update and delete counts for) Index I/O and
   Index I/O Wait Time, each
   wait instrument (`event_name`) Wait Events and Wait Event Time, and each
@@ -304,7 +305,8 @@ graphs of what it reports. The `<stream>` block can also index:
   With `<requires_nonzero>on</requires_nonzero>` the field must also have a
   value other than zero, so of a database's many tables and indexes only
   those in use get graphs; an instance that becomes active later gets its
-  graphs at the next re-index.
+  graphs at the next re-index, and one that already has graphs stays while
+  it is reported, so a server restart that zeroes the counters keeps them.
 
 Interface queries carry `<overlaps>snmp_interface</overlaps>`: on a Device
 that is also polled and already has an SNMP interface query, graph creation
