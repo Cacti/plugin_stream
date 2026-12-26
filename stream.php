@@ -59,25 +59,29 @@ if (($_SERVER['PATH_INFO'] ?? '') === '/v1/metrics' || get_nfilter_request_var('
 
 	header('Content-Type: application/json');
 
-	if (strcasecmp($media, 'application/json') !== 0 || $encoding !== 'identity') {
+	if (strcasecmp($media, 'application/json') !== 0) {
 		http_response_code(415);
-		print json_encode(array('code' => 3, 'message' => 'Expected uncompressed OTLP JSON'));
+		print json_encode(array('code' => 3, 'message' => 'Expected OTLP JSON'));
 
 		exit(0);
 	}
 
 	require_once(__DIR__ . '/includes/otlp.php');
 
-	$body = file_get_contents('php://input', false, null, 0, 524289);
+	$body = file_get_contents('php://input', false, null, 0, STREAM_OTLP_MAX_BYTES + 1);
 
-	if ($body === false || strlen($body) > 524288) {
-		http_response_code(413);
-		print json_encode(array('code' => 8, 'message' => 'OTLP batch too large'));
+	if ($body === false) {
+		http_response_code(400);
+		print json_encode(array('code' => 3, 'message' => 'Cannot read OTLP request'));
 
 		exit(0);
 	}
 
-	list($status, $response) = stream_otlp_http($body, $receiver);
+	list($status, $response) = stream_otlp_body($body, $encoding);
+
+	if ($status === 200) {
+		list($status, $response) = stream_otlp_http($response, $receiver);
+	}
 
 	http_response_code($status);
 	print json_encode($response);

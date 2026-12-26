@@ -140,9 +140,11 @@ characters), even when one Collector sends data for many hosts.
 Set your exporter's metrics URL to
 `https://<cacti>/cacti/plugins/stream/stream.php?provider=otlp`. If your web
 server passes path information to PHP, you can also use
-`stream.php/v1/metrics`. Send an uncompressed OTLP/HTTP JSON metrics POST
+`stream.php/v1/metrics`. Send an OTLP/HTTP JSON metrics POST
 with `Content-Type: application/json` and `Authorization: Bearer <key>`.
-Disable gzip and select JSON encoding explicitly. Binary protobuf, gRPC,
+Select JSON encoding explicitly. To compress the request, send one gzip
+stream with `Content-Encoding: gzip`. PHP needs zlib for gzip support.
+The 512 KiB limit applies before and after decompression. Binary protobuf, gRPC,
 logs and traces are unsupported.
 
 Check **Data Streams > All Metrics** for the host and process metrics in
