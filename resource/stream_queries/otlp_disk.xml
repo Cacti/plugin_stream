@@ -1,0 +1,30 @@
+<interface>
+	<name>OpenTelemetry - Disk I/O</name>
+	<description>The Disk I/O that an OpenTelemetry stream reports</description>
+	<stream>
+		<provider>otlp</provider>
+		<catalogue>otlp</catalogue>
+		<class>system.disk.io</class>
+		<index_source>class_index</index_source>
+	</stream>
+	<index_order>device</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<device>
+			<name>Disk</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</device>
+		<read>
+			<name>Bytes read</name>
+			<direction>output</direction>
+			<query_name>read</query_name>
+		</read>
+		<write>
+			<name>Bytes write</name>
+			<direction>output</direction>
+			<query_name>write</query_name>
+		</write>
+	</fields>
+</interface>

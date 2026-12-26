@@ -268,3 +268,39 @@ it('finds the data sources silent for longer than their Device timeout', functio
 		array('local_data_id' => 4, 'age' => '61',  'stream_timeout' => 60),
 	), 300))->toBe(array(2, 4));
 });
+
+it('maps cumulative OTLP CPU seconds to milliseconds by CPU and skips deltas on DERIVE', function () {
+	stream_test_set_db_fetch_cell_prepared_return('otlp');
+	stream_provider_name(916);
+	stream_test_set_db_fetch_cell_prepared_return('');
+
+	$stream = simplexml_load_file(__DIR__ . '/../../resource/stream_queries/otlp_cpu.xml')->stream;
+	$map = stream_build_data_source_map(7, array(), array(
+		array('local_data_id' => 71, 'snmp_query_id' => 51, 'snmp_index' => '0', 'data_source_name' => 'user', 'data_source_type_id' => 3),
+	), array(51 => json_decode(json_encode($stream), true)));
+
+	$rows = stream_boost_rows(array(
+		stream_test_save(916, 'system.cpu.time', '0', 'user', 1.125, 'derive'),
+		stream_test_save(916, 'system.cpu.time', '1', 'user', 2.25, 'derive'),
+		stream_test_save(916, 'system.cpu.time', '0', 'user', 0.5, 'absolute'),
+	), fn ($id) => $map);
+
+	expect($rows)->toBe(array(
+		array('local_data_id' => 71, 'rrd_name' => 'user', 'time' => stream_test_boost_time(), 'output' => '1125'),
+	));
+});
+
+it('waits for matching OTLP aggregation types before creating indexed and plain graphs', function () {
+	$cpu = array('provider' => 'otlp', 'class' => 'system.cpu.time', 'class_index' => '0', 'field' => 'user');
+	$sum = array('data_template_id' => 13, 'data_source_name' => 'user', 'data_source_type_id' => 3);
+	$mem = array('provider' => 'otlp', 'class' => 'system.memory.usage', 'class_index' => '', 'field' => 'used');
+	$used = array('data_template_id' => 14, 'data_source_name' => 'used', 'data_source_type_id' => 1) + $mem;
+
+	$deltas = stream_graph_keys(7, array($cpu + array('dstype' => 'absolute'), $mem + array('dstype' => 'absolute')));
+	$normal = stream_graph_keys(7, array($cpu + array('dstype' => 'derive'), $mem + array('dstype' => 'gauge')));
+
+	expect(stream_graph_index_ready(7, 51, $cpu, '0', array($sum), $deltas))->toBeFalse()
+		->and(stream_graph_index_ready(7, 51, $cpu, '0', array($sum), $normal))->toBeTrue()
+		->and(stream_graph_ready_plain(7, array($used), array(11 => array(14)), $deltas))->toBeEmpty()
+		->and(stream_graph_ready_plain(7, array($used), array(11 => array(14)), $normal))->toBe(array(11));
+});
