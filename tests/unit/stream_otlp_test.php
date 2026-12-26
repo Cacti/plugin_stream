@@ -170,3 +170,36 @@ it('bounds compressed and uncompressed OTLP requests and checks the complete gzi
 		expect(stream_otlp_body($bad, 'gzip')[0])->toBe(400);
 	}
 });
+
+it('keeps separate rejection reasons without storing sender data or changing receiver availability', function () {
+	$point = array('timeUnixNano' => time() . '000000000', 'asInt' => '13');
+	$body  = stream_test_otlp(array(
+		array('name' => 'system.uptime', 'gauge' => array('dataPoints' => array($point, array('flags' => 1) + $point))),
+		array('name' => 'unlisted', 'gauge' => array('dataPoints' => array($point))),
+	));
+
+	$receiver = array('id' => 620, 'provider' => 'otlp', 'method' => 'http', 'enabled' => 'on', 'provider_enabled' => 'on', 'auth_method' => 'none');
+
+	list(, $rejected, $counts) = stream_otlp_decode($body, $receiver);
+	expect($rejected)->toBe(2)
+		->and($counts)->toBe(array('host' => 0, 'unsupported' => 1, 'invalid' => 1));
+
+	list($code, $response, $counts) = stream_otlp_http($body, $receiver + array('allowed_hosts' => 'other-*'));
+	expect($counts['host'])->toBe(3)
+		->and($counts['accepted'])->toBe(0)
+		->and($response['partialSuccess']['rejectedDataPoints'])->toBe('3');
+
+	stream_otlp_record(620, $code, $counts + array('extra' => 'private'));
+	$write = end($GLOBALS['__test_db_calls']);
+	$receiver['otlp_last_batch'] = $write['params'][0];
+
+	expect($write['params'][1])->toBe(620)
+		->and($receiver['otlp_last_batch'])->not->toContain('private', 'otel.example')
+		->and(stream_receiver_status($receiver, array(620 => 1), array())[2])->toContain('Accepted 0, rejected 3', 'Host 3')
+		->and(stream_receiver_status($receiver, array(), array())[0])->toBe('Standby')
+		->and(stream_otlp_status_title(''))->toContain('No OTLP batch');
+
+	stream_otlp_record(620, 413);
+	$write = end($GLOBALS['__test_db_calls']);
+	expect(stream_otlp_status_title($write['params'][0]))->toContain('HTTP 413')->not->toContain('Accepted');
+});

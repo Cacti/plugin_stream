@@ -303,7 +303,7 @@ function stream_otlp_metric(object $metric): array {
  * @param string $body     An OTLP/HTTP JSON ExportMetricsServiceRequest.
  * @param array  $receiver The authenticated HTTP receiver.
  *
- * @return array Normalized rows and the number of rejected points.
+ * @return array Normalized rows, the rejection count and counts by reason.
  */
 function stream_otlp_decode(string $body, array $receiver): array {
 	$request = json_decode($body, false, 32, JSON_BIGINT_AS_STRING | JSON_THROW_ON_ERROR);
@@ -314,6 +314,7 @@ function stream_otlp_decode(string $body, array $receiver): array {
 
 	$rows     = array();
 	$rejected = 0;
+	$counts   = array('host' => 0, 'unsupported' => 0, 'invalid' => 0);
 	$hosts    = array();
 
 	foreach (stream_otlp_list($request, 'resourceMetrics') as $batch) {
@@ -340,6 +341,14 @@ function stream_otlp_decode(string $body, array $receiver): array {
 					$row = $allowed && $type !== '' ? stream_otlp_point($point, $metric->name, $type, $attributes) : array();
 
 					if (!$row) {
+						if (!$allowed) {
+							$counts['host']++;
+						} elseif ($type === '' || !stream_catalogue_class('otlp', $metric->name)) {
+							$counts['unsupported']++;
+						} else {
+							$counts['invalid']++;
+						}
+
 						$rejected++;
 
 						continue;
@@ -357,7 +366,7 @@ function stream_otlp_decode(string $body, array $receiver): array {
 		}
 	}
 
-	return array($rows, $rejected);
+	return array($rows, $rejected, $counts);
 }
 
 /**
@@ -366,11 +375,11 @@ function stream_otlp_decode(string $body, array $receiver): array {
  * @param string $body     The bounded JSON request body.
  * @param array  $receiver The enabled receiver.
  *
- * @return array HTTP status and OTLP JSON response.
+ * @return array HTTP status, OTLP JSON response and counts for the Receiver.
  */
 function stream_otlp_http(string $body, array $receiver): array {
 	try {
-		list($rows, $rejected) = stream_otlp_decode($body, $receiver);
+		list($rows, $rejected, $counts) = stream_otlp_decode($body, $receiver);
 	} catch (LengthException $e) {
 		return array(413, array('code' => 8, 'message' => 'OTLP batch too large'));
 	} catch (JsonException | InvalidArgumentException $e) {
@@ -400,19 +409,44 @@ function stream_otlp_http(string $body, array $receiver): array {
 			return array(503, array('code' => 14, 'message' => 'Metric storage unavailable'));
 		}
 
-		$rejected += $total - cacti_sizeof($rows);
+		$counts['filtered'] = $total - cacti_sizeof($rows);
+		$rejected += $counts['filtered'];
 
 		foreach (array_keys($hosts) as $host) {
 			stream_track_device_status($host, $receiver['provider_id']);
 		}
 	}
 
+	$counts['accepted'] = cacti_sizeof($rows);
+
 	if ($rejected) {
 		return array(200, array('partialSuccess' => array(
 			'rejectedDataPoints' => (string) $rejected,
 			'errorMessage'       => 'Unsupported, invalid or disallowed metric points',
-		)));
+		)), $counts);
 	}
 
-	return array(200, new stdClass());
+	return array(200, new stdClass(), $counts);
+}
+
+/**
+ * Save the outcome of one authenticated request. Only fixed keys and counts
+ * are persisted. A malformed batch has no meaningful point counts.
+ *
+ * @param int   $id     The receiver id.
+ * @param int   $status The HTTP status.
+ * @param array $counts Point counts from the validated batch.
+ *
+ * @return void
+ */
+function stream_otlp_record(int $id, int $status, array $counts = array()): void {
+	$summary = array('time' => time(), 'status' => $status);
+
+	if ($status === 200) {
+		foreach (array('accepted', 'host', 'unsupported', 'invalid', 'filtered') as $key) {
+			$summary[$key] = (int) ($counts[$key] ?? 0);
+		}
+	}
+
+	db_execute_prepared('UPDATE stream_receivers SET otlp_last_batch = ? WHERE id = ?', array(json_encode($summary), $id));
 }
