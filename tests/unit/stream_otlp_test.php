@@ -152,3 +152,21 @@ it('stores only accepted OTLP points and reports database failures', function ()
 
 	expect(stream_otlp_http($body, $receiver)[0])->toBe(503);
 });
+
+it('bounds compressed and uncompressed OTLP requests and checks the complete gzip member', function () {
+	$body   = str_repeat(' ', STREAM_OTLP_MAX_BYTES - 2) . '{}';
+	$gzip   = gzencode($body);
+	$broken = $gzip;
+	$broken[-8] = chr(ord($broken[-8]) ^ 1);
+
+	expect(stream_otlp_body($body, 'identity'))->toBe(array(200, $body))
+		->and(stream_otlp_body($gzip, 'gzip'))->toBe(array(200, $body))
+		->and(stream_otlp_body($body . ' ', 'identity')[0])->toBe(413)
+		->and(stream_otlp_body(gzencode($body . ' '), 'gzip')[0])->toBe(413)
+		->and(stream_otlp_body($body . ' ', 'gzip')[0])->toBe(413)
+		->and(stream_otlp_body($gzip, 'gzip, gzip')[0])->toBe(415);
+
+	foreach (array('', '{}', substr($gzip, 0, -1), $broken, $gzip . $gzip, $gzip . 'extra') as $bad) {
+		expect(stream_otlp_body($bad, 'gzip')[0])->toBe(400);
+	}
+});

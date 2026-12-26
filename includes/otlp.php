@@ -22,6 +22,66 @@
  +-------------------------------------------------------------------------+
 */
 
+const STREAM_OTLP_MAX_BYTES = 524288;
+
+/**
+ * Decode a single gzip member in small pieces to bound temporary allocations.
+ * Require the trailer and its checksum, and never silently ignore a second member.
+ *
+ * @param string $body     The HTTP request body.
+ * @param string $encoding The Content-Encoding header.
+ *
+ * @return array The HTTP status and either JSON input or an OTLP error.
+ */
+function stream_otlp_body(string $body, string $encoding): array {
+	$large = array(413, array('code' => 8, 'message' => 'OTLP batch too large'));
+	$bad   = array(400, array('code' => 3, 'message' => 'Invalid gzip body'));
+	$size  = strlen($body);
+
+	if ($size > STREAM_OTLP_MAX_BYTES) {
+		return $large;
+	}
+
+	if ($encoding === 'identity') {
+		return array(200, $body);
+	}
+
+	if ($encoding !== 'gzip' || !function_exists('inflate_init')) {
+		return array(415, array('code' => 3, 'message' => 'Unsupported OTLP content encoding'));
+	}
+
+	$stream = inflate_init(ZLIB_ENCODING_GZIP);
+	$json   = '';
+
+	// zlib reports malformed input as a warning as well as returning false.
+	set_error_handler(static fn () => true, E_WARNING);
+
+	try {
+		for ($offset = 0; $offset < $size; $offset += 512) {
+			// A corrupt header, payload or CRC is an input error.
+			$part = inflate_add($stream, substr($body, $offset, 512), ZLIB_NO_FLUSH);
+
+			if ($part === false) {
+				return $bad;
+			}
+
+			if (strlen($json) + strlen($part) > STREAM_OTLP_MAX_BYTES) {
+				return $large;
+			}
+
+			$json .= $part;
+
+			if (inflate_get_status($stream) === ZLIB_STREAM_END) {
+				return inflate_get_read_len($stream) === $size ? array(200, $json) : $bad;
+			}
+		}
+	} finally {
+		restore_error_handler();
+	}
+
+	return $bad;
+}
+
 /**
  * Read an OTLP repeated field, distinguishing an omitted list from a malformed one.
  *
