@@ -115,6 +115,8 @@ function stream_import_templates(string $php, ?array $files = null): array {
 		if ($code == 0) {
 			$result['imported'][] = basename($file);
 
+			stream_push_template_gprints($file);
+
 			set_config_option(stream_template_setting($file), md5_file($file));
 		} else {
 			$result['failed'][] = basename($file);
@@ -124,6 +126,40 @@ function stream_import_templates(string $php, ?array $files = null): array {
 	}
 
 	return $result;
+}
+
+/**
+ * Gives the graphs of a template file's Graph Templates the GPRINT presets
+ * of their template items.  Cacti's import updates the Graph Templates but
+ * not the graphs made from them, so legend formats a new version changes
+ * would reach only graphs created after it.  A templated graph item takes
+ * its preset from its template item, as saving the Graph Template would
+ * push it.
+ *
+ * @param string $file The template file.
+ *
+ * @return void
+ */
+function stream_push_template_gprints(string $file): void {
+	preg_match_all('/^\t<hash_00[0-9]{4}([0-9a-f]{32})>/m', (string) file_get_contents($file), $matches);
+
+	$hashes = array_values(array_unique($matches[1]));
+
+	if (!cacti_sizeof($hashes)) {
+		return;
+	}
+
+	db_execute_prepared('UPDATE graph_templates_item AS gi
+		INNER JOIN graph_templates_item AS ti
+		ON ti.id = gi.local_graph_template_item_id
+		INNER JOIN graph_templates AS gt
+		ON gt.id = ti.graph_template_id
+		SET gi.gprint_id = ti.gprint_id
+		WHERE gi.local_graph_id > 0
+		AND ti.local_graph_id = 0
+		AND gi.gprint_id != ti.gprint_id
+		AND gt.hash IN (' . implode(', ', array_fill(0, cacti_sizeof($hashes), '?')) . ')',
+		$hashes);
 }
 
 /**
