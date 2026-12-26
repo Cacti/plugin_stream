@@ -160,6 +160,58 @@ were skipped, including uncatalogued fields, unsupported aggregations,
 disallowed hosts and timestamps outside the Stream sample window. Split
 a batch that returns HTTP 413 before sending it again.
 
+#### Send host metrics from a Linux Collector
+
+Use [otel-hostmetrics.yaml](../examples/otel-hostmetrics.yaml) with one
+OpenTelemetry Collector Contrib instance per host. This example assigns
+one name to every measurement. A gateway serving several hosts should
+preserve their individual `host.name` attributes instead.
+
+Set these variables in the Collector service environment and in your
+shell for the test below. Supply the key through your secret manager.
+
+| Variable | Value |
+|----------|-------|
+| `CACTI_METRICS_URL` | Full HTTPS metrics URL above, including `?provider=otlp` |
+| `CACTI_HOST_NAME` | Host allowed by the Receiver, such as `web-01` |
+| `CACTI_STREAM_KEY` | Receiver API Key without the Bearer prefix |
+
+Validate the file with
+`otelcol-contrib validate --config=examples/otel-hostmetrics.yaml`.
+Start the Collector with the same configuration. The example sends
+gauges and cumulative sums every minute. Boost stores every sample,
+so a ten-second interval sends six samples per minute per data source.
+
+To check the endpoint separately, use Bash, jq and curl on an allowed
+host. Use a test Device since this writes a sample. The request sends
+the local one-minute load average with a fresh nanosecond timestamp.
+
+```bash
+set -eu
+: "${CACTI_METRICS_URL:?}" "${CACTI_HOST_NAME:?}" "${CACTI_STREAM_KEY:?}"
+read -r load _ < /proc/loadavg
+body=$(jq -cn --arg host "$CACTI_HOST_NAME" --argjson load "$load" \
+  --arg ts "$(date +%s)000000000" '{
+    resourceMetrics: [{
+      resource: {attributes: [{key: "host.name", value: {stringValue: $host}}]},
+      scopeMetrics: [{metrics: [{
+        name: "system.cpu.load_average.1m",
+        gauge: {dataPoints: [{timeUnixNano: $ts, asDouble: $load}]}
+      }]}]
+    }]
+  }')
+printf 'Authorization: Bearer %s\n' "$CACTI_STREAM_KEY" |
+  curl --fail-with-body --silent --show-error --header @- \
+    --header 'Content-Type: application/json' --data-binary "$body" \
+    "$CACTI_METRICS_URL"
+```
+
+Expect `{}` and a `system.cpu.load_average.1m` value in **All Metrics**.
+For HTTP 401 check the key and forwarding of the Authorization header.
+For 403 check the Collector's address against Allowed Networks. For 415
+check JSON encoding and gzip support. For a partial result check the
+Device name, clock and metric names against the catalogue.
+
 ### MQTT
 
 MQTT receivers subscribe to `<topic>/#` on their broker. Telegraf publishes
