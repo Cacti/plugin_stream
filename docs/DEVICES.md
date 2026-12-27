@@ -191,8 +191,9 @@ Stream Device Down Timeout is:
 * **Silent** when the sender stopped reporting too. A Stream Device whose
   sender stopped is down, and its data sources show as **Device Down**.
 
-On **Data Streams > Data Sources**, the **State** filter lists them, and
-**Silent For** narrows them to those silent for over an hour, a day or a week,
+On **Data Streams > Data Sources**, the **State** filter lists them, each
+state or both with **Silent or Orphaned**, which the Dashboard's Overview
+count of them opens. **Silent For** narrows them to those silent for over an hour, a day or a week,
 or to those whose metrics have already been purged from Device Metrics (Keep
 Latest Metric Values). Only Orphaned and Silent data sources can be selected.
 Choose:

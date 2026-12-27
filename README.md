@@ -325,7 +325,10 @@ series (only providers in use are listed), a **Timespan** for the trends, and
 how often the cards **Refresh** at the right of the toolbar.
 Drag cards to reorder them, remove the ones you do not need and add them back
 from **Add Card**; the layout is kept for each user. **Details** under a card
-opens the page it summarizes.
+opens the page it summarizes, with that page's earlier filters cleared. On the
+Overview, Device Automation and Data Collectors cards, click a count to list
+what it counts: **Silent / Orphaned Data Sources**, for example, opens Data
+Streams > Data Sources on those data sources, ready to remove.
 
 | Card | Shows |
 |------|-------|

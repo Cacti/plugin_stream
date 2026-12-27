@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-27 12:45-0500\n"
+"POT-Creation-Date: 2026-12-27 12:56-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -402,6 +402,10 @@ msgstr ""
 
 #: includes/dashboard.php
 msgid "being counted"
+msgstr ""
+
+#: includes/dashboard.php stream_devices.php
+msgid "Show them"
 msgstr ""
 
 #: includes/dashboard.php stream_classes.php stream_devices.php
@@ -1651,6 +1655,10 @@ msgstr ""
 msgid "Remove Graphs, Data Sources and Data Queries"
 msgstr ""
 
+#: stream_data_sources.php
+msgid "Silent or Orphaned"
+msgstr ""
+
 #: stream_data_sources.php stream_rules.php
 msgid "Any"
 msgstr ""
@@ -1808,10 +1816,6 @@ msgstr ""
 #: stream_devices.php
 #, php-format
 msgid "%s Devices still have Stream Data Sources, but no sender has reported for them in a week."
-msgstr ""
-
-#: stream_devices.php
-msgid "Show them"
 msgstr ""
 
 #: stream_devices.php

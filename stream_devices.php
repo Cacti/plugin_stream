@@ -260,7 +260,7 @@ function stream_metrics() {
 		),
 		'collector' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
-			'options' => array('options' => array('regexp' => '/^(all|attention|moving|disabled|attached|gone)$/')),
+			'options' => array('options' => array('regexp' => '/^(all|attention|down|moving|disabled|attached|gone)$/')),
 			'pageset' => true,
 			'default' => 'all'
 		),
@@ -365,6 +365,7 @@ function stream_metrics() {
 							$collector_filters = array(
 								'all'       => __('All', 'stream'),
 								'attention' => __('Needs Attention', 'stream'),
+								'down'      => __('Device Down', 'stream'),
 								'moving'    => __('Moving', 'stream'),
 								'disabled'  => __('Disabled, Still Receiving', 'stream'),
 								'attached'  => __('Attached to Polled Devices', 'stream'),
@@ -544,6 +545,8 @@ function stream_metrics() {
 			AND shc.last_discarded > UNIX_TIMESTAMP() - ' . (int) stream_collector_default_timeout() . ')';
 	} elseif (get_request_var('collector') == 'attached') {
 		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' l.host_id > 0';
+	} elseif (get_request_var('collector') == 'down') {
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' h.status = ' . HOST_DOWN . ' AND h.disabled != "on"';
 	}
 
 	$total_rows = db_fetch_cell_prepared("SELECT COUNT(*)

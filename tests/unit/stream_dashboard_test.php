@@ -509,7 +509,11 @@ it('renders every card for all providers and for one, escaping what senders and 
 		// Details drops the page's remembered filters, keeping those the link sets
 		->toContain('stream_data_sources.php?state=orphaned&amp;age=any&amp;host_id=-1&amp;filter=&amp;reset=true');
 	expect(stream_dashboard_render_card('data_sources', $ctx))->toContain('Orphaned')->toContain('stream_data_sources.php?reset=true');
-	expect(stream_dashboard_render_card('overview', $ctx))->toContain('Silent / Orphaned Data Sources');
+	expect(stream_dashboard_render_card('overview', $ctx))->toContain('Silent / Orphaned Data Sources')
+		// Each count opens the page listing it, Silent and Orphaned ready to remove
+		->toContain('plugins/stream/stream_data_sources.php?reset=true&amp;host_id=-1&amp;state=stale" title="Show them" class="streamTileLink ccTile ccTile--warn">')
+		->toContain('stream_devices.php?reset=true&amp;collector=down')
+		->not->toContain('<div class="ccTile ccTile--warn">');
 });
 
 it('prints the toolbar, the user\'s cards and the controller start-up', function () {

@@ -513,6 +513,52 @@ function stream_dashboard_hint(string $key, array $ctx): string {
 }
 
 /**
+ * card_tiles(), with each tile that has a 'link' made a link to the page
+ * listing what it counts.  card_tiles() escapes what it is given, so the tile
+ * it renders is turned into the link instead.
+ *
+ * @param array $tiles The tiles, as card_tiles() takes them, each with an
+ *                     optional 'link' relative to the plugin's directory.
+ *
+ * @return string The tiles.
+ */
+function stream_dashboard_tiles(array $tiles): string {
+	global $config;
+
+	$html = '';
+
+	foreach ($tiles as $tile) {
+		$link = (string) ($tile['link'] ?? '');
+
+		unset($tile['link']);
+
+		$one = card_tiles(array($tile));
+
+		// One tile inside the ccTiles wrapper, or Cacti changed its markup and the tiles stay plain
+		if (!preg_match('/^<div class="ccTiles">(<div class="ccTile .*<\/div>)<\/div>$/s', $one, $match)) {
+			return card_tiles(array_map(function ($tile) {
+				unset($tile['link']);
+
+				return $tile;
+			}, $tiles));
+		}
+
+		if ($link === '') {
+			$html .= $match[1];
+
+			continue;
+		}
+
+		$href  = html_escape($config['url_path'] . 'plugins/stream/' . $link);
+		$title = html_escape(__('Show them', 'stream'));
+
+		$html .= preg_replace('/^<div class="ccTile /', '<a href="' . $href . '" title="' . $title . '" class="streamTileLink ccTile ', substr($match[1], 0, -6)) . '</a>';
+	}
+
+	return '<div class="ccTiles">' . $html . '</div>';
+}
+
+/**
  * Overview: the headline counts.
  *
  * @param array $ctx The context.
@@ -540,15 +586,15 @@ function stream_dashboard_body_overview(array $ctx): string {
 
 	$total = array_sum($devices) - $devices['disabled'];
 
-	return card_tiles(array(
-		array('value' => stream_dashboard_num(array_sum(stream_dashboard_fold(stream_dashboard_senders(), 'provider_id', 'senders', $provider))), 'label' => __('Senders', 'stream')),
-		array('value' => stream_dashboard_num($total), 'label' => __('Stream Devices', 'stream')),
-		array('value' => stream_dashboard_num($devices['down']), 'label' => __('Devices Down', 'stream'), 'severity' => $devices['down'] > 0 ? 'down' : ($total > 0 ? 'up' : 'none')),
-		array('value' => stream_dashboard_num($active), 'label' => __('Active Series', 'stream'), 'severity' => ($series > 0 && $active == 0) ? 'down' : 'none'),
-		array('value' => stream_dashboard_num($series), 'label' => __('Stored Series', 'stream')),
-		array('value' => stream_dashboard_num($snapshot['graphs']['total'] ?? 0), 'label' => __('Graphs', 'stream')),
-		array('value' => __('%s / %s', stream_dashboard_num($silent), stream_dashboard_num($orphaned), 'stream'), 'label' => __('Silent / Orphaned Data Sources', 'stream'), 'severity' => ($silent + $orphaned) > 0 ? 'warn' : 'none'),
-		array('value' => __('%s of %s', stream_dashboard_num($up), stream_dashboard_num($enabled), 'stream'), 'label' => __('Receivers Up', 'stream'), 'severity' => $up < $enabled ? 'down' : ($enabled > 0 ? 'up' : 'none')),
+	return stream_dashboard_tiles(array(
+		array('value' => stream_dashboard_num(array_sum(stream_dashboard_fold(stream_dashboard_senders(), 'provider_id', 'senders', $provider))), 'label' => __('Senders', 'stream'), 'link' => 'stream_devices.php?reset=true'),
+		array('value' => stream_dashboard_num($total), 'label' => __('Stream Devices', 'stream'), 'link' => 'stream_devices.php?reset=true'),
+		array('value' => stream_dashboard_num($devices['down']), 'label' => __('Devices Down', 'stream'), 'severity' => $devices['down'] > 0 ? 'down' : ($total > 0 ? 'up' : 'none'), 'link' => 'stream_devices.php?reset=true&collector=down'),
+		array('value' => stream_dashboard_num($active), 'label' => __('Active Series', 'stream'), 'severity' => ($series > 0 && $active == 0) ? 'down' : 'none', 'link' => 'stream_metrics.php?reset=true&host=-1'),
+		array('value' => stream_dashboard_num($series), 'label' => __('Stored Series', 'stream'), 'link' => 'stream_metrics.php?reset=true&host=-1'),
+		array('value' => stream_dashboard_num($snapshot['graphs']['total'] ?? 0), 'label' => __('Graphs', 'stream'), 'link' => 'stream_templates.php?reset=true'),
+		array('value' => __('%s / %s', stream_dashboard_num($silent), stream_dashboard_num($orphaned), 'stream'), 'label' => __('Silent / Orphaned Data Sources', 'stream'), 'severity' => ($silent + $orphaned) > 0 ? 'warn' : 'none', 'link' => 'stream_data_sources.php?reset=true&host_id=-1&state=stale'),
+		array('value' => __('%s of %s', stream_dashboard_num($up), stream_dashboard_num($enabled), 'stream'), 'label' => __('Receivers Up', 'stream'), 'severity' => $up < $enabled ? 'down' : ($enabled > 0 ? 'up' : 'none'), 'link' => 'stream_receivers.php?reset=true'),
 	));
 }
 
@@ -1034,11 +1080,11 @@ function stream_dashboard_body_automation(array $ctx): string {
 		return $on ? __('On', 'stream') : __('Off', 'stream');
 	};
 
-	$html = card_tiles(array(
+	$html = stream_dashboard_tiles(array(
 		array('value' => $state($data['settings']['host']), 'label' => __('Devices', 'stream'), 'severity' => $data['settings']['host'] ? 'up' : 'warn'),
 		array('value' => $state($data['settings']['graph']), 'label' => __('Graphs', 'stream'), 'severity' => $data['settings']['graph'] ? 'up' : 'warn'),
 		array('value' => $state($data['settings']['attach']), 'label' => __('Attach', 'stream')),
-		array('value' => stream_dashboard_num($data['rules']), 'label' => __('Device Rules', 'stream')),
+		array('value' => stream_dashboard_num($data['rules']), 'label' => __('Device Rules', 'stream'), 'link' => 'stream_rules.php?reset=true'),
 	));
 
 	if ($data['limit'] > 0) {
@@ -1146,7 +1192,7 @@ function stream_dashboard_body_graphs(array $ctx): string {
 	$graphs   = $snapshot['graphs'];
 	$created  = stream_dashboard_series(stream_dashboard_poller_history($window)['buckets'], 'graphs', $window['count'], 0);
 
-	$html = card_tiles(array(
+	$html = stream_dashboard_tiles(array(
 		array('value' => stream_dashboard_num($graphs['total'] ?? 0), 'label' => __('Graphs', 'stream')),
 		array('value' => stream_dashboard_num($graphs['devices'] ?? 0), 'label' => __('Devices Graphed', 'stream')),
 		array('value' => stream_dashboard_num($graphs['day'] ?? 0), 'label' => __('Last 24 Hours', 'stream')),
@@ -1189,10 +1235,10 @@ function stream_dashboard_body_collectors(array $ctx): string {
 		}
 	}
 
-	$html = card_tiles(array(
+	$html = stream_dashboard_tiles(array(
 		array('value' => stream_dashboard_num(cacti_sizeof($totals)), 'label' => __('Collectors Receiving', 'stream')),
-		array('value' => stream_dashboard_num($moving), 'label' => __('Devices Moving', 'stream'), 'severity' => $moving > 0 ? 'warn' : 'none'),
-		array('value' => stream_dashboard_num($alerts), 'label' => __('Need Attention', 'stream'), 'severity' => $alerts > 0 ? 'down' : 'up'),
+		array('value' => stream_dashboard_num($moving), 'label' => __('Devices Moving', 'stream'), 'severity' => $moving > 0 ? 'warn' : 'none', 'link' => 'stream_devices.php?reset=true&collector=moving'),
+		array('value' => stream_dashboard_num($alerts), 'label' => __('Need Attention', 'stream'), 'severity' => $alerts > 0 ? 'down' : 'up', 'link' => 'stream_devices.php?reset=true&collector=attention'),
 	));
 
 	$rows = array();

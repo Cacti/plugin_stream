@@ -74,6 +74,7 @@ function stream_data_source_states(): array {
 		'receiving'       => __('Receiving', 'stream'),
 		'orphaned'        => __('Orphaned', 'stream'),
 		'silent'          => __('Silent', 'stream'),
+		'stale'           => __('Silent or Orphaned', 'stream'),
 		'never'           => __('Never Received', 'stream'),
 		'device_down'     => __('Device Down', 'stream'),
 		'device_disabled' => __('Device Disabled', 'stream'),
@@ -305,7 +306,7 @@ function stream_data_sources() {
 		),
 		'state' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
-			'options' => array('options' => array('regexp' => '/^(all|receiving|orphaned|silent|never|device_down|device_disabled)$/')),
+			'options' => array('options' => array('regexp' => '/^(all|receiving|orphaned|silent|stale|never|device_down|device_disabled)$/')),
 			'pageset' => true,
 			'default' => 'all'
 		),
@@ -378,7 +379,16 @@ function stream_data_sources() {
 
 	$counts = array_rekey(db_fetch_assoc_prepared("SELECT $state AS state, COUNT(*) AS total $from $sql_where GROUP BY 1", $sql_params), 'state', 'total');
 
-	if (get_request_var('state') != 'all') {
+	// Silent or Orphaned: every data source that can be removed here
+	$counts['stale'] = 0;
+
+	foreach (stream_data_source_removable_states() as $removable_state) {
+		$counts['stale'] += (int) ($counts[$removable_state] ?? 0);
+	}
+
+	if (get_request_var('state') == 'stale') {
+		$sql_where .= " AND $state IN ('" . implode("', '", stream_data_source_removable_states()) . "')";
+	} elseif (get_request_var('state') != 'all') {
 		$sql_where   .= " AND $state = ?";
 		$sql_params[] = get_request_var('state');
 	}
