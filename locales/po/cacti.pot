@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-27 13:15-0500\n"
+"POT-Creation-Date: 2026-12-27 13:34-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -1750,6 +1750,61 @@ msgid "Purged %s Stream Metric records that have not been received for longer th
 msgstr ""
 
 #: stream_devices.php
+msgid "That sender cannot be purged."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Purged %s Stream Metric records that %s stopped sending."
+msgstr ""
+
+#: stream_devices.php
+msgid "Purge Stream Metric Records"
+msgstr ""
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge"
+msgstr ""
+
+#: stream_devices.php
+msgid "Close"
+msgstr ""
+
+#: stream_devices.php
+msgid "Graphs, Data Sources and RRD files are not changed, and a metric that arrives again is listed again.  Orphaned Data Sources stay until you remove them on Data Streams > Data Sources."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Purge deletes the latest values of every sender's metrics that have not arrived for longer than Keep Latest Metric Values (%s): %s records.  They are removed from Data Streams > Device Metrics and from the Records counts.  The Stream poller does this every minute as well; Purge does it now."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "No Stream Metric records are older than Keep Latest Metric Values (%s), so there is nothing to purge.  The Stream poller purges them every minute.  To delete the records of metrics one sender stopped sending, use the Purge icon in its row."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "%s Seconds"
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Purge %s"
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Purge deletes, now, the %s latest values of %s whose metrics have not arrived for longer than %s, its Device's Stream Device Down Timeout, such as those of classes it stopped sending.  Otherwise Keep Latest Metric Values (%s) purges them later.  They are removed from Data Streams > Device Metrics, and its Records count drops at once."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Every metric of %s arrived within %s, so there is nothing to purge."
+msgstr ""
+
+#: stream_devices.php
 #, php-format
 msgid "Detach Sender %s"
 msgstr ""
@@ -1805,12 +1860,8 @@ msgstr ""
 msgid "Sender Gone, Data Sources Left"
 msgstr ""
 
-#: stream_devices.php stream_metrics.php
-msgid "Purge"
-msgstr ""
-
-#: stream_devices.php stream_metrics.php
-msgid "Purge Filters"
+#: stream_devices.php
+msgid "Purge the records of metrics that stopped arriving longer ago than Keep Latest Metric Values"
 msgstr ""
 
 #: stream_devices.php
@@ -1993,6 +2044,10 @@ msgstr ""
 
 #: stream_devices.php
 msgid "Manage the Device's classes and parts"
+msgstr ""
+
+#: stream_devices.php
+msgid "Purge the records of metrics this sender stopped sending"
 msgstr ""
 
 #: stream_devices.php
@@ -2275,6 +2330,10 @@ msgstr ""
 
 #: stream_metrics.php
 msgid "Template"
+msgstr ""
+
+#: stream_metrics.php
+msgid "Purge Filters"
 msgstr ""
 
 #: stream_metrics.php

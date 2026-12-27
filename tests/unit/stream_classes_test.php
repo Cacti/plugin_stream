@@ -444,3 +444,36 @@ it('changes only the Devices the user may see', function () {
 
 	unset($GLOBALS['__test_denied_devices']);
 });
+it('purges, now, the latest values of the metrics a sender stopped sending, and refreshes its counts', function () {
+	$GLOBALS['__test_config']    = array('stream_down_timeout' => 600, 'stream_metrics_retention' => 86400);
+	$GLOBALS['__test_db_routes'] = array(
+		// The Device has no timeout of its own, so the Stream setting applies
+		array('/SELECT IFNULL\(h\.stream_timeout, 0\)/', 0),
+		array('/SELECT COUNT\(\*\)\s+FROM stream_metrics_last\s+WHERE provider_id = \?/', function ($sql, $params) {
+			expect($params)->toBe(array(1, 'vmhost5', 600));
+
+			return 79070;
+		}),
+		array('/SELECT COUNT\(\*\)\s+FROM stream_metrics_last\s+WHERE last_observed/', 12),
+	);
+
+	expect(stream_sender_stale_timeout(1, 'vmhost5'))->toBe(600)
+		->and(stream_sender_stale_count(1, 'vmhost5'))->toBe(79070)
+		->and(stream_metrics_last_purge_count())->toBe(12);
+
+	// Two full chunks, then the rest
+	$GLOBALS['__test_db_calls']         = array();
+	$GLOBALS['__test_cacti_log']        = array();
+	$GLOBALS['__test_db_affected_rows'] = array(2, 2, 1);
+
+	expect(stream_sender_purge(1, 'vmhost5', 2))->toBe(5)
+		->and(stream_test_class_writes('/DELETE FROM stream_metrics_last/'))->toHaveCount(3)
+		->and(stream_test_class_writes('/UPDATE stream_hosts AS sh\s+SET sh\.records/'))->toBe(array(array(1, 'vmhost5')));
+
+	// Nothing stopped: nothing to refresh
+	$GLOBALS['__test_db_calls']         = array();
+	$GLOBALS['__test_db_affected_rows'] = 0;
+
+	expect(stream_sender_purge(1, 'vmhost5'))->toBe(0)
+		->and(stream_test_class_writes('/UPDATE stream_hosts/'))->toBe(array());
+});

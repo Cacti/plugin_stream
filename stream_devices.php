@@ -40,6 +40,20 @@ switch (get_request_var('action')) {
 		header('Location: stream_devices.php?header=false');
 
 		break;
+	case 'purge_sender':
+		if (stream_request_is_post()) {
+			stream_sender_purge_request();
+		}
+
+		header('Location: stream_devices.php?header=false');
+
+		break;
+	case 'purge_prompt':
+		header('Content-Type: application/json');
+
+		print json_encode(stream_purge_prompt());
+
+		exit;
 	case 'ajax_hosts':
 		stream_ajax_devices('h.availability_method != ' . AVAIL_STREAM, false);
 
@@ -124,6 +138,105 @@ function stream_metrics_purge() {
 	$rows = stream_metrics_last_purge();
 
 	raise_message('purge', __('Purged %s Stream Metric records that have not been received for longer than %s.', number_format_i18n((int) $rows), stream_metrics_retention_label(), 'stream'), MESSAGE_LEVEL_INFO);
+}
+
+/**
+ * The sender a purge request names, when the user may see its Device.
+ *
+ * @return array provider_id, host and host_id, or empty.
+ */
+function stream_purge_sender(): array {
+	$provider_id = (int) get_filter_request_var('provider_id');
+	$host        = (string) get_nfilter_request_var('sender');
+
+	if ($provider_id <= 0 || $host === '') {
+		return array();
+	}
+
+	$sender = db_fetch_row_prepared('SELECT provider_id, host, host_id
+		FROM stream_hosts
+		WHERE provider_id = ?
+		AND host = ?',
+		array($provider_id, $host));
+
+	if (!cacti_sizeof($sender) || ((int) $sender['host_id'] > 0 && function_exists('is_device_allowed') && !is_device_allowed((int) $sender['host_id']))) {
+		return array();
+	}
+
+	return $sender;
+}
+
+/**
+ * Deletes the latest values of the metrics a sender stopped sending, after
+ * the confirmation stream_purge_prompt() gives.
+ *
+ * @return void
+ */
+function stream_sender_purge_request(): void {
+	$sender = stream_purge_sender();
+
+	if (!cacti_sizeof($sender)) {
+		raise_message('purge', __('That sender cannot be purged.', 'stream'), MESSAGE_LEVEL_ERROR);
+
+		return;
+	}
+
+	$rows = stream_sender_purge((int) $sender['provider_id'], (string) $sender['host']);
+
+	raise_message('purge', __('Purged %s Stream Metric records that %s stopped sending.', number_format_i18n($rows), $sender['host'], 'stream'), MESSAGE_LEVEL_INFO);
+}
+
+/**
+ * What the Purge dialog says before anything is deleted: for the Purge
+ * button, every sender's latest values older than Keep Latest Metric
+ * Values; for a sender's Purge icon, the latest values of the metrics it
+ * stopped sending.
+ *
+ * @return array title, message, count and the button labels.
+ */
+function stream_purge_prompt(): array {
+	$prompt = array(
+		'title'  => __('Purge Stream Metric Records', 'stream'),
+		'purge'  => __('Purge', 'stream'),
+		'cancel' => __('Cancel', 'stream'),
+		'close'  => __('Close', 'stream'),
+	);
+
+	$kept = __('Graphs, Data Sources and RRD files are not changed, and a metric that arrives again is listed again.  Orphaned Data Sources stay until you remove them on Data Streams > Data Sources.', 'stream');
+
+	if (get_nfilter_request_var('sender') == '') {
+		$count = stream_metrics_last_purge_count();
+
+		$prompt['count']   = $count;
+		$prompt['message'] = $count > 0
+			? __('Purge deletes the latest values of every sender\'s metrics that have not arrived for longer than Keep Latest Metric Values (%s): %s records.  They are removed from Data Streams > Device Metrics and from the Records counts.  The Stream poller does this every minute as well; Purge does it now.', stream_metrics_retention_label(), number_format_i18n($count), 'stream') . '  ' . $kept
+			: __('No Stream Metric records are older than Keep Latest Metric Values (%s), so there is nothing to purge.  The Stream poller purges them every minute.  To delete the records of metrics one sender stopped sending, use the Purge icon in its row.', stream_metrics_retention_label(), 'stream');
+
+		return $prompt;
+	}
+
+	$sender = stream_purge_sender();
+
+	if (!cacti_sizeof($sender)) {
+		$prompt['count']   = 0;
+		$prompt['message'] = __('That sender cannot be purged.', 'stream');
+
+		return $prompt;
+	}
+
+	$provider_id = (int) $sender['provider_id'];
+	$host        = (string) $sender['host'];
+	$count       = stream_sender_stale_count($provider_id, $host);
+	$seconds     = stream_sender_stale_timeout($provider_id, $host);
+	$timeout     = stream_timeout_options()[$seconds] ?? __('%s Seconds', number_format_i18n($seconds), 'stream');
+
+	$prompt['title']   = __('Purge %s', $host, 'stream');
+	$prompt['count']   = $count;
+	$prompt['message'] = $count > 0
+		? __('Purge deletes, now, the %s latest values of %s whose metrics have not arrived for longer than %s, its Device\'s Stream Device Down Timeout, such as those of classes it stopped sending.  Otherwise Keep Latest Metric Values (%s) purges them later.  They are removed from Data Streams > Device Metrics, and its Records count drops at once.', number_format_i18n($count), $host, $timeout, stream_metrics_retention_label(), 'stream') . '  ' . $kept
+		: __('Every metric of %s arrived within %s, so there is nothing to purge.', $host, $timeout, 'stream');
+
+	return $prompt;
 }
 
 /**
@@ -397,7 +510,7 @@ function stream_metrics() {
 						<span>
 							<input type='button' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go', 'stream');?>' title='<?php print __esc('Set/Refresh Filters', 'stream');?>'>
 							<input type='button' class='ui-button ui-corner-all ui-widget' id='clear' value='<?php print __esc('Clear', 'stream');?>' title='<?php print __esc('Clear Filters', 'stream');?>'>
-							<input type='button' class='ui-button ui-corner-all ui-widget' id='purge' value='<?php print __esc('Purge', 'stream');?>' title='<?php print __esc('Purge Filters', 'stream');?>'>
+							<input type='button' class='ui-button ui-corner-all ui-widget' id='purge' value='<?php print __esc('Purge', 'stream');?>' title='<?php print __esc('Purge the records of metrics that stopped arriving longer ago than Keep Latest Metric Values', 'stream');?>'>
 						</span>
 					</td>
 				</tr>
@@ -417,12 +530,50 @@ function stream_metrics() {
 				loadIt(strURL);
 			}
 
-			function purgeDevices() {
-				$.post('stream_devices.php', {
-					action: 'purge',
-					__csrf_magic: csrfMagicToken
-				}).always(function() {
-					loadIt('stream_devices.php?header=false');
+			// Says what Purge deletes, and how much, before anything is deleted
+			function purgeDevices(sender, provider) {
+				$.getJSON('stream_devices.php', {
+					action: 'purge_prompt',
+					sender: sender || '',
+					provider_id: provider || 0
+				}).done(function(prompt) {
+					var buttons = [];
+
+					if (prompt.count > 0) {
+						buttons.push({
+							text: prompt.purge,
+							click: function() {
+								$(this).dialog('close');
+
+								$.post('stream_devices.php', {
+									action: sender ? 'purge_sender' : 'purge',
+									sender: sender || '',
+									provider_id: provider || 0,
+									__csrf_magic: csrfMagicToken
+								}).always(function() {
+									loadIt('stream_devices.php?header=false');
+								});
+							}
+						});
+					}
+
+					buttons.push({
+						text: prompt.count > 0 ? prompt.cancel : prompt.close,
+						click: function() {
+							$(this).dialog('close');
+						}
+					});
+
+					$('<div></div>').append($('<p></p>').text(prompt.message)).dialog({
+						title: prompt.title,
+						modal: true,
+						resizable: false,
+						width: Math.min(560, $(window).width() - 40),
+						buttons: buttons,
+						close: function() {
+							$(this).dialog('destroy').remove();
+						}
+					});
 				});
 			}
 
@@ -451,6 +602,12 @@ function stream_metrics() {
 
 				$('#purge').click(function() {
 					purgeDevices();
+				});
+
+				$('#main').off('click.streamPurge').on('click.streamPurge', '.streamPurgeSender', function(event) {
+					event.preventDefault();
+					event.stopPropagation();
+					purgeDevices($(this).attr('data-sender'), $(this).attr('data-provider'));
 				});
 
 				$('#clear').click(function() {
@@ -825,6 +982,9 @@ function stream_metrics() {
 			if ($h['host_id'] > 0) {
 				$links = "<a class='pic' href='" . html_escape('stream_devices.php?action=edit&host_id=' . (int) $h['host_id']) . "' title='" . __esc('Manage the Device\'s classes and parts', 'stream') . "'><i class='fa fa-cog'></i></a> " . $links;
 			}
+
+			// Asks first, in a dialog, how many of the sender's latest values it deletes
+			$links .= " <a class='pic streamPurgeSender' href='#' role='button' data-sender='" . html_escape((string) $h['host']) . "' data-provider='" . (int) $h['provider_id'] . "' title='" . __esc('Purge the records of metrics this sender stopped sending', 'stream') . "'><i class='fa fa-eraser'></i></a>";
 
 			form_selectable_cell($links, $id, '', 'right');
 

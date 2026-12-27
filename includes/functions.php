@@ -1263,6 +1263,107 @@ function stream_metrics_last_purge(?int $retention = null, int $chunk = 5000): i
 }
 
 /**
+ * How many latest values stream_metrics_last_purge() would delete now.
+ *
+ * @return int The values older than Keep Latest Metric Values.
+ */
+function stream_metrics_last_purge_count(): int {
+	return (int) db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM stream_metrics_last
+		WHERE last_observed < NOW() - INTERVAL ? SECOND',
+		array(stream_metrics_retention()));
+}
+
+/**
+ * The seconds after which a sender's metric has stopped: its Device's
+ * Stream Device Down Timeout, else the Stream setting, else five minutes.
+ *
+ * @param int    $provider_id The sender's provider.
+ * @param string $host        The sender's name.
+ *
+ * @return int Seconds.
+ */
+function stream_sender_stale_timeout(int $provider_id, string $host): int {
+	$timeout = (int) db_fetch_cell_prepared('SELECT IFNULL(h.stream_timeout, 0)
+		FROM stream_hosts AS sh
+		LEFT JOIN host AS h
+		ON h.id = sh.host_id
+		WHERE sh.provider_id = ?
+		AND sh.host = ?',
+		array($provider_id, $host));
+
+	if ($timeout <= 0) {
+		$timeout = (int) read_config_option('stream_down_timeout');
+	}
+
+	return $timeout > 0 ? $timeout : 300;
+}
+
+/**
+ * How many latest values of a sender's metrics have stopped arriving, which
+ * stream_sender_purge() deletes.
+ *
+ * @param int    $provider_id The sender's provider.
+ * @param string $host        The sender's name.
+ *
+ * @return int The values.
+ */
+function stream_sender_stale_count(int $provider_id, string $host): int {
+	return (int) db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM stream_metrics_last
+		WHERE provider_id = ?
+		AND host = ?
+		AND last_observed < NOW() - INTERVAL ? SECOND',
+		array($provider_id, $host, stream_sender_stale_timeout($provider_id, $host)));
+}
+
+/**
+ * Deletes, now, the latest values of the metrics a sender stopped sending:
+ * those that have not arrived for longer than stream_sender_stale_timeout(),
+ * such as the classes of a MariaDB performance_schema that was turned off.
+ * Keep Latest Metric Values would only purge them later.  Graphs, data
+ * sources and RRD files are kept; a metric that arrives again is listed
+ * again.  The sender's counts on Data Streams > Devices are refreshed at
+ * once instead of with its next batch.
+ *
+ * @param int    $provider_id The sender's provider.
+ * @param string $host        The sender's name.
+ * @param int    $chunk       Rows per statement.
+ *
+ * @return int The values deleted.
+ */
+function stream_sender_purge(int $provider_id, string $host, int $chunk = 5000): int {
+	$timeout = stream_sender_stale_timeout($provider_id, $host);
+	$deleted = 0;
+
+	do {
+		db_execute_prepared('DELETE FROM stream_metrics_last
+			WHERE provider_id = ?
+			AND host = ?
+			AND last_observed < NOW() - INTERVAL ? SECOND
+			LIMIT ' . max(1, $chunk),
+			array($provider_id, $host, $timeout));
+
+		$rows     = (int) db_affected_rows();
+		$deleted += $rows;
+	} while ($rows >= $chunk);
+
+	if ($deleted > 0) {
+		db_execute_prepared('UPDATE stream_hosts AS sh
+			SET sh.records = (SELECT COUNT(*) FROM stream_metrics_last AS sml WHERE sml.provider_id = sh.provider_id AND sml.host = sh.host),
+			sh.classes = (SELECT COUNT(DISTINCT sml.class) FROM stream_metrics_last AS sml WHERE sml.provider_id = sh.provider_id AND sml.host = sh.host),
+			sh.metrics = (SELECT COUNT(DISTINCT sml.field) FROM stream_metrics_last AS sml WHERE sml.provider_id = sh.provider_id AND sml.host = sh.host)
+			WHERE sh.provider_id = ?
+			AND sh.host = ?',
+			array($provider_id, $host));
+
+		cacti_log(sprintf('NOTE: Stream purged %d latest values that sender %s stopped sending', $deleted, stream_log_safe($host)), false, 'STREAM');
+	}
+
+	return $deleted;
+}
+
+/**
  * Removes the rows senders leave behind once they stop reporting, a few
  * thousand at a time: stream_hosts rows of senders silent for longer than
  * the age, links to Devices that were deleted, links of ambiguous senders

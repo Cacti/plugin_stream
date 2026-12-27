@@ -210,6 +210,25 @@ match anything the sender reports:
 Never Received data sources are kept, as one may be about to receive its
 first value; delete those that stay from Cacti's Data Sources page.
 
+### Purging the latest values of stopped metrics
+
+Data Streams > Devices keeps the latest value of each metric a sender
+reports, its **Records**, and keeps those of metrics that stop arriving until
+**Keep Latest Metric Values** (Settings > Stream) purges them. The Stream
+poller purges them every minute. Two choices purge them sooner, each after a
+dialog that says what is deleted and how many records:
+
+* **Purge**, beside Go and Clear, deletes every sender's records older than
+  Keep Latest Metric Values now.
+* The eraser icon in a sender's Actions deletes, now, the records of the
+  metrics that sender stopped sending: those not received for longer than its
+  Device's Stream Device Down Timeout, such as every `performance_schema`
+  class after it is turned off. Its Records count drops at once.
+
+Graphs, data sources and RRD files are not changed, and a metric that
+arrives again is listed again. Remove Orphaned data sources on Data Streams
+> Data Sources.
+
 A Stream data source that has received no value for longer than its Device's
 Stream Device Down Timeout is:
 

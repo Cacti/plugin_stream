@@ -37,6 +37,8 @@
 * feature#91: Make the Dashboard's Overview, Device Automation and Data Collectors counts links to what they count, add a Silent or Orphaned state to Data Streams > Data Sources and a Device Down filter to Data Streams > Devices
 * issue#91: Lock each Device while its graphs are created or its classes, data sources or parts are removed, limit removals and class changes to the Devices the user may see, give each new class the Device Rule of the sender that reported it, remove graphs that show both Stream and polled data with either part, and open the Devices details from the keyboard
 * issue#91: Format the Records, Classes and Metrics counts on Data Streams > Devices with number_format_i18n(), and explain that Records keeps the latest values of stopped metrics until Keep Latest Metric Values purges them
+* feature#91: Confirm Purge on Data Streams > Devices in a dialog that says what it deletes and how much, and add a Purge icon per sender that deletes, now, the records of the metrics it stopped sending
+* issue#91: Load Cacti 1.3's CactiSecureHeaders in the plugin's bootstrap, so the receiver's page (a GET of stream.php) no longer fails with a fatal error
 
 --- 1.3 ---
 
