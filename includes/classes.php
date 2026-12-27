@@ -44,6 +44,25 @@
  */
 
 /**
+ * The schema version that has the class tables.
+ */
+const STREAM_CLASSES_VERSION = '1.8';
+
+/**
+ * Whether the upgrade that adds classes has run.  The Stream poller and the
+ * receivers run new code as soon as its files are in place, but the upgrade
+ * only runs when a page that checks for it is opened; until then every class
+ * counts as Enabled, as before classes.  Cached for five minutes.
+ *
+ * @return bool True once the class tables exist.
+ */
+function stream_classes_ready(): bool {
+	return (bool) stream_cache_get('classes', 'ready', 300, function () {
+		return version_compare((string) read_config_option('stream_schema_version', true), STREAM_CLASSES_VERSION, '>=');
+	});
+}
+
+/**
  * Whether a class no Device Rule decides is Enabled when first seen.
  *
  * @return bool True for Enabled.
@@ -61,7 +80,7 @@ function stream_class_default_enabled(): bool {
  * @return array Class => true.
  */
 function stream_classes_disabled(int $host_id): array {
-	if ($host_id <= 0) {
+	if ($host_id <= 0 || !stream_classes_ready()) {
 		return array();
 	}
 
@@ -108,13 +127,17 @@ function stream_classes_forget(int $host_id): void {
 
 /**
  * The SQL condition, on a stream_metrics_last row aliased $alias, that its
- * class is Enabled on its Device.
+ * class is Enabled on its Device; always true before the upgrade to classes.
  *
  * @param string $alias The table alias.
  *
  * @return string The condition.
  */
 function stream_class_enabled_sql(string $alias = 'sml'): string {
+	if (!stream_classes_ready()) {
+		return '1 = 1';
+	}
+
 	return "EXISTS (SELECT 1
 		FROM stream_device_classes AS sdc
 		WHERE sdc.host_id = $alias.host_id
@@ -185,15 +208,41 @@ function stream_class_rule_id(int $host_id): int {
 }
 
 /**
+ * The SQL condition, on a stream_metrics_last row aliased $alias, that its
+ * sender was detached from the polled Device the row still names.  A
+ * receiver keeps a sender's Device cached for up to five minutes, so after
+ * the Stream part of a Device is removed its rows can name the Device for a
+ * while; they must not give it Stream graphs again.
+ *
+ * @param string $alias The table alias.
+ *
+ * @return string The condition.
+ */
+function stream_detached_sql(string $alias = 'sml'): string {
+	return "EXISTS (SELECT 1
+		FROM stream_host_links AS shl
+		INNER JOIN host AS hd
+		ON hd.id = $alias.host_id
+		WHERE shl.host = $alias.host
+		AND shl.source = 'detached'
+		AND hd.availability_method != " . AVAIL_STREAM . ')';
+}
+
+/**
  * Records the classes that Devices report for the first time, Enabled or
  * Disabled as the Device Rule matching each Device's sender says, else as
  * the New Classes setting says.  Only metrics graph automation has not
- * looked at yet are read, which new metrics are.  Run by the main server's
+ * looked at yet are read, which new metrics are; graph automation only
+ * looks at metrics whose class is recorded.  Run by the main server's
  * Stream poller before graphs are created.
  *
  * @return int The number of classes recorded.
  */
 function stream_classes_discover(): int {
+	if (!stream_classes_ready()) {
+		return 0;
+	}
+
 	$rows = db_fetch_assoc('SELECT DISTINCT sml.host_id, sml.class
 		FROM stream_metrics_last AS sml
 		LEFT JOIN stream_device_classes AS sdc
@@ -201,7 +250,8 @@ function stream_classes_discover(): int {
 		AND sdc.class = sml.class
 		WHERE sml.graphed = 0
 		AND sml.host_id > 0
-		AND sdc.host_id IS NULL');
+		AND sdc.host_id IS NULL
+		AND NOT ' . stream_detached_sql('sml'));
 
 	if (!cacti_sizeof($rows)) {
 		return 0;
@@ -304,7 +354,7 @@ function stream_data_source_classes(array $host_ids = array()): array {
 	$hosts    = cacti_sizeof($host_ids) ? ' AND dl.host_id IN (' . implode(', ', $host_ids) . ')' : '';
 	$inputs   = stream_data_source_inputs();
 
-	$plain = db_fetch_assoc("SELECT dl.id AS local_data_id, dl.host_id, did.value AS class, 0 AS snmp_query_id, '' AS snmp_index
+	$plain = db_fetch_assoc("SELECT dl.id AS local_data_id, dl.host_id, did.value AS class, 0 AS snmp_query_id, '' AS snmp_index, '' AS index_source
 		FROM data_local AS dl
 		INNER JOIN data_template_data AS dtd
 		ON dtd.local_data_id = dl.id
@@ -337,8 +387,9 @@ function stream_data_source_classes(array $host_ids = array()): array {
 			continue;
 		}
 
-		$ds['class'] = ($stream['index_source'] ?? 'class_index') == 'class' ? (string) $ds['snmp_index'] : (string) ($stream['class'] ?? '');
-		$rows[]      = $ds;
+		$ds['index_source'] = (string) ($stream['index_source'] ?? 'class_index');
+		$ds['class']        = $ds['index_source'] == 'class' ? (string) $ds['snmp_index'] : (string) ($stream['class'] ?? '');
+		$rows[]             = $ds;
 	}
 
 	return $rows;
@@ -498,9 +549,13 @@ function stream_remove_data_sources(array $local_data_ids, bool $queries, bool $
 
 		$where  = 'host_id = ? AND class = ? AND last_observed < NOW() - INTERVAL ? SECOND';
 		$params = array($host_id, $class, $timeouts[$host_id]);
+		$source = (string) ($classes[(int) $ds['id']]['index_source'] ?? '');
 
-		// A query indexed by class name has the class as its index, any other the instance
-		if ((int) $ds['snmp_query_id'] > 0 && $class !== (string) $ds['snmp_index']) {
+		// The index is the class name, the field, or the instance, as the query's <index_source> says
+		if ((int) $ds['snmp_query_id'] > 0 && $source == 'field') {
+			$where   .= ' AND field = ?';
+			$params[] = (string) $ds['snmp_index'];
+		} elseif ((int) $ds['snmp_query_id'] > 0 && $source != 'class') {
 			$where   .= ' AND class_index = ?';
 			$params[] = (string) $ds['snmp_index'];
 		}

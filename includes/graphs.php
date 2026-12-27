@@ -123,11 +123,16 @@ function stream_create_graphs(int $limit = STREAM_GRAPH_HOSTS_PER_RUN): array {
 		LIMIT ' . max(1, $limit));
 
 	foreach (is_array($hosts) ? $hosts : array() as $host) {
-		// Claimed first, so metrics arriving meanwhile wait for the next run instead of being skipped
+		// Claimed first, so metrics arriving meanwhile wait for the next run instead of being skipped; a class not
+		// recorded yet waits too, for the next run's discovery to Enable or Disable it
 		db_execute_prepared('UPDATE stream_metrics_last
 			SET graphed = 1
 			WHERE host_id = ?
-			AND graphed = 0',
+			AND graphed = 0' . (stream_classes_ready() ? '
+			AND EXISTS (SELECT 1
+				FROM stream_device_classes AS sdc
+				WHERE sdc.host_id = stream_metrics_last.host_id
+				AND sdc.class = stream_metrics_last.class)' : ''),
 			array($host['host_id']));
 
 		$stats['hosts']++;
@@ -189,13 +194,14 @@ function stream_create_device_graphs(int $host_id): int {
 		return 0;
 	}
 
-	// A Disabled class gets no graphs, data sources or data query indexes
+	// A Disabled class gets no graphs, data sources or data query indexes, nor does a sender detached from a polled Device
 	$rows = db_fetch_assoc_prepared('SELECT sp.provider, sml.provider_id, sml.receiver_id, sml.host, sml.class, sml.class_index, sml.field, sml.value, sml.tags, sml.template_state, sml.dstype
 		FROM stream_metrics_last AS sml
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sml.provider_id
 		WHERE sml.host_id = ?
-		AND ' . stream_class_enabled_sql('sml'),
+		AND ' . stream_class_enabled_sql('sml') . ((int) $host['availability_method'] != AVAIL_STREAM ? '
+		AND NOT ' . stream_detached_sql('sml') : ''),
 		array($host_id));
 
 	$rows = is_array($rows) ? $rows : array();

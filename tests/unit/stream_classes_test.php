@@ -77,7 +77,7 @@ it('records a class first seen on a Device as the Device Rule matching its sende
 	foreach (array('disabled' => 0, 'enabled' => 1) as $setting => $default) {
 		stream_test_reset_db();
 
-		$GLOBALS['__test_config']    = array('stream_class_default' => $setting);
+		$GLOBALS['__test_config']    = array('stream_class_default' => $setting, 'stream_schema_version' => STREAM_CLASSES_VERSION);
 		$GLOBALS['__test_db_routes'] = array(
 			array('/LEFT JOIN stream_device_classes AS sdc/', array(
 				array('host_id' => 7, 'class' => 'cpu'),
@@ -172,6 +172,57 @@ it('removes the graphs, data sources and data queries of a class it Disables, an
 	stream_classes_set(7, array('mysql_perf_schema'), true);
 
 	expect(stream_test_class_writes('/UPDATE stream_metrics_last\s+SET graphed = 0/'))->toBe(array(array(7, 'mysql_perf_schema')));
+});
+
+it('collects every class as before while the upgrade to classes has not run, as the poller runs new code first', function () {
+	$GLOBALS['__test_config'] = array('stream_schema_version' => '1.7');
+
+	expect(stream_class_enabled_sql('sml'))->toBe('1 = 1')
+		->and(stream_classes_disabled(7))->toBe(array())
+		->and(stream_classes_discover())->toBe(0);
+
+	stream_cache_reset();
+	$GLOBALS['__test_config'] = array('stream_schema_version' => STREAM_CLASSES_VERSION);
+
+	expect(stream_class_enabled_sql('sml'))->toContain('FROM stream_device_classes');
+});
+
+it('deletes the latest values of a removed instance by what its data query is indexed by', function () {
+	stream_cache_set('graph_templates', 'queries', array(
+		4 => array('provider' => 'telegraf', 'class' => 'mysql_perf_schema', 'index_source' => 'class_index'),
+		6 => array('provider' => 'telegraf', 'class' => 'gauges', 'index_source' => 'field'),
+		8 => array('provider' => 'esphome', 'class' => '', 'index_source' => 'class'),
+	), 300);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM data_input WHERE hash IN/', array(array('id' => 5))),
+		array('/dl\.snmp_query_id > 0/', array(
+			array('local_data_id' => 21, 'host_id' => 7, 'snmp_query_id' => 4, 'snmp_index' => 'db.t1.PRIMARY'),
+			array('local_data_id' => 22, 'host_id' => 7, 'snmp_query_id' => 6, 'snmp_index' => 'queue_depth'),
+			array('local_data_id' => 23, 'host_id' => 7, 'snmp_query_id' => 8, 'snmp_index' => 'sensor_temperature'),
+		)),
+		array('/WHERE dl\.id IN/', array(
+			array('id' => 21, 'host_id' => 7, 'snmp_query_id' => 4, 'snmp_index' => 'db.t1.PRIMARY'),
+			array('id' => 22, 'host_id' => 7, 'snmp_query_id' => 6, 'snmp_index' => 'queue_depth'),
+			array('id' => 23, 'host_id' => 7, 'snmp_query_id' => 8, 'snmp_index' => 'sensor_temperature'),
+		)),
+	);
+
+	stream_remove_data_sources(array(21, 22, 23), false, true);
+
+	$deletes = array();
+
+	foreach ($GLOBALS['__test_db_calls'] as $call) {
+		if (strpos($call['sql'], 'DELETE FROM stream_metrics_last') === 0) {
+			$deletes[] = array(preg_replace('/\s+/', ' ', $call['sql']), $call['params']);
+		}
+	}
+
+	expect($deletes)->toBe(array(
+		array('DELETE FROM stream_metrics_last WHERE host_id = ? AND class = ? AND last_observed < NOW() - INTERVAL ? SECOND AND class_index = ?', array(7, 'mysql_perf_schema', 300, 'db.t1.PRIMARY')),
+		array('DELETE FROM stream_metrics_last WHERE host_id = ? AND class = ? AND last_observed < NOW() - INTERVAL ? SECOND AND field = ?', array(7, 'gauges', 300, 'queue_depth')),
+		array('DELETE FROM stream_metrics_last WHERE host_id = ? AND class = ? AND last_observed < NOW() - INTERVAL ? SECOND', array(7, 'sensor_temperature', 300)),
+	));
 });
 
 it('stores a sender\'s class names as a JSON list that fits its column, however many classes it reports', function () {
