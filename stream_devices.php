@@ -566,7 +566,7 @@ function stream_metrics() {
 
 					$('<div></div>').append($('<p></p>').text(prompt.message)).dialog({
 						title: prompt.title,
-						modal: true,
+						modal: false,
 						resizable: false,
 						width: Math.min(560, $(window).width() - 40),
 						buttons: buttons,
