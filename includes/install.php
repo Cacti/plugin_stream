@@ -134,7 +134,8 @@ function stream_import_templates(string $php, ?array $files = null): array {
  * not the graphs made from them, so legend formats a new version changes
  * would reach only graphs created after it.  A templated graph item takes
  * its preset from its template item, as saving the Graph Template would
- * push it.
+ * push it, unless a Graph Item Input binds the item's gprint_id: each graph
+ * then keeps its own, as Cacti keeps the values of bound columns.
  *
  * @param string $file The template file.
  *
@@ -158,6 +159,14 @@ function stream_push_template_gprints(string $file): void {
 		WHERE gi.local_graph_id > 0
 		AND ti.local_graph_id = 0
 		AND gi.gprint_id != ti.gprint_id
+		AND NOT EXISTS (
+			SELECT 1
+			FROM graph_template_input_defs AS gtid
+			INNER JOIN graph_template_input AS gtin
+			ON gtin.id = gtid.graph_template_input_id
+			WHERE gtid.graph_template_item_id = ti.id
+			AND gtin.column_name = \'gprint_id\'
+		)
 		AND gt.hash IN (' . implode(', ', array_fill(0, cacti_sizeof($hashes), '?')) . ')',
 		$hashes);
 }

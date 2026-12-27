@@ -405,7 +405,9 @@ it('records each template it imports, and imports only the pending ones after an
 
 		expect($push)->toHaveCount(1)
 			->and($push[0]['params'])->toEqualCanonicalizing(array_unique($graphs[1]))
-			->and($push[0]['params'])->not->toBeEmpty();
+			->and($push[0]['params'])->not->toBeEmpty()
+			// A graph keeps its own preset where a Graph Item Input binds gprint_id
+			->and(preg_replace('/\s+/', ' ', $push[0]['sql']))->toContain("AND NOT EXISTS ( SELECT 1 FROM graph_template_input_defs AS gtid INNER JOIN graph_template_input AS gtin ON gtin.id = gtid.graph_template_input_id WHERE gtid.graph_template_item_id = ti.id AND gtin.column_name = 'gprint_id' )");
 
 		// Every shipped template recorded but one, which changed since it was imported
 		$GLOBALS['__test_config'] = array('path_php_binary' => PHP_BINARY);

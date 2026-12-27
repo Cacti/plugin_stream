@@ -55777,7 +55777,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_06010319414480d6897c8731c7dc6c5310653e</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Heartbeat Period (seconds)</text_format>
 				<hard_return></hard_return>
@@ -55796,7 +55796,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_06010319414480d6897c8731c7dc6c5310653e</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -55815,7 +55815,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_06010319414480d6897c8731c7dc6c5310653e</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -55834,7 +55834,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_06010319414480d6897c8731c7dc6c5310653e</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>

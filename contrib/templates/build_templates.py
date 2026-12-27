@@ -287,11 +287,16 @@ GPRINT_LABELS = {
 GPRINT_BY_LABEL = {label: preset for preset, labels in GPRINT_LABELS.items() for label in labels}
 
 
-def item_gprint(graph, dstype, cdef):
-	"""The GPRINT preset of a graph item's legend: a graph's own gprint, else
-	the one its vertical label calls for.  A rate in a graph of counts, such
-	as threads created per second beside cached threads, keeps Normal so a
-	fraction of one per second is not rounded away."""
+def item_gprint(graph, field, dstype, cdef):
+	"""The GPRINT preset of a graph item's legend: the graph's preset for the
+	field, else its own gprint, else the one its vertical label calls for,
+	such as decimals for a fractional period of seconds in a graph of counts.
+	A rate in a graph of counts, such as threads created per second beside
+	cached threads, keeps Normal so a fraction of one per second is not
+	rounded away."""
+	if field in graph.get('gprint_fields', {}):
+		return graph['gprint_fields'][field]
+
 	if cdef in (CDEF_MS_PERCENT, CDEF_PERCENT):
 		return GPRINT_PERCENT
 
@@ -1491,7 +1496,7 @@ MYSQL_DETAIL = [
 			('slave_received_heartbeats', 'Heartbeats Received')])),
 		mysql_graph('mysql_replica_state', 'MySQL Replica State', 'count', lines([
 			('slave_running', 'Replica Running'), ('slave_open_temp_tables', 'Open Temporary Tables'),
-			('slave_heartbeat_period', 'Heartbeat Period (seconds)')]))]),
+			('slave_heartbeat_period', 'Heartbeat Period (seconds)')]), gprint_fields={'slave_heartbeat_period': GPRINT_DECIMALS})]),
 	mysql_detail('mysql_tls', 'MySQL TLS', 'mysql', [
 		mysql_graph('mysql_tls_handshakes', 'MySQL TLS Handshakes', 'per second', lines([
 			('ssl_accepts', 'Accepts Started'), ('ssl_finished_accepts', 'Accepts Finished'), ('ssl_accept_renegotiates', 'Accept Renegotiations'),
@@ -2170,7 +2175,7 @@ def graph_template(dev, dt, graph, indexed):
 
 	for kind, field, color, label, cdef in graph['items']:
 		spec    = spec_field(dev, dt, field)
-		gprint  = gprint_ref(item_gprint(graph, spec.get('type'), cdef))
+		gprint  = gprint_ref(item_gprint(graph, field, spec.get('type'), cdef))
 
 		task    = ref('data_template_item', h('data_template_item', '%s:%s:%s' % (dev['key'], dt['key'], field)))
 		cdef_id = 0

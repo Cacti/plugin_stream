@@ -286,13 +286,17 @@ it('ships one file per Device Template, named and self contained as Cacti export
 it('formats each graph legend for what its values mean', function () {
 	$objects = stream_test_templates();
 	$formats = array();
+	$graphs  = array();
 
 	foreach ($objects['00'] as $graph) {
 		$label = (string) $graph->graph->vertical_label;
 
 		foreach ($graph->items->children() as $item) {
 			if ((string) $item->graph_type_id === '9') {
-				$formats[$label][(string) $objects['06'][substr((string) $item->gprint_id, 11)]->gprint_text] = true;
+				$text = (string) $objects['06'][substr((string) $item->gprint_id, 11)]->gprint_text;
+
+				$formats[$label][$text]               = true;
+				$graphs[(string) $graph->name][$text] = true;
 			}
 		}
 	}
@@ -302,7 +306,9 @@ it('formats each graph legend for what its values mean', function () {
 		->and(array_keys($formats['degrees']))->toBe(array('%8.2lf'))
 		->and(array_keys($formats['bytes per second']))->toBe(array('%8.2lf %s'))
 		// Threads created per second beside cached threads keeps its SI prefix rather than rounding to 0
-		->and(array_keys($formats['threads']))->toEqualCanonicalizing(array('%8.0lf', '%8.2lf %s'));
+		->and(array_keys($formats['threads']))->toEqualCanonicalizing(array('%8.0lf', '%8.2lf %s'))
+		// A heartbeat period of 0.25 seconds keeps its decimals beside the replica's counts
+		->and(array_keys($graphs['Telegraf - MySQL Replica State']))->toEqualCanonicalizing(array('%8.0lf', '%8.2lf'));
 });
 
 it('stores only catalogued data sources in every Stream Data template', function () {
