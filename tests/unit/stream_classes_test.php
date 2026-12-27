@@ -368,10 +368,17 @@ it('keeps each sender\'s tags from its batch, merged over its values, for Device
 
 	$GLOBALS['__test_columns'] = array('stream_hosts.tags' => true);
 
-	expect(stream_sender_tags_sql('sh'))->toStartWith("IF(IFNULL(sh.tags, '') != '', sh.tags, (SELECT sml.tags");
+	expect(stream_sender_tags_sql('sh'))->toStartWith('IFNULL(sh.tags, (SELECT sml.tags');
+
+	expect(stream_hosts_tags_backfill())->toBe(1)
+		->and(stream_test_class_writes('/UPDATE stream_hosts AS sh\s+SET sh\.tags = IFNULL/'))->toHaveCount(1)
+		->and(end($GLOBALS['__test_db_calls'])['sql'])->toContain('WHERE sh.tags IS NULL');
 
 	stream_cache_reset();
-	$GLOBALS['__test_columns'] = array();
+	$GLOBALS['__test_columns']  = array();
+	$GLOBALS['__test_db_calls'] = array();
 
-	expect(stream_sender_tags_sql('sh'))->toStartWith('(SELECT sml.tags');
+	expect(stream_sender_tags_sql('sh'))->toStartWith('(SELECT sml.tags')
+		->and(stream_hosts_tags_backfill())->toBe(0)
+		->and($GLOBALS['__test_db_calls'])->toBe(array());
 });

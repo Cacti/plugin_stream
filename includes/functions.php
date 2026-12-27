@@ -2122,8 +2122,9 @@ function stream_hosts_tags_stored(): bool {
 
 /**
  * The SQL of a sender's tags for Device Rules: those stream_hosts keeps,
- * else, until a sender reports again after an upgrade, its newest latest
- * value's.
+ * else, for a sender stream_hosts_tags_backfill() has not reached yet, its
+ * newest latest value's.  A sender known to have no tags keeps '', so it is
+ * not searched for them again.
  *
  * @param string $alias The stream_hosts alias.
  *
@@ -2138,7 +2139,32 @@ function stream_sender_tags_sql(string $alias = 'sh'): string {
 		ORDER BY sml.last_observed DESC
 		LIMIT 1)";
 
-	return stream_hosts_tags_stored() ? "IF(IFNULL($alias.tags, '') != '', $alias.tags, $newest)" : $newest;
+	return stream_hosts_tags_stored() ? "IFNULL($alias.tags, $newest)" : $newest;
+}
+
+/**
+ * Stores the tags of the senders stream_hosts has none for yet, those that
+ * have not reported since the upgrade, from their newest latest value, or ''
+ * when they have none.  Only those senders are searched, once.
+ *
+ * @return int The senders updated.
+ */
+function stream_hosts_tags_backfill(): int {
+	if (!stream_hosts_tags_stored()) {
+		return 0;
+	}
+
+	db_execute("UPDATE stream_hosts AS sh
+		SET sh.tags = IFNULL((SELECT sml.tags
+			FROM stream_metrics_last AS sml
+			WHERE sml.host = sh.host
+			AND sml.provider_id = sh.provider_id
+			AND sml.tags != ''
+			ORDER BY sml.last_observed DESC
+			LIMIT 1), '')
+		WHERE sh.tags IS NULL");
+
+	return (int) db_affected_rows();
 }
 
 /**

@@ -164,6 +164,9 @@ if (stream_use_main_database()) {
 		if (stream_classes_ready()) {
 			stream_class_summary_due();
 		}
+
+		/* the tags of senders that have not reported since the upgrade, for Device Rules; once each */
+		stream_hosts_tags_backfill();
 	}
 
 	/* stream devices are not polled, so their data queries are re-run here when their instances change */
