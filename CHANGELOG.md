@@ -24,6 +24,11 @@
 * issue#76: Escape only the unescaped slashes of a data query's <index_exclude> and <class_match> expressions, let the newest metric's tags fill a data query's input fields, keep metrics of excluded indexes counted as having a template, and store up to 64 KB of tags (a TEXT column, converted from the varchar column of earlier installs) as valid JSON instead of cutting them at 255
 * issue#76: Bound the stored tags to the width the install's column actually has, so an install still at 255 characters keeps saving metrics under strict SQL mode, and document one Telegraf [[inputs.mysql]] section per server for the Configured Limits graphs
 * feature#88: Format each graph legend for what its values mean: percentages with the new Stream - Percent GPRINT preset, counts as Exact Numbers, readings such as degrees, volts and watts with the new Stream - Two Decimals, load averages with Load Average, and rates, bytes and bits with Normal, and give existing graphs their Graph Templates' GPRINT presets when the templates are imported
+* feature#91: Show Stream data sources that receive nothing while their Device's sender still reports as Orphaned, and remove Orphaned and Silent data sources on Data Streams > Data Sources with their graphs, data query indexes and data queries, filtered by how long they have been silent
+* feature#91: Enable or Disable each class a Device reports, on the Device's Manage page and for the Devices a Device Rule matches on its new Classes tab; a Disabled class's metrics still arrive but nothing is collected, new classes follow the matching rule or the New Classes setting, and the upgrade keeps the classes Devices graph Enabled
+* feature#91: Link each hostname on Data Streams > Devices to its Device Metrics, show its Active, Silent and Orphaned data sources, open a details flyout on a row click, list Devices whose sender is gone, and remove a Device's Stream part, polled part or the whole Device
+* feature#91: Add Orphaned to the Dashboard's data source states and a Stale Data Sources card listing them by age and Device
+* issue#91: List every class of a sender on Data Streams > Devices; GROUP_CONCAT cut the list at 1024 bytes, hiding classes such as mysql and mysql_innodb behind performance_schema classes
 
 --- 1.3 ---
 
