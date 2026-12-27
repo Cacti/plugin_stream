@@ -684,7 +684,7 @@ function stream_dashboard_body_staleness(array $ctx): string {
 		$bar[] = array('percent' => stream_dashboard_share((float) ($stale['buckets'][$bucket] ?? 0), $sum), 'severity' => $info[1], 'label' => sprintf('%s (%s)', $info[0], stream_dashboard_num($stale['buckets'][$bucket] ?? 0)));
 	}
 
-	$base  = $config['url_path'] . 'plugins/stream/stream_data_sources.php?filter=';
+	$base  = $config['url_path'] . 'plugins/stream/stream_data_sources.php?reset=true&filter=';
 	$link  = function (string $text, string $query) use ($base): string {
 		return '<a class="linkEditMain" href="' . html_escape($base . $query) . '">' . html_escape($text) . '</a>';
 	};
@@ -1406,7 +1406,9 @@ function stream_dashboard_render_card(string $key, array $ctx, bool $expanded = 
 	$link    = '';
 
 	if ($card['link'] !== '') {
-		$link = '<a class="streamDashMore" href="' . html_escape($config['url_path'] . 'plugins/stream/' . $card['link']) . '">' . __esc('Details', 'stream') . ' <i class="fa fa-angle-right" aria-hidden="true"></i></a>';
+		// reset=true drops the page's remembered filters, while the link's own filters still apply
+		$href = $card['link'] . (strpos($card['link'], '?') === false ? '?' : '&') . 'reset=true';
+		$link = '<a class="streamDashMore" href="' . html_escape($config['url_path'] . 'plugins/stream/' . $href) . '">' . __esc('Details', 'stream') . ' <i class="fa fa-angle-right" aria-hidden="true"></i></a>';
 	}
 
 	return '<section class="' . $classes . '" data-card="' . html_escape($key) . '" data-severity="' . card_severity(stream_dashboard_severity($key, $ctx)) . '"'

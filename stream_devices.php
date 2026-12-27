@@ -476,7 +476,7 @@ function stream_metrics() {
 	if ($gone_total > 0 && !$gone) {
 		print "<tr class='even'><td><div class='streamGoneNotice'><i class='fa fa-exclamation-triangle'></i> " .
 			__('%s Devices still have Stream Data Sources, but no sender has reported for them in a week.', number_format_i18n($gone_total), 'stream') .
-			" <a class='linkEditMain' href='" . html_escape('stream_devices.php?header=false&collector=gone') . "'>" . __('Show them', 'stream') . '</a></div></td></tr>';
+			" <a class='linkEditMain' href='" . html_escape('stream_devices.php?header=false&reset=true&collector=gone') . "'>" . __('Show them', 'stream') . '</a></div></td></tr>';
 	}
 
 	html_end_box();
@@ -791,7 +791,7 @@ function stream_metrics() {
 			form_selectable_cell($h['records'], $id, '', 'right');
 			form_selectable_cell($h['classes'], $id, '', 'right');
 			if ($h['no_template'] > 0 || $h['ignored'] > 0) {
-				$base  = 'stream_metrics.php?header=false&host=' . urlencode($h['host']) . '&receiver=-1&class=-1&filter=&template=';
+				$base  = 'stream_metrics.php?header=false&reset=true&host=' . urlencode($h['host']) . '&receiver=-1&class=-1&filter=&template=';
 				$parts = array();
 
 				if ($h['no_template'] > 0) {
@@ -852,7 +852,7 @@ function stream_metrics() {
  */
 function stream_device_host_cell(array $h): string {
 	$open = array('sender' => (string) $h['host'], 'provider_id' => (int) $h['provider_id'], 'host_id' => (int) $h['host_id']);
-	$url  = 'stream_metrics.php?header=false&host=' . urlencode((string) $h['host']) . '&receiver=-1&class=-1&field=-1&provider=-1&template=all&filter=';
+	$url  = 'stream_metrics.php?header=false&reset=true&host=' . urlencode((string) $h['host']) . '&receiver=-1&class=-1&field=-1&provider=-1&template=all&filter=';
 	$desc = (string) ($h['description'] ?? '');
 
 	return "<a class='linkEditMain streamDeviceLink' href='" . html_escape($url) . "' title='" . __esc('View the sender\'s Device Metrics', 'stream') . "'>" . filter_value((string) $h['host'], get_request_var('filter')) . '</a>'
@@ -877,7 +877,7 @@ function stream_device_state_link(array $h, string $state, int $count): string {
 	}
 
 	$filter = $state == 'silent' && (int) ($h['device_status'] ?? 0) == HOST_DOWN ? 'device_down' : $state;
-	$url    = 'stream_data_sources.php?header=false&host_id=' . (int) $h['host_id'] . '&state=' . $filter . '&age=any&filter=';
+	$url    = 'stream_data_sources.php?header=false&reset=true&host_id=' . (int) $h['host_id'] . '&state=' . $filter . '&age=any&filter=';
 
 	return "<a class='linkEditMain" . ($state != 'receiving' ? ' streamStaleCount' : '') . "' href='" . html_escape($url) . "'>" . number_format_i18n($count) . '</a>';
 }
@@ -1013,7 +1013,7 @@ function stream_devices_gone(string $ds_counts, int $rows): void {
 		form_alternate_row('line' . $id, false);
 
 		$open = array('sender' => '', 'provider_id' => 0, 'host_id' => (int) $d['host_id']);
-		$url  = 'stream_data_sources.php?header=false&host_id=' . (int) $d['host_id'] . '&state=all&age=any&filter=';
+		$url  = 'stream_data_sources.php?header=false&reset=true&host_id=' . (int) $d['host_id'] . '&state=all&age=any&filter=';
 
 		form_selectable_cell("<a class='linkEditMain' href='" . html_escape($url) . "' title='" . __esc('View the Device\'s Stream Data Sources', 'stream') . "'>" . filter_value((string) $d['host'], get_request_var('filter')) . '</a>'
 			. "<span class='streamDeviceOpen' hidden data-device='" . html_escape((string) json_encode($open)) . "'></span>", $id, '', 'deviceRecovering', __('No sender has reported for this Device in a week', 'stream'));
@@ -1076,7 +1076,7 @@ function stream_device_flyout(): void {
  * @return string The URL.
  */
 function stream_device_ds_url(int $host_id, string $state): string {
-	return 'stream_data_sources.php?header=false&host_id=' . $host_id . '&state=' . $state . '&age=any&filter=';
+	return 'stream_data_sources.php?header=false&reset=true&host_id=' . $host_id . '&state=' . $state . '&age=any&filter=';
 }
 
 /**
@@ -1213,7 +1213,7 @@ function stream_device_details_json(): void {
 	}
 
 	$rows = array();
-	$base = cacti_sizeof($sh) ? 'stream_metrics.php?header=false&host=' . urlencode((string) $sh['host']) . '&receiver=-1&field=-1&provider=-1&template=all&filter=&class=' : '';
+	$base = cacti_sizeof($sh) ? 'stream_metrics.php?header=false&reset=true&host=' . urlencode((string) $sh['host']) . '&receiver=-1&field=-1&provider=-1&template=all&filter=&class=' : '';
 
 	if (cacti_sizeof($device)) {
 		foreach (stream_device_class_rows($host_id) as $class => $info) {
@@ -1249,7 +1249,7 @@ function stream_device_details_json(): void {
 	$actions = array();
 
 	if (cacti_sizeof($sh)) {
-		$actions[] = array('label' => __('Device Metrics', 'stream'), 'href' => 'stream_metrics.php?header=false&host=' . urlencode((string) $sh['host']) . '&receiver=-1&class=-1&field=-1&provider=-1&template=all&filter=');
+		$actions[] = array('label' => __('Device Metrics', 'stream'), 'href' => 'stream_metrics.php?header=false&reset=true&host=' . urlencode((string) $sh['host']) . '&receiver=-1&class=-1&field=-1&provider=-1&template=all&filter=');
 	}
 
 	if (cacti_sizeof($device)) {

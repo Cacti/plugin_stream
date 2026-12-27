@@ -504,9 +504,11 @@ it('renders every card for all providers and for one, escaping what senders and 
 		->toContain('data-severity="warn"')
 		->toContain('1 to 7 Days (3)')
 		->toContain('Web &lt;1&gt;')
-		->toContain('stream_data_sources.php?filter=&amp;host_id=3&amp;state=orphaned&amp;age=any')
-		->toContain('age=purged');
-	expect(stream_dashboard_render_card('data_sources', $ctx))->toContain('Orphaned');
+		->toContain('stream_data_sources.php?reset=true&amp;filter=&amp;host_id=3&amp;state=orphaned&amp;age=any')
+		->toContain('age=purged')
+		// Details drops the page's remembered filters, keeping those the link sets
+		->toContain('stream_data_sources.php?state=orphaned&amp;age=any&amp;host_id=-1&amp;filter=&amp;reset=true');
+	expect(stream_dashboard_render_card('data_sources', $ctx))->toContain('Orphaned')->toContain('stream_data_sources.php?reset=true');
 	expect(stream_dashboard_render_card('overview', $ctx))->toContain('Silent / Orphaned Data Sources');
 });
 

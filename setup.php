@@ -272,6 +272,14 @@ function plugin_stream_check_upgrade() {
 
 	// stream_upgrade_code is only written by code that waits for its own version, so a stamp by older cached code is upgraded again
 	if ($current == $old && read_config_option('stream_schema_version', true) == $current && read_config_option('stream_upgrade_code', true) == $current) {
+		// A page added without a version change, such as by a development build, would otherwise be refused with a 401
+		$realm = md5(implode(',', stream_realm_files()));
+
+		if (read_config_option('stream_realm_files') !== $realm) {
+			stream_setup_realm();
+			set_config_option('stream_realm_files', $realm);
+		}
+
 		return;
 	}
 
@@ -312,6 +320,7 @@ function plugin_stream_check_upgrade() {
 	stream_setup_hooks();
 
 	stream_setup_realm();
+	set_config_option('stream_realm_files', md5(implode(',', stream_realm_files())));
 
 	// The Dashboard's Intropage panels, registered again with this version's definitions
 	require_once(__DIR__ . '/includes/intropage.php');

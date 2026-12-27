@@ -335,8 +335,8 @@ function stream_classes_list() {
 	foreach (array_slice($classes, ($page - 1) * $rows, $rows, true) as $info) {
 		// A class name can hold any character a sender chose, so the row id is its hex
 		$id      = bin2hex($info['class']);
-		$metrics = 'stream_metrics.php?header=false&host=-1&receiver=-1&field=-1&template=all&filter=&provider=' . urlencode($info['provider']) . '&class=' . urlencode($info['class']);
-		$devices = 'stream_devices.php?header=false&host=-1&receiver=-1&collector=all&filter=&class=' . urlencode($info['class']);
+		$metrics = 'stream_metrics.php?header=false&reset=true&host=-1&receiver=-1&field=-1&template=all&filter=&provider=' . urlencode($info['provider']) . '&class=' . urlencode($info['class']);
+		$devices = 'stream_devices.php?header=false&reset=true&host=-1&receiver=-1&collector=all&filter=&class=' . urlencode($info['class']);
 
 		form_alternate_row('line' . $id, true);
 		form_selectable_cell("<a class='linkEditMain' href='" . html_escape($metrics) . "'>" . filter_value($info['class'], (string) get_request_var('filter')) . '</a>', $id);
