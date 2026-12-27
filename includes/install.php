@@ -107,6 +107,8 @@ function stream_import_templates(string $php, ?array $files = null): array {
 			' --filename=' . escapeshellarg($file) .
 			($profile > 0 ? ' --profile-id=' . $profile : ' --with-profile');
 
+		// An upgrade can replace the XML while the child is importing it.
+		$md5    = md5_file($file);
 		$output = array();
 		$code   = 0;
 
@@ -115,7 +117,7 @@ function stream_import_templates(string $php, ?array $files = null): array {
 		if ($code == 0) {
 			$result['imported'][] = basename($file);
 
-			set_config_option(stream_template_setting($file), md5_file($file));
+			set_config_option(stream_template_setting($file), $md5);
 		} else {
 			$result['failed'][] = basename($file);
 
@@ -236,7 +238,7 @@ function stream_import_templates_start(bool $pending = false): bool {
 		return false;
 	}
 
-	// Until stream_import_templates.php clears it, an upgrade leaves the templates to the import already running
+	// The importer clears this marker when it finishes.
 	set_config_option('stream_template_import', time());
 
 	exec_background($php, '-q ' . escapeshellarg($config['base_path'] . '/plugins/stream/stream_import_templates.php') . ($pending ? ' --pending' : ''));
@@ -298,8 +300,10 @@ function stream_upgrade_resources(): void {
 		return;
 	}
 
-	// An import started within the hour, such as the one an install starts, imports them or has them recorded
+	// The active worker may already have selected its files before this upgrade.
 	if ((int) read_config_option('stream_template_import', true) > time() - 3600) {
+		set_config_option('stream_template_recheck', 'on');
+
 		return;
 	}
 
@@ -311,5 +315,26 @@ function stream_upgrade_resources(): void {
 		cacti_log(sprintf('WARNING: Stream could not import its new or changed Device Templates (%s), as the PHP Binary Path is not set', $names), false, 'STREAM');
 
 		raise_message('stream_import', __('The new or changed Stream Device Templates were not imported, as the PHP Binary Path under Settings > Paths is not set.  Import them from plugins/stream/templates, as the README describes.', 'stream'), MESSAGE_LEVEL_WARN);
+	}
+}
+
+/**
+ * Recheck the hashes once on the main poller after an overlapping import.
+ * The upgrade lock protects the handoff from another upgrade or poller.
+ */
+function stream_recheck_templates(): void {
+	if (read_config_option('stream_template_recheck', true) != 'on' || !stream_lock('upgrade', 'cacti_stream_upgrade', 0, 3600)) {
+		return;
+	}
+
+	try {
+		if (read_config_option('stream_template_recheck', true) != 'on' || (int) read_config_option('stream_template_import', true) > time() - 3600) {
+			return;
+		}
+
+		set_config_option('stream_template_recheck', '');
+		stream_upgrade_resources();
+	} finally {
+		stream_unlock('cacti_stream_upgrade');
 	}
 }

@@ -110,6 +110,10 @@ if (!$force) {
 
 /* stream statistics cover every Data Collector, as they all write to the main server */
 if ($config['poller_id'] == 1) {
+	require_once(__DIR__ . '/includes/install.php');
+
+	stream_recheck_templates();
+
 	$last_start = read_config_option('stream_poller_laststart');
 	if (empty($last_start)) {
 		$last_start = time();

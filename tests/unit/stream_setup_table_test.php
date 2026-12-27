@@ -428,6 +428,39 @@ it('records each template it imports, and imports only the pending ones after an
 
 		expect(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'exec_background'))->toBeEmpty();
 
+		// The first worker had already selected its files when the upgrade ran.
+		$routes = $GLOBALS['__test_db_routes'] ?? array();
+		$GLOBALS['__test_db_routes'] = array(array('/GET_LOCK/', 1));
+
+		try {
+			stream_recheck_templates();
+
+			expect($GLOBALS['__test_config']['stream_template_recheck'])->toBe('on')
+				->and(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'exec_background'))->toBeEmpty();
+
+			$GLOBALS['__test_config']['stream_template_import'] = '';
+			stream_recheck_templates();
+			stream_recheck_templates();
+
+			$retry = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'exec_background'));
+
+			expect($retry)->toHaveCount(1)
+				->and($retry[0]['args'])->toContain('--pending')
+				->and($GLOBALS['__test_config']['stream_template_recheck'])->toBe('');
+
+			// If the active worker caught the change, a recheck must start nothing.
+			stream_upgrade_resources();
+			$GLOBALS['__test_config']['stream_template_import'] = '';
+			$GLOBALS['__test_config']['stream_template_md5_telegraf_mariadbmysql_server'] = md5_file($mysql);
+			$GLOBALS['__test_db_calls'] = array();
+			stream_recheck_templates();
+
+			expect($GLOBALS['__test_config']['stream_template_recheck'])->toBe('')
+				->and(array_filter($GLOBALS['__test_db_calls'], fn ($call) => $call['fn'] === 'exec_background'))->toBeEmpty();
+		} finally {
+			$GLOBALS['__test_db_routes'] = $routes;
+		}
+
 		// Nothing pending, nothing started
 		$GLOBALS['__test_config']['stream_template_import'] = '';
 		$GLOBALS['__test_config']['stream_template_md5_telegraf_mariadbmysql_server'] = md5_file($mysql);
@@ -461,5 +494,33 @@ it('refreshes existing providers by hash without changing their enabled state', 
 	foreach ($updates as $sql) {
 		expect($sql)->toContain('`system` = 1');
 		expect($sql)->not->toContain('enabled');
+	}
+});
+
+it('records the pre-import checksum if an upgrade replaces an XML file during import', function () {
+	require_once __DIR__ . '/../../includes/install.php';
+
+	$base   = sys_get_temp_dir() . '/stream-overlap-' . uniqid();
+	$file   = $base . '/cacti_host_template_overlap.xml';
+	$saved  = $GLOBALS['config']['base_path'];
+	$config = $GLOBALS['__test_config'] ?? array();
+
+	mkdir($base . '/cli', 0755, true);
+	file_put_contents($file, 'old');
+	file_put_contents($base . '/cli/import_template.php', '<?php file_put_contents(substr($argv[1], 11), "new");');
+
+	try {
+		$GLOBALS['config']['base_path'] = $base;
+		stream_import_templates(PHP_BINARY, array($file));
+
+		expect(file_get_contents($file))->toBe('new')
+			->and($GLOBALS['__test_config'][stream_template_setting($file)])->toBe(md5('old'));
+	} finally {
+		$GLOBALS['config']['base_path'] = $saved;
+		$GLOBALS['__test_config']       = $config;
+		unlink($file);
+		unlink($base . '/cli/import_template.php');
+		rmdir($base . '/cli');
+		rmdir($base);
 	}
 });
