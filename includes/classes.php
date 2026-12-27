@@ -478,14 +478,45 @@ function stream_remove_data_sources(array $local_data_ids, bool $queries, bool $
 		$classes[(int) $ds['local_data_id']] = $ds;
 	}
 
+	$default  = (int) read_config_option('stream_down_timeout');
+	$default  = $default > 0 ? $default : 300;
+	$timeouts = array();
+
+	// The stale latest values go first, so a graph run reading the Device now finds neither them nor, below, graphs to replace
+	foreach ($stale ? $sources : array() as $ds) {
+		$host_id = (int) $ds['host_id'];
+		$class   = (string) ($classes[(int) $ds['id']]['class'] ?? '');
+
+		if ($class === '') {
+			continue;
+		}
+
+		if (!isset($timeouts[$host_id])) {
+			$timeout            = (int) db_fetch_cell_prepared('SELECT stream_timeout FROM host WHERE id = ?', array($host_id));
+			$timeouts[$host_id] = $timeout > 0 ? $timeout : $default;
+		}
+
+		$where  = 'host_id = ? AND class = ? AND last_observed < NOW() - INTERVAL ? SECOND';
+		$params = array($host_id, $class, $timeouts[$host_id]);
+
+		// A query indexed by class name has the class as its index, any other the instance
+		if ((int) $ds['snmp_query_id'] > 0 && $class !== (string) $ds['snmp_index']) {
+			$where   .= ' AND class_index = ?';
+			$params[] = (string) $ds['snmp_index'];
+		}
+
+		db_execute_prepared("DELETE FROM stream_metrics_last WHERE $where", $params);
+	}
+
 	$graphs = array_map('intval', array_column(stream_graphs_of_data_sources($ids), 'local_graph_id'));
 
 	if (cacti_sizeof($graphs)) {
+		api_graph_remove_multi($graphs);
+
+		// Forgotten once removed, so Stream creates them again only if their metrics return
 		foreach (array_chunk($graphs, STREAM_SQL_ROWS) as $chunk) {
 			db_execute('DELETE FROM stream_graphs WHERE local_graph_id IN (' . implode(', ', $chunk) . ')');
 		}
-
-		api_graph_remove_multi($graphs);
 	}
 
 	api_data_source_remove_multi($ids);
@@ -497,35 +528,13 @@ function stream_remove_data_sources(array $local_data_ids, bool $queries, bool $
 	$removed['graphs']       = cacti_sizeof($graphs);
 	$removed['data_sources'] = cacti_sizeof($ids);
 
-	$default  = (int) read_config_option('stream_down_timeout');
-	$default  = $default > 0 ? $default : 300;
-	$hosts    = array();
-	$timeouts = array();
+	$hosts = array();
 
 	foreach ($sources as $ds) {
 		$host_id       = (int) $ds['host_id'];
 		$snmp_query_id = (int) $ds['snmp_query_id'];
-		$class         = (string) ($classes[(int) $ds['id']]['class'] ?? '');
 
 		$hosts[$host_id] = true;
-
-		if ($stale && $class !== '') {
-			if (!isset($timeouts[$host_id])) {
-				$timeout            = (int) db_fetch_cell_prepared('SELECT stream_timeout FROM host WHERE id = ?', array($host_id));
-				$timeouts[$host_id] = $timeout > 0 ? $timeout : $default;
-			}
-
-			$where  = 'host_id = ? AND class = ? AND last_observed < NOW() - INTERVAL ? SECOND';
-			$params = array($host_id, $class, $timeouts[$host_id]);
-
-			// A query indexed by class name has the class as its index, any other the instance
-			if ($snmp_query_id > 0 && $class !== (string) $ds['snmp_index']) {
-				$where   .= ' AND class_index = ?';
-				$params[] = (string) $ds['snmp_index'];
-			}
-
-			db_execute_prepared("DELETE FROM stream_metrics_last WHERE $where", $params);
-		}
 
 		if ($snmp_query_id <= 0) {
 			continue;
