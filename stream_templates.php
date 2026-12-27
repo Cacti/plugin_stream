@@ -169,7 +169,7 @@ function stream_template_query_class(array $stream): string {
 
 	$match = (string) ($stream['class_match'] ?? '');
 
-	if (preg_match('/^\^([A-Za-z0-9_\/.-]+)\$$/', $match, $literal)) {
+	if (preg_match('/^\^([^\\\\^$*+?()\[\]{}|\s]+)\$$/', $match, $literal) && strpos($literal[1], '.') === false) {
 		return $literal[1];
 	}
 
@@ -484,7 +484,7 @@ function stream_templates() {
 		// A single class links to Data Streams > Classes; a pattern or a list does not name one
 		if ($row['class'] === '') {
 			form_selectable_cell('-', $row['id']);
-		} elseif (preg_match('/^[A-Za-z0-9_\/.-]+$/', $row['class'])) {
+		} elseif (!preg_match('/[\\\\^$*+?()\[\]{}|,\s]/', $row['class'])) {
 			form_selectable_cell(filter_value($row['class'], $filter, 'stream_classes.php?reset=true&filter=' . urlencode($row['class'])), $row['id']);
 		} else {
 			form_selectable_cell(filter_value($row['class'], $filter), $row['id']);
