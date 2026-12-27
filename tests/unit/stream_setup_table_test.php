@@ -392,10 +392,22 @@ it('records each template it imports, and imports only the pending ones after an
 
 	$GLOBALS['config']['base_path'] = $base;
 	$GLOBALS['__test_config']       = array();
+	$GLOBALS['__test_db_calls']     = array();
 
 	try {
 		expect(stream_import_templates(PHP_BINARY, array($file))['imported'])->toBe(array('cacti_host_template_esphome_node.xml'))
 			->and($GLOBALS['__test_config']['stream_template_md5_esphome_node'])->toBe(md5_file($file));
+
+		// The graphs of the file's Graph Templates, and only those, take their template items' GPRINT presets
+		$push = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => strpos($call['sql'], 'SET gi.gprint_id = ti.gprint_id') !== false));
+
+		preg_match_all('/^\t<hash_00[0-9]{4}([0-9a-f]{32})>/m', file_get_contents($file), $graphs);
+
+		expect($push)->toHaveCount(1)
+			->and($push[0]['params'])->toEqualCanonicalizing(array_unique($graphs[1]))
+			->and($push[0]['params'])->not->toBeEmpty()
+			// A graph keeps its own preset where a Graph Item Input binds gprint_id
+			->and(preg_replace('/\s+/', ' ', $push[0]['sql']))->toContain("AND NOT EXISTS ( SELECT 1 FROM graph_template_input_defs AS gtid INNER JOIN graph_template_input AS gtin ON gtin.id = gtid.graph_template_input_id WHERE gtid.graph_template_item_id = ti.id AND gtin.column_name = 'gprint_id' )");
 
 		// Every shipped template recorded but one, which changed since it was imported
 		$GLOBALS['__test_config'] = array('path_php_binary' => PHP_BINARY);

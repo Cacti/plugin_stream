@@ -874,6 +874,20 @@ msgstr "Icyumweru 1"
 msgid "Last 30 Days"
 msgstr ""
 
+#: includes/functions.php
+#, php-format
+msgid "OTLP at %1$s UTC. Accepted %2$d, rejected %3$d. Host %4$d, unsupported %5$d, invalid %6$d, filtered %7$d."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Last OTLP request at %1$s UTC returned HTTP %2$d."
+msgstr ""
+
+#: includes/functions.php
+msgid "No OTLP batch recorded yet."
+msgstr ""
+
 #: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
@@ -1344,6 +1358,10 @@ msgstr "Telegraf HTTP"
 #: stream.php
 msgid "Collectd HTTP"
 msgstr "Collectd HTTP"
+
+#: stream.php
+msgid "OpenTelemetry HTTP/JSON"
+msgstr ""
 
 #: stream.php
 msgid "The following Stream Protocols are currently under Development:"
@@ -2073,6 +2091,12 @@ msgstr "Collectd"
 #: stream_providers.php
 msgid "StatsD"
 msgstr "StatsD"
+
+#: stream_providers.php
+#, fuzzy
+#| msgid "Telemetry Silent"
+msgid "OpenTelemetry"
+msgstr "Telemetry Yacecetse"
 
 #: stream_providers.php
 msgid "Tasmota"

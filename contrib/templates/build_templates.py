@@ -65,6 +65,8 @@ TYPE_CODES = {
 # Objects that Cacti or the Stream plugin already define, referenced by their hashes
 PROFILE_1MIN    = '66d35da8f75c912ede3dbe901fedcae0'   # 1 Minute Collection
 GPRINT_NORMAL   = 'e9c43831e54eca8069317a2ce8c6f751'   # Normal
+GPRINT_EXACT    = '19414480d6897c8731c7dc6c5310653e'   # Exact Numbers
+GPRINT_LOAD     = '304a778405392f878a6db435afffc1e9'   # Load Average
 CDEF_BITS       = '73f95f8b77b5508157d64047342c421e'   # Turn Bytes into Bits
 STREAM_DATA     = '7ed649bfa9cd627d7482b7700e88db53'   # Stream Data
 STREAM_QUERY    = '8489967af7ec4addacc6a67ca4e36c16'   # Stream Data (Indexed)
@@ -144,7 +146,8 @@ def shipped_hashes(body):
 	a hash a removed object is still referred to by would hide its loss.
 	Cacti's own objects, such as Turn Bytes into Bits, are only referred to,
 	so they are left out by name."""
-	core    = {(TYPE_CODES['cdef'], CDEF_BITS), (TYPE_CODES['gprint_preset'], GPRINT_NORMAL), (TYPE_CODES['data_source_profile'], PROFILE_1MIN)}
+	core    = {(TYPE_CODES['cdef'], CDEF_BITS), (TYPE_CODES['data_source_profile'], PROFILE_1MIN)}
+	core   |= {(TYPE_CODES['gprint_preset'], g) for g in (GPRINT_NORMAL, GPRINT_EXACT, GPRINT_LOAD)}
 	defined = set(re.findall(r'<hash_([0-9]{2})[0-9]{4}([0-9a-f]{32})>', body))
 	hashes  = set()
 
@@ -251,6 +254,71 @@ CDEFS = {
 	CDEF_DAYS:       ('Stream - Seconds to Days', [(4, 'CURRENT_DATA_SOURCE'), (6, '86400'), (2, '4')]),
 	CDEF_PERCENT:    ('Stream - Units to Percent', [(4, 'CURRENT_DATA_SOURCE'), (6, '100'), (2, '3')]),
 }
+
+# The plugin's GPRINT presets; Cacti's Normal, Exact Numbers and Load Average are referenced by hash
+GPRINT_PERCENT  = 'percent'
+GPRINT_DECIMALS = 'decimals'
+
+GPRINTS = {
+	GPRINT_PERCENT:  ('Stream - Percent', '%8.2lf %%'),
+	GPRINT_DECIMALS: ('Stream - Two Decimals', '%8.2lf'),
+}
+
+# The legend format of each vertical label.  Counts are whole numbers, readings in
+# units such as degrees or volts keep two decimals without an SI prefix, and rates,
+# bytes and bits keep Normal's SI prefix.
+GPRINT_LABELS = {
+	GPRINT_PERCENT: ('percent', 'percent busy', 'percent of one CPU', 'percent (normalized)'),
+	GPRINT_EXACT: (
+		'CPUs', 'LQI', 'MHz', 'available', 'blocks', 'clients', 'closed', 'connections', 'count', 'entries', 'files',
+		'handles', 'hours', 'inodes', 'keys', 'lost since start', 'microseconds', 'minutes', 'nodes', 'occupied', 'open',
+		'operations', 'pages', 'power cycles', 'ppb', 'ppm', 'prefixes', 'processes', 'raw value', 'replicas', 'requests',
+		'rows', 'rpm', 'sectors', 'seconds', 'slots', 'state', 'statements', 'status', 'tables', 'threads',
+		'undo log entries', 'unique items', 'users', 'waits', 'write sets',
+	),
+	GPRINT_DECIMALS: (
+		'amps', 'dBm', 'days', 'degrees', 'degrees Celsius', 'hPa', 'kWh', 'lux', 'milliseconds', 'power factor',
+		'reading', 'ug/m3', 'volts', 'watts',
+	),
+	GPRINT_LOAD: ('load', 'processes in the run queue'),
+	GPRINT_NORMAL: ('bits', 'bytes', 'fraction of time paused', 'kbit/s', 'kilobytes', 'megabytes', 'value', '|query_unit|'),
+}
+
+GPRINT_BY_LABEL = {label: preset for preset, labels in GPRINT_LABELS.items() for label in labels}
+
+
+def item_gprint(graph, field, dstype, cdef):
+	"""The GPRINT preset of a graph item's legend: the graph's preset for the
+	field, else its own gprint, else the one its vertical label calls for,
+	such as decimals for a fractional period of seconds in a graph of counts.
+	A rate in a graph of counts, such as threads created per second beside
+	cached threads, keeps Normal so a fraction of one per second is not
+	rounded away."""
+	if field in graph.get('gprint_fields', {}):
+		return graph['gprint_fields'][field]
+
+	if cdef in (CDEF_MS_PERCENT, CDEF_PERCENT):
+		return GPRINT_PERCENT
+
+	label = graph['label']
+
+	if 'gprint' in graph:
+		preset = graph['gprint']
+	elif label.endswith('per second'):
+		preset = GPRINT_NORMAL
+	elif label in GPRINT_BY_LABEL:
+		preset = GPRINT_BY_LABEL[label]
+	else:
+		raise ValueError('%s: no GPRINT preset for the vertical label %r; add it to GPRINT_LABELS' % (graph['name'], label))
+
+	if preset == GPRINT_EXACT and dstype in ('COUNTER', 'DERIVE', 'ABSOLUTE'):
+		return GPRINT_NORMAL
+
+	return preset
+
+
+def gprint_ref(preset):
+	return ref('gprint_preset', h('gprint_preset', preset) if preset in GPRINTS else preset)
 
 # A single value for metrics that their users name: ESPHome sensors and Sparkplug B metrics
 DS_VALUE_GAUGE  = {'value': {'field': 'value', 'ds_name': 'value', 'type': 'GAUGE', 'min': None, 'max': None, 'description': 'Value'}}
@@ -1428,7 +1496,7 @@ MYSQL_DETAIL = [
 			('slave_received_heartbeats', 'Heartbeats Received')])),
 		mysql_graph('mysql_replica_state', 'MySQL Replica State', 'count', lines([
 			('slave_running', 'Replica Running'), ('slave_open_temp_tables', 'Open Temporary Tables'),
-			('slave_heartbeat_period', 'Heartbeat Period (seconds)')]))]),
+			('slave_heartbeat_period', 'Heartbeat Period (seconds)')]), gprint_fields={'slave_heartbeat_period': GPRINT_DECIMALS})]),
 	mysql_detail('mysql_tls', 'MySQL TLS', 'mysql', [
 		mysql_graph('mysql_tls_handshakes', 'MySQL TLS Handshakes', 'per second', lines([
 			('ssl_accepts', 'Accepts Started'), ('ssl_finished_accepts', 'Accepts Finished'), ('ssl_accept_renegotiates', 'Accept Renegotiations'),
@@ -1441,7 +1509,7 @@ MYSQL_DETAIL = [
 			area('ssl_used_session_cache_entries', C['blue'], 'Used'), line2('ssl_session_cache_size', C['red'], 'Size')]),
 		mysql_graph('mysql_tls_settings', 'MySQL TLS Verification Settings', 'value', lines([
 			('ssl_verify_mode', 'Verify Mode'), ('ssl_verify_depth', 'Verify Depth'), ('ssl_ctx_verify_mode', 'Context Verify Mode'),
-			('ssl_ctx_verify_depth', 'Context Verify Depth'), ('ssl_default_timeout', 'Default Timeout (seconds)')]))]),
+			('ssl_ctx_verify_depth', 'Context Verify Depth'), ('ssl_default_timeout', 'Default Timeout (seconds)')]), gprint=GPRINT_EXACT)]),
 	mysql_detail('mysql_cache_detail', 'MySQL Query Cache and Cache Blocks', 'mysql', [
 		mysql_graph('mysql_qcache_activity', 'MySQL Query Cache Activity', 'queries per second', [
 			area('qcache_hits', C['green'], 'Hits'), line2('qcache_inserts', C['blue'], 'Inserts'), line2('qcache_not_cached', C['yellow'], 'Not Cachable'),
@@ -1995,6 +2063,16 @@ def cdefs():
 	return out
 
 
+def gprint_presets():
+	out = ''
+
+	for key, (name, text) in GPRINTS.items():
+		hash32 = ref('gprint_preset', h('gprint_preset', key))
+		out   += '\t<%s>\n' % hash32 + x('name', name, 2) + x('gprint_text', text, 2) + '\t</%s>\n' % hash32
+
+	return out
+
+
 def index_suffix(dt, indexed):
 	"""The index in names and titles, which a query with a single instance per Device leaves out."""
 	return ' - |query_%s|' % field_key(dt['index']) if indexed and dt.get('title_index', True) else ''
@@ -2096,7 +2174,8 @@ def graph_template(dev, dt, graph, indexed):
 	seen   = {}
 
 	for kind, field, color, label, cdef in graph['items']:
-		spec_field(dev, dt, field)
+		spec    = spec_field(dev, dt, field)
+		gprint  = gprint_ref(item_gprint(graph, field, spec.get('type'), cdef))
 
 		task    = ref('data_template_item', h('data_template_item', '%s:%s:%s' % (dev['key'], dt['key'], field)))
 		cdef_id = 0
@@ -2132,7 +2211,7 @@ def graph_template(dev, dt, graph, indexed):
 			out += '\t\t\t<%s>\n' % ref('graph_template_item', ihash)
 			out += x('graph_type_id', gtype, 4) + x('task_item_id', task, 4) + x('color_id', gcolor, 4) + x('alpha', 'FF', 4)
 			out += x('consolidation_function_id', cf, 4) + x('cdef_id', cdef_id, 4) + x('vdef_id', 0, 4) + x('shift', '', 4) + x('value', '', 4)
-			out += x('gprint_id', ref('gprint_preset', GPRINT_NORMAL), 4) + x('textalign', '', 4) + x('text_format', text, 4)
+			out += x('gprint_id', gprint, 4) + x('textalign', '', 4) + x('text_format', text, 4)
 			out += x('hard_return', hard_return, 4) + x('line_width', line_width, 4) + x('dashes', '', 4) + x('dash_offset', 0, 4)
 			out += x('sequence', seq, 4)
 			out += '\t\t\t</%s>\n' % ref('graph_template_item', ihash)
@@ -2321,7 +2400,7 @@ def main():
 	os.makedirs(build, exist_ok=True)
 	os.makedirs(QUERY_DIR, exist_ok=True)
 
-	body = data_input_methods() + cdefs()
+	body = data_input_methods() + cdefs() + gprint_presets()
 
 	# The shared application queries come before the Device Templates that use them
 	for dev in [APPS] + DEVICES:
