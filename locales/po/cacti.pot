@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-27 12:25-0500\n"
+"POT-Creation-Date: 2026-12-27 12:45-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -1517,7 +1517,7 @@ msgid "now"
 msgstr ""
 
 #: stream_classes.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_rules.php
+#: stream_metrics_inbound.php stream_rules.php stream_templates.php
 msgid "Class"
 msgstr ""
 
@@ -1704,7 +1704,7 @@ msgstr ""
 msgid "Data Source"
 msgstr ""
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Data Template"
 msgstr ""
 
@@ -2002,7 +2002,7 @@ msgstr ""
 msgid "Click the hostname for the Device's Stream data sources, or anywhere else on the row for its details."
 msgstr ""
 
-#: stream_devices.php
+#: stream_devices.php stream_templates.php
 msgid "Type"
 msgstr ""
 
@@ -3284,6 +3284,14 @@ msgid "Graph Template"
 msgstr ""
 
 #: stream_templates.php
+msgid "Data Query: one graph per index of a Stream Data Query, such as each disk or table.  Data Template: one graph per Device, of Stream Data Templates."
+msgstr ""
+
+#: stream_templates.php
+msgid "The class of metrics the graph shows.  A pattern when a Data Query matches several classes."
+msgstr ""
+
+#: stream_templates.php
 msgid "Data Template or Data Query"
 msgstr ""
 
@@ -3317,6 +3325,10 @@ msgstr ""
 
 #: stream_templates.php
 msgid "Not Associated"
+msgstr ""
+
+#: stream_templates.php
+msgid "Data Query"
 msgstr ""
 
 #: stream_templates.php

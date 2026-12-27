@@ -101,7 +101,15 @@ function stream_template_rows(): array {
 	}
 
 	$template_names = array_rekey(db_fetch_assoc('SELECT id, name FROM data_template'), 'id', 'name');
+	$queries_stream = stream_graph_queries();
+	$template_class = array();
 	$rows           = array();
+
+	foreach (stream_graph_plain_templates()['data_sources'] as $row) {
+		if ((string) $row['class'] !== '') {
+			$template_class[(int) $row['data_template_id']] = (string) $row['class'];
+		}
+	}
 
 	foreach ($candidates as $c) {
 		$id    = $c['graph_template_id'] * 1000 + $provider_index[$c['provider']];
@@ -109,15 +117,22 @@ function stream_template_rows(): array {
 
 		$data_template_ids   = $c['snmp_query_id'] > 0 ? array() : array_values($data_templates[$c['graph_template_id']] ?? array());
 		$data_template_names = array();
+		$classes             = array();
 
 		foreach ($data_template_ids as $data_template_id) {
 			$data_template_names[$data_template_id] = $template_names[$data_template_id] ?? '';
+
+			if (isset($template_class[$data_template_id])) {
+				$classes[$template_class[$data_template_id]] = true;
+			}
 		}
 
 		if ($c['snmp_query_id'] > 0) {
 			$source_name = $queries[$c['snmp_query_id']] ?? '';
+			$class       = stream_template_query_class($queries_stream[$c['snmp_query_id']] ?? array());
 		} else {
 			$source_name = implode(', ', $data_template_names);
+			$class       = implode(', ', array_keys($classes));
 		}
 
 		$rows[$id] = array(
@@ -125,6 +140,8 @@ function stream_template_rows(): array {
 			'provider'          => $c['provider'],
 			'graph_template_id' => $c['graph_template_id'],
 			'graph_template'    => $names[$c['graph_template_id']] ?? '',
+			'type'              => $c['snmp_query_id'] > 0 ? 'query' : 'template',
+			'class'             => $class,
 			'snmp_query_id'     => $c['snmp_query_id'],
 			'data_templates'    => $data_template_names,
 			'source_name'       => $source_name,
@@ -135,6 +152,28 @@ function stream_template_rows(): array {
 	}
 
 	return $rows;
+}
+
+/**
+ * The class a Stream Data Query reads: its <class>, else the class its
+ * <class_match> names exactly, else that pattern.
+ *
+ * @param array $stream The query's <stream> block.
+ *
+ * @return string The class, or '' when the query names none.
+ */
+function stream_template_query_class(array $stream): string {
+	if ((string) ($stream['class'] ?? '') !== '') {
+		return (string) $stream['class'];
+	}
+
+	$match = (string) ($stream['class_match'] ?? '');
+
+	if (preg_match('/^\^([A-Za-z0-9_\/.-]+)\$$/', $match, $literal)) {
+		return $literal[1];
+	}
+
+	return $match;
 }
 
 /**
@@ -265,6 +304,12 @@ function stream_templates() {
 			'pageset' => true,
 			'default' => 'all'
 		),
+		'type' => array(
+			'filter' => FILTER_VALIDATE_REGEXP,
+			'options' => array('options' => array('regexp' => '/^(all|query|template)$/')),
+			'pageset' => true,
+			'default' => 'all'
+		),
 		'sort_column' => array(
 			'filter' => FILTER_CALLBACK,
 			'default' => 'graph_template',
@@ -305,12 +350,18 @@ function stream_templates() {
 			return false;
 		}
 
-		return $filter == '' || stripos($row['graph_template'] . ' ' . $row['source_name'] . ' ' . $row['provider'], $filter) !== false;
+		if (get_request_var('type') != 'all' && $row['type'] != get_request_var('type')) {
+			return false;
+		}
+
+		return $filter == '' || stripos($row['graph_template'] . ' ' . $row['source_name'] . ' ' . $row['provider'] . ' ' . $row['class'], $filter) !== false;
 	});
 
 	$columns = array(
 		'provider'       => array('display' => __('Provider', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
 		'graph_template' => array('display' => __('Graph Template', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'type'           => array('display' => __('Type', 'stream'), 'align' => 'left', 'sort' => 'ASC', 'tip' => __('Data Query: one graph per index of a Stream Data Query, such as each disk or table.  Data Template: one graph per Device, of Stream Data Templates.', 'stream')),
+		'class'          => array('display' => __('Class', 'stream'), 'align' => 'left', 'sort' => 'ASC', 'tip' => __('The class of metrics the graph shows.  A pattern when a Data Query matches several classes.', 'stream')),
 		'source_name'    => array('display' => __('Data Template or Data Query', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
 		'associated'     => array('display' => __('Association', 'stream'), 'align' => 'center', 'sort' => 'DESC', 'tip' => __('Associated Graph Templates get graphs on every Device whose data has arrived for them.  A Graph Template still being built should stay Not Associated.', 'stream')),
 		'source'         => array('display' => __('Set By', 'stream'), 'align' => 'left', 'sort' => 'ASC', 'tip' => __('Shipped: a Graph Template of the plugin\'s own Device Templates, associated when imported.  Manual: set on this page.', 'stream')),
@@ -356,6 +407,14 @@ function stream_templates() {
 							<option value='not'<?php print get_request_var('association') == 'not' ? ' selected' : '';?>><?php print __('Not Associated', 'stream') . ' (' . number_format_i18n($counts['not']) . ')';?></option>
 						</select>
 					</td>
+					<td><?php print __('Type', 'stream');?></td>
+					<td>
+						<select id='type'>
+							<option value='all'<?php print get_request_var('type') == 'all' ? ' selected' : '';?>><?php print __('All', 'stream');?></option>
+							<option value='query'<?php print get_request_var('type') == 'query' ? ' selected' : '';?>><?php print __('Data Query', 'stream');?></option>
+							<option value='template'<?php print get_request_var('type') == 'template' ? ' selected' : '';?>><?php print __('Data Template', 'stream');?></option>
+						</select>
+					</td>
 					<td><?php print __('Rows', 'stream');?></td>
 					<td>
 						<select id='rows'>
@@ -377,11 +436,11 @@ function stream_templates() {
 			<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
 			function applyFilter() {
 				loadPageNoHeader('stream_templates.php?header=false&filter=' + encodeURIComponent($('#filter').val()) +
-					'&provider=' + $('#provider').val() + '&association=' + $('#association').val() + '&rows=' + $('#rows').val());
+					'&provider=' + $('#provider').val() + '&association=' + $('#association').val() + '&type=' + $('#type').val() + '&rows=' + $('#rows').val());
 			}
 
 			$(function() {
-				$('#provider, #association, #rows').change(applyFilter);
+				$('#provider, #association, #type, #rows').change(applyFilter);
 				$('#refresh').click(applyFilter);
 				$('#clear').click(function() {
 					loadPageNoHeader('stream_templates.php?header=false&clear=1');
@@ -414,11 +473,22 @@ function stream_templates() {
 	html_header_sort_checkbox($columns, get_request_var('sort_column'), get_request_var('sort_direction'), false);
 
 	$sources = array('shipped' => __('Shipped', 'stream'), 'manual' => __('Manual', 'stream'));
+	$types   = array('query' => __('Data Query', 'stream'), 'template' => __('Data Template', 'stream'));
 
 	foreach ($rows as $row) {
 		form_alternate_row('line' . $row['id'], true);
 		form_selectable_cell(filter_value($row['provider'], $filter), $row['id']);
 		form_selectable_cell(filter_value($row['graph_template'], $filter, $config['url_path'] . 'graph_templates.php?action=template_edit&id=' . $row['graph_template_id']), $row['id']);
+		form_selectable_cell($types[$row['type']], $row['id']);
+
+		// A single class links to Data Streams > Classes; a pattern or a list does not name one
+		if ($row['class'] === '') {
+			form_selectable_cell('-', $row['id']);
+		} elseif (preg_match('/^[A-Za-z0-9_\/.-]+$/', $row['class'])) {
+			form_selectable_cell(filter_value($row['class'], $filter, 'stream_classes.php?reset=true&filter=' . urlencode($row['class'])), $row['id']);
+		} else {
+			form_selectable_cell(filter_value($row['class'], $filter), $row['id']);
+		}
 
 		if ($row['snmp_query_id'] > 0) {
 			form_selectable_cell(filter_value($row['source_name'], $filter, $config['url_path'] . 'data_queries.php?action=edit&id=' . $row['snmp_query_id']), $row['id']);

@@ -33,6 +33,7 @@
 * feature#91: Split the Device Rule edit page into Device Rule, Classes and Matching Devices tabs, with a search, page size and sortable columns on Classes
 * issue#91: Keep each sender's tags on stream_hosts and summarise classes in stream_class_summary, so Device Rules Matching Devices and Classes no longer scan stream_metrics_last for each sender
 * issue#91: Register the plugin's pages again when the list changes without a version change, so a new page is not refused with a 401, and open Dashboard Details and drilldowns with reset=true so remembered filters do not hide what the link asks for
+* feature#91: Show each Graph Template's Type (Data Query or Data Template) and Class on Data Streams > Templates, with a Type filter, the class in the search, and a link to Data Streams > Classes
 
 --- 1.3 ---
 
