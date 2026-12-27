@@ -80,14 +80,17 @@ it('records a class first seen on a Device as the Device Rule matching its sende
 		$GLOBALS['__test_config']    = array('stream_class_default' => $setting, 'stream_schema_version' => STREAM_CLASSES_VERSION);
 		$GLOBALS['__test_db_routes'] = array(
 			array('/LEFT JOIN stream_device_classes AS sdc/', array(
-				array('host_id' => 7, 'class' => 'cpu'),
-				array('host_id' => 7, 'class' => 'mysql_perf_schema'),
-				array('host_id' => 7, 'class' => 'mem'),
-				array('host_id' => 8, 'class' => 'cpu'),
+				array('host_id' => 7, 'provider_id' => 1, 'host' => 'db1', 'class' => 'cpu'),
+				array('host_id' => 7, 'provider_id' => 1, 'host' => 'db1', 'class' => 'mysql_perf_schema'),
+				array('host_id' => 7, 'provider_id' => 1, 'host' => 'db1', 'class' => 'mem'),
+				// A second sender of Device 7, which no rule matches, reports cpu too and a class of its own
+				array('host_id' => 7, 'provider_id' => 2, 'host' => 'web1', 'class' => 'cpu'),
+				array('host_id' => 7, 'provider_id' => 2, 'host' => 'web1', 'class' => 'nginx'),
+				array('host_id' => 8, 'provider_id' => 1, 'host' => 'plug', 'class' => 'cpu'),
 			)),
-			// Device 7's sender matches rule 3; Device 8 has no sender a rule matches
+			// db1 matches rule 3; no rule matches the others
 			array('/FROM stream_hosts AS sh/', function ($sql, $params) {
-				return $params[0] == 7 ? array('provider_id' => 1, 'host' => 'db1', 'address' => '', 'tags' => '') : array();
+				return $params == array(1, 'db1') ? array('provider_id' => 1, 'host' => 'db1', 'address' => '', 'tags' => '') : array();
 			}),
 			array('/FROM stream_device_rules/', array(array('id' => 3, 'enabled' => 'on', 'provider' => '', 'host_match_type' => STREAM_RULE_HOST_ANY, 'host_match' => '', 'address_match' => '', 'tag_name' => '', 'tag_match' => ''))),
 			// Rule 3 decides cpu and mysql_perf_schema; for every Device, mem is Enabled
@@ -98,12 +101,14 @@ it('records a class first seen on a Device as the Device Rule matching its sende
 			}),
 		);
 
-		expect(stream_classes_discover())->toBe(4);
+		expect(stream_classes_discover())->toBe(5);
 
+		// cpu follows db1's rule although web1 reports it too; nginx, which only web1 reports, takes the setting
 		expect(stream_test_class_writes('/INSERT IGNORE INTO stream_device_classes/'))->toBe(array(array(
 			7, 'cpu', 1, 'rule',
 			7, 'mysql_perf_schema', 0, 'rule',
 			7, 'mem', 1, 'global',
+			7, 'nginx', $default, 'discovered',
 			8, 'cpu', $default, 'discovered',
 		)));
 	}
@@ -381,4 +386,61 @@ it('keeps each sender\'s tags from its batch, merged over its values, for Device
 	expect(stream_sender_tags_sql('sh'))->toStartWith('(SELECT sml.tags')
 		->and(stream_hosts_tags_backfill())->toBe(0)
 		->and($GLOBALS['__test_db_calls'])->toBe(array());
+});
+it('locks Devices in id order, again for a holder, and frees them when the last holder lets go', function () {
+	$held = stream_device_lock(array(7, 3, 7, 0));
+
+	expect($held)->toBe(array(3, 7))
+		->and(stream_device_lock(array(7)))->toBe(array(7))
+		->and($GLOBALS['stream_device_locks'])->toBe(array(3 => 1, 7 => 2));
+
+	stream_device_unlock(array(7));
+
+	expect($GLOBALS['stream_device_locks'])->toBe(array(3 => 1, 7 => 1));
+
+	stream_device_unlock($held);
+	stream_device_unlock(array(5));
+
+	$locks = array_values(array_filter($GLOBALS['__test_db_calls'], fn ($call) => str_contains((string) $call['sql'], '_LOCK(')));
+
+	expect($GLOBALS['stream_device_locks'] ?? array())->toBe(array())
+		->and(array_column($locks, 'params'))->toBe(array(array('cacti_stream_graphs_3'), array('cacti_stream_graphs_7'), array('cacti_stream_graphs_3'), array('cacti_stream_graphs_7')));
+});
+
+it('changes no classes and removes nothing on a Device whose graphs are being created', function () {
+	$GLOBALS['__test_config']    = array('stream_schema_version' => STREAM_CLASSES_VERSION);
+	$GLOBALS['__test_db_routes'] = array(
+		array('/GET_LOCK/', 0),
+		array('/FROM data_input WHERE hash IN/', array(array('id' => 5))),
+		array('/SELECT dl\.id, dl\.host_id, dl\.snmp_query_id/', array(array('id' => 11, 'host_id' => 7, 'snmp_query_id' => 0, 'snmp_index' => ''))),
+	);
+
+	expect(stream_classes_set(7, array('cpu'), false))->toBe(array('classes' => 0, 'graphs' => 0, 'data_sources' => 0, 'queries' => 0, 'indexes' => 0))
+		->and(stream_remove_data_sources(array(11), true))->toBe(array('graphs' => 0, 'data_sources' => 0, 'queries' => 0, 'indexes' => 0))
+		->and(stream_test_class_writes('/stream_device_classes|stream_graphs|stream_data_source_status/'))->toBe(array())
+		->and($GLOBALS['__flow_calls']['api_data_source_remove_multi'] ?? array())->toBe(array());
+});
+
+it('changes only the Devices the user may see', function () {
+	if (!function_exists('is_device_allowed')) {
+		function is_device_allowed($host_id, $user = 0) {
+			return !in_array((int) $host_id, $GLOBALS['__test_denied_devices'] ?? array(), true);
+		}
+	}
+
+	$session = $_SESSION ?? null;
+
+	$GLOBALS['__test_denied_devices'] = array(8);
+	$_SESSION                         = array('sess_user_id' => 3);
+
+	expect(stream_allowed_hosts(array(7, '8', 9, 7)))->toBe(array(7, 9));
+
+	// The poller runs as no user, and may change every Device
+	$_SESSION = array();
+
+	expect(stream_allowed_hosts(array(7, 8)))->toBe(array(7, 8));
+
+	$_SESSION = $session;
+
+	unset($GLOBALS['__test_denied_devices']);
 });

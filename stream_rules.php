@@ -963,6 +963,9 @@ function rule_class_actions() {
 
 	$list = rule_class_list($rule);
 
+	// Only the Devices the user may see are changed and counted, as Manage on Data Streams > Devices allows
+	$list['host_ids'] = stream_allowed_hosts($list['host_ids']);
+
 	if (isset_request_var('selected_classes')) {
 		$posted  = json_decode((string) get_nfilter_request_var('selected_classes'), true);
 		$classes = array_values(array_filter(is_array($posted) ? $posted : array(), function ($class) use ($list) {

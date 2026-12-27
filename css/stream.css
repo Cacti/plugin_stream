@@ -12,7 +12,8 @@
 }
 /* Data Streams > Devices: a row opens the Device details flyout, modelled on Syslog's message details.  The colours come from the live theme (js/stream_devices.js) */
 tr.streamRowOpen { cursor: pointer; }
-tr.streamRowOpen.streamSelected { outline: 2px solid currentColor; outline-offset: -2px; }
+tr.streamRowOpen.streamSelected,
+tr.streamRowOpen:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .streamDeviceDesc { opacity: .75; }
 .streamStaleCount { font-weight: 600; }
 .streamGoneNotice { padding: 4px 2px; }

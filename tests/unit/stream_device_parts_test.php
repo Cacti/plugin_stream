@@ -80,7 +80,10 @@ function stream_test_parts_routes(int $method): array {
 		array('/data_input_id NOT IN \(5\)/', array(array('id' => 31))),
 		array('/WHERE dl\.host_id = \?\s+AND dtd\.data_input_id IN \(5\)/', array(array('id' => 21), array('id' => 22))),
 		array('/SELECT DISTINCT gti\.graph_template_id/', array(array('graph_template_id' => 7))),
-		array('/FROM graph_templates_item AS gti/', array(array('local_graph_id' => 41))),
+		// Graph 41 shows the Stream data sources; the polled one has no graph
+		array('/FROM graph_templates_item AS gti/', function ($sql) {
+			return strpos($sql, 'IN (21, 22)') !== false ? array(array('local_graph_id' => 41)) : array();
+		}),
 		array('/FROM graph_local\s+WHERE host_id = \?/', array(array('id' => 41), array('id' => 42))),
 		array('/FROM host_snmp_query AS hsq/', array(
 			array('snmp_query_id' => 4, 'type_id' => DATA_INPUT_TYPE_STREAM_QUERY),
@@ -115,11 +118,32 @@ it('splits a polled Device fed by a sender into its Stream and polled parts', fu
 		->and($parts['senders'])->toBe(array('r1'))
 		->and($parts['parts']['stream'])->toBe(array('data_sources' => array(21, 22), 'graphs' => array(41), 'queries' => array(4)))
 		->and($parts['parts']['polled'])->toBe(array('data_sources' => array(31), 'graphs' => array(42), 'queries' => array(9)))
+		->and($parts['mixed'])->toBe(array())
 		->and(stream_graph_template_ids())->toBe(array(7));
+
+	// A graph showing Stream and polled data is in both parts, so removing either does not leave it broken
+	$GLOBALS['__test_db_routes'] = stream_test_parts_routes(AVAIL_SNMP);
+
+	array_unshift($GLOBALS['__test_db_routes'], array('/FROM graph_templates_item AS gti/', array(array('local_graph_id' => 41))));
+
+	$parts = stream_device_parts(12);
+
+	expect($parts['mixed'])->toBe(array(41))
+		->and($parts['parts']['stream']['graphs'])->toBe(array(41))
+		->and($parts['parts']['polled']['graphs'])->toBe(array(42, 41));
 
 	$GLOBALS['__test_db_routes'] = array();
 
 	expect(stream_device_parts(99))->toBe(array());
+});
+
+it('leaves a Device whose graphs are being created as it is', function () {
+	$GLOBALS['__test_db_routes'] = array_merge(array(array('/GET_LOCK/', 0)), stream_test_parts_routes(AVAIL_SNMP));
+
+	expect(stream_device_remove_polled(12))->toBe(array('graphs' => 0, 'data_sources' => 0, 'queries' => 0))
+		->and(stream_device_delete(12))->toBeFalse()
+		->and($GLOBALS['__flow_calls']['api_graph_remove_multi'] ?? array())->toBe(array())
+		->and($GLOBALS['__flow_calls']['api_device_remove_multi'] ?? array())->toBe(array());
 });
 
 it('removes the Stream part of a polled Device and detaches its sender, and keeps the polled part', function () {

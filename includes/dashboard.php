@@ -656,8 +656,8 @@ function stream_dashboard_body_freshness(array $ctx): string {
 		$segments[] = array('percent' => stream_dashboard_share((float) ($totals[$bucket] ?? 0), $sum), 'severity' => $info[1], 'label' => sprintf('%s (%s)', $info[0], stream_dashboard_num($totals[$bucket] ?? 0)));
 	}
 
-	return card_ring($share, stream_dashboard_pct($share), __('within 5 minutes', 'stream'), $share >= 95 ? 'up' : ($share >= 75 ? 'warn' : 'down'))
-		. card_stackbar($segments, true);
+	// A donut the size of the other cards', its legend the age of each sender's data
+	return card_donut($segments, stream_dashboard_pct($share), __('within 5 minutes', 'stream'), true);
 }
 
 /**

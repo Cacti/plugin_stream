@@ -1554,7 +1554,11 @@ function stream_device_manage(): void {
 		$prompt = __('Click \'Continue\' to remove the polled part of %s: %s Graphs, %s Data Sources and %s Data Queries that Cacti\'s poller collects, and its other Graph Templates.  The Device becomes a Stream Device, up while its senders (%s) report, and keeps its %s Stream Graphs and %s Stream Data Sources.', $parts['description'], number_format_i18n(cacti_sizeof($polled['graphs'])), number_format_i18n(cacti_sizeof($polled['data_sources'])), number_format_i18n(cacti_sizeof($polled['queries'])), implode(', ', $parts['senders']), number_format_i18n(cacti_sizeof($stream['graphs'])), number_format_i18n(cacti_sizeof($stream['data_sources'])), 'stream');
 	} else {
 		$title  = __('Delete Device', 'stream');
-		$prompt = __('Click \'Continue\' to delete %s with all its %s Graphs and %s Data Sources.  With Device Automation on, a sender that still reports gets a Device again.', $parts['description'], number_format_i18n(cacti_sizeof($stream['graphs']) + cacti_sizeof($polled['graphs'])), number_format_i18n(cacti_sizeof($stream['data_sources']) + cacti_sizeof($polled['data_sources'])), 'stream');
+		$prompt = __('Click \'Continue\' to delete %s with all its %s Graphs and %s Data Sources.  With Device Automation on, a sender that still reports gets a Device again.', $parts['description'], number_format_i18n(cacti_sizeof(array_unique(array_merge($stream['graphs'], $polled['graphs'])))), number_format_i18n(cacti_sizeof($stream['data_sources']) + cacti_sizeof($polled['data_sources'])), 'stream');
+	}
+
+	if ($part != 'device' && cacti_sizeof($parts['mixed'])) {
+		$prompt .= '  ' . __('%s of the Graphs show both Stream and polled data; they are removed with either part, as they would not work without it.', number_format_i18n(cacti_sizeof($parts['mixed'])), 'stream');
 	}
 
 	top_header();

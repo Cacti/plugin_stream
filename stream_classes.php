@@ -413,7 +413,7 @@ function stream_classes_actions() {
 			if ($action == 1 || $action == 2) {
 				$removed = array('graphs' => 0, 'data_sources' => 0, 'hosts' => 0);
 
-				foreach (stream_class_hosts($classes) as $host_id) {
+				foreach (stream_allowed_hosts(stream_class_hosts($classes)) as $host_id) {
 					if (function_exists('is_device_allowed') && !is_device_allowed($host_id)) {
 						continue;
 					}
@@ -468,7 +468,7 @@ function stream_classes_actions() {
 		$list .= '<li>' . html_escape($class) . '</li>';
 	}
 
-	$hosts = stream_class_hosts($classes);
+	$hosts = stream_allowed_hosts(stream_class_hosts($classes));
 
 	if ($action == 2) {
 		$wanted = array_flip($classes);

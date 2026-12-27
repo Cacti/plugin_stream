@@ -111,6 +111,7 @@ function stream_create_graphs(int $limit = STREAM_GRAPH_HOSTS_PER_RUN): array {
 
 	stream_graph_check_templates();
 
+	// Rows of a sender detached from a polled Device are never graphed, so they must not take a Device's place here
 	$hosts = db_fetch_assoc_prepared('SELECT DISTINCT sml.host_id
 		FROM stream_metrics_last AS sml
 		INNER JOIN host AS h
@@ -119,24 +120,36 @@ function stream_create_graphs(int $limit = STREAM_GRAPH_HOSTS_PER_RUN): array {
 		AND sml.host_id > 0
 		AND h.deleted = ""
 		AND h.disabled = ""
+		AND NOT ' . stream_detached_sql('sml') . '
 		ORDER BY sml.host_id
 		LIMIT ' . max(1, $limit));
 
 	foreach (is_array($hosts) ? $hosts : array() as $host) {
-		// Claimed first, so metrics arriving meanwhile wait for the next run instead of being skipped; a class not
-		// recorded yet waits too, for the next run's discovery to Enable or Disable it
-		db_execute_prepared('UPDATE stream_metrics_last
-			SET graphed = 1
-			WHERE host_id = ?
-			AND graphed = 0' . (stream_classes_ready() ? '
-			AND EXISTS (SELECT 1
-				FROM stream_device_classes AS sdc
-				WHERE sdc.host_id = stream_metrics_last.host_id
-				AND sdc.class = stream_metrics_last.class)' : ''),
-			array($host['host_id']));
+		$host_id = (int) $host['host_id'];
 
-		$stats['hosts']++;
-		$stats['graphs'] += stream_create_device_graphs((int) $host['host_id']);
+		// A removal holds the Device; it is looked at again next run, as its metrics stay unclaimed
+		if (!cacti_sizeof(stream_device_lock(array($host_id), 0))) {
+			continue;
+		}
+
+		try {
+			// Claimed first, so metrics arriving meanwhile wait for the next run instead of being skipped; a class not
+			// recorded yet waits too, for the next run's discovery to Enable or Disable it
+			db_execute_prepared('UPDATE stream_metrics_last
+				SET graphed = 1
+				WHERE host_id = ?
+				AND graphed = 0' . (stream_classes_ready() ? '
+				AND EXISTS (SELECT 1
+					FROM stream_device_classes AS sdc
+					WHERE sdc.host_id = stream_metrics_last.host_id
+					AND sdc.class = stream_metrics_last.class)' : ''),
+				array($host_id));
+
+			$stats['hosts']++;
+			$stats['graphs'] += stream_create_device_graphs($host_id);
+		} finally {
+			stream_device_unlock(array($host_id));
+		}
 	}
 
 	return $stats;

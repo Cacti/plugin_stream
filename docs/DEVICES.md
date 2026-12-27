@@ -143,8 +143,9 @@ choose **Enable** or **Disable**:
   sources, and the Stream Data Queries that only list it, with their index
   cache. If you Enable the class again, its graphs are created again.
 
-A class first seen on a Device takes the state the first Device Rule matching
-the Device's sender gives it. When no rule decides the class, it takes the
+A class first seen on a Device takes the state that the first Device Rule
+matching the sender that reported it gives it. When several senders of a
+Device report a class their rules decide differently, Enabled wins. When no rule decides the class, it takes the
 state set for every Device on **Data Streams > Classes**, else the **New
 Classes** setting under Settings > Stream, which Disables new classes until
 they are Enabled. On a rule's **Classes** tab, select classes and choose:
@@ -221,8 +222,9 @@ On Data Streams > Devices, the hostname links to the sender's Device
 Metrics. A click anywhere else on the row opens the Device's details at the
 right edge of the page: the sender and its Device, its data sources by state,
 its classes with their state, metrics, data sources and graphs, and links to
-its Device Metrics, Data Sources, Manage page and Device. Escape or the close
-button closes it.
+its Device Metrics, Data Sources, Manage page and Device. From the keyboard,
+Tab to a row and press Enter or Space. Escape or the close button closes it,
+and returns the focus to the row.
 
 ### Removing part of a Device
 
@@ -238,6 +240,13 @@ A detached sender is never attached to the Device again. With Device
 Automation on, a sender that still reports gets a Stream Device of its own,
 and a deleted Device's sender gets a Device again; ignore it with a Device
 Rule to keep it out.
+
+A graph that shows both Stream and polled data would not work without
+either, so it is removed with either part; the confirmation says how many
+there are. A removal waits for the Stream poller to finish creating the
+Device's graphs, so it never creates them again from what is being removed.
+Removals here, on Data Streams > Data Sources, on a rule's Classes tab and
+on Data Streams > Classes change only the Devices you may see.
 
 ## Devices that are also polled
 

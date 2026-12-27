@@ -56,8 +56,9 @@ function stream_graph_template_ids(): array {
  * @param int $host_id The Device.
  *
  * @return array description, hostname, stream (true for a Stream Device),
- *               senders, and for each part 'stream' and 'polled' the
- *               data_sources, graphs and queries (ids).
+ *               senders, mixed (the graphs showing both Stream and polled
+ *               data, which are in both parts), and for each part 'stream'
+ *               and 'polled' the data_sources, graphs and queries (ids).
  */
 function stream_device_parts(int $host_id): array {
 	$host = db_fetch_row_prepared('SELECT id, description, hostname, availability_method, poller_id
@@ -90,11 +91,14 @@ function stream_device_parts(int $host_id): array {
 
 	$stream_graphs = array_map('intval', array_column(stream_graphs_of_data_sources($stream_ds), 'local_graph_id'));
 
-	// A graph is in the polled part unless it shows Stream data, such as a graph without data sources
-	$polled_graphs = array_values(array_diff(array_map('intval', array_column(db_fetch_assoc_prepared('SELECT id
+	// A graph showing both Stream and polled data would be left broken by removing either part, so it is in both
+	$mixed = array_values(array_intersect($stream_graphs, array_map('intval', array_column(stream_graphs_of_data_sources($polled_ds), 'local_graph_id'))));
+
+	// A graph is in the polled part unless it shows only Stream data, such as a graph without data sources
+	$polled_graphs = array_values(array_unique(array_merge(array_diff(array_map('intval', array_column(db_fetch_assoc_prepared('SELECT id
 		FROM graph_local
 		WHERE host_id = ?',
-		array($host_id)) ?: array(), 'id')), $stream_graphs));
+		array($host_id)) ?: array(), 'id')), $stream_graphs), $mixed)));
 
 	$queries = db_fetch_assoc_prepared('SELECT hsq.snmp_query_id, di.type_id
 		FROM host_snmp_query AS hsq
@@ -136,6 +140,7 @@ function stream_device_parts(int $host_id): array {
 		'poller_id'   => (int) $host['poller_id'],
 		'stream'      => (int) $host['availability_method'] == AVAIL_STREAM,
 		'senders'     => $senders,
+		'mixed'       => $mixed,
 		'parts'       => array(
 			'stream' => array('data_sources' => $stream_ds, 'graphs' => $stream_graphs, 'queries' => $stream_queries),
 			'polled' => array('data_sources' => $polled_ds, 'graphs' => $polled_graphs, 'queries' => $polled_queries),
@@ -179,7 +184,7 @@ function stream_device_forget(int $host_id, array $senders): void {
  *
  * @return array Numbers of graphs, data_sources and queries removed.
  */
-function stream_device_remove_stream(int $host_id): array {
+function stream_device_remove_stream_locked(int $host_id): array {
 	$parts = stream_device_parts($host_id);
 
 	if (!cacti_sizeof($parts) || $parts['stream']) {
@@ -234,7 +239,7 @@ function stream_device_remove_stream(int $host_id): array {
  *
  * @return array Numbers of graphs, data_sources and queries removed.
  */
-function stream_device_remove_polled(int $host_id): array {
+function stream_device_remove_polled_locked(int $host_id): array {
 	$parts   = stream_device_parts($host_id);
 	$removed = array('graphs' => 0, 'data_sources' => 0, 'queries' => 0);
 
@@ -298,7 +303,7 @@ function stream_device_remove_polled(int $host_id): array {
  *
  * @return bool True when the Device was deleted.
  */
-function stream_device_delete(int $host_id): bool {
+function stream_device_delete_locked(int $host_id): bool {
 	$parts = stream_device_parts($host_id);
 
 	if (!cacti_sizeof($parts)) {
@@ -318,4 +323,64 @@ function stream_device_delete(int $host_id): bool {
 	cacti_log(sprintf('NOTE: Stream deleted Device[%d] %s', $host_id, $parts['description']), false, 'STREAM');
 
 	return true;
+}
+
+/**
+ * Runs a removal from a Device while stream_device_lock() holds it, so the
+ * Stream poller does not create its graphs from what is being removed.
+ *
+ * @param int      $host_id The Device.
+ * @param callable $remove  The removal.
+ * @param mixed    $busy    What to return when the Device stays locked.
+ *
+ * @return mixed What the removal returns, or $busy.
+ */
+function stream_device_parts_locked(int $host_id, callable $remove, $busy) {
+	$locked = stream_device_lock(array($host_id));
+
+	if (!cacti_sizeof($locked)) {
+		cacti_log(sprintf('WARNING: Stream could not remove part of Device[%d] while its graphs were being created; try again', $host_id), false, 'STREAM');
+
+		return $busy;
+	}
+
+	try {
+		return $remove($host_id);
+	} finally {
+		stream_device_unlock($locked);
+	}
+}
+
+/**
+ * Removes the Stream part of a polled Device; see
+ * stream_device_remove_stream_locked().
+ *
+ * @param int $host_id The Device.
+ *
+ * @return array Numbers of graphs, data_sources and queries removed.
+ */
+function stream_device_remove_stream(int $host_id): array {
+	return stream_device_parts_locked($host_id, 'stream_device_remove_stream_locked', array('graphs' => 0, 'data_sources' => 0, 'queries' => 0));
+}
+
+/**
+ * Removes the polled part of a Device; see stream_device_remove_polled_locked().
+ *
+ * @param int $host_id The Device.
+ *
+ * @return array Numbers of graphs, data_sources and queries removed.
+ */
+function stream_device_remove_polled(int $host_id): array {
+	return stream_device_parts_locked($host_id, 'stream_device_remove_polled_locked', array('graphs' => 0, 'data_sources' => 0, 'queries' => 0));
+}
+
+/**
+ * Deletes a Device; see stream_device_delete_locked().
+ *
+ * @param int $host_id The Device.
+ *
+ * @return bool True when the Device was deleted.
+ */
+function stream_device_delete(int $host_id): bool {
+	return stream_device_parts_locked($host_id, 'stream_device_delete_locked', false);
 }

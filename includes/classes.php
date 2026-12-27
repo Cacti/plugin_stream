@@ -174,24 +174,24 @@ function stream_rule_class_states(int $rule_id): array {
 }
 
 /**
- * The first enabled Device Rule that matches a Device's newest sender.
- * Addresses are not resolved by DNS here; a rule matching on networks
- * matches senders whose address the receivers recorded.
+ * The first enabled Device Rule that matches a sender.  Addresses are not
+ * resolved by DNS here; a rule matching on networks matches senders whose
+ * address the receivers recorded.
  *
- * @param int $host_id The Device.
+ * @param int    $provider_id The sender's provider.
+ * @param string $host        The sender's name.
  *
  * @return int The rule, or 0 when none matches.
  */
-function stream_class_rule_id(int $host_id): int {
+function stream_class_sender_rule_id(int $provider_id, string $host): int {
 	require_once(__DIR__ . '/rules.php');
 
 	$sender = db_fetch_row_prepared('SELECT sh.provider_id, sh.host, sh.address,
 		' . stream_sender_tags_sql('sh') . ' AS tags
 		FROM stream_hosts AS sh
-		WHERE sh.host_id = ?
-		ORDER BY sh.last_received DESC
-		LIMIT 1',
-		array($host_id));
+		WHERE sh.provider_id = ?
+		AND sh.host = ?',
+		array($provider_id, $host));
 
 	if (!cacti_sizeof($sender)) {
 		return 0;
@@ -238,7 +238,7 @@ function stream_classes_discover(): int {
 		return 0;
 	}
 
-	$rows = db_fetch_assoc('SELECT DISTINCT sml.host_id, sml.class
+	$rows = db_fetch_assoc('SELECT DISTINCT sml.host_id, sml.provider_id, sml.host, sml.class
 		FROM stream_metrics_last AS sml
 		LEFT JOIN stream_device_classes AS sdc
 		ON sdc.host_id = sml.host_id
@@ -256,23 +256,39 @@ function stream_classes_discover(): int {
 	$global  = stream_rule_class_states(0);
 	$values  = array();
 	$rules   = array();
+	$seen    = array();
+	$ruled   = array();
 
+	// Each class follows the rule of the sender that reported it; of several senders on a Device, Enable wins
 	foreach ($rows as $row) {
 		$host_id = (int) $row['host_id'];
 		$class   = (string) $row['class'];
+		$sender  = (int) $row['provider_id'] . '|' . $row['host'];
 
-		if (!isset($rules[$host_id])) {
-			$rule_id         = stream_class_rule_id($host_id);
-			$rules[$host_id] = $rule_id > 0 ? stream_rule_class_states($rule_id) : array();
+		if (!isset($rules[$sender])) {
+			$rule_id        = stream_class_sender_rule_id((int) $row['provider_id'], (string) $row['host']);
+			$rules[$sender] = $rule_id > 0 ? stream_rule_class_states($rule_id) : array();
 		}
 
-		// The matching rule decides first, then the choice made for every Device, then the New Classes setting
-		if (array_key_exists($class, $rules[$host_id])) {
-			$values[] = array($host_id, $class, $rules[$host_id][$class] ? 1 : 0, 'rule');
-		} elseif (array_key_exists($class, $global)) {
-			$values[] = array($host_id, $class, $global[$class] ? 1 : 0, 'global');
-		} else {
-			$values[] = array($host_id, $class, $default ? 1 : 0, 'discovered');
+		$seen[$host_id][$class] = true;
+
+		if (array_key_exists($class, $rules[$sender])) {
+			$ruled[$host_id][$class] = ($ruled[$host_id][$class] ?? false) || $rules[$sender][$class];
+		}
+	}
+
+	foreach ($seen as $host_id => $classes) {
+		foreach (array_keys($classes) as $class) {
+			$class = (string) $class;
+
+			// The matching rule decides first, then the choice made for every Device, then the New Classes setting
+			if (isset($ruled[$host_id]) && array_key_exists($class, $ruled[$host_id])) {
+				$values[] = array($host_id, $class, $ruled[$host_id][$class] ? 1 : 0, 'rule');
+			} elseif (array_key_exists($class, $global)) {
+				$values[] = array($host_id, $class, $global[$class] ? 1 : 0, 'global');
+			} else {
+				$values[] = array($host_id, $class, $default ? 1 : 0, 'discovered');
+			}
 		}
 	}
 
@@ -282,7 +298,7 @@ function stream_classes_discover(): int {
 		'(?, ?, ?, ?)',
 		$values);
 
-	foreach (array_keys($rules) as $host_id) {
+	foreach (array_keys($seen) as $host_id) {
 		stream_classes_forget($host_id);
 	}
 
@@ -526,6 +542,32 @@ function stream_remove_data_sources(array $local_data_ids, bool $queries, bool $
 		return $removed;
 	}
 
+	// A Device whose graphs are being created waits; one still busy after that keeps its data sources for now
+	$locked  = stream_device_lock(array_column($sources, 'host_id'));
+	$sources = array_values(array_filter($sources, function ($ds) use ($locked) {
+		return in_array((int) $ds['host_id'], $locked, true);
+	}));
+
+	try {
+		return cacti_sizeof($sources) ? stream_remove_locked_data_sources($sources, $queries, $stale) : $removed;
+	} finally {
+		stream_device_unlock($locked);
+	}
+}
+
+/**
+ * Removes Stream data sources whose Devices stream_device_lock() holds, as
+ * stream_remove_data_sources() describes.
+ *
+ * @param array $sources Rows of id, host_id, snmp_query_id and snmp_index.
+ * @param bool  $queries See stream_remove_data_sources().
+ * @param bool  $stale   See stream_remove_data_sources().
+ *
+ * @return array Numbers of graphs, data_sources, queries and indexes removed.
+ */
+function stream_remove_locked_data_sources(array $sources, bool $queries, bool $stale): array {
+	$removed = array('graphs' => 0, 'data_sources' => 0, 'queries' => 0, 'indexes' => 0);
+	$ids     = array_map('intval', array_column($sources, 'id'));
 	$classes = array();
 
 	foreach (stream_data_source_classes(array_unique(array_column($sources, 'host_id'))) as $ds) {
@@ -653,6 +695,35 @@ function stream_classes_set(int $host_id, array $classes, bool $enabled, string 
 		return $result;
 	}
 
+	// The Device's graph creation must not work from the classes and graphs changed here
+	$locked = stream_device_lock(array($host_id));
+
+	if (!cacti_sizeof($locked)) {
+		cacti_log(sprintf('WARNING: Stream could not change the classes of Device[%d] while its graphs were being created; try again', $host_id), false, 'STREAM');
+
+		return $result;
+	}
+
+	try {
+		return stream_classes_set_locked($host_id, $classes, $enabled, $source, $result);
+	} finally {
+		stream_device_unlock($locked);
+	}
+}
+
+/**
+ * Enables or Disables classes of a Device that stream_device_lock() holds,
+ * as stream_classes_set() describes.
+ *
+ * @param int    $host_id The Device.
+ * @param array  $classes The classes, unique and not empty.
+ * @param bool   $enabled True to Enable.
+ * @param string $source  Who decided.
+ * @param array  $result  The counts, all 0.
+ *
+ * @return array The counts.
+ */
+function stream_classes_set_locked(int $host_id, array $classes, bool $enabled, string $source, array $result): array {
 	$values = array();
 
 	foreach ($classes as $class) {
@@ -697,6 +768,10 @@ function stream_classes_set(int $host_id, array $classes, bool $enabled, string 
 
 	// A query whose indexes are all idle has no data sources but still lists them; Disabling removes it as well
 	require_once(__DIR__ . '/graphs.php');
+	require_once(__DIR__ . '/rules.php');
+
+	// stream_remove_data_sources() loads Cacti's device API only when it has data sources to remove
+	stream_require_device_libraries();
 
 	foreach (stream_graph_queries() as $snmp_query_id => $stream) {
 		$by_class = ($stream['index_source'] ?? 'class_index') == 'class';
@@ -733,6 +808,25 @@ function stream_classes_set(int $host_id, array $classes, bool $enabled, string 
 	stream_classes_forget($host_id);
 
 	return $result;
+}
+
+/**
+ * The Devices, of those given, the current user may see, which are the ones
+ * Stream lets them change.  Everyone may, where Cacti has no Device
+ * permissions or no user is logged in, such as the poller.
+ *
+ * @param array $host_ids The Devices.
+ *
+ * @return array The allowed Devices.
+ */
+function stream_allowed_hosts(array $host_ids): array {
+	$host_ids = array_values(array_unique(array_map('intval', $host_ids)));
+
+	if (!function_exists('is_device_allowed') || empty($_SESSION['sess_user_id'])) {
+		return $host_ids;
+	}
+
+	return array_values(array_filter($host_ids, 'is_device_allowed'));
 }
 
 /**

@@ -100,9 +100,17 @@ function initStreamDeviceDetails() {
 		}
 
 		function close() {
+			var trigger = active;
+			var inside  = pane[0] === document.activeElement || $.contains(pane[0], document.activeElement);
+
 			request++;
 			pane.prop('hidden', true);
 			deselect();
+
+			// Focus goes back to the row that opened the panel, so keyboard users carry on where they were
+			if (trigger && inside) {
+				trigger.trigger('focus');
+			}
 		}
 
 		function note(text) {
@@ -250,20 +258,32 @@ function initStreamDeviceDetails() {
 			pane.trigger('focus');
 		}
 
-		$('.streamDeviceOpen').closest('tr').addClass('streamRowOpen');
+		// Rows take the keyboard focus and open on Enter or Space, as they do on a click
+		$('.streamDeviceOpen').closest('tr').addClass('streamRowOpen').attr({tabindex: '0', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'aria-controls': 'stream_device_details'});
+
+		function open(row) {
+			var data = row.find('.streamDeviceOpen').attr('data-device');
+
+			if (data) {
+				show(row, JSON.parse(data));
+			}
+		}
 
 		$(document).off('click.streamDevice').on('click.streamDevice', 'tr.streamRowOpen', function(event) {
 			if ($(event.target).closest('a, button, input, select, textarea, label').length) {
 				return;
 			}
 
-			var data = $(this).find('.streamDeviceOpen').attr('data-device');
+			open($(this));
+		});
 
-			if (!data) {
+		$(document).off('keydown.streamDevice').on('keydown.streamDevice', 'tr.streamRowOpen', function(event) {
+			if (event.target !== this || (event.key !== 'Enter' && event.key !== ' ')) {
 				return;
 			}
 
-			show($(this), JSON.parse(data));
+			event.preventDefault();
+			open($(this));
 		});
 
 		// Links in the flyout load inside Cacti's page, as other Cacti links do
@@ -302,7 +322,7 @@ function initStreamDeviceDetails() {
 		$(document).off('ajaxComplete.streamDetails').on('ajaxComplete.streamDetails', function() {
 			if (!$('#main .streamDeviceOpen').length && !$('#main #stream_devices_page').length) {
 				pane.remove();
-				$(document).off('ajaxComplete.streamDetails click.streamDevice');
+				$(document).off('ajaxComplete.streamDetails click.streamDevice keydown.streamDevice');
 			}
 		});
 	});

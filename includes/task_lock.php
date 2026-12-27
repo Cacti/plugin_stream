@@ -66,6 +66,60 @@ function stream_lock(string $task, string $name, int $wait, int $timeout): bool 
 }
 
 /**
+ * Locks Devices against each other's graph creation and removal: the Stream
+ * poller creates a Device's graphs while holding its lock, and every removal
+ * of its graphs, data sources or classes takes it too, so neither works from
+ * what the other is changing.  A process may take a Device it holds again;
+ * Devices are locked in id order, so two processes cannot wait on each other.
+ *
+ * @param array $host_ids The Devices.
+ * @param int   $wait     Seconds to wait for each Device; 0 tries once.
+ *
+ * @return array The Devices locked, to pass to stream_device_unlock().
+ */
+function stream_device_lock(array $host_ids, int $wait = 60): array {
+	$ids  = array_values(array_unique(array_filter(array_map('intval', $host_ids))));
+	$held = array();
+
+	sort($ids);
+
+	foreach ($ids as $host_id) {
+		if (isset($GLOBALS['stream_device_locks'][$host_id])) {
+			$GLOBALS['stream_device_locks'][$host_id]++;
+			$held[] = $host_id;
+		} elseif (stream_lock('graphs_' . $host_id, 'cacti_stream_graphs_' . $host_id, $wait, 600)) {
+			$GLOBALS['stream_device_locks'][$host_id] = 1;
+			$held[] = $host_id;
+		}
+	}
+
+	return $held;
+}
+
+/**
+ * Releases Devices taken by stream_device_lock().
+ *
+ * @param array $host_ids The Devices it returned.
+ *
+ * @return void
+ */
+function stream_device_unlock(array $host_ids): void {
+	foreach ($host_ids as $host_id) {
+		$host_id = (int) $host_id;
+
+		if (!isset($GLOBALS['stream_device_locks'][$host_id])) {
+			continue;
+		}
+
+		if (--$GLOBALS['stream_device_locks'][$host_id] <= 0) {
+			unset($GLOBALS['stream_device_locks'][$host_id]);
+
+			stream_unlock('cacti_stream_graphs_' . $host_id);
+		}
+	}
+}
+
+/**
  * Release a lock taken by stream_lock(), through the backend that took it.
  * A lock this process does not hold is left alone.
  *

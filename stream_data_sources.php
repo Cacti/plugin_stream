@@ -127,7 +127,7 @@ function stream_data_source_removable(array $ids): array {
 	$keep    = array();
 
 	foreach (array_chunk($ids, STREAM_SQL_ROWS) as $chunk) {
-		$rows = db_fetch_assoc("SELECT dl.id
+		$rows = db_fetch_assoc("SELECT dl.id, dl.host_id
 			FROM data_local AS dl
 			INNER JOIN data_template_data AS dtd
 			ON dtd.local_data_id = dl.id
@@ -139,7 +139,12 @@ function stream_data_source_removable(array $ids): array {
 			AND dtd.data_input_id IN (' . stream_data_source_inputs() . ")
 			AND $state IN ('" . implode("', '", stream_data_source_removable_states()) . "')") ?: array();
 
-		$keep = array_merge($keep, array_map('intval', array_column($rows, 'id')));
+		// Only the Devices the user may see, as Manage on Data Streams > Devices allows
+		foreach ($rows as $row) {
+			if (!function_exists('is_device_allowed') || is_device_allowed((int) $row['host_id'])) {
+				$keep[] = (int) $row['id'];
+			}
+		}
 	}
 
 	return $keep;
