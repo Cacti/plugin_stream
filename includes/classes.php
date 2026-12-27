@@ -147,14 +147,15 @@ function stream_class_enabled_sql(string $alias = 'sml'): string {
 
 /**
  * The class states a Device Rule gives classes first seen on the Devices of
- * the senders it matches.
+ * the senders it matches.  Rule 0 holds the states set for every Device on
+ * Data Streams > Classes, which apply when no rule decides a class.
  *
- * @param int $rule_id The rule.
+ * @param int $rule_id The rule, or 0 for every Device.
  *
  * @return array Class => true for Enabled or false for Disabled.
  */
 function stream_rule_class_states(int $rule_id): array {
-	if ($rule_id <= 0) {
+	if ($rule_id < 0) {
 		return array();
 	}
 
@@ -185,13 +186,7 @@ function stream_class_rule_id(int $host_id): int {
 	require_once(__DIR__ . '/rules.php');
 
 	$sender = db_fetch_row_prepared('SELECT sh.provider_id, sh.host, sh.address,
-		(SELECT sml.tags
-			FROM stream_metrics_last AS sml
-			WHERE sml.host = sh.host
-			AND sml.provider_id = sh.provider_id
-			AND sml.tags != ""
-			ORDER BY sml.last_observed DESC
-			LIMIT 1) AS tags
+		' . stream_sender_tags_sql('sh') . ' AS tags
 		FROM stream_hosts AS sh
 		WHERE sh.host_id = ?
 		ORDER BY sh.last_received DESC
@@ -258,19 +253,27 @@ function stream_classes_discover(): int {
 	}
 
 	$default = stream_class_default_enabled();
+	$global  = stream_rule_class_states(0);
 	$values  = array();
 	$rules   = array();
 
 	foreach ($rows as $row) {
 		$host_id = (int) $row['host_id'];
+		$class   = (string) $row['class'];
 
 		if (!isset($rules[$host_id])) {
-			$rules[$host_id] = stream_rule_class_states(stream_class_rule_id($host_id));
+			$rule_id         = stream_class_rule_id($host_id);
+			$rules[$host_id] = $rule_id > 0 ? stream_rule_class_states($rule_id) : array();
 		}
 
-		$decided  = array_key_exists($row['class'], $rules[$host_id]);
-		$enabled  = $decided ? $rules[$host_id][$row['class']] : $default;
-		$values[] = array($host_id, (string) $row['class'], $enabled ? 1 : 0, $decided ? 'rule' : 'discovered');
+		// The matching rule decides first, then the choice made for every Device, then the New Classes setting
+		if (array_key_exists($class, $rules[$host_id])) {
+			$values[] = array($host_id, $class, $rules[$host_id][$class] ? 1 : 0, 'rule');
+		} elseif (array_key_exists($class, $global)) {
+			$values[] = array($host_id, $class, $global[$class] ? 1 : 0, 'global');
+		} else {
+			$values[] = array($host_id, $class, $default ? 1 : 0, 'discovered');
+		}
 	}
 
 	stream_execute_rows('INSERT IGNORE INTO stream_device_classes
@@ -749,5 +752,222 @@ function stream_classes_prune(): void {
 		FROM stream_rule_classes AS src
 		LEFT JOIN stream_device_rules AS r
 		ON r.id = src.rule_id
-		WHERE r.id IS NULL');
+		WHERE r.id IS NULL
+		AND src.rule_id > 0');
+}
+
+/**
+ * Rebuilds stream_class_summary, each sender's metrics per class, which Data
+ * Streams > Classes and the Classes tab of Device Rules read instead of
+ * counting every latest value on each page view.  Run by the main server's
+ * Stream poller every five minutes, and by those pages when it is empty.
+ *
+ * @return int The number of rows written.
+ */
+function stream_class_summary_refresh(): int {
+	$start = time();
+
+	db_execute('REPLACE INTO stream_class_summary
+		(provider_id, host, class, host_id, metrics, fields, graphed, last_observed, updated)
+		SELECT provider_id, host, class, MAX(host_id), COUNT(*), COUNT(DISTINCT field),
+			SUM(template_state = ' . STREAM_TEMPLATE_ASSOCIATED . '), MAX(last_observed), NOW()
+		FROM stream_metrics_last
+		GROUP BY provider_id, host, class');
+
+	$rows = (int) db_affected_rows();
+
+	// What is no longer stored, such as a purged class or a pruned sender, goes
+	db_execute_prepared('DELETE FROM stream_class_summary
+		WHERE updated < FROM_UNIXTIME(?)',
+		array($start));
+
+	set_config_option('stream_class_summary_time', $start);
+
+	return $rows;
+}
+
+/**
+ * Rebuilds the class summary when it is five minutes old.
+ *
+ * @param int|null $now The current time, for tests.
+ *
+ * @return bool True when it was rebuilt.
+ */
+function stream_class_summary_due(?int $now = null): bool {
+	$now = $now ?? time();
+
+	if ($now - (int) read_config_option('stream_class_summary_time', true) < 300) {
+		return false;
+	}
+
+	stream_class_summary_refresh();
+
+	return true;
+}
+
+/**
+ * Every class received, for Data Streams > Classes: its senders, Devices,
+ * metrics and graphed metrics from the class summary, its Devices that
+ * Enable or Disable it, its data sources, and the state set for every
+ * Device.
+ *
+ * @param string $provider A provider id, or '' for all.
+ * @param string $sender   A sender, or '' for all.
+ *
+ * @return array 'provider_id|class' => provider_id, provider, class,
+ *               senders, devices, metrics, fields, graphed, last_observed,
+ *               enabled, disabled, data_sources and global (1, 0 or -1
+ *               for the New Classes setting).
+ */
+function stream_class_overview(string $provider = '', string $sender = ''): array {
+	if (!db_fetch_cell('SELECT COUNT(*) FROM stream_class_summary')) {
+		stream_class_summary_refresh();
+	}
+
+	$where  = array();
+	$params = array();
+
+	if ($provider !== '') {
+		$where[]  = 'scs.provider_id = ?';
+		$params[] = (int) $provider;
+	}
+
+	if ($sender !== '') {
+		$where[]  = 'scs.host = ?';
+		$params[] = $sender;
+	}
+
+	$classes = array();
+	$hosts   = array();
+
+	foreach (db_fetch_assoc_prepared('SELECT scs.provider_id, IFNULL(sp.provider, "") AS provider, scs.class,
+		COUNT(*) AS senders, COUNT(DISTINCT IF(scs.host_id > 0, scs.host_id, NULL)) AS devices,
+		SUM(scs.metrics) AS metrics, MAX(scs.fields) AS fields, SUM(scs.graphed) AS graphed,
+		MAX(scs.last_observed) AS last_observed
+		FROM stream_class_summary AS scs
+		LEFT JOIN stream_providers AS sp
+		ON sp.id = scs.provider_id
+		' . (cacti_sizeof($where) ? 'WHERE ' . implode(' AND ', $where) : '') . '
+		GROUP BY scs.provider_id, sp.provider, scs.class',
+		$params) ?: array() as $row) {
+		$key = $row['provider_id'] . '|' . $row['class'];
+
+		$classes[$key] = array(
+			'provider_id'   => (int) $row['provider_id'],
+			'provider'      => (string) $row['provider'],
+			'class'         => (string) $row['class'],
+			'senders'       => (int) $row['senders'],
+			'devices'       => (int) $row['devices'],
+			'metrics'       => (int) $row['metrics'],
+			'fields'        => (int) $row['fields'],
+			'graphed'       => (int) $row['graphed'],
+			'last_observed' => (string) $row['last_observed'],
+			'enabled'       => 0,
+			'disabled'      => 0,
+			'data_sources'  => 0,
+			'global'        => -1,
+		);
+	}
+
+	// GROUP_CONCAT would cut the Devices of a common class short, so they are read as pairs
+	foreach (db_fetch_assoc_prepared('SELECT DISTINCT scs.provider_id, scs.class, scs.host_id
+		FROM stream_class_summary AS scs
+		WHERE scs.host_id > 0' . (cacti_sizeof($where) ? '
+		AND ' . implode(' AND ', $where) : ''),
+		$params) ?: array() as $row) {
+		$hosts[(int) $row['host_id']][$row['class']][] = $row['provider_id'] . '|' . $row['class'];
+	}
+
+	if (!cacti_sizeof($classes)) {
+		return array();
+	}
+
+	// A class is Enabled or Disabled per Device, so the counts are of the Devices that report it here
+	foreach (array_chunk(array_keys($hosts), 500) as $chunk) {
+		foreach (db_fetch_assoc('SELECT host_id, class, enabled
+			FROM stream_device_classes
+			WHERE host_id IN (' . implode(', ', $chunk) . ')') ?: array() as $row) {
+			foreach ($hosts[(int) $row['host_id']][$row['class']] ?? array() as $key) {
+				$classes[$key][(int) $row['enabled'] == 1 ? 'enabled' : 'disabled']++;
+			}
+		}
+	}
+
+	foreach (stream_data_source_classes(array_keys($hosts)) as $ds) {
+		foreach ($hosts[(int) $ds['host_id']][$ds['class']] ?? array() as $key) {
+			$classes[$key]['data_sources']++;
+		}
+	}
+
+	$global = stream_rule_class_states(0);
+
+	foreach ($classes as $key => $info) {
+		if (array_key_exists($info['class'], $global)) {
+			$classes[$key]['global'] = $global[$info['class']] ? 1 : 0;
+		}
+	}
+
+	return $classes;
+}
+
+/**
+ * Sets the state a class takes on every Device that reports it for the
+ * first time when no Device Rule decides it, or leaves it to the New
+ * Classes setting.
+ *
+ * @param array     $classes The classes.
+ * @param bool|null $enabled True to Enable, false to Disable, null for the setting.
+ *
+ * @return void
+ */
+function stream_class_global_set(array $classes, ?bool $enabled): void {
+	$classes = array_values(array_unique(array_filter(array_map('strval', $classes), 'strlen')));
+
+	if (!cacti_sizeof($classes)) {
+		return;
+	}
+
+	if ($enabled === null) {
+		db_execute_prepared('DELETE FROM stream_rule_classes
+			WHERE rule_id = 0
+			AND class IN (' . implode(', ', array_fill(0, cacti_sizeof($classes), '?')) . ')',
+			$classes);
+	} else {
+		$values = array();
+
+		foreach ($classes as $class) {
+			$values[] = array(0, $class, $enabled ? 1 : 0);
+		}
+
+		stream_execute_rows('INSERT INTO stream_rule_classes
+			(rule_id, class, enabled)
+			VALUES ',
+			'(?, ?, ?)',
+			$values,
+			' ON DUPLICATE KEY UPDATE enabled = VALUES(enabled)');
+	}
+
+	stream_cache_delete('rule_classes', '0');
+}
+
+/**
+ * The Devices that report classes, for Enabling or Disabling a class on
+ * every Device.
+ *
+ * @param array $classes The classes.
+ *
+ * @return array The Device ids.
+ */
+function stream_class_hosts(array $classes): array {
+	$classes = array_values(array_unique(array_filter(array_map('strval', $classes), 'strlen')));
+
+	if (!cacti_sizeof($classes)) {
+		return array();
+	}
+
+	return array_map('intval', array_column(db_fetch_assoc_prepared('SELECT DISTINCT host_id
+		FROM stream_device_classes
+		WHERE class IN (' . implode(', ', array_fill(0, cacti_sizeof($classes), '?')) . ')
+		ORDER BY host_id',
+		$classes) ?: array(), 'host_id'));
 }

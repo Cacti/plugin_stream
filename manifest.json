@@ -28,6 +28,7 @@
         "setup.php",
         "stream.php",
         "stream_api_keys.php",
+        "stream_classes.php",
         "stream_dashboard.php",
         "stream_data_sources.php",
         "stream_devices.php",

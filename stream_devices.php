@@ -345,7 +345,8 @@ function stream_metrics() {
 						<select id='class' name='class'>
 							<option value='-1'<?php print (get_request_var('class') == '-1' ? ' selected>':'>') . __('All', 'stream');?></option>
 							<?php
-							$classes = db_fetch_assoc('SELECT DISTINCT class FROM stream_metrics_last ORDER BY class');
+							// The class summary lists them without reading every latest value
+							$classes = db_fetch_assoc('SELECT DISTINCT class FROM stream_class_summary ORDER BY class');
 
 							if (cacti_sizeof($classes)) {
 								foreach ($classes as $c) {
@@ -1326,7 +1327,7 @@ function stream_device_edit(): void {
 
 	html_header_checkbox(array(__('Class', 'stream'), __('State', 'stream'), __('Decided By', 'stream'), __('Metrics', 'stream'), __('Last Observed', 'stream'), __('Data Sources', 'stream'), __('Graphs', 'stream')), false);
 
-	$sources = array('discovered' => __('New Classes Setting', 'stream'), 'rule' => __('Device Rule', 'stream'), 'upgrade' => __('Upgrade', 'stream'), 'manual' => __('Administrator', 'stream'));
+	$sources = array('discovered' => __('New Classes Setting', 'stream'), 'rule' => __('Device Rule', 'stream'), 'global' => __('Data Streams > Classes', 'stream'), 'upgrade' => __('Upgrade', 'stream'), 'manual' => __('Administrator', 'stream'));
 
 	foreach ($classes as $class => $info) {
 		$id = bin2hex((string) $class);

@@ -64,12 +64,13 @@ Location `Rack |host:2|` puts `nyc-r12-web01` in Site `nyc`, Location
 `Rack 12`. The hostname tags Telegraf uses for the Device (`host`,
 `agent_host`, `hostname`) are available as `|host|`, not as tags.
 
-The edit page has two tabs. **Classes**, the one it opens on, lists the
-classes that the senders the rule matches report, and which of them the
-rule Enables or Disables on their Devices (see [Classes](#classes)).
+The edit page has three tabs. **Device Rule**, the one it opens on, is the
+rule's form. **Classes** lists the classes that the senders the rule matches
+report, and which of them the rule Enables or Disables on their Devices (see
+[Classes](#classes)), with a search, a page size and sortable columns.
 **Matching Devices** lists the senders already reporting that the rule
 matches, and what their Devices would get, a page at a time, with a search on the
-sender's hostname or address. Rules apply when Devices are created. To bring
+sender's hostname or address. The rule's form shows only on its own tab. Rules apply when Devices are created. To bring
 existing Stream Devices in line, select rules and choose **Apply to Existing
 Stream Devices**. It changes the Devices whose first matching rule is one of
 those selected, and overwrites the values the rule sets, including values
@@ -143,9 +144,10 @@ choose **Enable** or **Disable**:
   cache. If you Enable the class again, its graphs are created again.
 
 A class first seen on a Device takes the state the first Device Rule matching
-the Device's sender gives it, else the **New Classes** setting under
-Settings > Stream, which Disables new classes until they are Enabled. On a
-rule's **Classes** tab, select classes and choose:
+the Device's sender gives it. When no rule decides the class, it takes the
+state set for every Device on **Data Streams > Classes**, else the **New
+Classes** setting under Settings > Stream, which Disables new classes until
+they are Enabled. On a rule's **Classes** tab, select classes and choose:
 
 | Action | Effect |
 |--------|--------|
@@ -156,6 +158,27 @@ rule's **Classes** tab, select classes and choose:
 The upgrade that adds classes Enables, once, the classes each Device's Stream
 data sources use, so Devices keep collecting what they graph, and Disables
 the other classes they report.
+
+#### The Classes page
+
+**Data Streams > Classes** lists each class once per Provider, with the
+senders and Devices that report it, its metrics and fields, how many metrics
+a Graph Template uses, its data sources, and on how many Devices it is
+Enabled and Disabled. Filter by search, Provider, Device and state:
+Enabled on Every Device, Disabled on Every Device, Enabled on Some Devices,
+With Data Sources, Not Graphed or No Device. A class links to its Device Metrics,
+and its sender count to Data Streams > Devices for that class. The list is
+built from a summary the Stream poller refreshes every five minutes. Select
+classes and choose:
+
+| Action | Effect |
+|--------|--------|
+| Enable on Every Device / Disable on Every Device | The state of the class on every Device that reports it now; Disabling removes their graphs and data sources, after a confirmation |
+| Enable for New Devices / Disable for New Devices | The state the class takes when a Device first reports it and no Device Rule decides it |
+| Use the New Classes Setting | Clears that, so the New Classes setting decides again |
+
+So the state of a new class comes from, in order: the first matching Device
+Rule, the Classes page, the New Classes setting.
 
 ### Orphaned and silent data sources
 

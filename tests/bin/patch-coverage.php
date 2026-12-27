@@ -175,6 +175,7 @@ $unmeasured_allowlist = [
 	'stream_devices.php',     // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_metrics.php',     // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_metrics_inbound.php', // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
+	'stream_classes.php',     // web UI entry point (chdir + require auth.php); its data comes from includes/classes.php, which the unit tests cover
 	'stream_providers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_receivers.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process
 	'stream_templates.php',   // web UI entry point (chdir + require auth.php); not loadable in the isolated unit process

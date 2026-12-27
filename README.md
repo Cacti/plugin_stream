@@ -310,7 +310,8 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 | Devices | Every sender, its Device, its Data Collector and its state, with its Active, Silent and Orphaned data sources. Click a hostname for its Device Metrics, or a row for its details. Manage a Device's classes, remove its Stream or polled part, link senders to polled Devices or detach them. See [Classes and stale data](docs/DEVICES.md#classes-and-stale-data). |
 | Data Sources | The Stream data sources and whether their data arrives. Remove Orphaned and Silent ones with their graphs and data queries. Opens on the first Device with Stream data sources; choose All in the Device filter for every Device. |
 | Templates | Associate Graph Templates with Providers, so their graphs are created. See [Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data). |
-| Device Rules | Decide what new senders become, and which classes their Devices collect. See [Device Rules](docs/DEVICES.md#device-rules). |
+| Device Rules | Decide what new senders become, and which classes their Devices collect. Each rule has Device Rule, Classes and Matching Devices tabs. See [Device Rules](docs/DEVICES.md#device-rules). |
+| Classes | Each class once per Provider: its senders, Devices, metrics and data sources, and where it is Enabled. Enable or Disable it on every Device, or for new Devices. See [The Classes page](docs/DEVICES.md#the-classes-page). |
 | Device Metrics | Each metric each sender reports, and what it is used for. Opens on the first sender; choose All in the Device filter for every sender. Called Metrics before 1.2.3. |
 | All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. 1.2.3. |
 | API Keys | Generate API Keys for HTTP/HTTPS Receivers. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |

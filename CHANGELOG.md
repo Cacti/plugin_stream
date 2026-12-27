@@ -29,6 +29,9 @@
 * feature#91: Link each hostname on Data Streams > Devices to its Device Metrics, show its Active, Silent and Orphaned data sources, open a details flyout on a row click, list Devices whose sender is gone, and remove a Device's Stream part, polled part or the whole Device
 * feature#91: Add Orphaned to the Dashboard's data source states and a Stale Data Sources card listing them by age and Device
 * issue#91: List every class of a sender on Data Streams > Devices; GROUP_CONCAT cut the list at 1024 bytes, hiding classes such as mysql and mysql_innodb behind performance_schema classes
+* feature#91: Add Data Streams > Classes, listing each class with its senders, Devices, metrics and data sources, to Enable or Disable a class on every Device or for new Devices
+* feature#91: Split the Device Rule edit page into Device Rule, Classes and Matching Devices tabs, with a search, page size and sortable columns on Classes
+* issue#91: Keep each sender's tags on stream_hosts and summarise classes in stream_class_summary, so Device Rules Matching Devices and Classes no longer scan stream_metrics_last for each sender
 
 --- 1.3 ---
 

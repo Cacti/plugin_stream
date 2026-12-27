@@ -515,6 +515,7 @@ function stream_setup_table() {
 	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'host_tags', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'tags', 'type' => 'text', 'NULL' => true);
 	$data['columns'][] = array('name' => 'records', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'classes', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -545,6 +546,11 @@ function stream_setup_table() {
 	// The Data Collector that last received data from the sender
 	if (!db_column_exists('stream_hosts', 'poller_id')) {
 		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'poller_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '1', 'after' => 'receiver_id'));
+	}
+
+	// The sender's tags, merged over its latest batch, which Device Rules match on instead of searching every latest value
+	if (!db_column_exists('stream_hosts', 'tags')) {
+		api_plugin_db_add_column('stream', 'stream_hosts', array('name' => 'tags', 'type' => 'text', 'NULL' => true, 'after' => 'host_tags'));
 	}
 
 	// Seconds without data before a Stream Device is down; 0 uses the Stream setting
@@ -767,6 +773,25 @@ function stream_setup_table() {
 	$data['comment'] = 'Whether a Device Rule Enables or Disables a class first seen on the Devices of the senders it matches';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_rule_classes', stream_create_definition($data));
+
+	// Each sender's metrics per class, rebuilt by the Stream poller, for Data Streams > Classes and the Classes tab of Device Rules
+	$data = array();
+	$data['columns'][] = array('name' => 'provider_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'host', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'fields', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'graphed', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_observed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['columns'][] = array('name' => 'updated', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['provider_id', 'host', 'class'];
+	$data['keys'][] = array('name' => 'class', 'columns' => 'class');
+	$data['keys'][] = array('name' => 'host_id', 'columns' => 'host_id');
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'The metrics of each sender per class, rebuilt every five minutes';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_class_summary', stream_create_definition($data));
 
 	// The classes installs graph today stay Enabled
 	require_once(__DIR__ . '/classes.php');

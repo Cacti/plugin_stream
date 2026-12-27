@@ -428,13 +428,7 @@ function stream_apply_rules(array $rule_ids): int {
 	$rules    = db_fetch_assoc('SELECT * FROM stream_device_rules WHERE enabled = "on" ORDER BY sequence, id') ?: [];
 
 	$devices = db_fetch_assoc_prepared('SELECT h.id, h.hostname, h.host_template_id, sh.host, sh.provider_id, sh.address,
-		(SELECT sml.tags
-			FROM stream_metrics_last AS sml
-			WHERE sml.host = sh.host
-			AND sml.provider_id = sh.provider_id
-			AND sml.tags != ""
-			ORDER BY sml.last_observed DESC
-			LIMIT 1) AS tags
+		' . stream_sender_tags_sql('sh') . ' AS tags
 		FROM host AS h
 		INNER JOIN stream_hosts AS sh
 		ON sh.host_id = h.id

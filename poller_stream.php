@@ -159,6 +159,11 @@ if (stream_use_main_database()) {
 	/* classes a Device reports for the first time are Enabled or Disabled before data queries and graphs read them */
 	if ($config['poller_id'] == 1) {
 		stream_classes_discover();
+
+		/* each sender's metrics per class, which Data Streams > Classes and Device Rules read */
+		if (stream_classes_ready()) {
+			stream_class_summary_due();
+		}
 	}
 
 	/* stream devices are not polled, so their data queries are re-run here when their instances change */

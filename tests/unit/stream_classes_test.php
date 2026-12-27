@@ -73,7 +73,7 @@ function stream_test_class_writes(string $pattern): array {
 	return $params;
 }
 
-it('records a class first seen on a Device as the Device Rule matching its sender says, else as the New Classes setting says', function () {
+it('records a class first seen on a Device as the Device Rule matching its sender says, else as set for every Device, else as the New Classes setting says', function () {
 	foreach (array('disabled' => 0, 'enabled' => 1) as $setting => $default) {
 		stream_test_reset_db();
 
@@ -90,7 +90,12 @@ it('records a class first seen on a Device as the Device Rule matching its sende
 				return $params[0] == 7 ? array('provider_id' => 1, 'host' => 'db1', 'address' => '', 'tags' => '') : array();
 			}),
 			array('/FROM stream_device_rules/', array(array('id' => 3, 'enabled' => 'on', 'provider' => '', 'host_match_type' => STREAM_RULE_HOST_ANY, 'host_match' => '', 'address_match' => '', 'tag_name' => '', 'tag_match' => ''))),
-			array('/FROM stream_rule_classes/', array(array('class' => 'cpu', 'enabled' => 1), array('class' => 'mysql_perf_schema', 'enabled' => 0))),
+			// Rule 3 decides cpu and mysql_perf_schema; for every Device, mem is Enabled
+			array('/FROM stream_rule_classes/', function ($sql, $params) {
+				return $params[0] == 3
+					? array(array('class' => 'cpu', 'enabled' => 1), array('class' => 'mysql_perf_schema', 'enabled' => 0))
+					: array(array('class' => 'mem', 'enabled' => 1));
+			}),
 		);
 
 		expect(stream_classes_discover())->toBe(4);
@@ -98,7 +103,7 @@ it('records a class first seen on a Device as the Device Rule matching its sende
 		expect(stream_test_class_writes('/INSERT IGNORE INTO stream_device_classes/'))->toBe(array(array(
 			7, 'cpu', 1, 'rule',
 			7, 'mysql_perf_schema', 0, 'rule',
-			7, 'mem', $default, 'discovered',
+			7, 'mem', 1, 'global',
 			8, 'cpu', $default, 'discovered',
 		)));
 	}
@@ -237,4 +242,136 @@ it('stores a sender\'s class names as a JSON list that fits its column, however 
 	expect(strlen($json))->toBeLessThanOrEqual(2048)
 		->and(array_slice(json_decode($json, true), 0, 4))->toBe(array('cpu', 'mem', 'mysql', 'mysql_innodb'))
 		->and(stream_bounded_class_names(array()))->toBe('');
+});
+
+it('rebuilds the class summary every five minutes, dropping what is no longer stored', function () {
+	$GLOBALS['__test_config'] = array('stream_class_summary_time' => (string) (time() - 60));
+
+	expect(stream_class_summary_due())->toBeFalse()
+		->and(stream_test_class_writes('/stream_class_summary/'))->toBe(array());
+
+	$now = time();
+
+	expect(stream_class_summary_due($now + 300))->toBeTrue();
+
+	$sql = array_values(array_filter(array_column($GLOBALS['__test_db_calls'], 'sql'), fn ($sql) => strpos($sql, 'stream_class_summary') !== false));
+
+	expect($sql[0])->toContain('REPLACE INTO stream_class_summary')->toContain('GROUP BY provider_id, host, class')
+		->and($sql[1])->toContain('DELETE FROM stream_class_summary')
+		->and((int) $GLOBALS['__test_config']['stream_class_summary_time'])->toBeGreaterThanOrEqual($now);
+});
+
+it('lists every class with its senders, Devices, data sources and Enabled and Disabled Devices', function () {
+	stream_cache_set('graph_templates', 'queries', array(4 => array('provider' => 'telegraf', 'class' => 'mysql_perf_schema', 'index_source' => 'class_index')), 300);
+
+	$GLOBALS['__test_config']    = array('stream_schema_version' => STREAM_CLASSES_VERSION);
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT COUNT\(\*\) FROM stream_class_summary/', 3),
+		array('/GROUP BY scs\.provider_id, sp\.provider, scs\.class/', function ($sql, $params) {
+			expect($params)->toBe(array(1, 'db1'));
+
+			return array(
+				array('provider_id' => 1, 'provider' => 'telegraf', 'class' => 'cpu', 'senders' => 2, 'devices' => 2, 'metrics' => 40, 'fields' => 10, 'graphed' => 40, 'last_observed' => '2026-12-27 10:00:00'),
+				array('provider_id' => 1, 'provider' => 'telegraf', 'class' => 'mysql_perf_schema', 'senders' => 1, 'devices' => 1, 'metrics' => 900, 'fields' => 12, 'graphed' => 0, 'last_observed' => '2026-12-27 10:00:00'),
+			);
+		}),
+		array('/SELECT DISTINCT scs\.provider_id, scs\.class, scs\.host_id/', array(
+			array('provider_id' => 1, 'class' => 'cpu', 'host_id' => 7),
+			array('provider_id' => 1, 'class' => 'cpu', 'host_id' => 8),
+			array('provider_id' => 1, 'class' => 'mysql_perf_schema', 'host_id' => 7),
+		)),
+		array('/FROM stream_device_classes\s+WHERE host_id IN/', array(
+			array('host_id' => 7, 'class' => 'cpu', 'enabled' => 1),
+			array('host_id' => 8, 'class' => 'cpu', 'enabled' => 0),
+			array('host_id' => 7, 'class' => 'mysql_perf_schema', 'enabled' => 0),
+		)),
+		array('/FROM data_input WHERE hash IN/', array(array('id' => 5))),
+		array('/did\.value AS class/', array(array('local_data_id' => 11, 'host_id' => 7, 'class' => 'cpu', 'snmp_query_id' => 0, 'snmp_index' => '', 'index_source' => ''))),
+		array('/dl\.snmp_query_id > 0/', array(array('local_data_id' => 21, 'host_id' => 7, 'snmp_query_id' => 4, 'snmp_index' => 'db.t1'))),
+		array('/FROM stream_rule_classes/', array(array('class' => 'mysql_perf_schema', 'enabled' => 0))),
+	);
+
+	$classes = stream_class_overview('1', 'db1');
+
+	expect(array_keys($classes))->toBe(array('1|cpu', '1|mysql_perf_schema'))
+		->and(array_intersect_key($classes['1|cpu'], array_flip(array('senders', 'enabled', 'disabled', 'data_sources', 'global'))))->toBe(array('senders' => 2, 'enabled' => 1, 'disabled' => 1, 'data_sources' => 1, 'global' => -1))
+		->and(array_intersect_key($classes['1|mysql_perf_schema'], array_flip(array('enabled', 'disabled', 'data_sources', 'global'))))->toBe(array('enabled' => 0, 'disabled' => 1, 'data_sources' => 1, 'global' => 0));
+});
+
+it('sets what Devices get for a class they report for the first time, and finds the Devices that report it', function () {
+	stream_class_global_set(array('cpu', 'mem', 'cpu', ''), true);
+
+	expect(stream_test_class_writes('/INSERT INTO stream_rule_classes/'))->toBe(array(array(0, 'cpu', 1, 0, 'mem', 1)));
+
+	$GLOBALS['__test_db_calls'] = array();
+
+	stream_class_global_set(array('cpu'), null);
+
+	expect(stream_test_class_writes('/DELETE FROM stream_rule_classes\s+WHERE rule_id = 0/'))->toBe(array(array('cpu')));
+
+	stream_class_global_set(array(), false);
+
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT DISTINCT host_id\s+FROM stream_device_classes/', array(array('host_id' => '7'), array('host_id' => '9'))));
+
+	expect(stream_class_hosts(array('cpu')))->toBe(array(7, 9))
+		->and(stream_class_hosts(array()))->toBe(array());
+});
+
+it('prunes the classes of deleted Devices and rules, but keeps those set for every Device', function () {
+	stream_classes_prune();
+
+	$sql = array_map(fn ($sql) => preg_replace('/\s+/', ' ', $sql), array_column($GLOBALS['__test_db_calls'], 'sql'));
+
+	expect($sql)->toContain('DELETE sdc FROM stream_device_classes AS sdc LEFT JOIN host AS h ON h.id = sdc.host_id WHERE h.id IS NULL')
+		->and($sql)->toContain('DELETE src FROM stream_rule_classes AS src LEFT JOIN stream_device_rules AS r ON r.id = src.rule_id WHERE r.id IS NULL AND src.rule_id > 0');
+});
+
+it('lists a Device\'s classes with their state, metrics, data sources and graphs', function () {
+	stream_cache_set('graph_templates', 'queries', array(), 300);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT class, enabled, source, changed\s+FROM stream_device_classes/', array(
+			array('class' => 'cpu', 'enabled' => 1, 'source' => 'upgrade', 'changed' => '2026-12-27 10:00:00'),
+			array('class' => 'kernel_vmstat', 'enabled' => 0, 'source' => 'discovered', 'changed' => '2026-12-27 10:00:00'),
+		)),
+		array('/GROUP BY class/', array(
+			array('class' => 'cpu', 'metrics' => 40, 'last_observed' => '2026-12-27 10:00:00'),
+			array('class' => 'smart_device', 'metrics' => 5, 'last_observed' => '2026-12-27 10:00:00'),
+		)),
+		array('/FROM data_input WHERE hash IN/', array(array('id' => 5))),
+		array('/did\.value AS class/', array(array('local_data_id' => 11, 'host_id' => 7, 'class' => 'cpu', 'snmp_query_id' => 0, 'snmp_index' => '', 'index_source' => ''))),
+		array('/FROM graph_templates_item AS gti/', array(array('local_graph_id' => 41, 'local_data_id' => 11), array('local_graph_id' => 42, 'local_data_id' => 11))),
+	);
+
+	$classes = stream_device_class_rows(7);
+
+	expect(array_keys($classes))->toBe(array('cpu', 'kernel_vmstat', 'smart_device'))
+		->and(array_intersect_key($classes['cpu'], array_flip(array('enabled', 'metrics', 'data_sources', 'graphs'))))->toBe(array('enabled' => 1, 'metrics' => 40, 'data_sources' => 1, 'graphs' => 2))
+		->and($classes['kernel_vmstat']['enabled'])->toBe(0)
+		// Reported, but not recorded yet: the next Stream poller cycle Enables or Disables it
+		->and($classes['smart_device']['enabled'])->toBe(-1)
+		->and(stream_graphs_of_data_sources(array(11, 0)))->toBe(array(array('local_graph_id' => 41, 'local_data_id' => 11), array('local_graph_id' => 42, 'local_data_id' => 11)))
+		->and(stream_graphs_of_data_sources(array()))->toBe(array());
+});
+
+it('keeps each sender\'s tags from its batch, merged over its values, for Device Rules', function () {
+	$senders = stream_sender_tags(array(
+		array('provider_id' => 1, 'host' => 'db1', 'tags' => '{"site":"nyc","cpu":"cpu0"}'),
+		array('provider_id' => 1, 'host' => 'db1', 'tags' => '{"site":"nyc","cpu":"cpu0"}'),
+		array('provider_id' => 1, 'host' => 'db1', 'tags' => '{"site":"nyc","device":"sda"}'),
+		array('provider_id' => 2, 'host' => 'plug', 'tags' => ''),
+		array('provider_id' => 2, 'host' => 'web', 'tags' => 'not json'),
+	));
+
+	expect($senders)->toBe(array('1|db1' => array('site' => 'nyc', 'cpu' => 'cpu0', 'device' => 'sda')))
+		->and(stream_sender_tags())->toBe($senders);
+
+	$GLOBALS['__test_columns'] = array('stream_hosts.tags' => true);
+
+	expect(stream_sender_tags_sql('sh'))->toStartWith("IF(IFNULL(sh.tags, '') != '', sh.tags, (SELECT sml.tags");
+
+	stream_cache_reset();
+	$GLOBALS['__test_columns'] = array();
+
+	expect(stream_sender_tags_sql('sh'))->toStartWith('(SELECT sml.tags');
 });

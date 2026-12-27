@@ -49,6 +49,7 @@ function stream_realm_files(): array {
 		'stream_data_sources.php',
 		'stream_rules.php',
 		'stream_metrics.php',
+		'stream_classes.php',
 		'stream_metrics_inbound.php',
 		'stream_templates.php',
 		'stream_api_keys.php',
@@ -414,6 +415,7 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_templates.php'] = __('Templates', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_rules.php']     = __('Device Rules', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Device Metrics', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_classes.php']   = __('Classes', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics_inbound.php'] = __('All Metrics', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_api_keys.php']  = __('API Keys', 'stream');
 		}
@@ -509,6 +511,20 @@ function stream_draw_navigation_text($nav) {
 		'mapping' => 'index.php:',
 		'url' => 'stream_metrics.php',
 		'level' => '0'
+	);
+
+	$nav['stream_classes.php:'] = array(
+		'title' => __('Stream Classes', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_classes.php',
+		'level' => '0'
+	);
+
+	$nav['stream_classes.php:actions'] = array(
+		'title' => __('Actions', 'stream'),
+		'mapping' => 'index.php:,stream_classes.php:',
+		'url' => 'stream_classes.php',
+		'level' => '1'
 	);
 
 	$nav['stream_metrics_inbound.php:'] = array(

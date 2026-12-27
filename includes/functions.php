@@ -852,6 +852,9 @@ function stream_detect_templates_and_store(&$saves) {
 
 	stream_accepted_senders($accepted);
 
+	// Each sender's tags, read here from the batch, are kept with the sender for Device Rules, instead of searching its latest values
+	stream_sender_tags($saves);
+
 	// Values timed far from this server's clock would block their RRD file or fail the batch
 	$saves = stream_sample_times_filter($saves);
 
@@ -1577,7 +1580,6 @@ function stream_track_device_status($host, $provider_id = 0) {
 		COUNT(*) AS records,
 		COUNT(DISTINCT class) AS classes,
 		COUNT(DISTINCT field) AS metrics,
-		GROUP_CONCAT(DISTINCT tags) AS tags,
 		MAX(last_observed) AS last_observed
 		FROM stream_metrics_last
 		WHERE host = ?
@@ -1586,10 +1588,12 @@ function stream_track_device_status($host, $provider_id = 0) {
 		array($host, $provider_id));
 
 	if (cacti_sizeof($metrics)) {
-		$tags = array();
+		// The tags the batch just stored, merged over its values; a batch without tags keeps those stored before
+		$sender_tags = stream_sender_tags()[(int) $provider_id . '|' . $host] ?? array();
+		$tags        = array();
 
 		foreach ($tag_names as $tag) {
-			if ($tag != '' && strpos((string) $metrics['tags'], "\"$tag\":") !== false) {
+			if ($tag != '' && array_key_exists($tag, $sender_tags)) {
 				$tags[] = $tag;
 			}
 		}
@@ -1603,24 +1607,27 @@ function stream_track_device_status($host, $provider_id = 0) {
 			array($host, $provider_id)) ?: array(), 'class');
 
 		$tag_data    = cacti_sizeof($tags) ? json_encode($tags) : '';
+		$tag_json    = cacti_sizeof($sender_tags) ? stream_bounded_tags((string) json_encode($sender_tags)) : '';
 		$class_names = stream_bounded_class_names($class_list);
+		$stored      = stream_hosts_tags_stored();
 
 		db_execute_prepared('INSERT INTO stream_hosts
-			(provider_id, receiver_id, poller_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)
+			(provider_id, receiver_id, poller_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address' . ($stored ? ', tags' : '') . ')
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?' . ($stored ? ', ?' : '') . ')
 			ON DUPLICATE KEY UPDATE
 				receiver_id = VALUES(receiver_id),
 				poller_id = VALUES(poller_id),
 				host_id = VALUES(host_id),
-				host_tags = VALUES(host_tags),
+				host_tags = IF(VALUES(host_tags) != "" OR ' . ($tag_json !== '' ? '1' : '0') . ', VALUES(host_tags), host_tags),
 				records = VALUES(records),
 				classes = VALUES(classes),
 				metrics = VALUES(metrics),
 				class_names = VALUES(class_names),
 				last_observed = VALUES(last_observed),
 				last_received = VALUES(last_received),
-				address = IF(VALUES(address) != "", VALUES(address), address)',
-			array(
+				address = IF(VALUES(address) != "", VALUES(address), address)' . ($stored ? ',
+				tags = IF(VALUES(tags) != "", VALUES(tags), tags)' : ''),
+			array_merge(array(
 				$metrics['provider_id'],
 				$metrics['receiver_id'],
 				$config['poller_id'],
@@ -1633,7 +1640,7 @@ function stream_track_device_status($host, $provider_id = 0) {
 				$class_names,
 				$metrics['last_observed'],
 				stream_sender_address()
-			)
+			), $stored ? array($tag_json) : array())
 		);
 	}
 
@@ -2061,6 +2068,77 @@ function stream_accepted_senders(?array $keys = null): array {
 	}
 
 	return $accepted;
+}
+
+/**
+ * The tags each sender of the latest batch reported, merged over its
+ * values: a value's own tags, such as a CPU or disk name, and the tags every
+ * value carries, such as site or location.  Only the latest batch is kept,
+ * so memory stays bounded.
+ *
+ * @param array|null $saves The values of a new batch, or null to read them.
+ *
+ * @return array Provider id and sender joined by '|' => tags.
+ */
+function stream_sender_tags(?array $saves = null): array {
+	static $senders = array();
+
+	if ($saves !== null) {
+		$senders = array();
+		$seen    = array();
+
+		foreach ($saves as $s) {
+			$key  = (int) ($s['provider_id'] ?? 0) . '|' . ($s['host'] ?? '');
+			$json = (string) ($s['tags'] ?? '');
+
+			// Values of one sender mostly repeat the same tags, which are decoded once
+			if ($json === '' || isset($seen[$key][$json])) {
+				continue;
+			}
+
+			$seen[$key][$json] = true;
+			$tags              = json_decode($json, true);
+
+			if (is_array($tags)) {
+				$senders[$key] = ($senders[$key] ?? array()) + $tags;
+			}
+		}
+	}
+
+	return $senders;
+}
+
+/**
+ * Whether stream_hosts keeps each sender's tags, which installs have once
+ * their upgrade ran.  Cached for an hour.
+ *
+ * @return bool True when the column exists.
+ */
+function stream_hosts_tags_stored(): bool {
+	return (bool) stream_cache_get('schema', 'hosts_tags', 3600, function () {
+		return db_column_exists('stream_hosts', 'tags');
+	});
+}
+
+/**
+ * The SQL of a sender's tags for Device Rules: those stream_hosts keeps,
+ * else, until a sender reports again after an upgrade, its newest latest
+ * value's.
+ *
+ * @param string $alias The stream_hosts alias.
+ *
+ * @return string The SQL expression.
+ */
+function stream_sender_tags_sql(string $alias = 'sh'): string {
+	$newest = "(SELECT sml.tags
+		FROM stream_metrics_last AS sml
+		WHERE sml.host = $alias.host
+		AND sml.provider_id = $alias.provider_id
+		AND sml.tags != ''
+		ORDER BY sml.last_observed DESC
+		LIMIT 1)";
+
+	return stream_hosts_tags_stored() ? "IF(IFNULL($alias.tags, '') != '', $alias.tags, $newest)" : $newest;
 }
 
 /**
