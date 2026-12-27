@@ -29,6 +29,15 @@ done
 Objects that several Device Templates share, such as the application data
 queries, are in each of their files and import as the same object.
 
+Each graph's legend is formatted for what its values mean. Percentages use
+the **Stream - Percent** GPRINT preset (`%8.2lf %%`). Counts, such as
+threads, connections, sectors or power cycles, use Cacti's **Exact Numbers**
+(`%8.0lf`). Readings in a unit, such as degrees, volts, amps, watts or dBm,
+use **Stream - Two Decimals** (`%8.2lf`), and load averages use **Load
+Average**. Rates, bytes and bits keep **Normal** (`%8.2lf %s`) with its SI
+prefix, so a rate shown beside counts, such as threads created per second,
+is not rounded to 0.
+
 Cacti gives imported Data Templates the Data Source Profile chosen at import
 time, not the one in the file. Choose **1 Minute Collection** (`--profile-id`
 is its id, 3 on a stock install), which the templates are built for; the

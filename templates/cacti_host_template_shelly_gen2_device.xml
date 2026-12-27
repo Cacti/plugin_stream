@@ -319,7 +319,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Signal</text_format>
 				<hard_return></hard_return>
@@ -338,7 +338,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -357,7 +357,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -376,7 +376,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -473,7 +473,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Power</text_format>
 				<hard_return></hard_return>
@@ -492,7 +492,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -511,7 +511,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -530,7 +530,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -627,7 +627,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Voltage</text_format>
 				<hard_return></hard_return>
@@ -646,7 +646,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -665,7 +665,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -684,7 +684,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -781,7 +781,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current</text_format>
 				<hard_return></hard_return>
@@ -800,7 +800,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -819,7 +819,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -838,7 +838,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -935,7 +935,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Consumed</text_format>
 				<hard_return></hard_return>
@@ -954,7 +954,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -973,7 +973,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -992,7 +992,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -1011,7 +1011,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Returned</text_format>
 				<hard_return></hard_return>
@@ -1030,7 +1030,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -1049,7 +1049,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -1068,7 +1068,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -1171,7 +1171,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Temperature</text_format>
 				<hard_return></hard_return>
@@ -1190,7 +1190,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -1209,7 +1209,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -1228,7 +1228,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -1325,7 +1325,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Power</text_format>
 				<hard_return></hard_return>
@@ -1344,7 +1344,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -1363,7 +1363,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -1382,7 +1382,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -1479,7 +1479,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Consumed</text_format>
 				<hard_return></hard_return>
@@ -1498,7 +1498,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -1517,7 +1517,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -1536,7 +1536,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -1633,7 +1633,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Position</text_format>
 				<hard_return></hard_return>
@@ -1652,7 +1652,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -1671,7 +1671,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -1690,7 +1690,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -1787,7 +1787,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Power</text_format>
 				<hard_return></hard_return>
@@ -1806,7 +1806,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -1825,7 +1825,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -1844,7 +1844,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -1941,7 +1941,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Voltage</text_format>
 				<hard_return></hard_return>
@@ -1960,7 +1960,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -1979,7 +1979,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -1998,7 +1998,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -2095,7 +2095,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current</text_format>
 				<hard_return></hard_return>
@@ -2114,7 +2114,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -2133,7 +2133,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -2152,7 +2152,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -2249,7 +2249,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Consumed</text_format>
 				<hard_return></hard_return>
@@ -2268,7 +2268,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -2287,7 +2287,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -2306,7 +2306,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -2325,7 +2325,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Returned</text_format>
 				<hard_return></hard_return>
@@ -2344,7 +2344,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -2363,7 +2363,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -2382,7 +2382,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -2485,7 +2485,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase A</text_format>
 				<hard_return></hard_return>
@@ -2504,7 +2504,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -2523,7 +2523,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -2542,7 +2542,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -2561,7 +2561,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase B</text_format>
 				<hard_return></hard_return>
@@ -2580,7 +2580,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -2599,7 +2599,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -2618,7 +2618,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -2637,7 +2637,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase C</text_format>
 				<hard_return></hard_return>
@@ -2656,7 +2656,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -2675,7 +2675,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -2694,7 +2694,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -2713,7 +2713,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Total  </text_format>
 				<hard_return></hard_return>
@@ -2732,7 +2732,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -2751,7 +2751,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -2770,7 +2770,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -2885,7 +2885,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase A</text_format>
 				<hard_return></hard_return>
@@ -2904,7 +2904,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -2923,7 +2923,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -2942,7 +2942,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -2961,7 +2961,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase B</text_format>
 				<hard_return></hard_return>
@@ -2980,7 +2980,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -2999,7 +2999,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3018,7 +3018,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -3037,7 +3037,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase C</text_format>
 				<hard_return></hard_return>
@@ -3056,7 +3056,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -3075,7 +3075,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3094,7 +3094,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -3203,7 +3203,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase A</text_format>
 				<hard_return></hard_return>
@@ -3222,7 +3222,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -3241,7 +3241,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3260,7 +3260,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -3279,7 +3279,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase B</text_format>
 				<hard_return></hard_return>
@@ -3298,7 +3298,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -3317,7 +3317,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3336,7 +3336,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -3355,7 +3355,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase C</text_format>
 				<hard_return></hard_return>
@@ -3374,7 +3374,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -3393,7 +3393,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3412,7 +3412,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -3431,7 +3431,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Neutral</text_format>
 				<hard_return></hard_return>
@@ -3450,7 +3450,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -3469,7 +3469,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3488,7 +3488,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -3603,7 +3603,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase A </text_format>
 				<hard_return></hard_return>
@@ -3622,7 +3622,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -3641,7 +3641,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3660,7 +3660,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -3679,7 +3679,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase B </text_format>
 				<hard_return></hard_return>
@@ -3698,7 +3698,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -3717,7 +3717,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3736,7 +3736,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -3755,7 +3755,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Phase C </text_format>
 				<hard_return></hard_return>
@@ -3774,7 +3774,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -3793,7 +3793,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3812,7 +3812,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -3831,7 +3831,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Returned</text_format>
 				<hard_return></hard_return>
@@ -3850,7 +3850,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -3869,7 +3869,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -3888,7 +3888,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -4003,7 +4003,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Power</text_format>
 				<hard_return></hard_return>
@@ -4022,7 +4022,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -4041,7 +4041,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -4060,7 +4060,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -4157,7 +4157,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Voltage</text_format>
 				<hard_return></hard_return>
@@ -4176,7 +4176,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -4195,7 +4195,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -4214,7 +4214,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -4311,7 +4311,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current</text_format>
 				<hard_return></hard_return>
@@ -4330,7 +4330,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -4349,7 +4349,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -4368,7 +4368,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -4465,7 +4465,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Consumed</text_format>
 				<hard_return></hard_return>
@@ -4484,7 +4484,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -4503,7 +4503,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -4522,7 +4522,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -4541,7 +4541,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Returned</text_format>
 				<hard_return></hard_return>
@@ -4560,7 +4560,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -4579,7 +4579,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -4598,7 +4598,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -4701,7 +4701,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Power</text_format>
 				<hard_return></hard_return>
@@ -4720,7 +4720,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -4739,7 +4739,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -4758,7 +4758,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -4855,7 +4855,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Brightness</text_format>
 				<hard_return></hard_return>
@@ -4874,7 +4874,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -4893,7 +4893,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -4912,7 +4912,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -5009,7 +5009,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Temperature</text_format>
 				<hard_return></hard_return>
@@ -5028,7 +5028,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -5047,7 +5047,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -5066,7 +5066,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -5163,7 +5163,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Relative Humidity</text_format>
 				<hard_return></hard_return>
@@ -5182,7 +5182,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -5201,7 +5201,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -5220,7 +5220,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -5317,7 +5317,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Illuminance</text_format>
 				<hard_return></hard_return>
@@ -5336,7 +5336,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -5355,7 +5355,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -5374,7 +5374,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_060103d920712686beb96389f15e793f86507c</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -5471,7 +5471,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Charge</text_format>
 				<hard_return></hard_return>
@@ -5490,7 +5490,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Current:</text_format>
 				<hard_return></hard_return>
@@ -5509,7 +5509,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Average:</text_format>
 				<hard_return></hard_return>
@@ -5528,7 +5528,7 @@
 				<vdef_id>0</vdef_id>
 				<shift></shift>
 				<value></value>
-				<gprint_id>hash_060103e9c43831e54eca8069317a2ce8c6f751</gprint_id>
+				<gprint_id>hash_0601037dcba04619f495aeaf7ded0985f8c0d5</gprint_id>
 				<textalign></textalign>
 				<text_format>Maximum:</text_format>
 				<hard_return>on</hard_return>
@@ -6830,6 +6830,14 @@
 		<name>Normal</name>
 		<gprint_text>%8.2lf %s</gprint_text>
 	</hash_060103e9c43831e54eca8069317a2ce8c6f751>
+	<hash_060103d920712686beb96389f15e793f86507c>
+		<name>Stream - Two Decimals</name>
+		<gprint_text>%8.2lf</gprint_text>
+	</hash_060103d920712686beb96389f15e793f86507c>
+	<hash_0601037dcba04619f495aeaf7ded0985f8c0d5>
+		<name>Stream - Percent</name>
+		<gprint_text>%8.2lf %%</gprint_text>
+	</hash_0601037dcba04619f495aeaf7ded0985f8c0d5>
 	<hash_040103679f3caa4959b13a78c1d132b5539a7f>
 		<name>Shelly - Switch Power</name>
 		<description>Queries the Switch Power that a Shelly stream reports</description>
