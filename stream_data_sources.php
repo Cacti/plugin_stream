@@ -84,11 +84,22 @@ function stream_data_source_states(): array {
 }
 
 /**
- * The states whose data sources can be removed here.
+ * The states whose data sources can be removed here: those that stopped
+ * receiving, and those that never received a value.
  *
  * @return array The states.
  */
 function stream_data_source_removable_states(): array {
+	return array('orphaned', 'silent', 'never');
+}
+
+/**
+ * The states the Silent or Orphaned filter, and the Dashboard count that
+ * opens it, take in: data sources that stopped receiving.
+ *
+ * @return array The states.
+ */
+function stream_data_source_stale_states(): array {
 	return array('orphaned', 'silent');
 }
 
@@ -109,8 +120,8 @@ function stream_data_source_ages(): array {
 
 /**
  * Picks, of posted data source ids, the Stream data sources that are still
- * Orphaned or Silent, so a page left open cannot remove one that has
- * started receiving again.
+ * Orphaned, Silent or Never Received, so a page left open cannot remove
+ * one that has started receiving.
  *
  * @param array $ids The data sources.
  *
@@ -153,8 +164,8 @@ function stream_data_source_removable(array $ids): array {
 }
 
 /**
- * Confirms and runs the removal of the selected Orphaned and Silent data
- * sources.
+ * Confirms and runs the removal of the selected Orphaned, Silent and Never
+ * Received data sources.
  *
  * @return void
  */
@@ -178,7 +189,7 @@ function stream_data_source_actions() {
 			$ids     = stream_data_source_removable($selected);
 			$removed = stream_remove_data_sources($ids, $action == 2, true);
 
-			cacti_log(sprintf('NOTE: Stream removed %d Orphaned or Silent data sources, %d graphs, %d data query indexes and %d data queries', $removed['data_sources'], $removed['graphs'], $removed['indexes'], $removed['queries']), false, 'STREAM');
+			cacti_log(sprintf('NOTE: Stream removed %d Orphaned, Silent or Never Received data sources, %d graphs, %d data query indexes and %d data queries', $removed['data_sources'], $removed['graphs'], $removed['indexes'], $removed['queries']), false, 'STREAM');
 
 			raise_message('stream_ds_removed', __('Removed %s Data Sources, %s Graphs, %s Data Query indexes and %s Data Queries.', number_format_i18n($removed['data_sources']), number_format_i18n($removed['graphs']), number_format_i18n($removed['indexes']), number_format_i18n($removed['queries']), 'stream'), MESSAGE_LEVEL_INFO);
 		}
@@ -201,7 +212,7 @@ function stream_data_source_actions() {
 	$items = stream_data_source_removable($items);
 
 	if (!cacti_sizeof($items)) {
-		raise_message('stream_ds_none', __('Select Orphaned or Silent Data Sources to remove.', 'stream'), MESSAGE_LEVEL_ERROR);
+		raise_message('stream_ds_none', __('Select Orphaned, Silent or Never Received Data Sources to remove.', 'stream'), MESSAGE_LEVEL_ERROR);
 
 		header('Location: stream_data_sources.php?header=false');
 
@@ -386,15 +397,15 @@ function stream_data_sources() {
 
 	$counts = array_rekey(db_fetch_assoc_prepared("SELECT $state AS state, COUNT(*) AS total $from $sql_where GROUP BY 1", $sql_params), 'state', 'total');
 
-	// Silent or Orphaned: every data source that can be removed here
+	// Silent or Orphaned: the data sources that stopped receiving
 	$counts['stale'] = 0;
 
-	foreach (stream_data_source_removable_states() as $removable_state) {
+	foreach (stream_data_source_stale_states() as $removable_state) {
 		$counts['stale'] += (int) ($counts[$removable_state] ?? 0);
 	}
 
 	if (get_request_var('state') == 'stale') {
-		$sql_where .= " AND $state IN ('" . implode("', '", stream_data_source_removable_states()) . "')";
+		$sql_where .= " AND $state IN ('" . implode("', '", stream_data_source_stale_states()) . "')";
 	} elseif (get_request_var('state') != 'all') {
 		$sql_where   .= " AND $state = ?";
 		$sql_params[] = get_request_var('state');
@@ -482,7 +493,7 @@ function stream_data_sources() {
 	<tr class='even'>
 		<td>
 			<?php
-			print __('Receiving: %s, Orphaned: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device\'s Stream Device Down Timeout (%s by default), and orphaned when its Device\'s sender still reports, as when the sender stopped sending its class or instance.  Never Received means no value has ever been written to it: normal for a minute or two after it is created, else it cannot match what the sender reports, such as when its creation did not finish and it has no RRD file, or its data query now indexes the instance differently.  Select Orphaned and Silent data sources to remove them with their graphs and data query indexes.  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report.', number_format_i18n($counts['receiving'] ?? 0), number_format_i18n($counts['orphaned'] ?? 0), number_format_i18n($counts['silent'] ?? 0), number_format_i18n($counts['never'] ?? 0), number_format_i18n($counts['device_down'] ?? 0), number_format_i18n($counts['device_disabled'] ?? 0), stream_timeout_options()[$default] ?? $default . 's', 'stream');
+			print __('Receiving: %s, Orphaned: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device\'s Stream Device Down Timeout (%s by default), and orphaned when its Device\'s sender still reports, as when the sender stopped sending its class or instance.  Never Received means no value has ever been written to it: normal for a minute or two after it is created, else it cannot match what the sender reports, such as when its creation did not finish and it has no RRD file, or its data query now indexes the instance differently.  Select Orphaned, Silent and Never Received data sources to remove them with their graphs and data query indexes.  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report.', number_format_i18n($counts['receiving'] ?? 0), number_format_i18n($counts['orphaned'] ?? 0), number_format_i18n($counts['silent'] ?? 0), number_format_i18n($counts['never'] ?? 0), number_format_i18n($counts['device_down'] ?? 0), number_format_i18n($counts['device_disabled'] ?? 0), stream_timeout_options()[$default] ?? $default . 's', 'stream');
 			?>
 		</td>
 	</tr>
@@ -535,7 +546,7 @@ function stream_data_sources() {
 	$removable = array_flip(stream_data_source_removable_states());
 
 	foreach ($data_sources as $ds) {
-		// Only Orphaned and Silent data sources can be selected for removal
+		// Only Orphaned, Silent and Never Received data sources can be selected for removal
 		$selectable = isset($removable[$ds['state']]);
 
 		form_alternate_row('line' . $ds['id'], true, !$selectable);

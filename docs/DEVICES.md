@@ -11,6 +11,7 @@ telemetry attaches to Devices that Cacti already polls.
 * [Classes and stale data](#classes-and-stale-data)
   * [Classes](#classes)
   * [Orphaned and silent data sources](#orphaned-and-silent-data-sources)
+  * [Purging the latest values of stopped metrics](#purging-the-latest-values-of-stopped-metrics)
   * [Device details](#device-details)
   * [Removing part of a Device](#removing-part-of-a-device)
 * [Devices that are also polled](#devices-that-are-also-polled)
@@ -207,8 +208,41 @@ match anything the sender reports:
 * It was created from a metric that stopped before Stream began recording
   when each data source receives a value.
 
-Never Received data sources are kept, as one may be about to receive its
-first value; delete those that stay from Cacti's Data Sources page.
+Select Never Received data sources that stay, and remove them as below.
+
+A Stream data source that has received no value for longer than its Device's
+Stream Device Down Timeout is:
+
+* **Orphaned** while the Device's sender still reports. The sender stopped
+  sending that class or instance, for example after `performance_schema`
+  was turned off on a MariaDB server, or a table or disk went away.
+* **Silent** when the sender stopped reporting too. A Stream Device whose
+  sender stopped is down, and its data sources show as **Device Down**.
+
+On **Data Streams > Data Sources**, the **State** filter lists them, each
+state or both with **Silent or Orphaned**, which the Dashboard's Overview
+count of them opens. **Silent For** narrows them to those silent for over an hour, a day or a week,
+or to those whose metrics have already been purged from Device Metrics (Keep
+Latest Metric Values). Only Orphaned, Silent and Never Received data sources
+can be selected; the state is checked again before anything is removed.
+Choose:
+
+* **Remove Graphs and Data Sources** - removes them, the graphs that use
+  them, and the data query indexes they leave unused.
+* **Remove Graphs, Data Sources and Data Queries** - also removes a Stream
+  Data Query from its Device once none of its data sources are left.
+
+The latest values of the removed instances that stopped arriving are deleted
+too, so the data query does not list them again. If their metrics return to
+an Enabled class, Stream creates their graphs again.
+
+Data Streams > Devices shows each Device's **Active**, **Silent** and
+**Orphaned** data sources, each linked to Data Sources. Senders that have not
+reported for a week drop off the list; when Devices still have Stream data
+sources without a sender, a notice above the list links to the **Sender
+Gone, Data Sources Left** Collector State, which lists those Devices. The
+**Stale Data Sources** card of the Dashboard counts them by age and lists the
+Devices with the most.
 
 ### Purging the latest values of stopped metrics
 
@@ -228,39 +262,6 @@ dialog that says what is deleted and how many records:
 Graphs, data sources and RRD files are not changed, and a metric that
 arrives again is listed again. Remove Orphaned data sources on Data Streams
 > Data Sources.
-
-A Stream data source that has received no value for longer than its Device's
-Stream Device Down Timeout is:
-
-* **Orphaned** while the Device's sender still reports. The sender stopped
-  sending that class or instance, for example after `performance_schema`
-  was turned off on a MariaDB server, or a table or disk went away.
-* **Silent** when the sender stopped reporting too. A Stream Device whose
-  sender stopped is down, and its data sources show as **Device Down**.
-
-On **Data Streams > Data Sources**, the **State** filter lists them, each
-state or both with **Silent or Orphaned**, which the Dashboard's Overview
-count of them opens. **Silent For** narrows them to those silent for over an hour, a day or a week,
-or to those whose metrics have already been purged from Device Metrics (Keep
-Latest Metric Values). Only Orphaned and Silent data sources can be selected.
-Choose:
-
-* **Remove Graphs and Data Sources** - removes them, the graphs that use
-  them, and the data query indexes they leave unused.
-* **Remove Graphs, Data Sources and Data Queries** - also removes a Stream
-  Data Query from its Device once none of its data sources are left.
-
-The latest values of the removed instances that stopped arriving are deleted
-too, so the data query does not list them again. If their metrics return to
-an Enabled class, Stream creates their graphs again.
-
-Data Streams > Devices shows each Device's **Active**, **Silent** and
-**Orphaned** data sources, each linked to Data Sources. Senders that have not
-reported for a week drop off the list; when Devices still have Stream data
-sources without a sender, a notice above the list links to the **Sender
-Gone, Data Sources Left** Collector State, which lists those Devices. The
-**Stale Data Sources** card of the Dashboard counts them by age and lists the
-Devices with the most.
 
 ### Device details
 
