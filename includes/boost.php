@@ -305,19 +305,27 @@ function stream_load_data_source_map(int $host_id): array {
  * Turns the cache rows of a batch into Boost rows for the Stream data
  * sources they belong to.
  *
- * @param array    $saves  The cache rows: provider_id, host_id, class,
- *                         class_index, field, value, dstype, date_observed.
- * @param callable $lookup Returns the data source map of a Device.
+ * @param array         $saves    The cache rows: provider_id, host_id, class,
+ *                                class_index, field, value, dstype, date_observed.
+ * @param callable      $lookup   Returns the data source map of a Device.
+ * @param callable|null $disabled Returns the Disabled classes of a Device,
+ *                                whose values are not collected.
  *
  * @return array The Boost rows: local_data_id, rrd_name, time (Unix seconds),
  *               output.  A
  *               rate meant for a COUNTER or DERIVE data source is left out.
  */
-function stream_boost_rows(array $saves, callable $lookup): array {
-	$rows = array();
+function stream_boost_rows(array $saves, callable $lookup, ?callable $disabled = null): array {
+	$rows     = array();
+	$disabled = $disabled ?? 'stream_classes_disabled';
 
 	foreach ($saves as $s) {
 		if (empty($s['host_id'])) {
+			continue;
+		}
+
+		// A Disabled class still arrives and is shown, but nothing is collected from it
+		if (isset($disabled((int) $s['host_id'])[(string) $s['class']])) {
 			continue;
 		}
 

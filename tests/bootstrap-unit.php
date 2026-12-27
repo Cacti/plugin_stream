@@ -135,7 +135,7 @@ if (!function_exists('stream_test_reset_db')) {
 		$GLOBALS['__test_columns'] = array();
 		$GLOBALS['__test_request'] = array();
 
-		unset($GLOBALS['__test_db_affected_rows'], $GLOBALS['__test_theme'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_allowed_devices_call'], $GLOBALS['__test_filter_request']);
+		unset($GLOBALS['__test_db_affected_rows'], $GLOBALS['__test_theme'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_allowed_devices_call'], $GLOBALS['__test_filter_request'], $GLOBALS['stream_device_locks'], $GLOBALS['stream_lock_leases']);
 
 		// Answers cached by the plugin must not carry from one test to the next
 		if (function_exists('stream_cache_reset')) {
@@ -220,6 +220,11 @@ if (!function_exists('db_fetch_cell_prepared')) {
 		$GLOBALS['__test_db_calls'][] = array('fn' => 'db_fetch_cell_prepared', 'sql' => $sql, 'params' => $params);
 
 		$result = stream_test_db_route($sql, $params, $found);
+
+		// The per-Device graph lock is free unless a test routes it, as it is when one process runs
+		if (!$found && strpos($sql, 'GET_LOCK') !== false && strpos((string) ($params[0] ?? ''), 'cacti_stream_graphs_') === 0) {
+			return 1;
+		}
 
 		return $found ? $result : $GLOBALS['__test_db_fetch_cell_prepared_return'];
 	}

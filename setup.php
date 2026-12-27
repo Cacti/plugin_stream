@@ -31,7 +31,7 @@ require_once(__DIR__ . '/includes/notifications.php');
  * of the previous version from PHP's opcode cache, or from a copy still in
  * progress, cannot record the new version as upgraded.
  */
-const STREAM_SETUP_VERSION = '1.7';
+const STREAM_SETUP_VERSION = '1.8';
 
 /**
  * The plugin's web pages, which make up its realm.  Each of them, besides
@@ -49,6 +49,7 @@ function stream_realm_files(): array {
 		'stream_data_sources.php',
 		'stream_rules.php',
 		'stream_metrics.php',
+		'stream_classes.php',
 		'stream_metrics_inbound.php',
 		'stream_templates.php',
 		'stream_api_keys.php',
@@ -271,6 +272,14 @@ function plugin_stream_check_upgrade() {
 
 	// stream_upgrade_code is only written by code that waits for its own version, so a stamp by older cached code is upgraded again
 	if ($current == $old && read_config_option('stream_schema_version', true) == $current && read_config_option('stream_upgrade_code', true) == $current) {
+		// A page added without a version change, such as by a development build, would otherwise be refused with a 401
+		$realm = md5(implode(',', stream_realm_files()));
+
+		if (read_config_option('stream_realm_files') !== $realm) {
+			stream_setup_realm();
+			set_config_option('stream_realm_files', $realm);
+		}
+
 		return;
 	}
 
@@ -311,6 +320,7 @@ function plugin_stream_check_upgrade() {
 	stream_setup_hooks();
 
 	stream_setup_realm();
+	set_config_option('stream_realm_files', md5(implode(',', stream_realm_files())));
 
 	// The Dashboard's Intropage panels, registered again with this version's definitions
 	require_once(__DIR__ . '/includes/intropage.php');
@@ -414,6 +424,7 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_templates.php'] = __('Templates', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_rules.php']     = __('Device Rules', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics.php']   = __('Device Metrics', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_classes.php']   = __('Classes', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics_inbound.php'] = __('All Metrics', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_api_keys.php']  = __('API Keys', 'stream');
 		}
@@ -509,6 +520,20 @@ function stream_draw_navigation_text($nav) {
 		'mapping' => 'index.php:',
 		'url' => 'stream_metrics.php',
 		'level' => '0'
+	);
+
+	$nav['stream_classes.php:'] = array(
+		'title' => __('Stream Classes', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_classes.php',
+		'level' => '0'
+	);
+
+	$nav['stream_classes.php:actions'] = array(
+		'title' => __('Actions', 'stream'),
+		'mapping' => 'index.php:,stream_classes.php:',
+		'url' => 'stream_classes.php',
+		'level' => '1'
 	);
 
 	$nav['stream_metrics_inbound.php:'] = array(
@@ -614,6 +639,16 @@ function stream_config_settings() {
 			'friendly_name' => __('Create Graphs from Stream Data', 'stream'),
 			'description' => __('Create a Device\'s graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle.', 'stream'),
 			'default' => 'on'
+		),
+		'stream_class_default' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('New Classes', 'stream'),
+			'description' => __('Whether a class a Device reports for the first time, such as cpu or mysql_perf_schema, is collected when no Device Rule decides it.  The metrics of a Disabled class still arrive and show on Data Streams > Device Metrics, but no graphs or data sources are created for them.  Enable or Disable classes for each Device on Data Streams > Devices, and for the Devices a rule matches on the rule\'s Classes tab.', 'stream'),
+			'default' => 'disabled',
+			'array' => array(
+				'disabled' => __('Disabled until Enabled', 'stream'),
+				'enabled'  => __('Enabled', 'stream'),
+			)
 		),
 		'stream_metrics_retention' => array(
 			'method' => 'drop_array',

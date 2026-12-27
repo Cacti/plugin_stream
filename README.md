@@ -307,10 +307,11 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 | Dashboard | Cards of senders, Stream Devices, series, Receivers, data sources and the Stream poller, with trends over a timespan. 1.2.6. See [The Dashboard](#the-dashboard). |
 | Providers | Enable or disable each kind of sender and transport, and see what it has received. See [Providers and Receivers](#providers-and-receivers). |
 | Receivers | Configure where and how each Provider's data is accepted, with a Status pill for each. See [Configuring Receivers](docs/RECEIVERS.md). |
-| Devices | Every sender, its Device, its Data Collector and its state. Link senders to polled Devices or detach them. |
-| Data Sources | The Stream data sources and whether their data arrives. Opens on the first Device with Stream data sources; choose All in the Device filter for every Device. |
+| Devices | Every sender, its Device, its Data Collector and its state, with its Active, Silent and Orphaned data sources. Click a hostname for its Device Metrics, or a row for its details. Manage a Device's classes, remove its Stream or polled part, link senders to polled Devices or detach them. See [Classes and stale data](docs/DEVICES.md#classes-and-stale-data). |
+| Data Sources | The Stream data sources and whether their data arrives. Remove Orphaned, Silent and Never Received ones with their graphs and data queries. Opens on the first Device with Stream data sources; choose All in the Device filter for every Device. |
 | Templates | Associate Graph Templates with Providers, so their graphs are created. See [Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data). |
-| Device Rules | Decide what new senders become. See [Device Rules](docs/DEVICES.md#device-rules). |
+| Device Rules | Decide what new senders become, and which classes their Devices collect. Each rule has Device Rule, Classes and Matching Devices tabs. See [Device Rules](docs/DEVICES.md#device-rules). |
+| Classes | Each class once per Provider: its senders, Devices, metrics and data sources, and where it is Enabled. Enable or Disable it on every Device, or for new Devices. See [The Classes page](docs/DEVICES.md#the-classes-page). |
 | Device Metrics | Each metric each sender reports, and what it is used for. Opens on the first sender; choose All in the Device filter for every sender. Called Metrics before 1.2.3. |
 | All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. 1.2.3. |
 | API Keys | Generate API Keys for HTTP/HTTPS Receivers. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
@@ -324,15 +325,19 @@ series (only providers in use are listed), a **Timespan** for the trends, and
 how often the cards **Refresh** at the right of the toolbar.
 Drag cards to reorder them, remove the ones you do not need and add them back
 from **Add Card**; the layout is kept for each user. **Details** under a card
-opens the page it summarizes.
+opens the page it summarizes, with that page's earlier filters cleared. On the
+Overview, Device Automation and Data Collectors cards, click a count to list
+what it counts: **Silent / Orphaned Data Sources**, for example, opens Data
+Streams > Data Sources on those data sources, ready to remove.
 
 | Card | Shows |
 |------|-------|
-| Overview | Senders, Stream Devices and those down, active and stored series, graphs, silent data sources and Receivers up |
+| Overview | Senders, Stream Devices and those down, active and stored series, graphs, silent and orphaned data sources and Receivers up |
 | Stream Devices | Stream Devices by status, and whether the Stream data of attached polled Devices arrives |
 | Sender Freshness | Senders by how long ago their data last arrived |
 | Graph Coverage | Stored series by whether a Graph Template graphs them |
-| Data Source Health | Stream data sources receiving, silent or never received |
+| Data Source Health | Stream data sources receiving, orphaned, silent or never received |
+| Stale Data Sources | Orphaned, silent and down data sources by how long they have received nothing, how many have had their metrics purged from Device Metrics, and the Devices with the most, each linked to Data Sources |
 | Active Series, Active Senders | Trends per provider over the timespan |
 | Devices Up and Down | Stream Devices up and down after each Stream poller cycle |
 | Stream Poller | The Stream poller's run time against the polling interval, and each Data Collector's last cycle |
@@ -414,6 +419,9 @@ The **Stream** tab under Settings holds the device automation options:
   [Which senders a receiver trusts](docs/RECEIVERS.md#which-senders-a-receiver-trusts).
 * **Create Graphs from Stream Data** - create each Device's graphs once their
   data arrives (default on); see [Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data).
+* **New Classes** - whether a class a Device reports for the first time is
+  collected when no Device Rule decides it (default Disabled until Enabled);
+  see [Classes](docs/DEVICES.md#classes).
 * **Keep Latest Metric Values** - how long the latest value of a metric that
   stopped arriving is kept (default a day); see
   [Performance and scaling](docs/OPERATIONS.md#performance-and-scaling).
@@ -440,8 +448,9 @@ The details are in [docs/](docs/):
   how graphs follow the data, the Device Metrics and All Metrics pages,
   Stream Data Queries, and
   [leaving tables out of the MariaDB/MySQL performance_schema graphs](docs/TEMPLATES.md#leaving-tables-out-of-the-performance_schema-graphs).
-* **[docs/DEVICES.md](docs/DEVICES.md)** - Device Rules, Device status, and
-  attaching telemetry to polled Devices, including Stream Availability.
+* **[docs/DEVICES.md](docs/DEVICES.md)** - Device Rules, Device status,
+  classes and cleaning up stale data, and attaching telemetry to polled
+  Devices, including Stream Availability.
 * **[docs/OPERATIONS.md](docs/OPERATIONS.md)** - thresholds, remote Data
   Collectors and Data Collector ownership, and performance and scaling.
 * **[service/README.md](service/README.md)** - installing the receiver
@@ -467,6 +476,12 @@ Ubuntu (`www-data`), change both before copying the unit into place.
 After an upgrade that adds **Stream Availability**, the first polling cycle
 sets it to **And** on Devices that senders were already attached to, once.
 Set a Device back to **None** to keep its status on its own check alone.
+
+The upgrade that adds classes records, once, the classes every Device
+reports: those its Stream data sources use are Enabled, so the Device keeps
+collecting what it graphs, and the others are Disabled. Classes seen after
+that follow the matching Device Rule, else the **New Classes** setting. See
+[Classes](docs/DEVICES.md#classes).
 
 ## Roadmap
 

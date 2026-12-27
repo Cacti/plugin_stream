@@ -165,3 +165,18 @@
 		grid-column: 1 / -1;
 	}
 }
+
+/* Tiles that open the page listing what they count */
+a.streamTileLink,
+a.streamTileLink:visited {
+	color: inherit;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+a.streamTileLink:hover,
+a.streamTileLink:focus-visible {
+	filter: brightness(1.15);
+	outline: 1px solid currentColor;
+	outline-offset: -1px;
+}

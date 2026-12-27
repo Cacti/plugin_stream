@@ -246,6 +246,12 @@ $no_http_header_files = array();
 /* include base modules */
 require_once($config['library_path'] . '/database.php');
 require_once($config['library_path'] . '/functions.php');
+
+// Cacti 1.3 renders page headers with CactiSecureHeaders, which Cacti 1.2.x does not have
+if (file_exists($config['library_path'] . '/headers_secure.php')) {
+	require_once($config['library_path'] . '/headers_secure.php');
+}
+
 require_once($config['include_path'] . '/global_constants.php');
 require_once($config['include_path'] . '/vendor/autoload.php');
 

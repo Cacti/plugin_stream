@@ -142,8 +142,10 @@ function stream_data_query_rows(int $host_id, array $stream, bool $indexes_only 
 	$provider  = (string) ($stream['provider'] ?? '');
 	$source    = (string) ($stream['index_source'] ?? 'class_index');
 	$requires  = $indexes_only ? array_values(array_filter(array_map('trim', explode('|', (string) ($stream['requires'] ?? ''))), 'strlen')) : array();
+	// A Disabled class lists no indexes
 	$sql_where = 'WHERE sml.host_id = ?
-		AND sp.provider = ?';
+		AND sp.provider = ?
+		AND ' . stream_class_enabled_sql('sml');
 	$params    = array($host_id, $provider);
 
 	if ($source != 'class') {

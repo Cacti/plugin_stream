@@ -363,6 +363,12 @@ half-finished graphs over every Device sending its data:
   whatever transport the data came in on.
 * Each row's **Association** is a status pill, and its Data Template or Data
   Query links to that template or query's edit page.
+* **Type** says whether the Graph Template graphs a **Data Query**, one graph
+  per index such as each disk or table, or **Data Templates**, one graph per
+  Device; the **Type** filter shows one kind. **Class** is the class of
+  metrics it shows, linked to Data Streams > Classes. A Data Query matching
+  several classes shows its `class_match` pattern. The search also matches
+  the class.
 
 ![Data Streams > Templates, with each Graph Template's Association](images/templates.png)
 

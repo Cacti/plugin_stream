@@ -141,7 +141,8 @@ function stream_test_dashboard_data(): void {
 		'intervals'    => array(1 => array('10' => 30, '60' => 7), 2 => array('0' => 4)),
 		'fresh'        => array(1 => array('m5' => 33, 'old' => 4), 2 => array('m5' => 4)),
 		'classes'      => array(0 => array(array('cpu', 20, 3), array('', 4, 1)), 1 => array(array('cpu', 20, 3))),
-		'data_sources' => array('receiving' => 40, 'silent' => 3, 'never' => 1, 'device_disabled' => 2),
+		'data_sources' => array('receiving' => 40, 'orphaned' => 2, 'silent' => 3, 'never' => 1, 'device_disabled' => 2),
+		'stale'        => array('buckets' => array('h1' => 2, 'd7' => 3), 'states' => array('orphaned' => 2, 'silent' => 3), 'purged' => 1, 'devices' => array(array(3, 'Web <1>', 2, 3, 90000))),
 		'graphs'       => array('total' => 25, 'day' => 3, 'devices' => 4),
 		'templates'    => array(array('Telegraf - CPU', 9)),
 	);
@@ -497,6 +498,22 @@ it('renders every card for all providers and for one, escaping what senders and 
 	expect(stream_dashboard_render_card('poller', $ctx))->toContain('Late');
 	expect(stream_dashboard_render_card('graphs', $ctx, true))->toContain('ccCardExpanded')->toContain('Telegraf - CPU');
 	expect(stream_dashboard_hint('coverage', $ctx))->toContain('as of');
+
+	// Stale data sources by age and Device, each linked to the Data Sources showing them
+	expect(stream_dashboard_render_card('staleness', $ctx, true))
+		->toContain('data-severity="warn"')
+		->toContain('1 to 7 Days (3)')
+		->toContain('Web &lt;1&gt;')
+		->toContain('stream_data_sources.php?reset=true&amp;filter=&amp;host_id=3&amp;state=orphaned&amp;age=any')
+		->toContain('age=purged')
+		// Details drops the page's remembered filters, keeping those the link sets
+		->toContain('stream_data_sources.php?state=orphaned&amp;age=any&amp;host_id=-1&amp;filter=&amp;reset=true');
+	expect(stream_dashboard_render_card('data_sources', $ctx))->toContain('Orphaned')->toContain('stream_data_sources.php?reset=true');
+	expect(stream_dashboard_render_card('overview', $ctx))->toContain('Silent / Orphaned Data Sources')
+		// Each count opens the page listing it, Silent and Orphaned ready to remove
+		->toContain('plugins/stream/stream_data_sources.php?reset=true&amp;host_id=-1&amp;state=stale" title="Show them" class="streamTileLink ccTile ccTile--warn">')
+		->toContain('stream_devices.php?reset=true&amp;collector=down')
+		->not->toContain('<div class="ccTile ccTile--warn">');
 });
 
 it('prints the toolbar, the user\'s cards and the controller start-up', function () {
@@ -545,6 +562,16 @@ it('leaves Devices marked for deletion out of the status counts and the data sou
 
 	$GLOBALS['__test_columns'] = array('host.stream_availability' => true, 'host.stream_state' => true, 'host.stream_state_time' => true);
 	$GLOBALS['__test_db_routes'] = array(
+		array('/AS bucket,/', function ($sql) use (&$queries) {
+			$queries[] = $sql;
+
+			return array(array('state' => 'orphaned', 'bucket' => 'd7', 'purged' => 2, 'total' => 3), array('state' => 'silent', 'bucket' => 'h1', 'purged' => 0, 'total' => 1));
+		}),
+		array('/AS oldest/', function ($sql) use (&$queries) {
+			$queries[] = $sql;
+
+			return array(array('host_id' => 3, 'description' => 'db1', 'orphaned' => 3, 'silent' => 1, 'oldest' => 700000));
+		}),
 		array('/FROM host AS h|FROM data_local AS dl/', function ($sql) use (&$queries) {
 			$queries[] = $sql;
 
@@ -553,9 +580,17 @@ it('leaves Devices marked for deletion out of the status counts and the data sou
 	);
 
 	stream_dashboard_devices(0);
-	stream_dashboard_snapshot_build();
+	$snapshot = stream_dashboard_snapshot_build();
 
-	expect($queries)->toHaveCount(3);
+	expect($snapshot['stale'])->toBe(array(
+		'buckets' => array('d7' => 3, 'h1' => 1),
+		'states'  => array('orphaned' => 3, 'silent' => 1),
+		'purged'  => 2,
+		'devices' => array(array(3, 'db1', 3, 1, 700000)),
+	));
+
+	// The Device status, the data source health and the stale data sources by age and by Device
+	expect($queries)->toHaveCount(5);
 
 	foreach ($queries as $sql) {
 		expect($sql)->toMatch('/h\.deleted = ["\']{2}/');

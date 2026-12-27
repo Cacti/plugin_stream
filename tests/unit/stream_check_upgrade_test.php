@@ -60,16 +60,38 @@ it('does nothing further when the stored version already matches', function () {
 	stream_test_set_db_fetch_cell_prepared_return($info['version']);
 	$GLOBALS['__test_config']['stream_schema_version'] = $info['version'];
 	$GLOBALS['__test_config']['stream_upgrade_code']   = $info['version'];
+	$GLOBALS['__test_config']['stream_realm_files']    = md5(implode(',', stream_realm_files()));
+	$GLOBALS['__test_registered_realms']               = array();
 
 	plugin_stream_check_upgrade();
 
-	unset($GLOBALS['__test_config']['stream_schema_version'], $GLOBALS['__test_config']['stream_upgrade_code']);
+	unset($GLOBALS['__test_config']['stream_schema_version'], $GLOBALS['__test_config']['stream_upgrade_code'], $GLOBALS['__test_config']['stream_realm_files']);
 
 	$writes = array_filter($GLOBALS['__test_db_calls'], function ($call) {
 		return $call['fn'] === 'db_execute_prepared';
 	});
 
-	expect($writes)->toBeEmpty();
+	expect($writes)->toBeEmpty()
+		->and($GLOBALS['__test_registered_realms'])->toBeEmpty();
+});
+
+it('registers its realm again when a page was added without a version change', function () {
+	$info = plugin_stream_version();
+
+	test_set_current_page('stream_classes.php');
+	stream_test_set_db_fetch_cell_prepared_return($info['version']);
+	$GLOBALS['__test_config']['stream_schema_version'] = $info['version'];
+	$GLOBALS['__test_config']['stream_upgrade_code']   = $info['version'];
+	$GLOBALS['__test_config']['stream_realm_files']    = md5('stream_devices.php');
+	$GLOBALS['__test_registered_realms']               = array();
+
+	plugin_stream_check_upgrade();
+
+	expect($GLOBALS['__test_registered_realms'])->toHaveCount(1)
+		->and(explode(',', $GLOBALS['__test_registered_realms'][0]['file']))->toContain('stream_classes.php')
+		->and($GLOBALS['__test_config']['stream_realm_files'])->toBe(md5(implode(',', stream_realm_files())));
+
+	unset($GLOBALS['__test_config']['stream_schema_version'], $GLOBALS['__test_config']['stream_upgrade_code'], $GLOBALS['__test_config']['stream_realm_files']);
 });
 
 it('updates plugin_config and re-runs table setup when the version drifts', function () {

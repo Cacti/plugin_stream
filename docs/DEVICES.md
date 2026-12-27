@@ -8,6 +8,12 @@ telemetry attaches to Devices that Cacti already polls.
 * [Device Rules](#device-rules)
 * [Device status](#device-status)
   * [Disabled Stream Devices](#disabled-stream-devices)
+* [Classes and stale data](#classes-and-stale-data)
+  * [Classes](#classes)
+  * [Orphaned and silent data sources](#orphaned-and-silent-data-sources)
+  * [Purging the latest values of stopped metrics](#purging-the-latest-values-of-stopped-metrics)
+  * [Device details](#device-details)
+  * [Removing part of a Device](#removing-part-of-a-device)
 * [Devices that are also polled](#devices-that-are-also-polled)
   * [What stays the same](#what-stays-the-same)
   * [How a sender finds its Device](#how-a-sender-finds-its-device)
@@ -59,9 +65,13 @@ Location `Rack |host:2|` puts `nyc-r12-web01` in Site `nyc`, Location
 `Rack 12`. The hostname tags Telegraf uses for the Device (`host`,
 `agent_host`, `hostname`) are available as `|host|`, not as tags.
 
-The edit page lists the senders already reporting that the rule matches, and
-what their Devices would get, a page at a time, with a search on the
-sender's hostname or address. Rules apply when Devices are created. To bring
+The edit page has three tabs. **Device Rule**, the one it opens on, is the
+rule's form. **Classes** lists the classes that the senders the rule matches
+report, and which of them the rule Enables or Disables on their Devices (see
+[Classes](#classes)), with a search, a page size and sortable columns.
+**Matching Devices** lists the senders already reporting that the rule
+matches, and what their Devices would get, a page at a time, with a search on the
+sender's hostname or address. The rule's form shows only on its own tab. Rules apply when Devices are created. To bring
 existing Stream Devices in line, select rules and choose **Apply to Existing
 Stream Devices**. It changes the Devices whose first matching rule is one of
 those selected, and overwrites the values the rule sets, including values
@@ -107,6 +117,183 @@ them to thold. Its sender may still be reporting, so the plugin keeps track:
 
 Enable the Device to collect again, or stop the sender, or ignore it with a
 Device Rule and delete the Device.
+
+## Classes and stale data
+
+### Classes
+
+A sender reports its metrics in classes, such as `cpu`, `disk` or
+`mysql_perf_schema`. Each class a Device's senders report is **Enabled** or
+**Disabled** on that Device:
+
+* An Enabled class gets its graphs, data sources and data query indexes as
+  its data arrives, as [Graphs follow the data](TEMPLATES.md#graphs-follow-the-data)
+  describes.
+* The metrics of a Disabled class still arrive and show on Data Streams >
+  Device Metrics, but nothing is collected from them: no graphs, data
+  sources or data query indexes are created, and their values are not
+  written to the RRD files.
+
+The **Manage** icon (the cog) of a Device on Data Streams > Devices lists
+its classes with their metrics, data sources and graphs. Select classes and
+choose **Enable** or **Disable**:
+
+* Enabling has the next Stream poller cycle create the class's graphs and
+  data sources.
+* Disabling, after a confirmation, removes the class's graphs and data
+  sources, and the Stream Data Queries that only list it, with their index
+  cache. If you Enable the class again, its graphs are created again.
+
+A class first seen on a Device takes the state that the first Device Rule
+matching the sender that reported it gives it. When several senders of a
+Device report a class their rules decide differently, Enabled wins. When no rule decides the class, it takes the
+state set for every Device on **Data Streams > Classes**, else the **New
+Classes** setting under Settings > Stream, which Disables new classes until
+they are Enabled. On a rule's **Classes** tab, select classes and choose:
+
+| Action | Effect |
+|--------|--------|
+| Enable for New Devices / Disable for New Devices | The state the class takes when it is first seen on a Device the rule matches |
+| Enable for New and Matching Devices / Disable for New and Matching Devices | That, and the state of the class on every Device the rule matches now; Disabling removes their graphs and data sources |
+| Use the New Classes Setting | The rule no longer decides the class |
+
+The upgrade that adds classes Enables, once, the classes each Device's Stream
+data sources use, so Devices keep collecting what they graph, and Disables
+the other classes they report.
+
+#### The Classes page
+
+**Data Streams > Classes** lists each class once per Provider, with the
+senders and Devices that report it, its metrics and fields, how many metrics
+a Graph Template uses, its data sources, and on how many Devices it is
+Enabled and Disabled. Filter by search, Provider, Device and state:
+Enabled on Every Device, Disabled on Every Device, Enabled on Some Devices,
+With Data Sources, Not Graphed or No Device. A class links to its Device Metrics,
+and its sender count to Data Streams > Devices for that class. The list is
+built from a summary the Stream poller refreshes every five minutes. Select
+classes and choose:
+
+| Action | Effect |
+|--------|--------|
+| Enable on Every Device / Disable on Every Device | The state of the class on every Device that reports it now; Disabling removes their graphs and data sources, after a confirmation |
+| Enable for New Devices / Disable for New Devices | The state the class takes when a Device first reports it and no Device Rule decides it |
+| Use the New Classes Setting | Clears that, so the New Classes setting decides again |
+
+So the state of a new class comes from, in order: the first matching Device
+Rule, the Classes page, the New Classes setting.
+
+### Orphaned and silent data sources
+
+**Data Streams > Data Sources** gives each Stream data source one state:
+
+| State | Meaning |
+|-------|---------|
+| **Receiving** | A value arrived within its Device's Stream Device Down Timeout |
+| **Orphaned** | Nothing for longer than the timeout, while the Device's sender still reports |
+| **Silent** | Nothing for longer than the timeout, and the sender stopped reporting too |
+| **Never Received** | No value has ever been written to it |
+| **Device Down** | Its Device is down |
+| **Device Disabled** | Its Device is disabled, so its values are discarded |
+
+**Never Received** is normal for a minute or two after a data source is
+created, until its first value arrives. If it stays, the data source cannot
+match anything the sender reports:
+
+* Its creation did not finish, so it has no RRD file. Cacti's Data Sources
+  page shows it without a Data Source Path, and Boost never writes to it.
+  An interrupted graph creation leaves data sources like this.
+* Its index no longer matches the sender's. A Stream Data Query changed how
+  it indexes, for example from a disk's device name to its mount point,
+  after the data source was created, so its instance never reports again.
+* It was created from a metric that stopped before Stream began recording
+  when each data source receives a value.
+
+Select Never Received data sources that stay, and remove them as below.
+
+A Stream data source that has received no value for longer than its Device's
+Stream Device Down Timeout is:
+
+* **Orphaned** while the Device's sender still reports. The sender stopped
+  sending that class or instance, for example after `performance_schema`
+  was turned off on a MariaDB server, or a table or disk went away.
+* **Silent** when the sender stopped reporting too. A Stream Device whose
+  sender stopped is down, and its data sources show as **Device Down**.
+
+On **Data Streams > Data Sources**, the **State** filter lists them, each
+state or both with **Silent or Orphaned**, which the Dashboard's Overview
+count of them opens. **Silent For** narrows them to those silent for over an hour, a day or a week,
+or to those whose metrics have already been purged from Device Metrics (Keep
+Latest Metric Values). Only Orphaned, Silent and Never Received data sources
+can be selected; the state is checked again before anything is removed.
+Choose:
+
+* **Remove Graphs and Data Sources** - removes them, the graphs that use
+  them, and the data query indexes they leave unused.
+* **Remove Graphs, Data Sources and Data Queries** - also removes a Stream
+  Data Query from its Device once none of its data sources are left.
+
+The latest values of the removed instances that stopped arriving are deleted
+too, so the data query does not list them again. If their metrics return to
+an Enabled class, Stream creates their graphs again.
+
+Data Streams > Devices shows each Device's **Active**, **Silent** and
+**Orphaned** data sources, each linked to Data Sources. Senders that have not
+reported for a week drop off the list; when Devices still have Stream data
+sources without a sender, a notice above the list links to the **Sender
+Gone, Data Sources Left** Collector State, which lists those Devices. The
+**Stale Data Sources** card of the Dashboard counts them by age and lists the
+Devices with the most.
+
+### Purging the latest values of stopped metrics
+
+Data Streams > Devices keeps the latest value of each metric a sender
+reports, its **Records**, and keeps those of metrics that stop arriving until
+**Keep Latest Metric Values** (Settings > Stream) purges them. The Stream
+poller purges them every minute. Two choices purge them sooner, each after a
+dialog that says what is deleted and how many records:
+
+* **Purge**, beside Go and Clear, deletes every sender's records older than
+  Keep Latest Metric Values now.
+* The eraser icon in a sender's Actions deletes, now, the records of the
+  metrics that sender stopped sending: those not received for longer than its
+  Device's Stream Device Down Timeout, such as every `performance_schema`
+  class after it is turned off. Its Records count drops at once.
+
+Graphs, data sources and RRD files are not changed, and a metric that
+arrives again is listed again. Remove Orphaned data sources on Data Streams
+> Data Sources.
+
+### Device details
+
+On Data Streams > Devices, the hostname links to the sender's Device
+Metrics. A click anywhere else on the row opens the Device's details at the
+right edge of the page: the sender and its Device, its data sources by state,
+its classes with their state, metrics, data sources and graphs, and links to
+its Device Metrics, Data Sources, Manage page and Device. From the keyboard,
+Tab to a row and press Enter or Space. Escape or the close button closes it,
+and returns the focus to the row.
+
+### Removing part of a Device
+
+The Manage page of a Device removes, after a confirmation:
+
+| Choice | Offered for | Removes | Keeps |
+|--------|-------------|---------|-------|
+| **Remove Stream Part** | Polled Devices with senders or Stream data | Stream graphs, data sources, Stream Data Queries with their index cache and Stream Graph Templates; the senders are detached | The polled graphs, data sources and data queries, which Cacti keeps polling |
+| **Remove Polled Part** | Polled Devices with senders | The graphs, data sources and data queries Cacti's poller collects, and the other Graph Templates; the Device becomes a Stream Device | The Stream part, fed by its senders |
+| **Delete Device** | Every Device | The Device with all its graphs and data sources | Nothing |
+
+A detached sender is never attached to the Device again. With Device
+Automation on, a sender that still reports gets a Stream Device of its own,
+and a deleted Device's sender gets a Device again; ignore it with a Device
+Rule to keep it out.
+
+A graph that shows both Stream and polled data would not work without
+either, so it is removed with either part; the confirmation says how many
+there are. A removal waits for the Stream poller to finish creating the
+Device's graphs, so it never creates them again from what is being removed.
+Removals here, on Data Streams > Data Sources, on a rule's Classes tab and
+on Data Streams > Classes change only the Devices you may see.
 
 ## Devices that are also polled
 

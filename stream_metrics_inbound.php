@@ -660,7 +660,7 @@ function stream_metrics_inbound() {
 			form_selectable_ecell(ucwords($m['dstype']), $id);
 
 			// The exact metric of this row, on whichever Devices send it
-			$url = 'stream_metrics.php?header=false&host=-1&receiver=-1&template=all&filter=&provider=' . urlencode($m['provider']) . '&class=' . urlencode($m['class']) . '&field=' . urlencode($m['field']);
+			$url = 'stream_metrics.php?header=false&reset=true&host=-1&receiver=-1&template=all&filter=&provider=' . urlencode($m['provider']) . '&class=' . urlencode($m['class']) . '&field=' . urlencode($m['field']);
 
 			form_selectable_cell("<a class='linkEditMain' href='" . html_escape($url) . "'>" . number_format_i18n($m['devices']) . '</a>', $id, '', 'right');
 			form_selectable_cell(number_format_i18n($m['instances']), $id, '', 'right');

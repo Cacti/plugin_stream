@@ -25,6 +25,22 @@
 * issue#76: Escape only the unescaped slashes of a data query's <index_exclude> and <class_match> expressions, let the newest metric's tags fill a data query's input fields, keep metrics of excluded indexes counted as having a template, and store up to 64 KB of tags (a TEXT column, converted from the varchar column of earlier installs) as valid JSON instead of cutting them at 255
 * issue#76: Bound the stored tags to the width the install's column actually has, so an install still at 255 characters keeps saving metrics under strict SQL mode, and document one Telegraf [[inputs.mysql]] section per server for the Configured Limits graphs
 * feature#88: Format each graph legend for what its values mean: percentages with the new Stream - Percent GPRINT preset, counts as Exact Numbers, readings such as degrees, volts and watts with the new Stream - Two Decimals, load averages with Load Average, and rates, bytes and bits with Normal, and give existing graphs their Graph Templates' GPRINT presets when the templates are imported
+* feature#91: Show Stream data sources that receive nothing while their Device's sender still reports as Orphaned, and remove Orphaned and Silent data sources on Data Streams > Data Sources with their graphs, data query indexes and data queries, filtered by how long they have been silent
+* feature#91: Enable or Disable each class a Device reports, on the Device's Manage page and for the Devices a Device Rule matches on its new Classes tab; a Disabled class's metrics still arrive but nothing is collected, new classes follow the matching rule or the New Classes setting, and the upgrade keeps the classes Devices graph Enabled
+* feature#91: Link each hostname on Data Streams > Devices to its Device Metrics, show its Active, Silent and Orphaned data sources, open a details flyout on a row click, list Devices whose sender is gone, and remove a Device's Stream part, polled part or the whole Device
+* feature#91: Add Orphaned to the Dashboard's data source states and a Stale Data Sources card listing them by age and Device
+* issue#91: List every class of a sender on Data Streams > Devices; GROUP_CONCAT cut the list at 1024 bytes, hiding classes such as mysql and mysql_innodb behind performance_schema classes
+* feature#91: Add Data Streams > Classes, listing each class with its senders, Devices, metrics and data sources, to Enable or Disable a class on every Device or for new Devices
+* feature#91: Split the Device Rule edit page into Device Rule, Classes and Matching Devices tabs, with a search, page size and sortable columns on Classes
+* issue#91: Keep each sender's tags on stream_hosts and summarise classes in stream_class_summary, so Device Rules Matching Devices and Classes no longer scan stream_metrics_last for each sender
+* issue#91: Register the plugin's pages again when the list changes without a version change, so a new page is not refused with a 401, and open Dashboard Details and drilldowns with reset=true so remembered filters do not hide what the link asks for
+* feature#91: Show each Graph Template's Type (Data Query or Data Template) and Class on Data Streams > Templates, with a Type filter, the class in the search, and a link to Data Streams > Classes
+* feature#91: Make the Dashboard's Overview, Device Automation and Data Collectors counts links to what they count, add a Silent or Orphaned state to Data Streams > Data Sources and a Device Down filter to Data Streams > Devices
+* issue#91: Lock each Device while its graphs are created or its classes, data sources or parts are removed, limit removals and class changes to the Devices the user may see, give each new class the Device Rule of the sender that reported it, remove graphs that show both Stream and polled data with either part, and open the Devices details from the keyboard
+* issue#91: Format the Records, Classes and Metrics counts on Data Streams > Devices with number_format_i18n(), and explain that Records keeps the latest values of stopped metrics until Keep Latest Metric Values purges them
+* feature#91: Confirm Purge on Data Streams > Devices in a dialog that says what it deletes and how much, and add a Purge icon per sender that deletes, now, the records of the metrics it stopped sending
+* feature#91: Remove Never Received data sources with their graphs on Data Streams > Data Sources, as Orphaned and Silent ones
+* issue#91: Load Cacti 1.3's CactiSecureHeaders in the plugin's bootstrap, so the receiver's page (a GET of stream.php) no longer fails with a fatal error
 
 --- 1.3 ---
 

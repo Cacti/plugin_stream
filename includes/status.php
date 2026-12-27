@@ -55,19 +55,30 @@ function stream_data_source_inputs(): string {
 
 /**
  * The SQL that works out a data source's state: device_disabled, never,
- * device_down, silent or receiving.  A disabled Device's values are
- * discarded, as Cacti collects nothing for it.
+ * device_down, orphaned, silent or receiving.  A disabled Device's values
+ * are discarded, as Cacti collects nothing for it.  A data source that has
+ * received nothing for longer than its Device's timeout is orphaned while
+ * the Device's sender still reports, as when a sender stops sending a
+ * class or an instance, and silent when the sender stopped too.  A sender's
+ * last report is recorded at most once a minute, so it counts as reporting
+ * for a minute past the timeout.
  *
  * @param int $default The Stream Device Down Timeout setting, in seconds.
  *
  * @return string The SQL expression.
  */
 function stream_data_source_state_sql(int $default): string {
+	$timeout = 'IF(h.stream_timeout > 0, h.stream_timeout, ' . $default . ')';
+
 	return 'CASE
 		WHEN h.disabled = "on" THEN "device_disabled"
 		WHEN s.local_data_id IS NULL THEN "never"
 		WHEN h.status = ' . HOST_DOWN . ' THEN "device_down"
-		WHEN TIMESTAMPDIFF(SECOND, s.last_received, NOW()) > IF(h.stream_timeout > 0, h.stream_timeout, ' . $default . ') THEN "silent"
+		WHEN TIMESTAMPDIFF(SECOND, s.last_received, NOW()) > ' . $timeout . ' THEN
+			IF(EXISTS (SELECT 1
+				FROM stream_hosts AS shs
+				WHERE shs.host_id = h.id
+				AND shs.last_received > NOW() - INTERVAL (' . $timeout . ' + 60) SECOND), "orphaned", "silent")
 		ELSE "receiving"
 		END';
 }

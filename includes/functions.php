@@ -33,6 +33,8 @@ require_once(__DIR__ . '/iot.php');
 require_once(__DIR__ . '/rules.php');
 require_once(__DIR__ . '/statsd.php');
 require_once(__DIR__ . '/status.php');
+require_once(__DIR__ . '/classes.php');
+require_once(__DIR__ . '/device_parts.php');
 
 require_once(__DIR__ . '/core.php');
 
@@ -570,6 +572,32 @@ function stream_tags_length(): int {
 }
 
 /**
+ * A sender's class names as the JSON list stream_hosts.class_names stores,
+ * within its 2048 characters.  Cutting the text would leave it undecodable,
+ * so the last names are left out until the list fits; the flyout of Data
+ * Streams > Devices lists every class from the latest values.
+ *
+ * @param array $classes The class names, sorted.
+ *
+ * @return string The JSON list, or '' for none.
+ */
+function stream_bounded_class_names(array $classes): string {
+	$classes = array_values(array_map('strval', $classes));
+
+	while (cacti_sizeof($classes)) {
+		$json = (string) json_encode($classes);
+
+		if (strlen($json) <= 2048) {
+			return $json;
+		}
+
+		array_pop($classes);
+	}
+
+	return '';
+}
+
+/**
  * Keeps an index within the 191 characters that stream_metrics,
  * stream_metrics_last and Cacti's host_snmp_cache store.  A longer one,
  * such as a composite server.schema.table.index of long names, keeps its
@@ -823,6 +851,9 @@ function stream_detect_templates_and_store(&$saves) {
 	}
 
 	stream_accepted_senders($accepted);
+
+	// Each sender's tags, read here from the batch, are kept with the sender for Device Rules, instead of searching its latest values
+	stream_sender_tags($saves);
 
 	// Values timed far from this server's clock would block their RRD file or fail the batch
 	$saves = stream_sample_times_filter($saves);
@@ -1232,6 +1263,107 @@ function stream_metrics_last_purge(?int $retention = null, int $chunk = 5000): i
 }
 
 /**
+ * How many latest values stream_metrics_last_purge() would delete now.
+ *
+ * @return int The values older than Keep Latest Metric Values.
+ */
+function stream_metrics_last_purge_count(): int {
+	return (int) db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM stream_metrics_last
+		WHERE last_observed < NOW() - INTERVAL ? SECOND',
+		array(stream_metrics_retention()));
+}
+
+/**
+ * The seconds after which a sender's metric has stopped: its Device's
+ * Stream Device Down Timeout, else the Stream setting, else five minutes.
+ *
+ * @param int    $provider_id The sender's provider.
+ * @param string $host        The sender's name.
+ *
+ * @return int Seconds.
+ */
+function stream_sender_stale_timeout(int $provider_id, string $host): int {
+	$timeout = (int) db_fetch_cell_prepared('SELECT IFNULL(h.stream_timeout, 0)
+		FROM stream_hosts AS sh
+		LEFT JOIN host AS h
+		ON h.id = sh.host_id
+		WHERE sh.provider_id = ?
+		AND sh.host = ?',
+		array($provider_id, $host));
+
+	if ($timeout <= 0) {
+		$timeout = (int) read_config_option('stream_down_timeout');
+	}
+
+	return $timeout > 0 ? $timeout : 300;
+}
+
+/**
+ * How many latest values of a sender's metrics have stopped arriving, which
+ * stream_sender_purge() deletes.
+ *
+ * @param int    $provider_id The sender's provider.
+ * @param string $host        The sender's name.
+ *
+ * @return int The values.
+ */
+function stream_sender_stale_count(int $provider_id, string $host): int {
+	return (int) db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM stream_metrics_last
+		WHERE provider_id = ?
+		AND host = ?
+		AND last_observed < NOW() - INTERVAL ? SECOND',
+		array($provider_id, $host, stream_sender_stale_timeout($provider_id, $host)));
+}
+
+/**
+ * Deletes, now, the latest values of the metrics a sender stopped sending:
+ * those that have not arrived for longer than stream_sender_stale_timeout(),
+ * such as the classes of a MariaDB performance_schema that was turned off.
+ * Keep Latest Metric Values would only purge them later.  Graphs, data
+ * sources and RRD files are kept; a metric that arrives again is listed
+ * again.  The sender's counts on Data Streams > Devices are refreshed at
+ * once instead of with its next batch.
+ *
+ * @param int    $provider_id The sender's provider.
+ * @param string $host        The sender's name.
+ * @param int    $chunk       Rows per statement.
+ *
+ * @return int The values deleted.
+ */
+function stream_sender_purge(int $provider_id, string $host, int $chunk = 5000): int {
+	$timeout = stream_sender_stale_timeout($provider_id, $host);
+	$deleted = 0;
+
+	do {
+		db_execute_prepared('DELETE FROM stream_metrics_last
+			WHERE provider_id = ?
+			AND host = ?
+			AND last_observed < NOW() - INTERVAL ? SECOND
+			LIMIT ' . max(1, $chunk),
+			array($provider_id, $host, $timeout));
+
+		$rows     = (int) db_affected_rows();
+		$deleted += $rows;
+	} while ($rows >= $chunk);
+
+	if ($deleted > 0) {
+		db_execute_prepared('UPDATE stream_hosts AS sh
+			SET sh.records = (SELECT COUNT(*) FROM stream_metrics_last AS sml WHERE sml.provider_id = sh.provider_id AND sml.host = sh.host),
+			sh.classes = (SELECT COUNT(DISTINCT sml.class) FROM stream_metrics_last AS sml WHERE sml.provider_id = sh.provider_id AND sml.host = sh.host),
+			sh.metrics = (SELECT COUNT(DISTINCT sml.field) FROM stream_metrics_last AS sml WHERE sml.provider_id = sh.provider_id AND sml.host = sh.host)
+			WHERE sh.provider_id = ?
+			AND sh.host = ?',
+			array($provider_id, $host));
+
+		cacti_log(sprintf('NOTE: Stream purged %d latest values that sender %s stopped sending', $deleted, stream_log_safe($host)), false, 'STREAM');
+	}
+
+	return $deleted;
+}
+
+/**
  * Removes the rows senders leave behind once they stop reporting, a few
  * thousand at a time: stream_hosts rows of senders silent for longer than
  * the age, links to Devices that were deleted, links of ambiguous senders
@@ -1549,8 +1681,6 @@ function stream_track_device_status($host, $provider_id = 0) {
 		COUNT(*) AS records,
 		COUNT(DISTINCT class) AS classes,
 		COUNT(DISTINCT field) AS metrics,
-		GROUP_CONCAT(DISTINCT class) AS class_names,
-		GROUP_CONCAT(DISTINCT tags) AS tags,
 		MAX(last_observed) AS last_observed
 		FROM stream_metrics_last
 		WHERE host = ?
@@ -1559,33 +1689,46 @@ function stream_track_device_status($host, $provider_id = 0) {
 		array($host, $provider_id));
 
 	if (cacti_sizeof($metrics)) {
-		$tags = array();
+		// The tags the batch just stored, merged over its values; a batch without tags keeps those stored before
+		$sender_tags = stream_sender_tags()[(int) $provider_id . '|' . $host] ?? array();
+		$tags        = array();
 
 		foreach ($tag_names as $tag) {
-			if ($tag != '' && strpos((string) $metrics['tags'], "\"$tag\":") !== false) {
+			if ($tag != '' && array_key_exists($tag, $sender_tags)) {
 				$tags[] = $tag;
 			}
 		}
 
+		// GROUP_CONCAT stops at group_concat_max_len, 1024 bytes by default, which a sender with many classes passes
+		$class_list = array_column(db_fetch_assoc_prepared('SELECT DISTINCT class
+			FROM stream_metrics_last
+			WHERE host = ?
+			AND provider_id = ?
+			ORDER BY class',
+			array($host, $provider_id)) ?: array(), 'class');
+
 		$tag_data    = cacti_sizeof($tags) ? json_encode($tags) : '';
-		$class_names = $metrics['class_names'] != '' ? json_encode(explode(',', $metrics['class_names'])) : '';
+		$tag_json    = cacti_sizeof($sender_tags) ? stream_bounded_tags((string) json_encode($sender_tags)) : '';
+		$class_names = stream_bounded_class_names($class_list);
+		$stored      = stream_hosts_tags_stored();
 
 		db_execute_prepared('INSERT INTO stream_hosts
-			(provider_id, receiver_id, poller_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)
+			(provider_id, receiver_id, poller_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address' . ($stored ? ', tags' : '') . ')
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?' . ($stored ? ', ?' : '') . ')
 			ON DUPLICATE KEY UPDATE
 				receiver_id = VALUES(receiver_id),
 				poller_id = VALUES(poller_id),
 				host_id = VALUES(host_id),
-				host_tags = VALUES(host_tags),
+				host_tags = IF(VALUES(host_tags) != "" OR ' . ($tag_json !== '' ? '1' : '0') . ', VALUES(host_tags), host_tags),
 				records = VALUES(records),
 				classes = VALUES(classes),
 				metrics = VALUES(metrics),
 				class_names = VALUES(class_names),
 				last_observed = VALUES(last_observed),
 				last_received = VALUES(last_received),
-				address = IF(VALUES(address) != "", VALUES(address), address)',
-			array(
+				address = IF(VALUES(address) != "", VALUES(address), address)' . ($stored ? ',
+				tags = IF(VALUES(tags) != "", VALUES(tags), tags)' : ''),
+			array_merge(array(
 				$metrics['provider_id'],
 				$metrics['receiver_id'],
 				$config['poller_id'],
@@ -1595,10 +1738,10 @@ function stream_track_device_status($host, $provider_id = 0) {
 				$metrics['records'],
 				$metrics['classes'],
 				$metrics['metrics'],
-				substr($class_names, 0, 2048),
+				$class_names,
 				$metrics['last_observed'],
 				stream_sender_address()
-			)
+			), $stored ? array($tag_json) : array())
 		);
 	}
 
@@ -2026,6 +2169,103 @@ function stream_accepted_senders(?array $keys = null): array {
 	}
 
 	return $accepted;
+}
+
+/**
+ * The tags each sender of the latest batch reported, merged over its
+ * values: a value's own tags, such as a CPU or disk name, and the tags every
+ * value carries, such as site or location.  Only the latest batch is kept,
+ * so memory stays bounded.
+ *
+ * @param array|null $saves The values of a new batch, or null to read them.
+ *
+ * @return array Provider id and sender joined by '|' => tags.
+ */
+function stream_sender_tags(?array $saves = null): array {
+	static $senders = array();
+
+	if ($saves !== null) {
+		$senders = array();
+		$seen    = array();
+
+		foreach ($saves as $s) {
+			$key  = (int) ($s['provider_id'] ?? 0) . '|' . ($s['host'] ?? '');
+			$json = (string) ($s['tags'] ?? '');
+
+			// Values of one sender mostly repeat the same tags, which are decoded once
+			if ($json === '' || isset($seen[$key][$json])) {
+				continue;
+			}
+
+			$seen[$key][$json] = true;
+			$tags              = json_decode($json, true);
+
+			if (is_array($tags)) {
+				$senders[$key] = ($senders[$key] ?? array()) + $tags;
+			}
+		}
+	}
+
+	return $senders;
+}
+
+/**
+ * Whether stream_hosts keeps each sender's tags, which installs have once
+ * their upgrade ran.  Cached for an hour.
+ *
+ * @return bool True when the column exists.
+ */
+function stream_hosts_tags_stored(): bool {
+	return (bool) stream_cache_get('schema', 'hosts_tags', 3600, function () {
+		return db_column_exists('stream_hosts', 'tags');
+	});
+}
+
+/**
+ * The SQL of a sender's tags for Device Rules: those stream_hosts keeps,
+ * else, for a sender stream_hosts_tags_backfill() has not reached yet, its
+ * newest latest value's.  A sender known to have no tags keeps '', so it is
+ * not searched for them again.
+ *
+ * @param string $alias The stream_hosts alias.
+ *
+ * @return string The SQL expression.
+ */
+function stream_sender_tags_sql(string $alias = 'sh'): string {
+	$newest = "(SELECT sml.tags
+		FROM stream_metrics_last AS sml
+		WHERE sml.host = $alias.host
+		AND sml.provider_id = $alias.provider_id
+		AND sml.tags != ''
+		ORDER BY sml.last_observed DESC
+		LIMIT 1)";
+
+	return stream_hosts_tags_stored() ? "IFNULL($alias.tags, $newest)" : $newest;
+}
+
+/**
+ * Stores the tags of the senders stream_hosts has none for yet, those that
+ * have not reported since the upgrade, from their newest latest value, or ''
+ * when they have none.  Only those senders are searched, once.
+ *
+ * @return int The senders updated.
+ */
+function stream_hosts_tags_backfill(): int {
+	if (!stream_hosts_tags_stored()) {
+		return 0;
+	}
+
+	db_execute("UPDATE stream_hosts AS sh
+		SET sh.tags = IFNULL((SELECT sml.tags
+			FROM stream_metrics_last AS sml
+			WHERE sml.host = sh.host
+			AND sml.provider_id = sh.provider_id
+			AND sml.tags != ''
+			ORDER BY sml.last_observed DESC
+			LIMIT 1), '')
+		WHERE sh.tags IS NULL");
+
+	return (int) db_affected_rows();
 }
 
 /**

@@ -10,3 +10,45 @@
 	line-height: 16px;
 	white-space: nowrap;
 }
+/* Data Streams > Devices: a row opens the Device details flyout, modelled on Syslog's message details.  The colours come from the live theme (js/stream_devices.js) */
+tr.streamRowOpen { cursor: pointer; }
+tr.streamRowOpen.streamSelected,
+tr.streamRowOpen:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.streamDeviceDesc { opacity: .75; }
+.streamStaleCount { font-weight: 600; }
+.streamGoneNotice { padding: 4px 2px; }
+.streamGoneNotice .fa { margin-right: 4px; }
+#stream_device_details { position: fixed; z-index: 1001; top: var(--stream-flyout-top, 0px); right: 0; bottom: 0; box-sizing: border-box; width: min(520px, 100vw); overflow: auto; overscroll-behavior: contain; padding: 0 20px 24px; border-left: 1px solid var(--stream-border, #8886); background: var(--stream-card, #fff); color: var(--stream-text, #222); box-shadow: -10px 0 28px #0006; font-size: 13px; }
+#stream_device_details[hidden] { display: none; }
+#stream_device_details .streamFlyoutHead { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 10px; margin: 0 -20px; padding: 14px 20px; border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); background: var(--stream-card, #fff); }
+#stream_device_details .streamFlyoutHead > i { opacity: .8; }
+#stream_device_details .streamFlyoutTitle { flex: 1; min-width: 0; }
+#stream_device_details h3 { margin: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+#stream_details_subtitle { display: block; margin-top: 2px; opacity: .7; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#stream_details_close { min-width: 28px; min-height: 28px; margin: 0; padding: 2px 7px; border: 0; border-radius: 4px; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+#stream_details_close:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+#stream_device_details .streamFlyoutSection { padding: 18px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+#stream_device_details .streamFlyoutSection:last-child { border-bottom: 0; }
+#stream_device_details h4 { margin: 0 0 12px; opacity: .7; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+#stream_device_details dl { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr); gap: 8px 16px; margin: 0; }
+#stream_device_details dt { opacity: .7; }
+#stream_device_details dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+#stream_device_details .streamFlyoutNote { margin: 10px 0 0; opacity: .75; }
+#stream_device_details .streamFlyoutStates { display: flex; flex-wrap: wrap; gap: 8px; }
+#stream_device_details .streamFlyoutState { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: 4px; color: inherit; text-decoration: none; }
+#stream_device_details .streamFlyoutState:hover { text-decoration: underline; }
+#stream_device_details .streamFlyoutCount { font-weight: 700; }
+#stream_device_details .streamFlyoutTable { width: 100%; border-collapse: collapse; }
+#stream_device_details .streamFlyoutTable th { padding: 4px 6px; text-align: left; opacity: .7; font-weight: 600; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+#stream_device_details .streamFlyoutTable td { padding: 4px 6px; border-bottom: 1px solid color-mix(in srgb, currentColor 8%, transparent); overflow-wrap: anywhere; }
+#stream_device_details .streamFlyoutTable td:nth-child(n+3), #stream_device_details .streamFlyoutTable th:nth-child(n+3) { text-align: right; }
+#stream_device_details .streamFlyoutLink { color: inherit; }
+#stream_device_details .streamFlyoutActions { display: flex; flex-wrap: wrap; gap: 8px; }
+#stream_device_details .streamFlyoutButton { display: inline-block; padding: 7px 10px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 4px; color: inherit; text-decoration: none; }
+#stream_device_details .streamFlyoutButton:hover { text-decoration: underline; }
+#stream_device_details .streamFlyoutButton:focus-visible, #stream_device_details .streamFlyoutState:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.streamBadge { --badge-hue: #8b9690; display: inline-block; padding: 1px 8px; border: 1px solid color-mix(in srgb, var(--badge-hue) 60%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--badge-hue) 20%, transparent); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.streamBadge-up { --badge-hue: #3f9b4b; }
+.streamBadge-warn { --badge-hue: #d9a406; }
+.streamBadge-down { --badge-hue: #c0392b; }
+.streamBadge-none { --badge-hue: #8b9690; }
