@@ -4,7 +4,19 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: \nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-25 08:51-0500\nPO-Revision-Date: 2026-12-26 12:23+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/stream/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-25 08:51-0500\n"
+"PO-Revision-Date: 2026-12-26 12:23+0000\n"
+"Last-Translator: Daniel Nylander <daniel@danielnylander.se>\n"
+"Language-Team: Swedish <https://translate.cacti.net/projects/cacti/stream/sv/>\n"
+"Language: sv-SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.11.4\n"
 
 #: includes/attach.php
 msgid "Hostname, Description or SNMP System Name"
@@ -753,6 +765,20 @@ msgstr "Senaste veckan"
 msgid "Last 30 Days"
 msgstr "Senaste 30 dagar"
 
+#: includes/functions.php
+#, php-format
+msgid "OTLP at %1$s UTC. Accepted %2$d, rejected %3$d. Host %4$d, unsupported %5$d, invalid %6$d, filtered %7$d."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Last OTLP request at %1$s UTC returned HTTP %2$d."
+msgstr ""
+
+#: includes/functions.php
+msgid "No OTLP batch recorded yet."
+msgstr ""
+
 #: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr "Ingen"
@@ -1198,6 +1224,10 @@ msgstr "Telegraf HTTP"
 #: stream.php
 msgid "Collectd HTTP"
 msgstr "Collectd HTTP"
+
+#: stream.php
+msgid "OpenTelemetry HTTP/JSON"
+msgstr ""
 
 #: stream.php
 msgid "The following Stream Protocols are currently under Development:"
@@ -1895,6 +1925,12 @@ msgstr "Collectd"
 #: stream_providers.php
 msgid "StatsD"
 msgstr "StatsD"
+
+#: stream_providers.php
+#, fuzzy
+#| msgid "Telemetry Silent"
+msgid "OpenTelemetry"
+msgstr "Ingen telemetri"
 
 #: stream_providers.php
 msgid "Tasmota"
