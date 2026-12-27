@@ -183,6 +183,33 @@ Rule, the Classes page, the New Classes setting.
 
 ### Orphaned and silent data sources
 
+**Data Streams > Data Sources** gives each Stream data source one state:
+
+| State | Meaning |
+|-------|---------|
+| **Receiving** | A value arrived within its Device's Stream Device Down Timeout |
+| **Orphaned** | Nothing for longer than the timeout, while the Device's sender still reports |
+| **Silent** | Nothing for longer than the timeout, and the sender stopped reporting too |
+| **Never Received** | No value has ever been written to it |
+| **Device Down** | Its Device is down |
+| **Device Disabled** | Its Device is disabled, so its values are discarded |
+
+**Never Received** is normal for a minute or two after a data source is
+created, until its first value arrives. If it stays, the data source cannot
+match anything the sender reports:
+
+* Its creation did not finish, so it has no RRD file. Cacti's Data Sources
+  page shows it without a Data Source Path, and Boost never writes to it.
+  An interrupted graph creation leaves data sources like this.
+* Its index no longer matches the sender's. A Stream Data Query changed how
+  it indexes, for example from a disk's device name to its mount point,
+  after the data source was created, so its instance never reports again.
+* It was created from a metric that stopped before Stream began recording
+  when each data source receives a value.
+
+Never Received data sources are kept, as one may be about to receive its
+first value; delete those that stay from Cacti's Data Sources page.
+
 A Stream data source that has received no value for longer than its Device's
 Stream Device Down Timeout is:
 
