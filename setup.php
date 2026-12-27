@@ -31,7 +31,7 @@ require_once(__DIR__ . '/includes/notifications.php');
  * of the previous version from PHP's opcode cache, or from a copy still in
  * progress, cannot record the new version as upgraded.
  */
-const STREAM_SETUP_VERSION = '1.7';
+const STREAM_SETUP_VERSION = '1.8';
 
 /**
  * The plugin's web pages, which make up its realm.  Each of them, besides
@@ -614,6 +614,16 @@ function stream_config_settings() {
 			'friendly_name' => __('Create Graphs from Stream Data', 'stream'),
 			'description' => __('Create a Device\'s graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle.', 'stream'),
 			'default' => 'on'
+		),
+		'stream_class_default' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('New Classes', 'stream'),
+			'description' => __('Whether a class a Device reports for the first time, such as cpu or mysql_perf_schema, is collected when no Device Rule decides it.  The metrics of a Disabled class still arrive and show on Data Streams > Device Metrics, but no graphs or data sources are created for them.  Enable or Disable classes for each Device on Data Streams > Devices, and for the Devices a rule matches on the rule\'s Classes tab.', 'stream'),
+			'default' => 'disabled',
+			'array' => array(
+				'disabled' => __('Disabled until Enabled', 'stream'),
+				'enabled'  => __('Enabled', 'stream'),
+			)
 		),
 		'stream_metrics_retention' => array(
 			'method' => 'drop_array',

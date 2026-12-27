@@ -230,6 +230,15 @@ it('leaves out collectd rates meant for counting data sources', function () {
 	}))->toBe(array());
 });
 
+it('collects nothing from a class Disabled on the Device, whose values still arrive', function () {
+	$map   = stream_test_boost_map();
+	$saves = array(stream_test_save(901, 'mem', '', 'used', 5), stream_test_save(901, 'cpu', 'cpu-total', 'usage_user', 2));
+
+	$rows = stream_boost_rows($saves, fn ($host_id) => $map, fn ($host_id) => array('mem' => true));
+
+	expect(array_column($rows, 'local_data_id'))->toBe(array(21));
+});
+
 it('writes nothing for values of unknown Devices', function () {
 	$saves = array(stream_test_save(901, 'mem', '', 'used', 1));
 	$saves[0]['host_id'] = 0;

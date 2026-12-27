@@ -74,6 +74,33 @@ switch (get_request_var('action')) {
 		bottom_footer();
 
 		break;
+	case 'details':
+		stream_device_details_json();
+
+		break;
+	case 'edit':
+		top_header();
+
+		stream_status_styles();
+
+		stream_device_edit();
+
+		bottom_footer();
+
+		break;
+	case 'actions':
+		// Enabling and Disabling classes changes what is collected, so it takes a POST, which Cacti's CSRF protection covers
+		if (stream_request_is_post()) {
+			stream_device_class_actions();
+		} else {
+			header('Location: stream_devices.php?header=false');
+		}
+
+		break;
+	case 'manage':
+		stream_device_manage();
+
+		break;
 	default:
 		top_header();
 
@@ -233,7 +260,7 @@ function stream_metrics() {
 		),
 		'collector' => array(
 			'filter' => FILTER_VALIDATE_REGEXP,
-			'options' => array('options' => array('regexp' => '/^(all|attention|moving|disabled|attached)$/')),
+			'options' => array('options' => array('regexp' => '/^(all|attention|moving|disabled|attached|gone)$/')),
 			'pageset' => true,
 			'default' => 'all'
 		),
@@ -340,6 +367,7 @@ function stream_metrics() {
 								'moving'    => __('Moving', 'stream'),
 								'disabled'  => __('Disabled, Still Receiving', 'stream'),
 								'attached'  => __('Attached to Polled Devices', 'stream'),
+								'gone'      => __('Sender Gone, Data Sources Left', 'stream'),
 							);
 
 							foreach ($collector_filters as $key => $value) {
@@ -440,13 +468,34 @@ function stream_metrics() {
 
 	stream_automation_notice();
 
+	$gone       = get_request_var('collector') == 'gone';
+	$gone_total = stream_devices_gone_count();
+
+	// Devices whose senders stopped long enough ago to be pruned are not senders any more, but still have data sources to clean up
+	if ($gone_total > 0 && !$gone) {
+		print "<tr class='even'><td><div class='streamGoneNotice'><i class='fa fa-exclamation-triangle'></i> " .
+			__('%s Devices still have Stream Data Sources, but no sender has reported for them in a week.', number_format_i18n($gone_total), 'stream') .
+			" <a class='linkEditMain' href='" . html_escape('stream_devices.php?header=false&collector=gone') . "'>" . __('Show them', 'stream') . '</a></div></td></tr>';
+	}
+
 	html_end_box();
+
+	$default   = (int) read_config_option('stream_down_timeout');
+	$default   = $default > 0 ? $default : 300;
+	$ds_counts = stream_devices_state_counts_sql($default);
+
+	if ($gone) {
+		stream_devices_gone($ds_counts, (int) $rows);
+
+		return;
+	}
 
 	/* form the 'where' clause for our main sql query */
 	$sql_where  = '';
 	$sql_params = array();
 	if (get_request_var('filter') != '') {
-		$sql_where    = 'WHERE (sh.host LIKE ? OR sh.class_names LIKE ?)';
+		$sql_where    = 'WHERE (sh.host LIKE ? OR sh.class_names LIKE ? OR h.description LIKE ?)';
+		$sql_params[] = '%' . get_request_var('filter') . '%';
 		$sql_params[] = '%' . get_request_var('filter') . '%';
 		$sql_params[] = '%' . get_request_var('filter') . '%';
 	}
@@ -462,9 +511,14 @@ function stream_metrics() {
 		$sql_params[] = get_request_var('host');
 	}
 
+	// The stored class list can be cut short, so the class is looked for in the latest values
 	if (get_request_var('class') != '-1' && get_request_var('class') != '') {
-		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' sh.class_names LIKE ?';
-		$sql_params[] = '%' . get_request_var('class') . '%';
+		$sql_where .= ($sql_where != '' ? ' AND ':'WHERE ') . ' EXISTS (SELECT 1
+			FROM stream_metrics_last AS smc
+			WHERE smc.provider_id = sh.provider_id
+			AND smc.host = sh.host
+			AND smc.class = ?)';
+		$sql_params[] = get_request_var('class');
 	}
 
 	if (get_request_var('collector') == 'attention') {
@@ -495,6 +549,8 @@ function stream_metrics() {
 		FROM stream_hosts AS sh
 		LEFT JOIN stream_receivers AS sr
 		ON sr.id = sh.receiver_id
+		LEFT JOIN host AS h
+		ON h.id = sh.host_id
 		LEFT JOIN stream_collector_state AS scs
 		ON scs.host_id = sh.host_id
 		LEFT JOIN stream_host_links AS l
@@ -513,7 +569,8 @@ function stream_metrics() {
 		IFNULL(h.availability_method, 0) AS availability_method, IFNULL(h.stream_timeout, 0) AS device_timeout,
 		" . (stream_availability_supported() ? 'IFNULL(h.stream_availability, 0)' : '0') . " AS stream_availability,
 		IFNULL(h.poller_id, 0) AS device_poller_id, TIMESTAMPDIFF(SECOND, sh.last_received, NOW()) AS received_age,
-		IFNULL(l.source, '') AS link_source, IFNULL(l.detail, '') AS link_detail, IFNULL(nt.no_template, 0) AS no_template, IFNULL(nt.ignored, 0) AS ignored
+		IFNULL(l.source, '') AS link_source, IFNULL(l.detail, '') AS link_detail, IFNULL(nt.no_template, 0) AS no_template, IFNULL(nt.ignored, 0) AS ignored,
+		IFNULL(h.description, '') AS description, IFNULL(h.status, 0) AS device_status, IFNULL(dsc.ds_active, 0) AS ds_active, IFNULL(dsc.ds_silent, 0) AS ds_silent, IFNULL(dsc.ds_orphaned, 0) AS ds_orphaned
 		FROM stream_hosts sh
 		LEFT JOIN stream_receivers AS sr
 		ON sr.id = sh.receiver_id
@@ -547,6 +604,9 @@ function stream_metrics() {
 		) AS nt
 		ON nt.provider_id = sh.provider_id
 		AND nt.host = sh.host
+		LEFT JOIN ($ds_counts) AS dsc
+		ON dsc.host_id = sh.host_id
+		AND sh.host_id > 0
 		$sql_where
 		$sql_order
 		$sql_limit",
@@ -560,13 +620,7 @@ function stream_metrics() {
 			'display' => __('Device (hostname)', 'stream'),
 			'align'   => 'left',
 			'sort'    => 'ASC',
-			'tip'     => __('The hostname of this Device.', 'stream')
-		),
-		'receiver_name' => array(
-			'display' => __('Receiver Name', 'stream'),
-			'align'   => 'left',
-			'sort'    => 'ASC',
-			'tip'     => __('The name of this Stream Receiver.', 'stream')
+			'tip'     => __('The hostname of this Device.  Click it for the sender\'s Device Metrics, or anywhere else on the row for its details.', 'stream')
 		),
 		'poller_name' => array(
 			'display' => __('Received By', 'stream'),
@@ -616,11 +670,23 @@ function stream_metrics() {
 			'sort'    => 'DESC',
 			'tip'     => __('The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists.', 'stream')
 		),
-		'class_names' => array(
-			'display' => __('Class Names', 'stream'),
+		'ds_active' => array(
+			'display' => __('Active', 'stream'),
 			'align'   => 'right',
-			'sort'    => 'ASC',
-			'tip'     => __('The Class Names being fed to the Receiver.', 'stream')
+			'sort'    => 'DESC',
+			'tip'     => __('The Device\'s Stream data sources that are receiving values.', 'stream')
+		),
+		'ds_silent' => array(
+			'display' => __('Silent', 'stream'),
+			'align'   => 'right',
+			'sort'    => 'DESC',
+			'tip'     => __('The Device\'s Stream data sources that receive no values because its sender stopped reporting, or that are down with their Device.', 'stream')
+		),
+		'ds_orphaned' => array(
+			'display' => __('Orphaned', 'stream'),
+			'align'   => 'right',
+			'sort'    => 'DESC',
+			'tip'     => __('The Device\'s Stream data sources that receive no values while its sender still reports, as when the sender stopped sending their class or instance.  Remove them on Data Streams > Data Sources.', 'stream')
 		),
 		'last_observed' => array(
 			'display' => __('Last Observed', 'stream'),
@@ -629,9 +695,9 @@ function stream_metrics() {
 			'tip'     => __('The last time this Stream Provider inserted records into Cacti.', 'stream')
 		),
 		'nosort' => array(
-			'display' => __('Link', 'stream'),
+			'display' => __('Actions', 'stream'),
 			'align'   => 'right',
-			'tip'     => __('Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it.', 'stream')
+			'tip'     => __('Manage the Device\'s classes and parts, or link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it.', 'stream')
 		)
 	);
 
@@ -650,19 +716,17 @@ function stream_metrics() {
 		foreach ($hosts as $h) {
 			form_alternate_row('line' . $id, false);
 
-			$h['class_names'] = implode(', ', array_values((array) json_decode((string) $h['class_names'], true)));
-			$h['host_tags']   = implode(', ', array_values((array) json_decode((string) $h['host_tags'], true)));
+			$h['host_tags'] = implode(', ', array_values((array) json_decode((string) $h['host_tags'], true)));
 
 			if ($h['host_id'] == 0) {
 				$class = 'deviceRecovering';
-				$tip = __('Device is not already in Cacti', 'stream');
+				$tip   = __('Device is not already in Cacti', 'stream');
 			} else {
 				$class = 'deviceUp';
-				$tip = __('Device is already in Cacti', 'stream');
+				$tip   = __('Device is already in Cacti', 'stream');
 			}
 
-			form_selectable_cell(filter_value($h['host'], get_request_var('filter')), $id, '', $class);
-			form_selectable_cell(filter_value($h['receiver_name'], get_request_var('filter'), 'stream_receivers.php?action=edit&id=' . $h['receiver_id']), $id);
+			form_selectable_cell(stream_device_host_cell($h), $id, '', $class, $tip);
 			form_selectable_cell(html_escape($h['poller_name'] ?? ''), $id);
 
 			if ($h['host_id'] == 0 && $h['link_source'] == 'ambiguous') {
@@ -741,7 +805,9 @@ function stream_metrics() {
 			} else {
 				form_selectable_cell($h['metrics'], $id, '', 'right');
 			}
-			form_selectable_ecell($h['class_names'], $id, '', 'white-space:pre-wrap;text-align:right');
+			form_selectable_cell(stream_device_state_link($h, 'receiving', (int) $h['ds_active']), $id, '', 'right');
+			form_selectable_cell(stream_device_state_link($h, 'silent', (int) $h['ds_silent']), $id, '', 'right');
+			form_selectable_cell(stream_device_state_link($h, 'orphaned', (int) $h['ds_orphaned']), $id, '', 'right');
 			form_selectable_cell($h['last_observed'], $id, '', 'right');
 
 			$url = 'stream_devices.php?sender=' . urlencode($h['host']);
@@ -750,6 +816,10 @@ function stream_metrics() {
 				$links = "<a class='pic' href='" . html_escape($url . '&action=unlink') . "' title='" . __esc('Detach from its Device', 'stream') . "'><i class='fa fa-unlink'></i></a>";
 			} else {
 				$links = "<a class='pic' href='" . html_escape($url . '&action=link') . "' title='" . __esc('Link to an existing Device', 'stream') . "'><i class='fa fa-link'></i></a>";
+			}
+
+			if ($h['host_id'] > 0) {
+				$links = "<a class='pic' href='" . html_escape('stream_devices.php?action=edit&host_id=' . (int) $h['host_id']) . "' title='" . __esc('Manage the Device\'s classes and parts', 'stream') . "'><i class='fa fa-cog'></i></a> " . $links;
 			}
 
 			form_selectable_cell($links, $id, '', 'right');
@@ -767,5 +837,747 @@ function stream_metrics() {
 	if (cacti_sizeof($hosts)) {
 		print $nav;
 	}
+
+	stream_device_flyout();
+}
+
+/**
+ * The hostname cell of a Devices row: a link to the sender's Device Metrics,
+ * the Device's description, and the keys the details flyout loads it by.
+ *
+ * @param array $h The row: host, provider_id, host_id and description.
+ *
+ * @return string The cell HTML.
+ */
+function stream_device_host_cell(array $h): string {
+	$open = array('sender' => (string) $h['host'], 'provider_id' => (int) $h['provider_id'], 'host_id' => (int) $h['host_id']);
+	$url  = 'stream_metrics.php?header=false&host=' . urlencode((string) $h['host']) . '&receiver=-1&class=-1&field=-1&provider=-1&template=all&filter=';
+	$desc = (string) ($h['description'] ?? '');
+
+	return "<a class='linkEditMain streamDeviceLink' href='" . html_escape($url) . "' title='" . __esc('View the sender\'s Device Metrics', 'stream') . "'>" . filter_value((string) $h['host'], get_request_var('filter')) . '</a>'
+		. ($desc != '' && $desc != $h['host'] ? " <span class='streamDeviceDesc'>(" . html_escape($desc) . ')</span>' : '')
+		. "<span class='streamDeviceOpen' hidden data-device='" . html_escape((string) json_encode($open)) . "'></span>";
+}
+
+/**
+ * A count of a Device's data sources in a state, linked to Data Streams >
+ * Data Sources showing them.  A Stream Device whose sender stopped is down,
+ * so its silent data sources are listed there as Device Down.
+ *
+ * @param array  $h     The row: host_id and device_status.
+ * @param string $state 'receiving', 'silent' or 'orphaned'.
+ * @param int    $count The count.
+ *
+ * @return string The cell HTML.
+ */
+function stream_device_state_link(array $h, string $state, int $count): string {
+	if ($count <= 0 || (int) $h['host_id'] <= 0) {
+		return (string) max(0, $count);
+	}
+
+	$filter = $state == 'silent' && (int) ($h['device_status'] ?? 0) == HOST_DOWN ? 'device_down' : $state;
+	$url    = 'stream_data_sources.php?header=false&host_id=' . (int) $h['host_id'] . '&state=' . $filter . '&age=any&filter=';
+
+	return "<a class='linkEditMain" . ($state != 'receiving' ? ' streamStaleCount' : '') . "' href='" . html_escape($url) . "'>" . number_format_i18n($count) . '</a>';
+}
+
+/**
+ * The SQL of each Device's Stream data sources by state: ds_active,
+ * ds_silent (silent, or down with a Stream Device whose sender stopped) and
+ * ds_orphaned.
+ *
+ * @param int $default The Stream Device Down Timeout setting, in seconds.
+ *
+ * @return string The SQL, grouped by host_id.
+ */
+function stream_devices_state_counts_sql(int $default): string {
+	return "SELECT st.host_id,
+			SUM(st.state = 'receiving') AS ds_active,
+			SUM(st.state IN ('silent', 'device_down')) AS ds_silent,
+			SUM(st.state = 'orphaned') AS ds_orphaned,
+			COUNT(*) AS ds_total
+		FROM (
+			SELECT dl.host_id, " . stream_data_source_state_sql($default) . " AS state
+			FROM data_local AS dl
+			INNER JOIN data_template_data AS dtd
+			ON dtd.local_data_id = dl.id
+			INNER JOIN host AS h
+			ON h.id = dl.host_id
+			LEFT JOIN stream_data_source_status AS s
+			ON s.local_data_id = dl.id
+			WHERE dtd.data_input_id IN (" . stream_data_source_inputs() . ')
+		) AS st
+		GROUP BY st.host_id';
+}
+
+/**
+ * The FROM and WHERE of the Devices that have Stream data sources but no
+ * sender that reports, as senders silent for a week are pruned.
+ *
+ * @return string The SQL.
+ */
+function stream_devices_gone_sql(): string {
+	return 'FROM host AS h
+		INNER JOIN data_local AS dl
+		ON dl.host_id = h.id
+		INNER JOIN data_template_data AS dtd
+		ON dtd.local_data_id = dl.id
+		LEFT JOIN stream_data_source_status AS s
+		ON s.local_data_id = dl.id
+		LEFT JOIN poller AS p
+		ON p.id = h.poller_id
+		WHERE dtd.data_input_id IN (' . stream_data_source_inputs() . ')
+		AND h.deleted = ""
+		AND NOT EXISTS (SELECT 1
+			FROM stream_hosts AS sx
+			WHERE sx.host_id = h.id)';
+}
+
+/**
+ * The number of Devices with Stream data sources but no sender.
+ *
+ * @return int The number.
+ */
+function stream_devices_gone_count(): int {
+	return (int) db_fetch_cell('SELECT COUNT(DISTINCT h.id) ' . stream_devices_gone_sql());
+}
+
+/**
+ * Lists the Devices that have Stream data sources but no sender that
+ * reports, so their data sources can be found and removed.
+ *
+ * @param string $ds_counts The SQL of stream_devices_state_counts_sql().
+ * @param int    $rows      Rows per page.
+ *
+ * @return void
+ */
+function stream_devices_gone(string $ds_counts, int $rows): void {
+	global $config;
+
+	$sql_where  = '';
+	$sql_params = array();
+
+	if (get_request_var('filter') != '') {
+		$sql_where    = ' AND (h.hostname LIKE ? OR h.description LIKE ?)';
+		$sql_params[] = '%' . get_request_var('filter') . '%';
+		$sql_params[] = '%' . get_request_var('filter') . '%';
+	}
+
+	$total_rows = (int) db_fetch_cell_prepared('SELECT COUNT(DISTINCT h.id) ' . stream_devices_gone_sql() . $sql_where, $sql_params);
+
+	$display_text = array(
+		'host'               => array('display' => __('Device (hostname)', 'stream'), 'align' => 'left', 'sort' => 'ASC', 'tip' => __('Click the hostname for the Device\'s Stream data sources, or anywhere else on the row for its details.', 'stream')),
+		'description'        => array('display' => __('Description', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'availability'       => array('display' => __('Type', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'device_poller_name' => array('display' => __('Data Collector', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'host_id'            => array('display' => __('ID', 'stream'), 'align' => 'left', 'sort' => 'DESC'),
+		'ds_total'           => array('display' => __('Data Sources', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'ds_active'          => array('display' => __('Active', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'ds_silent'          => array('display' => __('Silent', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'ds_orphaned'        => array('display' => __('Orphaned', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'last_observed'      => array('display' => __('Last Received', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'nosort'             => array('display' => __('Actions', 'stream'), 'align' => 'right'),
+	);
+
+	$sort = get_request_var('sort_column');
+	$sort = isset($display_text[$sort]) && $sort != 'nosort' ? $sort : 'host';
+	$dir  = get_request_var('sort_direction') == 'DESC' ? 'DESC' : 'ASC';
+	$page = max(1, (int) get_request_var('page'));
+
+	$devices = db_fetch_assoc_prepared('SELECT g.*, IFNULL(dsc.ds_active, 0) AS ds_active, IFNULL(dsc.ds_silent, 0) AS ds_silent, IFNULL(dsc.ds_orphaned, 0) AS ds_orphaned
+		FROM (
+			SELECT h.id AS host_id, h.hostname AS host, h.description, h.status AS device_status, p.name AS device_poller_name,
+				IF(h.availability_method = ' . AVAIL_STREAM . ', 0, 1) AS availability, COUNT(*) AS ds_total, MAX(s.last_received) AS last_observed
+			' . stream_devices_gone_sql() . $sql_where . '
+			GROUP BY h.id, h.hostname, h.description, h.status, p.name, h.availability_method
+		) AS g
+		LEFT JOIN (' . $ds_counts . ') AS dsc
+		ON dsc.host_id = g.host_id
+		ORDER BY ' . $sort . ' ' . $dir . ', g.host
+		LIMIT ' . ($rows * ($page - 1)) . ', ' . $rows,
+		$sql_params) ?: array();
+
+	$colspan = cacti_sizeof($display_text);
+	$nav     = html_nav_bar('stream_devices.php?collector=gone&filter=' . get_request_var('filter'), MAX_DISPLAY_PAGES, $page, $rows, $total_rows, $colspan, __('Devices', 'stream'), 'page', 'main');
+
+	print $nav;
+
+	html_start_box('', '100%', '', '3', 'center', '');
+
+	html_header_sort($display_text, get_request_var('sort_column'), get_request_var('sort_direction'), false);
+
+	$id = 0;
+
+	foreach ($devices as $d) {
+		form_alternate_row('line' . $id, false);
+
+		$open = array('sender' => '', 'provider_id' => 0, 'host_id' => (int) $d['host_id']);
+		$url  = 'stream_data_sources.php?header=false&host_id=' . (int) $d['host_id'] . '&state=all&age=any&filter=';
+
+		form_selectable_cell("<a class='linkEditMain' href='" . html_escape($url) . "' title='" . __esc('View the Device\'s Stream Data Sources', 'stream') . "'>" . filter_value((string) $d['host'], get_request_var('filter')) . '</a>'
+			. "<span class='streamDeviceOpen' hidden data-device='" . html_escape((string) json_encode($open)) . "'></span>", $id, '', 'deviceRecovering', __('No sender has reported for this Device in a week', 'stream'));
+		form_selectable_cell(filter_value((string) $d['description'], get_request_var('filter')), $id);
+		form_selectable_cell($d['availability'] ? __('Polled Device with Stream Data', 'stream') : __('Stream Device', 'stream'), $id);
+		form_selectable_cell(html_escape((string) $d['device_poller_name']), $id);
+		form_selectable_cell((int) $d['host_id'], $id);
+		form_selectable_cell(number_format_i18n((int) $d['ds_total']), $id, '', 'right');
+		form_selectable_cell(stream_device_state_link($d, 'receiving', (int) $d['ds_active']), $id, '', 'right');
+		form_selectable_cell(stream_device_state_link($d, 'silent', (int) $d['ds_silent']), $id, '', 'right');
+		form_selectable_cell(stream_device_state_link($d, 'orphaned', (int) $d['ds_orphaned']), $id, '', 'right');
+		form_selectable_cell($d['last_observed'] !== null ? html_escape((string) $d['last_observed']) : __('Never', 'stream'), $id, '', 'right');
+		form_selectable_cell("<a class='pic' href='" . html_escape('stream_devices.php?action=edit&host_id=' . (int) $d['host_id']) . "' title='" . __esc('Manage the Device\'s classes and parts', 'stream') . "'><i class='fa fa-cog'></i></a>", $id, '', 'right');
+		form_end_row();
+
+		$id++;
+	}
+
+	if (!cacti_sizeof($devices)) {
+		print "<tr class='tableRow'><td colspan='$colspan'><em>" . __('No Devices with Stream Data Sources lack a sender', 'stream') . '</em></td></tr>';
+	}
+
+	html_end_box(false);
+
+	if (cacti_sizeof($devices)) {
+		print $nav;
+	}
+
+	stream_device_flyout();
+}
+
+/**
+ * The details flyout of the Devices page, modelled on Syslog's message
+ * details: a panel at the right edge that a click on a row fills from
+ * stream_devices.php?action=details.
+ *
+ * @return void
+ */
+function stream_device_flyout(): void {
+	global $config;
+
+	$js = $config['base_path'] . '/plugins/stream/js/stream_devices.js';
+
+	?>
+	<aside id='stream_device_details' class='streamFlyout' hidden role='dialog' aria-modal='false' aria-labelledby='stream_details_title' tabindex='-1' data-loading='<?php print __esc('Loading the Device details…', 'stream');?>' data-error='<?php print __esc('The Device details could not be loaded.', 'stream');?>'>
+		<header class='streamFlyoutHead'><i class='fa fa-server' aria-hidden='true'></i><div class='streamFlyoutTitle'><h3 id='stream_details_title'><?php print __esc('Device details', 'stream');?></h3><span id='stream_details_subtitle'></span></div><button type='button' id='stream_details_close' aria-label='<?php print __esc('Close the Device details', 'stream');?>'>×</button></header>
+		<div id='stream_details_body' aria-live='polite'></div>
+	</aside>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce();?> src='<?php print html_escape($config['url_path'] . 'plugins/stream/js/stream_devices.js?v=' . (file_exists($js) ? filemtime($js) : 0));?>'></script>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce();?>>initStreamDeviceDetails();</script>
+	<?php
+}
+
+/**
+ * The URL of Data Streams > Data Sources for a Device's data sources in a state.
+ *
+ * @param int    $host_id The Device.
+ * @param string $state   The state, or 'all'.
+ *
+ * @return string The URL.
+ */
+function stream_device_ds_url(int $host_id, string $state): string {
+	return 'stream_data_sources.php?header=false&host_id=' . $host_id . '&state=' . $state . '&age=any&filter=';
+}
+
+/**
+ * Answers the details flyout: what a sender and its Device report and hold,
+ * as JSON sections the flyout renders as text.  Sender names, classes and
+ * tags come from senders, so the flyout never inserts them as HTML.
+ *
+ * @return void
+ */
+function stream_device_details_json(): void {
+	global $config;
+
+	$sender      = (string) get_nfilter_request_var('sender');
+	$provider_id = (int) get_filter_request_var('provider_id');
+	$host_id     = (int) get_filter_request_var('host_id');
+	$sh          = array();
+
+	header('Content-Type: application/json; charset=utf-8');
+
+	if ($sender != '') {
+		$sh = db_fetch_row_prepared('SELECT sh.*, sr.name AS receiver_name, sp.provider, p.name AS poller_name,
+			TIMESTAMPDIFF(SECOND, sh.last_received, NOW()) AS received_age
+			FROM stream_hosts AS sh
+			LEFT JOIN stream_receivers AS sr
+			ON sr.id = sh.receiver_id
+			LEFT JOIN stream_providers AS sp
+			ON sp.id = sh.provider_id
+			LEFT JOIN poller AS p
+			ON p.id = sh.poller_id
+			WHERE sh.host = ?
+			AND sh.provider_id = ?',
+			array($sender, $provider_id)) ?: array();
+
+		if (cacti_sizeof($sh)) {
+			$host_id = (int) $sh['host_id'];
+		}
+	}
+
+	if ($host_id > 0 && function_exists('is_device_allowed') && !is_device_allowed($host_id)) {
+		print json_encode(array('error' => __('You do not have access to this Device.', 'stream')));
+
+		return;
+	}
+
+	$device = $host_id > 0 ? db_fetch_row_prepared('SELECT h.id, h.description, h.hostname, h.availability_method, h.status, h.disabled,
+		ht.name AS template, p.name AS poller_name
+		FROM host AS h
+		LEFT JOIN host_template AS ht
+		ON ht.id = h.host_template_id
+		LEFT JOIN poller AS p
+		ON p.id = h.poller_id
+		WHERE h.id = ?
+		AND h.deleted = ""',
+		array($host_id)) : array();
+
+	$device = is_array($device) ? $device : array();
+
+	if (!cacti_sizeof($sh) && !cacti_sizeof($device)) {
+		print json_encode(array('error' => __('The sender or Device no longer exists.', 'stream')));
+
+		return;
+	}
+
+	$statuses = array(HOST_UNKNOWN => __('Unknown', 'stream'), HOST_DOWN => __('Down', 'stream'), HOST_RECOVERING => __('Recovering', 'stream'), HOST_UP => __('Up', 'stream'));
+	$general  = array();
+
+	if (cacti_sizeof($sh)) {
+		$general[] = array(__('Sender', 'stream'), (string) $sh['host']);
+		$general[] = array(__('Provider', 'stream'), (string) $sh['provider']);
+		$general[] = array(__('Receiver', 'stream'), (string) $sh['receiver_name']);
+		$general[] = array(__('Received By', 'stream'), (string) $sh['poller_name']);
+
+		if ($sh['address'] != '') {
+			$general[] = array(__('Address', 'stream'), (string) $sh['address']);
+		}
+
+		$general[] = array(__('Last Received', 'stream'), $sh['received_age'] !== null ? __('%s (%s ago)', $sh['last_received'], stream_collector_duration(max(0, (int) $sh['received_age'])), 'stream') : '');
+	}
+
+	if (cacti_sizeof($device)) {
+		$general[] = array(__('Device', 'stream'), (string) $device['description']);
+		$general[] = array(__('Hostname', 'stream'), (string) $device['hostname']);
+		$general[] = array(__('Device ID', 'stream'), (string) $device['id']);
+		$general[] = array(__('Device Template', 'stream'), (string) $device['template']);
+		$general[] = array(__('Type', 'stream'), (int) $device['availability_method'] == AVAIL_STREAM ? __('Stream Device', 'stream') : __('Polled Device with Stream Data', 'stream'));
+		$general[] = array(__('Data Collector', 'stream'), (string) $device['poller_name']);
+		$general[] = array(__('Status', 'stream'), $device['disabled'] == 'on' ? __('Disabled', 'stream') : ($statuses[(int) $device['status']] ?? ''));
+	} else {
+		$general[] = array(__('Device', 'stream'), __('None yet', 'stream'));
+	}
+
+	$sections = array(array('title' => __('General', 'stream'), 'kind' => 'dl', 'items' => $general));
+
+	if (cacti_sizeof($device)) {
+		$default = (int) read_config_option('stream_down_timeout');
+		$default = $default > 0 ? $default : 300;
+		$counts  = array_rekey(db_fetch_assoc_prepared('SELECT ' . stream_data_source_state_sql($default) . ' AS state, COUNT(*) AS total
+			FROM data_local AS dl
+			INNER JOIN data_template_data AS dtd
+			ON dtd.local_data_id = dl.id
+			INNER JOIN host AS h
+			ON h.id = dl.host_id
+			LEFT JOIN stream_data_source_status AS s
+			ON s.local_data_id = dl.id
+			WHERE dl.host_id = ?
+			AND dtd.data_input_id IN (' . stream_data_source_inputs() . ')
+			GROUP BY 1',
+			array($host_id)) ?: array(), 'state', 'total');
+
+		$labels = array(
+			'receiving'       => array(__('Receiving', 'stream'), 'up'),
+			'orphaned'        => array(__('Orphaned', 'stream'), 'warn'),
+			'silent'          => array(__('Silent', 'stream'), 'down'),
+			'never'           => array(__('Never Received', 'stream'), 'warn'),
+			'device_down'     => array(__('Device Down', 'stream'), 'down'),
+			'device_disabled' => array(__('Device Disabled', 'stream'), 'none'),
+		);
+		$states = array();
+
+		foreach ($labels as $state => $info) {
+			if (!empty($counts[$state])) {
+				$states[] = array('label' => $info[0], 'count' => number_format_i18n((int) $counts[$state]), 'severity' => $info[1], 'href' => stream_device_ds_url($host_id, $state));
+			}
+		}
+
+		$parts = stream_device_parts($host_id);
+		$note  = cacti_sizeof($parts) ? __('Stream: %s Graphs, %s Data Sources, %s Data Queries.', number_format_i18n(cacti_sizeof($parts['parts']['stream']['graphs'])), number_format_i18n(cacti_sizeof($parts['parts']['stream']['data_sources'])), number_format_i18n(cacti_sizeof($parts['parts']['stream']['queries'])), 'stream') : '';
+
+		if (cacti_sizeof($parts) && !$parts['stream']) {
+			$note .= ' ' . __('Polled: %s Graphs, %s Data Sources, %s Data Queries.', number_format_i18n(cacti_sizeof($parts['parts']['polled']['graphs'])), number_format_i18n(cacti_sizeof($parts['parts']['polled']['data_sources'])), number_format_i18n(cacti_sizeof($parts['parts']['polled']['queries'])), 'stream');
+		}
+
+		$sections[] = array('title' => __('Data Sources', 'stream'), 'kind' => 'states', 'items' => $states, 'empty' => __('The Device has no Stream Data Sources.', 'stream'), 'note' => trim($note));
+	}
+
+	$rows = array();
+	$base = cacti_sizeof($sh) ? 'stream_metrics.php?header=false&host=' . urlencode((string) $sh['host']) . '&receiver=-1&field=-1&provider=-1&template=all&filter=&class=' : '';
+
+	if (cacti_sizeof($device)) {
+		foreach (stream_device_class_rows($host_id) as $class => $info) {
+			$state  = $info['enabled'] == 1 ? array(__('Enabled', 'stream'), 'up') : ($info['enabled'] == 0 ? array(__('Disabled', 'stream'), 'none') : array(__('Not Seen Yet', 'stream'), 'warn'));
+			$rows[] = array(
+				array('text' => (string) $class, 'href' => $base != '' && $info['metrics'] > 0 ? $base . urlencode((string) $class) : ''),
+				array('text' => $state[0], 'badge' => $state[1]),
+				number_format_i18n($info['metrics']),
+				number_format_i18n($info['data_sources']),
+				number_format_i18n($info['graphs']),
+			);
+		}
+	} else {
+		foreach (db_fetch_assoc_prepared('SELECT class, COUNT(*) AS metrics
+			FROM stream_metrics_last
+			WHERE host = ?
+			AND provider_id = ?
+			GROUP BY class
+			ORDER BY class',
+			array($sh['host'], $sh['provider_id'])) ?: array() as $row) {
+			$rows[] = array(array('text' => (string) $row['class'], 'href' => $base . urlencode((string) $row['class'])), array('text' => __('No Device', 'stream'), 'badge' => 'none'), number_format_i18n((int) $row['metrics']), '0', '0');
+		}
+	}
+
+	$sections[] = array(
+		'title'   => __('Classes', 'stream'),
+		'kind'    => 'table',
+		'headers' => array(__('Class', 'stream'), __('State', 'stream'), __('Metrics', 'stream'), __('Data Sources', 'stream'), __('Graphs', 'stream')),
+		'rows'    => $rows,
+		'empty'   => __('No classes reported.', 'stream'),
+	);
+
+	$actions = array();
+
+	if (cacti_sizeof($sh)) {
+		$actions[] = array('label' => __('Device Metrics', 'stream'), 'href' => 'stream_metrics.php?header=false&host=' . urlencode((string) $sh['host']) . '&receiver=-1&class=-1&field=-1&provider=-1&template=all&filter=');
+	}
+
+	if (cacti_sizeof($device)) {
+		$actions[] = array('label' => __('Data Sources', 'stream'), 'href' => stream_device_ds_url($host_id, 'all'));
+
+		if (!empty($counts['orphaned'])) {
+			$actions[] = array('label' => __('Orphaned Data Sources', 'stream'), 'href' => stream_device_ds_url($host_id, 'orphaned'));
+		}
+
+		$actions[] = array('label' => __('Manage Classes and Parts', 'stream'), 'href' => 'stream_devices.php?header=false&action=edit&host_id=' . $host_id);
+		$actions[] = array('label' => __('Edit Device', 'stream'), 'href' => $config['url_path'] . 'host.php?header=false&action=edit&id=' . $host_id);
+	}
+
+	$sections[] = array('title' => __('Actions', 'stream'), 'kind' => 'actions', 'items' => $actions);
+
+	print json_encode(array(
+		'title'    => cacti_sizeof($device) ? (string) $device['description'] : (string) $sh['host'],
+		'subtitle' => implode(' · ', array_filter(array(cacti_sizeof($sh) ? (string) $sh['host'] : (string) ($device['hostname'] ?? ''), (string) ($sh['provider'] ?? ''), (string) ($sh['last_observed'] ?? '')))),
+		'sections' => $sections,
+	));
+}
+
+/**
+ * Data Streams > Devices > Manage: a Device's classes, which it collects,
+ * and the removal of its Stream part, its polled part or the whole Device.
+ *
+ * @return void
+ */
+function stream_device_edit(): void {
+	global $config;
+
+	$host_id = (int) get_filter_request_var('host_id');
+	$parts   = stream_device_parts($host_id);
+
+	if (!cacti_sizeof($parts) || (function_exists('is_device_allowed') && !is_device_allowed($host_id))) {
+		html_start_box(__('Stream Device', 'stream'), '100%', '', '3', 'center', '');
+		print "<tr><td><em>" . __('The Device no longer exists.', 'stream') . '</em></td></tr>';
+		html_end_box();
+
+		return;
+	}
+
+	$stream = $parts['parts']['stream'];
+	$polled = $parts['parts']['polled'];
+	$counts = function (array $part): string {
+		return __('%s Graphs, %s Data Sources, %s Data Queries', number_format_i18n(cacti_sizeof($part['graphs'])), number_format_i18n(cacti_sizeof($part['data_sources'])), number_format_i18n(cacti_sizeof($part['queries'])), 'stream');
+	};
+
+	html_start_box(__esc('Stream Device [edit: %s]', $parts['description'], 'stream'), '100%', '', '3', 'center', '');
+
+	$summary = array(
+		__('Device', 'stream')      => "<a class='linkEditMain' href='" . html_escape($config['url_path'] . 'host.php?action=edit&id=' . $host_id) . "'>" . html_escape($parts['description']) . '</a> (' . html_escape($parts['hostname']) . ')',
+		__('Type', 'stream')        => $parts['stream'] ? __('Stream Device', 'stream') : __('Polled Device with Stream Data', 'stream'),
+		__('Senders', 'stream')     => cacti_sizeof($parts['senders']) ? html_escape(implode(', ', $parts['senders'])) : __('None reporting', 'stream'),
+		__('Stream Part', 'stream') => $counts($stream) . " - <a class='linkEditMain' href='" . html_escape(stream_device_ds_url($host_id, 'all')) . "'>" . __('Data Sources', 'stream') . '</a>',
+	);
+
+	if (!$parts['stream']) {
+		$summary[__('Polled Part', 'stream')] = $counts($polled);
+	}
+
+	foreach ($summary as $label => $value) {
+		print "<tr class='even'><td style='width:15%;white-space:nowrap'><strong>" . html_escape($label) . "</strong></td><td>$value</td></tr>";
+	}
+
+	html_end_box();
+
+	$classes = stream_device_class_rows($host_id);
+
+	form_start('stream_devices.php', 'chk');
+
+	html_start_box(__('Classes', 'stream'), '100%', '', '3', 'center', '');
+
+	print "<tr class='even'><td colspan='8'>" . __('A class is a kind of metric a sender reports, such as cpu or mysql_perf_schema.  Enabled classes get their graphs and data sources with the next Stream poller cycle.  Disabling a class removes its graphs, data sources and the Stream Data Queries that only list it; its metrics still arrive and show on Data Streams > Device Metrics, but nothing is collected from them.  New classes take the state the Device Rule matching the Device\'s sender gives them, else the New Classes setting.', 'stream') . '</td></tr>';
+
+	html_header_checkbox(array(__('Class', 'stream'), __('State', 'stream'), __('Decided By', 'stream'), __('Metrics', 'stream'), __('Last Observed', 'stream'), __('Data Sources', 'stream'), __('Graphs', 'stream')), false);
+
+	$sources = array('discovered' => __('New Classes Setting', 'stream'), 'rule' => __('Device Rule', 'stream'), 'upgrade' => __('Upgrade', 'stream'), 'manual' => __('Administrator', 'stream'));
+
+	foreach ($classes as $class => $info) {
+		$id = bin2hex((string) $class);
+
+		form_alternate_row('line' . $id, true);
+		form_selectable_ecell((string) $class, $id);
+
+		if ($info['enabled'] == 1) {
+			form_selectable_cell(stream_status_pill(__('Enabled', 'stream'), 'deviceUp'), $id);
+		} elseif ($info['enabled'] == 0) {
+			form_selectable_cell(stream_status_pill(__('Disabled', 'stream'), 'deviceDisabled'), $id);
+		} else {
+			form_selectable_cell(stream_status_pill(__('Not Seen Yet', 'stream'), 'deviceRecovering', __('The Stream poller records the class with its next cycle.', 'stream')), $id);
+		}
+
+		form_selectable_cell(html_escape($sources[$info['source']] ?? ''), $id);
+		form_selectable_cell(number_format_i18n($info['metrics']), $id, '', 'right');
+		form_selectable_cell(html_escape((string) $info['last_observed']), $id, '', 'right');
+		form_selectable_cell(number_format_i18n($info['data_sources']), $id, '', 'right');
+		form_selectable_cell(number_format_i18n($info['graphs']), $id, '', 'right');
+		form_checkbox_cell((string) $class, $id);
+		form_end_row();
+	}
+
+	if (!cacti_sizeof($classes)) {
+		print "<tr class='tableRow'><td colspan='8'><em>" . __('The Device\'s senders have reported no classes.', 'stream') . '</em></td></tr>';
+	}
+
+	html_end_box(false);
+
+	form_hidden_box('host_id', $host_id, '');
+
+	draw_actions_dropdown(array(1 => __('Enable', 'stream'), 2 => __('Disable', 'stream')));
+
+	form_end();
+
+	html_start_box(__('Remove', 'stream'), '100%', '', '3', 'center', '');
+
+	$base    = 'stream_devices.php?action=manage&host_id=' . $host_id . '&part=';
+	$buttons = array();
+
+	if (!$parts['stream'] && (cacti_sizeof($stream['data_sources']) || cacti_sizeof($stream['queries']) || cacti_sizeof($parts['senders']))) {
+		$buttons[] = array(__('Remove Stream Part', 'stream'), $base . 'stream', __('Remove the Device\'s Stream graphs, data sources and data queries, and detach its senders.  The polled part keeps being polled.', 'stream'));
+	}
+
+	if (!$parts['stream'] && cacti_sizeof($parts['senders'])) {
+		$buttons[] = array(__('Remove Polled Part', 'stream'), $base . 'polled', __('Remove the graphs, data sources and data queries Cacti\'s poller collects.  The Device becomes a Stream Device that its senders keep feeding.', 'stream'));
+	}
+
+	$buttons[] = array(__('Delete Device', 'stream'), $base . 'device', __('Delete the Device with all its graphs and data sources.  With Device Automation on, a sender that still reports gets a Device again.', 'stream'));
+
+	foreach ($buttons as $button) {
+		print "<tr class='even'><td style='width:15%;white-space:nowrap'><a class='ui-button ui-corner-all ui-widget linkEditMain' href='" . html_escape($button[1]) . "'>" . html_escape($button[0]) . '</a></td><td>' . html_escape($button[2]) . '</td></tr>';
+	}
+
+	html_end_box();
+}
+
+/**
+ * Confirms and Enables or Disables the classes selected on the Manage page.
+ *
+ * @return void
+ */
+function stream_device_class_actions(): void {
+	$host_id = (int) get_filter_request_var('host_id');
+
+	get_filter_request_var('drp_action', FILTER_VALIDATE_REGEXP, array('options' => array('regexp' => '/^([0-9]+)$/')));
+
+	$action = (int) get_nfilter_request_var('drp_action');
+	$return = 'stream_devices.php?header=false&action=edit&host_id=' . $host_id;
+
+	if (($action != 1 && $action != 2) || (function_exists('is_device_allowed') && !is_device_allowed($host_id))) {
+		header('Location: ' . $return);
+
+		exit;
+	}
+
+	$known = stream_device_class_rows($host_id);
+
+	if (isset_request_var('selected_classes')) {
+		$posted  = json_decode((string) get_nfilter_request_var('selected_classes'), true);
+		$classes = array_values(array_filter(is_array($posted) ? $posted : array(), function ($class) use ($known) {
+			return is_string($class) && isset($known[$class]);
+		}));
+
+		$result = stream_classes_set($host_id, $classes, $action == 1);
+
+		if ($action == 1) {
+			raise_message('stream_classes', __('Enabled %s classes.  Their graphs and data sources are created with the next Stream poller cycle.', number_format_i18n($result['classes']), 'stream'), MESSAGE_LEVEL_INFO);
+		} else {
+			raise_message('stream_classes', __('Disabled %s classes, and removed %s Graphs, %s Data Sources and %s Data Queries.', number_format_i18n($result['classes']), number_format_i18n($result['graphs']), number_format_i18n($result['data_sources']), number_format_i18n($result['queries']), 'stream'), MESSAGE_LEVEL_INFO);
+		}
+
+		header('Location: ' . $return);
+
+		exit;
+	}
+
+	$classes = array();
+
+	foreach ($_POST as $var => $val) {
+		if (preg_match('/^chk_([0-9a-f]+)$/', $var, $matches) && strlen($matches[1]) % 2 == 0) {
+			$class = (string) hex2bin($matches[1]);
+
+			if (isset($known[$class])) {
+				$classes[] = $class;
+			}
+		}
+	}
+
+	if (!cacti_sizeof($classes)) {
+		raise_message(40);
+
+		header('Location: ' . $return);
+
+		exit;
+	}
+
+	$list   = '';
+	$graphs = 0;
+	$ds     = 0;
+
+	foreach ($classes as $class) {
+		$list   .= '<li>' . html_escape($class) . '</li>';
+		$graphs += $known[$class]['graphs'];
+		$ds     += $known[$class]['data_sources'];
+	}
+
+	$title = $action == 1 ? __('Enable Classes', 'stream') : __('Disable Classes', 'stream');
+
+	if ($action == 1) {
+		$prompt = __('Click \'Continue\' to Enable the following classes.  Their graphs and data sources are created with the next Stream poller cycle.', 'stream');
+	} else {
+		$prompt = __('Click \'Continue\' to Disable the following classes.  Their %s Graphs and %s Data Sources are removed, with the Stream Data Queries that only list them and their index cache.  Their metrics still arrive and show on Data Streams > Device Metrics, but nothing is collected from them.', number_format_i18n($graphs), number_format_i18n($ds), 'stream');
+	}
+
+	top_header();
+
+	form_start('stream_devices.php');
+
+	html_start_box($title, '60%', '', '3', 'center', '');
+
+	print "<tr>
+		<td class='textArea'>
+			<p>" . $prompt . "</p>
+			<div class='itemlist'><ul>$list</ul></div>
+		</td>
+	</tr>
+	<tr>
+		<td class='saveRow'>
+			<input type='hidden' name='action' value='actions'>
+			<input type='hidden' name='host_id' value='" . $host_id . "'>
+			<input type='hidden' name='selected_classes' value='" . html_escape((string) json_encode($classes)) . "'>
+			<input type='hidden' name='drp_action' value='" . $action . "'>
+			<input type='button' class='ui-button ui-corner-all ui-widget cactiReturnTo' value='" . __esc('Cancel') . "'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . html_escape($title) . "'>
+		</td>
+	</tr>";
+
+	html_end_box();
+
+	form_end();
+
+	bottom_footer();
+}
+
+/**
+ * Confirms and removes a Device's Stream part, its polled part or the whole
+ * Device.  The confirmation is a GET; the removal takes a POST, which
+ * Cacti's CSRF protection covers.
+ *
+ * @return void
+ */
+function stream_device_manage(): void {
+	$host_id = (int) get_filter_request_var('host_id');
+	$part    = (string) get_nfilter_request_var('part');
+	$parts   = stream_device_parts($host_id);
+	$return  = 'stream_devices.php?header=false&action=edit&host_id=' . $host_id;
+
+	$allowed = cacti_sizeof($parts) && (!function_exists('is_device_allowed') || is_device_allowed($host_id)) && (
+		$part == 'device'
+		|| ($part == 'stream' && !$parts['stream'])
+		|| ($part == 'polled' && !$parts['stream'] && cacti_sizeof($parts['senders']))
+	);
+
+	if (!$allowed) {
+		raise_message('stream_manage', __('That part of the Device cannot be removed.', 'stream'), MESSAGE_LEVEL_ERROR);
+
+		header('Location: ' . (cacti_sizeof($parts) ? $return : 'stream_devices.php?header=false'));
+
+		exit;
+	}
+
+	if (stream_request_is_post() && get_nfilter_request_var('confirm') == 'on') {
+		if ($part == 'device') {
+			stream_device_delete($host_id);
+
+			raise_message('stream_manage', __('Device %s deleted.', $parts['description'], 'stream'), MESSAGE_LEVEL_INFO);
+
+			header('Location: stream_devices.php?header=false');
+
+			exit;
+		}
+
+		$removed = $part == 'stream' ? stream_device_remove_stream($host_id) : stream_device_remove_polled($host_id);
+
+		raise_message('stream_manage', __('Removed %s Graphs, %s Data Sources and %s Data Queries.', number_format_i18n($removed['graphs']), number_format_i18n($removed['data_sources']), number_format_i18n($removed['queries']), 'stream'), MESSAGE_LEVEL_INFO);
+
+		header('Location: ' . $return);
+
+		exit;
+	}
+
+	$stream = $parts['parts']['stream'];
+	$polled = $parts['parts']['polled'];
+
+	if ($part == 'stream') {
+		$title  = __('Remove Stream Part', 'stream');
+		$prompt = __('Click \'Continue\' to remove the Stream part of %s: %s Graphs, %s Data Sources and %s Data Queries with their index cache, and its Stream Graph Templates.  Its senders (%s) are detached and never attached to it again; with Device Automation on, a sender that still reports gets a Stream Device of its own.  The polled part, %s Graphs and %s Data Sources, keeps being polled.', $parts['description'], number_format_i18n(cacti_sizeof($stream['graphs'])), number_format_i18n(cacti_sizeof($stream['data_sources'])), number_format_i18n(cacti_sizeof($stream['queries'])), implode(', ', $parts['senders']), number_format_i18n(cacti_sizeof($polled['graphs'])), number_format_i18n(cacti_sizeof($polled['data_sources'])), 'stream');
+	} elseif ($part == 'polled') {
+		$title  = __('Remove Polled Part', 'stream');
+		$prompt = __('Click \'Continue\' to remove the polled part of %s: %s Graphs, %s Data Sources and %s Data Queries that Cacti\'s poller collects, and its other Graph Templates.  The Device becomes a Stream Device, up while its senders (%s) report, and keeps its %s Stream Graphs and %s Stream Data Sources.', $parts['description'], number_format_i18n(cacti_sizeof($polled['graphs'])), number_format_i18n(cacti_sizeof($polled['data_sources'])), number_format_i18n(cacti_sizeof($polled['queries'])), implode(', ', $parts['senders']), number_format_i18n(cacti_sizeof($stream['graphs'])), number_format_i18n(cacti_sizeof($stream['data_sources'])), 'stream');
+	} else {
+		$title  = __('Delete Device', 'stream');
+		$prompt = __('Click \'Continue\' to delete %s with all its %s Graphs and %s Data Sources.  With Device Automation on, a sender that still reports gets a Device again.', $parts['description'], number_format_i18n(cacti_sizeof($stream['graphs']) + cacti_sizeof($polled['graphs'])), number_format_i18n(cacti_sizeof($stream['data_sources']) + cacti_sizeof($polled['data_sources'])), 'stream');
+	}
+
+	top_header();
+
+	form_start('stream_devices.php');
+
+	html_start_box($title, '60%', '', '3', 'center', '');
+
+	print "<tr>
+		<td class='textArea'>
+			<p>" . html_escape($prompt) . "</p>
+		</td>
+	</tr>
+	<tr>
+		<td class='saveRow'>
+			<input type='hidden' name='action' value='manage'>
+			<input type='hidden' name='host_id' value='" . $host_id . "'>
+			<input type='hidden' name='part' value='" . html_escape($part) . "'>
+			<input type='hidden' name='confirm' value='on'>
+			<input type='button' class='ui-button ui-corner-all ui-widget cactiReturnTo' value='" . __esc('Cancel') . "'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . html_escape($title) . "'>
+		</td>
+	</tr>";
+
+	html_end_box();
+
+	form_end();
+
+	bottom_footer();
 }
 

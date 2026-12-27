@@ -555,7 +555,8 @@ it('leaves Devices marked for deletion out of the status counts and the data sou
 	stream_dashboard_devices(0);
 	stream_dashboard_snapshot_build();
 
-	expect($queries)->toHaveCount(3);
+	// The Device status, the data source health and the stale data sources by age and by Device
+	expect($queries)->toHaveCount(5);
 
 	foreach ($queries as $sql) {
 		expect($sql)->toMatch('/h\.deleted = ["\']{2}/');

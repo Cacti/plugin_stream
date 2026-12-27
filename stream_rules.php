@@ -49,6 +49,9 @@ switch (get_request_var('action')) {
 
 		if (get_request_var('action') == 'save') {
 			rule_save();
+		} elseif (isset_request_var('rule_id')) {
+			// The Classes tab of a rule posts its own bulk actions
+			rule_class_actions();
 		} else {
 			rule_actions();
 		}
@@ -519,8 +522,419 @@ function rule_edit() {
 	<?php
 
 	if (cacti_sizeof($rule)) {
-		rule_preview($rule);
+		rule_tabs($rule);
 	}
+}
+
+/**
+ * The tabs below a saved rule: Classes, the default, which the rule Enables
+ * or Disables, and Matching Devices, the senders it matches.
+ *
+ * @param array $rule The rule.
+ *
+ * @return void
+ */
+function rule_tabs(array $rule) {
+	$tabs = array(
+		'classes' => __('Classes', 'stream'),
+		'devices' => __('Matching Devices', 'stream'),
+	);
+
+	$tab = get_nfilter_request_var('tab');
+	$tab = isset($tabs[$tab]) ? $tab : 'classes';
+
+	print "<div class='tabs streamRuleTabs'><nav><ul role='tablist'>";
+
+	foreach ($tabs as $key => $label) {
+		print "<li class='subTab'><a" . ($key == $tab ? " class='selected'" : '') . " href='" . html_escape('stream_rules.php?action=edit&id=' . (int) $rule['id'] . '&tab=' . $key) . "'>" . html_escape($label) . '</a></li>';
+	}
+
+	print '</ul></nav></div>';
+
+	?>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
+	$(function() {
+		$('.streamRuleTabs .subTab a').on('click', function(event) {
+			event.preventDefault();
+
+			var url = $(this).attr('href') + '&header=false';
+
+			if (typeof loadUrl == 'function') {
+				loadUrl({ url: url });
+			} else {
+				loadPageNoHeader(url);
+			}
+		});
+	});
+	</script>
+	<?php
+
+	if ($tab == 'devices') {
+		rule_preview($rule);
+	} else {
+		rule_classes($rule);
+	}
+}
+
+/**
+ * The reporting senders that a rule matches first, checked in its place in
+ * the rule order even while it is disabled.
+ *
+ * @param array  $rule   The rule.
+ * @param string $filter Senders whose name or address contains this, or ''.
+ *
+ * @return array matched (rows of provider_id, host, host_id, address and
+ *               tags), earlier (senders an earlier rule matches first),
+ *               rules (the rule order) and match_tags.
+ */
+function rule_matched_senders(array $rule, string $filter = ''): array {
+	// Check the rule in its place even when it is disabled
+	$rules = db_fetch_assoc_prepared('SELECT * FROM stream_device_rules WHERE enabled = "on" OR id = ? ORDER BY sequence, id', [$rule['id']]) ?: [];
+
+	foreach ($rules as &$r) {
+		$r['enabled'] = 'on';
+	}
+	unset($r);
+
+	// Matching only needs tags, or a resolved address, when a rule matches on one, so the shown page fetches its own otherwise
+	$match_tags    = false;
+	$match_address = false;
+
+	foreach ($rules as $r) {
+		$match_tags    = $match_tags || $r['tag_name'] != '';
+		$match_address = $match_address || $r['address_match'] != '';
+	}
+
+	$tags_sql = 'SELECT sml.tags
+		FROM stream_metrics_last AS sml
+		WHERE sml.host = sh.host
+		AND sml.provider_id = sh.provider_id
+		AND sml.tags != ""
+		ORDER BY sml.last_observed DESC
+		LIMIT 1';
+
+	$sql_where  = '';
+	$sql_params = array();
+
+	if ($filter != '') {
+		$sql_where    = 'WHERE (sh.host LIKE ? OR sh.address LIKE ?)';
+		$sql_params[] = '%' . $filter . '%';
+		$sql_params[] = '%' . $filter . '%';
+	}
+
+	$senders = db_fetch_assoc_prepared('SELECT sh.provider_id, sh.host, sh.host_id, sh.address,
+		' . ($match_tags ? "($tags_sql)" : "''") . " AS tags
+		FROM stream_hosts AS sh
+		$sql_where
+		ORDER BY sh.host, sh.provider_id",
+		$sql_params) ?: [];
+
+	$matched = array();
+	$earlier = 0;
+
+	foreach ($senders as $s) {
+		// MQTT and AMQP senders have no stored address, and resolving each by DNS is slow, so only a rule matching on addresses waits for it
+		$sender = stream_rule_sender($s, (string) $s['address'], $match_address);
+
+		if (stream_rule_matches($rule, $sender) === null) {
+			continue;
+		}
+
+		$match = stream_rule_find($rules, $sender);
+
+		if ((int) $match['rule']['id'] != (int) $rule['id']) {
+			$earlier++;
+
+			continue;
+		}
+
+		$matched[] = $s;
+	}
+
+	return array('matched' => $matched, 'earlier' => $earlier, 'rules' => $rules, 'match_tags' => $match_tags);
+}
+
+/**
+ * The classes a rule decides and those the senders it matches report.
+ *
+ * @param array $rule The rule.
+ *
+ * @return array classes (class => rule state 1, 0 or -1 for the New Classes
+ *               setting, senders, metrics, enabled and disabled Devices) and
+ *               host_ids (the matched senders' Devices).
+ */
+function rule_class_list(array $rule): array {
+	$matched  = rule_matched_senders($rule)['matched'];
+	$classes  = array();
+	$host_ids = array_values(array_unique(array_filter(array_map('intval', array_column($matched, 'host_id')))));
+	$pairs    = array();
+
+	foreach ($matched as $s) {
+		$pairs[$s['provider_id'] . '|' . $s['host']] = true;
+	}
+
+	$blank = array('rule' => -1, 'senders' => 0, 'metrics' => 0, 'enabled' => 0, 'disabled' => 0);
+
+	foreach (array_chunk(array_values(array_unique(array_column($matched, 'host'))), 500) as $chunk) {
+		foreach (db_fetch_assoc_prepared('SELECT provider_id, host, class, COUNT(*) AS metrics
+			FROM stream_metrics_last
+			WHERE host IN (' . implode(', ', array_fill(0, cacti_sizeof($chunk), '?')) . ')
+			GROUP BY provider_id, host, class',
+			$chunk) ?: array() as $row) {
+			if (!isset($pairs[$row['provider_id'] . '|' . $row['host']])) {
+				continue;
+			}
+
+			$classes[$row['class']] ??= $blank;
+			$classes[$row['class']]['senders']++;
+			$classes[$row['class']]['metrics'] += (int) $row['metrics'];
+		}
+	}
+
+	foreach (array_chunk($host_ids, 500) as $chunk) {
+		foreach (db_fetch_assoc('SELECT class, SUM(enabled = 1) AS enabled, SUM(enabled = 0) AS disabled
+			FROM stream_device_classes
+			WHERE host_id IN (' . implode(', ', $chunk) . ')
+			GROUP BY class') ?: array() as $row) {
+			$classes[$row['class']] ??= $blank;
+			$classes[$row['class']]['enabled']  += (int) $row['enabled'];
+			$classes[$row['class']]['disabled'] += (int) $row['disabled'];
+		}
+	}
+
+	foreach (db_fetch_assoc_prepared('SELECT class, enabled
+		FROM stream_rule_classes
+		WHERE rule_id = ?',
+		array($rule['id'])) ?: array() as $row) {
+		$classes[$row['class']] ??= $blank;
+		$classes[$row['class']]['rule'] = (int) $row['enabled'];
+	}
+
+	ksort($classes, SORT_NATURAL | SORT_FLAG_CASE);
+
+	return array('classes' => $classes, 'host_ids' => $host_ids);
+}
+
+/**
+ * The Classes tab of a rule: which classes Devices of the senders it
+ * matches collect when first seen, and the classes those Devices have now.
+ *
+ * @param array $rule The rule.
+ *
+ * @return void
+ */
+function rule_classes(array $rule) {
+	$list    = rule_class_list($rule);
+	$default = stream_class_default_enabled() ? __('Enabled (New Classes setting)', 'stream') : __('Disabled (New Classes setting)', 'stream');
+
+	form_start('stream_rules.php', 'chk');
+
+	html_start_box(__('Classes of the Devices This Rule Matches', 'stream'), '100%', '', '3', 'center', '');
+
+	print "<tr class='even'><td colspan='7'>" . __('A class first seen on a Device whose sender this rule matches is Enabled or Disabled as set here, else as the New Classes setting says.  Enabling or Disabling for the matching Devices also changes the classes those %s Devices already have; Disabling removes their graphs and data sources.', number_format_i18n(cacti_sizeof($list['host_ids'])), 'stream') . '</td></tr>';
+
+	html_header_checkbox(array(__('Class', 'stream'), __('New Devices', 'stream'), __('Senders', 'stream'), __('Metrics', 'stream'), __('Devices Enabled', 'stream'), __('Devices Disabled', 'stream')), false);
+
+	foreach ($list['classes'] as $class => $info) {
+		$id = bin2hex((string) $class);
+
+		form_alternate_row('line' . $id, true);
+		form_selectable_ecell((string) $class, $id);
+
+		if ($info['rule'] == 1) {
+			form_selectable_cell(stream_status_pill(__('Enabled', 'stream'), 'deviceUp'), $id);
+		} elseif ($info['rule'] == 0) {
+			form_selectable_cell(stream_status_pill(__('Disabled', 'stream'), 'deviceDisabled'), $id);
+		} else {
+			form_selectable_cell(html_escape($default), $id);
+		}
+
+		form_selectable_cell(number_format_i18n($info['senders']), $id, '', 'right');
+		form_selectable_cell(number_format_i18n($info['metrics']), $id, '', 'right');
+		form_selectable_cell(number_format_i18n($info['enabled']), $id, '', 'right');
+		form_selectable_cell(number_format_i18n($info['disabled']), $id, '', 'right');
+		form_checkbox_cell((string) $class, $id);
+		form_end_row();
+	}
+
+	if (!cacti_sizeof($list['classes'])) {
+		print "<tr class='tableRow'><td colspan='7'><em>" . __('The senders this rule matches have reported no classes yet.', 'stream') . '</em></td></tr>';
+	}
+
+	html_end_box(false);
+
+	form_hidden_box('rule_id', (int) $rule['id'], '');
+
+	draw_actions_dropdown(rule_class_actions_list());
+
+	form_end();
+}
+
+/**
+ * The bulk actions of a rule's Classes tab.
+ *
+ * @return array Action => label.
+ */
+function rule_class_actions_list(): array {
+	return array(
+		1 => __('Enable for New Devices', 'stream'),
+		2 => __('Disable for New Devices', 'stream'),
+		3 => __('Enable for New and Matching Devices', 'stream'),
+		4 => __('Disable for New and Matching Devices', 'stream'),
+		5 => __('Use the New Classes Setting', 'stream'),
+	);
+}
+
+/**
+ * Confirms and runs the bulk actions of a rule's Classes tab.
+ *
+ * @return void
+ */
+function rule_class_actions() {
+	$rule_id = (int) get_filter_request_var('rule_id');
+	$rule    = db_fetch_row_prepared('SELECT * FROM stream_device_rules WHERE id = ?', array($rule_id));
+	$actions = rule_class_actions_list();
+
+	get_filter_request_var('drp_action', FILTER_VALIDATE_REGEXP, array('options' => array('regexp' => '/^([0-9]+)$/')));
+
+	$action = (int) get_nfilter_request_var('drp_action');
+	$return = 'stream_rules.php?header=false&action=edit&tab=classes&id=' . $rule_id;
+
+	if (!cacti_sizeof($rule) || !isset($actions[$action])) {
+		header('Location: stream_rules.php?header=false');
+
+		exit;
+	}
+
+	$list = rule_class_list($rule);
+
+	if (isset_request_var('selected_classes')) {
+		$posted  = json_decode((string) get_nfilter_request_var('selected_classes'), true);
+		$classes = array_values(array_filter(is_array($posted) ? $posted : array(), function ($class) use ($list) {
+			return is_string($class) && isset($list['classes'][$class]);
+		}));
+
+		if (cacti_sizeof($classes)) {
+			if ($action == 5) {
+				db_execute_prepared('DELETE FROM stream_rule_classes
+					WHERE rule_id = ?
+					AND class IN (' . implode(', ', array_fill(0, cacti_sizeof($classes), '?')) . ')',
+					array_merge(array($rule_id), $classes));
+			} else {
+				$enabled = ($action == 1 || $action == 3) ? 1 : 0;
+				$values  = array();
+
+				foreach ($classes as $class) {
+					$values[] = array($rule_id, $class, $enabled);
+				}
+
+				stream_execute_rows('INSERT INTO stream_rule_classes
+					(rule_id, class, enabled)
+					VALUES ',
+					'(?, ?, ?)',
+					$values,
+					' ON DUPLICATE KEY UPDATE enabled = VALUES(enabled)');
+			}
+
+			stream_cache_delete('rule_classes', (string) $rule_id);
+
+			$changed = array('graphs' => 0, 'data_sources' => 0);
+
+			if ($action == 3 || $action == 4) {
+				foreach ($list['host_ids'] as $host_id) {
+					$result = stream_classes_set($host_id, $classes, $action == 3, 'rule');
+
+					$changed['graphs']       += $result['graphs'];
+					$changed['data_sources'] += $result['data_sources'];
+				}
+			}
+
+			if ($action == 4) {
+				raise_message('stream_rule_classes', __('Disabled %s classes for this rule and its %s matching Devices, and removed %s Graphs and %s Data Sources.', number_format_i18n(cacti_sizeof($classes)), number_format_i18n(cacti_sizeof($list['host_ids'])), number_format_i18n($changed['graphs']), number_format_i18n($changed['data_sources']), 'stream'), MESSAGE_LEVEL_INFO);
+			} else {
+				raise_message('stream_rule_classes', __('Updated %s classes of this rule.', number_format_i18n(cacti_sizeof($classes)), 'stream'), MESSAGE_LEVEL_INFO);
+			}
+		}
+
+		header('Location: ' . $return);
+
+		exit;
+	}
+
+	$classes = array();
+
+	foreach ($_POST as $var => $val) {
+		if (preg_match('/^chk_([0-9a-f]+)$/', $var, $matches) && strlen($matches[1]) % 2 == 0) {
+			$class = (string) hex2bin($matches[1]);
+
+			if (isset($list['classes'][$class])) {
+				$classes[] = $class;
+			}
+		}
+	}
+
+	if (!cacti_sizeof($classes)) {
+		raise_message(40);
+
+		header('Location: ' . $return);
+
+		exit;
+	}
+
+	$items = '';
+
+	foreach ($classes as $class) {
+		$items .= '<li>' . html_escape($class) . '</li>';
+	}
+
+	$devices = number_format_i18n(cacti_sizeof($list['host_ids']));
+
+	if ($action == 4) {
+		$wanted = array_flip($classes);
+		$ds     = array();
+
+		foreach (cacti_sizeof($list['host_ids']) ? stream_data_source_classes($list['host_ids']) : array() as $row) {
+			if (isset($wanted[$row['class']])) {
+				$ds[] = (int) $row['local_data_id'];
+			}
+		}
+
+		$prompt = __('Click \'Continue\' to Disable the following classes for new Devices of this rule and for its %s matching Devices.  Their %s Graphs and %s Data Sources are removed, with the Stream Data Queries that only list them.  Their metrics still arrive and show on Data Streams > Device Metrics.', $devices, number_format_i18n(cacti_sizeof(stream_graphs_of_data_sources($ds))), number_format_i18n(cacti_sizeof($ds)), 'stream');
+	} elseif ($action == 3) {
+		$prompt = __('Click \'Continue\' to Enable the following classes for new Devices of this rule and for its %s matching Devices, which get their graphs and data sources with the next Stream poller cycle.', $devices, 'stream');
+	} elseif ($action == 5) {
+		$prompt = __('Click \'Continue\' to have the following classes follow the New Classes setting on new Devices of this rule.  Existing Devices keep their classes.', 'stream');
+	} else {
+		$prompt = __('Click \'Continue\' to %s the following classes when they are first seen on Devices of this rule.  Existing Devices keep their classes.', $action == 1 ? __('Enable', 'stream') : __('Disable', 'stream'), 'stream');
+	}
+
+	top_header();
+
+	form_start('stream_rules.php');
+
+	html_start_box($actions[$action], '60%', '', '3', 'center', '');
+
+	print "<tr>
+		<td class='textArea'>
+			<p>" . $prompt . "</p>
+			<div class='itemlist'><ul>$items</ul></div>
+		</td>
+	</tr>
+	<tr>
+		<td class='saveRow'>
+			<input type='hidden' name='action' value='actions'>
+			<input type='hidden' name='rule_id' value='" . $rule_id . "'>
+			<input type='hidden' name='selected_classes' value='" . html_escape((string) json_encode($classes)) . "'>
+			<input type='hidden' name='drp_action' value='" . $action . "'>
+			<input type='button' class='ui-button ui-corner-all ui-widget cactiReturnTo' value='" . __esc('Cancel') . "'>&nbsp;<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Continue') . "' title='" . html_escape($actions[$action]) . "'>
+		</td>
+	</tr>";
+
+	html_end_box();
+
+	form_end();
+
+	bottom_footer();
 }
 
 /**
@@ -563,7 +977,7 @@ function rule_preview(array $rule) {
 
 	$rows = max(1, $rows);
 	$page = max(1, (int) get_request_var('page'));
-	$url  = 'stream_rules.php?action=edit&id=' . (int) $rule['id'];
+	$url  = 'stream_rules.php?action=edit&tab=devices&id=' . (int) $rule['id'];
 
 	html_start_box(__('Senders This Rule Matches', 'stream'), '100%', '', '3', 'center', '');
 
@@ -640,68 +1054,11 @@ function rule_preview(array $rule) {
 
 	html_end_box();
 
-	// Check the rule in its place even when it is disabled
-	$rules = db_fetch_assoc_prepared('SELECT * FROM stream_device_rules WHERE enabled = "on" OR id = ? ORDER BY sequence, id', [$rule['id']]) ?: [];
-
-	foreach ($rules as &$r) {
-		$r['enabled'] = 'on';
-	}
-	unset($r);
-
-	// Matching only needs tags, or a resolved address, when a rule matches on one, so the shown page fetches its own otherwise
-	$match_tags    = false;
-	$match_address = false;
-
-	foreach ($rules as $r) {
-		$match_tags    = $match_tags || $r['tag_name'] != '';
-		$match_address = $match_address || $r['address_match'] != '';
-	}
-
-	$tags_sql = 'SELECT sml.tags
-		FROM stream_metrics_last AS sml
-		WHERE sml.host = sh.host
-		AND sml.provider_id = sh.provider_id
-		AND sml.tags != ""
-		ORDER BY sml.last_observed DESC
-		LIMIT 1';
-
-	$sql_where  = '';
-	$sql_params = array();
-
-	if (get_request_var('filter') != '') {
-		$sql_where    = 'WHERE (sh.host LIKE ? OR sh.address LIKE ?)';
-		$sql_params[] = '%' . get_request_var('filter') . '%';
-		$sql_params[] = '%' . get_request_var('filter') . '%';
-	}
-
-	$senders = db_fetch_assoc_prepared('SELECT sh.provider_id, sh.host, sh.host_id, sh.address,
-		' . ($match_tags ? "($tags_sql)" : "''") . " AS tags
-		FROM stream_hosts AS sh
-		$sql_where
-		ORDER BY sh.host, sh.provider_id",
-		$sql_params) ?: [];
-
-	$matched = array();
-	$earlier = 0;
-
-	foreach ($senders as $s) {
-		// MQTT and AMQP senders have no stored address, and resolving each by DNS is slow, so only a rule matching on addresses waits for it
-		$sender = stream_rule_sender($s, (string) $s['address'], $match_address);
-
-		if (stream_rule_matches($rule, $sender) === null) {
-			continue;
-		}
-
-		$match = stream_rule_find($rules, $sender);
-
-		if ((int) $match['rule']['id'] != (int) $rule['id']) {
-			$earlier++;
-
-			continue;
-		}
-
-		$matched[] = $s;
-	}
+	$found      = rule_matched_senders($rule, (string) get_request_var('filter'));
+	$rules      = $found['rules'];
+	$matched    = $found['matched'];
+	$earlier    = $found['earlier'];
+	$match_tags = $found['match_tags'];
 
 	$total_rows = cacti_sizeof($matched);
 

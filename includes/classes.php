@@ -1,0 +1,689 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ |                                                                         |
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ |                                                                         |
+ | This program is distributed in the hope that it will be useful,         |
+ | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+ | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+ | GNU General Public License for more details.                            |
+ +-------------------------------------------------------------------------+
+ | Cacti: The Complete RRDtool-based Graphing Solution                     |
+ +-------------------------------------------------------------------------+
+ | This code is designed, written, and maintained by the Cacti Group. See  |
+ | about.php and/or the AUTHORS file for specific developer information.   |
+ +-------------------------------------------------------------------------+
+ | http://www.cacti.net/                                                   |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * Classes a Device collects.
+ *
+ * A sender reports its metrics in classes, such as cpu, disk or
+ * mysql_perf_schema.  Each class a Device's senders report is recorded in
+ * stream_device_classes as Enabled or Disabled.  The metrics of a Disabled
+ * class still arrive and are shown on Data Streams > Device Metrics, but
+ * nothing is collected from them: no graphs, data sources or data query
+ * indexes are created, and their values are not written to Boost.
+ *
+ * A class first seen on a Device takes the state that the first Device Rule
+ * matching the Device's sender gives it (stream_rule_classes), else the
+ * Stream setting New Classes.  Installs upgrading from a version without
+ * classes keep the classes they graph Enabled.
+ *
+ * source: 'discovered' first seen, state from the setting
+ *         'rule'       first seen, state from a Device Rule
+ *         'upgrade'    recorded by the upgrade to classes
+ *         'manual'     set on Data Streams > Devices or applied from a rule
+ */
+
+/**
+ * Whether a class no Device Rule decides is Enabled when first seen.
+ *
+ * @return bool True for Enabled.
+ */
+function stream_class_default_enabled(): bool {
+	return read_config_option('stream_class_default') == 'enabled';
+}
+
+/**
+ * The Disabled classes of a Device, cached for a minute so long-running
+ * receivers see a change within a minute.
+ *
+ * @param int $host_id The Device.
+ *
+ * @return array Class => true.
+ */
+function stream_classes_disabled(int $host_id): array {
+	if ($host_id <= 0) {
+		return array();
+	}
+
+	return stream_cache_get('classes', (string) $host_id, 60, function () use ($host_id) {
+		$rows = db_fetch_assoc_prepared('SELECT class
+			FROM stream_device_classes
+			WHERE host_id = ?
+			AND enabled = 0',
+			array($host_id));
+
+		return array_fill_keys(array_column(is_array($rows) ? $rows : array(), 'class'), true);
+	});
+}
+
+/**
+ * The Enabled classes of a Device, read from the database.
+ *
+ * @param int $host_id The Device.
+ *
+ * @return array Class => true.
+ */
+function stream_classes_enabled(int $host_id): array {
+	$rows = db_fetch_assoc_prepared('SELECT class
+		FROM stream_device_classes
+		WHERE host_id = ?
+		AND enabled = 1',
+		array($host_id));
+
+	return array_fill_keys(array_column(is_array($rows) ? $rows : array(), 'class'), true);
+}
+
+/**
+ * Forgets the cached classes and data source map of a Device, so this
+ * process and, with APCu, the receivers sharing its cache read them again.
+ *
+ * @param int $host_id The Device.
+ *
+ * @return void
+ */
+function stream_classes_forget(int $host_id): void {
+	stream_cache_delete('classes', (string) $host_id);
+	stream_cache_delete('dsmap', (string) $host_id);
+}
+
+/**
+ * The SQL condition, on a stream_metrics_last row aliased $alias, that its
+ * class is Enabled on its Device.
+ *
+ * @param string $alias The table alias.
+ *
+ * @return string The condition.
+ */
+function stream_class_enabled_sql(string $alias = 'sml'): string {
+	return "EXISTS (SELECT 1
+		FROM stream_device_classes AS sdc
+		WHERE sdc.host_id = $alias.host_id
+		AND sdc.class = $alias.class
+		AND sdc.enabled = 1)";
+}
+
+/**
+ * The class states a Device Rule gives classes first seen on the Devices of
+ * the senders it matches.
+ *
+ * @param int $rule_id The rule.
+ *
+ * @return array Class => true for Enabled or false for Disabled.
+ */
+function stream_rule_class_states(int $rule_id): array {
+	if ($rule_id <= 0) {
+		return array();
+	}
+
+	return stream_cache_get('rule_classes', (string) $rule_id, 60, function () use ($rule_id) {
+		$states = array();
+
+		foreach (db_fetch_assoc_prepared('SELECT class, enabled
+			FROM stream_rule_classes
+			WHERE rule_id = ?',
+			array($rule_id)) ?: array() as $row) {
+			$states[$row['class']] = (int) $row['enabled'] == 1;
+		}
+
+		return $states;
+	});
+}
+
+/**
+ * The first enabled Device Rule that matches a Device's newest sender.
+ * Addresses are not resolved by DNS here; a rule matching on networks
+ * matches senders whose address the receivers recorded.
+ *
+ * @param int $host_id The Device.
+ *
+ * @return int The rule, or 0 when none matches.
+ */
+function stream_class_rule_id(int $host_id): int {
+	require_once(__DIR__ . '/rules.php');
+
+	$sender = db_fetch_row_prepared('SELECT sh.provider_id, sh.host, sh.address,
+		(SELECT sml.tags
+			FROM stream_metrics_last AS sml
+			WHERE sml.host = sh.host
+			AND sml.provider_id = sh.provider_id
+			AND sml.tags != ""
+			ORDER BY sml.last_observed DESC
+			LIMIT 1) AS tags
+		FROM stream_hosts AS sh
+		WHERE sh.host_id = ?
+		ORDER BY sh.last_received DESC
+		LIMIT 1',
+		array($host_id));
+
+	if (!cacti_sizeof($sender)) {
+		return 0;
+	}
+
+	$match = stream_rule_find(stream_device_rules(), stream_rule_sender($sender, (string) $sender['address'], false));
+
+	return $match !== null ? (int) $match['rule']['id'] : 0;
+}
+
+/**
+ * Records the classes that Devices report for the first time, Enabled or
+ * Disabled as the Device Rule matching each Device's sender says, else as
+ * the New Classes setting says.  Only metrics graph automation has not
+ * looked at yet are read, which new metrics are.  Run by the main server's
+ * Stream poller before graphs are created.
+ *
+ * @return int The number of classes recorded.
+ */
+function stream_classes_discover(): int {
+	$rows = db_fetch_assoc('SELECT DISTINCT sml.host_id, sml.class
+		FROM stream_metrics_last AS sml
+		LEFT JOIN stream_device_classes AS sdc
+		ON sdc.host_id = sml.host_id
+		AND sdc.class = sml.class
+		WHERE sml.graphed = 0
+		AND sml.host_id > 0
+		AND sdc.host_id IS NULL');
+
+	if (!cacti_sizeof($rows)) {
+		return 0;
+	}
+
+	$default = stream_class_default_enabled();
+	$values  = array();
+	$rules   = array();
+
+	foreach ($rows as $row) {
+		$host_id = (int) $row['host_id'];
+
+		if (!isset($rules[$host_id])) {
+			$rules[$host_id] = stream_rule_class_states(stream_class_rule_id($host_id));
+		}
+
+		$decided  = array_key_exists($row['class'], $rules[$host_id]);
+		$enabled  = $decided ? $rules[$host_id][$row['class']] : $default;
+		$values[] = array($host_id, (string) $row['class'], $enabled ? 1 : 0, $decided ? 'rule' : 'discovered');
+	}
+
+	stream_execute_rows('INSERT IGNORE INTO stream_device_classes
+		(host_id, class, enabled, source)
+		VALUES ',
+		'(?, ?, ?, ?)',
+		$values);
+
+	foreach (array_keys($rules) as $host_id) {
+		stream_classes_forget($host_id);
+	}
+
+	return cacti_sizeof($values);
+}
+
+/**
+ * Records, once, the classes of every Device when an install upgrades to
+ * classes: those its Stream data sources use are Enabled, so the Device
+ * keeps collecting them, and the others are Disabled.
+ *
+ * @return int The number of classes recorded.
+ */
+function stream_classes_seed(): int {
+	if (read_config_option('stream_classes_seeded') == 'on') {
+		return 0;
+	}
+
+	$classes = array();
+
+	foreach (stream_data_source_classes() as $ds) {
+		$classes[(int) $ds['host_id']][(string) $ds['class']] = 1;
+	}
+
+	foreach (db_fetch_assoc('SELECT DISTINCT host_id, class
+		FROM stream_metrics_last
+		WHERE host_id > 0') ?: array() as $row) {
+		$classes[(int) $row['host_id']][(string) $row['class']] ??= 0;
+	}
+
+	$values = array();
+
+	foreach ($classes as $host_id => $states) {
+		foreach ($states as $class => $enabled) {
+			if ($class !== '') {
+				$values[] = array($host_id, $class, $enabled, 'upgrade');
+			}
+		}
+	}
+
+	stream_execute_rows('INSERT IGNORE INTO stream_device_classes
+		(host_id, class, enabled, source)
+		VALUES ',
+		'(?, ?, ?, ?)',
+		$values);
+
+	set_config_option('stream_classes_seeded', 'on');
+
+	return cacti_sizeof($values);
+}
+
+/**
+ * The class of each Stream data source: a Stream Data source's class input
+ * field, or the class of its Stream Data Query, which for a query indexed
+ * by class name is the index itself.
+ *
+ * @param array $host_ids The Devices, or every Device when empty.
+ *
+ * @return array Rows of local_data_id, host_id, class, snmp_query_id and snmp_index.
+ */
+function stream_data_source_classes(array $host_ids = array()): array {
+	global $config;
+
+	if (!function_exists('get_data_query_array')) {
+		require_once($config['library_path'] . '/data_query.php');
+	}
+
+	require_once(__DIR__ . '/status.php');
+	require_once(__DIR__ . '/graphs.php');
+
+	$host_ids = array_values(array_filter(array_map('intval', $host_ids)));
+	$hosts    = cacti_sizeof($host_ids) ? ' AND dl.host_id IN (' . implode(', ', $host_ids) . ')' : '';
+	$inputs   = stream_data_source_inputs();
+
+	$plain = db_fetch_assoc("SELECT dl.id AS local_data_id, dl.host_id, did.value AS class, 0 AS snmp_query_id, '' AS snmp_index
+		FROM data_local AS dl
+		INNER JOIN data_template_data AS dtd
+		ON dtd.local_data_id = dl.id
+		INNER JOIN data_input_fields AS dif
+		ON dif.data_input_id = dtd.data_input_id
+		AND dif.data_name = 'class'
+		AND dif.input_output = 'in'
+		INNER JOIN data_input_data AS did
+		ON did.data_input_field_id = dif.id
+		AND did.data_template_data_id = dtd.id
+		WHERE dtd.data_input_id IN ($inputs)
+		AND dl.snmp_query_id = 0
+		$hosts") ?: array();
+
+	$indexed = db_fetch_assoc("SELECT dl.id AS local_data_id, dl.host_id, dl.snmp_query_id, dl.snmp_index
+		FROM data_local AS dl
+		INNER JOIN data_template_data AS dtd
+		ON dtd.local_data_id = dl.id
+		WHERE dtd.data_input_id IN ($inputs)
+		AND dl.snmp_query_id > 0
+		$hosts") ?: array();
+
+	$queries = stream_graph_queries();
+	$rows    = $plain;
+
+	foreach ($indexed as $ds) {
+		$stream = $queries[(int) $ds['snmp_query_id']] ?? null;
+
+		if ($stream === null) {
+			continue;
+		}
+
+		$ds['class'] = ($stream['index_source'] ?? 'class_index') == 'class' ? (string) $ds['snmp_index'] : (string) ($stream['class'] ?? '');
+		$rows[]      = $ds;
+	}
+
+	return $rows;
+}
+
+/**
+ * The classes of a Device with what each holds, for Data Streams > Devices.
+ *
+ * @param int $host_id The Device.
+ *
+ * @return array Class => enabled, source, changed, metrics, last_observed,
+ *               data_sources and graphs.
+ */
+function stream_device_class_rows(int $host_id): array {
+	$classes = array();
+
+	foreach (db_fetch_assoc_prepared('SELECT class, enabled, source, changed
+		FROM stream_device_classes
+		WHERE host_id = ?',
+		array($host_id)) ?: array() as $row) {
+		$classes[$row['class']] = array('enabled' => (int) $row['enabled'], 'source' => $row['source'], 'changed' => $row['changed'], 'metrics' => 0, 'last_observed' => '', 'data_sources' => 0, 'graphs' => 0);
+	}
+
+	foreach (db_fetch_assoc_prepared('SELECT class, COUNT(*) AS metrics, MAX(last_observed) AS last_observed
+		FROM stream_metrics_last
+		WHERE host_id = ?
+		GROUP BY class',
+		array($host_id)) ?: array() as $row) {
+		$classes[$row['class']] ??= array('enabled' => -1, 'source' => '', 'changed' => '', 'metrics' => 0, 'last_observed' => '', 'data_sources' => 0, 'graphs' => 0);
+		$classes[$row['class']]['metrics']       = (int) $row['metrics'];
+		$classes[$row['class']]['last_observed'] = $row['last_observed'];
+	}
+
+	$data_sources = stream_data_source_classes(array($host_id));
+	$by_ds        = array();
+
+	foreach ($data_sources as $ds) {
+		$classes[$ds['class']] ??= array('enabled' => -1, 'source' => '', 'changed' => '', 'metrics' => 0, 'last_observed' => '', 'data_sources' => 0, 'graphs' => 0);
+		$classes[$ds['class']]['data_sources']++;
+		$by_ds[(int) $ds['local_data_id']] = $ds['class'];
+	}
+
+	foreach (stream_graphs_of_data_sources(array_keys($by_ds), true) as $graph) {
+		$classes[$by_ds[(int) $graph['local_data_id']]]['graphs']++;
+	}
+
+	ksort($classes, SORT_NATURAL | SORT_FLAG_CASE);
+
+	return $classes;
+}
+
+/**
+ * The graphs that use data sources.
+ *
+ * @param array $local_data_ids The data sources.
+ * @param bool  $pairs          True for each graph once per data source it
+ *                              uses (rows of local_graph_id and local_data_id),
+ *                              false for each graph once.
+ *
+ * @return array The rows.
+ */
+function stream_graphs_of_data_sources(array $local_data_ids, bool $pairs = false): array {
+	$ids = array_values(array_unique(array_filter(array_map('intval', $local_data_ids))));
+
+	if (!cacti_sizeof($ids)) {
+		return array();
+	}
+
+	$rows = array();
+
+	foreach (array_chunk($ids, STREAM_SQL_ROWS) as $chunk) {
+		$rows = array_merge($rows, db_fetch_assoc('SELECT DISTINCT gti.local_graph_id' . ($pairs ? ', dtr.local_data_id' : '') . '
+			FROM graph_templates_item AS gti
+			INNER JOIN data_template_rrd AS dtr
+			ON dtr.id = gti.task_item_id
+			WHERE gti.local_graph_id > 0
+			AND dtr.local_data_id IN (' . implode(', ', $chunk) . ')') ?: array());
+	}
+
+	if (!$pairs) {
+		$rows = array_values(array_intersect_key($rows, array_unique(array_column($rows, 'local_graph_id'))));
+	}
+
+	return $rows;
+}
+
+/**
+ * Removes Stream data sources and the graphs that use them, and the data
+ * query indexes they leave unused.  The graphs are no longer recorded as
+ * created, so Stream creates them again if their metrics return to an
+ * Enabled class.
+ *
+ * @param array $local_data_ids The data sources.
+ * @param bool  $queries        True to also remove a Stream Data Query from
+ *                              a Device once none of its data sources are left.
+ * @param bool  $stale          True to also delete the latest values of the
+ *                              removed instances that stopped arriving, so
+ *                              the data query does not list them again.
+ *
+ * @return array Numbers of graphs, data_sources, queries and indexes removed.
+ */
+function stream_remove_data_sources(array $local_data_ids, bool $queries, bool $stale = false): array {
+	global $config;
+
+	$removed = array('graphs' => 0, 'data_sources' => 0, 'queries' => 0, 'indexes' => 0);
+	$ids     = array_values(array_unique(array_filter(array_map('intval', $local_data_ids))));
+
+	if (!cacti_sizeof($ids)) {
+		return $removed;
+	}
+
+	require_once(__DIR__ . '/rules.php');
+
+	stream_require_device_libraries();
+
+	$sources = array();
+
+	foreach (array_chunk($ids, STREAM_SQL_ROWS) as $chunk) {
+		$sources = array_merge($sources, db_fetch_assoc('SELECT dl.id, dl.host_id, dl.snmp_query_id, dl.snmp_index
+			FROM data_local AS dl
+			INNER JOIN data_template_data AS dtd
+			ON dtd.local_data_id = dl.id
+			WHERE dl.id IN (' . implode(', ', $chunk) . ')
+			AND dtd.data_input_id IN (' . stream_data_source_inputs() . ')') ?: array());
+	}
+
+	// Only Stream data sources are removed here, whatever ids were posted
+	$ids = array_map('intval', array_column($sources, 'id'));
+
+	if (!cacti_sizeof($ids)) {
+		return $removed;
+	}
+
+	$classes = array();
+
+	foreach (stream_data_source_classes(array_unique(array_column($sources, 'host_id'))) as $ds) {
+		$classes[(int) $ds['local_data_id']] = $ds;
+	}
+
+	$graphs = array_map('intval', array_column(stream_graphs_of_data_sources($ids), 'local_graph_id'));
+
+	if (cacti_sizeof($graphs)) {
+		foreach (array_chunk($graphs, STREAM_SQL_ROWS) as $chunk) {
+			db_execute('DELETE FROM stream_graphs WHERE local_graph_id IN (' . implode(', ', $chunk) . ')');
+		}
+
+		api_graph_remove_multi($graphs);
+	}
+
+	api_data_source_remove_multi($ids);
+
+	foreach (array_chunk($ids, STREAM_SQL_ROWS) as $chunk) {
+		db_execute('DELETE FROM stream_data_source_status WHERE local_data_id IN (' . implode(', ', $chunk) . ')');
+	}
+
+	$removed['graphs']       = cacti_sizeof($graphs);
+	$removed['data_sources'] = cacti_sizeof($ids);
+
+	$default  = (int) read_config_option('stream_down_timeout');
+	$default  = $default > 0 ? $default : 300;
+	$hosts    = array();
+	$timeouts = array();
+
+	foreach ($sources as $ds) {
+		$host_id       = (int) $ds['host_id'];
+		$snmp_query_id = (int) $ds['snmp_query_id'];
+		$class         = (string) ($classes[(int) $ds['id']]['class'] ?? '');
+
+		$hosts[$host_id] = true;
+
+		if ($stale && $class !== '') {
+			if (!isset($timeouts[$host_id])) {
+				$timeout            = (int) db_fetch_cell_prepared('SELECT stream_timeout FROM host WHERE id = ?', array($host_id));
+				$timeouts[$host_id] = $timeout > 0 ? $timeout : $default;
+			}
+
+			$where  = 'host_id = ? AND class = ? AND last_observed < NOW() - INTERVAL ? SECOND';
+			$params = array($host_id, $class, $timeouts[$host_id]);
+
+			// A query indexed by class name has the class as its index, any other the instance
+			if ($snmp_query_id > 0 && $class !== (string) $ds['snmp_index']) {
+				$where   .= ' AND class_index = ?';
+				$params[] = (string) $ds['snmp_index'];
+			}
+
+			db_execute_prepared("DELETE FROM stream_metrics_last WHERE $where", $params);
+		}
+
+		if ($snmp_query_id <= 0) {
+			continue;
+		}
+
+		$left = db_fetch_cell_prepared('SELECT COUNT(*)
+			FROM data_local
+			WHERE host_id = ?
+			AND snmp_query_id = ?
+			AND snmp_index = ?',
+			array($host_id, $snmp_query_id, $ds['snmp_index']));
+
+		if (!$left) {
+			db_execute_prepared('DELETE FROM host_snmp_cache
+				WHERE host_id = ?
+				AND snmp_query_id = ?
+				AND snmp_index = ?',
+				array($host_id, $snmp_query_id, $ds['snmp_index']));
+
+			$removed['indexes'] += db_affected_rows() > 0 ? 1 : 0;
+		}
+
+		if ($queries && !db_fetch_cell_prepared('SELECT COUNT(*) FROM data_local WHERE host_id = ? AND snmp_query_id = ?', array($host_id, $snmp_query_id))
+			&& db_fetch_cell_prepared('SELECT COUNT(*) FROM host_snmp_query WHERE host_id = ? AND snmp_query_id = ?', array($host_id, $snmp_query_id))) {
+			api_device_dq_remove($host_id, $snmp_query_id);
+
+			$removed['queries']++;
+		}
+	}
+
+	foreach (array_keys($hosts) as $host_id) {
+		stream_classes_forget($host_id);
+	}
+
+	return $removed;
+}
+
+/**
+ * Enables or Disables classes of a Device.  Enabling has graph automation
+ * look at the classes' metrics again, so their graphs and data sources are
+ * created with the next Stream poller cycle.  Disabling removes the
+ * classes' graphs and data sources, and the Stream Data Queries that only
+ * list them, with their index cache.
+ *
+ * @param int    $host_id The Device.
+ * @param array  $classes The classes.
+ * @param bool   $enabled True to Enable.
+ * @param string $source  Who decided: 'manual' or 'rule'.
+ *
+ * @return array Numbers of classes changed and of graphs, data_sources,
+ *               queries and indexes removed.
+ */
+function stream_classes_set(int $host_id, array $classes, bool $enabled, string $source = 'manual'): array {
+	$classes = array_values(array_unique(array_filter(array_map('strval', $classes), 'strlen')));
+	$result  = array('classes' => 0, 'graphs' => 0, 'data_sources' => 0, 'queries' => 0, 'indexes' => 0);
+
+	if ($host_id <= 0 || !cacti_sizeof($classes)) {
+		return $result;
+	}
+
+	$values = array();
+
+	foreach ($classes as $class) {
+		$values[] = array($host_id, $class, $enabled ? 1 : 0, $source);
+	}
+
+	stream_execute_rows('INSERT INTO stream_device_classes
+		(host_id, class, enabled, source)
+		VALUES ',
+		'(?, ?, ?, ?)',
+		$values,
+		' ON DUPLICATE KEY UPDATE
+			changed = IF(enabled = VALUES(enabled), changed, NOW()),
+			source = IF(enabled = VALUES(enabled), source, VALUES(source)),
+			enabled = VALUES(enabled)');
+
+	$result['classes'] = cacti_sizeof($classes);
+	$in                = implode(', ', array_fill(0, cacti_sizeof($classes), '?'));
+
+	if ($enabled) {
+		db_execute_prepared("UPDATE stream_metrics_last
+			SET graphed = 0
+			WHERE host_id = ?
+			AND class IN ($in)",
+			array_merge(array($host_id), $classes));
+
+		stream_classes_forget($host_id);
+
+		return $result;
+	}
+
+	$wanted = array_flip($classes);
+	$ids    = array();
+
+	foreach (stream_data_source_classes(array($host_id)) as $ds) {
+		if (isset($wanted[$ds['class']])) {
+			$ids[] = (int) $ds['local_data_id'];
+		}
+	}
+
+	$result = array_merge($result, stream_remove_data_sources($ids, true));
+
+	// A query whose indexes are all idle has no data sources but still lists them; Disabling removes it as well
+	require_once(__DIR__ . '/graphs.php');
+
+	foreach (stream_graph_queries() as $snmp_query_id => $stream) {
+		$by_class = ($stream['index_source'] ?? 'class_index') == 'class';
+
+		if (!$by_class && !isset($wanted[(string) ($stream['class'] ?? '')])) {
+			continue;
+		}
+
+		if (!db_fetch_cell_prepared('SELECT COUNT(*) FROM host_snmp_query WHERE host_id = ? AND snmp_query_id = ?', array($host_id, $snmp_query_id))) {
+			continue;
+		}
+
+		if ($by_class) {
+			db_execute_prepared("DELETE FROM host_snmp_cache
+				WHERE host_id = ?
+				AND snmp_query_id = ?
+				AND snmp_index IN ($in)",
+				array_merge(array($host_id, $snmp_query_id), $classes));
+
+			$result['indexes'] += (int) db_affected_rows();
+
+			if (db_fetch_cell_prepared('SELECT COUNT(*) FROM host_snmp_cache WHERE host_id = ? AND snmp_query_id = ?', array($host_id, $snmp_query_id))) {
+				continue;
+			}
+		}
+
+		if (!db_fetch_cell_prepared('SELECT COUNT(*) FROM data_local WHERE host_id = ? AND snmp_query_id = ?', array($host_id, $snmp_query_id))) {
+			api_device_dq_remove($host_id, $snmp_query_id);
+
+			$result['queries']++;
+		}
+	}
+
+	stream_classes_forget($host_id);
+
+	return $result;
+}
+
+/**
+ * Removes every class record of Devices that no longer exist.  Run by the
+ * daily Stream maintenance.
+ *
+ * @return void
+ */
+function stream_classes_prune(): void {
+	db_execute('DELETE sdc
+		FROM stream_device_classes AS sdc
+		LEFT JOIN host AS h
+		ON h.id = sdc.host_id
+		WHERE h.id IS NULL');
+
+	db_execute('DELETE src
+		FROM stream_rule_classes AS src
+		LEFT JOIN stream_device_rules AS r
+		ON r.id = src.rule_id
+		WHERE r.id IS NULL');
+}

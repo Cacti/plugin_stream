@@ -30,7 +30,7 @@ require_once(__DIR__ . '/sql.php');
  * request still running the previous version's schema code from PHP's
  * opcode cache cannot record the new version as upgraded.
  */
-const STREAM_DATABASE_VERSION = '1.7';
+const STREAM_DATABASE_VERSION = '1.8';
 
 /**
  * Returns a copy of a table definition with its array primary key
@@ -742,6 +742,36 @@ function stream_setup_table() {
 	$data['comment'] = 'Dashboard aggregates of whole tables, which the Stream poller computes so pages do not';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_dashboard_cache', stream_create_definition($data));
+
+	// No charset, so the class joins stream_metrics_last without a collation mismatch
+	$data = array();
+	$data['columns'][] = array('name' => 'host_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'enabled', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'source', 'type' => 'varchar(20)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'discovered', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['columns'][] = array('name' => 'changed', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['host_id', 'class'];
+	$data['keys'][] = array('name' => 'enabled', 'columns' => array('host_id', 'enabled'));
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'The classes each Device reports, and whether Cacti collects them';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_device_classes', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'rule_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(191)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'enabled', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
+	$data['primary'] = ['rule_id', 'class'];
+	$data['type'] = 'InnoDB';
+	$data['comment'] = 'Whether a Device Rule Enables or Disables a class first seen on the Devices of the senders it matches';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_rule_classes', stream_create_definition($data));
+
+	// The classes installs graph today stay Enabled
+	require_once(__DIR__ . '/classes.php');
+
+	stream_classes_seed();
 
 	stream_migrate_tag_mapping();
 

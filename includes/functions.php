@@ -33,6 +33,8 @@ require_once(__DIR__ . '/iot.php');
 require_once(__DIR__ . '/rules.php');
 require_once(__DIR__ . '/statsd.php');
 require_once(__DIR__ . '/status.php');
+require_once(__DIR__ . '/classes.php');
+require_once(__DIR__ . '/device_parts.php');
 
 require_once(__DIR__ . '/core.php');
 
@@ -567,6 +569,32 @@ function stream_tags_length(): int {
 	});
 
 	return $length > 0 ? min($length, STREAM_TAGS_LENGTH) : 255;
+}
+
+/**
+ * A sender's class names as the JSON list stream_hosts.class_names stores,
+ * within its 2048 characters.  Cutting the text would leave it undecodable,
+ * so the last names are left out until the list fits; the flyout of Data
+ * Streams > Devices lists every class from the latest values.
+ *
+ * @param array $classes The class names, sorted.
+ *
+ * @return string The JSON list, or '' for none.
+ */
+function stream_bounded_class_names(array $classes): string {
+	$classes = array_values(array_map('strval', $classes));
+
+	while (cacti_sizeof($classes)) {
+		$json = (string) json_encode($classes);
+
+		if (strlen($json) <= 2048) {
+			return $json;
+		}
+
+		array_pop($classes);
+	}
+
+	return '';
 }
 
 /**
@@ -1549,7 +1577,6 @@ function stream_track_device_status($host, $provider_id = 0) {
 		COUNT(*) AS records,
 		COUNT(DISTINCT class) AS classes,
 		COUNT(DISTINCT field) AS metrics,
-		GROUP_CONCAT(DISTINCT class) AS class_names,
 		GROUP_CONCAT(DISTINCT tags) AS tags,
 		MAX(last_observed) AS last_observed
 		FROM stream_metrics_last
@@ -1567,8 +1594,16 @@ function stream_track_device_status($host, $provider_id = 0) {
 			}
 		}
 
+		// GROUP_CONCAT stops at group_concat_max_len, 1024 bytes by default, which a sender with many classes passes
+		$class_list = array_column(db_fetch_assoc_prepared('SELECT DISTINCT class
+			FROM stream_metrics_last
+			WHERE host = ?
+			AND provider_id = ?
+			ORDER BY class',
+			array($host, $provider_id)) ?: array(), 'class');
+
 		$tag_data    = cacti_sizeof($tags) ? json_encode($tags) : '';
-		$class_names = $metrics['class_names'] != '' ? json_encode(explode(',', $metrics['class_names'])) : '';
+		$class_names = stream_bounded_class_names($class_list);
 
 		db_execute_prepared('INSERT INTO stream_hosts
 			(provider_id, receiver_id, poller_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address)
@@ -1595,7 +1630,7 @@ function stream_track_device_status($host, $provider_id = 0) {
 				$metrics['records'],
 				$metrics['classes'],
 				$metrics['metrics'],
-				substr($class_names, 0, 2048),
+				$class_names,
 				$metrics['last_observed'],
 				stream_sender_address()
 			)

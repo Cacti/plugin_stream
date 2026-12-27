@@ -189,11 +189,13 @@ function stream_create_device_graphs(int $host_id): int {
 		return 0;
 	}
 
+	// A Disabled class gets no graphs, data sources or data query indexes
 	$rows = db_fetch_assoc_prepared('SELECT sp.provider, sml.provider_id, sml.receiver_id, sml.host, sml.class, sml.class_index, sml.field, sml.value, sml.tags, sml.template_state, sml.dstype
 		FROM stream_metrics_last AS sml
 		INNER JOIN stream_providers AS sp
 		ON sp.id = sml.provider_id
-		WHERE sml.host_id = ?',
+		WHERE sml.host_id = ?
+		AND ' . stream_class_enabled_sql('sml'),
 		array($host_id));
 
 	$rows = is_array($rows) ? $rows : array();

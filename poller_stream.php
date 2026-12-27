@@ -156,6 +156,11 @@ if (stream_use_main_database()) {
 	/* statsd values posted over HTTPS are aggregated between polling cycles */
 	$statsd = stream_statsd_flush_http((int) $config['poller_id']);
 
+	/* classes a Device reports for the first time are Enabled or Disabled before data queries and graphs read them */
+	if ($config['poller_id'] == 1) {
+		stream_classes_discover();
+	}
+
 	/* stream devices are not polled, so their data queries are re-run here when their instances change */
 	$reindexed = stream_reindex_devices((int) $config['poller_id']);
 
@@ -260,6 +265,9 @@ function stream_maintenance() {
 		LEFT JOIN host AS h
 		ON h.id = g.host_id
 		WHERE h.id IS NULL');
+
+	/* classes of deleted Devices and of deleted Device Rules */
+	stream_classes_prune();
 
 	db_execute('OPTIMIZE TABLE stream_metrics_last');
 }

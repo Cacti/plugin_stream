@@ -719,6 +719,7 @@ function stream_dashboard_snapshot_empty(): array {
 		'fresh'        => array(),
 		'classes'      => array(),
 		'data_sources' => array(),
+		'stale'        => array('buckets' => array(), 'states' => array(), 'purged' => 0, 'devices' => array()),
 		'graphs'       => array('total' => 0, 'day' => 0, 'devices' => 0),
 		'templates'    => array(),
 	);
@@ -804,6 +805,8 @@ function stream_dashboard_snapshot_build(): array {
 		AND h.deleted = ""
 		GROUP BY 1'), 'state', 'total'));
 
+	$snapshot['stale'] = stream_dashboard_stale_build($default);
+
 	$graphs = db_fetch_row('SELECT COUNT(*) AS total,
 		COALESCE(SUM(created >= NOW() - INTERVAL 1 DAY), 0) AS day,
 		COUNT(DISTINCT host_id) AS devices
@@ -824,6 +827,68 @@ function stream_dashboard_snapshot_build(): array {
 	}
 
 	return $snapshot;
+}
+
+/**
+ * The Stream data sources that receive nothing, Orphaned, Silent or down
+ * with their Device, by how long ago they last received a value, how many
+ * have had their metrics purged from the latest values (Keep Latest Metric
+ * Values), so Data Streams > Device Metrics no longer lists them, and the
+ * Devices with the most.
+ *
+ * @param int $default The Stream Device Down Timeout setting, in seconds.
+ *
+ * @return array buckets (age bucket => total), states (state => total),
+ *               purged and devices (rows of host_id, description, orphaned,
+ *               silent and oldest, the seconds since the oldest last value).
+ */
+function stream_dashboard_stale_build(int $default): array {
+	$stale     = array('buckets' => array(), 'states' => array(), 'purged' => 0, 'devices' => array());
+	$retention = (int) stream_metrics_retention();
+	$base      = 'SELECT dl.host_id, ' . stream_data_source_state_sql($default) . ' AS state,
+			TIMESTAMPDIFF(SECOND, s.last_received, NOW()) AS age
+		FROM data_local AS dl
+		INNER JOIN data_template_data AS dtd
+		ON dtd.local_data_id = dl.id
+		INNER JOIN host AS h
+		ON h.id = dl.host_id
+		LEFT JOIN stream_data_source_status AS s
+		ON s.local_data_id = dl.id
+		WHERE dtd.data_input_id IN (' . stream_data_source_inputs() . ')
+		AND h.deleted = ""';
+
+	foreach (db_fetch_assoc("SELECT st.state,
+			CASE
+				WHEN st.age < 3600 THEN 'h1'
+				WHEN st.age < 86400 THEN 'd1'
+				WHEN st.age < 604800 THEN 'd7'
+				ELSE 'older'
+			END AS bucket,
+			SUM(st.age > $retention) AS purged,
+			COUNT(*) AS total
+		FROM ($base) AS st
+		WHERE st.state IN ('orphaned', 'silent', 'device_down')
+		GROUP BY st.state, bucket") ?: array() as $row) {
+		$stale['buckets'][$row['bucket']] = ($stale['buckets'][$row['bucket']] ?? 0) + (int) $row['total'];
+		$stale['states'][$row['state']]   = ($stale['states'][$row['state']] ?? 0) + (int) $row['total'];
+		$stale['purged']                 += (int) $row['purged'];
+	}
+
+	foreach (db_fetch_assoc("SELECT st.host_id, h.description,
+			SUM(st.state = 'orphaned') AS orphaned,
+			SUM(st.state IN ('silent', 'device_down')) AS silent,
+			MAX(st.age) AS oldest
+		FROM ($base) AS st
+		INNER JOIN host AS h
+		ON h.id = st.host_id
+		WHERE st.state IN ('orphaned', 'silent', 'device_down')
+		GROUP BY st.host_id, h.description
+		ORDER BY COUNT(*) DESC, h.description
+		LIMIT " . STREAM_DASHBOARD_TOP) ?: array() as $row) {
+		$stale['devices'][] = array((int) $row['host_id'], (string) $row['description'], (int) $row['orphaned'], (int) $row['silent'], (int) $row['oldest']);
+	}
+
+	return $stale;
 }
 
 /**
