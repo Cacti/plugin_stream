@@ -36,6 +36,7 @@
 * feature#91: Show each Graph Template's Type (Data Query or Data Template) and Class on Data Streams > Templates, with a Type filter, the class in the search, and a link to Data Streams > Classes
 * feature#91: Make the Dashboard's Overview, Device Automation and Data Collectors counts links to what they count, add a Silent or Orphaned state to Data Streams > Data Sources and a Device Down filter to Data Streams > Devices
 * issue#91: Lock each Device while its graphs are created or its classes, data sources or parts are removed, limit removals and class changes to the Devices the user may see, give each new class the Device Rule of the sender that reported it, remove graphs that show both Stream and polled data with either part, and open the Devices details from the keyboard
+* issue#91: Format the Records, Classes and Metrics counts on Data Streams > Devices with number_format_i18n(), and explain that Records keeps the latest values of stopped metrics until Keep Latest Metric Values purges them
 
 --- 1.3 ---
 

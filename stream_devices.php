@@ -123,7 +123,7 @@ switch (get_request_var('action')) {
 function stream_metrics_purge() {
 	$rows = stream_metrics_last_purge();
 
-	raise_message('purge', __('Purged %s Stream Metric records that have not been received for longer than %s.', $rows, stream_metrics_retention_label(), 'stream'), MESSAGE_LEVEL_INFO);
+	raise_message('purge', __('Purged %s Stream Metric records that have not been received for longer than %s.', number_format_i18n((int) $rows), stream_metrics_retention_label(), 'stream'), MESSAGE_LEVEL_INFO);
 }
 
 /**
@@ -660,7 +660,7 @@ function stream_metrics() {
 			'display' => __('Records', 'stream'),
 			'align'   => 'right',
 			'sort'    => 'DESC',
-			'tip'     => __('The number of records stored per interval.', 'stream')
+			'tip'     => __('The latest values kept for the sender, one per metric and instance.  Those of metrics that stopped arriving are kept, and shown on Device Metrics, until Keep Latest Metric Values (%s) purges them.', stream_metrics_retention_label(), 'stream')
 		),
 		'classes' => array(
 			'display' => __('Classes', 'stream'),
@@ -791,23 +791,23 @@ function stream_metrics() {
 			form_selectable_cell($h['host_id'], $id);
 			// Tags and class names are named by the sender, so they are escaped
 			form_selectable_ecell($h['host_tags'], $id);
-			form_selectable_cell($h['records'], $id, '', 'right');
-			form_selectable_cell($h['classes'], $id, '', 'right');
+			form_selectable_cell(number_format_i18n((int) $h['records']), $id, '', 'right');
+			form_selectable_cell(number_format_i18n((int) $h['classes']), $id, '', 'right');
 			if ($h['no_template'] > 0 || $h['ignored'] > 0) {
 				$base  = 'stream_metrics.php?header=false&reset=true&host=' . urlencode($h['host']) . '&receiver=-1&class=-1&filter=&template=';
 				$parts = array();
 
 				if ($h['no_template'] > 0) {
-					$parts[] = "<a class='linkEditMain' href='" . html_escape($base . 'no_template') . "' title='" . __esc('Metrics no Graph Template uses', 'stream') . "'>" . __('%d No Template', $h['no_template'], 'stream') . '</a>';
+					$parts[] = "<a class='linkEditMain' href='" . html_escape($base . 'no_template') . "' title='" . __esc('Metrics no Graph Template uses', 'stream') . "'>" . __('%s No Template', number_format_i18n((int) $h['no_template']), 'stream') . '</a>';
 				}
 
 				if ($h['ignored'] > 0) {
-					$parts[] = "<a class='linkEditMain' href='" . html_escape($base . 'ignored') . "' title='" . __esc('Metrics ignored on Data Streams > All Metrics', 'stream') . "'>" . __('%d Ignored', $h['ignored'], 'stream') . '</a>';
+					$parts[] = "<a class='linkEditMain' href='" . html_escape($base . 'ignored') . "' title='" . __esc('Metrics ignored on Data Streams > All Metrics', 'stream') . "'>" . __('%s Ignored', number_format_i18n((int) $h['ignored']), 'stream') . '</a>';
 				}
 
-				form_selectable_cell($h['metrics'] . ' (' . implode(', ', $parts) . ')', $id, '', 'right');
+				form_selectable_cell(number_format_i18n((int) $h['metrics']) . ' (' . implode(', ', $parts) . ')', $id, '', 'right');
 			} else {
-				form_selectable_cell($h['metrics'], $id, '', 'right');
+				form_selectable_cell(number_format_i18n((int) $h['metrics']), $id, '', 'right');
 			}
 			form_selectable_cell(stream_device_state_link($h, 'receiving', (int) $h['ds_active']), $id, '', 'right');
 			form_selectable_cell(stream_device_state_link($h, 'silent', (int) $h['ds_silent']), $id, '', 'right');
@@ -876,7 +876,7 @@ function stream_device_host_cell(array $h): string {
  */
 function stream_device_state_link(array $h, string $state, int $count): string {
 	if ($count <= 0 || (int) $h['host_id'] <= 0) {
-		return (string) max(0, $count);
+		return number_format_i18n(max(0, $count));
 	}
 
 	$filter = $state == 'silent' && (int) ($h['device_status'] ?? 0) == HOST_DOWN ? 'device_down' : $state;
