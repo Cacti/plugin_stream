@@ -60,7 +60,13 @@ it('purges metrics only on a POST that carries the CSRF token', function () {
 	foreach (array('stream_devices.php', 'stream_metrics.php') as $page) {
 		$source = plugin_test_read_source($page);
 
-		expect($source)->toMatch("/case 'purge':\s*\/\/[^\n]*\n\s*if \(stream_request_is_post\(\)\) \{\s*stream_metrics_purge\(\);/");
+		if ($page == 'stream_devices.php') {
+			// Both purges refuse anything but a POST before they delete, and answer the dialog that waits for them
+			expect($source)->toMatch("/case 'purge':\s*case 'purge_sender':(?:(?!stream_metrics_purge).)*if \(!stream_request_is_post\(\)\) \{[^}]*exit;\s*\}\s*if \(get_request_var\('action'\) == 'purge'\) \{\s*stream_metrics_purge\(\);\s*\} else \{\s*stream_sender_purge_request\(\);/s");
+		} else {
+			expect($source)->toMatch("/case 'purge':\s*\/\/[^\n]*\n\s*if \(stream_request_is_post\(\)\) \{\s*stream_metrics_purge\(\);/");
+		}
+
 		expect($source)->not->toContain('action=purge');
 		expect($source)->toContain('__csrf_magic: csrfMagicToken');
 	}
