@@ -38,6 +38,8 @@ $ds_actions = array(
 	2 => __('Remove Graphs, Data Sources and Data Queries', 'stream'),
 );
 
+set_default_action();
+
 switch (get_request_var('action')) {
 	case 'ajax_hosts':
 		// The Device filter's autocomplete: the Devices with Stream data sources

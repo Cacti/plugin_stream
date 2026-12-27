@@ -559,8 +559,11 @@ function rule_tabs(array $rule): string {
 		'devices' => __('Matching Devices', 'stream'),
 	);
 
-	$tab = get_nfilter_request_var('tab');
+	$tab = (string) get_filter_request_var('tab', FILTER_VALIDATE_REGEXP, array('options' => array('regexp' => '/^(rule|classes|devices)$/')));
 	$tab = isset($tabs[$tab]) ? $tab : 'rule';
+
+	// Validated, so the sort links of the tab's table can carry it
+	set_request_var('tab', $tab);
 
 	print "<div class='tabs streamRuleTabs'><nav><ul role='tablist'>";
 

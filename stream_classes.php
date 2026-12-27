@@ -43,6 +43,8 @@ $class_actions = array(
 	5 => __('Use the New Classes Setting', 'stream'),
 );
 
+set_default_action();
+
 switch (get_request_var('action')) {
 	case 'ajax_senders':
 		stream_ajax_senders('stream_hosts');
