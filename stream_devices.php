@@ -537,7 +537,13 @@ function stream_metrics() {
 					sender: sender || '',
 					provider_id: provider || 0
 				}).done(function(prompt) {
-					var buttons = [];
+					// Cancel first, then Purge at the right
+					var buttons = [{
+						text: prompt.count > 0 ? prompt.cancel : prompt.close,
+						click: function() {
+							$(this).dialog('close');
+						}
+					}];
 
 					if (prompt.count > 0) {
 						buttons.push({
@@ -556,13 +562,6 @@ function stream_metrics() {
 							}
 						});
 					}
-
-					buttons.push({
-						text: prompt.count > 0 ? prompt.cancel : prompt.close,
-						click: function() {
-							$(this).dialog('close');
-						}
-					});
 
 					$('<div></div>').append($('<p></p>').text(prompt.message)).dialog({
 						title: prompt.title,
