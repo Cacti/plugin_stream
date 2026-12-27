@@ -32,22 +32,26 @@ set_default_action();
 
 switch (get_request_var('action')) {
 	case 'purge':
-		// Purging deletes data, so it takes a POST, which Cacti's CSRF protection covers
-		if (stream_request_is_post()) {
-			stream_metrics_purge();
+	case 'purge_sender':
+		// Purging deletes data, so it takes a POST, which Cacti's CSRF protection covers; the dialog waits for the
+		// answer before it reloads the page, so the counts it shows are those after the purge
+		header('Content-Type: application/json');
+
+		if (!stream_request_is_post()) {
+			print json_encode(array('done' => false));
+
+			exit;
 		}
 
-		header('Location: stream_devices.php?header=false');
-
-		break;
-	case 'purge_sender':
-		if (stream_request_is_post()) {
+		if (get_request_var('action') == 'purge') {
+			stream_metrics_purge();
+		} else {
 			stream_sender_purge_request();
 		}
 
-		header('Location: stream_devices.php?header=false');
+		print json_encode(array('done' => true));
 
-		break;
+		exit;
 	case 'purge_prompt':
 		header('Content-Type: application/json');
 
@@ -196,10 +200,11 @@ function stream_sender_purge_request(): void {
  */
 function stream_purge_prompt(): array {
 	$prompt = array(
-		'title'  => __('Purge Stream Metric Records', 'stream'),
-		'purge'  => __('Purge', 'stream'),
-		'cancel' => __('Cancel', 'stream'),
-		'close'  => __('Close', 'stream'),
+		'title'   => __('Purge Stream Metric Records', 'stream'),
+		'purge'   => __('Purge', 'stream'),
+		'cancel'  => __('Cancel', 'stream'),
+		'close'   => __('Close', 'stream'),
+		'working' => __('Purging.  This can take a little while for a sender with many records; the page reloads when it is done.', 'stream'),
 	);
 
 	$kept = __('Graphs, Data Sources and RRD files are not changed, and a metric that arrives again is listed again.  Orphaned Data Sources stay until you remove them on Data Streams > Data Sources.', 'stream');
@@ -549,14 +554,25 @@ function stream_metrics() {
 						buttons.push({
 							text: prompt.purge,
 							click: function() {
-								$(this).dialog('close');
+								var dialog = $(this);
 
-								$.post('stream_devices.php', {
-									action: sender ? 'purge_sender' : 'purge',
-									sender: sender || '',
-									provider_id: provider || 0,
-									__csrf_magic: csrfMagicToken
+								// The dialog stays, busy, until the purge is done, then the page reloads with the new counts
+								dialog.parent().find('.ui-dialog-buttonpane button').button('disable');
+								dialog.find('p').text(prompt.working);
+
+								$.ajax({
+									url: 'stream_devices.php',
+									type: 'POST',
+									dataType: 'json',
+									timeout: 0,
+									data: {
+										action: sender ? 'purge_sender' : 'purge',
+										sender: sender || '',
+										provider_id: provider || 0,
+										__csrf_magic: csrfMagicToken
+									}
 								}).always(function() {
+									dialog.dialog('close');
 									loadIt('stream_devices.php?header=false');
 								});
 							}
