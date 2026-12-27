@@ -8,6 +8,7 @@
 * issue#72: Write an unknown value to Boost for each item of a Stream data source that a batch has no value for, so RRDtool no longer refuses every update of a data source whose graphs use a field the sender does not report
 * issue#72: Copy new and changed Stream Data Query files into Cacti and import new and changed Device Templates in the background on upgrade, as an install does
 * issue#73: Run the upgrade on installs recorded at 1.3, so they receive the Data Queries and Device Templates added since
+* issue#89: Recheck changed Device Templates on the main poller when an upgrade overlaps a running import
 * feature#75: Graph the performance_schema data Telegraf sends for MariaDB and MySQL: Table I/O, Index I/O, Table Lock Waits, Wait Events and File I/O for each table, index and instrument in use, with a <requires_nonzero> data query option that leaves idle ones out and keeps those with graphs while they are reported
 * feature#77: Receive OpenTelemetry host and process gauges and sums over OTLP/HTTP JSON with per-Device checks and rejected point counts
 * feature#79: Accept a single gzip stream for OTLP/HTTP JSON and limit both the request and its decompressed data to 512 KiB

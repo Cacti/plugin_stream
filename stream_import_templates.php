@@ -36,19 +36,29 @@ require_once(__DIR__ . '/includes/install.php');
 
 ini_set('max_execution_time', '0');
 
+$pending = in_array('--pending', array_slice($argv, 1), true);
+
 if (!register_process_start('stream', 'import_templates', 0, 3600)) {
+	// The other worker may already have selected its files.
+	if ($pending) {
+		set_config_option('stream_template_recheck', 'on');
+	}
+
 	print 'NOTE: The Stream Device Templates are already being imported' . PHP_EOL;
 
 	exit(0);
 }
 
+// Manual imports also need to be visible to an upgrade.
+set_config_option('stream_template_import', time());
+
 $start  = microtime(true);
-$files  = in_array('--pending', array_slice($argv, 1), true) ? stream_templates_pending() : null;
+$files  = $pending ? stream_templates_pending() : null;
 $result = stream_import_templates(read_config_option('path_php_binary') ?: PHP_BINARY, $files);
 
-unregister_process('stream', 'import_templates', 0);
-
 set_config_option('stream_template_import', '');
+
+unregister_process('stream', 'import_templates', 0);
 
 $message = sprintf('STREAM IMPORT: Time:%0.2f Imported:%d Failed:%d', microtime(true) - $start, cacti_sizeof($result['imported']), cacti_sizeof($result['failed']));
 
