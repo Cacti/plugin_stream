@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-25 08:51-0500\n"
+"POT-Creation-Date: 2026-12-27 13:48-0500\n"
 "PO-Revision-Date: 2024-11-12 14:53-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -22,11 +22,11 @@ msgstr ""
 msgid "Hostname, Description or SNMP System Name"
 msgstr "Tên máy chủ, mô tả hoặc tên hệ thống SNMP"
 
-#: includes/attach.php stream_rules.php
+#: includes/attach.php stream_devices.php stream_rules.php
 msgid "Hostname"
 msgstr "Tên máy chủ"
 
-#: includes/attach.php stream_rules.php
+#: includes/attach.php stream_devices.php stream_rules.php
 msgid "Description"
 msgstr "Mô tả"
 
@@ -133,6 +133,12 @@ msgid "Data Source Health"
 msgstr "Kiểu nguồn dữ liệu"
 
 #: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Stale Data Sources"
+msgstr "Nguồn dữ liệu luồng"
+
+#: includes/dashboard.php
 msgid "Active Series"
 msgstr ""
 
@@ -232,25 +238,26 @@ msgstr "AMQP"
 msgid "UDP"
 msgstr "UDP"
 
-#: includes/dashboard.php includes/functions.php
+#: includes/dashboard.php includes/functions.php stream_devices.php
 msgid "Up"
 msgstr ""
 
-#: includes/dashboard.php
+#: includes/dashboard.php stream_devices.php
 msgid "Recovering"
 msgstr ""
 
-#: includes/dashboard.php
+#: includes/dashboard.php stream_devices.php
 #, fuzzy
 #| msgid "Move Down"
 msgid "Down"
 msgstr "Chuyển xuống"
 
-#: includes/dashboard.php
+#: includes/dashboard.php stream_devices.php
 msgid "Unknown"
 msgstr ""
 
-#: includes/dashboard.php includes/functions.php stream_devices.php
+#: includes/dashboard.php includes/functions.php stream_classes.php
+#: stream_devices.php stream_rules.php
 msgid "Disabled"
 msgstr "Vô hiệu hóa"
 
@@ -278,13 +285,14 @@ msgstr "%d phút"
 msgid "15 to 60 Minutes"
 msgstr "%d phút"
 
-#: includes/dashboard.php
+#: includes/dashboard.php stream_data_sources.php
 #, fuzzy
 #| msgid "1 Hour"
 msgid "Over 1 Hour"
 msgstr "1 giờ"
 
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: includes/dashboard.php stream_classes.php stream_metrics.php
+#: stream_metrics_inbound.php
 msgid "Graphed"
 msgstr "Đã có đồ thị"
 
@@ -302,7 +310,8 @@ msgstr "Không có Mẫu đồ thị"
 msgid "Ignored Data Source"
 msgstr "Nguồn dữ liệu luồng"
 
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: includes/dashboard.php stream_classes.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Device"
 msgstr "Không có thiết bị"
 
@@ -310,23 +319,27 @@ msgstr "Không có thiết bị"
 msgid "Not Checked Yet"
 msgstr "Chưa kiểm tra"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Receiving"
 msgstr "Đang nhận"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+msgid "Orphaned"
+msgstr ""
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Silent"
 msgstr "Im lặng"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Never Received"
 msgstr "Chưa từng nhận"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Device Down"
 msgstr "Thiết bị ngừng hoạt động"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Device Disabled"
 msgstr "Thiết bị bị vô hiệu hóa"
 
@@ -348,6 +361,10 @@ msgstr ""
 
 #: includes/dashboard.php
 msgid "Stream data sources by whether values still arrive, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Orphaned, silent and down Stream data sources by how long they have received nothing, and the Devices with the most, all providers"
 msgstr ""
 
 #: includes/dashboard.php
@@ -432,7 +449,12 @@ msgstr ""
 msgid "being counted"
 msgstr ""
 
-#: includes/dashboard.php stream_rules.php
+#: includes/dashboard.php stream_devices.php
+msgid "Show them"
+msgstr ""
+
+#: includes/dashboard.php stream_classes.php stream_devices.php
+#: stream_rules.php
 #, fuzzy
 #| msgid "Sender"
 msgid "Senders"
@@ -448,14 +470,19 @@ msgstr "Thiết bị ngừng hoạt động"
 msgid "Stored Series"
 msgstr ""
 
-#: includes/dashboard.php stream_templates.php
+#: includes/dashboard.php stream_devices.php stream_templates.php
 msgid "Graphs"
 msgstr "Đồ thị"
 
 #: includes/dashboard.php
+#, php-format
+msgid "%s / %s"
+msgstr ""
+
+#: includes/dashboard.php
 #, fuzzy
 #| msgid "Stream Data Sources"
-msgid "Silent Data Sources"
+msgid "Silent / Orphaned Data Sources"
 msgstr "Nguồn dữ liệu luồng"
 
 #: includes/dashboard.php
@@ -498,6 +525,60 @@ msgstr ""
 #| msgid "No Stream Data Sources"
 msgid "No Stream data sources yet."
 msgstr "Không có nguồn dữ liệu luồng"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "Every Stream data source receives values."
+msgstr "Không có nguồn dữ liệu luồng"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Under 1 Hour"
+msgstr "1 giờ"
+
+#: includes/dashboard.php
+msgid "1 Hour to 1 Day"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Day"
+msgid "1 to 7 Days"
+msgstr "1 ngày"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Over 7 Days"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Metrics Purged from Device Metrics"
+msgstr "Quy tắc thiết bị luồng"
+
+#: includes/dashboard.php
+msgid "Count"
+msgstr ""
+
+#: includes/dashboard.php setup.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_providers.php
+msgid "Data Sources"
+msgstr "Nguồn dữ liệu"
+
+#: includes/dashboard.php
+msgid "Devices with the most"
+msgstr ""
+
+#: includes/dashboard.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "Thiết bị"
+
+#: includes/dashboard.php
+msgid "Oldest"
+msgstr ""
 
 #: includes/dashboard.php
 msgid "No history yet; the Stream poller records it every polling cycle."
@@ -557,7 +638,8 @@ msgstr "Trình thu thập dữ liệu"
 msgid "Last Run Time"
 msgstr "Nhận lần cuối"
 
-#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#: includes/dashboard.php stream_devices.php stream_metrics_inbound.php
+#: stream_receivers.php
 #, fuzzy
 #| msgid "StatsD"
 msgid "Status"
@@ -599,7 +681,7 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#: includes/dashboard.php setup.php stream_devices.php
+#: includes/dashboard.php setup.php stream_classes.php stream_devices.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 msgid "Devices"
 msgstr "Thiết bị"
@@ -732,11 +814,6 @@ msgstr "Trạng thái trình thu thập"
 msgid "Moved"
 msgstr "Chuyển lên"
 
-#: includes/dashboard.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_rules.php
-msgid "Device"
-msgstr "Thiết bị"
-
 #: includes/dashboard.php
 msgid "Event"
 msgstr ""
@@ -803,7 +880,7 @@ msgid "Drag to reorder card"
 msgstr ""
 
 #: includes/dashboard.php stream_api_keys.php stream_data_sources.php
-#: stream_providers.php stream_receivers.php
+#: stream_devices.php stream_providers.php stream_receivers.php
 msgid "Never"
 msgstr "Không bao giờ"
 
@@ -818,14 +895,15 @@ msgstr "%d phút"
 msgid "%d Minutes"
 msgstr "%d phút"
 
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_rules.php stream_templates.php
+#: includes/dashboard.php stream_classes.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "Nhà cung cấp"
 
-#: includes/dashboard.php includes/functions.php stream_data_sources.php
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_templates.php
+#: includes/dashboard.php includes/functions.php stream_classes.php
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_templates.php
 msgid "All"
 msgstr "Tất cả"
 
@@ -875,20 +953,6 @@ msgstr "1 tuần"
 msgid "Last 30 Days"
 msgstr ""
 
-#: includes/functions.php
-#, php-format
-msgid "OTLP at %1$s UTC. Accepted %2$d, rejected %3$d. Host %4$d, unsupported %5$d, invalid %6$d, filtered %7$d."
-msgstr ""
-
-#: includes/functions.php
-#, php-format
-msgid "Last OTLP request at %1$s UTC returned HTTP %2$d."
-msgstr ""
-
-#: includes/functions.php
-msgid "No OTLP batch recorded yet."
-msgstr ""
-
 #: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
@@ -930,9 +994,10 @@ msgstr "Im lặng"
 msgid "Clear the stored value"
 msgstr ""
 
-#: includes/functions.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
+#: includes/functions.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Clear"
 msgstr "Xóa"
 
@@ -946,6 +1011,20 @@ msgstr ""
 
 #: includes/functions.php
 msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php
+msgid "No OTLP batch recorded yet."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Last OTLP request at %1$s UTC returned HTTP %2$d."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "OTLP at %1$s UTC. Accepted %2$d, rejected %3$d. Host %4$d, unsupported %5$d, invalid %6$d, filtered %7$d."
 msgstr ""
 
 #: includes/functions.php
@@ -1096,19 +1175,20 @@ msgstr "Luồng dữ liệu"
 msgid "Providers"
 msgstr "Nhà cung cấp "
 
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "Nguồn dữ liệu"
-
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Mẫu"
 
-#: setup.php
+#: setup.php stream_devices.php
 #, fuzzy
 #| msgid "Device Rules"
 msgid "Device Metrics"
 msgstr "Quy tắc thiết bị"
+
+#: setup.php stream_classes.php stream_devices.php stream_providers.php
+#: stream_receivers.php stream_rules.php
+msgid "Classes"
+msgstr "Các lớp"
 
 #: setup.php
 #, fuzzy
@@ -1148,7 +1228,7 @@ msgstr "Quy tắc thiết bị luồng"
 msgid "(edit)"
 msgstr "(sửa)"
 
-#: setup.php
+#: setup.php stream_devices.php
 msgid "Actions"
 msgstr "Hành động"
 
@@ -1157,6 +1237,12 @@ msgstr "Hành động"
 #| msgid "Stream Device Rules"
 msgid "Stream Device Metrics"
 msgstr "Quy tắc thiết bị luồng"
+
+#: setup.php stream_classes.php
+#, fuzzy
+#| msgid "Stream Templates"
+msgid "Stream Classes"
+msgstr "Mẫu luồng"
 
 #: setup.php stream_metrics_inbound.php
 #, fuzzy
@@ -1201,6 +1287,25 @@ msgstr "Tạo đồ thị từ dữ liệu luồng"
 #: setup.php
 msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
 msgstr "Tạo đồ thị của thiết bị ngay khi dữ liệu mà chúng hiển thị đến nơi, bất kể mẫu thiết bị của nó liệt kê gì: một đồ thị dữ liệu luồng khi đã nhận được một trường của từng nguồn dữ liệu của nó, và các đồ thị của truy vấn dữ liệu luồng cho mỗi phiên bản có báo cáo.  Đồ thị đã bị xóa sẽ không được tạo lại.  Poller luồng tạo chúng trên máy chủ chính, vài trăm thiết bị mỗi chu kỳ thu thập."
+
+#: setup.php
+#, fuzzy
+#| msgid "Classes"
+msgid "New Classes"
+msgstr "Các lớp"
+
+#: setup.php
+msgid "Whether a class a Device reports for the first time, such as cpu or mysql_perf_schema, is collected when no Device Rule decides it.  The metrics of a Disabled class still arrive and show on Data Streams > Device Metrics, but no graphs or data sources are created for them.  Enable or Disable classes for each Device on Data Streams > Devices, and for the Devices a rule matches on the rule's Classes tab."
+msgstr ""
+
+#: setup.php
+msgid "Disabled until Enabled"
+msgstr ""
+
+#: setup.php stream_classes.php stream_devices.php stream_providers.php
+#: stream_receivers.php stream_rules.php
+msgid "Enabled"
+msgstr "Bật"
 
 #: setup.php
 msgid "Keep Latest Metric Values"
@@ -1405,12 +1510,14 @@ msgstr[0] "Nhấp vào 'Tiếp tục' để nhân bản Quy tắc thiết bị l
 msgid "Refresh one API Key at a time, as its new key is shown only once."
 msgstr ""
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_api_keys.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_metrics_inbound.php stream_providers.php
 #: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Cancel"
 msgstr "Hủy"
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_api_keys.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_metrics_inbound.php stream_providers.php
 #: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Continue"
 msgstr "Tiếp tục"
@@ -1485,6 +1592,219 @@ msgstr "Nhận lần cuối"
 msgid "No Stream API Keys"
 msgstr "Không có nguồn dữ liệu luồng"
 
+#: stream_classes.php
+msgid "Enable on Every Device"
+msgstr ""
+
+#: stream_classes.php
+msgid "Disable on Every Device"
+msgstr ""
+
+#: stream_classes.php stream_rules.php
+#, fuzzy
+#| msgid "New Device"
+msgid "Enable for New Devices"
+msgstr "Thiết bị mới"
+
+#: stream_classes.php stream_rules.php
+#, fuzzy
+#| msgid "Disable Stream Provider"
+#| msgid_plural "Disable Stream Providers"
+msgid "Disable for New Devices"
+msgstr "Vô hiệu hóa nhà cung cấp luồng"
+
+#: stream_classes.php stream_rules.php
+msgid "Use the New Classes Setting"
+msgstr ""
+
+#: stream_classes.php
+msgid "Enabled on Every Device"
+msgstr ""
+
+#: stream_classes.php
+msgid "Disabled on Every Device"
+msgstr ""
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Attached to Polled Devices"
+msgid "Enabled on Some Devices"
+msgstr "Đã liên kết với thiết bị được thăm dò"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "With Data Sources"
+msgstr "Nguồn dữ liệu luồng"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Graphed"
+msgid "Not Graphed"
+msgstr "Đã có đồ thị"
+
+#: stream_classes.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Search"
+msgstr "Tìm kiếm"
+
+#: stream_classes.php stream_data_sources.php stream_devices.php
+msgid "State"
+msgstr "Trạng thái"
+
+#: stream_classes.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Default"
+msgstr "Mặc định"
+
+#: stream_classes.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Go"
+msgstr "Đi"
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Set/Refresh Filters"
+msgstr "Đặt / Làm mới Bộ lọc"
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Clear Filters"
+msgstr "Xóa bộ lọc"
+
+#: stream_classes.php
+#, php-format
+msgid "Each class a sender reports, such as cpu or mysql_perf_schema.  A class is Enabled or Disabled on each Device: a Disabled class's metrics still arrive and show on Device Metrics, but nothing is collected from them.  Enable or Disable a class on every Device, or set what Devices that report it for the first time get when no Device Rule decides it.  Counts are as of %s; the Stream poller rebuilds them every five minutes."
+msgstr ""
+
+#: stream_classes.php
+msgid "now"
+msgstr ""
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_rules.php stream_templates.php
+msgid "Class"
+msgstr "Lớp"
+
+#: stream_classes.php
+msgid "Click a class for its metrics on Device Metrics."
+msgstr ""
+
+#: stream_classes.php
+msgid "The senders that report the class.  Click for them on Data Streams > Devices."
+msgstr ""
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_receivers.php stream_rules.php
+msgid "Metrics"
+msgstr "Số liệu"
+
+#: stream_classes.php
+msgid "The latest values stored, one per sender, instance and field."
+msgstr ""
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Field Name"
+msgid "Fields"
+msgstr "Tên trường"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Metrics no Graph Template uses"
+msgid "The metrics an associated Graph Template uses."
+msgstr "Chỉ số không được Mẫu đồ thị nào sử dụng"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "The Device to store the sender's data on."
+msgid "The Devices that collect the class."
+msgstr "Thiết bị để lưu dữ liệu của bên gửi."
+
+#: stream_classes.php
+msgid "The Devices whose metrics of the class arrive but are not collected."
+msgstr ""
+
+#: stream_classes.php stream_rules.php
+#, fuzzy
+#| msgid "New Device"
+msgid "New Devices"
+msgstr "Thiết bị mới"
+
+#: stream_classes.php
+msgid "What a Device that reports the class for the first time gets when no Device Rule decides it."
+msgstr ""
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Last Observed"
+msgstr "Quan sát lần cuối"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Disabled (setting)"
+msgstr "Vô hiệu hóa"
+
+#: stream_classes.php
+msgid "Enabled (setting)"
+msgstr ""
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Classes"
+msgid "No Classes Found"
+msgstr "Các lớp"
+
+#: stream_classes.php
+#, php-format
+msgid "Enabled %s classes on %s Devices.  Their graphs and data sources are created with the next Stream poller cycle."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Disabled %s classes on %s Devices, and removed %s Graphs and %s Data Sources."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Updated what new Devices get for %s classes."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Click 'Continue' to Disable the following classes on the %s Devices that report them.  Their %s Graphs and %s Data Sources are removed, with the Stream Data Queries that only list them.  Their metrics still arrive and show on Data Streams > Device Metrics, but nothing is collected from them.  Devices that report them for the first time still get what is set for new Devices."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Click 'Continue' to Enable the following classes on the %s Devices that report them.  Their graphs and data sources are created with the next Stream poller cycle."
+msgstr ""
+
+#: stream_classes.php
+msgid "Click 'Continue' to have Devices that report the following classes for the first time follow the New Classes setting, when no Device Rule decides them.  Devices keep the classes they have."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Click 'Continue' to %s the following classes on Devices that report them for the first time, when no Device Rule decides them.  Devices keep the classes they have."
+msgstr ""
+
+#: stream_classes.php stream_devices.php stream_providers.php
+#: stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Vô hiệu hóa"
+
+#: stream_classes.php stream_devices.php stream_providers.php
+#: stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Bật"
+
 #: stream_dashboard.php
 msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
 msgstr ""
@@ -1507,46 +1827,84 @@ msgstr ""
 msgid "Invalid refresh interval."
 msgstr ""
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Search"
-msgstr "Tìm kiếm"
+#: stream_data_sources.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "Remove Graphs and Data Sources"
+msgstr "Không có nguồn dữ liệu luồng"
 
 #: stream_data_sources.php
-msgid "State"
-msgstr "Trạng thái"
+msgid "Remove Graphs, Data Sources and Data Queries"
+msgstr ""
+
+#: stream_data_sources.php
+#, fuzzy
+#| msgid "Silent For"
+msgid "Silent or Orphaned"
+msgstr "Im lặng trong"
+
+#: stream_data_sources.php stream_rules.php
+msgid "Any"
+msgstr "Bất kỳ"
+
+#: stream_data_sources.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Over 1 Day"
+msgstr "1 giờ"
+
+#: stream_data_sources.php
+#, fuzzy
+#| msgid "Metrics"
+msgid "Metrics Purged"
+msgstr "Số liệu"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Removed %s Data Sources, %s Graphs, %s Data Query indexes and %s Data Queries."
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Select Orphaned, Silent or Never Received Data Sources to remove."
+msgstr ""
+
+#: stream_data_sources.php
+#, php-format
+msgid "and %s more"
+msgstr ""
+
+#: stream_data_sources.php
+#, php-format
+msgid "Click 'Continue' to remove the following %s Data Sources and the %s Graphs that use them.  The Data Query indexes they leave unused are removed from their Devices, and a Stream Data Query left with no Data Sources is removed from its Device with its index cache.  The latest values of their instances that stopped arriving are deleted too.  If the metrics come back to an Enabled class, Stream creates their graphs again."
+msgstr ""
+
+#: stream_data_sources.php
+#, php-format
+msgid "Click 'Continue' to remove the following %s Data Sources and the %s Graphs that use them, and the Data Query indexes they leave unused.  Their Stream Data Queries stay on their Devices.  The latest values of their instances that stopped arriving are deleted too.  If the metrics come back to an Enabled class, Stream creates their graphs again."
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr "Im lặng trong"
 
 #: stream_data_sources.php stream_templates.php
 msgid "Rows"
 msgstr "Hàng"
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Default"
-msgstr "Mặc định"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Go"
-msgstr "Đi"
-
 #: stream_data_sources.php
 #, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "Đang nhận: %s, Im lặng: %s, Chưa từng nhận: %s, Thiết bị ngừng hoạt động: %s, Thiết bị bị vô hiệu hóa: %s.  Nguồn dữ liệu được coi là im lặng khi không nhận được giá trị nào lâu hơn Thời gian chờ thiết bị luồng ngừng hoạt động của Thiết bị (mặc định %s).  Giá trị của Thiết bị bị vô hiệu hóa sẽ bị loại bỏ; Luồng dữ liệu > Thiết bị cho biết bên gửi của chúng có còn báo cáo hay không."
+msgid "Receiving: %s, Orphaned: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default), and orphaned when its Device's sender still reports, as when the sender stopped sending its class or instance.  Never Received means no value has ever been written to it: normal for a minute or two after it is created, else it cannot match what the sender reports, such as when its creation did not finish and it has no RRD file, or its data query now indexes the instance differently.  Select Orphaned, Silent and Never Received data sources to remove them with their graphs and data query indexes.  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr ""
 
 #: stream_data_sources.php
 msgid "Data Source"
 msgstr "Nguồn dữ liệu"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Data Template"
 msgstr "Mẫu dữ liệu"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_devices.php
 msgid "Last Received"
 msgstr "Nhận lần cuối"
 
@@ -1561,10 +1919,6 @@ msgstr "Giá trị mẫu gần nhất"
 #: stream_data_sources.php
 msgid "The time the sender gave its newest value."
 msgstr "Thời điểm bên gửi đưa ra giá trị mới nhất."
-
-#: stream_data_sources.php
-msgid "Silent For"
-msgstr "Im lặng trong"
 
 #: stream_data_sources.php
 msgid "Timeout"
@@ -1582,6 +1936,72 @@ msgstr "Bên gửi không còn báo cáo nữa."
 #, php-format
 msgid "Purged %s Stream Metric records that have not been received for longer than %s."
 msgstr "Đã xóa %s bản ghi số liệu luồng không được nhận trong hơn %s."
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The sender is no longer reporting."
+msgid "That sender cannot be purged."
+msgstr "Bên gửi không còn báo cáo nữa."
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgid "Purged %s Stream Metric records that %s stopped sending."
+msgstr "Đã xóa %s bản ghi số liệu luồng không được nhận trong hơn %s."
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "No Stream Metrics Found"
+msgid "Purge Stream Metric Records"
+msgstr "Không tìm thấy chỉ số luồng"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge"
+msgstr "Gỡ"
+
+#: stream_devices.php
+msgid "Close"
+msgstr ""
+
+#: stream_devices.php
+msgid "Purging.  This can take a little while for a sender with many records; the page reloads when it is done."
+msgstr ""
+
+#: stream_devices.php
+msgid "Graphs, Data Sources and RRD files are not changed, and a metric that arrives again is listed again.  Orphaned Data Sources stay until you remove them on Data Streams > Data Sources."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Purge deletes the latest values of every sender's metrics that have not arrived for longer than Keep Latest Metric Values (%s): %s records.  They are removed from Data Streams > Device Metrics and from the Records counts.  The Stream poller does this every minute as well; Purge does it now."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "No Stream Metric records are older than Keep Latest Metric Values (%s), so there is nothing to purge.  The Stream poller purges them every minute.  To delete the records of metrics one sender stopped sending, use the Purge icon in its row."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "%d Seconds"
+msgid "%s Seconds"
+msgstr "%d giây"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Purge"
+msgid "Purge %s"
+msgstr "Gỡ"
+
+#: stream_devices.php
+#, php-format
+msgid "Purge deletes, now, the %s latest values of %s whose metrics have not arrived for longer than %s, its Device's Stream Device Down Timeout, such as those of classes it stopped sending.  Otherwise Keep Latest Metric Values (%s) purges them later.  They are removed from Data Streams > Device Metrics, and its Records count drops at once."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Every metric of %s arrived within %s, so there is nothing to purge."
+msgstr ""
 
 #: stream_devices.php
 #, php-format
@@ -1619,10 +2039,6 @@ msgstr "Chọn một thiết bị không phải thiết bị luồng."
 msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
 msgstr "Đã liên kết bên gửi %s.  Thiết bị của nó nhận các truy vấn dữ liệu của bên gửi cùng với dữ liệu tiếp theo."
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-msgid "Class"
-msgstr "Lớp"
-
 #: stream_devices.php
 msgid "Collector State"
 msgstr "Trạng thái trình thu thập"
@@ -1639,39 +2055,28 @@ msgstr "Bị vô hiệu hóa, vẫn đang nhận"
 msgid "Attached to Polled Devices"
 msgstr "Đã liên kết với thiết bị được thăm dò"
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Set/Refresh Filters"
-msgstr "Đặt / Làm mới Bộ lọc"
+#: stream_devices.php
+#, fuzzy
+#| msgid "Number of Data Sources Created"
+msgid "Sender Gone, Data Sources Left"
+msgstr "Số lượng nguồn dữ liệu được tạo"
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Clear Filters"
-msgstr "Xóa bộ lọc"
+#: stream_devices.php
+msgid "Purge the records of metrics that stopped arriving longer ago than Keep Latest Metric Values"
+msgstr ""
 
-#: stream_devices.php stream_metrics.php
-msgid "Purge"
-msgstr "Gỡ"
-
-#: stream_devices.php stream_metrics.php
-msgid "Purge Filters"
-msgstr "Bộ lọc gỡ"
+#: stream_devices.php
+#, php-format
+msgid "%s Devices still have Stream Data Sources, but no sender has reported for them in a week."
+msgstr ""
 
 #: stream_devices.php
 msgid "Device (hostname)"
 msgstr "Thiết bị (tên máy chủ)"
 
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Tên máy chủ của Thiết bị này."
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Receiver Name"
-msgstr "Tên bộ thu"
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "Tên của Bộ thu luồng này."
+#: stream_devices.php
+msgid "The hostname of this Device.  Click it for the sender's Device Metrics, or anywhere else on the row for its details."
+msgstr ""
 
 #: stream_devices.php
 msgid "Received By"
@@ -1710,21 +2115,13 @@ msgid "Records"
 msgstr "Bản ghi"
 
 #: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "Số bản ghi được lưu trữ mỗi khoảng thời gian."
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "Các lớp"
+#, php-format
+msgid "The latest values kept for the sender, one per metric and instance.  Those of metrics that stopped arriving are kept, and shown on Device Metrics, until Keep Latest Metric Values (%s) purges them."
+msgstr ""
 
 #: stream_devices.php
 msgid "The number of current classes stored per interval."
 msgstr "Số lớp hiện tại được lưu trữ mỗi khoảng thời gian."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_receivers.php
-msgid "Metrics"
-msgstr "Số liệu"
 
 #: stream_devices.php
 #, fuzzy
@@ -1733,28 +2130,31 @@ msgid "The number of current metrics stored per interval, then how many no Graph
 msgstr "Số chỉ số hiện tại được lưu trữ mỗi khoảng thời gian, và số chỉ số không được Mẫu đồ thị nào sử dụng, được liệt kê trong Luồng dữ liệu > Số liệu."
 
 #: stream_devices.php
-msgid "Class Names"
-msgstr "Tên lớp"
+#, fuzzy
+#| msgid "Actions"
+msgid "Active"
+msgstr "Hành động"
 
 #: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "Các tên lớp được cấp cho Bộ thu."
+msgid "The Device's Stream data sources that are receiving values."
+msgstr ""
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed"
-msgstr "Quan sát lần cuối"
+#: stream_devices.php
+msgid "The Device's Stream data sources that receive no values because its sender stopped reporting, or that are down with their Device."
+msgstr ""
+
+#: stream_devices.php
+msgid "The Device's Stream data sources that receive no values while its sender still reports, as when the sender stopped sending their class or instance.  Remove them on Data Streams > Data Sources."
+msgstr ""
 
 #: stream_devices.php stream_metrics.php stream_providers.php
 msgid "The last time this Stream Provider inserted records into Cacti."
 msgstr "Lần cuối cùng Nhà cung cấp luồng này chèn bản ghi vào Cacti."
 
 #: stream_devices.php
-msgid "Link"
-msgstr "Liên kết"
-
-#: stream_devices.php
-msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+#, fuzzy
+#| msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgid "Manage the Device's classes and parts, or link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
 msgstr "Liên kết bên gửi với một thiết bị hiện có, chẳng hạn một bộ định tuyến được thăm dò qua SNMP đồng thời cũng truyền dữ liệu đo xa, hoặc tách nó."
 
 #: stream_devices.php stream_metrics.php stream_providers.php
@@ -1830,7 +2230,7 @@ msgstr "Đã loại bỏ %s giá trị, lần cuối cách đây %s"
 #: stream_devices.php
 #, fuzzy, php-format
 #| msgid "Template"
-msgid "%d No Template"
+msgid "%s No Template"
 msgstr "Mẫu"
 
 #: stream_devices.php
@@ -1840,7 +2240,7 @@ msgstr "Chỉ số không được Mẫu đồ thị nào sử dụng"
 #: stream_devices.php
 #, fuzzy, php-format
 #| msgid "Ignored"
-msgid "%d Ignored"
+msgid "%s Ignored"
 msgstr "Đã bỏ qua"
 
 #: stream_devices.php
@@ -1856,8 +2256,342 @@ msgid "Link to an existing Device"
 msgstr "Liên kết với một thiết bị hiện có"
 
 #: stream_devices.php
+msgid "Manage the Device's classes and parts"
+msgstr ""
+
+#: stream_devices.php
+msgid "Purge the records of metrics this sender stopped sending"
+msgstr ""
+
+#: stream_devices.php
 msgid "No Stream Devices Found"
 msgstr "Không tìm thấy thiết bị luồng"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "View the sender's Device Metrics"
+msgstr "Quy tắc thiết bị luồng"
+
+#: stream_devices.php
+msgid "Click the hostname for the Device's Stream data sources, or anywhere else on the row for its details."
+msgstr ""
+
+#: stream_devices.php stream_templates.php
+msgid "Type"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "View the Device's Stream Data Sources"
+msgstr "Nguồn dữ liệu luồng"
+
+#: stream_devices.php
+msgid "No sender has reported for this Device in a week"
+msgstr ""
+
+#: stream_devices.php
+msgid "Polled Device with Stream Data"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Devices"
+msgid "Stream Device"
+msgstr "Thiết bị luồng"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Devices with Stream Data Sources lack a sender"
+msgstr "Không có nguồn dữ liệu luồng"
+
+#: stream_devices.php
+msgid "Loading the Device details…"
+msgstr ""
+
+#: stream_devices.php
+msgid "The Device details could not be loaded."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Close the Device details"
+msgstr "Quy tắc thiết bị luồng"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Device Rules"
+msgid "Device details"
+msgstr "Quy tắc thiết bị"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The hostname of this Device."
+msgid "You do not have access to this Device."
+msgstr "Tên máy chủ của Thiết bị này."
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The sender is no longer reporting."
+msgid "The sender or Device no longer exists."
+msgstr "Bên gửi không còn báo cáo nữa."
+
+#: stream_devices.php stream_rules.php
+msgid "Sender"
+msgstr "Bên gửi"
+
+#: stream_devices.php stream_rules.php
+msgid "Address"
+msgstr "Địa chỉ"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "%s (copy)"
+msgid "%s (%s ago)"
+msgstr "%s (bản sao)"
+
+#: stream_devices.php stream_metrics.php
+msgid "Device ID"
+msgstr "ID thiết bị"
+
+#: stream_devices.php stream_rules.php
+msgid "Device Template"
+msgstr "Mẫu thiết bị"
+
+#: stream_devices.php
+msgid "None yet"
+msgstr ""
+
+#: stream_devices.php
+msgid "General"
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Stream: %s Graphs, %s Data Sources, %s Data Queries."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Polled: %s Graphs, %s Data Sources, %s Data Queries."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "The Device has no Stream Data Sources."
+msgstr "Không có nguồn dữ liệu luồng"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Not Checked Yet"
+msgid "Not Seen Yet"
+msgstr "Chưa kiểm tra"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Number of Classes Observed"
+msgid "No classes reported."
+msgstr "Số lớp quan sát được"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Orphaned Data Sources"
+msgstr "Nguồn dữ liệu luồng"
+
+#: stream_devices.php
+msgid "Manage Classes and Parts"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Existing Devices"
+msgid "Edit Device"
+msgstr "Thiết bị hiện có"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The sender is no longer reporting."
+msgid "The Device no longer exists."
+msgstr "Bên gửi không còn báo cáo nữa."
+
+#: stream_devices.php
+#, php-format
+msgid "%s Graphs, %s Data Sources, %s Data Queries"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Stream Device Rule [edit: %s]"
+msgid "Stream Device [edit: %s]"
+msgstr "Quy tắc thiết bị luồng [sửa: %s]"
+
+#: stream_devices.php
+msgid "None reporting"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream Part"
+msgstr "Nhà cung cấp luồng"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Poller Name"
+msgid "Polled Part"
+msgstr "Tên Poller"
+
+#: stream_devices.php
+msgid "A class is a kind of metric a sender reports, such as cpu or mysql_perf_schema.  Enabled classes get their graphs and data sources with the next Stream poller cycle.  Disabling a class removes its graphs, data sources and the Stream Data Queries that only list it; its metrics still arrive and show on Data Streams > Device Metrics, but nothing is collected from them.  New classes take the state the Device Rule matching the Device's sender gives them, else the New Classes setting."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Received By"
+msgid "Decided By"
+msgstr "Được nhận bởi"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "System Administration"
+msgid "Administrator"
+msgstr "Quản lí hệ thống"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams > Classes"
+msgstr "Luồng dữ liệu"
+
+#: stream_devices.php stream_rules.php
+#, fuzzy
+#| msgid "Device Rules"
+msgid "Device Rule"
+msgstr "Quy tắc thiết bị"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Setting"
+msgid "New Classes Setting"
+msgstr "Cài đặt luồng"
+
+#: stream_devices.php
+msgid "Upgrade"
+msgstr ""
+
+#: stream_devices.php
+msgid "The Stream poller records the class with its next cycle."
+msgstr ""
+
+#: stream_devices.php
+msgid "The Device's senders have reported no classes."
+msgstr ""
+
+#: stream_devices.php
+msgid "Remove"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Delete Stream Provider"
+#| msgid_plural "Delete Stream Providers"
+msgid "Remove Stream Part"
+msgstr "Xóa nhà cung cấp luồng"
+
+#: stream_devices.php
+msgid "Remove the Device's Stream graphs, data sources and data queries, and detach its senders.  The polled part keeps being polled."
+msgstr ""
+
+#: stream_devices.php
+msgid "Remove Polled Part"
+msgstr ""
+
+#: stream_devices.php
+msgid "Remove the graphs, data sources and data queries Cacti's poller collects.  The Device becomes a Stream Device that its senders keep feeding."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "New Device"
+msgid "Delete Device"
+msgstr "Thiết bị mới"
+
+#: stream_devices.php
+msgid "Delete the Device with all its graphs and data sources.  With Device Automation on, a sender that still reports gets a Device again."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Enabled %s classes.  Their graphs and data sources are created with the next Stream poller cycle."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Disabled %s classes, and removed %s Graphs, %s Data Sources and %s Data Queries."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Classes"
+msgid "Disable Classes"
+msgstr "Các lớp"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Classes"
+msgid "Enable Classes"
+msgstr "Các lớp"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgid "Click 'Continue' to Enable the following classes.  Their graphs and data sources are created with the next Stream poller cycle."
+msgstr "Nhấp 'Tiếp tục' để Hủy liên kết các Mẫu đồ thị sau khỏi nhà cung cấp của chúng.  Không có đồ thị mới nào được tạo từ chúng; các đồ thị hiện có được giữ lại."
+
+#: stream_devices.php
+#, php-format
+msgid "Click 'Continue' to Disable the following classes.  Their %s Graphs and %s Data Sources are removed, with the Stream Data Queries that only list them and their index cache.  Their metrics still arrive and show on Data Streams > Device Metrics, but nothing is collected from them."
+msgstr ""
+
+#: stream_devices.php
+msgid "That part of the Device cannot be removed."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Device Disabled"
+msgid "Device %s deleted."
+msgstr "Thiết bị bị vô hiệu hóa"
+
+#: stream_devices.php
+#, php-format
+msgid "Removed %s Graphs, %s Data Sources and %s Data Queries."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Click 'Continue' to remove the Stream part of %s: %s Graphs, %s Data Sources and %s Data Queries with their index cache, and its Stream Graph Templates.  Its senders (%s) are detached and never attached to it again; with Device Automation on, a sender that still reports gets a Stream Device of its own.  The polled part, %s Graphs and %s Data Sources, keeps being polled."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Click 'Continue' to remove the polled part of %s: %s Graphs, %s Data Sources and %s Data Queries that Cacti's poller collects, and its other Graph Templates.  The Device becomes a Stream Device, up while its senders (%s) report, and keeps its %s Stream Graphs and %s Stream Data Sources."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Click 'Continue' to delete %s with all its %s Graphs and %s Data Sources.  With Device Automation on, a sender that still reports gets a Device again."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "%s of the Graphs show both Stream and polled data; they are removed with either part, as they would not work without it."
+msgstr ""
 
 #: stream_metrics.php
 #, fuzzy
@@ -1870,12 +2604,24 @@ msgid "Template"
 msgstr "Mẫu"
 
 #: stream_metrics.php
+msgid "Purge Filters"
+msgstr "Bộ lọc gỡ"
+
+#: stream_metrics.php
 msgid "Device Hostname"
 msgstr "Tên máy chủ thiết bị"
 
 #: stream_metrics.php
-msgid "Device ID"
-msgstr "ID thiết bị"
+msgid "The hostname of this Device."
+msgstr "Tên máy chủ của Thiết bị này."
+
+#: stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "Tên bộ thu"
+
+#: stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Tên của Bộ thu luồng này."
 
 #: stream_metrics.php
 msgid "Interval"
@@ -2008,14 +2754,6 @@ msgstr "Chỉ mục lớp của chỉ số này."
 msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
 msgstr ""
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "Vô hiệu hóa"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "Bật"
-
 #: stream_providers.php
 #, php-format
 msgid "The %s Provider cannot receive data over %s."
@@ -2081,14 +2819,14 @@ msgid "Collectd"
 msgstr "Collectd"
 
 #: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
-
-#: stream_providers.php
 #, fuzzy
 #| msgid "Telemetry Silent"
 msgid "OpenTelemetry"
 msgstr "Dữ liệu đo xa im lặng"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
 
 #: stream_providers.php
 msgid "Tasmota"
@@ -2117,10 +2855,6 @@ msgstr "Phương thức"
 #: stream_providers.php
 msgid "The method used to receive data by this receiver."
 msgstr "Phương thức bộ thu này dùng để nhận dữ liệu."
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enabled"
-msgstr "Bật"
 
 #: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
@@ -2536,10 +3270,6 @@ msgid "Only match senders of this provider."
 msgstr "Chỉ khớp bên gửi của nhà cung cấp này."
 
 #: stream_rules.php
-msgid "Any"
-msgstr "Bất kỳ"
-
-#: stream_rules.php
 msgid "Hostname Match"
 msgstr "Khớp tên máy chủ"
 
@@ -2622,10 +3352,6 @@ msgstr "Tên cần tìm.  Tên máy chủ hoặc tên hệ thống SNMP cũng kh
 #: stream_rules.php
 msgid "New Device"
 msgstr "Thiết bị mới"
-
-#: stream_rules.php
-msgid "Device Template"
-msgstr "Mẫu thiết bị"
 
 #: stream_rules.php
 msgid "The Device Template, and with it the Device Class, of new Devices."
@@ -2724,16 +3450,91 @@ msgid "Stream Device Rule [new]"
 msgstr "Quy tắc thiết bị luồng [mới]"
 
 #: stream_rules.php
-msgid "Senders This Rule Matches"
+#, fuzzy
+#| msgid "Existing Devices"
+msgid "Matching Devices"
+msgstr "Thiết bị hiện có"
+
+#: stream_rules.php
+msgid "Disabled (New Classes setting)"
+msgstr ""
+
+#: stream_rules.php
+msgid "Enabled (New Classes setting)"
+msgstr ""
+
+#: stream_rules.php
+#, fuzzy
+#| msgid "Senders This Rule Matches"
+msgid "Classes of the Devices This Rule Matches"
 msgstr "Bên gửi khớp với quy tắc này"
 
 #: stream_rules.php
-msgid "Sender"
-msgstr "Bên gửi"
+#, php-format
+msgid "A class first seen on a Device whose sender this rule matches is Enabled or Disabled as set here, else as set for every Device on Data Streams > Classes, else as the New Classes setting says.  Enabling or Disabling for the matching Devices also changes the classes those %s Devices already have; Disabling removes their graphs and data sources."
+msgstr ""
 
 #: stream_rules.php
-msgid "Address"
-msgstr "Địa chỉ"
+msgid "The state the class takes when it is first seen on a Device this rule matches."
+msgstr ""
+
+#: stream_rules.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Enabled"
+msgstr "Thiết bị bị vô hiệu hóa"
+
+#: stream_rules.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Disabled"
+msgstr "Thiết bị bị vô hiệu hóa"
+
+#: stream_rules.php
+msgid "The senders this rule matches have reported no classes yet."
+msgstr ""
+
+#: stream_rules.php
+msgid "Enable for New and Matching Devices"
+msgstr ""
+
+#: stream_rules.php
+msgid "Disable for New and Matching Devices"
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "Disabled %s classes for this rule and its %s matching Devices, and removed %s Graphs and %s Data Sources."
+msgstr ""
+
+#: stream_rules.php
+#, fuzzy, php-format
+#| msgid "A name for this rule."
+msgid "Updated %s classes of this rule."
+msgstr "Tên cho quy tắc này."
+
+#: stream_rules.php
+#, php-format
+msgid "Click 'Continue' to Disable the following classes for new Devices of this rule and for its %s matching Devices.  Their %s Graphs and %s Data Sources are removed, with the Stream Data Queries that only list them.  Their metrics still arrive and show on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "Click 'Continue' to Enable the following classes for new Devices of this rule and for its %s matching Devices, which get their graphs and data sources with the next Stream poller cycle."
+msgstr ""
+
+#: stream_rules.php
+msgid "Click 'Continue' to have the following classes follow the New Classes setting on new Devices of this rule.  Existing Devices keep their classes."
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "Click 'Continue' to %s the following classes when they are first seen on Devices of this rule.  Existing Devices keep their classes."
+msgstr ""
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "Bên gửi khớp với quy tắc này"
 
 #: stream_rules.php
 msgid "Ignored"
@@ -2834,6 +3635,14 @@ msgid "Graph Template"
 msgstr "Mẫu biểu đồ"
 
 #: stream_templates.php
+msgid "Data Query: one graph per index of a Stream Data Query, such as each disk or table.  Data Template: one graph per Device, of Stream Data Templates."
+msgstr ""
+
+#: stream_templates.php
+msgid "The class of metrics the graph shows.  A pattern when a Data Query matches several classes."
+msgstr ""
+
+#: stream_templates.php
 msgid "Data Template or Data Query"
 msgstr "Mẫu dữ liệu hoặc Truy vấn dữ liệu"
 
@@ -2871,6 +3680,12 @@ msgstr "Chưa liên kết"
 
 #: stream_templates.php
 #, fuzzy
+#| msgid "Data Source"
+msgid "Data Query"
+msgstr "Nguồn dữ liệu"
+
+#: stream_templates.php
+#, fuzzy
 #| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
 msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "Poller luồng tạo đồ thị của một Thiết bị khi dữ liệu của chúng đến, nhưng chỉ từ các Mẫu đồ thị được liên kết với nhà cung cấp tại đây.  Hãy giữ Mẫu đồ thị bạn vẫn đang xây dựng ở trạng thái Chưa liên kết, rồi Liên kết nó khi đã sẵn sàng.  Các Mẫu đồ thị thuộc các Mẫu thiết bị riêng của phần bổ trợ được liên kết khi chúng được nhập.  Luồng dữ liệu > Số liệu liệt kê dữ liệu không được Mẫu đồ thị nào sử dụng."
@@ -2886,6 +3701,22 @@ msgstr "Đi kèm"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "Không có Mẫu đồ thị nào của Mẫu dữ liệu luồng hoặc Truy vấn dữ liệu luồng"
+
+#, php-format
+#~ msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+#~ msgstr "Đang nhận: %s, Im lặng: %s, Chưa từng nhận: %s, Thiết bị ngừng hoạt động: %s, Thiết bị bị vô hiệu hóa: %s.  Nguồn dữ liệu được coi là im lặng khi không nhận được giá trị nào lâu hơn Thời gian chờ thiết bị luồng ngừng hoạt động của Thiết bị (mặc định %s).  Giá trị của Thiết bị bị vô hiệu hóa sẽ bị loại bỏ; Luồng dữ liệu > Thiết bị cho biết bên gửi của chúng có còn báo cáo hay không."
+
+#~ msgid "The number of records stored per interval."
+#~ msgstr "Số bản ghi được lưu trữ mỗi khoảng thời gian."
+
+#~ msgid "Class Names"
+#~ msgstr "Tên lớp"
+
+#~ msgid "The Class Names being fed to the Receiver."
+#~ msgstr "Các tên lớp được cấp cho Bộ thu."
+
+#~ msgid "Link"
+#~ msgstr "Liên kết"
 
 #, php-format
 #~ msgid "%d without a template"
