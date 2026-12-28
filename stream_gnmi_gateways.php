@@ -23,7 +23,7 @@
 */
 
 /*
- * Data Streams > gNMI Gateways: the gateways that registered themselves,
+ * Data Streams > Interface Gateways: the gateways that registered themselves,
  * through stream.php with an API Key or straight into the database, and
  * stream gNMI telemetry to Cacti.  A gateway's page lists its devices and
  * their status, and adds devices to it.
@@ -325,7 +325,7 @@ function gnmi_gateway_edit() {
 
 /**
  * Lists a gateway's devices with their status, and adds devices to it.
- * Their actions are those of Data Streams > gNMI Devices, which returns here.
+ * Their actions are those of Data Streams > Interface Devices, which returns here.
  *
  * @param array $gateway The gateway.
  *
@@ -419,7 +419,7 @@ function gnmi_gateways() {
 		GROUP BY g.id
 		ORDER BY g.name') ?: array();
 
-	html_start_box(__('gNMI Gateways', 'stream'), '100%', '', '3', 'center', '');
+	html_start_box(__('Interface Gateways', 'stream'), '100%', '', '3', 'center', '');
 
 	print "<tr class='even'><td>" . __('gNMI Gateways run on edge networks, connect to gNMI devices and stream their telemetry to Cacti.  Each gateway registers itself, through stream.php with an API Key from Data Streams > API Keys or straight into the Cacti database, and appears here.  Open a gateway to add the devices it streams from and the classes to stream.  Deploy a gateway with the Docker Compose files in the plugin\'s gnmi directory.', 'stream') . '</td></tr>';
 

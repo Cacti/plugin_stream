@@ -32,7 +32,7 @@ what it looks like, take [a tour of the Data Streams pages](#a-tour-of-the-data-
   service deployed with Docker Compose from [gnmi/](gnmi/README.md). Each
   gateway registers itself, through `stream.php` with an API Key or through
   the Cacti database, subscribes to the OpenConfig classes chosen for each
-  device on **Data Streams > gNMI Gateways**, streams them to `stream.php`,
+  device on **Data Streams > Interface Gateways**, streams them to `stream.php`,
   and caches them locally while Cacti is unreachable.
 * A catalogue of the data source names, types and units that popular senders
   publish (see [catalogue/README.md](catalogue/README.md)).
@@ -321,8 +321,8 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 | Device Metrics | Each metric each sender reports, and what it is used for. Opens on the first sender; choose All in the Device filter for every sender. Called Metrics before 1.2.3. |
 | All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. 1.2.3. |
 | API Keys | Generate API Keys for HTTP/HTTPS Receivers and gNMI Gateways. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
-| gNMI Gateways | The gNMI Gateways that registered themselves, their status and backlog; open one to add the gNMI devices it streams from, their credentials and classes. 1.9. See [the gateway README](gnmi/README.md). |
-| gNMI Devices | Every gNMI device of every gateway, filtered by gateway and status. Remove has the gateway end the device's subscription, so it stops streaming, before it disconnects. 1.9. |
+| Interface Gateways | The gNMI Gateways that registered themselves, their status and backlog; open one to add the gNMI devices it streams from, their credentials and classes. 1.9. See [the gateway README](gnmi/README.md). |
+| Interface Devices | Every gNMI device of every gateway, filtered by gateway and status. Remove has the gateway end the device's subscription, so it stops streaming, before it disconnects. 1.9. |
 
 ### The Dashboard
 

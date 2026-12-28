@@ -4,7 +4,7 @@ The gNMI Gateway connects to gNMI enabled routers and switches on an edge
 network, subscribes to the telemetry Cacti asks for, and streams it to the
 Cacti Stream plugin's `stream.php`, the same HTTPS endpoint Telegraf and other
 senders use. Any number of gateways can run, one per edge network or site;
-each registers itself with Cacti and appears on **Data Streams > gNMI
+each registers itself with Cacti and appears on **Data Streams > Interface
 Gateways**.
 
 ```text
@@ -77,7 +77,7 @@ Gateways**.
    ```
 
 The gateway registers within a few seconds and appears on **Data Streams >
-gNMI Gateways**. Open it there to add the devices it should stream from.
+Interface Gateways**. Open it there to add the devices it should stream from.
 
 ## Configuration (.env)
 
@@ -123,7 +123,7 @@ network.
 
 ## Adding devices in Cacti
 
-On **Data Streams > gNMI Gateways**, open the gateway and add a device with
+On **Data Streams > Interface Gateways**, open the gateway and add a device with
 the **+** of its device list:
 
 - **Name**: the sender name its data arrives under, and so the Cacti Device
@@ -143,7 +143,7 @@ the **+** of its device list:
   as `ifcounters`, `cpu`, `memory`, `temperature` and `bgp_neighbor`, and any
   **Additional Paths**, one per line as `class /gnmi/path`.
 
-**Data Streams > gNMI Devices** lists the devices of every gateway, with
+**Data Streams > Interface Devices** lists the devices of every gateway, with
 filters for the gateway and the status. **Remove** has the gateway end the
 device's subscription and disconnect before the device is deleted;
 **Forget** deletes it at once, for a gateway that is gone. Moving a device to
@@ -204,7 +204,7 @@ devices must be entered again, on the new gateway's page in Cacti.
   gateway is bound to its first API Key, so a client holding another key
   cannot claim its UUID, and Cacti refuses any registration of a known UUID
   with another public key. To re-admit a gateway whose key really changed,
-  delete it on **Data Streams > gNMI Gateways**; it then registers anew.
+  delete it on **Data Streams > Interface Gateways**; it then registers anew.
 - Gateways are never accepted without credentials, even when the gNMI
   Gateway receiver is set to accept data without authentication.
 - The container runs as a non-root user in a distroless image, and the local

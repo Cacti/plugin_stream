@@ -23,7 +23,7 @@
 */
 
 /*
- * Data Streams > gNMI Devices: every gNMI device the gNMI Gateways stream
+ * Data Streams > Interface Devices: every gNMI device the gNMI Gateways stream
  * from, filtered by gateway and status, with the form that adds or edits a
  * device and its classes.  Removing a device has its gateway end the
  * device's subscriptions, so it stops streaming, before it disconnects.
@@ -346,7 +346,7 @@ function gnmi_device_edit() {
 
 	if (!cacti_sizeof($gateways)) {
 		html_start_box(__('gNMI Device [new]', 'stream'), '100%', '', '3', 'center', '');
-		print "<tr class='even'><td>" . __('No gNMI Gateway has registered yet.  Deploy a gateway from the plugin\'s gnmi directory; it registers itself and then appears on Data Streams > gNMI Gateways.', 'stream') . '</td></tr>';
+		print "<tr class='even'><td>" . __('No gNMI Gateway has registered yet.  Deploy a gateway from the plugin\'s gnmi directory; it registers itself and then appears on Data Streams > Interface Gateways.', 'stream') . '</td></tr>';
 		html_end_box();
 
 		return;
@@ -590,7 +590,7 @@ function gnmi_devices() {
 	$statuses = array('all' => __('All', 'stream')) + stream_gnmi_statuses() + array('offline' => __('Gateway Offline', 'stream'));
 	$add_url  = 'stream_gnmi_devices.php?action=edit' . (get_request_var('gateway') > 0 ? '&gateway_id=' . get_request_var('gateway') : '');
 
-	html_start_box(__('gNMI Devices', 'stream'), '100%', '', '3', 'center', cacti_sizeof($gateways) ? $add_url : '');
+	html_start_box(__('Interface Devices', 'stream'), '100%', '', '3', 'center', cacti_sizeof($gateways) ? $add_url : '');
 
 	?>
 	<tr class='even'>
@@ -760,7 +760,7 @@ function gnmi_devices() {
 	}
 
 	if (!cacti_sizeof($targets)) {
-		print "<tr class='tableRow'><td colspan='" . $colspan . "'><em>" . __('No gNMI Devices', 'stream') . '</em></td></tr>';
+		print "<tr class='tableRow'><td colspan='" . $colspan . "'><em>" . __('No Interface Devices', 'stream') . '</em></td></tr>';
 	}
 
 	html_end_box(false);

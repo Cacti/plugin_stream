@@ -429,8 +429,8 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_classes.php']   = __('Classes', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics_inbound.php'] = __('All Metrics', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_api_keys.php']  = __('API Keys', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_gateways.php'] = __('gNMI Gateways', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_devices.php']  = __('gNMI Devices', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_gateways.php'] = __('Interface Gateways', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_devices.php']  = __('Interface Devices', 'stream');
 		}
 	}
 	$menu = $menu2;
@@ -576,7 +576,7 @@ function stream_draw_navigation_text($nav) {
 	);
 
 	$nav['stream_gnmi_gateways.php:'] = array(
-		'title' => __('gNMI Gateways', 'stream'),
+		'title' => __('Interface Gateways', 'stream'),
 		'mapping' => 'index.php:',
 		'url' => 'stream_gnmi_gateways.php',
 		'level' => '0'
@@ -597,7 +597,7 @@ function stream_draw_navigation_text($nav) {
 	);
 
 	$nav['stream_gnmi_devices.php:'] = array(
-		'title' => __('gNMI Devices', 'stream'),
+		'title' => __('Interface Devices', 'stream'),
 		'mapping' => 'index.php:',
 		'url' => 'stream_gnmi_devices.php',
 		'level' => '0'

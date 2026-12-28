@@ -23,7 +23,7 @@
 */
 
 /*
- * gNMI Gateways (Data Streams > gNMI Gateways and gNMI Devices).  A gateway
+ * gNMI Gateways (Data Streams > Interface Gateways and Interface Devices).  A gateway
  * is a service on an edge network (gnmi/ in this plugin) that dials gNMI
  * devices, subscribes to the classes Cacti asks for and posts what they
  * stream to stream.php as Telegraf JSON, stored under the provider
@@ -427,7 +427,7 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 
 		if (!hash_equals((string) $gateway['public_key'], $public_key)) {
 			if (stream_notify('stream_gnmi_key_changed', (int) $gateway['id'])) {
-				cacti_log(sprintf('WARNING: Refused a registration of gNMI Gateway %s (%s) from %s with another public key.  Delete the gateway on Data Streams > gNMI Gateways to let it register again.', stream_log_safe((string) $gateway['name']), $uuid, $address), false, 'STREAM');
+				cacti_log(sprintf('WARNING: Refused a registration of gNMI Gateway %s (%s) from %s with another public key.  Delete the gateway on Data Streams > Interface Gateways to let it register again.', stream_log_safe((string) $gateway['name']), $uuid, $address), false, 'STREAM');
 			}
 
 			return array('status' => 409, 'error' => 'this gateway is registered with another public key; an administrator must delete it in Cacti before it can register again');

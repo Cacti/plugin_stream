@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-28 18:39-0500\n"
+"POT-Creation-Date: 2026-12-28 18:41-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -1166,11 +1166,11 @@ msgid "API Keys"
 msgstr ""
 
 #: setup.php stream_gnmi_gateways.php
-msgid "gNMI Gateways"
+msgid "Interface Gateways"
 msgstr ""
 
 #: setup.php stream_gnmi_devices.php
-msgid "gNMI Devices"
+msgid "Interface Devices"
 msgstr ""
 
 #: setup.php
@@ -2508,7 +2508,7 @@ msgid "gNMI Device [new]"
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "No gNMI Gateway has registered yet.  Deploy a gateway from the plugin's gnmi directory; it registers itself and then appears on Data Streams > gNMI Gateways."
+msgid "No gNMI Gateway has registered yet.  Deploy a gateway from the plugin's gnmi directory; it registers itself and then appears on Data Streams > Interface Gateways."
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -2661,7 +2661,7 @@ msgid "None Yet"
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "No gNMI Devices"
+msgid "No Interface Devices"
 msgstr ""
 
 #: stream_gnmi_gateways.php
