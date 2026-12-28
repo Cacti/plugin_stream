@@ -358,14 +358,18 @@ function gnmi_device_edit() {
 	$catalogue = stream_gnmi_catalogue_classes();
 	$choices   = array();
 
+	// Each class is one subscription path, which the choice shows
 	foreach ($catalogue as $class => $info) {
-		$choices[$class] = $class . ' - ' . $info['description'];
+		$choices[$class] = $class . ' - ' . $info['path'];
 	}
 
 	$chosen = array();
 	$custom = array();
+	$paths  = array();
 
 	foreach ($id > 0 ? (db_fetch_assoc_prepared('SELECT class, path, custom FROM stream_gnmi_target_classes WHERE target_id = ? ORDER BY class', array($id)) ?: array()) : array() as $row) {
+		$paths[] = '<tr><td>' . html_escape($row['class']) . '</td><td><code>' . html_escape($row['path']) . '</code></td></tr>';
+
 		if ($row['custom'] || !isset($catalogue[$row['class']])) {
 			$custom[] = $row['class'] . ' ' . $row['path'];
 		} else {
@@ -387,6 +391,13 @@ function gnmi_device_edit() {
 	);
 
 	if ($id > 0) {
+		$fields['paths_info'] = array(
+			'method' => 'custom',
+			'friendly_name' => __('Subscribed Paths', 'stream'),
+			'description' => __('The gNMI paths the gateway subscribes to on this device: one for each class chosen below and each Additional Path.', 'stream'),
+			'value' => cacti_sizeof($paths) ? '<table class="cactiTable">' . implode('', $paths) . '</table>' : '<em>' . __('None', 'stream') . '</em>',
+		);
+
 		$fields['status_info'] = array(
 			'method' => 'custom',
 			'friendly_name' => __('Status', 'stream'),
@@ -490,15 +501,15 @@ function gnmi_device_edit() {
 		),
 		'classes' => array(
 			'method' => 'drop_multi',
-			'friendly_name' => __('Classes', 'stream'),
-			'description' => __('The OpenConfig classes to stream.  The Stream plugin graphs them with its OpenConfig gNMI templates.', 'stream'),
+			'friendly_name' => __('Classes (Subscription Paths)', 'stream'),
+			'description' => __('The gNMI paths to subscribe to, chosen from the OpenConfig classes the Stream plugin catalogues.  Each class is one subscription path, shown beside its name; its metrics are stored under the class name.', 'stream'),
 			'array' => $choices,
 			'value' => implode(',', $chosen),
 		),
 		'custom_paths' => array(
 			'method' => 'textarea',
 			'friendly_name' => __('Additional Paths', 'stream'),
-			'description' => __('More classes, one per line: a class name and a gNMI path, such as queues /qos/interfaces/interface/output/queues/queue/state.  Their metrics show on Device Metrics, and are graphed once a template is associated with the class.', 'stream'),
+			'description' => __('More gNMI paths to subscribe to, one per line: a class name for the metrics, then the path, such as queues /qos/interfaces/interface/output/queues/queue/state.  Their metrics show on Device Metrics, and are graphed once a template is associated with the class.', 'stream'),
 			'value' => implode("\n", $custom),
 			'textarea_rows' => '4',
 			'textarea_cols' => '80',

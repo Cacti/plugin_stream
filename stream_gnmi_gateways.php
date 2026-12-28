@@ -358,14 +358,14 @@ function gnmi_gateway_devices(array $gateway) {
 	html_start_box(__esc('gNMI Devices of %s', $gateway['name'], 'stream'), '100%', '', '3', 'center', 'stream_gnmi_devices.php?action=edit&gateway_id=' . $gateway['id'] . '&return=' . $gateway['id']);
 
 	html_header_checkbox(array(
-		__('Name', 'stream'),
-		__('Address', 'stream'),
-		__('Classes', 'stream'),
-		__('Status', 'stream'),
-		__('Message', 'stream'),
-		__('Cacti Device', 'stream'),
-		__('Updates', 'stream'),
-		__('Last Update', 'stream'),
+		array('display' => __('Name', 'stream'), 'align' => 'left'),
+		array('display' => __('Address', 'stream'), 'align' => 'left'),
+		array('display' => __('Classes', 'stream'), 'align' => 'left'),
+		array('display' => __('Status', 'stream'), 'align' => 'left'),
+		array('display' => __('Message', 'stream'), 'align' => 'left'),
+		array('display' => __('Cacti Device', 'stream'), 'align' => 'left'),
+		array('display' => __('Updates', 'stream'), 'align' => 'right'),
+		array('display' => __('Last Update', 'stream'), 'align' => 'right'),
 	), false);
 
 	$statuses = stream_gnmi_statuses();
@@ -380,8 +380,8 @@ function gnmi_gateway_devices(array $gateway) {
 		form_selectable_cell("<span class='" . stream_gnmi_status_class($status) . "'>" . html_escape($statuses[$status] ?? $status) . '</span>', $t['id']);
 		form_selectable_cell(html_escape((string) $t['status_message']), $t['id']);
 		form_selectable_cell(!empty($t['host_id']) ? "<a class='linkEditMain' href='" . html_escape($config['url_path'] . 'host.php?action=edit&id=' . $t['host_id']) . "'>" . html_escape((string) db_fetch_cell_prepared('SELECT description FROM host WHERE id = ?', array($t['host_id']))) . '</a>' : '<em>' . __('None Yet', 'stream') . '</em>', $t['id']);
-		form_selectable_cell(number_format_i18n((float) $t['updates']), $t['id']);
-		form_selectable_cell($t['last_update'] != '' ? html_escape($t['last_update']) : __('Never', 'stream'), $t['id']);
+		form_selectable_cell(number_format_i18n((float) $t['updates']), $t['id'], '', 'right');
+		form_selectable_cell($t['last_update'] != '' ? html_escape($t['last_update']) : __('Never', 'stream'), $t['id'], '', 'right');
 		form_checkbox_cell($t['name'], $t['id']);
 		form_end_row();
 	}
@@ -400,75 +400,200 @@ function gnmi_gateway_devices(array $gateway) {
 }
 
 /**
- * Lists the gateways.
+ * Lists the gateways, with a search, page size, standard pagination and
+ * sortable columns.
  *
  * @return void
  */
 function gnmi_gateways() {
-	global $gateway_actions;
+	global $item_rows, $gateway_actions;
 
-	$gateways = db_fetch_assoc('SELECT g.*, IFNULL(ak.name, "") AS key_name, ' . stream_gnmi_online_sql('g') . ' AS online,
+	/* ================= input validation and session storage ================= */
+	$filters = array(
+		'rows' => array(
+			'filter' => FILTER_VALIDATE_INT,
+			'pageset' => true,
+			'default' => '-1'
+		),
+		'page' => array(
+			'filter' => FILTER_VALIDATE_INT,
+			'default' => '1'
+		),
+		'filter' => array(
+			'filter' => FILTER_DEFAULT,
+			'pageset' => true,
+			'default' => ''
+		),
+		'sort_column' => array(
+			'filter' => FILTER_CALLBACK,
+			'default' => 'name',
+			'options' => array('options' => 'sanitize_search_string')
+		),
+		'sort_direction' => array(
+			'filter' => FILTER_CALLBACK,
+			'default' => 'ASC',
+			'options' => array('options' => 'sanitize_search_string')
+		),
+	);
+
+	validate_store_request_vars($filters, 'sess_stream_gnmi_gateways');
+	/* ================= input validation ================= */
+
+	$rows = get_request_var('rows') == '-1' ? (int) read_config_option('num_rows_table') : (int) get_request_var('rows');
+	$rows = max(1, $rows);
+
+	html_start_box(__('Interface Gateways', 'stream'), '100%', '', '3', 'center', '');
+
+	?>
+	<tr class='even'>
+		<td>
+			<form id='form_stream_gnmi_gateways' action='stream_gnmi_gateways.php'>
+			<table class='filterTable'>
+				<tr>
+					<td><?php print __('Search', 'stream');?></td>
+					<td><input type='text' class='ui-state-default ui-corner-all' id='filter' size='25' value='<?php print html_escape_request_var('filter');?>'></td>
+					<td><?php print __('Gateways', 'stream');?></td>
+					<td>
+						<select id='rows'>
+							<option value='-1'<?php print get_request_var('rows') == '-1' ? ' selected' : '';?>><?php print __('Default', 'stream');?></option>
+							<?php foreach ($item_rows as $key => $value) { ?>
+							<option value='<?php print $key;?>'<?php print get_request_var('rows') == $key ? ' selected' : '';?>><?php print html_escape($value);?></option>
+							<?php } ?>
+						</select>
+					</td>
+					<td>
+						<span>
+							<input type='button' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go', 'stream');?>' title='<?php print __esc('Set/Refresh Filters', 'stream');?>'>
+							<input type='button' class='ui-button ui-corner-all ui-widget' id='clear' value='<?php print __esc('Clear', 'stream');?>' title='<?php print __esc('Clear Filters', 'stream');?>'>
+						</span>
+					</td>
+				</tr>
+			</table>
+			</form>
+			<script type='text/javascript' <?php print plugin_stream_csp_nonce(); ?>>
+			function applyFilter() {
+				loadPageNoHeader('stream_gnmi_gateways.php?header=false&filter=' + encodeURIComponent($('#filter').val()) + '&rows=' + $('#rows').val());
+			}
+
+			$(function() {
+				$('#rows').change(applyFilter);
+				$('#refresh').click(applyFilter);
+				$('#clear').click(function() {
+					loadPageNoHeader('stream_gnmi_gateways.php?header=false&clear=1');
+				});
+				$('#form_stream_gnmi_gateways').submit(function(event) {
+					event.preventDefault();
+					applyFilter();
+				});
+			});
+			</script>
+		</td>
+	</tr>
+	<tr class='even'>
+		<td><?php print __('gNMI Gateways run on edge networks, connect to gNMI devices and stream their telemetry to Cacti.  Each gateway registers itself, through stream.php with an API Key from Data Streams > API Keys or straight into the Cacti database, and appears here.  Open a gateway to add the devices it streams from and the classes to stream.  Deploy a gateway with the Docker Compose files in the plugin\'s gnmi directory.', 'stream');?></td>
+	</tr>
+	<?php
+
+	html_end_box();
+
+	$sql_where  = '';
+	$sql_params = array();
+
+	if (get_request_var('filter') != '') {
+		$sql_where = 'WHERE (g.name LIKE ? OR g.hostname LIKE ? OR g.address LIKE ? OR g.uuid LIKE ? OR g.notes LIKE ?)';
+
+		for ($i = 0; $i < 5; $i++) {
+			$sql_params[] = '%' . get_request_var('filter') . '%';
+		}
+	}
+
+	$display_text = array(
+		'name'         => array('display' => __('Name', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'online'       => array('display' => __('Status', 'stream'), 'align' => 'left', 'sort' => 'DESC'),
+		'hostname'     => array('display' => __('Hostname', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'address'      => array('display' => __('Address', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'registration' => array('display' => __('Registered Via', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'key_name'     => array('display' => __('API Key', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'version'      => array('display' => __('Version', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
+		'devices'      => array('display' => __('Devices', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'streaming'    => array('display' => __('Streaming', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'errors'       => array('display' => __('Errors', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'backlog'      => array('display' => __('Backlog', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'metrics'      => array('display' => __('Metrics', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+		'last_seen'    => array('display' => __('Last Seen', 'stream'), 'align' => 'right', 'sort' => 'DESC'),
+	);
+
+	// Only the columns above reach ORDER BY
+	$sort = get_request_var('sort_column');
+	$sort = isset($display_text[$sort]) ? $sort : 'name';
+	$dir  = get_request_var('sort_direction') == 'DESC' ? 'DESC' : 'ASC';
+
+	$total_rows = (int) db_fetch_cell_prepared("SELECT COUNT(*)
+		FROM stream_gnmi_gateways AS g
+		$sql_where",
+		$sql_params);
+
+	$page = max(1, (int) get_request_var('page'));
+
+	if (($page - 1) * $rows >= $total_rows && $total_rows > 0) {
+		$page = (int) ceil($total_rows / $rows);
+		set_request_var('page', $page);
+	}
+
+	$gateways = db_fetch_assoc_prepared("SELECT g.*, IFNULL(ak.name, '') AS key_name, " . stream_gnmi_online_sql('g') . " AS online,
 		COUNT(t.id) AS devices,
-		SUM(t.status = "streaming") AS streaming,
-		SUM(t.status = "error") AS errors
+		IFNULL(SUM(t.status = 'streaming'), 0) AS streaming,
+		IFNULL(SUM(t.status = 'error'), 0) AS errors
 		FROM stream_gnmi_gateways AS g
 		LEFT JOIN stream_api_keys AS ak
 		ON ak.id = g.api_key_id
 		LEFT JOIN stream_gnmi_targets AS t
 		ON t.gateway_id = g.id
+		$sql_where
 		GROUP BY g.id
-		ORDER BY g.name') ?: array();
+		ORDER BY `$sort` $dir, g.name
+		LIMIT " . (($page - 1) * $rows) . ', ' . $rows,
+		$sql_params) ?: array();
 
-	html_start_box(__('Interface Gateways', 'stream'), '100%', '', '3', 'center', '');
-
-	print "<tr class='even'><td>" . __('gNMI Gateways run on edge networks, connect to gNMI devices and stream their telemetry to Cacti.  Each gateway registers itself, through stream.php with an API Key from Data Streams > API Keys or straight into the Cacti database, and appears here.  Open a gateway to add the devices it streams from and the classes to stream.  Deploy a gateway with the Docker Compose files in the plugin\'s gnmi directory.', 'stream') . '</td></tr>';
-
-	html_end_box();
+	$colspan = cacti_sizeof($display_text) + 1;
+	$nav     = html_nav_bar('stream_gnmi_gateways.php?filter=' . urlencode((string) get_request_var('filter')), MAX_DISPLAY_PAGES, $page, $rows, $total_rows, $colspan, __('Gateways', 'stream'), 'page', 'main');
 
 	form_start('stream_gnmi_gateways.php', 'chk');
 
+	print $nav;
+
 	html_start_box('', '100%', '', '3', 'center', '');
 
-	html_header_checkbox(array(
-		__('Name', 'stream'),
-		__('Status', 'stream'),
-		__('Hostname', 'stream'),
-		__('Address', 'stream'),
-		__('Registered Via', 'stream'),
-		__('API Key', 'stream'),
-		__('Version', 'stream'),
-		__('Devices', 'stream'),
-		__('Streaming', 'stream'),
-		__('Errors', 'stream'),
-		__('Backlog', 'stream'),
-		__('Metrics', 'stream'),
-		__('Last Seen', 'stream'),
-	), false);
+	html_header_sort_checkbox($display_text, $sort, $dir, false, 'stream_gnmi_gateways.php');
 
 	foreach ($gateways as $g) {
 		form_alternate_row('line' . $g['id'], true);
-		form_selectable_cell("<a class='linkEditMain' href='" . html_escape('stream_gnmi_gateways.php?action=edit&id=' . $g['id']) . "'>" . html_escape($g['name']) . '</a>', $g['id']);
+		form_selectable_cell("<a class='linkEditMain' href='" . html_escape('stream_gnmi_gateways.php?action=edit&id=' . $g['id']) . "'>" . filter_value((string) $g['name'], (string) get_request_var('filter')) . '</a>', $g['id']);
 		form_selectable_cell(gnmi_gateway_status_html($g), $g['id']);
-		form_selectable_cell(html_escape($g['hostname']), $g['id']);
-		form_selectable_cell(html_escape($g['address']), $g['id']);
+		form_selectable_cell(filter_value((string) $g['hostname'], (string) get_request_var('filter')), $g['id']);
+		form_selectable_cell(filter_value((string) $g['address'], (string) get_request_var('filter')), $g['id']);
 		form_selectable_cell($g['registration'] == 'database' ? __('Database', 'stream') : __('API', 'stream'), $g['id']);
 		form_selectable_cell($g['key_name'] != '' ? html_escape($g['key_name']) : '<em>' . __('None', 'stream') . '</em>', $g['id']);
 		form_selectable_cell(html_escape($g['version']), $g['id']);
-		form_selectable_cell("<a class='linkEditMain' href='" . html_escape('stream_gnmi_devices.php?reset=true&gateway=' . $g['id']) . "'>" . number_format_i18n((float) $g['devices']) . '</a>', $g['id']);
-		form_selectable_cell(number_format_i18n((float) $g['streaming']), $g['id']);
-		form_selectable_cell((int) $g['errors'] > 0 ? "<a class='linkEditMain deviceDown' href='" . html_escape('stream_gnmi_devices.php?reset=true&status=error&gateway=' . $g['id']) . "'>" . number_format_i18n((float) $g['errors']) . '</a>' : '0', $g['id']);
-		form_selectable_cell(number_format_i18n((float) $g['backlog']), $g['id']);
-		form_selectable_cell(number_format_i18n((float) $g['metrics']), $g['id']);
-		form_selectable_cell($g['last_seen'] != '' ? html_escape($g['last_seen']) : __('Never', 'stream'), $g['id']);
+		form_selectable_cell("<a class='linkEditMain' href='" . html_escape('stream_gnmi_devices.php?reset=true&gateway=' . $g['id']) . "'>" . number_format_i18n((float) $g['devices']) . '</a>', $g['id'], '', 'right');
+		form_selectable_cell(number_format_i18n((float) $g['streaming']), $g['id'], '', 'right');
+		form_selectable_cell((int) $g['errors'] > 0 ? "<a class='linkEditMain deviceDown' href='" . html_escape('stream_gnmi_devices.php?reset=true&status=error&gateway=' . $g['id']) . "'>" . number_format_i18n((float) $g['errors']) . '</a>' : '0', $g['id'], '', 'right');
+		form_selectable_cell(number_format_i18n((float) $g['backlog']), $g['id'], '', 'right');
+		form_selectable_cell(number_format_i18n((float) $g['metrics']), $g['id'], '', 'right');
+		form_selectable_cell($g['last_seen'] != '' ? html_escape($g['last_seen']) : __('Never', 'stream'), $g['id'], '', 'right');
 		form_checkbox_cell($g['name'], $g['id']);
 		form_end_row();
 	}
 
 	if (!cacti_sizeof($gateways)) {
-		print "<tr class='tableRow'><td colspan='14'><em>" . __('No gNMI Gateway has registered yet', 'stream') . '</em></td></tr>';
+		print "<tr class='tableRow'><td colspan='" . $colspan . "'><em>" . __('No Interface Gateways', 'stream') . '</em></td></tr>';
 	}
 
 	html_end_box(false);
+
+	if (cacti_sizeof($gateways)) {
+		print $nav;
+	}
 
 	draw_actions_dropdown($gateway_actions);
 

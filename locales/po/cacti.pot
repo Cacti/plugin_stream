@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-28 18:41-0500\n"
+"POT-Creation-Date: 2026-12-28 18:55-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -839,7 +839,7 @@ msgid "Last 30 Days"
 msgstr ""
 
 #: includes/functions.php includes/status.php stream_api_keys.php
-#: stream_gnmi_gateways.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php
 msgid "None"
 msgstr ""
 
@@ -878,9 +878,9 @@ msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_classes.php stream_data_sources.php
-#: stream_devices.php stream_gnmi_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
+#: stream_devices.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Clear"
 msgstr ""
 
@@ -1595,9 +1595,9 @@ msgid "Not Graphed"
 msgstr ""
 
 #: stream_classes.php stream_data_sources.php stream_devices.php
-#: stream_gnmi_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Search"
 msgstr ""
 
@@ -1606,28 +1606,28 @@ msgid "State"
 msgstr ""
 
 #: stream_classes.php stream_data_sources.php stream_devices.php
-#: stream_gnmi_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Default"
 msgstr ""
 
 #: stream_classes.php stream_data_sources.php stream_devices.php
-#: stream_gnmi_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-#: stream_templates.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php stream_templates.php
 msgid "Go"
 msgstr ""
 
 #: stream_classes.php stream_devices.php stream_gnmi_devices.php
-#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php
+#: stream_gnmi_gateways.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Set/Refresh Filters"
 msgstr ""
 
 #: stream_classes.php stream_devices.php stream_gnmi_devices.php
-#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php
+#: stream_gnmi_gateways.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Clear Filters"
 msgstr ""
 
@@ -2515,6 +2515,14 @@ msgstr ""
 msgid "gNMI Device"
 msgstr ""
 
+#: stream_gnmi_devices.php
+msgid "Subscribed Paths"
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The gNMI paths the gateway subscribes to on this device: one for each class chosen below and each Additional Path."
+msgstr ""
+
 #: stream_gnmi_devices.php stream_gnmi_gateways.php stream_providers.php
 msgid "gNMI Gateway"
 msgstr ""
@@ -2608,7 +2616,11 @@ msgid "The gNMI origin of the subscription paths, such as openconfig.  Most devi
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "The OpenConfig classes to stream.  The Stream plugin graphs them with its OpenConfig gNMI templates."
+msgid "Classes (Subscription Paths)"
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The gNMI paths to subscribe to, chosen from the OpenConfig classes the Stream plugin catalogues.  Each class is one subscription path, shown beside its name; its metrics are stored under the class name."
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -2616,7 +2628,7 @@ msgid "Additional Paths"
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "More classes, one per line: a class name and a gNMI path, such as queues /qos/interfaces/interface/output/queues/queue/state.  Their metrics show on Device Metrics, and are graphed once a template is associated with the class."
+msgid "More gNMI paths to subscribe to, one per line: a class name for the metrics, then the path, such as queues /qos/interfaces/interface/output/queues/queue/state.  Their metrics show on Device Metrics, and are graphed once a template is associated with the class."
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -2773,6 +2785,10 @@ msgid "No gNMI Devices.  Add the devices this gateway should stream from with th
 msgstr ""
 
 #: stream_gnmi_gateways.php
+msgid "Gateways"
+msgstr ""
+
+#: stream_gnmi_gateways.php
 msgid "gNMI Gateways run on edge networks, connect to gNMI devices and stream their telemetry to Cacti.  Each gateway registers itself, through stream.php with an API Key from Data Streams > API Keys or straight into the Cacti database, and appears here.  Open a gateway to add the devices it streams from and the classes to stream.  Deploy a gateway with the Docker Compose files in the plugin's gnmi directory."
 msgstr ""
 
@@ -2789,7 +2805,7 @@ msgid "Database"
 msgstr ""
 
 #: stream_gnmi_gateways.php
-msgid "No gNMI Gateway has registered yet"
+msgid "No Interface Gateways"
 msgstr ""
 
 #: stream_metrics.php
