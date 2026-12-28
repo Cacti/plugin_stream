@@ -87,10 +87,13 @@ it('seeds the built-in stream providers and their default receivers', function (
 		return $call['fn'] === 'db_execute_prepared' && stripos($call['sql'], 'INTO stream_providers') !== false;
 	});
 
-	// Telegraf and collectd by id, and the OTLP, StatsD, AMQP and IoT providers by hash
-	expect($providerSeeds)->toHaveCount(16)
+	// Telegraf and collectd by id, and the OTLP, gNMI Gateway, StatsD, AMQP and IoT providers by hash
+	expect($providerSeeds)->toHaveCount(17)
 		->and(array_column($providerSeeds, 'params'))->toContain(array(
 			md5('plugin_stream:provider:otlp_http'), 'OpenTelemetry HTTP/HTTPS', 'otlp', 'http',
+		))
+		->and(array_column($providerSeeds, 'params'))->toContain(array(
+			md5('plugin_stream:provider:openconfig_gnmi_http'), 'gNMI Gateway HTTP/HTTPS', 'openconfig_gnmi', 'http',
 		));
 
 	foreach ($providerSeeds as $seed) {
@@ -513,7 +516,7 @@ it('refreshes existing providers by hash without changing their enabled state', 
 		return str_starts_with($sql, 'UPDATE stream_providers');
 	});
 
-	expect($updates)->toHaveCount(12);
+	expect($updates)->toHaveCount(13);
 
 	foreach ($updates as $sql) {
 		expect($sql)->toContain('`system` = 1');
@@ -547,4 +550,30 @@ it('records the pre-import checksum if an upgrade replaces an XML file during im
 		rmdir($base . '/cli');
 		rmdir($base);
 	}
+});
+
+it('gives every column a type Cacti 1.2 accepts, and makes the nullable gNMI timestamps NULL', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT IS_NULLABLE/', 'NO'),
+	);
+
+	stream_setup_table();
+
+	foreach ($GLOBALS['__test_db_calls'] as $call) {
+		if ($call['fn'] === 'api_plugin_db_table_create') {
+			foreach ($call['data']['columns'] as $column) {
+				// db_is_safe_column_type() of Cacti 1.2 refuses any other word in a type, such as NULL
+				expect(preg_match('/^([A-Za-z]+)\s*(?:\((.*)\))?\s*((?:\s+(?:unsigned|signed|zerofill|binary))*)$/i', trim($column['type'])))
+					->toBe(1, $call['table'] . '.' . $column['name'] . ' has type ' . $column['type']);
+			}
+		}
+	}
+
+	$alters = array_values(array_filter(array_column($GLOBALS['__test_db_calls'], 'sql'), function ($sql) {
+		return strpos((string) $sql, 'timestamp NULL DEFAULT NULL') !== false;
+	}));
+
+	expect($alters)->toContain('ALTER TABLE `stream_gnmi_gateways` MODIFY `last_seen` timestamp NULL DEFAULT NULL')
+		->and($alters)->toContain('ALTER TABLE `stream_gnmi_targets` MODIFY `last_update` timestamp NULL DEFAULT NULL')
+		->and($alters)->toHaveCount(5);
 });

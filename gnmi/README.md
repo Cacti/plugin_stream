@@ -23,8 +23,9 @@ Gateways**.
   it is given credentials for it (falling back to `stream.php`).
 - **Streaming.** Updates are converted to Telegraf JSON metrics, named as
   Telegraf's gNMI input names them, so the Stream plugin's OpenConfig gNMI
-  catalogue and templates graph them. They are sent in batches to
-  `stream.php` as soon as they arrive.
+  catalogue describes them. They are sent in batches to `stream.php` as soon
+  as they arrive, and Cacti stores them under the **gNMI Gateway** provider,
+  apart from Telegraf's own data.
 - **Caching.** While Cacti cannot be reached, batches are kept in the local
   MariaDB database and sent again, oldest first, once it answers. Streaming
   from devices carries on from the last configuration Cacti gave the
@@ -36,12 +37,12 @@ Gateways**.
 ## Requirements
 
 - Docker Engine with the Compose plugin (`docker compose`).
-- Cacti with the Stream plugin 1.9 or later, an enabled **Telegraf**
-  HTTP/HTTPS Receiver on the Data Collector the gateway reaches (gNMI data is
-  stored through it, so its Allowed Networks also apply to gateways), and an
-  API Key from **Data Streams > API Keys** (or the receiver's own API Key or
-  user name and password; a receiver set to no authentication does not admit
-  gateways).
+- Cacti with the Stream plugin 1.9 or later, with the **gNMI Gateway
+  HTTP/HTTPS** Provider and its Receiver enabled on **Data Streams >
+  Providers** and **Receivers** for the Data Collector the gateway reaches
+  (its Allowed Networks also apply to gateways), and an API Key from **Data
+  Streams > API Keys** (or the receiver's own API Key or user name and
+  password; a receiver set to no authentication does not admit gateways).
 - Network access from the gateway to the devices' gNMI ports and to the
   Cacti server's HTTPS port (and its database port, if used).
 
@@ -162,7 +163,11 @@ produce it:
   module, so the Stream plugin stores the data on the device, not the
   gateway.
 
-The Stream plugin only accepts a gateway's metrics for its own devices.
+Cacti stores them under the `openconfig_gnmi` provider (**gNMI Gateway**),
+so Devices, Classes, Templates and Device Rules show them apart from
+Telegraf's, while the class and field names stay those of the OpenConfig gNMI
+catalogue. The Stream plugin only accepts a gateway's metrics for its own
+devices.
 
 ## Operations
 
@@ -200,8 +205,8 @@ devices must be entered again, on the new gateway's page in Cacti.
   cannot claim its UUID, and Cacti refuses any registration of a known UUID
   with another public key. To re-admit a gateway whose key really changed,
   delete it on **Data Streams > gNMI Gateways**; it then registers anew.
-- Gateways are never accepted without credentials, even when the Telegraf
-  receiver itself accepts data without authentication.
+- Gateways are never accepted without credentials, even when the gNMI
+  Gateway receiver is set to accept data without authentication.
 - The container runs as a non-root user in a distroless image, and the local
   database is not published outside the Compose network.
 

@@ -351,3 +351,13 @@ it('takes Online from the database when the page computed it', function () {
 		->and(stream_gnmi_gateway_online(array('online' => '0', 'last_seen' => date('Y-m-d H:i:s'))))->toBeFalse()
 		->and(stream_gnmi_online_sql('x'))->toBe('(x.last_seen IS NOT NULL AND x.last_seen >= NOW() - INTERVAL ' . STREAM_GNMI_OFFLINE_AFTER . ' SECOND)');
 });
+it('stores gateway data under the gNMI Gateway provider, whose receiver needs no key of its own', function () {
+	$gnmi     = array('provider' => 'openconfig_gnmi', 'method' => 'http', 'auth_method' => 'token', 'token' => '');
+	$telegraf = array('provider' => 'telegraf', 'method' => 'http', 'auth_method' => 'token', 'token' => '');
+
+	expect(stream_provider_methods('openconfig_gnmi'))->toBe(array('http'))
+		->and(stream_receiver_auth_problem($gnmi))->toBe('')
+		->and(stream_receiver_auth_problem($telegraf))->not->toBe('')
+		// Its missing key is no way in: only API Keys admit gateways then
+		->and(stream_gnmi_authorize($gnmi, ''))->toBeNull();
+});

@@ -2623,7 +2623,8 @@ function stream_receiver_auth_problem(array $receiver): string {
 
 	switch ($auth) {
 		case 'token':
-			if ((string) ($receiver['token'] ?? '') === '') {
+			// gNMI Gateways present Data Streams > API Keys, so their receiver needs no key of its own
+			if ((string) ($receiver['token'] ?? '') === '' && ($receiver['provider'] ?? '') !== 'openconfig_gnmi') {
 				return __('A receiver using an API Key needs the API Key before it accepts data.', 'stream');
 			}
 
@@ -2842,6 +2843,7 @@ function stream_provider_methods(string $provider): array {
 		case 'collectd':
 			return array('http', 'mqtt', 'amqp');
 		case 'otlp':
+		case 'openconfig_gnmi':
 			return array('http');
 		case 'statsd':
 			return array('http', 'mqtt', 'udp', 'amqp');

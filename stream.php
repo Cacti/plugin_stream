@@ -59,16 +59,16 @@ if ($gnmi_op !== '') {
 		exit(0);
 	}
 
-	// Gateway data is stored as Telegraf data, through the Telegraf HTTP/HTTPS receiver and its Allowed Networks
-	$receiver = stream_http_receiver('telegraf', (int) $config['poller_id']);
+	// Gateway data, in Telegraf JSON, is stored through the gNMI Gateway HTTP/HTTPS receiver and its Allowed Networks
+	$receiver = stream_http_receiver('openconfig_gnmi', (int) $config['poller_id']);
 
 	if (!cacti_sizeof($receiver)) {
-		if (stream_notify('stream_no_receiver', 'telegraf')) {
-			cacti_log("WARNING: A gNMI Gateway at $host connected, but Telegraf has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
+		if (stream_notify('stream_no_receiver', 'openconfig_gnmi')) {
+			cacti_log("WARNING: A gNMI Gateway at $host connected, but the gNMI Gateway provider has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
 		}
 
 		http_response_code(404);
-		print json_encode(array('error' => 'no enabled Telegraf HTTP/HTTPS receiver'));
+		print json_encode(array('error' => 'no enabled gNMI Gateway HTTP/HTTPS receiver'));
 
 		exit(0);
 	}
@@ -256,6 +256,7 @@ print '<li>' . __('Telegraf MQTT', 'stream') . '</li>';
 print '<li>' . __('Telegraf HTTP', 'stream') . '</li>';
 print '<li>' . __('Collectd HTTP', 'stream') . '</li>';
 print '<li>' . __('OpenTelemetry HTTP/JSON', 'stream') . '</li>';
+print '<li>' . __('gNMI Gateway HTTP (Telegraf JSON)', 'stream') . '</li>';
 print '</ul>';
 
 print '<p>' . __('The following Stream Protocols are currently under Development:', 'stream') . '</p>';

@@ -92,8 +92,9 @@ it('creates the built-in receivers disabled, without guest credentials, and UDP 
 		return $call['fn'] == 'db_execute_prepared' && preg_match('/INSERT (IGNORE )?INTO stream_receivers/', $call['sql']);
 	});
 
-	expect($inserts)->toHaveCount(16)
-		->and(array_column(array_column($inserts, 'params'), 1))->toContain('OpenTelemetry HTTP/HTTPS');
+	expect($inserts)->toHaveCount(17)
+		->and(array_column(array_column($inserts, 'params'), 1))->toContain('OpenTelemetry HTTP/HTTPS')
+		->and(array_column(array_column($inserts, 'params'), 1))->toContain('gNMI Gateway HTTP/HTTPS');
 
 	foreach ($inserts as $call) {
 		$params = $call['params'];

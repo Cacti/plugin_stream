@@ -299,6 +299,7 @@ function provider_edit() {
 				'telegraf'    => __('Telegraf', 'stream'),
 				'collectd'    => __('Collectd', 'stream'),
 				'otlp'        => __('OpenTelemetry', 'stream'),
+				'openconfig_gnmi' => __('gNMI Gateway', 'stream'),
 				'statsd'      => __('StatsD', 'stream'),
 				'tasmota'     => __('Tasmota', 'stream'),
 				'shelly'      => __('Shelly', 'stream'),

@@ -169,6 +169,8 @@ function stream_setup_table() {
 		array(md5('plugin_stream:provider:esphome_mqtt'),     'ESPHome MQTT',     'esphome',     'mqtt'),
 		array(md5('plugin_stream:provider:sparkplug_mqtt'),   'Sparkplug B MQTT', 'sparkplug',   'mqtt'),
 		array(md5('plugin_stream:provider:otlp_http'),   'OpenTelemetry HTTP/HTTPS', 'otlp', 'http'),
+		// gNMI Gateways post Telegraf JSON under a provider of their own, named for the catalogue that describes their classes
+		array(md5('plugin_stream:provider:openconfig_gnmi_http'), 'gNMI Gateway HTTP/HTTPS', 'openconfig_gnmi', 'http'),
 	);
 
 	foreach ($providers as $provider) {
@@ -363,6 +365,7 @@ function stream_setup_table() {
 		array('esphome_mqtt',     'ESPHome MQTT (Localhost)',     '', 'localhost', 1883, '', '', 'homeassistant, esphome'),
 		array('sparkplug_mqtt',   'Sparkplug B MQTT (Localhost)', '', 'localhost', 1883, '', '', 'spBv1.0'),
 		array('otlp_http', 'OpenTelemetry HTTP/HTTPS', '', '', 0, '', '', ''),
+		array('openconfig_gnmi_http', 'gNMI Gateway HTTP/HTTPS', '', '', 0, '', '', ''),
 	);
 
 	foreach ($receivers as $receiver) {
@@ -1082,7 +1085,6 @@ function stream_default_device_rule() {
  * @return void
  */
 function stream_setup_gnmi_tables(): void {
-	// Timestamps that may be NULL say so in their type: without explicit_defaults_for_timestamp a bare timestamp is NOT NULL
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'uuid', 'type' => 'char(36)', 'NULL' => false, 'default' => '');
@@ -1099,9 +1101,9 @@ function stream_setup_gnmi_tables(): void {
 	$data['columns'][] = array('name' => 'status_message', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'batches', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'default' => '0');
-	$data['columns'][] = array('name' => 'last_batch', 'type' => 'timestamp NULL', 'NULL' => true);
-	$data['columns'][] = array('name' => 'last_seen', 'type' => 'timestamp NULL', 'NULL' => true);
-	$data['columns'][] = array('name' => 'registered', 'type' => 'timestamp NULL', 'NULL' => true);
+	$data['columns'][] = array('name' => 'last_batch', 'type' => 'timestamp', 'NULL' => true);
+	$data['columns'][] = array('name' => 'last_seen', 'type' => 'timestamp', 'NULL' => true);
+	$data['columns'][] = array('name' => 'registered', 'type' => 'timestamp', 'NULL' => true);
 	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['primary'] = ['id'];
 	$data['unique_keys'][] = array('name' => 'uuid', 'columns' => 'uuid');
@@ -1129,8 +1131,8 @@ function stream_setup_gnmi_tables(): void {
 	$data['columns'][] = array('name' => 'desired_state', 'type' => 'varchar(10)', 'NULL' => false, 'default' => 'active');
 	$data['columns'][] = array('name' => 'status', 'type' => 'varchar(20)', 'NULL' => false, 'default' => 'pending');
 	$data['columns'][] = array('name' => 'status_message', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
-	$data['columns'][] = array('name' => 'status_changed', 'type' => 'timestamp NULL', 'NULL' => true);
-	$data['columns'][] = array('name' => 'last_update', 'type' => 'timestamp NULL', 'NULL' => true);
+	$data['columns'][] = array('name' => 'status_changed', 'type' => 'timestamp', 'NULL' => true);
+	$data['columns'][] = array('name' => 'last_update', 'type' => 'timestamp', 'NULL' => true);
 	$data['columns'][] = array('name' => 'updates', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
 	$data['primary'] = ['id'];
@@ -1153,4 +1155,41 @@ function stream_setup_gnmi_tables(): void {
 	$data['comment'] = 'The classes (gNMI subscription paths) streamed from each gNMI device';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_gnmi_target_classes', stream_create_definition($data));
+
+	stream_nullable_timestamps(array(
+		'stream_gnmi_gateways' => array('last_batch', 'last_seen', 'registered'),
+		'stream_gnmi_targets'  => array('status_changed', 'last_update'),
+	));
+}
+
+/**
+ * Makes timestamp columns NULL by default.  Cacti 1.2's table definitions
+ * accept no NULL in a column type, and without explicit_defaults_for_timestamp
+ * MySQL and MariaDB create a timestamp column NOT NULL whatever its default,
+ * the first one of a table updating itself on every change.
+ *
+ * @param array $columns Column names keyed by table.
+ *
+ * @return void
+ */
+function stream_nullable_timestamps(array $columns): void {
+	foreach ($columns as $table => $names) {
+		foreach ($names as $column) {
+			// Identifiers cannot be bound, so only plain ones reach the ALTER TABLE
+			if (!preg_match('/^[a-z0-9_]+$/', $table) || !preg_match('/^[a-z0-9_]+$/', $column)) {
+				continue;
+			}
+
+			$nullable = db_fetch_cell_prepared('SELECT IS_NULLABLE
+				FROM information_schema.COLUMNS
+				WHERE TABLE_SCHEMA = DATABASE()
+				AND TABLE_NAME = ?
+				AND COLUMN_NAME = ?',
+				array($table, $column));
+
+			if ($nullable === 'NO') {
+				db_execute("ALTER TABLE `$table` MODIFY `$column` timestamp NULL DEFAULT NULL");
+			}
+		}
+	}
 }

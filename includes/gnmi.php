@@ -26,7 +26,8 @@
  * gNMI Gateways (Data Streams > gNMI Gateways and gNMI Devices).  A gateway
  * is a service on an edge network (gnmi/ in this plugin) that dials gNMI
  * devices, subscribes to the classes Cacti asks for and posts what they
- * stream to stream.php as Telegraf JSON.  Any number of gateways register
+ * stream to stream.php as Telegraf JSON, stored under the provider
+ * openconfig_gnmi (gNMI Gateway) with the OpenConfig gNMI catalogue's names.  Any number of gateways register
  * themselves, each with its own UUID and RSA key: over stream.php with a
  * Data Streams > API Key, or straight into stream_gnmi_gateways with
  * database credentials.  Device passwords are sealed to the gateway's
@@ -287,11 +288,11 @@ function stream_gnmi_api_key(string $token): array {
 /**
  * Decides whether a gateway request is authorized: by a Data Streams > API
  * Key, which identifies the gateway's key, or else by the API Key or user
- * name and password of the Telegraf HTTP/HTTPS receiver its data is stored
- * through.  A receiver set to accept data without authentication never
+ * name and password of the gNMI Gateway HTTP/HTTPS receiver its data is
+ * stored through.  A receiver set to accept data without authentication never
  * authorizes a gateway: gateways read device configuration.
  *
- * @param array  $receiver The Telegraf HTTP/HTTPS receiver.
+ * @param array  $receiver The gNMI Gateway HTTP/HTTPS receiver.
  * @param string $token    The bearer token presented.
  *
  * @return int|null The API Key id, 0 when the receiver's own credentials
@@ -716,13 +717,13 @@ function stream_gnmi_filter_metrics(array $metrics, array $sources): array {
 }
 
 /**
- * Stores a gateway's batch of metrics, in Telegraf JSON, through the
- * Telegraf HTTP/HTTPS receiver, and counts it on the gateway.
+ * Stores a gateway's batch of metrics, in Telegraf JSON, through the gNMI
+ * Gateway HTTP/HTTPS receiver, and counts it on the gateway.
  *
  * @param array  $gateway  The gateway.
  * @param string $body     The batch.
  * @param string $host     The gateway's address.
- * @param array  $receiver The Telegraf HTTP/HTTPS receiver.
+ * @param array  $receiver The gNMI Gateway HTTP/HTTPS receiver.
  *
  * @return array 'status' and the accepted and dropped counts.
  */
@@ -763,7 +764,7 @@ function stream_gnmi_metrics(array $gateway, string $body, string $host, array $
  * first.
  *
  * @param string $op         register, config, status or metrics.
- * @param array  $receiver   The Telegraf HTTP/HTTPS receiver.
+ * @param array  $receiver   The gNMI Gateway HTTP/HTTPS receiver.
  * @param int    $api_key_id The API Key presented, 0 for none.
  * @param string $uuid       The X-Gnmi-Gateway header.
  * @param string $body       The request body.
