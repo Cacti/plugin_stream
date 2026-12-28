@@ -1,0 +1,7 @@
+# Keep credentials and Cacti files out of the image build context
+.env
+.env.*
+certs
+.htaccess
+index.php
+*.md

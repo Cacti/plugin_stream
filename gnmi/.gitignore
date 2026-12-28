@@ -1,0 +1,4 @@
+# Credentials and local certificates never belong in git
+.env
+certs/*
+!certs/.gitkeep

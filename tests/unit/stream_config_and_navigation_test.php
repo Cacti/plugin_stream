@@ -79,6 +79,8 @@ it('augments roles with every stream admin page', function () {
 		'stream_classes.php',
 		'stream_metrics_inbound.php',
 		'stream_api_keys.php',
+		'stream_gnmi_gateways.php',
+		'stream_gnmi_devices.php',
 	));
 });
 
@@ -88,6 +90,8 @@ it('adds the stream breadcrumb entries without disturbing existing ones', functi
 	expect($nav)->toHaveKey('other.php:');
 	expect($nav)->toHaveKey('stream_providers.php:');
 	expect($nav)->toHaveKey('stream_receivers.php:');
+	expect($nav)->toHaveKey('stream_gnmi_gateways.php:edit');
+	expect($nav)->toHaveKey('stream_gnmi_devices.php:actions');
 });
 
 it('adds the Stream settings tab and options when no settings exist yet', function () {

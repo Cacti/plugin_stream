@@ -68,6 +68,9 @@ it('creates every stream table via the plugin table-creation API', function () {
 		'stream_device_classes',
 		'stream_rule_classes',
 		'stream_class_summary',
+		'stream_gnmi_gateways',
+		'stream_gnmi_targets',
+		'stream_gnmi_target_classes',
 	));
 
 	foreach ($GLOBALS['__test_db_calls'] as $call) {
@@ -214,6 +217,9 @@ it('creates every table with the expected primary key', function () {
 		'stream_device_classes'       => 'host_id`,`class',
 		'stream_rule_classes'         => 'rule_id`,`class',
 		'stream_class_summary'        => 'provider_id`,`host`,`class',
+		'stream_gnmi_gateways'        => 'id',
+		'stream_gnmi_targets'         => 'id',
+		'stream_gnmi_target_classes'  => 'target_id`,`class',
 	));
 });
 

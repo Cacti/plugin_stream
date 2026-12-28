@@ -1,0 +1,150 @@
+package store
+
+import (
+	"context"
+	"database/sql"
+	"os"
+	"testing"
+	"time"
+
+	_ "github.com/go-sql-driver/mysql"
+
+	"github.com/Cacti/plugin_stream/gnmi/internal/collector"
+)
+
+// openTest opens the database GNMI_TEST_LOCAL_DSN names, an empty scratch
+// database, or skips.
+func openTest(t *testing.T) *Local {
+	t.Helper()
+
+	dsn := os.Getenv("GNMI_TEST_LOCAL_DSN")
+	if dsn == "" {
+		t.Skip("GNMI_TEST_LOCAL_DSN is not set")
+	}
+
+	db, err := sql.Open("mysql", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() { _ = db.Close() })
+
+	for _, table := range []string{"gateway_identity", "gnmi_targets", "gnmi_target_classes", "pending_removals", "stream_cache"} {
+		_, _ = db.Exec("DROP TABLE IF EXISTS " + table)
+	}
+
+	l, err := OpenLocal(context.Background(), db)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return l
+}
+
+func TestLocalKeepsIdentityTargetsAndRemovals(t *testing.T) {
+	l := openTest(t)
+	ctx := context.Background()
+
+	if _, _, ok, err := l.Identity(ctx); ok || err != nil {
+		t.Fatalf("a new database has an identity: %v", err)
+	}
+
+	if err := l.SaveIdentity(ctx, "u-1", "PEM"); err != nil {
+		t.Fatal(err)
+	}
+
+	if uuid, key, ok, _ := l.Identity(ctx); !ok || uuid != "u-1" || key != "PEM" {
+		t.Fatal("the identity was not kept")
+	}
+
+	targets := []collector.Target{
+		{ID: 1, Name: "r1", Address: "10.0.0.1", Port: 57400, SealedPassword: "rsa-oaep:x", TLS: "tls", Encoding: "proto", Mode: "sample", SampleInterval: 60, State: "active",
+			Classes: []collector.Class{{Class: "cpu", Path: "/system/cpus/cpu/state"}, {Class: "memory", Path: "/system/memory/state"}}},
+		{ID: 2, Name: "r2", Address: "10.0.0.2", Port: 6030, TLS: "insecure", Encoding: "json_ietf", Mode: "on_change", State: "disabled"},
+	}
+
+	if err := l.SaveTargets(ctx, targets); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := l.SaveTargets(ctx, targets[:1]); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := l.LoadTargets(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(got) != 1 || got[0].SealedPassword != "rsa-oaep:x" || len(got[0].Classes) != 2 || got[0].Classes[0].Class != "cpu" {
+		t.Fatalf("LoadTargets() = %+v", got)
+	}
+
+	if err := l.SaveStatuses(ctx, []collector.Status{{ID: 1, Status: "streaming", LastUpdate: time.Now().Unix(), Updates: 3}}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := l.AddPendingRemovals(ctx, []int{5, 6, 5}); err != nil {
+		t.Fatal(err)
+	}
+
+	if ids, _ := l.PendingRemovals(ctx); len(ids) != 2 {
+		t.Fatalf("pending removals %v", ids)
+	}
+
+	_ = l.ClearPendingRemovals(ctx, []int{5, 6})
+
+	if ids, _ := l.PendingRemovals(ctx); len(ids) != 0 {
+		t.Fatalf("pending removals %v", ids)
+	}
+}
+
+func TestLocalCachesBatchesOldestFirst(t *testing.T) {
+	l := openTest(t)
+	ctx := context.Background()
+
+	for _, body := range []string{`{"metrics":[1]}`, `{"metrics":[2]}`, `{"metrics":[3]}`} {
+		if err := l.Push(ctx, []byte(body), 1); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	b, err := l.Oldest(ctx)
+	if err != nil || b == nil || string(b.Payload) != `{"metrics":[1]}` || b.Created.IsZero() {
+		t.Fatalf("Oldest() = %+v, %v", b, err)
+	}
+
+	_ = l.Delete(ctx, b.ID)
+
+	if n, _ := l.Count(ctx); n != 2 {
+		t.Fatalf("Count() = %d", n)
+	}
+
+	if dropped, err := l.Trim(ctx, 1, 0); err != nil || dropped != 1 {
+		t.Fatalf("Trim() = %d, %v", dropped, err)
+	}
+
+	last, _ := l.Oldest(ctx)
+	if last == nil || string(last.Payload) != `{"metrics":[3]}` {
+		t.Fatalf("the newest batch should remain: %+v", last)
+	}
+
+	if dropped, _ := l.Trim(ctx, 0, time.Hour); dropped != 0 {
+		t.Fatal("a fresh batch was trimmed by age")
+	}
+
+	_ = l.Delete(ctx, last.ID)
+
+	// A batch that cannot be decompressed is dropped rather than blocking the rest
+	if _, err := l.db.Exec(`INSERT INTO stream_cache (metrics, payload) VALUES (1, 'junk')`); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := l.Oldest(ctx); err == nil {
+		t.Fatal("an unreadable batch was returned")
+	}
+
+	if n, _ := l.Count(ctx); n != 0 {
+		t.Fatalf("the unreadable batch was kept: %d", n)
+	}
+}

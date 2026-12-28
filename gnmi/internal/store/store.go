@@ -1,0 +1,142 @@
+// Package store keeps the gateway's state in its local MariaDB database:
+// its identity, the devices and classes Cacti last configured, removals
+// not yet confirmed to Cacti, and the batches of metrics cached while Cacti
+// cannot be reached.  An in-memory cache stands in while that database is
+// unavailable too.
+package store
+
+import (
+	"bytes"
+	"compress/gzip"
+	"context"
+	"io"
+	"sync"
+	"time"
+)
+
+// Batch is a cached batch of metrics.
+type Batch struct {
+	ID      int64
+	Created time.Time
+	Metrics int
+	Payload []byte
+}
+
+// Cache holds batches until Cacti takes them, oldest first.
+type Cache interface {
+	Push(ctx context.Context, payload []byte, metrics int) error
+	Oldest(ctx context.Context) (*Batch, error)
+	Delete(ctx context.Context, id int64) error
+	Count(ctx context.Context) (int, error)
+	Trim(ctx context.Context, maxRows int, maxAge time.Duration) (int, error)
+}
+
+// Memory is a bounded in-memory Cache.
+type Memory struct {
+	mu      sync.Mutex
+	next    int64
+	batches []Batch
+	max     int
+	now     func() time.Time
+}
+
+// NewMemory creates an in-memory cache keeping at most max batches; the
+// oldest are dropped beyond it.
+func NewMemory(max int) *Memory {
+	return &Memory{max: max, now: time.Now}
+}
+
+// Push adds a batch.
+func (m *Memory) Push(_ context.Context, payload []byte, metrics int) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	m.next++
+	m.batches = append(m.batches, Batch{ID: m.next, Created: m.now(), Metrics: metrics, Payload: payload})
+
+	if m.max > 0 && len(m.batches) > m.max {
+		m.batches = m.batches[len(m.batches)-m.max:]
+	}
+
+	return nil
+}
+
+// Oldest returns the oldest batch, or nil.
+func (m *Memory) Oldest(_ context.Context) (*Batch, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if len(m.batches) == 0 {
+		return nil, nil
+	}
+
+	b := m.batches[0]
+
+	return &b, nil
+}
+
+// Delete removes a batch.
+func (m *Memory) Delete(_ context.Context, id int64) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	for i, b := range m.batches {
+		if b.ID == id {
+			m.batches = append(m.batches[:i], m.batches[i+1:]...)
+
+			break
+		}
+	}
+
+	return nil
+}
+
+// Count returns the number of batches.
+func (m *Memory) Count(_ context.Context) (int, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	return len(m.batches), nil
+}
+
+// Trim drops batches beyond maxRows or older than maxAge.
+func (m *Memory) Trim(_ context.Context, maxRows int, maxAge time.Duration) (int, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	dropped := 0
+	cutoff := m.now().Add(-maxAge)
+
+	for len(m.batches) > 0 && ((maxAge > 0 && m.batches[0].Created.Before(cutoff)) || (maxRows > 0 && len(m.batches) > maxRows)) {
+		m.batches = m.batches[1:]
+		dropped++
+	}
+
+	return dropped, nil
+}
+
+func compress(b []byte) ([]byte, error) {
+	var buf bytes.Buffer
+
+	w := gzip.NewWriter(&buf)
+
+	if _, err := w.Write(b); err != nil {
+		return nil, err
+	}
+
+	if err := w.Close(); err != nil {
+		return nil, err
+	}
+
+	return buf.Bytes(), nil
+}
+
+func decompress(b []byte) ([]byte, error) {
+	r, err := gzip.NewReader(bytes.NewReader(b))
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+
+	return io.ReadAll(r)
+}

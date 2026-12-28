@@ -1,0 +1,386 @@
+// Package sender batches metrics and posts them to Cacti's stream.php.
+// Batches that cannot be delivered are cached in the local database, or in
+// memory while that is unavailable too, and sent again oldest first once
+// Cacti answers; while any are cached, new batches queue behind them, so
+// Cacti receives every device's samples in time order.
+package sender
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"sync"
+	"time"
+
+	"github.com/Cacti/plugin_stream/gnmi/internal/metric"
+	"github.com/Cacti/plugin_stream/gnmi/internal/store"
+)
+
+// Poster delivers a batch to Cacti.
+type Poster interface {
+	Post(ctx context.Context, body []byte) error
+}
+
+// DropError marks a batch Cacti will never take, such as a malformed one,
+// which is dropped rather than retried.
+type DropError struct {
+	Err error
+}
+
+func (e *DropError) Error() string { return e.Err.Error() }
+
+func (e *DropError) Unwrap() error { return e.Err }
+
+// Permanent marks an error as one retrying cannot fix.
+func Permanent(err error) error {
+	return &DropError{Err: err}
+}
+
+// Options configure a Sender.
+type Options struct {
+	BatchSize     int
+	MaxBatchBytes int
+	FlushInterval time.Duration
+	RetryInterval time.Duration
+	// DrainPerRound bounds the cached batches sent before new metrics are read again.
+	DrainPerRound int
+	CacheMaxRows  int
+	CacheMaxAge   time.Duration
+	// ShutdownTimeout bounds the last send at shutdown.
+	ShutdownTimeout time.Duration
+	Logger          *slog.Logger
+}
+
+// Stats describe the sender for status reports.
+type Stats struct {
+	Backlog     int       `json:"backlog"`
+	Sent        uint64    `json:"sent"`
+	Cached      uint64    `json:"cached"`
+	Dropped     uint64    `json:"dropped"`
+	LastSuccess time.Time `json:"last_success"`
+	LastError   string    `json:"last_error"`
+}
+
+// Sender batches and delivers metrics.
+type Sender struct {
+	poster   Poster
+	primary  store.Cache
+	fallback *store.Memory
+	opts     Options
+
+	mu    sync.Mutex
+	stats Stats
+
+	buf      []metric.Metric
+	bufBytes int
+}
+
+// New creates a sender.  primary may be nil when there is no local database.
+func New(poster Poster, primary store.Cache, opts Options) *Sender {
+	if opts.BatchSize <= 0 {
+		opts.BatchSize = 2000
+	}
+
+	if opts.MaxBatchBytes <= 0 {
+		opts.MaxBatchBytes = 4 << 20
+	}
+
+	if opts.FlushInterval <= 0 {
+		opts.FlushInterval = 5 * time.Second
+	}
+
+	if opts.RetryInterval <= 0 {
+		opts.RetryInterval = 15 * time.Second
+	}
+
+	if opts.DrainPerRound <= 0 {
+		opts.DrainPerRound = 20
+	}
+
+	if opts.ShutdownTimeout <= 0 {
+		opts.ShutdownTimeout = 10 * time.Second
+	}
+
+	if opts.Logger == nil {
+		opts.Logger = slog.Default()
+	}
+
+	return &Sender{poster: poster, primary: primary, fallback: store.NewMemory(opts.CacheMaxRows), opts: opts}
+}
+
+// Stats returns the sender's counters.
+func (s *Sender) Stats() Stats {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.stats
+}
+
+// Run reads metrics until in is closed or ctx ends, then sends or caches
+// what remains.
+func (s *Sender) Run(ctx context.Context, in <-chan metric.Metric) {
+	flush := time.NewTicker(s.opts.FlushInterval)
+	defer flush.Stop()
+
+	retry := time.NewTimer(0)
+	defer retry.Stop()
+
+	for {
+		select {
+		case m, ok := <-in:
+			if !ok {
+				s.shutdown()
+
+				return
+			}
+
+			s.add(ctx, m)
+		case <-flush.C:
+			s.flush(ctx)
+		case <-retry.C:
+			more := s.drain(ctx)
+			s.trim(ctx)
+			s.updateBacklog(ctx)
+
+			if more {
+				retry.Reset(100 * time.Millisecond)
+			} else {
+				retry.Reset(s.opts.RetryInterval)
+			}
+		case <-ctx.Done():
+			s.shutdown()
+
+			return
+		}
+	}
+}
+
+// shutdown sends or caches the metrics still buffered, and moves batches
+// held in memory to the local database, so a restart loses none of them.
+func (s *Sender) shutdown() {
+	ctx, cancel := context.WithTimeout(context.Background(), s.opts.ShutdownTimeout)
+	defer cancel()
+
+	s.flush(ctx)
+
+	if s.primary == nil {
+		return
+	}
+
+	for {
+		b, _ := s.fallback.Oldest(context.Background())
+		if b == nil {
+			return
+		}
+
+		if err := s.store(s.primary, b.Payload, b.Metrics); err != nil {
+			s.opts.Logger.Error("batches held in memory are lost at shutdown", "error", err)
+
+			return
+		}
+
+		_ = s.fallback.Delete(context.Background(), b.ID)
+	}
+}
+
+// store writes a batch to a cache with a context of its own, so a send that
+// used up its time, such as at shutdown, does not also fail the write.
+func (s *Sender) store(c store.Cache, body []byte, n int) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	return c.Push(ctx, body, n)
+}
+
+// add buffers a metric, sending the batch once it is full.
+func (s *Sender) add(ctx context.Context, m metric.Metric) {
+	s.buf = append(s.buf, m)
+	s.bufBytes += 64 + len(m.Name) + 32*len(m.Fields)
+
+	for k, v := range m.Tags {
+		s.bufBytes += len(k) + len(v) + 6
+	}
+
+	if len(s.buf) >= s.opts.BatchSize || s.bufBytes >= s.opts.MaxBatchBytes {
+		s.flush(ctx)
+	}
+}
+
+// flush sends the buffered metrics, or caches them behind the backlog.
+func (s *Sender) flush(ctx context.Context) {
+	if len(s.buf) == 0 {
+		return
+	}
+
+	body, err := metric.Batch(s.buf)
+	n := len(s.buf)
+
+	s.buf = nil
+	s.bufBytes = 0
+
+	if err != nil {
+		s.opts.Logger.Error("dropping a batch that cannot be encoded", "error", err)
+		s.count(func(st *Stats) { st.Dropped += uint64(n) })
+
+		return
+	}
+
+	if s.backlog(ctx) > 0 {
+		s.cache(ctx, body, n)
+		s.drain(ctx)
+		s.updateBacklog(ctx)
+
+		return
+	}
+
+	err = s.poster.Post(ctx, body)
+
+	switch {
+	case err == nil:
+		s.count(func(st *Stats) {
+			st.Sent += uint64(n)
+			st.LastSuccess = time.Now()
+			st.LastError = ""
+		})
+	case isDrop(err):
+		s.opts.Logger.Error("Cacti refused a batch; dropping it", "metrics", n, "error", err)
+		s.count(func(st *Stats) {
+			st.Dropped += uint64(n)
+			st.LastError = err.Error()
+		})
+	default:
+		s.opts.Logger.Warn("Cacti is unavailable; caching the batch locally", "metrics", n, "error", err)
+		s.count(func(st *Stats) { st.LastError = err.Error() })
+		s.cache(ctx, body, n)
+		s.updateBacklog(ctx)
+	}
+}
+
+// cache stores a batch in the local database, or in memory when that fails.
+func (s *Sender) cache(ctx context.Context, body []byte, n int) {
+	if s.primary != nil {
+		err := s.store(s.primary, body, n)
+		if err == nil {
+			s.count(func(st *Stats) { st.Cached += uint64(n) })
+
+			return
+		}
+
+		s.opts.Logger.Error("the local database cannot cache the batch; keeping it in memory", "error", err)
+	}
+
+	_ = s.fallback.Push(ctx, body, n)
+	s.count(func(st *Stats) { st.Cached += uint64(n) })
+}
+
+// oldest returns the oldest cached batch of either cache.
+func (s *Sender) oldest(ctx context.Context) (*store.Batch, store.Cache) {
+	var pb *store.Batch
+
+	if s.primary != nil {
+		b, err := s.primary.Oldest(ctx)
+		if err != nil {
+			s.opts.Logger.Warn("cannot read the local cache", "error", err)
+		} else {
+			pb = b
+		}
+	}
+
+	mb, _ := s.fallback.Oldest(ctx)
+
+	switch {
+	case pb == nil && mb == nil:
+		return nil, nil
+	case pb == nil:
+		return mb, s.fallback
+	case mb == nil:
+		return pb, s.primary
+	case mb.Created.Before(pb.Created):
+		return mb, s.fallback
+	}
+
+	return pb, s.primary
+}
+
+// drain sends cached batches, oldest first, until one fails or a round's
+// worth are sent.  It reports whether more remain to be sent now.
+func (s *Sender) drain(ctx context.Context) bool {
+	for i := 0; i < s.opts.DrainPerRound; i++ {
+		b, from := s.oldest(ctx)
+		if b == nil {
+			return false
+		}
+
+		err := s.poster.Post(ctx, b.Payload)
+
+		if err != nil && !isDrop(err) {
+			s.count(func(st *Stats) { st.LastError = err.Error() })
+
+			return false
+		}
+
+		if err != nil {
+			s.opts.Logger.Error("Cacti refused a cached batch; dropping it", "metrics", b.Metrics, "error", err)
+			s.count(func(st *Stats) { st.Dropped += uint64(b.Metrics) })
+		} else {
+			s.count(func(st *Stats) {
+				st.Sent += uint64(b.Metrics)
+				st.LastSuccess = time.Now()
+				st.LastError = ""
+			})
+		}
+
+		if err := from.Delete(ctx, b.ID); err != nil {
+			s.opts.Logger.Error("cannot delete a sent batch from the cache", "error", err)
+
+			return false
+		}
+	}
+
+	return true
+}
+
+// trim bounds the caches by age and size.
+func (s *Sender) trim(ctx context.Context) {
+	for _, c := range []store.Cache{s.primary, s.fallback} {
+		if c == nil {
+			continue
+		}
+
+		n, err := c.Trim(ctx, s.opts.CacheMaxRows, s.opts.CacheMaxAge)
+		if err == nil && n > 0 {
+			s.opts.Logger.Warn("dropped cached batches beyond the cache limits", "batches", n)
+		}
+	}
+}
+
+// backlog counts the cached batches.
+func (s *Sender) backlog(ctx context.Context) int {
+	n, _ := s.fallback.Count(ctx)
+
+	if s.primary != nil {
+		if p, err := s.primary.Count(ctx); err == nil {
+			n += p
+		}
+	}
+
+	return n
+}
+
+func (s *Sender) updateBacklog(ctx context.Context) {
+	n := s.backlog(ctx)
+	s.count(func(st *Stats) { st.Backlog = n })
+}
+
+func (s *Sender) count(update func(*Stats)) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	update(&s.stats)
+}
+
+func isDrop(err error) bool {
+	var d *DropError
+
+	return errors.As(err, &d)
+}

@@ -28,6 +28,12 @@ what it looks like, take [a tour of the Data Streams pages](#a-tour-of-the-data-
 * Cisco IOS XE, IOS XR and NX-OS model-driven telemetry through Telegraf's
   `cisco_telemetry_mdt` input, each router or switch its own Cacti Device. See
   [Cisco model-driven telemetry](docs/RECEIVERS.md#cisco-model-driven-telemetry).
+* gNMI devices on edge networks through any number of **gNMI Gateways**, a Go
+  service deployed with Docker Compose from [gnmi/](gnmi/README.md). Each
+  gateway registers itself, through `stream.php` with an API Key or through
+  the Cacti database, subscribes to the OpenConfig classes chosen for each
+  device on **Data Streams > gNMI Gateways**, streams them to `stream.php`,
+  and caches them locally while Cacti is unreachable.
 * A catalogue of the data source names, types and units that popular senders
   publish (see [catalogue/README.md](catalogue/README.md)).
 
@@ -314,7 +320,9 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 | Classes | Each class once per Provider: its senders, Devices, metrics and data sources, and where it is Enabled. Enable or Disable it on every Device, or for new Devices. See [The Classes page](docs/DEVICES.md#the-classes-page). |
 | Device Metrics | Each metric each sender reports, and what it is used for. Opens on the first sender; choose All in the Device filter for every sender. Called Metrics before 1.2.3. |
 | All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. 1.2.3. |
-| API Keys | Generate API Keys for HTTP/HTTPS Receivers. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
+| API Keys | Generate API Keys for HTTP/HTTPS Receivers and gNMI Gateways. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
+| gNMI Gateways | The gNMI Gateways that registered themselves, their status and backlog; open one to add the gNMI devices it streams from, their credentials and classes. 1.9. See [the gateway README](gnmi/README.md). |
+| gNMI Devices | Every gNMI device of every gateway, filtered by gateway and status. Remove has the gateway end the device's subscription, so it stops streaming, before it disconnects. 1.9. |
 
 ### The Dashboard
 

@@ -30,7 +30,7 @@ require_once(__DIR__ . '/sql.php');
  * request still running the previous version's schema code from PHP's
  * opcode cache cannot record the new version as upgraded.
  */
-const STREAM_DATABASE_VERSION = '1.8';
+const STREAM_DATABASE_VERSION = '1.9';
 
 /**
  * Returns a copy of a table definition with its array primary key
@@ -793,6 +793,8 @@ function stream_setup_table() {
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_class_summary', stream_create_definition($data));
 
+	stream_setup_gnmi_tables();
+
 	// The classes installs graph today stay Enabled
 	require_once(__DIR__ . '/classes.php');
 
@@ -1067,4 +1069,88 @@ function stream_default_device_rule() {
 	}
 
 	set_config_option('stream_default_rule_added', 'on');
+}
+
+/**
+ * Creates the tables of the gNMI Gateways: each gateway that registered
+ * itself, the gNMI devices (targets) each one streams from, and the classes
+ * (subscription paths) Cacti wants from each device.  Gateways read and
+ * write these tables through stream.php, or directly when they are given
+ * database credentials, so their column names are part of the gateway
+ * protocol (see gnmi/README.md).
+ *
+ * @return void
+ */
+function stream_setup_gnmi_tables(): void {
+	// Timestamps that may be NULL say so in their type: without explicit_defaults_for_timestamp a bare timestamp is NOT NULL
+	$data = array();
+	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
+	$data['columns'][] = array('name' => 'uuid', 'type' => 'char(36)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(100)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'hostname', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'address', 'type' => 'varchar(45)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'version', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'registration', 'type' => 'varchar(10)', 'NULL' => false, 'default' => 'api');
+	$data['columns'][] = array('name' => 'api_key_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'public_key', 'type' => 'text', 'NULL' => true);
+	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
+	$data['columns'][] = array('name' => 'notes', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'backlog', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'status_message', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'batches', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'metrics', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'last_batch', 'type' => 'timestamp NULL', 'NULL' => true);
+	$data['columns'][] = array('name' => 'last_seen', 'type' => 'timestamp NULL', 'NULL' => true);
+	$data['columns'][] = array('name' => 'registered', 'type' => 'timestamp NULL', 'NULL' => true);
+	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['id'];
+	$data['unique_keys'][] = array('name' => 'uuid', 'columns' => 'uuid');
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'gNMI Gateways that registered themselves through stream.php or the database';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_gnmi_gateways', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
+	$data['columns'][] = array('name' => 'gateway_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'address', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'port', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '57400');
+	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(100)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'password', 'type' => 'text', 'NULL' => true);
+	$data['columns'][] = array('name' => 'tls', 'type' => 'varchar(20)', 'NULL' => false, 'default' => 'tls');
+	$data['columns'][] = array('name' => 'tls_server_name', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'origin', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'encoding', 'type' => 'varchar(10)', 'NULL' => false, 'default' => 'proto');
+	$data['columns'][] = array('name' => 'mode', 'type' => 'varchar(20)', 'NULL' => false, 'default' => 'sample');
+	$data['columns'][] = array('name' => 'sample_interval', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '60');
+	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
+	$data['columns'][] = array('name' => 'desired_state', 'type' => 'varchar(10)', 'NULL' => false, 'default' => 'active');
+	$data['columns'][] = array('name' => 'status', 'type' => 'varchar(20)', 'NULL' => false, 'default' => 'pending');
+	$data['columns'][] = array('name' => 'status_message', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'status_changed', 'type' => 'timestamp NULL', 'NULL' => true);
+	$data['columns'][] = array('name' => 'last_update', 'type' => 'timestamp NULL', 'NULL' => true);
+	$data['columns'][] = array('name' => 'updates', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['id'];
+	$data['unique_keys'][] = array('name' => 'name', 'columns' => 'name');
+	$data['keys'][] = array('name' => 'gateway_id', 'columns' => 'gateway_id');
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'gNMI devices each gNMI Gateway subscribes to; password is sealed to the gateway key';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_gnmi_targets', stream_create_definition($data));
+
+	$data = array();
+	$data['columns'][] = array('name' => 'target_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'class', 'type' => 'varchar(64)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'path', 'type' => 'varchar(512)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'custom', 'unsigned' => true, 'type' => 'tinyint', 'NULL' => false, 'default' => '0');
+	$data['primary'] = ['target_id', 'class'];
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'The classes (gNMI subscription paths) streamed from each gNMI device';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_gnmi_target_classes', stream_create_definition($data));
 }

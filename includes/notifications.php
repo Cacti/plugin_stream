@@ -65,6 +65,8 @@ function stream_notifications(): array {
 		'stream_dashboard_not_ready:*' => array('Stream Dashboard Tables Missing Until the Upgrade Runs', 3600),
 		'stream_upgrade_stale_code'    => array('Stream Upgrade Waiting for PHP to Load the New Code', 600),
 		'stream_core_support'          => array('Stream Plugin Stopped as Cacti Lacks Stream Device Support', 3600),
+		'stream_gnmi_foreign:*'        => array('gNMI Gateway Sent Metrics for Devices It Does Not Stream From', 3600),
+		'stream_gnmi_key_changed:*'    => array('gNMI Gateway Registration Refused for Another Public Key', 3600),
 	);
 }
 

@@ -31,7 +31,7 @@ require_once(__DIR__ . '/includes/notifications.php');
  * of the previous version from PHP's opcode cache, or from a copy still in
  * progress, cannot record the new version as upgraded.
  */
-const STREAM_SETUP_VERSION = '1.8';
+const STREAM_SETUP_VERSION = '1.9';
 
 /**
  * The plugin's web pages, which make up its realm.  Each of them, besides
@@ -53,6 +53,8 @@ function stream_realm_files(): array {
 		'stream_metrics_inbound.php',
 		'stream_templates.php',
 		'stream_api_keys.php',
+		'stream_gnmi_gateways.php',
+		'stream_gnmi_devices.php',
 	);
 }
 
@@ -427,6 +429,8 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_classes.php']   = __('Classes', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics_inbound.php'] = __('All Metrics', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_api_keys.php']  = __('API Keys', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_gateways.php'] = __('gNMI Gateways', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_devices.php']  = __('gNMI Devices', 'stream');
 		}
 	}
 	$menu = $menu2;
@@ -571,8 +575,49 @@ function stream_draw_navigation_text($nav) {
 		'level' => '1'
 	);
 
-	$nav['stream_receivers.php:'] = array(
-		'title' => __('Stream Receivers', 'stream'),
+	$nav['stream_gnmi_gateways.php:'] = array(
+		'title' => __('gNMI Gateways', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_gnmi_gateways.php',
+		'level' => '0'
+	);
+
+	$nav['stream_gnmi_gateways.php:edit'] = array(
+		'title' => __('(edit)', 'stream'),
+		'mapping' => 'index.php:,stream_gnmi_gateways.php:',
+		'url' => 'stream_gnmi_gateways.php',
+		'level' => '1'
+	);
+
+	$nav['stream_gnmi_gateways.php:actions'] = array(
+		'title' => __('Actions', 'stream'),
+		'mapping' => 'index.php:,stream_gnmi_gateways.php:',
+		'url' => 'stream_gnmi_gateways.php',
+		'level' => '1'
+	);
+
+	$nav['stream_gnmi_devices.php:'] = array(
+		'title' => __('gNMI Devices', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_gnmi_devices.php',
+		'level' => '0'
+	);
+
+	$nav['stream_gnmi_devices.php:edit'] = array(
+		'title' => __('(edit)', 'stream'),
+		'mapping' => 'index.php:,stream_gnmi_devices.php:',
+		'url' => 'stream_gnmi_devices.php',
+		'level' => '1'
+	);
+
+	$nav['stream_gnmi_devices.php:actions'] = array(
+		'title' => __('Actions', 'stream'),
+		'mapping' => 'index.php:,stream_gnmi_devices.php:',
+		'url' => 'stream_gnmi_devices.php',
+		'level' => '1'
+	);
+
+	$nav['stream_receivers.php:'] = array(		'title' => __('Stream Receivers', 'stream'),
 		'mapping' => 'index.php:',
 		'url' => 'stream_receivers.php',
 		'level' => '0'

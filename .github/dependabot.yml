@@ -15,3 +15,40 @@ updates:
     commit-message:
       prefix: ci
       include: scope
+  - package-ecosystem: gomod
+    directory: /gnmi
+    schedule:
+      interval: weekly
+      day: friday
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      gnmi-gateway:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+      include: scope
+  - package-ecosystem: docker
+    directory: /gnmi
+    schedule:
+      interval: weekly
+      day: friday
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: deps
+      include: scope
+  - package-ecosystem: docker-compose
+    directory: /gnmi
+    schedule:
+      interval: weekly
+      day: friday
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: deps
+      include: scope

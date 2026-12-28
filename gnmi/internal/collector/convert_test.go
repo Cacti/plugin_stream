@@ -1,0 +1,161 @@
+package collector
+
+import (
+	"testing"
+	"time"
+
+	gpb "github.com/openconfig/gnmi/proto/gnmi"
+)
+
+func TestParsePathKeepsSlashesInKeys(t *testing.T) {
+	p, err := ParsePath("openconfig-interfaces:/interfaces/interface[name=Ethernet1/1]/state/counters")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := len(p.Elem); got != 4 {
+		t.Fatalf("got %d elements, want 4", got)
+	}
+
+	if p.Elem[1].Name != "interface" || p.Elem[1].Key["name"] != "Ethernet1/1" {
+		t.Fatalf("unexpected element %v", p.Elem[1])
+	}
+
+	for _, bad := range []string{"interfaces", "/a[b=c", "/a]b", "/a[b]"} {
+		if _, err := ParsePath(bad); err == nil {
+			t.Errorf("ParsePath(%q) succeeded", bad)
+		}
+	}
+}
+
+func elems(path string) []*gpb.PathElem {
+	p, err := ParsePath(path)
+	if err != nil {
+		panic(err)
+	}
+
+	return p.Elem
+}
+
+func TestConvertNamesFieldsAndTagsAsTelegraf(t *testing.T) {
+	c, err := NewConverter("router1", []Class{
+		{Class: "ifcounters", Path: "openconfig-interfaces:/interfaces/interface/state/counters"},
+		{Class: "cpu", Path: "openconfig-system:/system/cpus/cpu/state"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	n := &gpb.Notification{
+		Timestamp: int64(1700000000 * time.Second),
+		Prefix:    &gpb.Path{Elem: elems("/interfaces/interface[name=Ethernet1]/state/counters")},
+		Update: []*gpb.Update{
+			{Path: &gpb.Path{Elem: elems("/in-octets")}, Val: &gpb.TypedValue{Value: &gpb.TypedValue_UintVal{UintVal: 18446744073709551615}}},
+			{Path: &gpb.Path{Elem: elems("/out-octets")}, Val: &gpb.TypedValue{Value: &gpb.TypedValue_UintVal{UintVal: 5}}},
+		},
+	}
+
+	got := c.Convert(n, time.Now())
+	if len(got) != 1 {
+		t.Fatalf("got %d metrics, want 1: %v", len(got), got)
+	}
+
+	m := got[0]
+	if m.Name != "ifcounters" || m.Timestamp != 1700000000 {
+		t.Fatalf("unexpected metric %+v", m)
+	}
+
+	if m.Tags["source"] != "router1" || m.Tags["name"] != "Ethernet1" || m.Tags["path"] != "openconfig-interfaces:/interfaces/interface/state/counters" {
+		t.Fatalf("unexpected tags %v", m.Tags)
+	}
+
+	if m.Fields["in_octets"] != uint64(18446744073709551615) || m.Fields["out_octets"] != uint64(5) {
+		t.Fatalf("unexpected fields %v", m.Fields)
+	}
+
+	cpu := c.Convert(&gpb.Notification{Update: []*gpb.Update{{
+		Path: &gpb.Path{Elem: elems("/system/cpus/cpu[index=ALL]/state/total/instant")},
+		Val:  &gpb.TypedValue{Value: &gpb.TypedValue_DecimalVal{DecimalVal: &gpb.Decimal64{Digits: 1234, Precision: 2}}}, //nolint:staticcheck // devices still send it
+	}}}, time.Unix(1, 0))
+
+	if len(cpu) != 1 || cpu[0].Name != "cpu" || cpu[0].Fields["total/instant"] != 12.34 || cpu[0].Tags["index"] != "ALL" || cpu[0].Timestamp != 1 {
+		t.Fatalf("unexpected cpu metric %+v", cpu)
+	}
+}
+
+func TestConvertFlattensJSONAndSkipsUnknownPaths(t *testing.T) {
+	c, err := NewConverter("sw1", []Class{{Class: "memory", Path: "/system/memory/state"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := c.Convert(&gpb.Notification{Update: []*gpb.Update{
+		{
+			Path: &gpb.Path{Elem: elems("/system/memory/state")},
+			Val:  &gpb.TypedValue{Value: &gpb.TypedValue_JsonIetfVal{JsonIetfVal: []byte(`{"openconfig-system:physical":"17179869184","used":12,"free":1.5,"up":true}`)}},
+		},
+		{
+			Path: &gpb.Path{Elem: elems("/system/state/hostname")},
+			Val:  &gpb.TypedValue{Value: &gpb.TypedValue_StringVal{StringVal: "sw1"}},
+		},
+	}}, time.Unix(1, 0))
+
+	if len(got) != 1 {
+		t.Fatalf("got %d metrics, want 1", len(got))
+	}
+
+	f := got[0].Fields
+	if f["state/physical"] != nil {
+		t.Fatalf("a whole-container update must use names relative to the subscription: %v", f)
+	}
+
+	if f["physical"] != "17179869184" || f["used"] != int64(12) || f["free"] != 1.5 || f["up"] != 1 {
+		t.Fatalf("unexpected fields %v", f)
+	}
+}
+
+func TestConvertKeepsRepeatedKeysApart(t *testing.T) {
+	c, err := NewConverter("r1", []Class{{Class: "bgp_neighbor", Path: "/network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := c.Convert(&gpb.Notification{Update: []*gpb.Update{{
+		Path: &gpb.Path{Elem: elems("/network-instances/network-instance[name=default]/protocols/protocol[identifier=BGP][name=BGP]/bgp/neighbors/neighbor[neighbor-address=10.0.0.1]/state/messages/received/UPDATE")},
+		Val:  &gpb.TypedValue{Value: &gpb.TypedValue_IntVal{IntVal: 7}},
+	}}}, time.Unix(1, 0))
+
+	if len(got) != 1 {
+		t.Fatalf("got %d metrics", len(got))
+	}
+
+	tags := got[0].Tags
+	if tags["name"] != "default" || tags["protocol/name"] != "BGP" || tags["neighbor_address"] != "10.0.0.1" || tags["identifier"] != "BGP" {
+		t.Fatalf("unexpected tags %v", tags)
+	}
+
+	if got[0].Fields["messages/received/UPDATE"] != int64(7) {
+		t.Fatalf("unexpected fields %v", got[0].Fields)
+	}
+}
+
+func TestSubscribeRequest(t *testing.T) {
+	req, err := SubscribeRequest(Target{Origin: "openconfig", Encoding: "json_ietf", Mode: "sample", SampleInterval: 30, Classes: []Class{{Class: "cpu", Path: "openconfig-system:/system/cpus/cpu/state"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	list := req.GetSubscribe()
+	if list.GetMode() != gpb.SubscriptionList_STREAM || list.GetEncoding() != gpb.Encoding_JSON_IETF || list.GetPrefix().GetOrigin() != "openconfig" {
+		t.Fatalf("unexpected list %v", list)
+	}
+
+	sub := list.GetSubscription()[0]
+	if sub.GetSampleInterval() != uint64(30*time.Second) || sub.GetMode() != gpb.SubscriptionMode_SAMPLE || sub.GetPath().GetElem()[0].GetName() != "system" {
+		t.Fatalf("unexpected subscription %v", sub)
+	}
+
+	if _, err := SubscribeRequest(Target{}); err == nil {
+		t.Fatal("a device without classes must not subscribe")
+	}
+}

@@ -1,0 +1,191 @@
+package control
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/Cacti/plugin_stream/gnmi/internal/sender"
+)
+
+func TestHTTPSpeaksTheStreamProtocol(t *testing.T) {
+	var seen []string
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		op := r.URL.Query().Get("gnmi")
+		seen = append(seen, op)
+
+		if r.Method != http.MethodPost || r.Header.Get("Authorization") != "Bearer key" || r.Header.Get("X-Gnmi-Gateway") != "uuid-1" || r.URL.Query().Get("x") != "1" {
+			w.WriteHeader(http.StatusUnauthorized)
+
+			return
+		}
+
+		body, _ := io.ReadAll(r.Body)
+
+		switch op {
+		case "register":
+			var reg Registration
+			_ = json.Unmarshal(body, &reg)
+
+			if reg.PublicKey != "PEM" {
+				w.WriteHeader(http.StatusBadRequest)
+
+				return
+			}
+
+			_, _ = w.Write([]byte(`{"gateway_id":3,"name":"edge","enabled":true,"poll_interval":15}`))
+		case "config":
+			_, _ = w.Write([]byte(`{"gateway":{"id":3,"name":"edge","enabled":true},"poll_interval":30,"targets":[{"id":9,"name":"r1","address":"10.0.0.1","port":57400,"password":"rsa-oaep:x","state":"remove","classes":[{"class":"cpu","path":"/system/cpus/cpu/state"}]}]}`))
+		case "status":
+			var st StatusReport
+			_ = json.Unmarshal(body, &st)
+
+			if len(st.Removed) != 1 || st.Removed[0] != 9 {
+				w.WriteHeader(http.StatusBadRequest)
+
+				return
+			}
+
+			_, _ = w.Write([]byte(`{"updated":0,"removed":1}`))
+		case "metrics":
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte(`{"error":"this gateway is disabled"}`))
+		}
+	}))
+	defer srv.Close()
+
+	h := &HTTP{URL: srv.URL + "/plugins/stream/stream.php?x=1", APIKey: "key", UUID: "uuid-1"}
+	ctx := context.Background()
+
+	reg, err := h.Register(ctx, Registration{UUID: "uuid-1", PublicKey: "PEM"})
+	if err != nil || reg.GatewayID != 3 || reg.PollInterval != 15 {
+		t.Fatalf("Register() = %+v, %v", reg, err)
+	}
+
+	cfg, err := h.Config(ctx)
+	if err != nil || len(cfg.Targets) != 1 || cfg.Targets[0].SealedPassword != "rsa-oaep:x" || cfg.Targets[0].Classes[0].Class != "cpu" {
+		t.Fatalf("Config() = %+v, %v", cfg, err)
+	}
+
+	if err := h.Status(ctx, StatusReport{Removed: []int{9}}); err != nil {
+		t.Fatal(err)
+	}
+
+	var drop *sender.DropError
+	if err := h.Post(ctx, []byte(`{"metrics":[]}`)); !errors.As(err, &drop) {
+		t.Fatalf("a disabled gateway's batch must be dropped, got %v", err)
+	}
+
+	if len(seen) != 4 {
+		t.Fatalf("operations %v", seen)
+	}
+}
+
+func TestHTTPMapsAnswers(t *testing.T) {
+	status := http.StatusNotFound
+	message := `{"error":"unregistered"}`
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(message))
+	}))
+	defer srv.Close()
+
+	h := &HTTP{URL: srv.URL, APIKey: "k", UUID: "u"}
+	ctx := context.Background()
+
+	if _, err := h.Config(ctx); !errors.Is(err, ErrUnregistered) {
+		t.Fatalf("Config() = %v, want ErrUnregistered", err)
+	}
+
+	if err := h.Status(ctx, StatusReport{}); !errors.Is(err, ErrUnregistered) {
+		t.Fatalf("Status() = %v, want ErrUnregistered", err)
+	}
+
+	var drop *sender.DropError
+
+	// Cacti being away is retried; a batch it cannot read is not
+	status, message = http.StatusServiceUnavailable, ""
+	if err := h.Post(ctx, nil); err == nil || errors.As(err, &drop) {
+		t.Fatalf("a 503 must be retried, got %v", err)
+	}
+
+	status = http.StatusBadRequest
+	if err := h.Post(ctx, nil); !errors.As(err, &drop) {
+		t.Fatalf("a 400 must be dropped, got %v", err)
+	}
+
+	status, message = http.StatusForbidden, `{"error":"this gateway is bound to another API Key"}`
+	if err := h.Post(ctx, nil); err == nil || errors.As(err, &drop) {
+		t.Fatalf("a refused key must be retried once fixed, got %v", err)
+	}
+}
+
+// failing is a plane that cannot reach Cacti.
+type failing struct{ err error }
+
+func (f failing) Name() string { return "failing" }
+
+func (f failing) Register(context.Context, Registration) (Registered, error) {
+	return Registered{}, f.err
+}
+
+func (f failing) Config(context.Context) (Config, error) { return Config{}, f.err }
+
+func (f failing) Status(context.Context, StatusReport) error { return f.err }
+
+// working is a plane that answers.
+type working struct{}
+
+func (working) Name() string { return "working" }
+
+func (working) Register(context.Context, Registration) (Registered, error) {
+	return Registered{GatewayID: 1}, nil
+}
+
+func (working) Config(context.Context) (Config, error) {
+	c := Config{}
+	c.Gateway.ID = 1
+
+	return c, nil
+}
+
+func (working) Status(context.Context, StatusReport) error { return nil }
+
+func TestFallbackTriesTheNextPlaneButBelievesUnregistered(t *testing.T) {
+	ctx := context.Background()
+	f := &Fallback{Planes: []Plane{failing{errors.New("database down")}, working{}}}
+
+	if f.Name() != "failing, then working" {
+		t.Fatalf("Name() = %q", f.Name())
+	}
+
+	if r, err := f.Register(ctx, Registration{}); err != nil || r.GatewayID != 1 {
+		t.Fatalf("Register() = %+v, %v", r, err)
+	}
+
+	if c, err := f.Config(ctx); err != nil || c.Gateway.ID != 1 {
+		t.Fatalf("Config() = %+v, %v", c, err)
+	}
+
+	if err := f.Status(ctx, StatusReport{}); err != nil {
+		t.Fatal(err)
+	}
+
+	f = &Fallback{Planes: []Plane{failing{ErrUnregistered}, working{}}}
+
+	if _, err := f.Config(ctx); !errors.Is(err, ErrUnregistered) {
+		t.Fatalf("Config() = %v, want ErrUnregistered", err)
+	}
+
+	f = &Fallback{Planes: []Plane{failing{errors.New("a")}, failing{errors.New("b")}}}
+
+	if _, err := f.Register(ctx, Registration{}); err == nil || err.Error() != "b" {
+		t.Fatalf("Register() = %v, want the last error", err)
+	}
+}

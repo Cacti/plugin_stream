@@ -482,7 +482,9 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
  * inputs, or the telemetry inputs whose measurements are YANG encoding paths
  * (Cisco model-driven telemetry, OpenConfig gNMI).  A telemetry measurement
  * renamed by an alias is found by its path tag, which always carries the
- * encoding path, and is stored under that path.
+ * encoding path, and is stored under that path.  A metric with source and
+ * path tags comes from a telemetry input, so the telemetry catalogues are
+ * looked at first: gNMI's cpu class is not Telegraf's cpu input.
  *
  * @param string $measurement The measurement name.
  * @param array  $tags        The metric's tags.
@@ -490,7 +492,14 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
  * @return array The catalogue and the class.
  */
 function stream_telegraf_catalogue_class(string $measurement, array $tags): array {
-	foreach (array('telegraf', 'cisco_mdt', 'openconfig_gnmi') as $catalogue) {
+	$catalogues = array('telegraf', 'cisco_mdt', 'openconfig_gnmi');
+
+	// Telemetry inputs tag the router in source and the encoding path in path; their cpu is not Telegraf's cpu
+	if (isset($tags['source'], $tags['path'])) {
+		$catalogues = array('openconfig_gnmi', 'cisco_mdt', 'telegraf');
+	}
+
+	foreach ($catalogues as $catalogue) {
 		if (cacti_sizeof(stream_catalogue_class($catalogue, $measurement))) {
 			return array($catalogue, $measurement);
 		}

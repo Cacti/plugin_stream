@@ -1,0 +1,353 @@
+<?php
+/*
+ +-------------------------------------------------------------------------+
+ | Copyright (C) 2004-2026 The Cacti Group                                 |
+ +-------------------------------------------------------------------------+
+ | This program is free software; you can redistribute it and/or           |
+ | modify it under the terms of the GNU General Public License             |
+ | as published by the Free Software Foundation; either version 2          |
+ | of the License, or (at your option) any later version.                  |
+ +-------------------------------------------------------------------------+
+*/
+
+/*
+ * gNMI Gateways: several gateways register themselves, each bound to its own
+ * API Key and RSA key; device passwords are sealed to the gateway's key; a
+ * gateway reads only its own devices, reports their status, confirms
+ * removals only of devices being Removed, and sends data only for its own
+ * devices.
+ */
+
+beforeAll(function () {
+	require_once __DIR__ . '/../../includes/functions.php';
+	require_once __DIR__ . '/../../includes/gnmi.php';
+});
+
+beforeEach(function () {
+	stream_test_reset_db();
+	unset($_SERVER['HTTP_AUTHORIZATION']);
+});
+
+function stream_gnmi_test_key(int $bits = 2048): array {
+	$key = openssl_pkey_new(array('private_key_bits' => $bits, 'private_key_type' => OPENSSL_KEYTYPE_RSA));
+
+	return array($key, openssl_pkey_get_details($key)['key']);
+}
+
+function stream_gnmi_test_writes(string $pattern): array {
+	return array_values(array_map(function ($call) {
+		return $call['params'];
+	}, array_filter($GLOBALS['__test_db_calls'], function ($call) use ($pattern) {
+		return $call['fn'] === 'db_execute_prepared' && preg_match($pattern, $call['sql']);
+	})));
+}
+
+const STREAM_GNMI_TEST_UUID = '0b0c3d4e-1111-4222-8333-444455556666';
+
+it('finds the gateway operation in PATH_INFO or the gnmi variable', function () {
+	expect(stream_gnmi_request_op('/gnmi/register', ''))->toBe('register')
+		->and(stream_gnmi_request_op('/gnmi/metrics/', ''))->toBe('metrics')
+		->and(stream_gnmi_request_op('', 'status'))->toBe('status')
+		->and(stream_gnmi_request_op('/v1/metrics', ''))->toBe('')
+		->and(stream_gnmi_request_op('/gnmi/drop', 'config'))->toBe('')
+		->and(stream_gnmi_request_op('', 'config; drop'))->toBe('');
+});
+
+it('seals passwords so only the gateway key opens them, and refuses weak or foreign keys', function () {
+	list($private, $public) = stream_gnmi_test_key();
+
+	$sealed = stream_gnmi_seal('p@ss word', $public);
+
+	expect($sealed)->toStartWith('rsa-oaep:');
+
+	$plain = '';
+	openssl_private_decrypt(base64_decode(substr($sealed, 9)), $plain, $private, OPENSSL_PKCS1_OAEP_PADDING);
+
+	expect($plain)->toBe('p@ss word')
+		->and(stream_gnmi_seal('', $public))->toBe('')
+		->and(stream_gnmi_seal(str_repeat('x', STREAM_GNMI_MAX_PASSWORD + 1), $public))->toBeFalse()
+		->and(stream_gnmi_seal('x', 'not a key'))->toBeFalse()
+		->and(stream_gnmi_valid_public_key(stream_gnmi_test_key(1024)[1]))->toBeFalse()
+		->and(stream_gnmi_valid_uuid(STREAM_GNMI_TEST_UUID))->toBeTrue()
+		->and(stream_gnmi_valid_uuid('0B0C3D4E-1111-4222-8333-444455556666'))->toBeFalse();
+});
+
+it('authorizes a gateway by any API Key, or by the Telegraf receiver\'s own key', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_api_keys\s+WHERE hash = \?/', function ($sql, $params) {
+			return $params[0] === 'sha256:' . hash('sha256', 'cacti_stream_abcd1234_key') ? array('id' => 4, 'name' => 'Edge 1') : array();
+		}),
+	);
+
+	$receiver = array('method' => 'http', 'auth_method' => 'token', 'token' => stream_secret_hash('receiver-token'));
+
+	expect(stream_gnmi_authorize($receiver, 'cacti_stream_abcd1234_key'))->toBe(4);
+
+	$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer receiver-token';
+
+	expect(stream_gnmi_authorize($receiver, 'receiver-token'))->toBe(0);
+
+	$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer wrong';
+
+	expect(stream_gnmi_authorize($receiver, 'wrong'))->toBeNull()
+		->and(stream_gnmi_authorize($receiver, "bad\ntoken"))->toBeNull();
+
+	// A receiver that takes data from anyone never lets a gateway in without an API Key
+	expect(stream_gnmi_authorize(array('method' => 'http', 'auth_method' => 'none'), ''))->toBeNull()
+		->and(stream_gnmi_authorize(array('method' => 'http', 'auth_method' => 'none'), 'cacti_stream_abcd1234_key'))->toBe(4);
+});
+
+it('registers new gateways, and refuses another API Key or another public key for a known one', function () {
+	list(, $public) = stream_gnmi_test_key();
+
+	$rows = array();
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function () use (&$rows) {
+			return array_shift($rows) ?? array();
+		}),
+	);
+
+	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge-1', 'hostname' => "edge\x01host", 'version' => '1.0.0', 'public_key' => $public);
+
+	$rows   = array(array(), array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge-1', 'enabled' => 'on'));
+	$result = stream_gnmi_register($payload, 4, '192.0.2.10');
+
+	expect($result['status'])->toBe(200)
+		->and($result['gateway']['id'])->toBe(3)
+		->and(stream_gnmi_test_writes('/INSERT INTO stream_gnmi_gateways/')[0])->toBe(array(STREAM_GNMI_TEST_UUID, 'edge-1', 'edgehost', '192.0.2.10', '1.0.0', 'api', 4, $public));
+
+	// Another API Key cannot take over the UUID
+	$rows = array(array('id' => 3, 'api_key_id' => 4, 'public_key' => $public));
+
+	expect(stream_gnmi_register($payload, 5, '192.0.2.10')['status'])->toBe(403);
+
+	// Another public key for a known UUID is another client claiming the gateway, so nothing changes
+	stream_test_reset_db();
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function () use (&$rows) {
+			return array_shift($rows) ?? array();
+		}),
+	);
+
+	$rows = array(array('id' => 3, 'api_key_id' => 0, 'public_key' => 'OLD', 'name' => 'edge-1'));
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(409)
+		->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array())
+		->and(implode("\n", $GLOBALS['__test_cacti_log'] ?? array()))->toContain('another public key');
+
+	// The same key updates the registration, keeping the name and binding the unbound gateway to its first API Key
+	$rows = array(array('id' => 3, 'api_key_id' => 0, 'public_key' => $public), array('id' => 3, 'name' => 'Renamed'));
+
+	expect(stream_gnmi_register($payload, 4, 'not-an-ip', 'database')['status'])->toBe(200)
+		->and(stream_gnmi_test_writes('/UPDATE stream_gnmi_gateways\s+SET hostname/')[0])->toBe(array('edgehost', '', '1.0.0', 'database', 4, 3));
+
+	expect(stream_gnmi_register(array('uuid' => 'x') + $payload, 4, '')['status'])->toBe(400)
+		->and(stream_gnmi_register(array('public_key' => 'junk') + $payload, 4, '')['status'])->toBe(400);
+});
+
+it('answers only for a registered gateway and the API Key it is bound to', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function ($sql, $params) {
+			return $params[0] === STREAM_GNMI_TEST_UUID ? array('id' => 3, 'api_key_id' => 4, 'enabled' => 'on', 'name' => 'edge') : array();
+		}),
+	);
+
+	expect(stream_gnmi_request_gateway('0b0c3d4e-1111-4222-8333-000000000000', 4, '192.0.2.1'))->toBe(array('status' => 404, 'error' => 'unregistered'))
+		->and(stream_gnmi_request_gateway(STREAM_GNMI_TEST_UUID, 9, '192.0.2.1')['status'])->toBe(403)
+		->and(stream_gnmi_request_gateway(STREAM_GNMI_TEST_UUID, 4, '192.0.2.1')['status'])->toBe(200)
+		->and(stream_gnmi_test_writes('/SET last_seen = NOW\(\), address = \?/')[0])->toBe(array('192.0.2.1', 4, 3));
+});
+
+it('gives a gateway only its devices, stopped when it or they are disabled', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_targets\s+WHERE gateway_id = \?/', array(
+			array('id' => 1, 'name' => 'r1', 'address' => '10.0.0.1', 'port' => 57400, 'username' => 'u', 'password' => 'rsa-oaep:x', 'tls' => 'tls', 'tls_server_name' => '', 'origin' => '', 'encoding' => 'proto', 'mode' => 'sample', 'sample_interval' => 60, 'enabled' => 'on', 'desired_state' => 'active'),
+			array('id' => 2, 'name' => 'r2', 'address' => '10.0.0.2', 'port' => 6030, 'username' => '', 'password' => null, 'tls' => 'insecure', 'tls_server_name' => '', 'origin' => '', 'encoding' => 'json_ietf', 'mode' => 'on_change', 'sample_interval' => 10, 'enabled' => '', 'desired_state' => 'active'),
+			array('id' => 3, 'name' => 'r3', 'address' => '10.0.0.3', 'port' => 57400, 'username' => '', 'password' => '', 'tls' => 'tls', 'tls_server_name' => '', 'origin' => '', 'encoding' => 'proto', 'mode' => 'sample', 'sample_interval' => 60, 'enabled' => 'on', 'desired_state' => 'remove'),
+		)),
+		array('/FROM stream_gnmi_target_classes AS tc/', array(
+			array('target_id' => 1, 'class' => 'cpu', 'path' => '/system/cpus/cpu/state'),
+			array('target_id' => 1, 'class' => 'memory', 'path' => '/system/memory/state'),
+		)),
+	);
+
+	$config = stream_gnmi_gateway_config(array('id' => 7, 'name' => 'edge', 'enabled' => 'on'));
+
+	expect($config['gateway'])->toBe(array('id' => 7, 'name' => 'edge', 'enabled' => true))
+		->and(array_column($config['targets'], 'state', 'id'))->toBe(array(1 => 'active', 2 => 'disabled', 3 => 'remove'))
+		->and(array_column($config['targets'][0]['classes'], 'class'))->toBe(array('cpu', 'memory'))
+		->and($config['targets'][1]['password'])->toBe('')
+		->and($GLOBALS['__test_db_calls'])->toBeArray();
+
+	$disabled = stream_gnmi_gateway_config(array('id' => 7, 'name' => 'edge', 'enabled' => ''));
+
+	expect(array_column($disabled['targets'], 'state', 'id'))->toBe(array(1 => 'disabled', 2 => 'disabled', 3 => 'remove'));
+});
+
+it('records device status and deletes only devices being Removed when a gateway confirms', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT gateway_id FROM stream_gnmi_targets WHERE id = \? AND gateway_id = \? AND desired_state = "remove"/', function ($sql, $params) {
+			return $params[0] == 3 ? '7' : false;
+		}),
+	);
+
+	$result = stream_gnmi_gateway_status(array('id' => 7, 'name' => 'edge'), array(
+		'backlog' => 12,
+		'message' => "Delivering metrics: refused\n",
+		'targets' => array(
+			array('id' => 1, 'status' => 'streaming', 'message' => '', 'last_update' => 1700000000, 'updates' => 42),
+			array('id' => 2, 'status' => 'removing'),
+			array('id' => 0, 'status' => 'error'),
+			'junk',
+		),
+		'removed' => array(3, 4, 'x'),
+	));
+
+	expect($result)->toBe(array('updated' => 1, 'removed' => 1))
+		->and(stream_gnmi_test_writes('/SET backlog = \?/')[0])->toBe(array(12, 'Delivering metrics: refused', 7))
+		->and(stream_gnmi_test_writes('/SET status_changed = IF/')[0])->toBe(array('streaming', 'streaming', '', 1700000000, 1700000000, 42, 1, 7))
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_target_classes/'))->toBe(array(array(3)))
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_targets/'))->toBe(array(array(3, 7)));
+});
+
+it('stores only metrics of the gateway\'s own devices, and none from a disabled gateway', function () {
+	list($kept, $dropped) = stream_gnmi_filter_metrics(array(
+		array('name' => 'cpu', 'tags' => array('source' => 'r1'), 'fields' => array('x' => 1)),
+		array('name' => 'cpu', 'tags' => array('source' => 'someone-else'), 'fields' => array('x' => 1)),
+		array('name' => 'cpu', 'fields' => array('x' => 1)),
+		'junk',
+	), array('r1' => true));
+
+	expect(cacti_sizeof($kept))->toBe(1)
+		->and($dropped)->toBe(3);
+
+	$receiver = array('id' => 1, 'provider_id' => 1);
+
+	expect(stream_gnmi_metrics(array('id' => 7, 'enabled' => '', 'name' => 'edge'), '{"metrics":[]}', '192.0.2.1', $receiver)['status'])->toBe(403)
+		->and(stream_gnmi_metrics(array('id' => 7, 'enabled' => 'on', 'name' => 'edge'), '{"nope":1}', '192.0.2.1', $receiver)['status'])->toBe(400);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT name\s+FROM stream_gnmi_targets/', array(array('name' => 'r1'))),
+	);
+
+	$result = stream_gnmi_metrics(array('id' => 7, 'enabled' => 'on', 'name' => 'edge'), '{"metrics":[{"name":"cpu","tags":{"source":"intruder","path":"/x"},"fields":{"x":1}}]}', '192.0.2.1', $receiver);
+
+	expect($result)->toBe(array('status' => 200, 'accepted' => 0, 'dropped' => 1))
+		->and(stream_gnmi_test_writes('/SET batches = batches \+ 1/')[0])->toBe(array(0, 7))
+		->and(implode("\n", $GLOBALS['__test_cacti_log'] ?? array()))->toContain('does not stream from');
+});
+
+it('routes gateway requests by operation', function () {
+	list(, $public) = stream_gnmi_test_key();
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => $public)),
+	);
+
+	$receiver = array('id' => 1, 'provider_id' => 1);
+	$register = json_encode(array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public));
+
+	expect(stream_gnmi_handle('register', $receiver, 4, '', $register, '192.0.2.1'))->toBe(array(200, array('gateway_id' => 3, 'name' => 'edge', 'enabled' => true, 'poll_interval' => STREAM_GNMI_POLL_INTERVAL)))
+		->and(stream_gnmi_handle('register', $receiver, 4, '', 'not json', '192.0.2.1')[0])->toBe(400)
+		->and(stream_gnmi_handle('register', $receiver, 5, '', $register, '192.0.2.1')[0])->toBe(403)
+		->and(stream_gnmi_handle('config', $receiver, 4, STREAM_GNMI_TEST_UUID, '{}', '192.0.2.1')[1]['gateway']['id'])->toBe(3)
+		->and(stream_gnmi_handle('status', $receiver, 4, STREAM_GNMI_TEST_UUID, '[', '192.0.2.1')[0])->toBe(400)
+		->and(stream_gnmi_handle('status', $receiver, 4, STREAM_GNMI_TEST_UUID, '{"backlog":0}', '192.0.2.1'))->toBe(array(200, array('updated' => 0, 'removed' => 0)))
+		->and(stream_gnmi_handle('metrics', $receiver, 4, STREAM_GNMI_TEST_UUID, '{}', '192.0.2.1'))->toBe(array(400, array('error' => 'expected Telegraf JSON with a metrics list')))
+		->and(stream_gnmi_handle('nothing', $receiver, 4, STREAM_GNMI_TEST_UUID, '{}', '192.0.2.1')[0])->toBe(404);
+
+	$GLOBALS['__test_db_routes'] = array();
+
+	expect(stream_gnmi_handle('config', $receiver, 4, STREAM_GNMI_TEST_UUID, '{}', '192.0.2.1'))->toBe(array(404, array('error' => 'unregistered')));
+});
+
+it('validates devices and their Additional Paths', function () {
+	$valid = array('name' => 'core-rtr1.example', 'address' => '10.0.0.1', 'port' => '57400', 'username' => 'admin', 'tls' => 'tls', 'tls_server_name' => '', 'origin' => '', 'encoding' => 'proto', 'mode' => 'sample', 'sample_interval' => '60');
+
+	expect(stream_gnmi_target_errors($valid))->toBe(array())
+		->and(stream_gnmi_target_errors(array('address' => 'rtr1.example.com') + $valid))->toBe(array())
+		->and(array_keys(stream_gnmi_target_errors(array(
+			'name' => '-bad name', 'address' => 'bad host!', 'port' => '70000', 'username' => 'two words',
+			'tls' => 'maybe', 'tls_server_name' => 'a b', 'origin' => 'x/y', 'encoding' => 'xml', 'mode' => 'poll', 'sample_interval' => '7',
+		))))->toBe(array('name', 'address', 'port', 'username', 'tls_server_name', 'origin', 'tls', 'encoding', 'mode', 'sample_interval'));
+
+	list($classes, $errors) = stream_gnmi_custom_paths("# comment\nqueues /qos/interfaces/interface[name=Ethernet1/1]/output/queues\n\nlldp = openconfig-lldp:/lldp/interfaces/interface/neighbors\nbad path\nx //double\n");
+
+	expect($classes)->toBe(array(
+		'queues' => '/qos/interfaces/interface[name=Ethernet1/1]/output/queues',
+		'lldp'   => 'openconfig-lldp:/lldp/interfaces/interface/neighbors',
+	))->and($errors)->toBe(array('bad path', 'x //double'));
+});
+
+it('saves catalogue classes with their paths and Additional Paths as custom', function () {
+	$catalogue = stream_gnmi_catalogue_classes();
+
+	expect($catalogue['ifcounters']['path'])->toBe('openconfig-interfaces:/interfaces/interface/state/counters');
+
+	stream_gnmi_target_classes_save(5, array('ifcounters', 'unknown'), array('ifcounters' => '/override', 'queues' => '/qos/queues'));
+
+	expect(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_target_classes/'))->toBe(array(array(5)))
+		->and(stream_gnmi_test_writes('/INSERT INTO stream_gnmi_target_classes/'))->toBe(array(
+			array(5, 'ifcounters', 'openconfig-interfaces:/interfaces/interface/state/counters', 0),
+			array(5, 'queues', '/qos/queues', 1),
+		));
+});
+
+it('has a device\'s gateway stop it before it is deleted, unless the gateway is disabled or gone', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_targets AS t\s+LEFT JOIN stream_gnmi_gateways/', function ($sql, $params) {
+			return array(
+				1 => array('id' => 7, 'enabled' => 'on'),
+				2 => array('id' => 8, 'enabled' => ''),
+				3 => array('id' => null, 'enabled' => null),
+			)[$params[0]] ?? array();
+		}),
+		array('/SELECT gateway_id FROM stream_gnmi_targets WHERE id = \?$/', '8'),
+	);
+
+	expect(stream_gnmi_targets_remove(array(1, 2, 3, 4)))->toBe(array(1, 2))
+		->and(stream_gnmi_test_writes('/SET desired_state = "remove", status = "removing"/'))->toBe(array(array(1)))
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_targets WHERE id = \?$/'))->toBe(array(array(2), array(3)));
+
+	stream_test_reset_db();
+
+	stream_gnmi_targets_enable(array(1, '2'), false);
+	stream_gnmi_gateways_enable(array(7), true);
+	stream_gnmi_gateways_delete(array(7, 0));
+
+	expect(stream_gnmi_test_writes('/SET enabled = \?, status = IF/'))->toBe(array(array('', 'disabled', 1), array('', 'disabled', 2)))
+		->and(stream_gnmi_test_writes('/UPDATE stream_gnmi_gateways\s+SET enabled = \?/'))->toBe(array(array('on', 7)))
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways/'))->toBe(array(array(7)))
+		->and(stream_gnmi_test_writes('/DELETE tc/'))->toBe(array(array(7)));
+});
+
+it('tells Online gateways and draws statuses', function () {
+	$now = strtotime('2026-12-28 12:00:00');
+
+	expect(stream_gnmi_gateway_online(array('last_seen' => '2026-12-28 11:59:00'), $now))->toBeTrue()
+		->and(stream_gnmi_gateway_online(array('last_seen' => '2026-12-28 11:50:00'), $now))->toBeFalse()
+		->and(stream_gnmi_gateway_online(array('last_seen' => null), $now))->toBeFalse()
+		->and(stream_gnmi_status_class('streaming'))->toBe('deviceUp')
+		->and(stream_gnmi_status_class('error'))->toBe('deviceDown')
+		->and(stream_gnmi_status_class('removing'))->toBe('deviceRecovering')
+		->and(stream_gnmi_status_class('disabled'))->toBe('deviceDisabled')
+		->and(stream_gnmi_status_class('pending'))->toBe('deviceUnknown')
+		->and(array_keys(stream_gnmi_statuses()))->toContain('streaming', 'removing')
+		->and(stream_gnmi_text(array('x'), 5))->toBe('')
+		->and(cacti_sizeof(stream_gnmi_tls_modes() + stream_gnmi_encodings() + stream_gnmi_modes() + stream_gnmi_sample_intervals()))->toBe(15);
+});
+
+it('looks up gNMI telemetry in the OpenConfig catalogue before Telegraf\'s, so its cpu is not Telegraf\'s cpu', function () {
+	$telemetry = array('source' => 'r1', 'path' => 'openconfig-system:/system/cpus/cpu/state', 'index' => 'ALL');
+
+	expect(stream_telegraf_catalogue_class('cpu', $telemetry))->toBe(array('openconfig_gnmi', 'cpu'))
+		->and(stream_telegraf_index_tags('cpu', $telemetry, 'openconfig_gnmi'))->toBe(array('index'))
+		->and(stream_telegraf_catalogue_class('cpu', array('host' => 'server1', 'cpu' => 'cpu-total')))->toBe(array('telegraf', 'cpu'));
+});
+
+it('takes Online from the database when the page computed it', function () {
+	expect(stream_gnmi_gateway_online(array('online' => '1', 'last_seen' => '2000-01-01 00:00:00')))->toBeTrue()
+		->and(stream_gnmi_gateway_online(array('online' => '0', 'last_seen' => date('Y-m-d H:i:s'))))->toBeFalse()
+		->and(stream_gnmi_online_sql('x'))->toBe('(x.last_seen IS NOT NULL AND x.last_seen >= NOW() - INTERVAL ' . STREAM_GNMI_OFFLINE_AFTER . ' SECOND)');
+});

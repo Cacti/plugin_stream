@@ -1,0 +1,282 @@
+package collector
+
+import (
+	"encoding/json"
+	"math"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	gpb "github.com/openconfig/gnmi/proto/gnmi"
+
+	"github.com/Cacti/plugin_stream/gnmi/internal/metric"
+)
+
+// subscription is a class and the element names of its path, which the
+// paths of updates are matched against.
+type subscription struct {
+	class   string
+	tagPath string
+	names   []string
+}
+
+// Converter turns gNMI notifications of one device into Telegraf metrics,
+// named as Telegraf's gNMI input names them, so the Stream plugin's OpenConfig
+// gNMI catalogue describes them: the class is the measurement, the leaf path
+// relative to the subscription path is the field (dashes as underscores), and
+// every path key is a tag, with the device name in source and the
+// subscription path in path.
+type Converter struct {
+	source string
+	subs   []subscription
+}
+
+// NewConverter builds a converter for a device's subscriptions.
+func NewConverter(source string, classes []Class) (*Converter, error) {
+	c := &Converter{source: source}
+
+	for _, cl := range classes {
+		p, err := ParsePath(cl.Path)
+		if err != nil {
+			return nil, err
+		}
+
+		module, rest := SplitModule(cl.Path)
+		tagPath := rest
+
+		if module != "" {
+			tagPath = module + ":" + rest
+		}
+
+		c.subs = append(c.subs, subscription{class: cl.Class, tagPath: tagPath, names: elemNames(p.Elem)})
+	}
+
+	// The longest path first, so a class nested in another is found first
+	sort.SliceStable(c.subs, func(i, j int) bool {
+		return len(c.subs[i].names) > len(c.subs[j].names)
+	})
+
+	return c, nil
+}
+
+// match finds the subscription a path belongs to.
+func (c *Converter) match(names []string) (subscription, bool) {
+	for _, s := range c.subs {
+		if len(names) < len(s.names) {
+			continue
+		}
+
+		ok := true
+
+		for i, n := range s.names {
+			if names[i] != n {
+				ok = false
+
+				break
+			}
+		}
+
+		if ok {
+			return s, true
+		}
+	}
+
+	return subscription{}, false
+}
+
+// Convert turns a notification into metrics, one per class, tags and time.
+func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric {
+	ts := now.Unix()
+	if n.GetTimestamp() > 0 {
+		ts = n.GetTimestamp() / int64(time.Second)
+	}
+
+	prefix := n.GetPrefix().GetElem()
+	grouped := map[string]*metric.Metric{}
+	var order []string
+
+	for _, u := range n.GetUpdate() {
+		elems := append(append([]*gpb.PathElem{}, prefix...), u.GetPath().GetElem()...)
+		names := elemNames(elems)
+
+		sub, ok := c.match(names)
+		if !ok {
+			continue
+		}
+
+		tags := map[string]string{"source": c.source, "path": sub.tagPath}
+
+		for _, e := range elems {
+			keys := make([]string, 0, len(e.GetKey()))
+			for k := range e.GetKey() {
+				keys = append(keys, k)
+			}
+
+			sort.Strings(keys)
+
+			for _, k := range keys {
+				tag := normalize(k)
+
+				// A repeated key, such as the name of a network instance and of a protocol, is kept under its element
+				if _, taken := tags[tag]; taken {
+					tag = normalize(e.GetName()) + "/" + tag
+				}
+
+				tags[tag] = e.GetKey()[k]
+			}
+		}
+
+		// A container sent whole at the subscription path has its members named from there
+		rel := names[len(sub.names):]
+		parts := make([]string, len(rel))
+
+		for i, r := range rel {
+			parts[i] = normalize(r)
+		}
+
+		prefix := strings.Join(parts, "/")
+		field := prefix
+
+		if field == "" {
+			field = normalize(names[len(names)-1])
+		}
+
+		fields := map[string]interface{}{}
+		addValue(fields, field, prefix, u.GetVal())
+
+		if len(fields) == 0 {
+			continue
+		}
+
+		key := groupKey(sub.class, tags)
+		m, ok := grouped[key]
+
+		if !ok {
+			m = &metric.Metric{Name: sub.class, Tags: tags, Fields: map[string]interface{}{}, Timestamp: ts}
+			grouped[key] = m
+			order = append(order, key)
+		}
+
+		for k, v := range fields {
+			m.Fields[k] = v
+		}
+	}
+
+	out := make([]metric.Metric, 0, len(order))
+	for _, k := range order {
+		out = append(out, *grouped[k])
+	}
+
+	return out
+}
+
+// groupKey identifies a metric by its class and tags.
+func groupKey(class string, tags map[string]string) string {
+	keys := make([]string, 0, len(tags))
+	for k := range tags {
+		keys = append(keys, k)
+	}
+
+	sort.Strings(keys)
+
+	var b strings.Builder
+	b.WriteString(class)
+
+	for _, k := range keys {
+		b.WriteString("\x00" + k + "=" + tags[k])
+	}
+
+	return b.String()
+}
+
+// addValue stores a typed value under a field, decoding JSON values into
+// one field per leaf.
+func addValue(fields map[string]interface{}, field, prefix string, v *gpb.TypedValue) {
+	switch val := v.GetValue().(type) {
+	case *gpb.TypedValue_IntVal:
+		fields[field] = val.IntVal
+	case *gpb.TypedValue_UintVal:
+		fields[field] = val.UintVal
+	case *gpb.TypedValue_DoubleVal:
+		addFloat(fields, field, val.DoubleVal)
+	case *gpb.TypedValue_FloatVal: //nolint:staticcheck // older devices still send it
+		addFloat(fields, field, float64(val.FloatVal))
+	case *gpb.TypedValue_DecimalVal: //nolint:staticcheck // older devices still send it
+		addFloat(fields, field, float64(val.DecimalVal.GetDigits())/math.Pow10(int(val.DecimalVal.GetPrecision())))
+	case *gpb.TypedValue_BoolVal:
+		if val.BoolVal {
+			fields[field] = 1
+		} else {
+			fields[field] = 0
+		}
+	case *gpb.TypedValue_StringVal:
+		fields[field] = val.StringVal
+	case *gpb.TypedValue_AsciiVal:
+		fields[field] = val.AsciiVal
+	case *gpb.TypedValue_JsonIetfVal:
+		addJSON(fields, field, prefix, val.JsonIetfVal)
+	case *gpb.TypedValue_JsonVal:
+		addJSON(fields, field, prefix, val.JsonVal)
+	}
+}
+
+// addFloat stores a float, leaving out values JSON cannot carry.
+func addFloat(fields map[string]interface{}, field string, f float64) {
+	if !math.IsNaN(f) && !math.IsInf(f, 0) {
+		fields[field] = f
+	}
+}
+
+// addJSON decodes a JSON value and stores its leaves: a container's members
+// under prefix, a single value under field.
+func addJSON(fields map[string]interface{}, field, prefix string, raw []byte) {
+	var decoded interface{}
+
+	dec := json.NewDecoder(strings.NewReader(string(raw)))
+	dec.UseNumber()
+
+	if err := dec.Decode(&decoded); err != nil {
+		return
+	}
+
+	if _, container := decoded.(map[string]interface{}); container {
+		flatten(fields, prefix, decoded)
+	} else {
+		flatten(fields, field, decoded)
+	}
+}
+
+// flatten stores the leaves of a decoded JSON value, a container's members
+// under their relative path.  Lists are left out, as their entries would
+// need their keys as tags.
+func flatten(fields map[string]interface{}, field string, v interface{}) {
+	switch val := v.(type) {
+	case map[string]interface{}:
+		for k, child := range val {
+			name := normalize(k)
+
+			if field != "" {
+				name = field + "/" + name
+			}
+
+			flatten(fields, name, child)
+		}
+	case json.Number:
+		if i, err := val.Int64(); err == nil {
+			fields[field] = i
+		} else if u, err := strconv.ParseUint(val.String(), 10, 64); err == nil {
+			fields[field] = u
+		} else if f, err := val.Float64(); err == nil {
+			addFloat(fields, field, f)
+		}
+	case bool:
+		if val {
+			fields[field] = 1
+		} else {
+			fields[field] = 0
+		}
+	case string:
+		fields[field] = val
+	}
+}

@@ -1,0 +1,170 @@
+package control
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"os"
+	"testing"
+	"time"
+
+	_ "github.com/go-sql-driver/mysql"
+
+	"github.com/Cacti/plugin_stream/gnmi/internal/collector"
+)
+
+// cactiSchema is the part of the Stream plugin's schema (includes/database.php,
+// stream_setup_gnmi_tables()) a gateway uses through the database.
+var cactiSchema = []string{
+	`CREATE TABLE stream_gnmi_gateways (
+		id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+		uuid CHAR(36) NOT NULL DEFAULT '', name VARCHAR(100) NOT NULL DEFAULT '', hostname VARCHAR(255) NOT NULL DEFAULT '',
+		address VARCHAR(45) NOT NULL DEFAULT '', version VARCHAR(32) NOT NULL DEFAULT '', registration VARCHAR(10) NOT NULL DEFAULT 'api',
+		api_key_id INT UNSIGNED NOT NULL DEFAULT 0, public_key TEXT NULL, enabled CHAR(2) NOT NULL DEFAULT 'on',
+		notes VARCHAR(255) NOT NULL DEFAULT '', backlog INT UNSIGNED NOT NULL DEFAULT 0, status_message VARCHAR(255) NOT NULL DEFAULT '',
+		batches BIGINT UNSIGNED NOT NULL DEFAULT 0, metrics BIGINT UNSIGNED NOT NULL DEFAULT 0, last_batch TIMESTAMP NULL DEFAULT NULL,
+		last_seen TIMESTAMP NULL DEFAULT NULL, registered TIMESTAMP NULL DEFAULT NULL, created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE KEY uuid (uuid))`,
+	`CREATE TABLE stream_gnmi_targets (
+		id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, gateway_id INT UNSIGNED NOT NULL DEFAULT 0, name VARCHAR(64) NOT NULL DEFAULT '',
+		address VARCHAR(255) NOT NULL DEFAULT '', port INT UNSIGNED NOT NULL DEFAULT 57400, username VARCHAR(100) NOT NULL DEFAULT '',
+		password TEXT NULL, tls VARCHAR(20) NOT NULL DEFAULT 'tls', tls_server_name VARCHAR(255) NOT NULL DEFAULT '',
+		origin VARCHAR(64) NOT NULL DEFAULT '', encoding VARCHAR(10) NOT NULL DEFAULT 'proto', mode VARCHAR(20) NOT NULL DEFAULT 'sample',
+		sample_interval INT UNSIGNED NOT NULL DEFAULT 60, enabled CHAR(2) NOT NULL DEFAULT 'on', desired_state VARCHAR(10) NOT NULL DEFAULT 'active',
+		status VARCHAR(20) NOT NULL DEFAULT 'pending', status_message VARCHAR(255) NOT NULL DEFAULT '', status_changed TIMESTAMP NULL DEFAULT NULL,
+		last_update TIMESTAMP NULL DEFAULT NULL, updates BIGINT UNSIGNED NOT NULL DEFAULT 0, created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		UNIQUE KEY name (name), KEY gateway_id (gateway_id))`,
+	`CREATE TABLE stream_gnmi_target_classes (
+		target_id INT UNSIGNED NOT NULL DEFAULT 0, class VARCHAR(64) NOT NULL DEFAULT '', path VARCHAR(512) NOT NULL DEFAULT '',
+		custom TINYINT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (target_id, class))`,
+}
+
+func openCacti(t *testing.T) *sql.DB {
+	t.Helper()
+
+	dsn := os.Getenv("GNMI_TEST_CACTI_DSN")
+	if dsn == "" {
+		t.Skip("GNMI_TEST_CACTI_DSN is not set")
+	}
+
+	db, err := sql.Open("mysql", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() { _ = db.Close() })
+
+	for _, table := range []string{"stream_gnmi_gateways", "stream_gnmi_targets", "stream_gnmi_target_classes"} {
+		_, _ = db.Exec("DROP TABLE IF EXISTS " + table)
+	}
+
+	for _, stmt := range cactiSchema {
+		if _, err := db.Exec(stmt); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	return db
+}
+
+func TestDatabasePlaneRegistersConfiguresAndConfirmsRemovals(t *testing.T) {
+	db := openCacti(t)
+	ctx := context.Background()
+	d := &Database{DB: db, UUID: "0b0c3d4e-1111-4222-8333-444455556666", Address: "192.0.2.10"}
+
+	if _, err := d.Config(ctx); !errors.Is(err, ErrUnregistered) {
+		t.Fatalf("an unknown gateway got a configuration: %v", err)
+	}
+
+	reg, err := d.Register(ctx, Registration{UUID: d.UUID, Name: "edge-1", Hostname: "edge-host", Version: "1.0.0", PublicKey: "KEY1"})
+	if err != nil || reg.GatewayID == 0 || !reg.Enabled || reg.Name != "edge-1" {
+		t.Fatalf("Register() = %+v, %v", reg, err)
+	}
+
+	gw := reg.GatewayID
+
+	mustExec(t, db, `UPDATE stream_gnmi_gateways SET name = 'Renamed' WHERE id = ?`, gw)
+	mustExec(t, db, `INSERT INTO stream_gnmi_targets (id, gateway_id, name, address, password, enabled, desired_state) VALUES
+		(1, ?, 'r1', '10.0.0.1', 'rsa-oaep:a', 'on', 'active'),
+		(2, ?, 'r2', '10.0.0.2', '', '', 'active'),
+		(3, ?, 'r3', '10.0.0.3', '', 'on', 'remove'),
+		(4, 999, 'other', '10.0.0.4', '', 'on', 'active')`, gw, gw, gw)
+	mustExec(t, db, `INSERT INTO stream_gnmi_target_classes (target_id, class, path) VALUES (1, 'cpu', '/system/cpus/cpu/state'), (3, 'cpu', '/x')`)
+
+	cfg, err := d.Config(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if cfg.Gateway.Name != "Renamed" || len(cfg.Targets) != 3 {
+		t.Fatalf("Config() = %+v", cfg)
+	}
+
+	states := map[int]string{}
+	for _, tg := range cfg.Targets {
+		states[tg.ID] = tg.State
+	}
+
+	if states[1] != collector.StateActive || states[2] != collector.StateDisabled || states[3] != collector.StateRemove || len(cfg.Targets[0].Classes) != 1 {
+		t.Fatalf("unexpected states %v", states)
+	}
+
+	err = d.Status(ctx, StatusReport{
+		Backlog: 4,
+		Targets: []collector.Status{{ID: 1, Status: "streaming", LastUpdate: time.Now().Unix(), Updates: 9}, {ID: 4, Status: "error"}},
+		Removed: []int{3, 4},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var status string
+	var updates, backlog, remaining, foreign int
+
+	_ = db.QueryRow(`SELECT status, updates FROM stream_gnmi_targets WHERE id = 1`).Scan(&status, &updates)
+	_ = db.QueryRow(`SELECT backlog FROM stream_gnmi_gateways WHERE id = ?`, gw).Scan(&backlog)
+	_ = db.QueryRow(`SELECT COUNT(*) FROM stream_gnmi_target_classes WHERE target_id = 3`).Scan(&remaining)
+	_ = db.QueryRow(`SELECT COUNT(*) FROM stream_gnmi_targets WHERE id IN (3, 4)`).Scan(&foreign)
+
+	if status != "streaming" || updates != 9 || backlog != 4 {
+		t.Fatalf("status %s updates %d backlog %d", status, updates, backlog)
+	}
+
+	// The removed device is gone; another gateway's device is untouched
+	if remaining != 0 || foreign != 1 {
+		t.Fatalf("classes left %d, devices left %d", remaining, foreign)
+	}
+
+	// Registering again keeps the name an administrator gave
+	reg, err = d.Register(ctx, Registration{UUID: d.UUID, Name: "edge-1", PublicKey: "KEY1"})
+	if err != nil || reg.Name != "Renamed" {
+		t.Fatalf("Register() = %+v, %v", reg, err)
+	}
+
+	// Another key for the UUID is refused and changes nothing
+	if _, err := d.Register(ctx, Registration{UUID: d.UUID, Name: "edge-1", PublicKey: "KEY2"}); !errors.Is(err, ErrKeyChanged) {
+		t.Fatalf("Register() with another key = %v", err)
+	}
+
+	var key, password string
+	_ = db.QueryRow(`SELECT public_key FROM stream_gnmi_gateways WHERE id = ?`, gw).Scan(&key)
+	_ = db.QueryRow(`SELECT password FROM stream_gnmi_targets WHERE id = 1`).Scan(&password)
+
+	if key != "KEY1" || password != "rsa-oaep:a" {
+		t.Fatalf("a refused registration changed the key %q or password %q", key, password)
+	}
+
+	mustExec(t, db, `DELETE FROM stream_gnmi_gateways WHERE id = ?`, gw)
+
+	if err := d.Status(ctx, StatusReport{}); !errors.Is(err, ErrUnregistered) {
+		t.Fatalf("Status() of a deleted gateway = %v", err)
+	}
+}
+
+func mustExec(t *testing.T, db *sql.DB, query string, args ...interface{}) {
+	t.Helper()
+
+	if _, err := db.Exec(query, args...); err != nil {
+		t.Fatal(err)
+	}
+}

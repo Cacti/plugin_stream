@@ -262,6 +262,8 @@ function api_key_new_notice() {
 	print "<input type='button' class='ui-button ui-corner-all ui-widget' id='stream_copy_api_key' value='" . __esc('Copy', 'stream') . "'></p>";
 	print '<p>' . __('Senders present it as a bearer token, for example in Telegraf:', 'stream') . '</p>';
 	print "<pre>[[outputs.http]]\n  url = \"" . html_escape($url) . "\"\n  data_format = \"json\"\n  [outputs.http.headers]\n    Authorization = \"Bearer " . html_escape($new['token']) . "\"</pre>";
+	print '<p>' . __('A gNMI Gateway takes it in the .env file of its Docker Compose directory:', 'stream') . '</p>';
+	print "<pre>CACTI_URL=" . html_escape($url) . "\nCACTI_API_KEY=" . html_escape($new['token']) . '</pre>';
 	print '</td></tr>';
 
 	html_end_box();
@@ -377,7 +379,7 @@ function api_keys() {
 
 	html_start_box(__('Stream API Keys', 'stream'), '100%', '', '3', 'center', 'stream_api_keys.php?action=edit');
 
-	print "<tr class='even'><td>" . __('API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked.', 'stream') . '</td></tr>';
+	print "<tr class='even'><td>" . __('API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked.  A gNMI Gateway authenticates with any key here, with or without Receivers; give each gateway its own key, as a gateway is bound to the key it first registers with.', 'stream') . '</td></tr>';
 
 	html_end_box();
 

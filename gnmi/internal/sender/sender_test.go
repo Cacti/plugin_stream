@@ -1,0 +1,275 @@
+package sender
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/Cacti/plugin_stream/gnmi/internal/metric"
+	"github.com/Cacti/plugin_stream/gnmi/internal/store"
+)
+
+// fakeCacti records the batches it accepts, and fails while down.
+type fakeCacti struct {
+	mu       sync.Mutex
+	down     bool
+	refuse   bool
+	received [][]int64
+}
+
+func (f *fakeCacti) Post(_ context.Context, body []byte) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	if f.down {
+		return errors.New("connection refused")
+	}
+
+	if f.refuse {
+		return Permanent(errors.New("Cacti answered 400"))
+	}
+
+	var batch struct {
+		Metrics []metric.Metric `json:"metrics"`
+	}
+
+	if err := json.Unmarshal(body, &batch); err != nil {
+		return err
+	}
+
+	var ts []int64
+	for _, m := range batch.Metrics {
+		ts = append(ts, m.Timestamp)
+	}
+
+	f.received = append(f.received, ts)
+
+	return nil
+}
+
+func (f *fakeCacti) set(down bool) {
+	f.mu.Lock()
+	f.down = down
+	f.mu.Unlock()
+}
+
+func (f *fakeCacti) timestamps() []int64 {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	var all []int64
+	for _, b := range f.received {
+		all = append(all, b...)
+	}
+
+	return all
+}
+
+func m(ts int64) metric.Metric {
+	return metric.Metric{Name: "cpu", Tags: map[string]string{"source": "r1"}, Fields: map[string]interface{}{"x": ts}, Timestamp: ts}
+}
+
+func TestSenderCachesWhileCactiIsDownAndDeliversInOrder(t *testing.T) {
+	cacti := &fakeCacti{down: true}
+	cache := store.NewMemory(0)
+	s := New(cacti, cache, Options{BatchSize: 2, FlushInterval: time.Hour, RetryInterval: time.Hour})
+	ctx := context.Background()
+
+	for ts := int64(1); ts <= 4; ts++ {
+		s.add(ctx, m(ts))
+	}
+
+	if n, _ := cache.Count(ctx); n != 2 {
+		t.Fatalf("cached %d batches, want 2", n)
+	}
+
+	if st := s.Stats(); st.Backlog != 2 || st.Cached != 4 || st.LastError == "" {
+		t.Fatalf("unexpected stats %+v", st)
+	}
+
+	// Once Cacti is back a new batch queues behind the backlog, which is delivered first
+	cacti.set(false)
+
+	s.add(ctx, m(5))
+	s.add(ctx, m(6))
+
+	got := cacti.timestamps()
+	want := []int64{1, 2, 3, 4, 5, 6}
+
+	if len(got) != len(want) {
+		t.Fatalf("delivered %v, want %v", got, want)
+	}
+
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("delivered %v out of order, want %v", got, want)
+		}
+	}
+
+	if st := s.Stats(); st.Backlog != 0 || st.Sent != 6 || st.LastError != "" {
+		t.Fatalf("unexpected stats %+v", st)
+	}
+}
+
+// brokenCache fails like a local database that went away.
+type brokenCache struct{ store.Memory }
+
+func (b *brokenCache) Push(context.Context, []byte, int) error { return errors.New("database gone") }
+
+func (b *brokenCache) Count(context.Context) (int, error) { return 0, errors.New("database gone") }
+
+func (b *brokenCache) Oldest(context.Context) (*store.Batch, error) {
+	return nil, errors.New("database gone")
+}
+
+func TestSenderKeepsBatchesInMemoryWhenTheLocalDatabaseFails(t *testing.T) {
+	cacti := &fakeCacti{down: true}
+	s := New(cacti, &brokenCache{}, Options{BatchSize: 1, FlushInterval: time.Hour, RetryInterval: time.Hour})
+	ctx := context.Background()
+
+	s.add(ctx, m(1))
+
+	if n, _ := s.fallback.Count(ctx); n != 1 {
+		t.Fatalf("memory holds %d batches, want 1", n)
+	}
+
+	cacti.set(false)
+
+	if more := s.drain(ctx); more {
+		t.Fatal("nothing more should remain")
+	}
+
+	if got := cacti.timestamps(); len(got) != 1 || got[0] != 1 {
+		t.Fatalf("delivered %v", got)
+	}
+}
+
+func TestSenderDropsBatchesCactiRefuses(t *testing.T) {
+	cacti := &fakeCacti{refuse: true}
+	cache := store.NewMemory(0)
+	s := New(cacti, cache, Options{BatchSize: 1})
+	ctx := context.Background()
+
+	s.add(ctx, m(1))
+
+	if n, _ := cache.Count(ctx); n != 0 {
+		t.Fatal("a refused batch must not be cached")
+	}
+
+	if st := s.Stats(); st.Dropped != 1 {
+		t.Fatalf("unexpected stats %+v", st)
+	}
+}
+
+func TestRunFlushesOnCloseAndOnTheInterval(t *testing.T) {
+	cacti := &fakeCacti{}
+	s := New(cacti, nil, Options{BatchSize: 100, FlushInterval: 20 * time.Millisecond, RetryInterval: time.Hour})
+
+	in := make(chan metric.Metric)
+	done := make(chan struct{})
+
+	go func() {
+		s.Run(context.Background(), in)
+		close(done)
+	}()
+
+	in <- m(1)
+
+	deadline := time.Now().Add(2 * time.Second)
+	for len(cacti.timestamps()) == 0 && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+	}
+
+	in <- m(2)
+	close(in)
+	<-done
+
+	if got := cacti.timestamps(); len(got) != 2 {
+		t.Fatalf("delivered %v, want both metrics", got)
+	}
+}
+
+func TestMemoryCacheTrimsByAgeAndSize(t *testing.T) {
+	c := store.NewMemory(3)
+	ctx := context.Background()
+
+	for i := 0; i < 5; i++ {
+		_ = c.Push(ctx, []byte("x"), 1)
+	}
+
+	if n, _ := c.Count(ctx); n != 3 {
+		t.Fatalf("kept %d, want 3", n)
+	}
+
+	if dropped, _ := c.Trim(ctx, 1, 0); dropped != 2 {
+		t.Fatalf("trimmed %d, want 2", dropped)
+	}
+
+	if dropped, _ := c.Trim(ctx, 0, time.Nanosecond); dropped != 1 {
+		t.Fatalf("age trim dropped %d, want 1", dropped)
+	}
+}
+
+// hangingCacti answers nothing until the request's context ends, or the
+// HTTP client's own timeout, as a hung server does.
+type hangingCacti struct{}
+
+func (hangingCacti) Post(ctx context.Context, _ []byte) error {
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-time.After(200 * time.Millisecond):
+		return errors.New("client timeout")
+	}
+}
+
+// strictCache fails writes made with a context that has ended, as database/sql does.
+type strictCache struct{ *store.Memory }
+
+func (c *strictCache) Push(ctx context.Context, body []byte, n int) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
+	return c.Memory.Push(ctx, body, n)
+}
+
+func TestShutdownCachesTheLastBatchWhileCactiHangs(t *testing.T) {
+	cache := &strictCache{store.NewMemory(0)}
+	s := New(hangingCacti{}, cache, Options{BatchSize: 100, FlushInterval: time.Hour, RetryInterval: time.Hour, ShutdownTimeout: 50 * time.Millisecond})
+
+	// A batch kept in memory while the local database was away is moved there too
+	_ = s.fallback.Push(context.Background(), []byte(`{"metrics":[]}`), 1)
+
+	in := make(chan metric.Metric, 1)
+	in <- m(1)
+	close(in)
+
+	s.Run(context.Background(), in)
+
+	if n, _ := cache.Count(context.Background()); n != 2 {
+		t.Fatalf("the local database holds %d batches, want 2", n)
+	}
+
+	if n, _ := s.fallback.Count(context.Background()); n != 0 {
+		t.Fatalf("%d batches were left in memory", n)
+	}
+}
+
+func TestShutdownCachesAFailedLastSend(t *testing.T) {
+	cache := &strictCache{store.NewMemory(0)}
+	s := New(hangingCacti{}, cache, Options{BatchSize: 100, FlushInterval: time.Hour, RetryInterval: time.Hour, ShutdownTimeout: 50 * time.Millisecond})
+
+	in := make(chan metric.Metric, 1)
+	in <- m(1)
+	close(in)
+
+	s.Run(context.Background(), in)
+
+	if n, _ := cache.Count(context.Background()); n != 1 {
+		t.Fatalf("the local database holds %d batches, want the last one", n)
+	}
+}
