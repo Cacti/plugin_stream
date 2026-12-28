@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti\n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-25 08:51-0500\n"
+"POT-Creation-Date: 2026-12-27 13:48-0500\n"
 "PO-Revision-Date: 2026-11-27 18:00-0800\n"
 "Last-Translator: The Cacti Group <developers@cacti.net>\n"
 "Language-Team: Yoruba <developers@cacti.net>\n"
@@ -21,11 +21,11 @@ msgstr ""
 msgid "Hostname, Description or SNMP System Name"
 msgstr "Orúkọ Olùgbàlejò, Àpèjúwe tàbí Orúkọ Ètò SNMP"
 
-#: includes/attach.php stream_rules.php
+#: includes/attach.php stream_devices.php stream_rules.php
 msgid "Hostname"
 msgstr "Orúkọ Olùgbàlejò"
 
-#: includes/attach.php stream_rules.php
+#: includes/attach.php stream_devices.php stream_rules.php
 msgid "Description"
 msgstr "Àpèjúwe"
 
@@ -132,6 +132,12 @@ msgid "Data Source Health"
 msgstr "Irú Orísun Dátà"
 
 #: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Stale Data Sources"
+msgstr "Àwọn Orísun Dátà Ìṣàn"
+
+#: includes/dashboard.php
 msgid "Active Series"
 msgstr ""
 
@@ -231,25 +237,26 @@ msgstr "AMQP"
 msgid "UDP"
 msgstr "UDP"
 
-#: includes/dashboard.php includes/functions.php
+#: includes/dashboard.php includes/functions.php stream_devices.php
 msgid "Up"
 msgstr ""
 
-#: includes/dashboard.php
+#: includes/dashboard.php stream_devices.php
 msgid "Recovering"
 msgstr ""
 
-#: includes/dashboard.php
+#: includes/dashboard.php stream_devices.php
 #, fuzzy
 #| msgid "Move Down"
 msgid "Down"
 msgstr "Sún Sí Ìsàlẹ̀"
 
-#: includes/dashboard.php
+#: includes/dashboard.php stream_devices.php
 msgid "Unknown"
 msgstr ""
 
-#: includes/dashboard.php includes/functions.php stream_devices.php
+#: includes/dashboard.php includes/functions.php stream_classes.php
+#: stream_devices.php stream_rules.php
 msgid "Disabled"
 msgstr "Àìṣiṣẹ́"
 
@@ -277,13 +284,14 @@ msgstr "Ìṣẹ́jú %d"
 msgid "15 to 60 Minutes"
 msgstr "Ìṣẹ́jú %d"
 
-#: includes/dashboard.php
+#: includes/dashboard.php stream_data_sources.php
 #, fuzzy
 #| msgid "1 Hour"
 msgid "Over 1 Hour"
 msgstr "Wákàtí 1"
 
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: includes/dashboard.php stream_classes.php stream_metrics.php
+#: stream_metrics_inbound.php
 msgid "Graphed"
 msgstr "Ti Ní Gíráàfù"
 
@@ -301,7 +309,8 @@ msgstr "Kò Sí Àdàkọ Gíráàfù"
 msgid "Ignored Data Source"
 msgstr "Àwọn Orísun Dátà Ìṣàn"
 
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
+#: includes/dashboard.php stream_classes.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php
 msgid "No Device"
 msgstr "Kò Sí Ẹ̀rọ"
 
@@ -309,23 +318,27 @@ msgstr "Kò Sí Ẹ̀rọ"
 msgid "Not Checked Yet"
 msgstr "A Kò Tíì Ṣàyẹ̀wò Rẹ̀"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Receiving"
 msgstr "Ń Gbà"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
+msgid "Orphaned"
+msgstr ""
+
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Silent"
 msgstr "Ó Dákẹ́"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Never Received"
 msgstr "A Kò Gbà Rí"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Device Down"
 msgstr "Ẹ̀rọ Kò Ṣiṣẹ́"
 
-#: includes/dashboard.php stream_data_sources.php
+#: includes/dashboard.php stream_data_sources.php stream_devices.php
 msgid "Device Disabled"
 msgstr "A Ti Dá Ẹ̀rọ Dúró"
 
@@ -347,6 +360,10 @@ msgstr ""
 
 #: includes/dashboard.php
 msgid "Stream data sources by whether values still arrive, all providers"
+msgstr ""
+
+#: includes/dashboard.php
+msgid "Orphaned, silent and down Stream data sources by how long they have received nothing, and the Devices with the most, all providers"
 msgstr ""
 
 #: includes/dashboard.php
@@ -431,7 +448,12 @@ msgstr ""
 msgid "being counted"
 msgstr ""
 
-#: includes/dashboard.php stream_rules.php
+#: includes/dashboard.php stream_devices.php
+msgid "Show them"
+msgstr ""
+
+#: includes/dashboard.php stream_classes.php stream_devices.php
+#: stream_rules.php
 #, fuzzy
 #| msgid "Sender"
 msgid "Senders"
@@ -447,14 +469,19 @@ msgstr "Ẹ̀rọ Kò Ṣiṣẹ́"
 msgid "Stored Series"
 msgstr ""
 
-#: includes/dashboard.php stream_templates.php
+#: includes/dashboard.php stream_devices.php stream_templates.php
 msgid "Graphs"
 msgstr "Àwọn Gíráàfù"
 
 #: includes/dashboard.php
+#, php-format
+msgid "%s / %s"
+msgstr ""
+
+#: includes/dashboard.php
 #, fuzzy
 #| msgid "Stream Data Sources"
-msgid "Silent Data Sources"
+msgid "Silent / Orphaned Data Sources"
 msgstr "Àwọn Orísun Dátà Ìṣàn"
 
 #: includes/dashboard.php
@@ -497,6 +524,60 @@ msgstr ""
 #| msgid "No Stream Data Sources"
 msgid "No Stream data sources yet."
 msgstr "Kò Sí Orísun Dátà Ìṣàn"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "Every Stream data source receives values."
+msgstr "Kò Sí Orísun Dátà Ìṣàn"
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Under 1 Hour"
+msgstr "Wákàtí 1"
+
+#: includes/dashboard.php
+msgid "1 Hour to 1 Day"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "1 Day"
+msgid "1 to 7 Days"
+msgstr "Ọjọ́ 1"
+
+#: includes/dashboard.php stream_data_sources.php
+msgid "Over 7 Days"
+msgstr ""
+
+#: includes/dashboard.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Metrics Purged from Device Metrics"
+msgstr "Àwọn Òfin Ẹ̀rọ Ìṣàn"
+
+#: includes/dashboard.php
+msgid "Count"
+msgstr ""
+
+#: includes/dashboard.php setup.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_providers.php
+msgid "Data Sources"
+msgstr "Àwọn Orísun Dátà"
+
+#: includes/dashboard.php
+msgid "Devices with the most"
+msgstr ""
+
+#: includes/dashboard.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_rules.php
+msgid "Device"
+msgstr "Ẹ̀rọ"
+
+#: includes/dashboard.php
+msgid "Oldest"
+msgstr ""
 
 #: includes/dashboard.php
 msgid "No history yet; the Stream poller records it every polling cycle."
@@ -556,7 +637,8 @@ msgstr "Olùkójọ Dátà"
 msgid "Last Run Time"
 msgstr "Ìgbà Tí A Gbà Kẹ́yìn"
 
-#: includes/dashboard.php stream_metrics_inbound.php stream_receivers.php
+#: includes/dashboard.php stream_devices.php stream_metrics_inbound.php
+#: stream_receivers.php
 #, fuzzy
 #| msgid "StatsD"
 msgid "Status"
@@ -598,7 +680,7 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#: includes/dashboard.php setup.php stream_devices.php
+#: includes/dashboard.php setup.php stream_classes.php stream_devices.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 msgid "Devices"
 msgstr "Àwọn Ẹ̀rọ"
@@ -731,11 +813,6 @@ msgstr "Ipò Olùkójọ Dátà"
 msgid "Moved"
 msgstr "Sún Sí Òkè"
 
-#: includes/dashboard.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_rules.php
-msgid "Device"
-msgstr "Ẹ̀rọ"
-
 #: includes/dashboard.php
 msgid "Event"
 msgstr ""
@@ -802,7 +879,7 @@ msgid "Drag to reorder card"
 msgstr ""
 
 #: includes/dashboard.php stream_api_keys.php stream_data_sources.php
-#: stream_providers.php stream_receivers.php
+#: stream_devices.php stream_providers.php stream_receivers.php
 msgid "Never"
 msgstr "Kò ṣẹlẹ̀ rí"
 
@@ -817,14 +894,15 @@ msgstr "Ìṣẹ́jú %d"
 msgid "%d Minutes"
 msgstr "Ìṣẹ́jú %d"
 
-#: includes/dashboard.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_rules.php stream_templates.php
+#: includes/dashboard.php stream_classes.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_rules.php stream_templates.php
 msgid "Provider"
 msgstr "Olùpèsè"
 
-#: includes/dashboard.php includes/functions.php stream_data_sources.php
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_templates.php
+#: includes/dashboard.php includes/functions.php stream_classes.php
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_templates.php
 msgid "All"
 msgstr "Gbogbo"
 
@@ -874,20 +952,6 @@ msgstr "Ọ̀sẹ̀ 1"
 msgid "Last 30 Days"
 msgstr ""
 
-#: includes/functions.php
-#, php-format
-msgid "OTLP at %1$s UTC. Accepted %2$d, rejected %3$d. Host %4$d, unsupported %5$d, invalid %6$d, filtered %7$d."
-msgstr ""
-
-#: includes/functions.php
-#, php-format
-msgid "Last OTLP request at %1$s UTC returned HTTP %2$d."
-msgstr ""
-
-#: includes/functions.php
-msgid "No OTLP batch recorded yet."
-msgstr ""
-
 #: includes/functions.php includes/status.php stream_api_keys.php
 msgid "None"
 msgstr ""
@@ -929,9 +993,10 @@ msgstr "Ó Dákẹ́"
 msgid "Clear the stored value"
 msgstr ""
 
-#: includes/functions.php stream_data_sources.php stream_devices.php
-#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
+#: includes/functions.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Clear"
 msgstr "Nu Kúrò"
 
@@ -945,6 +1010,20 @@ msgstr ""
 
 #: includes/functions.php
 msgid "Turn it on under Settings > Stream."
+msgstr ""
+
+#: includes/functions.php
+msgid "No OTLP batch recorded yet."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "Last OTLP request at %1$s UTC returned HTTP %2$d."
+msgstr ""
+
+#: includes/functions.php
+#, php-format
+msgid "OTLP at %1$s UTC. Accepted %2$d, rejected %3$d. Host %4$d, unsupported %5$d, invalid %6$d, filtered %7$d."
 msgstr ""
 
 #: includes/functions.php
@@ -1095,19 +1174,20 @@ msgstr "Àwọn Ìṣàn Dátà"
 msgid "Providers"
 msgstr "Àwọn Olùpèsè"
 
-#: setup.php stream_data_sources.php stream_providers.php
-msgid "Data Sources"
-msgstr "Àwọn Orísun Dátà"
-
 #: setup.php stream_templates.php
 msgid "Templates"
 msgstr "Àwọn Àdàkọ"
 
-#: setup.php
+#: setup.php stream_devices.php
 #, fuzzy
 #| msgid "Device Rules"
 msgid "Device Metrics"
 msgstr "Àwọn Òfin Ẹ̀rọ"
+
+#: setup.php stream_classes.php stream_devices.php stream_providers.php
+#: stream_receivers.php stream_rules.php
+msgid "Classes"
+msgstr "Àwọn Ìpínsísọ̀rí"
 
 #: setup.php
 #, fuzzy
@@ -1147,7 +1227,7 @@ msgstr "Àwọn Òfin Ẹ̀rọ Ìṣàn"
 msgid "(edit)"
 msgstr "(ṣàtúnṣe)"
 
-#: setup.php
+#: setup.php stream_devices.php
 msgid "Actions"
 msgstr "Àwọn Ìgbésẹ̀"
 
@@ -1156,6 +1236,12 @@ msgstr "Àwọn Ìgbésẹ̀"
 #| msgid "Stream Device Rules"
 msgid "Stream Device Metrics"
 msgstr "Àwọn Òfin Ẹ̀rọ Ìṣàn"
+
+#: setup.php stream_classes.php
+#, fuzzy
+#| msgid "Stream Templates"
+msgid "Stream Classes"
+msgstr "Àwọn Àdàkọ Ìṣàn"
 
 #: setup.php stream_metrics_inbound.php
 #, fuzzy
@@ -1200,6 +1286,25 @@ msgstr "Ṣẹ̀dá Àwọn Àwòrán láti inú Dátà Ìṣàn"
 #: setup.php
 msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
 msgstr "Ṣẹ̀dá àwọn àwòrán Ẹ̀rọ kan ní kété tí dátà tí wọ́n ń fihàn bá dé, láìka ohun tí Àwòkọ Ẹ̀rọ rẹ̀ tò sí: àwòrán Dátà Ìṣàn nígbà tí a bá ti gba pápá kan láti ọ̀kọ̀ọ̀kan àwọn orísun dátà rẹ̀, àti àwọn àwòrán Ìbéèrè Dátà Ìṣàn fún àpẹẹrẹ kọ̀ọ̀kan tí ó ń jábọ̀.  A kì í tún ṣẹ̀dá àwòrán tí a ti parẹ́.  Olùkójọpọ̀ Ìṣàn ni ó ń ṣẹ̀dá wọn lórí olupin àkọ́kọ́, ọgọọgọ́rùn-ún díẹ̀ Ẹ̀rọ fún àyíká ìkójọpọ̀ kọ̀ọ̀kan."
+
+#: setup.php
+#, fuzzy
+#| msgid "Classes"
+msgid "New Classes"
+msgstr "Àwọn Ìpínsísọ̀rí"
+
+#: setup.php
+msgid "Whether a class a Device reports for the first time, such as cpu or mysql_perf_schema, is collected when no Device Rule decides it.  The metrics of a Disabled class still arrive and show on Data Streams > Device Metrics, but no graphs or data sources are created for them.  Enable or Disable classes for each Device on Data Streams > Devices, and for the Devices a rule matches on the rule's Classes tab."
+msgstr ""
+
+#: setup.php
+msgid "Disabled until Enabled"
+msgstr ""
+
+#: setup.php stream_classes.php stream_devices.php stream_providers.php
+#: stream_receivers.php stream_rules.php
+msgid "Enabled"
+msgstr "Ṣiṣẹ́"
 
 #: setup.php
 msgid "Keep Latest Metric Values"
@@ -1404,12 +1509,14 @@ msgstr[0] "Tẹ 'Tẹ̀síwájú' láti ṣe ẹ̀dà Àwọn Òfin Ẹ̀rọ Ì
 msgid "Refresh one API Key at a time, as its new key is shown only once."
 msgstr ""
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_api_keys.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_metrics_inbound.php stream_providers.php
 #: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Cancel"
 msgstr "Fagilé"
 
-#: stream_api_keys.php stream_metrics_inbound.php stream_providers.php
+#: stream_api_keys.php stream_classes.php stream_data_sources.php
+#: stream_devices.php stream_metrics_inbound.php stream_providers.php
 #: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Continue"
 msgstr "Tẹ̀síwájú"
@@ -1484,6 +1591,219 @@ msgstr "Ìgbà Tí A Gbà Kẹ́yìn"
 msgid "No Stream API Keys"
 msgstr "Kò Sí Orísun Dátà Ìṣàn"
 
+#: stream_classes.php
+msgid "Enable on Every Device"
+msgstr ""
+
+#: stream_classes.php
+msgid "Disable on Every Device"
+msgstr ""
+
+#: stream_classes.php stream_rules.php
+#, fuzzy
+#| msgid "New Device"
+msgid "Enable for New Devices"
+msgstr "Ẹ̀rọ Tuntun"
+
+#: stream_classes.php stream_rules.php
+#, fuzzy
+#| msgid "Disable Stream Provider"
+#| msgid_plural "Disable Stream Providers"
+msgid "Disable for New Devices"
+msgstr "Dá Àwọn Olùpèsè Ìṣàn Dúró"
+
+#: stream_classes.php stream_rules.php
+msgid "Use the New Classes Setting"
+msgstr ""
+
+#: stream_classes.php
+msgid "Enabled on Every Device"
+msgstr ""
+
+#: stream_classes.php
+msgid "Disabled on Every Device"
+msgstr ""
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Attached to Polled Devices"
+msgid "Enabled on Some Devices"
+msgstr "Tí A So Mọ́ Àwọn Ẹ̀rọ Tí A Ń Ṣàyẹ̀wò"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "With Data Sources"
+msgstr "Àwọn Orísun Dátà Ìṣàn"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Graphed"
+msgid "Not Graphed"
+msgstr "Ti Ní Gíráàfù"
+
+#: stream_classes.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Search"
+msgstr "Ṣàwárí"
+
+#: stream_classes.php stream_data_sources.php stream_devices.php
+msgid "State"
+msgstr "Ipò"
+
+#: stream_classes.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Default"
+msgstr "Àìyípadà"
+
+#: stream_classes.php stream_data_sources.php stream_devices.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
+msgid "Go"
+msgstr "Lọ"
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Set/Refresh Filters"
+msgstr "Ṣètò/Sọ Àwọn Àlẹ̀mọ́ Dọ̀tun"
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php
+msgid "Clear Filters"
+msgstr "Pa Àwọn Àlẹ̀mọ́ Rẹ́"
+
+#: stream_classes.php
+#, php-format
+msgid "Each class a sender reports, such as cpu or mysql_perf_schema.  A class is Enabled or Disabled on each Device: a Disabled class's metrics still arrive and show on Device Metrics, but nothing is collected from them.  Enable or Disable a class on every Device, or set what Devices that report it for the first time get when no Device Rule decides it.  Counts are as of %s; the Stream poller rebuilds them every five minutes."
+msgstr ""
+
+#: stream_classes.php
+msgid "now"
+msgstr ""
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_rules.php stream_templates.php
+msgid "Class"
+msgstr "Ìpínsísọ̀rí"
+
+#: stream_classes.php
+msgid "Click a class for its metrics on Device Metrics."
+msgstr ""
+
+#: stream_classes.php
+msgid "The senders that report the class.  Click for them on Data Streams > Devices."
+msgstr ""
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_receivers.php stream_rules.php
+msgid "Metrics"
+msgstr "Àwọn Ìwọ̀n"
+
+#: stream_classes.php
+msgid "The latest values stored, one per sender, instance and field."
+msgstr ""
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Field Name"
+msgid "Fields"
+msgstr "Orúkọ Pápá"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Metrics no Graph Template uses"
+msgid "The metrics an associated Graph Template uses."
+msgstr "Àwọn ìwọ̀n tí Àdàkọ Gíráàfù kankan kò lò"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "The Device to store the sender's data on."
+msgid "The Devices that collect the class."
+msgstr "Ẹ̀rọ tí a ó tọ́jú dátà olùfiránṣẹ́ náà sí."
+
+#: stream_classes.php
+msgid "The Devices whose metrics of the class arrive but are not collected."
+msgstr ""
+
+#: stream_classes.php stream_rules.php
+#, fuzzy
+#| msgid "New Device"
+msgid "New Devices"
+msgstr "Ẹ̀rọ Tuntun"
+
+#: stream_classes.php
+msgid "What a Device that reports the class for the first time gets when no Device Rule decides it."
+msgstr ""
+
+#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+msgid "Last Observed"
+msgstr "Ìrí Tí Ó Kẹ́yìn"
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Disabled"
+msgid "Disabled (setting)"
+msgstr "Àìṣiṣẹ́"
+
+#: stream_classes.php
+msgid "Enabled (setting)"
+msgstr ""
+
+#: stream_classes.php
+#, fuzzy
+#| msgid "Classes"
+msgid "No Classes Found"
+msgstr "Àwọn Ìpínsísọ̀rí"
+
+#: stream_classes.php
+#, php-format
+msgid "Enabled %s classes on %s Devices.  Their graphs and data sources are created with the next Stream poller cycle."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Disabled %s classes on %s Devices, and removed %s Graphs and %s Data Sources."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Updated what new Devices get for %s classes."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Click 'Continue' to Disable the following classes on the %s Devices that report them.  Their %s Graphs and %s Data Sources are removed, with the Stream Data Queries that only list them.  Their metrics still arrive and show on Data Streams > Device Metrics, but nothing is collected from them.  Devices that report them for the first time still get what is set for new Devices."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Click 'Continue' to Enable the following classes on the %s Devices that report them.  Their graphs and data sources are created with the next Stream poller cycle."
+msgstr ""
+
+#: stream_classes.php
+msgid "Click 'Continue' to have Devices that report the following classes for the first time follow the New Classes setting, when no Device Rule decides them.  Devices keep the classes they have."
+msgstr ""
+
+#: stream_classes.php
+#, php-format
+msgid "Click 'Continue' to %s the following classes on Devices that report them for the first time, when no Device Rule decides them.  Devices keep the classes they have."
+msgstr ""
+
+#: stream_classes.php stream_devices.php stream_providers.php
+#: stream_receivers.php stream_rules.php
+msgid "Disable"
+msgstr "Dá Dúró"
+
+#: stream_classes.php stream_devices.php stream_providers.php
+#: stream_receivers.php stream_rules.php
+msgid "Enable"
+msgstr "Mú Ṣiṣẹ́"
+
 #: stream_dashboard.php
 msgid "The Dashboard is waiting for the Data Streams upgrade to finish.  Reload this page in a few seconds."
 msgstr ""
@@ -1506,46 +1826,84 @@ msgstr ""
 msgid "Invalid refresh interval."
 msgstr ""
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Search"
-msgstr "Ṣàwárí"
+#: stream_data_sources.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "Remove Graphs and Data Sources"
+msgstr "Kò Sí Orísun Dátà Ìṣàn"
 
 #: stream_data_sources.php
-msgid "State"
-msgstr "Ipò"
+msgid "Remove Graphs, Data Sources and Data Queries"
+msgstr ""
+
+#: stream_data_sources.php
+#, fuzzy
+#| msgid "Silent For"
+msgid "Silent or Orphaned"
+msgstr "Ó Ti Dákẹ́ Fún"
+
+#: stream_data_sources.php stream_rules.php
+msgid "Any"
+msgstr "Èyíkéyìí"
+
+#: stream_data_sources.php
+#, fuzzy
+#| msgid "1 Hour"
+msgid "Over 1 Day"
+msgstr "Wákàtí 1"
+
+#: stream_data_sources.php
+#, fuzzy
+#| msgid "Metrics"
+msgid "Metrics Purged"
+msgstr "Àwọn Ìwọ̀n"
+
+#: stream_data_sources.php
+#, php-format
+msgid "Removed %s Data Sources, %s Graphs, %s Data Query indexes and %s Data Queries."
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Select Orphaned, Silent or Never Received Data Sources to remove."
+msgstr ""
+
+#: stream_data_sources.php
+#, php-format
+msgid "and %s more"
+msgstr ""
+
+#: stream_data_sources.php
+#, php-format
+msgid "Click 'Continue' to remove the following %s Data Sources and the %s Graphs that use them.  The Data Query indexes they leave unused are removed from their Devices, and a Stream Data Query left with no Data Sources is removed from its Device with its index cache.  The latest values of their instances that stopped arriving are deleted too.  If the metrics come back to an Enabled class, Stream creates their graphs again."
+msgstr ""
+
+#: stream_data_sources.php
+#, php-format
+msgid "Click 'Continue' to remove the following %s Data Sources and the %s Graphs that use them, and the Data Query indexes they leave unused.  Their Stream Data Queries stay on their Devices.  The latest values of their instances that stopped arriving are deleted too.  If the metrics come back to an Enabled class, Stream creates their graphs again."
+msgstr ""
+
+#: stream_data_sources.php
+msgid "Silent For"
+msgstr "Ó Ti Dákẹ́ Fún"
 
 #: stream_data_sources.php stream_templates.php
 msgid "Rows"
 msgstr "Àwọn Ìlà"
 
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Default"
-msgstr "Àìyípadà"
-
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
-msgid "Go"
-msgstr "Lọ"
-
 #: stream_data_sources.php
 #, php-format
-msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
-msgstr "Ń Gbà: %s, Ó Dákẹ́: %s, A Kò Gbà Rí: %s, Ẹ̀rọ Kò Ṣiṣẹ́: %s, A Ti Dá Ẹ̀rọ Dúró: %s.  Orísun dátà kan dákẹ́ nígbà tí kò bá ti gba iye kankan fún àkókò tó ju Àkókò Ìparí Àìṣiṣẹ́ Ẹ̀rọ Ìṣàn ti Ẹ̀rọ rẹ̀ lọ (%s gẹ́gẹ́ bí àìyípadà).  A ń sọ àwọn iye ti Àwọn Ẹ̀rọ tí a dá dúró nù; Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ ń fi hàn bóyá àwọn olùfiránṣẹ́ wọn ṣì ń fi ránṣẹ́."
+msgid "Receiving: %s, Orphaned: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default), and orphaned when its Device's sender still reports, as when the sender stopped sending its class or instance.  Never Received means no value has ever been written to it: normal for a minute or two after it is created, else it cannot match what the sender reports, such as when its creation did not finish and it has no RRD file, or its data query now indexes the instance differently.  Select Orphaned, Silent and Never Received data sources to remove them with their graphs and data query indexes.  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+msgstr ""
 
 #: stream_data_sources.php
 msgid "Data Source"
 msgstr "Orísun Dátà"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_templates.php
 msgid "Data Template"
 msgstr "Àdàkọ Dátà"
 
-#: stream_data_sources.php
+#: stream_data_sources.php stream_devices.php
 msgid "Last Received"
 msgstr "Ìgbà Tí A Gbà Kẹ́yìn"
 
@@ -1560,10 +1918,6 @@ msgstr "Iye Tó Kẹ́yìn"
 #: stream_data_sources.php
 msgid "The time the sender gave its newest value."
 msgstr "Àkókò tí olùfiránṣẹ́ fún iye rẹ̀ tó tuntun jùlọ."
-
-#: stream_data_sources.php
-msgid "Silent For"
-msgstr "Ó Ti Dákẹ́ Fún"
 
 #: stream_data_sources.php
 msgid "Timeout"
@@ -1581,6 +1935,72 @@ msgstr "Olùfiránṣẹ́ náà kò ròyìn mọ́."
 #, php-format
 msgid "Purged %s Stream Metric records that have not been received for longer than %s."
 msgstr "A ti parẹ́ àwọn àkọsílẹ̀ Ìwọ̀n Ìṣàn %s tí a kò tíì gbà fún àkókò tí ó ju %s lọ."
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The sender is no longer reporting."
+msgid "That sender cannot be purged."
+msgstr "Olùfiránṣẹ́ náà kò ròyìn mọ́."
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Purged %s Stream Metric records that have not been received for longer than %s."
+msgid "Purged %s Stream Metric records that %s stopped sending."
+msgstr "A ti parẹ́ àwọn àkọsílẹ̀ Ìwọ̀n Ìṣàn %s tí a kò tíì gbà fún àkókò tí ó ju %s lọ."
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "No Stream Metrics Found"
+msgid "Purge Stream Metric Records"
+msgstr "A Kò Rí Ìwọ̀n Ìṣàn Kankan"
+
+#: stream_devices.php stream_metrics.php
+msgid "Purge"
+msgstr "Parẹ́ Pátápátá"
+
+#: stream_devices.php
+msgid "Close"
+msgstr ""
+
+#: stream_devices.php
+msgid "Purging.  This can take a little while for a sender with many records; the page reloads when it is done."
+msgstr ""
+
+#: stream_devices.php
+msgid "Graphs, Data Sources and RRD files are not changed, and a metric that arrives again is listed again.  Orphaned Data Sources stay until you remove them on Data Streams > Data Sources."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Purge deletes the latest values of every sender's metrics that have not arrived for longer than Keep Latest Metric Values (%s): %s records.  They are removed from Data Streams > Device Metrics and from the Records counts.  The Stream poller does this every minute as well; Purge does it now."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "No Stream Metric records are older than Keep Latest Metric Values (%s), so there is nothing to purge.  The Stream poller purges them every minute.  To delete the records of metrics one sender stopped sending, use the Purge icon in its row."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "%d Seconds"
+msgid "%s Seconds"
+msgstr "Ìṣẹ́jú-àáyá %d"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Purge"
+msgid "Purge %s"
+msgstr "Parẹ́ Pátápátá"
+
+#: stream_devices.php
+#, php-format
+msgid "Purge deletes, now, the %s latest values of %s whose metrics have not arrived for longer than %s, its Device's Stream Device Down Timeout, such as those of classes it stopped sending.  Otherwise Keep Latest Metric Values (%s) purges them later.  They are removed from Data Streams > Device Metrics, and its Records count drops at once."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Every metric of %s arrived within %s, so there is nothing to purge."
+msgstr ""
 
 #: stream_devices.php
 #, php-format
@@ -1618,10 +2038,6 @@ msgstr "Yan Ẹ̀rọ kan tí kì í ṣe Ẹ̀rọ Ìṣàn."
 msgid "Sender %s linked.  Its Device gets the sender's data queries with its next data."
 msgstr "A ti so Olùfiránṣẹ́ %s mọ́.  Ẹ̀rọ rẹ̀ yóò gba àwọn ìbéèrè dátà olùfiránṣẹ́ náà pẹ̀lú dátà rẹ̀ tó kàn."
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-msgid "Class"
-msgstr "Ìpínsísọ̀rí"
-
 #: stream_devices.php
 msgid "Collector State"
 msgstr "Ipò Olùkójọ Dátà"
@@ -1638,39 +2054,28 @@ msgstr "Àìṣiṣẹ́, Ṣì Ń Gbà"
 msgid "Attached to Polled Devices"
 msgstr "Tí A So Mọ́ Àwọn Ẹ̀rọ Tí A Ń Ṣàyẹ̀wò"
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Set/Refresh Filters"
-msgstr "Ṣètò/Sọ Àwọn Àlẹ̀mọ́ Dọ̀tun"
+#: stream_devices.php
+#, fuzzy
+#| msgid "Number of Data Sources Created"
+msgid "Sender Gone, Data Sources Left"
+msgstr "Iye Àwọn Orísun Dátà Tí A Ṣẹ̀dá"
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Clear Filters"
-msgstr "Pa Àwọn Àlẹ̀mọ́ Rẹ́"
+#: stream_devices.php
+msgid "Purge the records of metrics that stopped arriving longer ago than Keep Latest Metric Values"
+msgstr ""
 
-#: stream_devices.php stream_metrics.php
-msgid "Purge"
-msgstr "Parẹ́ Pátápátá"
-
-#: stream_devices.php stream_metrics.php
-msgid "Purge Filters"
-msgstr "Àwọn Àlẹ̀mọ́ Ìparẹ́ Pátápátá"
+#: stream_devices.php
+#, php-format
+msgid "%s Devices still have Stream Data Sources, but no sender has reported for them in a week."
+msgstr ""
 
 #: stream_devices.php
 msgid "Device (hostname)"
 msgstr "Ẹ̀rọ (orúkọ olùgbàlejò)"
 
-#: stream_devices.php stream_metrics.php
-msgid "The hostname of this Device."
-msgstr "Orúkọ olùgbàlejò ti Ẹ̀rọ yìí."
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "Receiver Name"
-msgstr "Orúkọ Olùgbà"
-
-#: stream_devices.php stream_metrics.php stream_receivers.php
-msgid "The name of this Stream Receiver."
-msgstr "Orúkọ Olùgbà Ìṣàn yìí."
+#: stream_devices.php
+msgid "The hostname of this Device.  Click it for the sender's Device Metrics, or anywhere else on the row for its details."
+msgstr ""
 
 #: stream_devices.php
 msgid "Received By"
@@ -1709,21 +2114,13 @@ msgid "Records"
 msgstr "Àwọn Àkọsílẹ̀"
 
 #: stream_devices.php
-msgid "The number of records stored per interval."
-msgstr "Iye àwọn àkọsílẹ̀ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
-
-#: stream_devices.php stream_providers.php stream_receivers.php
-msgid "Classes"
-msgstr "Àwọn Ìpínsísọ̀rí"
+#, php-format
+msgid "The latest values kept for the sender, one per metric and instance.  Those of metrics that stopped arriving are kept, and shown on Device Metrics, until Keep Latest Metric Values (%s) purges them."
+msgstr ""
 
 #: stream_devices.php
 msgid "The number of current classes stored per interval."
 msgstr "Iye àwọn ìpínsísọ̀rí lọ́wọ́lọ́wọ́ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
-
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_receivers.php
-msgid "Metrics"
-msgstr "Àwọn Ìwọ̀n"
 
 #: stream_devices.php
 #, fuzzy
@@ -1732,28 +2129,31 @@ msgid "The number of current metrics stored per interval, then how many no Graph
 msgstr "Iye àwọn ìwọ̀n lọ́wọ́lọ́wọ́ tí a ń tọ́jú fún àlàfo kọ̀ọ̀kan, àti iye tí Àdàkọ Gíráàfù kankan kò lò, èyí tí Àwọn Ìṣàn Dátà > Àwọn Ìwọ̀n ṣe àkójọ wọn."
 
 #: stream_devices.php
-msgid "Class Names"
-msgstr "Àwọn Orúkọ Ìpínsísọ̀rí"
+#, fuzzy
+#| msgid "Actions"
+msgid "Active"
+msgstr "Àwọn Ìgbésẹ̀"
 
 #: stream_devices.php
-msgid "The Class Names being fed to the Receiver."
-msgstr "Àwọn Orúkọ Ìpínsísọ̀rí tí a ń fún Olùgbà."
+msgid "The Device's Stream data sources that are receiving values."
+msgstr ""
 
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php
-msgid "Last Observed"
-msgstr "Ìrí Tí Ó Kẹ́yìn"
+#: stream_devices.php
+msgid "The Device's Stream data sources that receive no values because its sender stopped reporting, or that are down with their Device."
+msgstr ""
+
+#: stream_devices.php
+msgid "The Device's Stream data sources that receive no values while its sender still reports, as when the sender stopped sending their class or instance.  Remove them on Data Streams > Data Sources."
+msgstr ""
 
 #: stream_devices.php stream_metrics.php stream_providers.php
 msgid "The last time this Stream Provider inserted records into Cacti."
 msgstr "Ìgbà tó kẹ́yìn tí Olùpèsè Ìṣàn yìí fi àwọn àkọsílẹ̀ sínú Cacti."
 
 #: stream_devices.php
-msgid "Link"
-msgstr "So mọ́"
-
-#: stream_devices.php
-msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+#, fuzzy
+#| msgid "Link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
+msgid "Manage the Device's classes and parts, or link the sender to an existing Device, such as an SNMP polled router that also streams telemetry, or detach it."
 msgstr "So olùfiránṣẹ́ náà mọ́ Ẹ̀rọ tó wà tẹ́lẹ̀, bí router tí a ń ṣàyẹ̀wò nípasẹ̀ SNMP tí ó tún ń ṣàn telemetry, tàbí tú u kúrò."
 
 #: stream_devices.php stream_metrics.php stream_providers.php
@@ -1829,7 +2229,7 @@ msgstr "A sọ àwọn iye %s nù, èyí tó kẹ́yìn ní %s sẹ́yìn"
 #: stream_devices.php
 #, fuzzy, php-format
 #| msgid "Template"
-msgid "%d No Template"
+msgid "%s No Template"
 msgstr "Àdàkọ"
 
 #: stream_devices.php
@@ -1839,7 +2239,7 @@ msgstr "Àwọn ìwọ̀n tí Àdàkọ Gíráàfù kankan kò lò"
 #: stream_devices.php
 #, fuzzy, php-format
 #| msgid "Ignored"
-msgid "%d Ignored"
+msgid "%s Ignored"
 msgstr "A Fojú Fò Ó"
 
 #: stream_devices.php
@@ -1855,8 +2255,342 @@ msgid "Link to an existing Device"
 msgstr "So mọ́ Ẹ̀rọ tó wà tẹ́lẹ̀"
 
 #: stream_devices.php
+msgid "Manage the Device's classes and parts"
+msgstr ""
+
+#: stream_devices.php
+msgid "Purge the records of metrics this sender stopped sending"
+msgstr ""
+
+#: stream_devices.php
 msgid "No Stream Devices Found"
 msgstr "A Kò Rí Ẹ̀rọ Ìṣàn Kankan"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "View the sender's Device Metrics"
+msgstr "Àwọn Òfin Ẹ̀rọ Ìṣàn"
+
+#: stream_devices.php
+msgid "Click the hostname for the Device's Stream data sources, or anywhere else on the row for its details."
+msgstr ""
+
+#: stream_devices.php stream_templates.php
+msgid "Type"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "View the Device's Stream Data Sources"
+msgstr "Àwọn Orísun Dátà Ìṣàn"
+
+#: stream_devices.php
+msgid "No sender has reported for this Device in a week"
+msgstr ""
+
+#: stream_devices.php
+msgid "Polled Device with Stream Data"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Devices"
+msgid "Stream Device"
+msgstr "Àwọn Ẹ̀rọ Ìṣàn"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "No Devices with Stream Data Sources lack a sender"
+msgstr "Kò Sí Orísun Dátà Ìṣàn"
+
+#: stream_devices.php
+msgid "Loading the Device details…"
+msgstr ""
+
+#: stream_devices.php
+msgid "The Device details could not be loaded."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Close the Device details"
+msgstr "Àwọn Òfin Ẹ̀rọ Ìṣàn"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Device Rules"
+msgid "Device details"
+msgstr "Àwọn Òfin Ẹ̀rọ"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The hostname of this Device."
+msgid "You do not have access to this Device."
+msgstr "Orúkọ olùgbàlejò ti Ẹ̀rọ yìí."
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The sender is no longer reporting."
+msgid "The sender or Device no longer exists."
+msgstr "Olùfiránṣẹ́ náà kò ròyìn mọ́."
+
+#: stream_devices.php stream_rules.php
+msgid "Sender"
+msgstr "Olùfiránṣẹ́"
+
+#: stream_devices.php stream_rules.php
+msgid "Address"
+msgstr "Àdírẹ́sì"
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "%s (copy)"
+msgid "%s (%s ago)"
+msgstr "%s (ẹ̀dà)"
+
+#: stream_devices.php stream_metrics.php
+msgid "Device ID"
+msgstr "ID Ẹ̀rọ"
+
+#: stream_devices.php stream_rules.php
+msgid "Device Template"
+msgstr "Àwòkọ Ẹ̀rọ"
+
+#: stream_devices.php
+msgid "None yet"
+msgstr ""
+
+#: stream_devices.php
+msgid "General"
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Stream: %s Graphs, %s Data Sources, %s Data Queries."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Polled: %s Graphs, %s Data Sources, %s Data Queries."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "No Stream Data Sources"
+msgid "The Device has no Stream Data Sources."
+msgstr "Kò Sí Orísun Dátà Ìṣàn"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Not Checked Yet"
+msgid "Not Seen Yet"
+msgstr "A Kò Tíì Ṣàyẹ̀wò Rẹ̀"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Number of Classes Observed"
+msgid "No classes reported."
+msgstr "Iye Àwọn Ìpínsísọ̀rí Tí A Rí"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Data Sources"
+msgid "Orphaned Data Sources"
+msgstr "Àwọn Orísun Dátà Ìṣàn"
+
+#: stream_devices.php
+msgid "Manage Classes and Parts"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Existing Devices"
+msgid "Edit Device"
+msgstr "Àwọn Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The sender is no longer reporting."
+msgid "The Device no longer exists."
+msgstr "Olùfiránṣẹ́ náà kò ròyìn mọ́."
+
+#: stream_devices.php
+#, php-format
+msgid "%s Graphs, %s Data Sources, %s Data Queries"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Stream Device Rule [edit: %s]"
+msgid "Stream Device [edit: %s]"
+msgstr "Òfin Ẹ̀rọ Ìṣàn [ṣàtúnṣe: %s]"
+
+#: stream_devices.php
+msgid "None reporting"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Stream Part"
+msgstr "Àwọn Olùpèsè Ìṣàn"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Poller Name"
+msgid "Polled Part"
+msgstr "Orúkọ Olùkójọpọ̀"
+
+#: stream_devices.php
+msgid "A class is a kind of metric a sender reports, such as cpu or mysql_perf_schema.  Enabled classes get their graphs and data sources with the next Stream poller cycle.  Disabling a class removes its graphs, data sources and the Stream Data Queries that only list it; its metrics still arrive and show on Data Streams > Device Metrics, but nothing is collected from them.  New classes take the state the Device Rule matching the Device's sender gives them, else the New Classes setting."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Received By"
+msgid "Decided By"
+msgstr "Olùkójọ Tí Ó Gbà"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "System Administration"
+msgid "Administrator"
+msgstr "Ìṣàkóso Ètò"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Data Streams > Classes"
+msgstr "Àwọn Ìṣàn Dátà"
+
+#: stream_devices.php stream_rules.php
+#, fuzzy
+#| msgid "Device Rules"
+msgid "Device Rule"
+msgstr "Àwọn Òfin Ẹ̀rọ"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Stream Setting"
+msgid "New Classes Setting"
+msgstr "Ètò Ìṣàn"
+
+#: stream_devices.php
+msgid "Upgrade"
+msgstr ""
+
+#: stream_devices.php
+msgid "The Stream poller records the class with its next cycle."
+msgstr ""
+
+#: stream_devices.php
+msgid "The Device's senders have reported no classes."
+msgstr ""
+
+#: stream_devices.php
+msgid "Remove"
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Delete Stream Provider"
+#| msgid_plural "Delete Stream Providers"
+msgid "Remove Stream Part"
+msgstr "Pa Àwọn Olùpèsè Ìṣàn Rẹ́"
+
+#: stream_devices.php
+msgid "Remove the Device's Stream graphs, data sources and data queries, and detach its senders.  The polled part keeps being polled."
+msgstr ""
+
+#: stream_devices.php
+msgid "Remove Polled Part"
+msgstr ""
+
+#: stream_devices.php
+msgid "Remove the graphs, data sources and data queries Cacti's poller collects.  The Device becomes a Stream Device that its senders keep feeding."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "New Device"
+msgid "Delete Device"
+msgstr "Ẹ̀rọ Tuntun"
+
+#: stream_devices.php
+msgid "Delete the Device with all its graphs and data sources.  With Device Automation on, a sender that still reports gets a Device again."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Enabled %s classes.  Their graphs and data sources are created with the next Stream poller cycle."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Disabled %s classes, and removed %s Graphs, %s Data Sources and %s Data Queries."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Classes"
+msgid "Disable Classes"
+msgstr "Àwọn Ìpínsísọ̀rí"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Classes"
+msgid "Enable Classes"
+msgstr "Àwọn Ìpínsísọ̀rí"
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgid "Click 'Continue' to Enable the following classes.  Their graphs and data sources are created with the next Stream poller cycle."
+msgstr "Tẹ 'Tẹ̀síwájú' láti Tú Ìsopọ̀ àwọn Àdàkọ Gíráàfù wọ̀nyí kúrò lára àwọn olùpèsè wọn.  A kò ní ṣẹ̀dá gíráàfù tuntun láti ọ̀dọ̀ wọn; àwọn gíráàfù tó wà ni a ó pa mọ́."
+
+#: stream_devices.php
+#, php-format
+msgid "Click 'Continue' to Disable the following classes.  Their %s Graphs and %s Data Sources are removed, with the Stream Data Queries that only list them and their index cache.  Their metrics still arrive and show on Data Streams > Device Metrics, but nothing is collected from them."
+msgstr ""
+
+#: stream_devices.php
+msgid "That part of the Device cannot be removed."
+msgstr ""
+
+#: stream_devices.php
+#, fuzzy, php-format
+#| msgid "Device Disabled"
+msgid "Device %s deleted."
+msgstr "A Ti Dá Ẹ̀rọ Dúró"
+
+#: stream_devices.php
+#, php-format
+msgid "Removed %s Graphs, %s Data Sources and %s Data Queries."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Click 'Continue' to remove the Stream part of %s: %s Graphs, %s Data Sources and %s Data Queries with their index cache, and its Stream Graph Templates.  Its senders (%s) are detached and never attached to it again; with Device Automation on, a sender that still reports gets a Stream Device of its own.  The polled part, %s Graphs and %s Data Sources, keeps being polled."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Click 'Continue' to remove the polled part of %s: %s Graphs, %s Data Sources and %s Data Queries that Cacti's poller collects, and its other Graph Templates.  The Device becomes a Stream Device, up while its senders (%s) report, and keeps its %s Stream Graphs and %s Stream Data Sources."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "Click 'Continue' to delete %s with all its %s Graphs and %s Data Sources.  With Device Automation on, a sender that still reports gets a Device again."
+msgstr ""
+
+#: stream_devices.php
+#, php-format
+msgid "%s of the Graphs show both Stream and polled data; they are removed with either part, as they would not work without it."
+msgstr ""
 
 #: stream_metrics.php
 #, fuzzy
@@ -1869,12 +2603,24 @@ msgid "Template"
 msgstr "Àdàkọ"
 
 #: stream_metrics.php
+msgid "Purge Filters"
+msgstr "Àwọn Àlẹ̀mọ́ Ìparẹ́ Pátápátá"
+
+#: stream_metrics.php
 msgid "Device Hostname"
 msgstr "Orúkọ Olùgbàlejò Ẹ̀rọ"
 
 #: stream_metrics.php
-msgid "Device ID"
-msgstr "ID Ẹ̀rọ"
+msgid "The hostname of this Device."
+msgstr "Orúkọ olùgbàlejò ti Ẹ̀rọ yìí."
+
+#: stream_metrics.php stream_receivers.php
+msgid "Receiver Name"
+msgstr "Orúkọ Olùgbà"
+
+#: stream_metrics.php stream_receivers.php
+msgid "The name of this Stream Receiver."
+msgstr "Orúkọ Olùgbà Ìṣàn yìí."
 
 #: stream_metrics.php
 msgid "Interval"
@@ -2007,14 +2753,6 @@ msgstr "Àtọ́ka Ìpínsísọ̀rí ti Ìwọ̀n yìí."
 msgid "Each metric received, once for all the Devices that send it.  Ignore a metric you do not want graphed, so it is shown as an Ignored Data Source instead of No Graph Template here, on Device Metrics and on Devices."
 msgstr ""
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Disable"
-msgstr "Dá Dúró"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enable"
-msgstr "Mú Ṣiṣẹ́"
-
 #: stream_providers.php
 #, php-format
 msgid "The %s Provider cannot receive data over %s."
@@ -2080,14 +2818,14 @@ msgid "Collectd"
 msgstr "Collectd"
 
 #: stream_providers.php
-msgid "StatsD"
-msgstr "StatsD"
-
-#: stream_providers.php
 #, fuzzy
 #| msgid "Telemetry Silent"
 msgid "OpenTelemetry"
 msgstr "Telemetry Ti Dákẹ́"
+
+#: stream_providers.php
+msgid "StatsD"
+msgstr "StatsD"
 
 #: stream_providers.php
 msgid "Tasmota"
@@ -2116,10 +2854,6 @@ msgstr "Ọ̀nà"
 #: stream_providers.php
 msgid "The method used to receive data by this receiver."
 msgstr "Ọ̀nà tí olùgbà yìí ń lò láti gba dátà."
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Enabled"
-msgstr "Ṣiṣẹ́"
 
 #: stream_providers.php stream_receivers.php
 msgid "If you temporarily want to Disable all Streams feeding from this provider, un-check this checkbox."
@@ -2535,10 +3269,6 @@ msgid "Only match senders of this provider."
 msgstr "Bá àwọn olùfiránṣẹ́ ti olùpèsè yìí nìkan mu."
 
 #: stream_rules.php
-msgid "Any"
-msgstr "Èyíkéyìí"
-
-#: stream_rules.php
 msgid "Hostname Match"
 msgstr "Ìbámu Orúkọ Olùgbàlejò"
 
@@ -2621,10 +3351,6 @@ msgstr "Orúkọ tí a ó wá.  Orúkọ olùgbàlejò tàbí Orúkọ Ètò SNM
 #: stream_rules.php
 msgid "New Device"
 msgstr "Ẹ̀rọ Tuntun"
-
-#: stream_rules.php
-msgid "Device Template"
-msgstr "Àwòkọ Ẹ̀rọ"
 
 #: stream_rules.php
 msgid "The Device Template, and with it the Device Class, of new Devices."
@@ -2723,16 +3449,91 @@ msgid "Stream Device Rule [new]"
 msgstr "Òfin Ẹ̀rọ Ìṣàn [tuntun]"
 
 #: stream_rules.php
-msgid "Senders This Rule Matches"
+#, fuzzy
+#| msgid "Existing Devices"
+msgid "Matching Devices"
+msgstr "Àwọn Ẹ̀rọ Tó Wà Tẹ́lẹ̀"
+
+#: stream_rules.php
+msgid "Disabled (New Classes setting)"
+msgstr ""
+
+#: stream_rules.php
+msgid "Enabled (New Classes setting)"
+msgstr ""
+
+#: stream_rules.php
+#, fuzzy
+#| msgid "Senders This Rule Matches"
+msgid "Classes of the Devices This Rule Matches"
 msgstr "Àwọn Olùfiránṣẹ́ Tí Òfin Yìí Bá Mu"
 
 #: stream_rules.php
-msgid "Sender"
-msgstr "Olùfiránṣẹ́"
+#, php-format
+msgid "A class first seen on a Device whose sender this rule matches is Enabled or Disabled as set here, else as set for every Device on Data Streams > Classes, else as the New Classes setting says.  Enabling or Disabling for the matching Devices also changes the classes those %s Devices already have; Disabling removes their graphs and data sources."
+msgstr ""
 
 #: stream_rules.php
-msgid "Address"
-msgstr "Àdírẹ́sì"
+msgid "The state the class takes when it is first seen on a Device this rule matches."
+msgstr ""
+
+#: stream_rules.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Enabled"
+msgstr "A Ti Dá Ẹ̀rọ Dúró"
+
+#: stream_rules.php
+#, fuzzy
+#| msgid "Device Disabled"
+msgid "Devices Disabled"
+msgstr "A Ti Dá Ẹ̀rọ Dúró"
+
+#: stream_rules.php
+msgid "The senders this rule matches have reported no classes yet."
+msgstr ""
+
+#: stream_rules.php
+msgid "Enable for New and Matching Devices"
+msgstr ""
+
+#: stream_rules.php
+msgid "Disable for New and Matching Devices"
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "Disabled %s classes for this rule and its %s matching Devices, and removed %s Graphs and %s Data Sources."
+msgstr ""
+
+#: stream_rules.php
+#, fuzzy, php-format
+#| msgid "A name for this rule."
+msgid "Updated %s classes of this rule."
+msgstr "Orúkọ fún òfin yìí."
+
+#: stream_rules.php
+#, php-format
+msgid "Click 'Continue' to Disable the following classes for new Devices of this rule and for its %s matching Devices.  Their %s Graphs and %s Data Sources are removed, with the Stream Data Queries that only list them.  Their metrics still arrive and show on Data Streams > Device Metrics."
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "Click 'Continue' to Enable the following classes for new Devices of this rule and for its %s matching Devices, which get their graphs and data sources with the next Stream poller cycle."
+msgstr ""
+
+#: stream_rules.php
+msgid "Click 'Continue' to have the following classes follow the New Classes setting on new Devices of this rule.  Existing Devices keep their classes."
+msgstr ""
+
+#: stream_rules.php
+#, php-format
+msgid "Click 'Continue' to %s the following classes when they are first seen on Devices of this rule.  Existing Devices keep their classes."
+msgstr ""
+
+#: stream_rules.php
+msgid "Senders This Rule Matches"
+msgstr "Àwọn Olùfiránṣẹ́ Tí Òfin Yìí Bá Mu"
 
 #: stream_rules.php
 msgid "Ignored"
@@ -2833,6 +3634,14 @@ msgid "Graph Template"
 msgstr "Àdàkọ Gíráàfù"
 
 #: stream_templates.php
+msgid "Data Query: one graph per index of a Stream Data Query, such as each disk or table.  Data Template: one graph per Device, of Stream Data Templates."
+msgstr ""
+
+#: stream_templates.php
+msgid "The class of metrics the graph shows.  A pattern when a Data Query matches several classes."
+msgstr ""
+
+#: stream_templates.php
 msgid "Data Template or Data Query"
 msgstr "Àdàkọ Dátà tàbí Ìbéèrè Dátà"
 
@@ -2870,6 +3679,12 @@ msgstr "Kò So Pọ̀"
 
 #: stream_templates.php
 #, fuzzy
+#| msgid "Data Source"
+msgid "Data Query"
+msgstr "Orísun Dátà"
+
+#: stream_templates.php
+#, fuzzy
 #| msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > Metrics lists the data that no Graph Template uses."
 msgid "The Stream poller creates a Device's graphs once their data arrives, but only of the Graph Templates associated with the provider here.  Keep a Graph Template you are still building Not Associated, then Associate it when it is ready.  Graph Templates of the plugin's own Device Templates are associated when they are imported.  Data Streams > All Metrics lists the data that no Graph Template uses."
 msgstr "Olùṣàyẹ̀wò Ìṣàn ń ṣẹ̀dá àwọn gíráàfù Ẹ̀rọ kan nígbà tí dátà wọn bá dé, ṣùgbọ́n láti inú àwọn Àdàkọ Gíráàfù tí a so pọ̀ mọ́ olùpèsè níbí nìkan.  Fi Àdàkọ Gíráàfù tí o ṣì ń kọ́ sílẹ̀ ní Kò So Pọ̀, lẹ́yìn náà So ó Pọ̀ nígbà tí ó bá ti ṣetán.  Àwọn Àdàkọ Gíráàfù ti àwọn Àwòkọ Ẹ̀rọ àfikún náà fúnra rẹ̀ ni a ń so pọ̀ nígbà tí a bá gbé wọn wọlé.  Àwọn Ìṣàn Dátà > Àwọn Ìwọ̀n ṣe àkójọ dátà tí Àdàkọ Gíráàfù kankan kò lò."
@@ -2885,6 +3700,22 @@ msgstr "Àtilẹ̀wá"
 #: stream_templates.php
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "Kò Sí Àwọn Àdàkọ Gíráàfù ti Àwọn Àdàkọ Dátà Ìṣàn tàbí Àwọn Ìbéèrè Dátà Ìṣàn"
+
+#, php-format
+#~ msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
+#~ msgstr "Ń Gbà: %s, Ó Dákẹ́: %s, A Kò Gbà Rí: %s, Ẹ̀rọ Kò Ṣiṣẹ́: %s, A Ti Dá Ẹ̀rọ Dúró: %s.  Orísun dátà kan dákẹ́ nígbà tí kò bá ti gba iye kankan fún àkókò tó ju Àkókò Ìparí Àìṣiṣẹ́ Ẹ̀rọ Ìṣàn ti Ẹ̀rọ rẹ̀ lọ (%s gẹ́gẹ́ bí àìyípadà).  A ń sọ àwọn iye ti Àwọn Ẹ̀rọ tí a dá dúró nù; Àwọn Ìṣàn Dátà > Àwọn Ẹ̀rọ ń fi hàn bóyá àwọn olùfiránṣẹ́ wọn ṣì ń fi ránṣẹ́."
+
+#~ msgid "The number of records stored per interval."
+#~ msgstr "Iye àwọn àkọsílẹ̀ tí a tọ́jú ní àlàfo-àkókò kọ̀ọ̀kan."
+
+#~ msgid "Class Names"
+#~ msgstr "Àwọn Orúkọ Ìpínsísọ̀rí"
+
+#~ msgid "The Class Names being fed to the Receiver."
+#~ msgstr "Àwọn Orúkọ Ìpínsísọ̀rí tí a ń fún Olùgbà."
+
+#~ msgid "Link"
+#~ msgstr "So mọ́"
 
 #, php-format
 #~ msgid "%d without a template"
