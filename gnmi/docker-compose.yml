@@ -9,7 +9,8 @@ services:
   mariadb:
     # The gateway's local database: its identity, the devices Cacti last
     # configured, and the metrics cached while Cacti cannot be reached.
-    image: mariadb:13.1
+    # Registries are named in full, so Podman resolves the images as Docker does
+    image: docker.io/library/mariadb:13.1
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: ${LOCAL_DB_NAME:-gnmi_gateway}
@@ -33,7 +34,7 @@ services:
       context: .
       args:
         VERSION: 1.0.0
-    image: cacti/gnmi-gateway:1.0.0
+    image: localhost/cacti/gnmi-gateway:1.0.0
     restart: unless-stopped
     env_file: .env
     environment:
@@ -41,7 +42,8 @@ services:
       LOCAL_DB_PORT: "3306"
     volumes:
       # CA bundles named by CACTI_CA_FILE or GNMI_CA_FILE, such as /etc/gnmi-gateway/certs/devices-ca.pem
-      - ./certs:/etc/gnmi-gateway/certs:ro
+      # z relabels the directory for SELinux hosts; Docker without SELinux ignores it
+      - ./certs:/etc/gnmi-gateway/certs:ro,z
     depends_on:
       mariadb:
         condition: service_healthy

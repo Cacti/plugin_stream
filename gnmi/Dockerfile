@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Build a static gateway binary
-FROM golang:1.27-alpine AS build
+FROM docker.io/library/golang:1.27-alpine AS build
 
 WORKDIR /src
 

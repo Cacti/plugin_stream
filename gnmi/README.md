@@ -36,7 +36,10 @@ Gateways**.
 
 ## Requirements
 
-- Docker Engine with the Compose plugin (`docker compose`).
+- Docker Engine with the Compose plugin (`docker compose`), or Podman with
+  `podman-compose` (use `podman-compose` wherever this README says `docker
+  compose`). On a Kubernetes node, prefer Podman: Docker CE installs a second
+  containerd and changes the firewall's forwarding policy.
 - Cacti with the Stream plugin 1.9 or later, with the **gNMI Gateway
   HTTP/HTTPS** Provider and its Receiver enabled on **Data Streams >
   Providers** and **Receivers** for the Data Collector the gateway reaches
@@ -102,7 +105,11 @@ Interface Gateways**. Open it there to add the devices it should stream from.
 | `HEALTH_ADDR` | `127.0.0.1:8080` | The health endpoint inside the container, read by the health check. |
 
 Place CA bundles in the `certs` directory beside `docker-compose.yml`; it is
-mounted read-only at `/etc/gnmi-gateway/certs`.
+mounted read-only at `/etc/gnmi-gateway/certs`. When the Cacti web server
+does not send its intermediate certificate, put that intermediate in a file
+there, such as `certs/cacti-ca.pem`, and set
+`CACTI_CA_FILE=/etc/gnmi-gateway/certs/cacti-ca.pem`; the system roots are
+still trusted.
 
 ### Registering through the Cacti database
 
