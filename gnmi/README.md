@@ -150,6 +150,22 @@ the **+** of its device list:
   as `ifcounters`, `cpu`, `memory`, `temperature` and `bgp_neighbor`, and any
   **Additional Paths**, one per line as `class /gnmi/path`.
 
+### Tags: Sites and Locations
+
+A gateway and each of its devices can carry **Tags**, one `name=value` per
+line, such as `site=NYC1`, `location=Rack 12` or `datacenter=DC2`. Cacti adds
+them to every value the device streams as it receives it: the gateway's tags,
+overridden by the device's own of the same name. A tag a value carries itself,
+such as an interface `name`, is kept, and `source`, `path`, `host` and
+`subscription-name` cannot be set.
+
+Device Rules read the tags as they read any sender's: a rule matching
+provider **gNMI Gateway** with Site `|tag:site|` and Location
+`|tag:location|` sets them on the Cacti Device when it is created. When a tag
+a rule reads later changes, for a device moved to another site, the Cacti
+Device's Site, Location, External ID and Description are set again from the
+matching rule within about a minute. Its Device Template is not changed.
+
 **Data Streams > Interface Devices** lists the devices of every gateway, with
 filters for the gateway and the status. **Remove** has the gateway end the
 device's subscription and disconnect before the device is deleted;

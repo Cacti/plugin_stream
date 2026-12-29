@@ -173,6 +173,13 @@ function gnmi_device_save() {
 		gnmi_device_field_error('classes', __('Choose at least one class to stream.', 'stream'), '');
 	}
 
+	$tag_text         = (string) get_nfilter_request_var('tags');
+	list($tags, $bad) = stream_gnmi_tags_parse($tag_text);
+
+	if (cacti_sizeof($bad)) {
+		gnmi_device_field_error('tags', __('These Tags are not a name=value pair, or name a tag the gateway sets itself: %s', html_escape(implode(', ', $bad)), 'stream'), $tag_text);
+	}
+
 	// A password sealed to another gateway's key cannot be read by this one
 	$stored_password = (string) ($stored['password'] ?? '');
 	$moved           = $id > 0 && (int) $stored['gateway_id'] !== $gateway_id;
@@ -197,13 +204,13 @@ function gnmi_device_save() {
 	}
 
 	$enabled = isset_request_var('enabled') ? 'on' : '';
-	$params  = array($gateway_id, $save['name'], $save['address'], (int) $save['port'], $save['username'], $password, $save['tls'], $save['tls_server_name'], $save['origin'], $save['encoding'], $save['mode'], (int) $save['sample_interval'], $enabled, $enabled == 'on' ? 'pending' : 'disabled');
+	$params  = array($gateway_id, $save['name'], $save['address'], (int) $save['port'], $save['username'], $password, $save['tls'], $save['tls_server_name'], $save['origin'], $save['encoding'], $save['mode'], (int) $save['sample_interval'], $enabled, stream_gnmi_tags_encode($tags), $enabled == 'on' ? 'pending' : 'disabled');
 
 	if ($id > 0) {
 		// Saving a device being Removed puts it back
 		db_execute_prepared('UPDATE stream_gnmi_targets
 			SET gateway_id = ?, name = ?, address = ?, port = ?, username = ?, password = ?, tls = ?, tls_server_name = ?,
-			origin = ?, encoding = ?, mode = ?, sample_interval = ?, enabled = ?, status = ?, status_message = "",
+			origin = ?, encoding = ?, mode = ?, sample_interval = ?, enabled = ?, tags = ?, status = ?, status_message = "",
 			desired_state = "active", status_changed = NOW()
 			WHERE id = ?',
 			array_merge($params, array($id)));
@@ -211,8 +218,8 @@ function gnmi_device_save() {
 		stream_cache_delete('gnmi_sources', (string) $stored['gateway_id']);
 	} else {
 		db_execute_prepared('INSERT INTO stream_gnmi_targets
-			(gateway_id, name, address, port, username, password, tls, tls_server_name, origin, encoding, mode, sample_interval, enabled, status, status_changed)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+			(gateway_id, name, address, port, username, password, tls, tls_server_name, origin, encoding, mode, sample_interval, enabled, tags, status, status_changed)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
 			$params);
 
 		$id = (int) db_fetch_insert_id();
@@ -520,6 +527,14 @@ function gnmi_device_edit() {
 			'description' => __('More gNMI paths to subscribe to, one per line: a class name for the metrics, then the path, such as queues /qos/interfaces/interface/output/queues/queue/state.  Their metrics show on Device Metrics, and are graphed once a template is associated with the class.', 'stream'),
 			'value' => implode("\n", $custom),
 			'textarea_rows' => '4',
+			'textarea_cols' => '80',
+		),
+		'tags' => array(
+			'method' => 'textarea',
+			'friendly_name' => __('Tags', 'stream'),
+			'description' => __('Tags added to every value of this device, one name=value per line, such as site=NYC1 or location=Rack 12.  They override the gateway\'s tags of the same name.  Device Rules read them, as |tag:site| in a rule\'s Site, so the Cacti Device\'s Site and Location follow them, also when they change.', 'stream'),
+			'value' => stream_gnmi_tags_text($target['tags'] ?? ''),
+			'textarea_rows' => '3',
 			'textarea_cols' => '80',
 		),
 		'enabled' => array(

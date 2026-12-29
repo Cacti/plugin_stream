@@ -1723,6 +1723,19 @@ function stream_track_device_status($host, $provider_id = 0) {
 		$class_names = stream_bounded_class_names($class_list);
 		$stored      = stream_hosts_tags_stored();
 
+		// A Device's Site and Location follow the tags they are read from, as a sender is moved or retagged
+		$refresh = false;
+
+		if ($stored && (int) $metrics['host_id'] > 0 && cacti_sizeof($tags)) {
+			$before  = json_decode((string) db_fetch_cell_prepared('SELECT tags
+				FROM stream_hosts
+				WHERE provider_id = ?
+				AND host = ?',
+				array($provider_id, $host)), true);
+
+			$refresh = stream_rule_tags_changed(is_array($before) ? $before : array(), $sender_tags, $tag_names);
+		}
+
 		db_execute_prepared('INSERT INTO stream_hosts
 			(provider_id, receiver_id, poller_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address' . ($stored ? ', tags' : '') . ')
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?' . ($stored ? ', ?' : '') . ')
@@ -1754,6 +1767,16 @@ function stream_track_device_status($host, $provider_id = 0) {
 				stream_sender_address()
 			), $stored ? array($tag_json) : array())
 		);
+
+		if ($refresh) {
+			stream_rule_refresh_device((int) $metrics['host_id'], array(
+				'host'        => (string) $host,
+				'address'     => stream_sender_address(),
+				'provider_id' => (int) $provider_id,
+				'provider'    => stream_provider_name((int) $provider_id),
+				'tags'        => $sender_tags,
+			));
+		}
 	}
 
 	return true;

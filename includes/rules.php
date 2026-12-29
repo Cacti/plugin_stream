@@ -415,6 +415,102 @@ function stream_require_device_libraries(): void {
 }
 
 /**
+ * The Device columns a rule's values set: Site, Location, External ID and
+ * Description, each only when the rule gives it a value.
+ *
+ * @param array $device The result of stream_rule_device().
+ *
+ * @return array The SET clauses and their parameters.
+ */
+function stream_rule_device_columns(array $device): array {
+	$set    = array();
+	$params = array();
+
+	if ($device['site'] != '') {
+		$set[]    = 'site_id = ?';
+		$params[] = stream_site_id($device['site']);
+	}
+
+	foreach (array('location', 'external_id', 'description') as $field) {
+		if ($device[$field] != '') {
+			$set[]    = "$field = ?";
+			$params[] = $device[$field];
+		}
+	}
+
+	return array($set, $params);
+}
+
+/**
+ * Whether the tags a sender reports now change a value the rules read from
+ * them: a tag the rules name that has a new value.  A tag the latest batch
+ * did not carry is not a change, as a sender's batches carry different
+ * tags.
+ *
+ * @param array $before    The tags stored before.
+ * @param array $after     The tags of the latest batch.
+ * @param array $tag_names The tag names the rules use.
+ *
+ * @return bool Whether one changed.
+ */
+function stream_rule_tags_changed(array $before, array $after, array $tag_names): bool {
+	foreach ($tag_names as $name) {
+		if (array_key_exists($name, $after) && !is_array($after[$name]) && (string) $after[$name] !== (string) ($before[$name] ?? '')) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Sets a Stream Device's Site, Location, External ID and Description again
+ * from the first rule matching its sender, when a tag they are read from
+ * changes.  The Device Template is not changed, nor is an Ignore rule
+ * applied.
+ *
+ * @param int   $host_id The Device.
+ * @param array $sender  The sender with its latest tags.
+ *
+ * @return bool Whether the Device changed.
+ */
+function stream_rule_refresh_device(int $host_id, array $sender): bool {
+	$match = stream_rule_find(stream_device_rules(), $sender);
+
+	if ($match === null) {
+		return false;
+	}
+
+	$device = stream_rule_device($match, $sender);
+
+	if ($device['ignore']) {
+		return false;
+	}
+
+	list($set, $params) = stream_rule_device_columns($device);
+
+	if (!cacti_sizeof($set)) {
+		return false;
+	}
+
+	$params[] = $host_id;
+
+	db_execute_prepared('UPDATE host
+		SET ' . implode(', ', $set) . '
+		WHERE id = ?
+		AND deleted = ""',
+		$params);
+
+	if (!db_affected_rows()) {
+		return false;
+	}
+
+	cacti_log(sprintf('NOTE: Device[%d] took its Site, Location, External ID and Description again from Device Rule %d, as the tags of sender %s changed', $host_id, $device['rule_id'], stream_log_safe((string) $sender['host'])), false, 'STREAM', POLLER_VERBOSITY_MEDIUM);
+
+	return true;
+}
+
+/**
  * Applies the rules to existing Stream Devices, overwriting the values the
  * matching rule sets.  A Device is only changed when its first matching
  * rule is one of $rule_ids.  Ignore rules never change existing Devices.
@@ -461,20 +557,7 @@ function stream_apply_rules(array $rule_ids): int {
 			continue;
 		}
 
-		$set    = array();
-		$params = array();
-
-		if ($device['site'] != '') {
-			$set[]    = 'site_id = ?';
-			$params[] = stream_site_id($device['site']);
-		}
-
-		foreach (array('location', 'external_id', 'description') as $field) {
-			if ($device[$field] != '') {
-				$set[]    = "$field = ?";
-				$params[] = $device[$field];
-			}
-		}
+		list($set, $params) = stream_rule_device_columns($device);
 
 		if ($device['stream_timeout'] > 0) {
 			$set[]    = 'stream_timeout = ?';

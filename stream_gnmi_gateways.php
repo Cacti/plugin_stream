@@ -101,7 +101,7 @@ function gnmi_gateway_status_html(array $gateway): string {
 }
 
 /**
- * Saves a gateway's name, notes and whether it is enabled.
+ * Saves a gateway's name, notes, tags and whether it is enabled.
  *
  * @return void
  */
@@ -109,6 +109,16 @@ function gnmi_gateway_save() {
 	$id    = (int) get_filter_request_var('id');
 	$name  = trim((string) form_input_validate(get_nfilter_request_var('name'), 'name', '^[^\x00-\x1F]{1,100}\z', false, 3));
 	$notes = substr(trim((string) get_nfilter_request_var('notes')), 0, 255);
+	$text  = (string) get_nfilter_request_var('tags');
+
+	list($tags, $bad) = stream_gnmi_tags_parse($text);
+
+	if (cacti_sizeof($bad)) {
+		$_SESSION['sess_error_fields']['tags'] = 'tags';
+		$_SESSION['sess_field_values']['tags'] = $text;
+
+		raise_message('stream_gnmi_tags', __('These Tags are not a name=value pair, or name a tag the gateway sets itself: %s', html_escape(implode(', ', $bad)), 'stream'), MESSAGE_LEVEL_ERROR);
+	}
 
 	if (!db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_gnmi_gateways WHERE id = ?', array($id))) {
 		raise_message(2);
@@ -124,9 +134,11 @@ function gnmi_gateway_save() {
 	}
 
 	db_execute_prepared('UPDATE stream_gnmi_gateways
-		SET name = ?, notes = ?, enabled = ?
+		SET name = ?, notes = ?, tags = ?, enabled = ?
 		WHERE id = ?',
-		array($name, $notes, isset_request_var('enabled') ? 'on' : '', $id));
+		array($name, $notes, stream_gnmi_tags_encode($tags), isset_request_var('enabled') ? 'on' : '', $id));
+
+	stream_cache_delete('gnmi_sources', (string) $id);
 
 	raise_message(1);
 
@@ -265,6 +277,14 @@ function gnmi_gateway_edit() {
 			'value' => $gateway['notes'],
 			'max_length' => '255',
 			'size' => '80',
+		),
+		'tags' => array(
+			'method' => 'textarea',
+			'friendly_name' => __('Tags', 'stream'),
+			'description' => __('Tags added to every value of this gateway\'s devices, one name=value per line, such as site=NYC1 or datacenter=DC2.  A device\'s own tags of the same name override them.  Device Rules read them, as |tag:site| in a rule\'s Site, so the Cacti Devices\' Site and Location follow them, also when they change.', 'stream'),
+			'value' => stream_gnmi_tags_text($gateway['tags'] ?? ''),
+			'textarea_rows' => '3',
+			'textarea_cols' => '80',
 		),
 		'enabled' => array(
 			'method' => 'checkbox',

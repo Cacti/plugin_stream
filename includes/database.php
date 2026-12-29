@@ -1097,6 +1097,7 @@ function stream_setup_gnmi_tables(): void {
 	$data['columns'][] = array('name' => 'public_key', 'type' => 'text', 'NULL' => true);
 	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
 	$data['columns'][] = array('name' => 'notes', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'tags', 'type' => 'text', 'NULL' => true);
 	$data['columns'][] = array('name' => 'backlog', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'status_message', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'batches', 'unsigned' => true, 'type' => 'bigint(20)', 'NULL' => false, 'default' => '0');
@@ -1128,6 +1129,7 @@ function stream_setup_gnmi_tables(): void {
 	$data['columns'][] = array('name' => 'mode', 'type' => 'varchar(20)', 'NULL' => false, 'default' => 'sample');
 	$data['columns'][] = array('name' => 'sample_interval', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '60');
 	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
+	$data['columns'][] = array('name' => 'tags', 'type' => 'text', 'NULL' => true);
 	$data['columns'][] = array('name' => 'desired_state', 'type' => 'varchar(10)', 'NULL' => false, 'default' => 'active');
 	$data['columns'][] = array('name' => 'status', 'type' => 'varchar(20)', 'NULL' => false, 'default' => 'pending');
 	$data['columns'][] = array('name' => 'status_message', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
@@ -1155,6 +1157,13 @@ function stream_setup_gnmi_tables(): void {
 	$data['comment'] = 'The classes (gNMI subscription paths) streamed from each gNMI device';
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_gnmi_target_classes', stream_create_definition($data));
+
+	// The tags added to every value of a gateway's devices, for installs that created the tables without them
+	foreach (array('stream_gnmi_gateways' => 'notes', 'stream_gnmi_targets' => 'enabled') as $table => $after) {
+		if (!db_column_exists($table, 'tags')) {
+			api_plugin_db_add_column('stream', $table, array('name' => 'tags', 'type' => 'text', 'NULL' => true, 'after' => $after));
+		}
+	}
 
 	stream_nullable_timestamps(array(
 		'stream_gnmi_gateways' => array('last_batch', 'last_seen', 'registered'),

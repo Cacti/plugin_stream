@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-28 19:25-0500\n"
+"POT-Creation-Date: 2026-12-28 19:35-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -841,8 +841,8 @@ msgstr ""
 msgid "Last 30 Days"
 msgstr ""
 
-#: includes/functions.php includes/status.php stream_api_keys.php
-#: stream_gnmi_devices.php stream_gnmi_gateways.php
+#: includes/functions.php includes/gnmi.php includes/status.php
+#: stream_api_keys.php stream_gnmi_devices.php stream_gnmi_gateways.php
 msgid "None"
 msgstr ""
 
@@ -1105,6 +1105,11 @@ msgstr ""
 
 #: includes/gnmi.php stream_gnmi_devices.php
 msgid "Origin"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_metrics.php
+msgid "Tags"
 msgstr ""
 
 #: includes/gnmi.php setup.php stream_classes.php stream_devices.php
@@ -2579,6 +2584,11 @@ msgstr ""
 msgid "Choose at least one class to stream."
 msgstr ""
 
+#: stream_gnmi_devices.php stream_gnmi_gateways.php
+#, php-format
+msgid "These Tags are not a name=value pair, or name a tag the gateway sets itself: %s"
+msgstr ""
+
 #: stream_gnmi_devices.php
 #, php-format
 msgid "The password could not be sealed to the gateway's key.  It may be at most %d characters long."
@@ -2706,6 +2716,10 @@ msgid "More gNMI paths to subscribe to, one per line: a class name for the metri
 msgstr ""
 
 #: stream_gnmi_devices.php
+msgid "Tags added to every value of this device, one name=value per line, such as site=NYC1 or location=Rack 12.  They override the gateway's tags of the same name.  Device Rules read them, as |tag:site| in a rule's Site, so the Cacti Device's Site and Location follow them, also when they change."
+msgstr ""
+
+#: stream_gnmi_devices.php
 msgid "Stream from this device.  A Disabled device's gateway ends its subscriptions and disconnects."
 msgstr ""
 
@@ -2792,6 +2806,10 @@ msgstr ""
 
 #: stream_gnmi_gateways.php
 msgid "Where the gateway runs, or who looks after it."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Tags added to every value of this gateway's devices, one name=value per line, such as site=NYC1 or datacenter=DC2.  A device's own tags of the same name override them.  Device Rules read them, as |tag:site| in a rule's Site, so the Cacti Devices' Site and Location follow them, also when they change."
 msgstr ""
 
 #: stream_gnmi_gateways.php
@@ -2952,10 +2970,6 @@ msgstr ""
 
 #: stream_metrics.php
 msgid "The Field Name for this Metric."
-msgstr ""
-
-#: stream_metrics.php
-msgid "Tags"
 msgstr ""
 
 #: stream_metrics.php

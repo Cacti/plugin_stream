@@ -672,30 +672,142 @@ function stream_gnmi_target_delete(int $target_id, int $gateway_id = 0, bool $on
 }
 
 /**
- * The device names a gateway may send data for.  A gateway only streams
- * from its own devices, so a metric naming any other source is dropped.
- * Cached for 30 seconds.
+ * Tag names the gateway sets on every value itself, which an administrator's
+ * tags may not replace.
+ */
+const STREAM_GNMI_RESERVED_TAGS = array('host', 'path', 'source', 'subscription-name');
+
+/**
+ * Reads the tags an administrator enters for a gateway or a device, one
+ * name=value pair per line, as Device Rules read them: |tag:site| in a rule's
+ * Site, for instance.
+ *
+ * @param string $text The tags as entered.
+ *
+ * @return array The tags by name, and the lines that are not a valid pair.
+ */
+function stream_gnmi_tags_parse(string $text): array {
+	$tags = array();
+	$bad  = array();
+
+	foreach (preg_split('/\r\n|\r|\n/', $text) as $line) {
+		$line = trim($line);
+
+		if ($line === '') {
+			continue;
+		}
+
+		$pair  = explode('=', $line, 2);
+		$name  = trim($pair[0]);
+		$value = trim($pair[1] ?? '');
+
+		if (cacti_sizeof($pair) != 2 || !preg_match('/^[A-Za-z0-9_.:-]{1,64}$/', $name) || $value === '' || strlen($value) > 255
+			|| preg_match('/[\x00-\x1F\x7F|]/', $value) || in_array(strtolower($name), STREAM_GNMI_RESERVED_TAGS, true)) {
+			$bad[] = $line;
+
+			continue;
+		}
+
+		$tags[$name] = $value;
+	}
+
+	return array($tags, $bad);
+}
+
+/**
+ * Decodes the tags stored on a gateway or a device.
+ *
+ * @param mixed $json The stored tags.
+ *
+ * @return array The tags by name.
+ */
+function stream_gnmi_tags_decode($json): array {
+	$tags = json_decode((string) $json, true);
+
+	return is_array($tags) ? array_map('strval', $tags) : array();
+}
+
+/**
+ * Formats stored tags for the form, one name=value pair per line.
+ *
+ * @param mixed $json The stored tags.
+ *
+ * @return string The tags.
+ */
+function stream_gnmi_tags_text($json): string {
+	$lines = array();
+
+	foreach (stream_gnmi_tags_decode($json) as $name => $value) {
+		$lines[] = $name . '=' . $value;
+	}
+
+	return implode("\n", $lines);
+}
+
+/**
+ * Encodes tags to store, or NULL for none.
+ *
+ * @param array $tags The tags by name.
+ *
+ * @return string|null The stored tags.
+ */
+function stream_gnmi_tags_encode(array $tags): ?string {
+	return cacti_sizeof($tags) ? (string) json_encode($tags, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null;
+}
+
+/**
+ * Lists tags as name=value pairs for display.
+ *
+ * @param array $tags The tags by name.
+ *
+ * @return string The tags, or None.
+ */
+function stream_gnmi_tags_summary(array $tags): string {
+	$pairs = array();
+
+	foreach ($tags as $name => $value) {
+		$pairs[] = $name . '=' . $value;
+	}
+
+	return cacti_sizeof($pairs) ? implode(', ', $pairs) : __('None', 'stream');
+}
+
+/**
+ * The device names a gateway may send data for, each with the tags added to
+ * its values: the gateway's, overridden by the device's own.  A gateway only
+ * streams from its own devices, so a metric naming any other source is
+ * dropped.  Cached for 30 seconds.
  *
  * @param int $gateway_id The gateway.
  *
- * @return array Names as keys.
+ * @return array Name => tags.
  */
 function stream_gnmi_gateway_sources(int $gateway_id): array {
 	return stream_cache_get('gnmi_sources', (string) $gateway_id, 30, function () use ($gateway_id) {
-		$rows = db_fetch_assoc_prepared('SELECT name
-			FROM stream_gnmi_targets
-			WHERE gateway_id = ?',
+		$rows = db_fetch_assoc_prepared('SELECT t.name, t.tags, g.tags AS gateway_tags
+			FROM stream_gnmi_targets AS t
+			INNER JOIN stream_gnmi_gateways AS g
+			ON g.id = t.gateway_id
+			WHERE t.gateway_id = ?',
 			array($gateway_id)) ?: array();
 
-		return array_fill_keys(array_column($rows, 'name'), true);
+		$sources = array();
+
+		foreach ($rows as $row) {
+			$sources[(string) $row['name']] = stream_gnmi_tags_decode($row['tags'] ?? '') + stream_gnmi_tags_decode($row['gateway_tags'] ?? '');
+		}
+
+		return $sources;
 	});
 }
 
 /**
- * Keeps the metrics of a batch whose source is one of the gateway's devices.
+ * Keeps the metrics of a batch whose source is one of the gateway's devices,
+ * adding the tags set on the device and its gateway.  A tag the metric
+ * carries itself, such as an interface name, is kept.
  *
  * @param array $metrics The decoded Telegraf metrics.
- * @param array $sources The gateway's device names as keys.
+ * @param array $sources The gateway's device names => their tags.
  *
  * @return array The metrics kept and the number dropped.
  */
@@ -707,6 +819,10 @@ function stream_gnmi_filter_metrics(array $metrics, array $sources): array {
 		$source = is_array($metric) && is_array($metric['tags'] ?? null) ? (string) ($metric['tags']['source'] ?? '') : '';
 
 		if ($source !== '' && isset($sources[$source])) {
+			if (is_array($sources[$source]) && cacti_sizeof($sources[$source])) {
+				$metric['tags'] += $sources[$source];
+			}
+
 			$kept[] = $metric;
 		} else {
 			$dropped++;
@@ -1063,7 +1179,7 @@ function stream_gnmi_gateways_enable(array $ids, bool $enabled): void {
  * @return array title, subtitle and sections, or error.
  */
 function stream_gnmi_device_details(int $id, string $url_path = '/'): array {
-	$t = db_fetch_row_prepared('SELECT t.*, g.name AS gateway_name, g.enabled AS gateway_enabled, ' . stream_gnmi_online_sql('g') . ' AS gateway_online
+	$t = db_fetch_row_prepared('SELECT t.*, g.name AS gateway_name, g.enabled AS gateway_enabled, g.tags AS gateway_tags, ' . stream_gnmi_online_sql('g') . ' AS gateway_online
 		FROM stream_gnmi_targets AS t
 		LEFT JOIN stream_gnmi_gateways AS g
 		ON g.id = t.gateway_id
@@ -1096,6 +1212,7 @@ function stream_gnmi_device_details(int $id, string $url_path = '/'): array {
 		array(__('Mode', 'stream'), $modes[$t['mode']] ?? (string) $t['mode']),
 		array(__('Sample Interval', 'stream'), $intervals[$t['sample_interval']] ?? $t['sample_interval'] . 's'),
 		array(__('Origin', 'stream'), (string) $t['origin']),
+		array(__('Tags', 'stream'), stream_gnmi_tags_summary(stream_gnmi_tags_decode($t['tags'] ?? '') + stream_gnmi_tags_decode($t['gateway_tags'] ?? ''))),
 		array(__('Enabled', 'stream'), $t['enabled'] == 'on' ? __('Yes', 'stream') : __('No', 'stream')),
 		array(__('Status', 'stream'), ($statuses[$t['status']] ?? (string) $t['status']) . ($t['status_message'] != '' ? ' - ' . $t['status_message'] : '')),
 		array(__('Updates', 'stream'), number_format_i18n((float) $t['updates'])),

@@ -16,7 +16,7 @@
  */
 
 beforeAll(function () {
-	require_once __DIR__ . '/../../includes/rules.php';
+	require_once __DIR__ . '/../../includes/functions.php';
 });
 
 function stream_test_rule(array $rule): array {
@@ -103,4 +103,29 @@ it('attaches by the rule column and substitutes the name to look for', function 
 	expect($device['attach_value'])->toBe('nyc-r12-web01');
 	expect(stream_rule_device(array('rule' => stream_test_rule(array('attach_match' => 'bogus')), 'captures' => array()), stream_test_sender())['attach_match'])->toBe('');
 	expect(stream_rule_tag_names(array($rule)))->toBe(array('datacenter'));
+});
+it('sets a Device\'s Site and Location again from its rule when a tag the rules read changes', function () {
+	$names = array('site', 'location');
+
+	expect(stream_rule_tags_changed(array('site' => 'NYC1'), array('site' => 'NYC1', 'cpu' => '0'), $names))->toBeFalse()
+		->and(stream_rule_tags_changed(array('site' => 'NYC1'), array('cpu' => '0'), $names))->toBeFalse()
+		->and(stream_rule_tags_changed(array('site' => 'NYC1'), array('site' => 'LON2'), $names))->toBeTrue()
+		->and(stream_rule_tags_changed(array(), array('location' => 'Rack 12'), $names))->toBeTrue();
+
+	$GLOBALS['__test_db_affected_rows'] = 1;
+	$GLOBALS['__test_db_routes']        = array(
+		array('/FROM stream_device_rules/', array(stream_test_rule(array('site' => '|tag:site|', 'location' => 'Rack |tag:rack|')))),
+		array('/SELECT id FROM sites WHERE name = \?/', 4),
+	);
+
+	$sender = array('host' => 'srl1', 'address' => '192.0.2.7', 'provider_id' => 9, 'provider' => 'openconfig_gnmi', 'tags' => array('site' => 'LON2', 'rack' => 'R3'));
+
+	expect(stream_rule_refresh_device(132, $sender))->toBeTrue();
+
+	$update = array_values(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return preg_match('/UPDATE host\s+SET/', $call['sql']);
+	}));
+
+	expect($update[0]['sql'])->toContain('site_id = ?, location = ?')
+		->and($update[0]['params'])->toBe(array(4, 'Rack R3', 132));
 });

@@ -230,7 +230,7 @@ it('stores only metrics of the gateway\'s own devices, and none from a disabled 
 		array('name' => 'cpu', 'tags' => array('source' => 'someone-else'), 'fields' => array('x' => 1)),
 		array('name' => 'cpu', 'fields' => array('x' => 1)),
 		'junk',
-	), array('r1' => true));
+	), array('r1' => array()));
 
 	expect(cacti_sizeof($kept))->toBe(1)
 		->and($dropped)->toBe(3);
@@ -241,7 +241,7 @@ it('stores only metrics of the gateway\'s own devices, and none from a disabled 
 		->and(stream_gnmi_metrics(array('id' => 7, 'enabled' => 'on', 'name' => 'edge'), '{"nope":1}', '192.0.2.1', $receiver)['status'])->toBe(400);
 
 	$GLOBALS['__test_db_routes'] = array(
-		array('/SELECT name\s+FROM stream_gnmi_targets/', array(array('name' => 'r1'))),
+		array('/FROM stream_gnmi_targets AS t/', array(array('name' => 'r1', 'tags' => null, 'gateway_tags' => null))),
 	);
 
 	$result = stream_gnmi_metrics(array('id' => 7, 'enabled' => 'on', 'name' => 'edge'), '{"metrics":[{"name":"cpu","tags":{"source":"intruder","path":"/x"},"fields":{"x":1}}]}', '192.0.2.1', $receiver);
@@ -407,4 +407,36 @@ it('details an Interface Device: its gateway, subscribed paths with their metric
 		->and(array_column($details['sections'][3]['items'], 'href'))->toContain('/cacti/host.php?header=false&action=edit&id=132');
 
 	expect(stream_gnmi_device_details(2))->toHaveKey('error');
+});
+
+it('adds the tags of a device and its gateway to its values, keeping the tags a value carries itself', function () {
+	list($tags, $bad) = stream_gnmi_tags_parse("site=NYC1\n\n location = Rack 12 \nsource=spoof\nbroken\nbad name=x\nempty=\npipe=a|b");
+
+	expect($tags)->toBe(array('site' => 'NYC1', 'location' => 'Rack 12'))
+		->and($bad)->toBe(array('source=spoof', 'broken', 'bad name=x', 'empty=', 'pipe=a|b'))
+		->and(stream_gnmi_tags_text(stream_gnmi_tags_encode($tags)))->toBe("site=NYC1\nlocation=Rack 12")
+		->and(stream_gnmi_tags_encode(array()))->toBeNull();
+
+	stream_cache_reset();
+
+	// The device's site wins over its gateway's; the gateway's region fills in
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_targets AS t/', array(
+			array('name' => 'r1', 'tags' => '{"site":"NYC1","location":"Rack 12"}', 'gateway_tags' => '{"site":"Edge","region":"east"}'),
+			array('name' => 'r2', 'tags' => null, 'gateway_tags' => '{"site":"Edge","region":"east"}'),
+		)),
+	);
+
+	$sources = stream_gnmi_gateway_sources(7);
+
+	expect($sources)->toBe(array(
+		'r1' => array('site' => 'NYC1', 'location' => 'Rack 12', 'region' => 'east'),
+		'r2' => array('site' => 'Edge', 'region' => 'east'),
+	));
+
+	list($kept) = stream_gnmi_filter_metrics(array(
+		array('name' => 'cpu', 'tags' => array('source' => 'r1', 'location' => 'slot 1'), 'fields' => array('x' => 1)),
+	), $sources);
+
+	expect($kept[0]['tags'])->toBe(array('source' => 'r1', 'location' => 'slot 1', 'site' => 'NYC1', 'region' => 'east'));
 });
