@@ -275,6 +275,91 @@ it('logs a rebuilt gateway that takes the place of the one its API Key belongs t
 		->and($GLOBALS['__test_cacti_log'])->toBe(array());
 });
 
+it('takes an API Key for a gateway registered through the database only when it registers with its key pair', function () {
+	list(, $public) = stream_gnmi_test_key();
+
+	$row = array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge', 'enabled' => 'on', 'api_key_id' => 0, 'public_key' => $public, 'registration' => 'database');
+
+	$GLOBALS['__test_cacti_log'] = array();
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function () use (&$row) {
+			return $row;
+		}),
+	);
+
+	$receiver = array('id' => 1, 'provider_id' => 1);
+
+	foreach (array('config', 'status', 'metrics') as $op) {
+		// "unregistered" has the gateway register, and keep its batches meanwhile
+		expect(stream_gnmi_handle($op, $receiver, 9, STREAM_GNMI_TEST_UUID, '{}', '192.0.2.1'))->toBe(array(404, array('error' => 'unregistered')));
+	}
+
+	expect(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array())
+		->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('edge')->toContain('Rotate Key')->toContain('192.0.2.1');
+
+	// Without a public key there is nothing to know the gateway by
+	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'hostname' => 'edgehost', 'public_key' => $public);
+	$row     = array('public_key' => null) + $row;
+
+	expect(stream_gnmi_register($payload, 9, '192.0.2.10')['status'])->toBe(409)
+		->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array());
+
+	$by_key  = array();
+	$by_uuid = array(array('public_key' => $public) + $row, array('public_key' => $public, 'api_key_id' => 9) + $row);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	expect(stream_gnmi_register($payload, 9, '192.0.2.10')['status'])->toBe(200)
+		->and(stream_gnmi_test_writes('/SET api_key_id = \?, hostname[\s\S]*AND api_key_id = 0/'))->toBe(array(array(9, 'edgehost', '192.0.2.10', '', 3)));
+});
+
+it('joins the registration a gateway made through the database with the gateway its API Key belongs to', function () {
+	list(, $public) = stream_gnmi_test_key();
+	list(, $other)  = stream_gnmi_test_key();
+
+	$added    = array('id' => 3, 'uuid' => '11111111-2222-4333-8444-555555555555', 'name' => 'Edge One', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => null, 'registered' => null, 'online' => '0');
+	$database = array('id' => 8, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge-1', 'enabled' => '', 'api_key_id' => 0, 'public_key' => $public, 'registered' => '2026-01-01 00:00:00', 'online' => '1');
+	$saved    = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public) + $added;
+	$payload  = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public);
+
+	$by_key  = array($added);
+	$by_uuid = array($database, $saved);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(200)
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways\s+WHERE id = \?\s+AND api_key_id = 0/'))->toBe(array(array(8)))
+		->and(stream_gnmi_test_writes('/UPDATE stream_gnmi_targets\s+SET gateway_id = \?\s+WHERE gateway_id = \?/'))->toBe(array(array(3, 8)));
+
+	// Not with another public key, nor one that has an API Key of its own, nor while the key's gateway is Online
+	foreach (array(
+		array($added, array('public_key' => $other) + $database),
+		array($added, array('public_key' => null) + $database),
+		array($added, array('api_key_id' => 6) + $database),
+		array(array('registered' => '2026-01-01 00:00:00', 'online' => '1', 'public_key' => $other) + $added, $database),
+	) as $case) {
+		stream_test_reset_db();
+		$by_key  = array($case[0]);
+		$by_uuid = array($case[1], $case[1]);
+		stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+		expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(409)
+			->and(stream_gnmi_test_writes('/UPDATE|INSERT|DELETE/'))->toBe(array());
+	}
+});
+
+it('registers each of several gateways that version 1.9 gave one API Key as itself', function () {
+	list(, $public) = stream_gnmi_test_key();
+
+	$first  = array('id' => 3, 'uuid' => '11111111-2222-4333-8444-555555555555', 'name' => 'one', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => 'OTHER', 'registered' => '2026-01-01 00:00:00', 'online' => '1');
+	$second = array('id' => 5, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'two', 'public_key' => $public) + $first;
+
+	$by_key  = array($first);
+	$by_uuid = array($second, $second);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	expect(stream_gnmi_register(array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public), 4, '192.0.2.10')['gateway']['id'] ?? 0)->toBe(5)
+		->and(stream_gnmi_test_writes('/SET uuid = \?, public_key = \?/')[0][6] ?? 0)->toBe(5);
+});
+
 it('answers a gateway for its current API Key, and its previous one during the grace period after a rotation', function () {
 	$row = array('id' => 3, 'api_key_id' => 4, 'previous_api_key_id' => 2, 'previous_valid' => '1', 'enabled' => 'on', 'name' => 'edge');
 

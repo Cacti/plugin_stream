@@ -184,3 +184,32 @@ func (f *Fallback) Status(ctx context.Context, s StatusReport) error {
 
 	return err
 }
+
+// RegisterFirst is a plane for a gateway that reads its configuration from
+// the database.  Its metrics still go to stream.php, which takes an API Key
+// for a gateway only when it registers there, so it registers there first.
+type RegisterFirst struct {
+	Plane
+	API    Plane
+	Logger *slog.Logger
+}
+
+// Register registers through stream.php, then through the database.  A
+// refusal is believed; while stream.php cannot be reached, the gateway uses
+// the database, and registers again once its metrics are answered.
+func (r *RegisterFirst) Register(ctx context.Context, reg Registration) (Registered, error) {
+	if _, err := r.API.Register(ctx, reg); err != nil {
+		if answered(err) {
+			return Registered{}, err
+		}
+
+		logger := r.Logger
+		if logger == nil {
+			logger = slog.Default()
+		}
+
+		logger.Warn("registration failed", "via", r.API.Name(), "error", err)
+	}
+
+	return r.Plane.Register(ctx, reg)
+}

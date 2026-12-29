@@ -138,6 +138,12 @@ func TestHTTPMapsAnswers(t *testing.T) {
 		t.Fatalf("a 503 must be retried, got %v", err)
 	}
 
+	// A gateway Cacti does not know yet registers, and keeps the batch meanwhile
+	status, message = http.StatusNotFound, `{"error":"unregistered"}`
+	if err := h.Post(ctx, nil); !errors.Is(err, ErrUnregistered) || errors.As(err, &drop) {
+		t.Fatalf("an unregistered gateway's batch must be retried, got %v", err)
+	}
+
 	status = http.StatusBadRequest
 	if err := h.Post(ctx, nil); !errors.As(err, &drop) {
 		t.Fatalf("a 400 must be dropped, got %v", err)
@@ -261,6 +267,40 @@ func TestFallbackBelievesARefusal(t *testing.T) {
 		if err := f.Status(ctx, StatusReport{}); err != nil || next.calls != 3 {
 			t.Errorf("Status() after a %d = %v, %d calls", code, err, next.calls)
 		}
+	}
+}
+
+func TestRegisterFirstTakesTheKeyBeforeTheDatabaseIsUsed(t *testing.T) {
+	ctx := context.Background()
+
+	// stream.php knows the gateway by its key first, then the database is used
+	api, database := &counting{}, &counting{}
+	r := &RegisterFirst{API: api, Plane: database}
+
+	if res, err := r.Register(ctx, Registration{}); err != nil || res.GatewayID != 1 || api.calls != 1 || database.calls != 1 {
+		t.Fatalf("Register() = %+v, %v; %d and %d calls", res, err, api.calls, database.calls)
+	}
+
+	if _, err := r.Config(ctx); err != nil || api.calls != 1 || database.calls != 2 {
+		t.Fatalf("Config() = %v; %d and %d calls", err, api.calls, database.calls)
+	}
+
+	// A refusal stands
+	for _, code := range refusals {
+		database = &counting{}
+		r = &RegisterFirst{API: failing{&StatusError{Code: code}}, Plane: database}
+
+		if _, err := r.Register(ctx, Registration{}); err == nil || database.calls != 0 {
+			t.Errorf("Register() after a %d = %v, %d calls", code, err, database.calls)
+		}
+	}
+
+	// While stream.php cannot be reached the database is used alone
+	database = &counting{}
+	r = &RegisterFirst{API: failing{errors.New("connection refused")}, Plane: database}
+
+	if _, err := r.Register(ctx, Registration{}); err != nil || database.calls != 1 {
+		t.Fatalf("Register() = %v, %d calls", err, database.calls)
 	}
 }
 

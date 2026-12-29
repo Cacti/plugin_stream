@@ -127,7 +127,7 @@ key already used by a running gateway is refused to another one.
 | `CACTI_API_KEY` | | The gateway's API Key, shown when it is added on Metric Gateways > Gateways or its key is rotated. Required. |
 | `CACTI_CA_FILE` | | A PEM CA bundle (in `./certs`) for the Cacti server's certificate. |
 | `CACTI_TLS_SKIP_VERIFY` | `false` | Skip verifying the Cacti server's certificate. For tests only. |
-| `CONTROL_MODE` | `api` | `api`: `stream.php` only, the recommended setup; `auto`: `stream.php`, and the Cacti database while `stream.php` cannot be reached; `database`: the database only. |
+| `CONTROL_MODE` | `api` | `api`: `stream.php` only, the recommended setup; `auto`: `stream.php`, and the Cacti database while `stream.php` cannot be reached; `database`: the database for the configuration and status, `stream.php` to register and for metrics. |
 | `CACTI_DB_HOST`, `CACTI_DB_PORT`, `CACTI_DB_NAME`, `CACTI_DB_USER`, `CACTI_DB_PASSWORD`, `CACTI_DB_TLS` | `3306`, `cacti`, `false` | Opt-in: the Cacti database, for `auto` and `database`. |
 | `LOCAL_DB_NAME`, `LOCAL_DB_USER`, `LOCAL_DB_PASSWORD`, `LOCAL_DB_ROOT_PASSWORD` | `gnmi_gateway` | The local MariaDB container's database and credentials. The passwords are required. |
 | `BATCH_SIZE` | `2000` | Metrics per batch. |
@@ -153,10 +153,22 @@ pollers reach the Cacti database can also let the gateway read its
 configuration there, with `CONTROL_MODE=auto` (`stream.php` first) or
 `database`. Metrics always go to `stream.php`, so the API Key is still
 required. Such a gateway is always given its devices' passwords sealed to its
-own key, never Cacti's encrypted copies. A gateway that registers itself
-through the database appears Disabled on **Metric Gateways > Gateways** and
-starts streaming once an administrator Enables it. Give it a database user that
-can write only what it reports:
+own key, never Cacti's encrypted copies.
+
+In both modes the gateway registers through `stream.php` first, which ties its
+API Key to it, so add it in Cacti as above. What `stream.php` refuses, such as
+a previous key, the gateway does not try through the database. Only while
+`stream.php` cannot be reached does it register through the database: a new
+gateway then appears Disabled on **Metric Gateways > Gateways**, without an API
+Key, and keeps its metrics in its local cache. Once `stream.php` answers, it
+registers there and takes the place of the gateway its key belongs to, with any
+device added to it meanwhile.
+
+A gateway of version 1.9 with `CONTROL_MODE=database` that has not delivered
+metrics yet has no API Key in Cacti either. Update it, or use **Rotate Key** on
+its page and put the new key in its `.env`.
+
+Give the gateway a database user that can write only what it reports:
 
 ```sql
 CREATE USER 'gnmi_gateway'@'192.0.2.%' IDENTIFIED BY 'a-long-random-password';
@@ -291,11 +303,13 @@ root -p gnmi_gateway`) holds:
 | `stream_cache` | Batches (gzip compressed Telegraf JSON) waiting for Cacti. |
 
 A gateway whose local database is lost, or that is rebuilt on another host,
-needs only its `.env`: it registers again with its API Key, takes its place
-in Cacti with a new UUID and key pair, and Cacti gives it its devices'
-passwords again. Cacti logs the replacement. While the gateway it replaces is
-Online the registration is refused, and so is, with a log line, another public
-key for a UUID Cacti knows. Back up the `mariadb-data` volume to keep batches
+needs only its `.env`, with its current API Key: it registers again through
+`stream.php`, whatever its `CONTROL_MODE`, takes its place in Cacti with a new
+UUID and key pair, and Cacti gives it its devices' passwords again. Cacti logs
+the replacement. While the gateway it replaces is Online, which it stays for 3
+minutes after it was last heard, the registration is refused, and the gateway
+tries again at each poll. Another public key for a UUID Cacti knows is always
+refused, with a log line. Back up the `mariadb-data` volume to keep batches
 cached while Cacti was unreachable.
 
 ## Security notes

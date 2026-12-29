@@ -67,6 +67,7 @@ function stream_notifications(): array {
 		'stream_core_support'          => array('Stream Plugin Stopped as Cacti Lacks Stream Device Support', 3600),
 		'stream_gnmi_foreign:*'        => array('gNMI Gateway Sent Metrics for Devices It Does Not Stream From', 3600),
 		'stream_gnmi_key_changed:*'    => array('gNMI Gateway Registration Refused for Another Public Key', 3600),
+		'stream_gnmi_key_missing:*'    => array('gNMI Gateway Has No API Key Until It Registers Through stream.php', 3600),
 	);
 }
 

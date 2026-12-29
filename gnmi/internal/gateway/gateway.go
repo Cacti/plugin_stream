@@ -98,7 +98,7 @@ func Run(ctx context.Context, cfg config.Config, version string, log *slog.Logge
 
 	metrics := make(chan metric.Metric, 10000)
 
-	g.sender = sender.New(poster, g.local, sender.Options{
+	g.sender = sender.New(&metricsPoster{gateway: g, api: poster}, g.local, sender.Options{
 		BatchSize:     cfg.BatchSize,
 		FlushInterval: cfg.FlushInterval,
 		RetryInterval: cfg.RetryInterval,
@@ -234,6 +234,27 @@ func (g *Gateway) httpPlane() (*control.HTTP, error) {
 	}, nil
 }
 
+// metricsPoster posts the metrics, and has the gateway register again when
+// Cacti answers that it does not know it.  A gateway that reads its
+// configuration from the database would not learn that otherwise.
+type metricsPoster struct {
+	gateway *Gateway
+	api     *control.HTTP
+}
+
+// Post delivers a batch.
+func (p *metricsPoster) Post(ctx context.Context, body []byte) error {
+	err := p.api.Post(ctx, body)
+
+	if errors.Is(err, control.ErrUnregistered) {
+		p.gateway.mu.Lock()
+		p.gateway.registered = false
+		p.gateway.mu.Unlock()
+	}
+
+	return err
+}
+
 // planes orders the ways of talking to Cacti by CONTROL_MODE.
 func (g *Gateway) planes(api *control.HTTP) ([]control.Plane, error) {
 	var database control.Plane
@@ -252,7 +273,7 @@ func (g *Gateway) planes(api *control.HTTP) ([]control.Plane, error) {
 
 	switch {
 	case g.cfg.ControlMode == config.ModeDatabase:
-		return []control.Plane{database}, nil
+		return []control.Plane{&control.RegisterFirst{Plane: database, API: api, Logger: g.log}}, nil
 	case g.cfg.ControlMode == config.ModeAPI || database == nil:
 		return []control.Plane{api}, nil
 	}
