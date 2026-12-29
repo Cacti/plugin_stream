@@ -173,7 +173,7 @@ Give the gateway a database user that can write only what it reports:
 ```sql
 CREATE USER 'gnmi_gateway'@'192.0.2.%' IDENTIFIED BY 'a-long-random-password';
 GRANT SELECT,
-  INSERT (uuid, name, hostname, address, version, registration, api_key_id, public_key, enabled, last_seen, registered),
+  INSERT (uuid, name, hostname, address, version, registration, api_key_id, public_key, last_seen, registered),
   UPDATE (hostname, address, version, registration, backlog, status_message, last_seen, registered)
   ON cacti.stream_gnmi_gateways TO 'gnmi_gateway'@'192.0.2.%';
 GRANT SELECT, DELETE,

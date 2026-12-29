@@ -579,3 +579,35 @@ it('gives every column a type Cacti 1.2 accepts, and makes the nullable gNMI tim
 		->and($alters)->toContain('ALTER TABLE `stream_gnmi_targets` MODIFY `last_update` timestamp NULL DEFAULT NULL')
 		->and($alters)->toHaveCount(6);
 });
+
+it('makes a gNMI Gateway added without a choice Disabled, also in a table version 1.9 created', function () {
+	$default = "'on'";
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT COLUMN_DEFAULT/', function () use (&$default) {
+			return $default;
+		}),
+	);
+
+	$alters = function () {
+		return array_values(preg_grep('/ALTER COLUMN `?enabled/', array_map('strval', array_column($GLOBALS['__test_db_calls'], 'sql'))));
+	};
+
+	stream_setup_table();
+
+	$created = array_column(array_column(array_filter($GLOBALS['__test_db_calls'], function ($call) {
+		return $call['fn'] === 'api_plugin_db_table_create' && $call['table'] === 'stream_gnmi_gateways';
+	}), 'data'), 'columns');
+
+	expect(array_column($created[0], 'default', 'name')['enabled'])->toBe('')
+		->and($alters())->toBe(array("ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT ''"));
+
+	// MariaDB quotes the default it reports, MySQL does not
+	foreach (array("''", '') as $default) {
+		stream_test_reset_db();
+		$GLOBALS['__test_db_routes'] = array(array('/SELECT COLUMN_DEFAULT/', $default));
+		stream_setup_table();
+
+		expect($alters())->toBe(array());
+	}
+});

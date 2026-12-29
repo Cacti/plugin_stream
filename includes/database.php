@@ -1097,7 +1097,7 @@ function stream_setup_gnmi_tables(): void {
 	$data['columns'][] = array('name' => 'previous_api_key_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'previous_key_expires', 'type' => 'timestamp', 'NULL' => true);
 	$data['columns'][] = array('name' => 'public_key', 'type' => 'text', 'NULL' => true);
-	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
+	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'notes', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'text', 'NULL' => true);
 	$data['columns'][] = array('name' => 'backlog', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -1198,6 +1198,18 @@ function stream_setup_gnmi_tables(): void {
 				api_plugin_db_add_column('stream', $table, $column);
 			}
 		}
+	}
+
+	// A gateway that registers itself through the database waits for an administrator to Enable it; MariaDB quotes the default
+	$default = db_fetch_cell_prepared('SELECT COLUMN_DEFAULT
+		FROM information_schema.COLUMNS
+		WHERE TABLE_SCHEMA = DATABASE()
+		AND TABLE_NAME = ?
+		AND COLUMN_NAME = ?',
+		array('stream_gnmi_gateways', 'enabled'));
+
+	if (trim((string) $default, "'") === 'on') {
+		db_execute("ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT ''");
 	}
 
 	stream_nullable_timestamps(array(

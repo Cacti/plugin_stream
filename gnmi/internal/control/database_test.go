@@ -46,7 +46,7 @@ var cactiSchema = []string{
 		id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
 		uuid CHAR(36) NOT NULL DEFAULT '', name VARCHAR(100) NOT NULL DEFAULT '', hostname VARCHAR(255) NOT NULL DEFAULT '',
 		address VARCHAR(45) NOT NULL DEFAULT '', version VARCHAR(32) NOT NULL DEFAULT '', registration VARCHAR(10) NOT NULL DEFAULT 'api',
-		api_key_id INT UNSIGNED NOT NULL DEFAULT 0, public_key TEXT NULL, enabled CHAR(2) NOT NULL DEFAULT 'on',
+		api_key_id INT UNSIGNED NOT NULL DEFAULT 0, public_key TEXT NULL, enabled CHAR(2) NOT NULL DEFAULT '',
 		notes VARCHAR(255) NOT NULL DEFAULT '', backlog INT UNSIGNED NOT NULL DEFAULT 0, status_message VARCHAR(255) NOT NULL DEFAULT '',
 		batches BIGINT UNSIGNED NOT NULL DEFAULT 0, metrics BIGINT UNSIGNED NOT NULL DEFAULT 0, last_batch TIMESTAMP NULL DEFAULT NULL,
 		last_seen TIMESTAMP NULL DEFAULT NULL, registered TIMESTAMP NULL DEFAULT NULL, created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -107,7 +107,7 @@ func TestDatabasePlaneRegistersConfiguresAndConfirmsRemovals(t *testing.T) {
 	}
 
 	reg, err := d.Register(ctx, Registration{UUID: d.UUID, Name: "edge-1", Hostname: "edge-host", Version: "1.0.0", PublicKey: "KEY1"})
-	// A new gateway waits Disabled for an administrator, whatever the column's default
+	// A new gateway waits Disabled for an administrator
 	if err != nil || reg.GatewayID == 0 || reg.Enabled || reg.Name != "edge-1" {
 		t.Fatalf("Register() = %+v, %v", reg, err)
 	}
@@ -345,6 +345,7 @@ func TestDatabasePlaneWorksWithTheDocumentedGrants(t *testing.T) {
 		`UPDATE stream_gnmi_gateways SET public_key = 'KEY2'`,
 		`UPDATE stream_gnmi_gateways SET api_key_id = 1`,
 		`UPDATE stream_gnmi_gateways SET uuid = ''`,
+		`INSERT INTO stream_gnmi_gateways (uuid, enabled) VALUES ('new', 'on')`,
 		`INSERT INTO stream_gnmi_targets (name) VALUES ('new')`,
 		`INSERT INTO stream_gnmi_target_classes (target_id, class) VALUES (1, 'memory')`,
 		`SELECT password FROM stream_gnmi_credentials`,
