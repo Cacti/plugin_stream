@@ -627,17 +627,35 @@ it('tells which API Keys belong to gNMI Gateways, so the API Keys page leaves th
 	$GLOBALS['__test_tables']    = array('stream_gnmi_gateways' => true);
 	$GLOBALS['__test_columns']   = array('stream_gnmi_gateways.previous_api_key_id' => true);
 	$GLOBALS['__test_db_routes'] = array(
-		array('/SELECT id, name, api_key_id, previous_api_key_id\s+FROM stream_gnmi_gateways/', array(
-			array('id' => 1, 'name' => 'vmhost7', 'api_key_id' => 3, 'previous_api_key_id' => 2),
-			array('id' => 2, 'name' => 'edge-2', 'api_key_id' => 5, 'previous_api_key_id' => 0),
+		array('/SELECT id, name, api_key_id, previous_api_key_id, previous_key_expires/', array(
+			array('id' => 1, 'name' => 'vmhost7', 'api_key_id' => 3, 'previous_api_key_id' => 2, 'previous_key_expires' => '2026-12-30 11:33:53', 'remaining' => 9900),
+			array('id' => 2, 'name' => 'edge-2', 'api_key_id' => 5, 'previous_api_key_id' => 0, 'previous_key_expires' => null, 'remaining' => 0),
 		)),
 	);
 
-	expect(stream_api_key_gateways())->toBe(array(
-		2 => array('id' => 1, 'name' => 'vmhost7', 'previous' => true),
+	$gateways = stream_api_key_gateways();
+
+	expect($gateways)->toBe(array(
+		2 => array('id' => 1, 'name' => 'vmhost7', 'previous' => true, 'expires' => '2026-12-30 11:33:53', 'remaining' => 9900),
 		3 => array('id' => 1, 'name' => 'vmhost7', 'previous' => false),
 		5 => array('id' => 2, 'name' => 'edge-2', 'previous' => false),
 	));
+
+	// A key in use is not deleted: a Receiver's, a gateway's current one, or a previous one still in its grace period
+	$expired = array(2 => array('remaining' => 0) + $gateways[2]);
+
+	expect(stream_api_key_in_use(9, 'Telegraf HTTPS', $gateways))->toContain('Receivers')
+		->and(stream_api_key_in_use(3, '', $gateways))->toContain('uses it')
+		->and(stream_api_key_in_use(2, '', $gateways))->toContain('may still use it')
+		->and(stream_api_key_in_use(2, '', $expired))->toBe('')
+		->and(stream_api_key_in_use(9, '', $gateways))->toBe('');
+
+	// The time left, largest unit first, leaving out the larger units that are zero
+	expect(stream_api_key_ttl(95100))->toBe('1D:2H:25M')
+		->and(stream_api_key_ttl(9900))->toBe('2H:45M')
+		->and(stream_api_key_ttl(2700))->toBe('45M')
+		->and(stream_api_key_ttl(59))->toBe('<1M')
+		->and(stream_api_key_ttl(86400))->toBe('1D:0H:0M');
 
 	unset($GLOBALS['__test_tables'], $GLOBALS['__test_columns']);
 

@@ -96,7 +96,8 @@ Gateways** shows it Online. Add there the devices it should stream from.
 **Rotate Key** on the gateway's page gives it a new key, shown once with the
 same `.env` lines. The previous key keeps working for 24 hours, so update
 `CACTI_API_KEY` in `.env` and run `docker compose up -d` before then; the
-Stream poller deletes the previous key afterwards. Deleting the gateway in
+Stream poller deletes the previous key afterwards. **Data Streams > API
+Keys** shows the previous key's time left, such as `Expires in 23H:41M`. Deleting the gateway in
 Cacti deletes its keys.
 
 ### Gateways that register themselves

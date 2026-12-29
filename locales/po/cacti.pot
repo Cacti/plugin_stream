@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-29 13:09-0500\n"
+"POT-Creation-Date: 2026-12-29 13:51-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -17,6 +17,21 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: includes/api_keys.php
+#, php-format
+msgid "Receivers %s take it; choose other keys for them first"
+msgstr ""
+
+#: includes/api_keys.php
+#, php-format
+msgid "gNMI Gateway %s uses it; rotate the gateway's key, or delete the gateway"
+msgstr ""
+
+#: includes/api_keys.php
+#, php-format
+msgid "gNMI Gateway %s may still use it until %s"
+msgstr ""
 
 #: includes/attach.php
 msgid "Hostname, Description or SNMP System Name"
@@ -569,9 +584,9 @@ msgstr ""
 msgid "Last Run Time"
 msgstr ""
 
-#: includes/dashboard.php includes/gnmi.php stream_devices.php
-#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics_inbound.php
-#: stream_receivers.php
+#: includes/dashboard.php includes/gnmi.php stream_api_keys.php
+#: stream_devices.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_metrics_inbound.php stream_receivers.php
 msgid "Status"
 msgstr ""
 
@@ -1666,18 +1681,27 @@ msgid "The Receivers of the API Key could not be read, so they were left unchang
 msgstr ""
 
 #: stream_api_keys.php
+#, php-format
+msgid "Keys still in use were kept: %s"
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "kept: %s"
+msgstr ""
+
+#: stream_api_keys.php
 msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
 msgstr ""
 
 #: stream_api_keys.php
-msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
-msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+msgid "Click 'Continue' to delete the following API Key."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Keys still in use are kept."
 msgstr[0] ""
 msgstr[1] ""
 
 #: stream_api_keys.php
-#, php-format
-msgid "These gNMI Gateways use a key being deleted, and are refused until their key is rotated on Metric Gateways > Gateways and their .env updated: %s"
+msgid "Every key selected is still in use, so none can be deleted."
 msgstr ""
 
 #: stream_api_keys.php
@@ -1758,6 +1782,10 @@ msgid "Key"
 msgstr ""
 
 #: stream_api_keys.php
+msgid "Active: in use.  Expires in D:H:M: a gNMI Gateway's previous key after a rotation, working until its grace period ends.  Expired: no longer works, and is deleted with the next Stream poller cycle.  Unused: no Receiver or gateway takes it."
+msgstr ""
+
+#: stream_api_keys.php
 msgid "Created By"
 msgstr ""
 
@@ -1767,6 +1795,10 @@ msgstr ""
 
 #: stream_api_keys.php
 msgid "Last Refreshed"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Expires"
 msgstr ""
 
 #: stream_api_keys.php
@@ -1780,6 +1812,36 @@ msgstr ""
 
 #: stream_api_keys.php
 msgid "previous key, until its grace period ends"
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "Expires in %s"
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "Works until %s, while the gateway is updated to its new key."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Expired"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "No longer works; the Stream poller deletes it with its next cycle."
+msgstr ""
+
+#: stream_api_keys.php stream_devices.php
+msgid "Active"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "No Receiver or gNMI Gateway takes this key."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Unused"
 msgstr ""
 
 #: stream_classes.php
@@ -2270,10 +2332,6 @@ msgstr ""
 
 #: stream_devices.php
 msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
-msgstr ""
-
-#: stream_devices.php
-msgid "Active"
 msgstr ""
 
 #: stream_devices.php

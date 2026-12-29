@@ -190,8 +190,25 @@ function api_key_actions() {
 					api_key_receivers_unreadable();
 				}
 			} elseif (get_nfilter_request_var('drp_action') == '2') {
-				if (!stream_api_key_delete($selected)) {
+				$deletable = array();
+				$refused   = array();
+
+				foreach ($selected as $key_id) {
+					$reason = api_key_in_use((int) $key_id);
+
+					if ($reason === '') {
+						$deletable[] = (int) $key_id;
+					} else {
+						$refused[] = $reason;
+					}
+				}
+
+				if (cacti_sizeof($deletable) && !stream_api_key_delete($deletable)) {
 					api_key_receivers_unreadable();
+				}
+
+				if (cacti_sizeof($refused)) {
+					raise_message('stream_api_key_in_use', __('Keys still in use were kept: %s', html_escape(implode('; ', $refused)), 'stream'), MESSAGE_LEVEL_WARN);
 				}
 			}
 		}
@@ -201,20 +218,23 @@ function api_key_actions() {
 		exit;
 	}
 
-	$list     = '';
-	$items    = array();
-	$gateways = stream_api_key_gateways();
-	$cut_off  = array();
+	$list            = '';
+	$items           = array();
+	$gateways        = stream_api_key_gateways();
+	$deletable_count = 0;
 
 	foreach ($_POST as $var => $val) {
 		if (preg_match('/^chk_([0-9]+)$/', $var, $matches)) {
 			input_validate_input_number($matches[1]);
 
-			$list   .= '<li>' . html_escape(db_fetch_cell_prepared('SELECT name FROM stream_api_keys WHERE id = ?', array($matches[1]))) . '</li>';
+			$name   = html_escape(db_fetch_cell_prepared('SELECT name FROM stream_api_keys WHERE id = ?', array($matches[1])));
+			$reason = get_nfilter_request_var('drp_action') == '2' ? api_key_in_use((int) $matches[1]) : '';
+
+			$list   .= '<li>' . $name . ($reason !== '' ? ' <em>(' . __('kept: %s', html_escape($reason), 'stream') . ')</em>' : '') . '</li>';
 			$items[] = $matches[1];
 
-			if (isset($gateways[(int) $matches[1]]) && !$gateways[(int) $matches[1]]['previous']) {
-				$cut_off[] = $gateways[(int) $matches[1]]['name'];
+			if ($reason === '') {
+				$deletable_count = ($deletable_count ?? 0) + 1;
 			}
 		}
 	}
@@ -231,11 +251,15 @@ function api_key_actions() {
 
 	$prompts = array(
 		1 => __('Click \'Continue\' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once.', 'stream'),
-		2 => __n('Click \'Continue\' to delete the following API Key.  Its Receivers are left without a key and disabled.', 'Click \'Continue\' to delete the following API Keys.  Their Receivers are left without a key and disabled.', cacti_sizeof($items), 'stream'),
+		2 => __n('Click \'Continue\' to delete the following API Key.', 'Click \'Continue\' to delete the following API Keys.  Keys still in use are kept.', cacti_sizeof($items), 'stream'),
 	);
 
-	if ($action == '2' && cacti_sizeof($cut_off)) {
-		$prompts[2] .= '</p><p><strong>' . __('These gNMI Gateways use a key being deleted, and are refused until their key is rotated on Metric Gateways > Gateways and their .env updated: %s', html_escape(implode(', ', $cut_off)), 'stream') . '</strong>';
+	// Keys still in use are listed as kept; with nothing left to delete there is nothing to confirm
+	if ($action == '2' && cacti_sizeof($items) && empty($deletable_count)) {
+		raise_message('stream_api_key_in_use', __('Every key selected is still in use, so none can be deleted.', 'stream'), MESSAGE_LEVEL_ERROR);
+		header('Location: stream_api_keys.php?header=false');
+
+		exit;
 	}
 
 	if (!cacti_sizeof($items) || !isset($prompts[$action]) || ($action == '1' && cacti_sizeof($items) > 1)) {
@@ -426,6 +450,8 @@ function api_keys() {
 
 	api_key_new_notice();
 
+	stream_status_styles();
+
 	$keys = db_fetch_assoc('SELECT ak.*, IFNULL(ua.username, "") AS creator,
 		(SELECT GROUP_CONCAT(sr.name ORDER BY sr.name SEPARATOR ", ")
 			FROM stream_receivers AS sr
@@ -448,32 +474,36 @@ function api_keys() {
 	$gateways = stream_api_key_gateways();
 
 	html_header_checkbox(array(
-		__('Name', 'stream'),
-		__('Key', 'stream'),
-		__('Used By', 'stream'),
-		__('Created By', 'stream'),
-		__('Created', 'stream'),
-		__('Last Refreshed', 'stream'),
+		array('display' => __('Name', 'stream'), 'align' => 'left'),
+		array('display' => __('Key', 'stream'), 'align' => 'left'),
+		array('display' => __('Status', 'stream'), 'align' => 'left', 'tip' => __('Active: in use.  Expires in D:H:M: a gNMI Gateway\'s previous key after a rotation, working until its grace period ends.  Expired: no longer works, and is deleted with the next Stream poller cycle.  Unused: no Receiver or gateway takes it.', 'stream')),
+		array('display' => __('Used By', 'stream'), 'align' => 'left'),
+		array('display' => __('Created By', 'stream'), 'align' => 'left'),
+		array('display' => __('Created', 'stream'), 'align' => 'right'),
+		array('display' => __('Last Refreshed', 'stream'), 'align' => 'right'),
+		array('display' => __('Expires', 'stream'), 'align' => 'right'),
 	), false);
 
 	foreach ($keys as $k) {
 		form_alternate_row('line' . $k['id'], true);
 		form_selectable_cell("<a class='linkEditMain' href='" . html_escape('stream_api_keys.php?action=edit&id=' . $k['id']) . "'>" . html_escape($k['name']) . '</a>', $k['id']);
 		form_selectable_cell(html_escape('cacti_stream_' . $k['prefix'] . '_…'), $k['id']);
+		form_selectable_cell(api_key_status_pill($gateways[(int) $k['id']] ?? null, (string) $k['receivers']), $k['id']);
 		if (isset($gateways[(int) $k['id']])) {
 			form_selectable_cell(api_key_gateway_link($gateways[(int) $k['id']]), $k['id']);
 		} else {
 			form_selectable_cell($k['receivers'] != '' ? html_escape($k['receivers']) : '<em>' . __('None', 'stream') . '</em>', $k['id']);
 		}
 		form_selectable_cell(html_escape($k['creator']), $k['id']);
-		form_selectable_cell(html_escape($k['created']), $k['id']);
-		form_selectable_cell($k['refreshed'] != '' ? html_escape($k['refreshed']) : __('Never', 'stream'), $k['id']);
+		form_selectable_cell(html_escape($k['created']), $k['id'], '', 'right');
+		form_selectable_cell($k['refreshed'] != '' ? html_escape($k['refreshed']) : __('Never', 'stream'), $k['id'], '', 'right');
+		form_selectable_cell(!empty($gateways[(int) $k['id']]['previous']) ? html_escape($gateways[(int) $k['id']]['expires']) : __('Never', 'stream'), $k['id'], '', 'right');
 		form_checkbox_cell($k['name'], $k['id']);
 		form_end_row();
 	}
 
 	if (!cacti_sizeof($keys)) {
-		print "<tr class='tableRow'><td colspan='7'><em>" . __('No Stream API Keys', 'stream') . '</em></td></tr>';
+		print "<tr class='tableRow'><td colspan='9'><em>" . __('No Stream API Keys', 'stream') . '</em></td></tr>';
 	}
 
 	html_end_box(false);
@@ -494,4 +524,42 @@ function api_key_gateway_link(array $gateway): string {
 	$link = "<a class='linkEditMain' href='" . html_escape('stream_gnmi_gateways.php?action=edit&id=' . $gateway['id']) . "'>" . __esc('gNMI Gateway %s', $gateway['name'], 'stream') . '</a>';
 
 	return $gateway['previous'] ? $link . ' <em>(' . __('previous key, until its grace period ends', 'stream') . ')</em>' : $link;
+}
+
+/**
+ * The status pill of a key: Active, Expires in D:H:M during a gNMI
+ * Gateway's grace period, Expired, or Unused.
+ *
+ * @param array|null $gateway   The gateway it belongs to, from stream_api_key_gateways().
+ * @param string     $receivers The Receivers that take it.
+ *
+ * @return string The pill.
+ */
+function api_key_status_pill(?array $gateway, string $receivers): string {
+	if ($gateway !== null && $gateway['previous']) {
+		if ($gateway['remaining'] > 0) {
+			return stream_status_pill(__('Expires in %s', stream_api_key_ttl($gateway['remaining']), 'stream'), 'deviceRecovering', __('Works until %s, while the gateway is updated to its new key.', $gateway['expires'], 'stream'));
+		}
+
+		return stream_status_pill(__('Expired', 'stream'), 'deviceDown', __('No longer works; the Stream poller deletes it with its next cycle.', 'stream'));
+	}
+
+	if ($gateway !== null || $receivers !== '') {
+		return stream_status_pill(__('Active', 'stream'), 'deviceUp');
+	}
+
+	return stream_status_pill(__('Unused', 'stream'), 'deviceDisabled', __('No Receiver or gNMI Gateway takes this key.', 'stream'));
+}
+
+/**
+ * Why a key cannot be deleted, read now.
+ *
+ * @param int $key_id The key.
+ *
+ * @return string The reason, or '' when it may be deleted.
+ */
+function api_key_in_use(int $key_id): string {
+	$receivers = (string) db_fetch_cell_prepared('SELECT GROUP_CONCAT(name ORDER BY name SEPARATOR ", ") FROM stream_receivers WHERE api_key_id = ?', array($key_id));
+
+	return stream_api_key_in_use($key_id, $receivers, stream_api_key_gateways());
 }
