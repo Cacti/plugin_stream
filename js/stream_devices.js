@@ -232,11 +232,12 @@ function initStreamDeviceDetails() {
 			pane.prop('hidden', false);
 			note(pane.data('loading'));
 
+			// A page other than Devices names itself in data-url and its rows carry their own keys
 			$.ajax({
-				url: 'stream_devices.php',
+				url: pane.attr('data-url') || 'stream_devices.php',
 				type: 'GET',
 				dataType: 'json',
-				data: {action: 'details', sender: device.sender || '', provider_id: device.provider_id || 0, host_id: device.host_id || 0}
+				data: $.extend({sender: '', provider_id: 0, host_id: 0}, device, {action: 'details'})
 			}).done(function(result) {
 				if (token !== request) {
 					return;
@@ -270,7 +271,8 @@ function initStreamDeviceDetails() {
 		}
 
 		$(document).off('click.streamDevice').on('click.streamDevice', 'tr.streamRowOpen', function(event) {
-			if ($(event.target).closest('a, button, input, select, textarea, label').length) {
+			// The checkbox cell of a row with actions selects the row, as on other Cacti lists
+			if ($(event.target).closest('a, button, input, select, textarea, label, td.checkbox').length) {
 				return;
 			}
 

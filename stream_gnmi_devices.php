@@ -60,6 +60,12 @@ switch (get_request_var('action')) {
 		}
 
 		break;
+	case 'details':
+		header('Content-Type: application/json; charset=utf-8');
+
+		print json_encode(stream_gnmi_device_details((int) get_filter_request_var('id'), (string) $config['url_path']));
+
+		break;
 	case 'edit':
 		top_header();
 
@@ -70,6 +76,8 @@ switch (get_request_var('action')) {
 		break;
 	default:
 		top_header();
+
+		stream_status_styles();
 
 		gnmi_devices();
 
@@ -699,7 +707,7 @@ function gnmi_devices() {
 		'name'         => array('display' => __('Name', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
 		'gateway_name' => array('display' => __('Gateway', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
 		'address'      => array('display' => __('Address', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
-		'nosort1'      => array('display' => __('Classes', 'stream'), 'align' => 'left'),
+		'classes'      => array('display' => __('Classes/Paths', 'stream'), 'align' => 'right', 'sort' => 'DESC', 'tip' => __('The gNMI paths subscribed to.  Click the row for them.', 'stream')),
 		'status'       => array('display' => __('Status', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
 		'nosort2'      => array('display' => __('Message', 'stream'), 'align' => 'left'),
 		'host_id'      => array('display' => __('Cacti Device', 'stream'), 'align' => 'left', 'sort' => 'ASC'),
@@ -721,7 +729,7 @@ function gnmi_devices() {
 	$page = max(1, (int) get_request_var('page'));
 
 	$targets = db_fetch_assoc_prepared("SELECT t.*, g.name AS gateway_name, g.enabled AS gateway_enabled, " . stream_gnmi_online_sql('g') . " AS gateway_online,
-		(SELECT GROUP_CONCAT(tc.class ORDER BY tc.class SEPARATOR ', ')
+		(SELECT COUNT(*)
 			FROM stream_gnmi_target_classes AS tc
 			WHERE tc.target_id = t.id) AS classes,
 		(SELECT MAX(sh.host_id)
@@ -757,10 +765,12 @@ function gnmi_devices() {
 		}
 
 		form_alternate_row('line' . $t['id'], true);
-		form_selectable_cell("<a class='linkEditMain' href='" . html_escape('stream_gnmi_devices.php?action=edit&id=' . $t['id']) . "'>" . filter_value((string) $t['name'], (string) get_request_var('filter')) . '</a>', $t['id']);
+		// A click on the row, other than its links and checkbox, opens the details flyout
+		form_selectable_cell("<a class='linkEditMain' href='" . html_escape('stream_gnmi_devices.php?action=edit&id=' . $t['id']) . "'>" . filter_value((string) $t['name'], (string) get_request_var('filter')) . '</a>'
+			. "<span class='streamDeviceOpen' hidden data-device='" . html_escape((string) json_encode(array('id' => (int) $t['id']))) . "'></span>", $t['id']);
 		form_selectable_cell("<a class='linkEditMain' href='" . html_escape('stream_gnmi_gateways.php?action=edit&id=' . $t['gateway_id']) . "'>" . html_escape((string) $t['gateway_name']) . '</a>', $t['id']);
 		form_selectable_cell(html_escape($t['address'] . ':' . $t['port']), $t['id']);
-		form_selectable_cell(html_escape((string) $t['classes']), $t['id']);
+		form_selectable_cell(number_format_i18n((int) $t['classes']) . ' ' . ((int) $t['classes'] == 1 ? __('Class/Path', 'stream') : __('Classes/Paths', 'stream')), $t['id'], '', 'right');
 		form_selectable_cell("<span class='" . stream_gnmi_status_class($status) . "'>" . $label . '</span>', $t['id']);
 		form_selectable_cell(html_escape((string) $t['status_message']), $t['id']);
 		form_selectable_cell(!empty($t['host_id']) ? "<a class='linkEditMain' href='" . html_escape($config['url_path'] . 'host.php?action=edit&id=' . $t['host_id']) . "'>" . html_escape((string) db_fetch_cell_prepared('SELECT description FROM host WHERE id = ?', array($t['host_id']))) . '</a>' : '<em>' . __('None Yet', 'stream') . '</em>', $t['id']);
@@ -783,4 +793,42 @@ function gnmi_devices() {
 	draw_actions_dropdown($target_actions);
 
 	form_end();
+
+	gnmi_device_flyout();
+}
+
+/**
+ * The details flyout of Interface Devices, the one the Devices page uses,
+ * filled from stream_gnmi_devices.php?action=details.  Rows keep their
+ * checkbox for the actions, so only the checkbox cell selects a row and a
+ * click elsewhere on it opens the flyout.
+ *
+ * @return void
+ */
+function gnmi_device_flyout(): void {
+	global $config;
+
+	$js = $config['base_path'] . '/plugins/stream/js/stream_devices.js';
+
+	?>
+	<aside id='stream_device_details' class='streamFlyout' hidden role='dialog' aria-modal='false' aria-labelledby='stream_details_title' tabindex='-1' data-url='stream_gnmi_devices.php' data-loading='<?php print __esc('Loading the Interface Device details…', 'stream');?>' data-error='<?php print __esc('The Interface Device details could not be loaded.', 'stream');?>'>
+		<header class='streamFlyoutHead'><i class='fa fa-network-wired' aria-hidden='true'></i><div class='streamFlyoutTitle'><h3 id='stream_details_title'><?php print __esc('Interface Device details', 'stream');?></h3><span id='stream_details_subtitle'></span></div><button type='button' id='stream_details_close' aria-label='<?php print __esc('Close the Interface Device details', 'stream');?>'>×</button></header>
+		<div id='stream_details_body' aria-live='polite'></div>
+	</aside>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce();?> src='<?php print html_escape($config['url_path'] . 'plugins/stream/js/stream_devices.js?v=' . (file_exists($js) ? filemtime($js) : 0));?>'></script>
+	<script type='text/javascript' <?php print plugin_stream_csp_nonce();?>>
+	initStreamDeviceDetails();
+
+	$(function() {
+		// After Cacti binds its row selection, keep it to the checkbox cell
+		setTimeout(function() {
+			$('.streamDeviceOpen').closest('tr.selectable').off('click').on('click', function(event) {
+				if ($(event.target).closest('td.checkbox').length) {
+					selectUpdateRow(event, $(this));
+				}
+			});
+		}, 0);
+	});
+	</script>
+	<?php
 }

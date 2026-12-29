@@ -23,6 +23,19 @@ beforeAll(function () {
 	require_once __DIR__ . '/../../includes/gnmi.php';
 });
 
+// Cacti's Device states, which a unit process does not load
+foreach (array('HOST_UNKNOWN' => 0, 'HOST_DOWN' => 1, 'HOST_RECOVERING' => 2, 'HOST_UP' => 3) as $name => $value) {
+	if (!defined($name)) {
+		define($name, $value);
+	}
+}
+
+if (!function_exists('number_format_i18n')) {
+	function number_format_i18n($number, $decimals = 0) {
+		return number_format((float) $number, (int) $decimals);
+	}
+}
+
 beforeEach(function () {
 	stream_test_reset_db();
 	unset($_SERVER['HTTP_AUTHORIZATION']);
@@ -360,4 +373,38 @@ it('stores gateway data under the gNMI Gateway provider, whose receiver needs no
 		->and(stream_receiver_auth_problem($telegraf))->not->toBe('')
 		// Its missing key is no way in: only API Keys admit gateways then
 		->and(stream_gnmi_authorize($gnmi, ''))->toBeNull();
+});
+
+it('details an Interface Device: its gateway, subscribed paths with their metrics, and its Cacti Device', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_targets AS t\s+LEFT JOIN stream_gnmi_gateways AS g/', function ($sql, $params) {
+			return $params[0] == 1 ? array('id' => 1, 'gateway_id' => 7, 'gateway_name' => 'vmhost7', 'gateway_online' => '0', 'gateway_enabled' => 'on',
+				'name' => 'srl1', 'address' => '192.0.2.7', 'port' => 57400, 'username' => 'admin', 'password' => 'rsa-oaep:x', 'tls' => 'tls_skip_verify',
+				'encoding' => 'proto', 'mode' => 'sample', 'sample_interval' => 60, 'origin' => '', 'enabled' => 'on', 'status' => 'streaming',
+				'status_message' => '', 'updates' => 12, 'last_update' => '2026-12-28 18:50:05') : array();
+		}),
+		array('/FROM stream_metrics_last AS ml/', array(array('class' => 'cpu', 'metrics' => 49))),
+		array('/FROM stream_gnmi_target_classes\s+WHERE target_id = \?/', array(
+			array('class' => 'cpu', 'path' => 'openconfig-system:/system/cpus/cpu/state', 'custom' => 0),
+			array('class' => 'queues', 'path' => '/qos/queues', 'custom' => 1),
+		)),
+		array('/FROM stream_hosts AS sh/', array('id' => 132, 'description' => 'srl1', 'hostname' => 'srl1', 'status' => 3, 'disabled' => '')),
+	);
+
+	$details = stream_gnmi_device_details(1, '/cacti/');
+	$titles  = array_column($details['sections'], 'title');
+	$paths   = $details['sections'][1];
+	$general = array_column($details['sections'][0]['items'], 1, 0);
+
+	expect($details['title'])->toBe('srl1')
+		->and($titles)->toBe(array('General', 'Subscribed Paths', 'Cacti Device', 'Actions'))
+		->and($general['Gateway'])->toBe('vmhost7 (Offline)')
+		->and($general['Password'])->toBe('Set, sealed to the gateway')
+		->and($paths['rows'][0][0]['href'])->toContain('class=cpu')
+		->and($paths['rows'][0][3])->toBe('49')
+		->and($paths['rows'][1][0]['href'])->toBe('')
+		->and($paths['rows'][1][2])->toBe('Additional Path')
+		->and(array_column($details['sections'][3]['items'], 'href'))->toContain('/cacti/host.php?header=false&action=edit&id=132');
+
+	expect(stream_gnmi_device_details(2))->toHaveKey('error');
 });

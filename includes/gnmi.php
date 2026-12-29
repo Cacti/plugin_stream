@@ -1051,3 +1051,136 @@ function stream_gnmi_gateways_enable(array $ids, bool $enabled): void {
 			array($enabled ? 'on' : '', $id));
 	}
 }
+
+/**
+ * The details flyout of an Interface Device, as the JSON sections the
+ * shared Stream flyout renders as text: the device and its gateway, the
+ * paths it is subscribed to, and the Cacti Device its data is stored on.
+ *
+ * @param int    $id       The Interface Device.
+ * @param string $url_path Cacti's URL path, for links outside the plugin.
+ *
+ * @return array title, subtitle and sections, or error.
+ */
+function stream_gnmi_device_details(int $id, string $url_path = '/'): array {
+	$t = db_fetch_row_prepared('SELECT t.*, g.name AS gateway_name, g.enabled AS gateway_enabled, ' . stream_gnmi_online_sql('g') . ' AS gateway_online
+		FROM stream_gnmi_targets AS t
+		LEFT JOIN stream_gnmi_gateways AS g
+		ON g.id = t.gateway_id
+		WHERE t.id = ?',
+		array($id));
+
+	if (!is_array($t) || !cacti_sizeof($t)) {
+		return array('error' => __('The Interface Device no longer exists.', 'stream'));
+	}
+
+	$statuses  = stream_gnmi_statuses();
+	$tls       = stream_gnmi_tls_modes();
+	$encodings = stream_gnmi_encodings();
+	$modes     = stream_gnmi_modes();
+	$intervals = stream_gnmi_sample_intervals();
+	$gateway   = (string) $t['gateway_name'];
+
+	if ($gateway !== '' && empty($t['gateway_online'])) {
+		$gateway .= ' (' . __('Offline', 'stream') . ')';
+	}
+
+	$general = array(
+		array(__('Name', 'stream'), (string) $t['name']),
+		array(__('Gateway', 'stream'), $gateway),
+		array(__('Address', 'stream'), $t['address'] . ':' . $t['port']),
+		array(__('User Name', 'stream'), (string) $t['username']),
+		array(__('Password', 'stream'), (string) $t['password'] !== '' ? __('Set, sealed to the gateway', 'stream') : __('Not Set', 'stream')),
+		array(__('Transport Security', 'stream'), $tls[$t['tls']] ?? (string) $t['tls']),
+		array(__('Encoding', 'stream'), $encodings[$t['encoding']] ?? (string) $t['encoding']),
+		array(__('Mode', 'stream'), $modes[$t['mode']] ?? (string) $t['mode']),
+		array(__('Sample Interval', 'stream'), $intervals[$t['sample_interval']] ?? $t['sample_interval'] . 's'),
+		array(__('Origin', 'stream'), (string) $t['origin']),
+		array(__('Enabled', 'stream'), $t['enabled'] == 'on' ? __('Yes', 'stream') : __('No', 'stream')),
+		array(__('Status', 'stream'), ($statuses[$t['status']] ?? (string) $t['status']) . ($t['status_message'] != '' ? ' - ' . $t['status_message'] : '')),
+		array(__('Updates', 'stream'), number_format_i18n((float) $t['updates'])),
+		array(__('Last Update', 'stream'), (string) $t['last_update']),
+	);
+
+	$sections = array(array('title' => __('General', 'stream'), 'kind' => 'dl', 'items' => $general));
+
+	// The metrics received of each class, from the sender's latest values
+	$metrics = array_column(db_fetch_assoc_prepared('SELECT ml.class, COUNT(*) AS metrics
+		FROM stream_metrics_last AS ml
+		INNER JOIN stream_providers AS sp
+		ON sp.id = ml.provider_id
+		WHERE ml.host = ?
+		AND sp.provider = "openconfig_gnmi"
+		GROUP BY ml.class',
+		array($t['name'])) ?: array(), 'metrics', 'class');
+
+	$base = 'stream_metrics.php?header=false&reset=true&host=' . urlencode((string) $t['name']) . '&receiver=-1&field=-1&provider=-1&template=all&filter=&class=';
+	$rows = array();
+
+	foreach (db_fetch_assoc_prepared('SELECT class, path, custom
+		FROM stream_gnmi_target_classes
+		WHERE target_id = ?
+		ORDER BY class',
+		array($id)) ?: array() as $c) {
+		$count  = (int) ($metrics[$c['class']] ?? 0);
+		$rows[] = array(
+			array('text' => (string) $c['class'], 'href' => $count > 0 ? $base . urlencode((string) $c['class']) : ''),
+			(string) $c['path'],
+			$c['custom'] ? __('Additional Path', 'stream') : __('Catalogue', 'stream'),
+			number_format_i18n($count),
+		);
+	}
+
+	$sections[] = array(
+		'title'   => __('Subscribed Paths', 'stream'),
+		'kind'    => 'table',
+		'headers' => array(__('Class', 'stream'), __('Path', 'stream'), __('From', 'stream'), __('Metrics', 'stream')),
+		'rows'    => $rows,
+		'empty'   => __('No paths are subscribed to.  Edit the device to choose its classes.', 'stream'),
+	);
+
+	$host = db_fetch_row_prepared('SELECT h.id, h.description, h.hostname, h.status, h.disabled
+		FROM stream_hosts AS sh
+		INNER JOIN stream_providers AS sp
+		ON sp.id = sh.provider_id
+		INNER JOIN host AS h
+		ON h.id = sh.host_id
+		WHERE sh.host = ?
+		AND sp.provider = "openconfig_gnmi"
+		LIMIT 1',
+		array($t['name']));
+
+	$host = is_array($host) ? $host : array();
+
+	if (cacti_sizeof($host)) {
+		$sections[] = array('title' => __('Cacti Device', 'stream'), 'kind' => 'dl', 'items' => array(
+			array(__('Device', 'stream'), (string) $host['description']),
+			array(__('Device ID', 'stream'), (string) $host['id']),
+			array(__('Status', 'stream'), $host['disabled'] == 'on' ? __('Disabled', 'stream') : (array(HOST_UNKNOWN => __('Unknown', 'stream'), HOST_DOWN => __('Down', 'stream'), HOST_RECOVERING => __('Recovering', 'stream'), HOST_UP => __('Up', 'stream'))[(int) $host['status']] ?? '')),
+		));
+	} else {
+		$sections[] = array('title' => __('Cacti Device', 'stream'), 'kind' => 'dl', 'items' => array(array(__('Device', 'stream'), __('None yet: Device Automation creates it when data arrives', 'stream'))));
+	}
+
+	$actions = array(
+		array('label' => __('Edit Interface Device', 'stream'), 'href' => 'stream_gnmi_devices.php?header=false&action=edit&id=' . $id),
+		array('label' => __('Interface Gateway', 'stream'), 'href' => 'stream_gnmi_gateways.php?header=false&action=edit&id=' . (int) $t['gateway_id']),
+	);
+
+	if (cacti_sizeof($metrics)) {
+		$actions[] = array('label' => __('Device Metrics', 'stream'), 'href' => 'stream_metrics.php?header=false&reset=true&host=' . urlencode((string) $t['name']) . '&receiver=-1&class=-1&field=-1&provider=-1&template=all&filter=');
+	}
+
+	if (cacti_sizeof($host)) {
+		$actions[] = array('label' => __('Data Sources', 'stream'), 'href' => 'stream_data_sources.php?header=false&reset=true&host_id=' . (int) $host['id'] . '&state=all&age=any&filter=');
+		$actions[] = array('label' => __('Edit Device', 'stream'), 'href' => $url_path . 'host.php?header=false&action=edit&id=' . (int) $host['id']);
+	}
+
+	$sections[] = array('title' => __('Actions', 'stream'), 'kind' => 'actions', 'items' => $actions);
+
+	return array(
+		'title'    => (string) $t['name'],
+		'subtitle' => implode(' · ', array_filter(array($t['address'] . ':' . $t['port'], (string) $t['gateway_name'], $statuses[$t['status']] ?? ''))),
+		'sections' => $sections,
+	);
+}
