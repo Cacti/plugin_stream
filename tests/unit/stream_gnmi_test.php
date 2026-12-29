@@ -377,14 +377,19 @@ it('joins the registration a gateway made through the database with the gateway 
 
 	unset($GLOBALS['__test_db_affected_rows']);
 
-	// Not without proof of the private key
-	stream_test_reset_db();
-	$by_key  = array($added);
-	$by_uuid = array($database);
-	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+	// Not without proof of the private key once an administrator gave it a device; version 1.9 sends none
+	foreach (array(1 => 403, 0 => 200) as $devices => $status) {
+		stream_test_reset_db();
+		$by_key  = array($added);
+		$by_uuid = array($database, $saved);
+		stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+		$GLOBALS['__test_db_routes'][] = array('/SELECT COUNT\(\*\)\s+FROM stream_gnmi_targets\s+WHERE gateway_id = \?/', function ($sql, $params) use ($devices) {
+			return $params === array(8) ? $devices : 99;
+		});
 
-	expect(stream_gnmi_register(array('proof' => '') + $payload, 4, '192.0.2.10')['status'])->toBe(403)
-		->and(stream_gnmi_test_writes('/UPDATE|INSERT|DELETE/'))->toBe(array());
+		expect(stream_gnmi_register(array('proof' => '') + $payload, 4, '192.0.2.10')['status'])->toBe($status)
+			->and(stream_gnmi_test_writes('/UPDATE|INSERT|DELETE/'))->toHaveCount($status === 200 ? 3 : 0);
+	}
 
 	// Not with another public key, nor one that has an API Key of its own, nor while the key's gateway is Online
 	foreach (array(

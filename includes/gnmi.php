@@ -944,7 +944,11 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 					return array('status' => 409, 'error' => 'this gateway UUID belongs to another gNMI Gateway');
 				}
 
-				if (!stream_gnmi_key_proven($uuid, $public_key, $payload['proof'] ?? null, $api_key_id)) {
+				// Version 1.9 sends no proof; without a device there is no password to give, and the row is not kept
+				if (!stream_gnmi_key_proven($uuid, $public_key, $payload['proof'] ?? null, $api_key_id) && (int) db_fetch_cell_prepared('SELECT COUNT(*)
+					FROM stream_gnmi_targets
+					WHERE gateway_id = ?',
+					array($by_uuid['id'])) !== 0) {
 					return stream_gnmi_key_unproven();
 				}
 

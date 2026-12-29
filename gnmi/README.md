@@ -167,8 +167,8 @@ to, with any device added to it meanwhile.
 
 To take that place the gateway signs the registration with its private key, so
 its UUID and public key, which others with database credentials can read, are
-not enough. A gateway of version 1.9 does not sign, and one with
-`CONTROL_MODE=database` that has not delivered metrics yet has no API Key in
+not enough once it has a device. A gateway of version 1.9 does not sign, and one
+with `CONTROL_MODE=database` that has not delivered metrics yet has no API Key in
 Cacti either. Update it, or use **Rotate Key** on its page and put the new key
 in its `.env`.
 
