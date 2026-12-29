@@ -2887,7 +2887,7 @@ msgid "The user the gateway logs in to the device with, when it has no credentia
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "Kept encrypted in Cacti, and given only to the device's gateway: over HTTPS, or sealed to the gateway's own key otherwise.  A device moved to another gateway, or a rebuilt gateway, needs no password entered again.  Leave it blank to keep the stored password, or Clear it."
+msgid "Kept encrypted in Cacti, and given only to the device's gateway, always sealed to the gateway's own key.  A device moved to another gateway, or a rebuilt gateway, needs no password entered again.  Leave it blank to keep the stored password, or Clear it."
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -3025,7 +3025,7 @@ msgid "Put these lines in the .env of the gateway's Docker Compose directory, th
 msgstr ""
 
 #: stream_gnmi_gateways.php
-msgid "Cacti was reached over plain HTTP, so device passwords are given to the gateway sealed to its own key.  Use HTTPS where you can."
+msgid "Cacti was reached over plain HTTP, which does not protect the gateway's API Key.  Device passwords are always sealed to the gateway's own key.  Use HTTPS where you can."
 msgstr ""
 
 #: stream_gnmi_gateways.php
