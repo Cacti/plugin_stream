@@ -642,33 +642,35 @@ function stream_gnmi_gateway_status(array $gateway, array $payload): array {
  * @return bool True when it was deleted.
  */
 function stream_gnmi_target_delete(int $target_id, int $gateway_id = 0, bool $only_remove = false): bool {
-	$sql_where  = 'WHERE id = ?';
+	$sql_where  = 'WHERE t.id = ?';
 	$sql_params = array($target_id);
 
 	if ($gateway_id > 0) {
-		$sql_where   .= ' AND gateway_id = ?';
+		$sql_where   .= ' AND t.gateway_id = ?';
 		$sql_params[] = $gateway_id;
 	}
 
 	if ($only_remove) {
-		$sql_where .= ' AND desired_state = "remove"';
+		$sql_where .= ' AND t.desired_state = "remove"';
 	}
 
-	$gateway = db_fetch_cell_prepared("SELECT gateway_id FROM stream_gnmi_targets $sql_where", $sql_params);
+	$gateway = db_fetch_cell_prepared("SELECT t.gateway_id FROM stream_gnmi_targets AS t $sql_where", $sql_params);
 
 	if ($gateway === false || $gateway === null || $gateway === '') {
 		return false;
 	}
 
-	db_execute_prepared('DELETE FROM stream_gnmi_target_classes
-		WHERE target_id = ?',
-		array($target_id));
-
-	db_execute_prepared("DELETE FROM stream_gnmi_targets $sql_where", $sql_params);
+	// One statement checks the state and deletes the device with its classes, so a device put back meanwhile keeps both
+	db_execute_prepared("DELETE t, tc
+		FROM stream_gnmi_targets AS t
+		LEFT JOIN stream_gnmi_target_classes AS tc
+		ON tc.target_id = t.id
+		$sql_where",
+		$sql_params);
 
 	stream_cache_delete('gnmi_sources', (string) (int) $gateway);
 
-	return true;
+	return db_affected_rows() > 0;
 }
 
 /**
@@ -804,7 +806,10 @@ function stream_gnmi_gateway_sources(int $gateway_id): array {
 /**
  * Keeps the metrics of a batch whose source is one of the gateway's devices,
  * adding the tags set on the device and its gateway.  A tag the metric
- * carries itself, such as an interface name, is kept.
+ * carries itself, such as an interface name, is kept.  Only a metric with
+ * the path or subscription tag a gateway sets is stored on its source, so
+ * one without is dropped rather than stored on the device its host or
+ * agent_host tag names.
  *
  * @param array $metrics The decoded Telegraf metrics.
  * @param array $sources The gateway's device names => their tags.
@@ -818,7 +823,9 @@ function stream_gnmi_filter_metrics(array $metrics, array $sources): array {
 	foreach ($metrics as $metric) {
 		$source = is_array($metric) && is_array($metric['tags'] ?? null) ? (string) ($metric['tags']['source'] ?? '') : '';
 
-		if ($source !== '' && isset($sources[$source])) {
+		$routed = is_array($metric) && (isset($metric['tags']['path']) || isset($metric['tags']['subscription']));
+
+		if ($source !== '' && $routed && isset($sources[$source])) {
 			if (is_array($sources[$source]) && cacti_sizeof($sources[$source])) {
 				$metric['tags'] += $sources[$source];
 			}

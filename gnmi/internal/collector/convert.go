@@ -13,12 +13,15 @@ import (
 	"github.com/Cacti/plugin_stream/gnmi/internal/metric"
 )
 
-// subscription is a class and the element names of its path, which the
-// paths of updates are matched against.
+// subscription is a class and the element names and keys of its path,
+// which the paths of updates are matched against.  A key of "*", as in
+// interface[name=*], matches any value.
 type subscription struct {
 	class   string
 	tagPath string
 	names   []string
+	keys    []map[string]string
+	keyed   int
 }
 
 // Converter turns gNMI notifications of one device into Telegraf metrics,
@@ -49,19 +52,39 @@ func NewConverter(source string, classes []Class) (*Converter, error) {
 			tagPath = module + ":" + rest
 		}
 
-		c.subs = append(c.subs, subscription{class: cl.Class, tagPath: tagPath, names: elemNames(p.Elem)})
+		sub := subscription{class: cl.Class, tagPath: tagPath, names: elemNames(p.Elem)}
+
+		for _, e := range p.Elem {
+			keys := map[string]string{}
+
+			for k, v := range e.GetKey() {
+				if v != "*" {
+					keys[k] = v
+					sub.keyed++
+				}
+			}
+
+			sub.keys = append(sub.keys, keys)
+		}
+
+		c.subs = append(c.subs, sub)
 	}
 
-	// The longest path first, so a class nested in another is found first
+	// The longest path first, so a class nested in another is found first, then the one selecting more keys
 	sort.SliceStable(c.subs, func(i, j int) bool {
-		return len(c.subs[i].names) > len(c.subs[j].names)
+		if len(c.subs[i].names) != len(c.subs[j].names) {
+			return len(c.subs[i].names) > len(c.subs[j].names)
+		}
+
+		return c.subs[i].keyed > c.subs[j].keyed
 	})
 
 	return c, nil
 }
 
-// match finds the subscription a path belongs to.
-func (c *Converter) match(names []string) (subscription, bool) {
+// match finds the subscription a path belongs to: its element names, and
+// the key values its path selects.
+func (c *Converter) match(names []string, elems []*gpb.PathElem) (subscription, bool) {
 	for _, s := range c.subs {
 		if len(names) < len(s.names) {
 			continue
@@ -73,6 +96,18 @@ func (c *Converter) match(names []string) (subscription, bool) {
 			if names[i] != n {
 				ok = false
 
+				break
+			}
+
+			for k, v := range s.keys[i] {
+				if elems[i].GetKey()[k] != v {
+					ok = false
+
+					break
+				}
+			}
+
+			if !ok {
 				break
 			}
 		}
@@ -100,7 +135,7 @@ func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric 
 		elems := append(append([]*gpb.PathElem{}, prefix...), u.GetPath().GetElem()...)
 		names := elemNames(elems)
 
-		sub, ok := c.match(names)
+		sub, ok := c.match(names, elems)
 		if !ok {
 			continue
 		}
@@ -138,12 +173,14 @@ func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric 
 		prefix := strings.Join(parts, "/")
 		field := prefix
 
-		if field == "" {
+		// A root subscription's update may have no path at all; only a container's members can be named then
+		if field == "" && len(names) > 0 {
 			field = normalize(names[len(names)-1])
 		}
 
 		fields := map[string]interface{}{}
 		addValue(fields, field, prefix, u.GetVal())
+		delete(fields, "")
 
 		if len(fields) == 0 {
 			continue

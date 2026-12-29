@@ -200,10 +200,12 @@ it('gives a gateway only its devices, stopped when it or they are disabled', fun
 
 it('records device status and deletes only devices being Removed when a gateway confirms', function () {
 	$GLOBALS['__test_db_routes'] = array(
-		array('/SELECT gateway_id FROM stream_gnmi_targets WHERE id = \? AND gateway_id = \? AND desired_state = "remove"/', function ($sql, $params) {
+		array('/SELECT t\.gateway_id FROM stream_gnmi_targets AS t WHERE t\.id = \? AND t\.gateway_id = \? AND t\.desired_state = "remove"/', function ($sql, $params) {
 			return $params[0] == 3 ? '7' : false;
 		}),
 	);
+
+	$GLOBALS['__test_db_affected_rows'] = 1;
 
 	$result = stream_gnmi_gateway_status(array('id' => 7, 'name' => 'edge'), array(
 		'backlog' => 12,
@@ -220,20 +222,22 @@ it('records device status and deletes only devices being Removed when a gateway 
 	expect($result)->toBe(array('updated' => 1, 'removed' => 1))
 		->and(stream_gnmi_test_writes('/SET backlog = \?/')[0])->toBe(array(12, 'Delivering metrics: refused', 7))
 		->and(stream_gnmi_test_writes('/SET status_changed = IF/')[0])->toBe(array('streaming', 'streaming', '', 1700000000, 1700000000, 42, 1, 7))
-		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_target_classes/'))->toBe(array(array(3)))
-		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_targets/'))->toBe(array(array(3, 7)));
+		->and(stream_gnmi_test_writes('/DELETE t, tc\s+FROM stream_gnmi_targets AS t\s+LEFT JOIN stream_gnmi_target_classes AS tc[\s\S]*t\.desired_state = "remove"/'))->toBe(array(array(3, 7)));
 });
 
 it('stores only metrics of the gateway\'s own devices, and none from a disabled gateway', function () {
 	list($kept, $dropped) = stream_gnmi_filter_metrics(array(
-		array('name' => 'cpu', 'tags' => array('source' => 'r1'), 'fields' => array('x' => 1)),
-		array('name' => 'cpu', 'tags' => array('source' => 'someone-else'), 'fields' => array('x' => 1)),
+		array('name' => 'cpu', 'tags' => array('source' => 'r1', 'path' => '/system'), 'fields' => array('x' => 1)),
+		array('name' => 'cpu', 'tags' => array('source' => 'someone-else', 'path' => '/system'), 'fields' => array('x' => 1)),
+		// Without the path a gateway sets, Telegraf would store it on the device agent_host names
+		array('name' => 'cpu', 'tags' => array('source' => 'r1', 'agent_host' => 'victim'), 'fields' => array('x' => 1)),
 		array('name' => 'cpu', 'fields' => array('x' => 1)),
 		'junk',
 	), array('r1' => array()));
 
 	expect(cacti_sizeof($kept))->toBe(1)
-		->and($dropped)->toBe(3);
+		->and($kept[0]['tags']['path'])->toBe('/system')
+		->and($dropped)->toBe(4);
 
 	$receiver = array('id' => 1, 'provider_id' => 1);
 
@@ -316,12 +320,14 @@ it('has a device\'s gateway stop it before it is deleted, unless the gateway is 
 				3 => array('id' => null, 'enabled' => null),
 			)[$params[0]] ?? array();
 		}),
-		array('/SELECT gateway_id FROM stream_gnmi_targets WHERE id = \?$/', '8'),
+		array('/SELECT t\.gateway_id FROM stream_gnmi_targets AS t WHERE t\.id = \?$/', '8'),
 	);
+
+	$GLOBALS['__test_db_affected_rows'] = 1;
 
 	expect(stream_gnmi_targets_remove(array(1, 2, 3, 4)))->toBe(array(1, 2))
 		->and(stream_gnmi_test_writes('/SET desired_state = "remove", status = "removing"/'))->toBe(array(array(1)))
-		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_targets WHERE id = \?$/'))->toBe(array(array(2), array(3)));
+		->and(stream_gnmi_test_writes('/DELETE t, tc[\s\S]*WHERE t\.id = \?$/'))->toBe(array(array(2), array(3)));
 
 	stream_test_reset_db();
 
@@ -435,8 +441,8 @@ it('adds the tags of a device and its gateway to its values, keeping the tags a 
 	));
 
 	list($kept) = stream_gnmi_filter_metrics(array(
-		array('name' => 'cpu', 'tags' => array('source' => 'r1', 'location' => 'slot 1'), 'fields' => array('x' => 1)),
+		array('name' => 'cpu', 'tags' => array('source' => 'r1', 'path' => '/system', 'location' => 'slot 1'), 'fields' => array('x' => 1)),
 	), $sources);
 
-	expect($kept[0]['tags'])->toBe(array('source' => 'r1', 'location' => 'slot 1', 'site' => 'NYC1', 'region' => 'east'));
+	expect($kept[0]['tags'])->toBe(array('source' => 'r1', 'path' => '/system', 'location' => 'slot 1', 'site' => 'NYC1', 'region' => 'east'));
 });

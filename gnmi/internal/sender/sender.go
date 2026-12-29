@@ -116,14 +116,18 @@ func (s *Sender) Stats() Stats {
 	return s.stats
 }
 
-// Run reads metrics until in is closed or ctx ends, then sends or caches
-// what remains.
+// Run reads metrics until in is closed, then sends or caches what remains.
+// Once ctx ends, as at shutdown, a send in progress is cancelled and its
+// batch cached, and later batches are cached rather than sent, while the
+// metrics still arriving are read until in is closed.
 func (s *Sender) Run(ctx context.Context, in <-chan metric.Metric) {
 	flush := time.NewTicker(s.opts.FlushInterval)
 	defer flush.Stop()
 
 	retry := time.NewTimer(0)
 	defer retry.Stop()
+
+	done := ctx.Done()
 
 	for {
 		select {
@@ -147,10 +151,9 @@ func (s *Sender) Run(ctx context.Context, in <-chan metric.Metric) {
 			} else {
 				retry.Reset(s.opts.RetryInterval)
 			}
-		case <-ctx.Done():
-			s.shutdown()
-
-			return
+		case <-done:
+			// Stop waiting for the end of ctx; the input is read until it is closed
+			done = nil
 		}
 	}
 }
@@ -225,7 +228,7 @@ func (s *Sender) flush(ctx context.Context) {
 		return
 	}
 
-	if s.backlog(ctx) > 0 {
+	if pending, known := s.backlog(ctx); pending > 0 || !known {
 		s.cache(ctx, body, n)
 		s.drain(ctx)
 		s.updateBacklog(ctx)
@@ -257,8 +260,10 @@ func (s *Sender) flush(ctx context.Context) {
 }
 
 // cache stores a batch in the local database, or in memory when that fails.
+// While batches are held in memory, new ones queue behind them there, so
+// moving them to the local database later keeps them in time order.
 func (s *Sender) cache(ctx context.Context, body []byte, n int) {
-	if s.primary != nil {
+	if held, _ := s.fallback.Count(ctx); s.primary != nil && held == 0 {
 		err := s.store(s.primary, body, n)
 		if err == nil {
 			s.count(func(st *Stats) { st.Cached += uint64(n) })
@@ -273,45 +278,53 @@ func (s *Sender) cache(ctx context.Context, body []byte, n int) {
 	s.count(func(st *Stats) { st.Cached += uint64(n) })
 }
 
-// oldest returns the oldest cached batch of either cache.
-func (s *Sender) oldest(ctx context.Context) (*store.Batch, store.Cache) {
+// oldest returns the oldest cached batch of either cache.  An error means
+// the local database cannot be read, so which batch is oldest is unknown.
+func (s *Sender) oldest(ctx context.Context) (*store.Batch, store.Cache, error) {
 	var pb *store.Batch
 
 	if s.primary != nil {
 		b, err := s.primary.Oldest(ctx)
 		if err != nil {
-			s.opts.Logger.Warn("cannot read the local cache", "error", err)
-		} else {
-			pb = b
+			return nil, nil, err
 		}
+
+		pb = b
 	}
 
 	mb, _ := s.fallback.Oldest(ctx)
 
 	switch {
 	case pb == nil && mb == nil:
-		return nil, nil
+		return nil, nil, nil
 	case pb == nil:
-		return mb, s.fallback
+		return mb, s.fallback, nil
 	case mb == nil:
-		return pb, s.primary
+		return pb, s.primary, nil
 	case mb.Created.Before(pb.Created):
-		return mb, s.fallback
+		return mb, s.fallback, nil
 	}
 
-	return pb, s.primary
+	return pb, s.primary, nil
 }
 
 // drain sends cached batches, oldest first, until one fails or a round's
 // worth are sent.  It reports whether more remain to be sent now.
 func (s *Sender) drain(ctx context.Context) bool {
 	for i := 0; i < s.opts.DrainPerRound; i++ {
-		b, from := s.oldest(ctx)
+		b, from, err := s.oldest(ctx)
+		if err != nil {
+			// Delivery waits for the local database, so a batch it holds is not sent after newer ones
+			s.opts.Logger.Warn("cannot read the local cache; delivery waits for it", "error", err)
+
+			return false
+		}
+
 		if b == nil {
 			return false
 		}
 
-		err := s.poster.Post(ctx, b.Payload)
+		err = s.poster.Post(ctx, b.Payload)
 
 		if err != nil && !isDrop(err) {
 			s.count(func(st *Stats) { st.LastError = err.Error() })
@@ -354,22 +367,31 @@ func (s *Sender) trim(ctx context.Context) {
 	}
 }
 
-// backlog counts the cached batches.
-func (s *Sender) backlog(ctx context.Context) int {
-	n, _ := s.fallback.Count(ctx)
+// backlog counts the cached batches.  Known is false when the local
+// database cannot be counted, which may hold older batches, so new ones
+// must queue behind it.
+func (s *Sender) backlog(ctx context.Context) (n int, known bool) {
+	n, _ = s.fallback.Count(ctx)
 
 	if s.primary != nil {
-		if p, err := s.primary.Count(ctx); err == nil {
-			n += p
+		p, err := s.primary.Count(ctx)
+		if err != nil {
+			return n, false
 		}
+
+		n += p
 	}
 
-	return n
+	return n, true
 }
 
 func (s *Sender) updateBacklog(ctx context.Context) {
-	n := s.backlog(ctx)
-	s.count(func(st *Stats) { st.Backlog = n })
+	n, known := s.backlog(ctx)
+
+	// An unknown backlog keeps the last count of the local database
+	if known {
+		s.count(func(st *Stats) { st.Backlog = n })
+	}
 }
 
 func (s *Sender) count(update func(*Stats)) {

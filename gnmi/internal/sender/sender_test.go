@@ -114,20 +114,54 @@ func TestSenderCachesWhileCactiIsDownAndDeliversInOrder(t *testing.T) {
 	}
 }
 
-// brokenCache fails like a local database that went away.
-type brokenCache struct{ store.Memory }
-
-func (b *brokenCache) Push(context.Context, []byte, int) error { return errors.New("database gone") }
-
-func (b *brokenCache) Count(context.Context) (int, error) { return 0, errors.New("database gone") }
-
-func (b *brokenCache) Oldest(context.Context) (*store.Batch, error) {
-	return nil, errors.New("database gone")
+// brokenCache fails like a local database that went away, until healed.
+type brokenCache struct {
+	*store.Memory
+	mu     sync.Mutex
+	healed bool
 }
 
-func TestSenderKeepsBatchesInMemoryWhenTheLocalDatabaseFails(t *testing.T) {
+func (b *brokenCache) ok() bool {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+
+	return b.healed
+}
+
+func (b *brokenCache) heal() {
+	b.mu.Lock()
+	b.healed = true
+	b.mu.Unlock()
+}
+
+func (b *brokenCache) Push(ctx context.Context, body []byte, n int) error {
+	if !b.ok() {
+		return errors.New("database gone")
+	}
+
+	return b.Memory.Push(ctx, body, n)
+}
+
+func (b *brokenCache) Count(ctx context.Context) (int, error) {
+	if !b.ok() {
+		return 0, errors.New("database gone")
+	}
+
+	return b.Memory.Count(ctx)
+}
+
+func (b *brokenCache) Oldest(ctx context.Context) (*store.Batch, error) {
+	if !b.ok() {
+		return nil, errors.New("database gone")
+	}
+
+	return b.Memory.Oldest(ctx)
+}
+
+func TestSenderKeepsBatchesInMemoryAndWaitsForAnUnreadableLocalDatabase(t *testing.T) {
 	cacti := &fakeCacti{down: true}
-	s := New(cacti, &brokenCache{}, Options{BatchSize: 1, FlushInterval: time.Hour, RetryInterval: time.Hour})
+	db := &brokenCache{Memory: store.NewMemory(0)}
+	s := New(cacti, db, Options{BatchSize: 1, FlushInterval: time.Hour, RetryInterval: time.Hour})
 	ctx := context.Background()
 
 	s.add(ctx, m(1))
@@ -136,14 +170,70 @@ func TestSenderKeepsBatchesInMemoryWhenTheLocalDatabaseFails(t *testing.T) {
 		t.Fatalf("memory holds %d batches, want 1", n)
 	}
 
+	// The local database may hold older batches, so nothing is sent, and a new batch queues, while it cannot be read
 	cacti.set(false)
+	s.add(ctx, m(2))
 
-	if more := s.drain(ctx); more {
-		t.Fatal("nothing more should remain")
+	if more := s.drain(ctx); more || len(cacti.timestamps()) != 0 {
+		t.Fatalf("delivered %v while the local database was unreadable", cacti.timestamps())
 	}
 
-	if got := cacti.timestamps(); len(got) != 1 || got[0] != 1 {
-		t.Fatalf("delivered %v", got)
+	db.heal()
+
+	// Batches held in memory keep new ones behind them there, even once the local database is back
+	s.add(ctx, m(3))
+
+	if n, _ := db.Memory.Count(ctx); n != 0 {
+		t.Fatalf("the local database holds %d batches, want 0", n)
+	}
+
+	s.drain(ctx)
+
+	got := cacti.timestamps()
+	if len(got) != 3 || got[0] != 1 || got[1] != 2 || got[2] != 3 {
+		t.Fatalf("delivered %v, want [1 2 3]", got)
+	}
+}
+
+// hungCacti blocks every post until its context ends.
+type hungCacti struct{ posts chan struct{} }
+
+func (h *hungCacti) Post(ctx context.Context, _ []byte) error {
+	h.posts <- struct{}{}
+	<-ctx.Done()
+
+	return ctx.Err()
+}
+
+func TestRunCancelsAHungSendAtShutdownAndCachesWhatArrivesAfter(t *testing.T) {
+	cacti := &hungCacti{posts: make(chan struct{}, 10)}
+	db := store.NewMemory(0)
+	s := New(cacti, db, Options{BatchSize: 1, FlushInterval: time.Hour, RetryInterval: time.Hour, ShutdownTimeout: 50 * time.Millisecond})
+	ctx, cancel := context.WithCancel(context.Background())
+	in := make(chan metric.Metric)
+	done := make(chan struct{})
+
+	go func() {
+		s.Run(ctx, in)
+		close(done)
+	}()
+
+	in <- m(1)
+	<-cacti.posts
+	cancel()
+
+	// The sender keeps reading after ctx ends, caching rather than waiting on Cacti
+	in <- m(2)
+	close(in)
+
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the sender did not stop")
+	}
+
+	if n, _ := db.Count(context.Background()); n != 2 {
+		t.Fatalf("cached %d batches, want 2", n)
 	}
 }
 

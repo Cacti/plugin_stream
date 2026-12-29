@@ -89,8 +89,9 @@ func Run(ctx context.Context, cfg config.Config, version string, log *slog.Logge
 	go func() {
 		defer close(senderDone)
 
-		// The sender stops once the channel is closed, after the subscriptions, so nothing received is lost
-		g.sender.Run(context.Background(), metrics)
+		// The sender stops once the channel is closed, after the subscriptions, so nothing received is lost;
+		// the end of ctx cancels a send in progress, so a hung Cacti cannot outlast the container's stop timeout
+		g.sender.Run(ctx, metrics)
 	}()
 
 	roots, err := certPool(cfg.GNMICAFile)

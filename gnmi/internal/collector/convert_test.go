@@ -159,3 +159,55 @@ func TestSubscribeRequest(t *testing.T) {
 		t.Fatal("a device without classes must not subscribe")
 	}
 }
+
+func TestConvertTellsKeyedSubscriptionsApart(t *testing.T) {
+	c, err := NewConverter("r1", []Class{
+		{Class: "uplink", Path: "/interfaces/interface[name=eth1]/state/counters"},
+		{Class: "downlink", Path: "/interfaces/interface[name=eth2]/state/counters"},
+		{Class: "ifcounters", Path: "/interfaces/interface[name=*]/state/counters"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	classOf := func(name string) string {
+		out := c.Convert(&gpb.Notification{Update: []*gpb.Update{{
+			Path: &gpb.Path{Elem: []*gpb.PathElem{{Name: "interfaces"}, {Name: "interface", Key: map[string]string{"name": name}}, {Name: "state"}, {Name: "counters"}, {Name: "in-octets"}}},
+			Val:  &gpb.TypedValue{Value: &gpb.TypedValue_UintVal{UintVal: 1}},
+		}}}, time.Unix(1, 0))
+
+		if len(out) != 1 {
+			return ""
+		}
+
+		return out[0].Name
+	}
+
+	if got := classOf("eth1"); got != "uplink" {
+		t.Fatalf("eth1 went to %q", got)
+	}
+
+	if got := classOf("eth2"); got != "downlink" {
+		t.Fatalf("eth2 went to %q", got)
+	}
+
+	if got := classOf("eth3"); got != "ifcounters" {
+		t.Fatalf("eth3 went to %q", got)
+	}
+}
+
+func TestConvertTakesARootUpdateWithoutAPath(t *testing.T) {
+	c, err := NewConverter("r1", []Class{{Class: "everything", Path: "/"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	out := c.Convert(&gpb.Notification{Update: []*gpb.Update{
+		{Path: &gpb.Path{}, Val: &gpb.TypedValue{Value: &gpb.TypedValue_JsonIetfVal{JsonIetfVal: []byte(`{"system":{"uptime":5}}`)}}},
+		{Path: &gpb.Path{}, Val: &gpb.TypedValue{Value: &gpb.TypedValue_UintVal{UintVal: 7}}},
+	}}, time.Unix(1, 0))
+
+	if len(out) != 1 || out[0].Fields["system/uptime"] == nil || len(out[0].Fields) != 1 {
+		t.Fatalf("unexpected metrics %+v", out)
+	}
+}
