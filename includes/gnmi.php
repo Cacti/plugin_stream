@@ -538,6 +538,9 @@ function stream_gnmi_request_gateway(string $uuid, int $api_key_id, string $addr
  *                    configuration rather than stopping its devices.
  */
 function stream_gnmi_gateway_config(array $gateway): ?array {
+	// One snapshot for both reads, so a device saved meanwhile is read wholly before or after its save
+	db_execute('START TRANSACTION WITH CONSISTENT SNAPSHOT');
+
 	$targets = db_fetch_assoc_prepared('SELECT *
 		FROM stream_gnmi_targets
 		WHERE gateway_id = ?
@@ -551,6 +554,8 @@ function stream_gnmi_gateway_config(array $gateway): ?array {
 		WHERE t.gateway_id = ?
 		ORDER BY tc.target_id, tc.class',
 		array($gateway['id']));
+
+	db_execute('COMMIT');
 
 	if ($targets === false || $classes === false) {
 		return null;

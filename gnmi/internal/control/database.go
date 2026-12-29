@@ -152,7 +152,14 @@ func (d *Database) Config(ctx context.Context) (Config, error) {
 	cfg.Gateway.Enabled = enabled == "on"
 	cfg.PollInterval = DefaultPollInterval
 
-	rows, err := d.DB.QueryContext(ctx, `SELECT id, name, address, port, username, IFNULL(password, ''), tls, tls_server_name,
+	// One snapshot for the devices and their classes, so a device saved meanwhile is read wholly before or after its save
+	tx, err := d.DB.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if err != nil {
+		return cfg, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	rows, err := tx.QueryContext(ctx, `SELECT id, name, address, port, username, IFNULL(password, ''), tls, tls_server_name,
 		origin, encoding, mode, sample_interval, enabled, desired_state
 		FROM stream_gnmi_targets
 		WHERE gateway_id = ?
@@ -190,7 +197,9 @@ func (d *Database) Config(ctx context.Context) (Config, error) {
 		return cfg, err
 	}
 
-	crows, err := d.DB.QueryContext(ctx, `SELECT tc.target_id, tc.class, tc.path
+	_ = rows.Close()
+
+	crows, err := tx.QueryContext(ctx, `SELECT tc.target_id, tc.class, tc.path
 		FROM stream_gnmi_target_classes AS tc
 		INNER JOIN stream_gnmi_targets AS t
 		ON t.id = tc.target_id
@@ -214,7 +223,11 @@ func (d *Database) Config(ctx context.Context) (Config, error) {
 		}
 	}
 
-	return cfg, crows.Err()
+	if err := crows.Err(); err != nil {
+		return cfg, err
+	}
+
+	return cfg, tx.Commit()
 }
 
 // Status records the gateway's status, and deletes the devices it stopped

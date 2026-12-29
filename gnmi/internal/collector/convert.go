@@ -338,20 +338,40 @@ func flatten(fields map[string]interface{}, field string, v interface{}, tags ma
 
 			sort.Strings(keys)
 
+			// An OpenConfig list entry has its keys beside its containers; a flat entry's numbers are values, not keys
+			nested := false
+
 			for _, k := range keys {
-				if s, scalar := scalarText(entry[k]); scalar {
-					tag := normalize(k)
+				if _, scalar := scalarText(entry[k]); !scalar {
+					nested = true
 
-					// A key named as an outer one, such as name, is kept under its list
-					if _, taken := entryTags[tag]; taken {
-						tag = list + "/" + tag
-					}
-
-					entryTags[tag] = s
+					break
 				}
 			}
 
 			entryFields := map[string]interface{}{}
+
+			for _, k := range keys {
+				s, scalar := scalarText(entry[k])
+				if !scalar {
+					continue
+				}
+
+				if _, text := entry[k].(string); !nested && !text {
+					flatten(entryFields, field+"/"+normalize(k), entry[k], entryTags, entries)
+
+					continue
+				}
+
+				tag := normalize(k)
+
+				// A key named as an outer one, such as name, is kept under its list
+				if _, taken := entryTags[tag]; taken {
+					tag = list + "/" + tag
+				}
+
+				entryTags[tag] = s
+			}
 
 			for _, k := range keys {
 				if _, scalar := scalarText(entry[k]); !scalar {

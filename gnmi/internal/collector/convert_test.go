@@ -250,3 +250,26 @@ func TestConvertMakesAMetricOfEachEntryOfAJSONList(t *testing.T) {
 		}
 	}
 }
+
+func TestConvertKeepsTheNumbersOfAFlatJSONListEntryAsFields(t *testing.T) {
+	c, err := NewConverter("r1", []Class{{Class: "ports", Path: "/ports"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	out := c.Convert(&gpb.Notification{Update: []*gpb.Update{{
+		Path: &gpb.Path{Elem: []*gpb.PathElem{{Name: "ports"}}},
+		Val:  &gpb.TypedValue{Value: &gpb.TypedValue_JsonIetfVal{JsonIetfVal: []byte(`{"port":[{"name":"eth1","rx-bytes":10},{"name":"eth2","rx-bytes":20}]}`)}},
+	}}}, time.Unix(1, 0))
+
+	if len(out) != 2 {
+		t.Fatalf("got %+v", out)
+	}
+
+	for _, mt := range out {
+		want := map[string]int64{"eth1": 10, "eth2": 20}[mt.Tags["name"]]
+		if mt.Fields["port/rx_bytes"] != want || mt.Tags["rx_bytes"] != "" {
+			t.Fatalf("got %+v", mt)
+		}
+	}
+}
