@@ -41,13 +41,15 @@ import (
 // knows it, such as after an administrator deleted it.
 var ErrUnregistered = errors.New("the gateway is not registered with Cacti")
 
-// Registration is what a gateway tells Cacti about itself.
+// Registration is what a gateway tells Cacti about itself.  Proof is
+// identity.Proof(), which only stream.php asks for.
 type Registration struct {
 	UUID      string `json:"uuid"`
 	Name      string `json:"name"`
 	Hostname  string `json:"hostname"`
 	Version   string `json:"version"`
 	PublicKey string `json:"public_key"`
+	Proof     string `json:"proof"`
 }
 
 // Registered is Cacti's answer to a registration.

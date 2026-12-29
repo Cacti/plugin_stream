@@ -358,12 +358,20 @@ func (g *Gateway) syncOnce(ctx context.Context) error {
 	g.mu.Unlock()
 
 	if !registered {
+		proof, err := g.ident.Proof(g.cfg.APIKey)
+		if err != nil {
+			g.failed("registration failed: " + err.Error())
+
+			return err
+		}
+
 		res, err := g.plane.Register(ctx, control.Registration{
 			UUID:      g.ident.UUID,
 			Name:      g.cfg.Name,
 			Hostname:  hostname(),
 			Version:   g.version,
 			PublicKey: g.ident.PublicPEM(),
+			Proof:     proof,
 		})
 		if err != nil {
 			g.failed("registration failed: " + err.Error())
@@ -398,7 +406,7 @@ func (g *Gateway) syncOnce(ctx context.Context) error {
 		return err
 	}
 
-	// A password Cacti sent readable over HTTPS is kept only sealed to this gateway's key
+	// Version 1.9 of the Stream plugin sends passwords readable over HTTPS; they are kept only sealed to this gateway's key
 	for i := range cfg.Targets {
 		if cfg.Targets[i].Secret == "" {
 			continue

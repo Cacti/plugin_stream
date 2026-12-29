@@ -717,12 +717,6 @@ function stream_config_settings() {
 			'description' => __('Let a gNMI Gateway register with any Data Streams API Key, not only one Cacti created for it on Metric Gateways > Gateways.  It waits Disabled until an administrator Enables it.', 'stream'),
 			'default' => ''
 		),
-		'stream_gnmi_seal_passwords' => array(
-			'method' => 'checkbox',
-			'friendly_name' => __('Seal gNMI Gateway Device Passwords', 'stream'),
-			'description' => __('Give gNMI Gateways their devices\' passwords sealed to each gateway\'s own key even over HTTPS.  Cacti keeps every password encrypted and seals it again whenever a gateway\'s key changes, so none has to be entered again.  Gateways asking over plain HTTP, or reading the Cacti database, always get sealed passwords.', 'stream'),
-			'default' => ''
-		),
 		'stream_class_default' => array(
 			'method' => 'drop_array',
 			'friendly_name' => __('New Classes', 'stream'),

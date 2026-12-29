@@ -152,8 +152,8 @@ Most sites need only `stream.php`. Sites that already let Cacti remote
 pollers reach the Cacti database can also let the gateway read its
 configuration there, with `CONTROL_MODE=auto` (`stream.php` first) or
 `database`. Metrics always go to `stream.php`, so the API Key is still
-required. Such a gateway is always given its devices' passwords sealed to its
-own key, never Cacti's encrypted copies.
+required. Such a gateway reads its devices' passwords there sealed to its own
+key, never Cacti's encrypted copies.
 
 In both modes the gateway registers through `stream.php` first, which ties its
 API Key to it, so add it in Cacti as above. What `stream.php` refuses, such as
@@ -165,9 +165,12 @@ Key, and keeps its metrics in its local cache. It tries `stream.php` again after
 answers, it registers there and takes the place of the gateway its key belongs
 to, with any device added to it meanwhile.
 
-A gateway of version 1.9 with `CONTROL_MODE=database` that has not delivered
-metrics yet has no API Key in Cacti either. Update it, or use **Rotate Key** on
-its page and put the new key in its `.env`.
+To take that place the gateway signs the registration with its private key, so
+its UUID and public key, which others with database credentials can read, are
+not enough. A gateway of version 1.9 does not sign, and one with
+`CONTROL_MODE=database` that has not delivered metrics yet has no API Key in
+Cacti either. Update it, or use **Rotate Key** on its page and put the new key
+in its `.env`.
 
 Give the gateway a database user that can write only what it reports:
 
@@ -211,9 +214,8 @@ the **+** of its device list:
   shared by many devices so a password changes in one place, or the device's
   own **User Name** and **Password**. Passwords are kept encrypted in Cacti
   (AES-256-GCM, with a key Cacti creates in its settings) and given only to
-  the device's gateway: readable over HTTPS, and otherwise sealed to the
-  gateway's own key (RSA-OAEP). The gateway keeps them only sealed to its
-  key.
+  the device's gateway, sealed to the gateway's own key (RSA-OAEP), also over
+  HTTPS. The gateway keeps them only sealed.
 - **Transport Security**: TLS with certificate verification (with
   `GNMI_CA_FILE` for a private CA), TLS without verification, or plain text.
 - **Encoding** (Protobuf keeps 64 bit counters exact), **Mode** (Sample is
@@ -328,9 +330,8 @@ cached while Cacti was unreachable.
   running gateway is refused to a second one.
 - Device passwords are kept encrypted in Cacti and given only to the
   gateway of the device, while both the gateway and the device are Enabled.
-  They travel readable only over HTTPS; over plain HTTP, to a gateway reading
-  the Cacti database, or with **Seal gNMI Gateway Device Passwords** set, they
-  are sealed to the gateway's own key. The gateway stores them only sealed.
+  They are always sealed to the gateway's own key, whose private key never leaves
+  it. The gateway stores them only sealed.
 - Gateways are only accepted with a Data Streams API Key; the gNMI Gateway
   receiver's own credentials, or its accepting data without authentication,
   never admit one.
