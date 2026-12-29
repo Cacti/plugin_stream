@@ -662,7 +662,7 @@ function gnmi_devices() {
 					</td>
 					<td>
 						<span>
-							<input type='button' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go', 'stream');?>' title='<?php print __esc('Set/Refresh Filters', 'stream');?>'>
+							<input type='submit' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go', 'stream');?>' title='<?php print __esc('Set/Refresh Filters', 'stream');?>'>
 							<input type='button' class='ui-button ui-corner-all ui-widget' id='clear' value='<?php print __esc('Clear', 'stream');?>' title='<?php print __esc('Clear Filters', 'stream');?>'>
 						</span>
 					</td>
@@ -677,7 +677,6 @@ function gnmi_devices() {
 
 			$(function() {
 				$('#gateway, #status, #rows').change(applyFilter);
-				$('#refresh').click(applyFilter);
 				$('#clear').click(function() {
 					loadPageNoHeader('stream_gnmi_devices.php?header=false&clear=1');
 				});

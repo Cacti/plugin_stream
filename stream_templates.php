@@ -426,7 +426,7 @@ function stream_templates() {
 					</td>
 					<td>
 						<span>
-							<input type='button' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go');?>'>
+							<input type='submit' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go');?>'>
 							<input type='button' class='ui-button ui-corner-all ui-widget' id='clear' value='<?php print __esc('Clear');?>'>
 						</span>
 					</td>
@@ -441,7 +441,6 @@ function stream_templates() {
 
 			$(function() {
 				$('#provider, #association, #type, #rows').change(applyFilter);
-				$('#refresh').click(applyFilter);
 				$('#clear').click(function() {
 					loadPageNoHeader('stream_templates.php?header=false&clear=1');
 				});
