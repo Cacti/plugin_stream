@@ -1085,6 +1085,14 @@ function stream_default_device_rule() {
  * @return void
  */
 function stream_setup_gnmi_tables(): void {
+	// Read first, as creating the table below brings an existing one in line on newer Cacti
+	$enabled = db_fetch_cell_prepared('SELECT COLUMN_DEFAULT
+		FROM information_schema.COLUMNS
+		WHERE TABLE_SCHEMA = DATABASE()
+		AND TABLE_NAME = ?
+		AND COLUMN_NAME = ?',
+		array('stream_gnmi_gateways', 'enabled'));
+
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'uuid', 'type' => 'char(36)', 'NULL' => false, 'default' => '');
@@ -1200,18 +1208,11 @@ function stream_setup_gnmi_tables(): void {
 		}
 	}
 
-	// A gateway that registers itself through the database waits for an administrator to Enable it; MariaDB quotes the default
-	$default = db_fetch_cell_prepared('SELECT COLUMN_DEFAULT
-		FROM information_schema.COLUMNS
-		WHERE TABLE_SCHEMA = DATABASE()
-		AND TABLE_NAME = ?
-		AND COLUMN_NAME = ?',
-		array('stream_gnmi_gateways', 'enabled'));
-
-	if (trim((string) $default, "'") === 'on') {
+	// A gateway that registers itself through the database waits for an administrator to Enable it, and those version
+	// 1.9 let in Enabled do too, unless an administrator gave them a device; MariaDB quotes the default
+	if (trim((string) $enabled, "'") === 'on') {
 		db_execute("ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT ''");
 
-		// Those version 1.9 let in Enabled wait too, unless an administrator gave them a device
 		db_execute("UPDATE stream_gnmi_gateways
 			SET enabled = ''
 			WHERE registration = 'database'

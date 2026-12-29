@@ -584,8 +584,9 @@ it('makes a gNMI Gateway added without a choice Disabled, also in a table versio
 	$default = "'on'";
 
 	$GLOBALS['__test_db_routes'] = array(
+		// Creating the table brings an existing one in line on newer Cacti
 		array('/SELECT COLUMN_DEFAULT/', function () use (&$default) {
-			return $default;
+			return in_array('stream_gnmi_gateways', array_column($GLOBALS['__test_db_calls'], 'table'), true) ? "''" : $default;
 		}),
 	);
 
