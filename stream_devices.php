@@ -1759,7 +1759,11 @@ function stream_device_manage(): void {
 
 		$removed = $part == 'stream' ? stream_device_remove_stream($host_id) : stream_device_remove_polled($host_id);
 
-		raise_message('stream_manage', __('Removed %s Graphs, %s Data Sources and %s Data Queries.', number_format_i18n($removed['graphs']), number_format_i18n($removed['data_sources']), number_format_i18n($removed['queries']), 'stream'), MESSAGE_LEVEL_INFO);
+		if ($removed === null) {
+			raise_message('stream_manage', __('Could not delete the Device. Refresh the list and try again.', 'stream'), MESSAGE_LEVEL_ERROR);
+		} else {
+			raise_message('stream_manage', __('Removed %s Graphs, %s Data Sources and %s Data Queries.', number_format_i18n($removed['graphs']), number_format_i18n($removed['data_sources']), number_format_i18n($removed['queries']), 'stream'), MESSAGE_LEVEL_INFO);
+		}
 
 		header('Location: ' . $return);
 

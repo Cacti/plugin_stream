@@ -499,9 +499,25 @@ describe('changing a sender or a Device the user may not see', function () {
 			. "function __esc(\$text, ...\$args) { return \$text; }\n"
 			. stream_test_core_source('lib/functions.php', array('form_input_validate', 'raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title'));
 
-		$wanted = array('stream_link_save', 'stream_link_sender_valid', 'stream_link_sender_allowed', 'stream_link_form');
+		$wanted = array('stream_link_save', 'stream_link_sender_valid', 'stream_link_sender_allowed', 'stream_link_form', 'stream_device_manage');
 
 		stream_test_load_script_functions('stream_devices.php', $wanted, 'StreamDevicesAccessTest', $stubs);
+
+		// stream_require_device_libraries() loads these empty files
+		$libraries = sys_get_temp_dir() . '/stream-page-lib-' . getmypid();
+
+		if (!is_dir($libraries)) {
+			mkdir($libraries);
+		}
+
+		foreach (array('api_device', 'api_automation', 'api_data_source', 'api_graph', 'api_tree', 'data_query',
+			'html_tree', 'ping', 'poller', 'reports', 'snmp', 'template', 'utility') as $library) {
+			file_put_contents("$libraries/$library.php", '<?php');
+		}
+
+		$this->libraries = $GLOBALS['config']['library_path'] ?? null;
+
+		$GLOBALS['config']['library_path'] = $libraries;
 
 		$this->session = $_SESSION;
 
@@ -514,6 +530,7 @@ describe('changing a sender or a Device the user may not see', function () {
 		$_SESSION                       = $this->session;
 		$_SERVER['REQUEST_METHOD']      = 'GET';
 		$GLOBALS['__test_filter_request'] = array();
+		$GLOBALS['config']['library_path'] = $this->libraries;
 
 		unset($GLOBALS['__test_denied_devices']);
 	});
@@ -561,6 +578,35 @@ describe('changing a sender or a Device the user may not see', function () {
 	})->with(array(
 		'denied'           => array(102, array()),
 		'control: allowed' => array(101, array('form', 'form')),
+	));
+
+	it('says a part was not removed when its Device stays busy', function (string $part, int $lock) {
+		$_SERVER['REQUEST_METHOD']        = 'POST';
+		$GLOBALS['__test_request']        = array('part' => $part, 'confirm' => 'on');
+		$GLOBALS['__test_filter_request'] = array('host_id' => '12');
+		$GLOBALS['__test_db_routes']      = array(
+			array('/GET_LOCK/', $lock),
+			array('/FROM host\s+WHERE id = \?\s+AND deleted/', array('id' => 12, 'description' => 'r1', 'hostname' => 'r1', 'availability_method' => 2, 'poller_id' => 1)),
+			array('/FROM stream_hosts\s+WHERE host_id = \?\s+UNION/', array(array('host' => 'r1'))),
+		);
+
+		try {
+			StreamDevicesAccessTest\stream_device_manage();
+		} catch (RuntimeException $e) {
+			expect($e->getMessage())->toBe('exit');
+		}
+
+		$text = array_column(stream_test_messages(), 'text');
+
+		if ($lock) {
+			expect($text[0])->toStartWith('Removed 0 Graphs');
+		} else {
+			expect($text)->toBe(array('Could not delete the Device. Refresh the list and try again.'));
+		}
+	})->with(array(
+		'busy Stream part'                    => array('stream', 0),
+		'busy polled part'                    => array('polled', 0),
+		'control: free Device, nothing there' => array('stream', 1),
 	));
 });
 
