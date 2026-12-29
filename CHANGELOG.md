@@ -4,8 +4,9 @@
 
 * issue#92: Give a gNMI Gateway the credentials of a device only while the gateway and the device are Enabled, and again once they are Enabled
 * issue#92: Refuse a gNMI Gateway registering with a known UUID and another public key, and log it, and log when a rebuilt gateway takes the place of the one its API Key belongs to
-* issue#92: Insert a gNMI Gateway that registers itself through the Cacti database Disabled until an administrator Enables it, and narrow the documented database grants to the columns a gateway writes; for an existing database user, follow gnmi/README.md
-* issue#92: Give a gNMI Gateway using the Cacti database its API Key only when it registers through stream.php with its key pair, which it now does first; one of version 1.9 that has not delivered metrics yet needs the updated gateway, or Rotate Key
+* issue#92: Insert a gNMI Gateway that registers itself through the Cacti database Disabled until an administrator Enables it, also after an upgrade from 1.9, which has those without a device wait as well, and narrow the documented database grants to the columns a gateway writes; for an existing database user, follow gnmi/README.md
+* issue#92: Give a gNMI Gateway using the Cacti database its API Key only when it registers through stream.php and proves that it holds its key pair, which it now does first, and again until stream.php answers; one of version 1.9 that has not delivered metrics yet needs the updated gateway, or Rotate Key
+* issue#92: Always give gNMI Gateways their devices' passwords sealed to their own key, also over HTTPS, and remove the setting Seal gNMI Gateway Device Passwords
 * issue#92: Have a gNMI Gateway use the Cacti database with CONTROL_MODE=auto only while stream.php cannot be reached, not when stream.php refuses it
 * issue#92: Judge whether a gNMI Gateway is Online by the database's time when another registers with its API Key, so different PHP and database time zones no longer matter
 * issue#92: Limit the nesting, tags, paths and size of the metrics a gNMI Gateway makes of one device notification, dropping and logging the excess

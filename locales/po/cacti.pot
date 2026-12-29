@@ -1477,14 +1477,6 @@ msgid "Let a gNMI Gateway register with any Data Streams API Key, not only one C
 msgstr ""
 
 #: setup.php
-msgid "Seal gNMI Gateway Device Passwords"
-msgstr ""
-
-#: setup.php
-msgid "Give gNMI Gateways their devices' passwords sealed to each gateway's own key even over HTTPS.  Cacti keeps every password encrypted and seals it again whenever a gateway's key changes, so none has to be entered again.  Gateways asking over plain HTTP, or reading the Cacti database, always get sealed passwords."
-msgstr ""
-
-#: setup.php
 msgid "New Classes"
 msgstr ""
 
