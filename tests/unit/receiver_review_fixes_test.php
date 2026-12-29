@@ -622,6 +622,18 @@ describe('changing a sender or a Device the user may not see', function () {
 		expect(fn () => StreamClassesAccessTest\stream_classes_actions())->toThrow(RuntimeException::class, 'exit')
 			->and($GLOBALS['__page_links'])->toBe(array('set 101'));
 	});
+
+	it('says how many Devices applying Device Rules left out for lack of access', function (int $skipped, array $messages) {
+		$GLOBALS['rule_actions']   = array();
+		$GLOBALS['__test_request'] = array('drp_action' => '5', 'selected_items' => serialize(array('21')));
+		$GLOBALS['__page_skipped'] = $skipped;
+
+		expect(fn () => StreamRulesAccessTest\rule_actions())->toThrow(RuntimeException::class, 'exit')
+			->and(array_column(stream_test_messages(), 'id'))->toBe($messages);
+	})->with(array(
+		'some left out'    => array(2, array('stream_rules_applied', 'stream_rules_skipped')),
+		'control: all done' => array(0, array('stream_rules_applied')),
+	));
 });
 
 describe('installing the plugin', function () {

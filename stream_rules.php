@@ -393,9 +393,14 @@ function rule_actions() {
 					}
 				}
 			} elseif ($action == '5') {
-				$changed = stream_apply_rules($selected);
+				$skipped = 0;
+				$changed = stream_apply_rules($selected, $skipped);
 
 				raise_message('stream_rules_applied', sprintf(__n('%d Stream Device was updated.', '%d Stream Devices were updated.', $changed, 'stream'), $changed), MESSAGE_LEVEL_INFO);
+
+				if ($skipped > 0) {
+					raise_message('stream_rules_skipped', sprintf(__n('%d Stream Device was left out because you do not have access to it.', '%d Stream Devices were left out because you do not have access to them.', $skipped, 'stream'), $skipped), MESSAGE_LEVEL_WARN);
+				}
 			}
 		}
 
