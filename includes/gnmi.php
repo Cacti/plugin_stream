@@ -1252,6 +1252,7 @@ function stream_gnmi_device_details(int $id, string $url_path = '/'): array {
 		'title'   => __('Subscribed Paths', 'stream'),
 		'kind'    => 'table',
 		'headers' => array(__('Class', 'stream'), __('Path', 'stream'), __('From', 'stream'), __('Metrics', 'stream')),
+		'nowrap'  => array(0, 2, 3),
 		'rows'    => $rows,
 		'empty'   => __('No paths are subscribed to.  Edit the device to choose its classes.', 'stream'),
 	);

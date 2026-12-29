@@ -825,7 +825,7 @@ function gnmi_device_flyout(): void {
 	$js = $config['base_path'] . '/plugins/stream/js/stream_devices.js';
 
 	?>
-	<aside id='stream_device_details' class='streamFlyout' hidden role='dialog' aria-modal='false' aria-labelledby='stream_details_title' tabindex='-1' data-url='stream_gnmi_devices.php' data-loading='<?php print __esc('Loading the Interface Device details…', 'stream');?>' data-error='<?php print __esc('The Interface Device details could not be loaded.', 'stream');?>'>
+	<aside id='stream_device_details' class='streamFlyout streamFlyoutWide' hidden role='dialog' aria-modal='false' aria-labelledby='stream_details_title' tabindex='-1' data-url='stream_gnmi_devices.php' data-loading='<?php print __esc('Loading the Interface Device details…', 'stream');?>' data-error='<?php print __esc('The Interface Device details could not be loaded.', 'stream');?>'>
 		<header class='streamFlyoutHead'><i class='fa fa-network-wired' aria-hidden='true'></i><div class='streamFlyoutTitle'><h3 id='stream_details_title'><?php print __esc('Interface Device details', 'stream');?></h3><span id='stream_details_subtitle'></span></div><button type='button' id='stream_details_close' aria-label='<?php print __esc('Close the Interface Device details', 'stream');?>'>×</button></header>
 		<div id='stream_details_body' aria-live='polite'></div>
 	</aside>

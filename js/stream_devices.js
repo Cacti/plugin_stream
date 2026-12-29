@@ -180,11 +180,12 @@ function initStreamDeviceDetails() {
 						return;
 					}
 
-					var table = $('<table class="streamFlyoutTable"></table>');
-					var head  = $('<tr></tr>');
+					var table  = $('<table class="streamFlyoutTable"></table>');
+					var head   = $('<tr></tr>');
+					var nowrap = part.nowrap || [];
 
 					$.each(part.headers || [], function(i, text) {
-						head.append($('<th></th>').text(text));
+						head.append($('<th></th>').text(text).toggleClass('streamFlyoutNowrap', nowrap.indexOf(i) >= 0));
 					});
 
 					table.append($('<thead></thead>').append(head));
@@ -195,7 +196,7 @@ function initStreamDeviceDetails() {
 						var row = $('<tr></tr>');
 
 						$.each(cells, function(j, cell) {
-							var td = $('<td></td>');
+							var td = $('<td></td>').toggleClass('streamFlyoutNowrap', nowrap.indexOf(j) >= 0);
 
 							if (cell !== null && typeof cell === 'object') {
 								td.append(cell.badge ? badge(cell.text, cell.badge) : link(cell.text, cell.href));
