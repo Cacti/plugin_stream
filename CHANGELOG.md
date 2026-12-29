@@ -1,5 +1,16 @@
 ## ChangeLog
 
+--- Unreleased ---
+
+* issue#92: Give a gNMI Gateway the credentials of a device only while the gateway and the device are Enabled, and again once they are Enabled
+* issue#92: Refuse a gNMI Gateway registering with a known UUID and another public key, and log it, and log when a rebuilt gateway takes the place of the one its API Key belongs to
+* issue#92: Insert a gNMI Gateway that registers itself through the Cacti database Disabled until an administrator Enables it, and narrow the documented database grants to the columns a gateway writes; for an existing database user, follow gnmi/README.md
+* issue#92: Give a gNMI Gateway using the Cacti database its API Key only when it registers through stream.php with its key pair, which it now does first; one of version 1.9 that has not delivered metrics yet needs the updated gateway, or Rotate Key
+* issue#92: Have a gNMI Gateway use the Cacti database with CONTROL_MODE=auto only while stream.php cannot be reached, not when stream.php refuses it
+* issue#92: Judge whether a gNMI Gateway is Online by the database's time when another registers with its API Key, so different PHP and database time zones no longer matter
+* issue#92: Limit the nesting, tags, paths and size of the metrics a gNMI Gateway makes of one device notification, dropping and logging the excess
+* feature#92: Add Revoke Previous Key to a gNMI Gateway's page, which ends the previous API Key's 24 hour grace period at once, and register gateways only with their current key
+
 --- 1.9 ---
 
 * issue#92: Look up metrics with source and path tags, as telemetry inputs send, in the OpenConfig gNMI and Cisco catalogues before Telegraf's, so the gNMI cpu class is indexed by its cpu rather than as Telegraf's cpu input

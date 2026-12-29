@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-29 13:51-0500\n"
+"POT-Creation-Date: 2026-12-29 20:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -30,7 +30,7 @@ msgstr ""
 
 #: includes/api_keys.php
 #, php-format
-msgid "gNMI Gateway %s may still use it until %s"
+msgid "gNMI Gateway %s may still use it until %s; Revoke Previous Key on the gateway's page ends that now"
 msgstr ""
 
 #: includes/attach.php
@@ -3009,6 +3009,14 @@ msgid "The gateway has a new API Key.  Its previous key keeps working for %d hou
 msgstr ""
 
 #: stream_gnmi_gateways.php
+msgid "The gateway's previous API Key no longer works."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "The gateway has no previous API Key to revoke."
+msgstr ""
+
+#: stream_gnmi_gateways.php
 msgid "Connect the Gateway"
 msgstr ""
 
@@ -3123,6 +3131,19 @@ msgstr ""
 
 #: stream_gnmi_gateways.php
 msgid "Rotate Key"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Previous API Key"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "The previous key works until %s.  Revoke it now if the gateway already has its new key, or if the previous key may be known to others; a gateway still using it is refused until its .env is updated."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Revoke Previous Key"
 msgstr ""
 
 #: stream_gnmi_gateways.php
