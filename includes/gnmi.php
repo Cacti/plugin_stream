@@ -859,14 +859,25 @@ function stream_gnmi_key_unproven(): array {
  * Joins the registration a gateway made through the database, while
  * stream.php could not be reached, with the gateway its API Key belongs to,
  * which gets its devices.  Runs in the caller's transaction, with the change
- * of the gateway's UUID.
+ * of the gateway's UUID.  Without proof of the private key, only a gateway
+ * without devices is joined, and none are moved.
  *
  * @param array $gateway    The gateway the API Key belongs to.
  * @param array $registered The gateway registered through the database.
+ * @param bool  $proven     Whether the registration proved the private key.
  *
  * @return bool False when it could not be done.
  */
-function stream_gnmi_gateway_join(array $gateway, array $registered): bool {
+function stream_gnmi_gateway_join(array $gateway, array $registered, bool $proven): bool {
+	if (!$proven) {
+		return db_execute_prepared('DELETE FROM stream_gnmi_gateways
+				WHERE id = ?
+				AND api_key_id = 0
+				AND NOT EXISTS (SELECT 1 FROM stream_gnmi_targets WHERE gateway_id = ?)',
+				array($registered['id'], $registered['id']))
+			&& db_affected_rows() > 0;
+	}
+
 	return db_execute_prepared('DELETE FROM stream_gnmi_gateways
 			WHERE id = ?
 			AND api_key_id = 0',
@@ -922,6 +933,7 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 	$gateway = stream_gnmi_gateway_by_key($api_key_id);
 	$by_uuid = stream_gnmi_gateway_by_uuid($uuid);
 	$joined  = false;
+	$proven  = false;
 
 	// Gateways using the database could share one API Key in version 1.9; each stays itself
 	if (cacti_sizeof($by_uuid) && $api_key_id > 0 && (int) $by_uuid['api_key_id'] === $api_key_id) {
@@ -945,13 +957,7 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 				}
 
 				// Version 1.9 sends no proof; without a device there is no password to give, and the row is not kept
-				if (!stream_gnmi_key_proven($uuid, $public_key, $payload['proof'] ?? null, $api_key_id) && (int) db_fetch_cell_prepared('SELECT COUNT(*)
-					FROM stream_gnmi_targets
-					WHERE gateway_id = ?',
-					array($by_uuid['id'])) !== 0) {
-					return stream_gnmi_key_unproven();
-				}
-
+				$proven = stream_gnmi_key_proven($uuid, $public_key, $payload['proof'] ?? null, $api_key_id);
 				$joined = true;
 			}
 		} elseif (stream_gnmi_public_key_differs($gateway, $public_key)) {
@@ -964,13 +970,17 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 			db_execute('START TRANSACTION');
 		}
 
-		$saved = (!$joined || stream_gnmi_gateway_join($gateway, $by_uuid)) && db_execute_prepared('UPDATE stream_gnmi_gateways
+		$saved = (!$joined || stream_gnmi_gateway_join($gateway, $by_uuid, $proven)) && db_execute_prepared('UPDATE stream_gnmi_gateways
 			SET uuid = ?, public_key = ?, hostname = ?, address = ?, version = ?, registration = ?, last_seen = NOW(), registered = NOW()
 			WHERE id = ?',
 			array($uuid, $public_key, $hostname, $address, $version, $via, $gateway['id']));
 
 		if ($joined) {
 			db_execute($saved ? 'COMMIT' : 'ROLLBACK');
+
+			if (!$saved && !$proven) {
+				return stream_gnmi_key_unproven();
+			}
 
 			if (!$saved) {
 				return array('status' => 503, 'error' => 'the gateway could not be saved');

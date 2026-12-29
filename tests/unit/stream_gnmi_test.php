@@ -339,6 +339,16 @@ it('takes an API Key for a gateway registered through the database only when it 
 		->and(stream_gnmi_test_writes('/SET api_key_id = \?, hostname[\s\S]*AND api_key_id = 0/'))->toBe(array(array(9, 'edgehost', '192.0.2.10', '', 3)));
 });
 
+it('takes only a verified signature as proof, not an error in verifying it', function () {
+	$key    = openssl_pkey_new(array('curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC));
+	$public = openssl_pkey_get_details($key)['key'];
+
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT hash\s+FROM stream_api_keys/', 'sha256:' . hash('sha256', 'token4')));
+
+	expect(openssl_verify('text', 'junk', $public, OPENSSL_ALGO_SHA256))->toBe(-1)
+		->and(stream_gnmi_key_proven(STREAM_GNMI_TEST_UUID, $public, base64_encode('junk'), 4))->toBeFalse();
+});
+
 it('joins the registration a gateway made through the database with the gateway its API Key belongs to', function () {
 	list($private, $public) = stream_gnmi_test_key();
 	list(, $other)  = stream_gnmi_test_key();
@@ -377,19 +387,23 @@ it('joins the registration a gateway made through the database with the gateway 
 
 	unset($GLOBALS['__test_db_affected_rows']);
 
-	// Not without proof of the private key once an administrator gave it a device; version 1.9 sends none
-	foreach (array(1 => 403, 0 => 200) as $devices => $status) {
+	// Without proof of the private key, which version 1.9 does not send, only a gateway without devices is joined.  The
+	// statement that removes its row decides, so a device added since the registration began keeps its gateway
+	foreach (array(0 => 403, 1 => 200) as $deleted => $status) {
 		stream_test_reset_db();
 		$by_key  = array($added);
 		$by_uuid = array($database, $saved);
 		stream_gnmi_test_gateway_routes($by_key, $by_uuid);
-		$GLOBALS['__test_db_routes'][] = array('/SELECT COUNT\(\*\)\s+FROM stream_gnmi_targets\s+WHERE gateway_id = \?/', function ($sql, $params) use ($devices) {
-			return $params === array(8) ? $devices : 99;
-		});
+		$GLOBALS['__test_db_affected_rows'] = $deleted;
 
 		expect(stream_gnmi_register(array('proof' => '') + $payload, 4, '192.0.2.10')['status'])->toBe($status)
-			->and(stream_gnmi_test_writes('/UPDATE|INSERT|DELETE/'))->toHaveCount($status === 200 ? 3 : 0);
+			->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways\s+WHERE id = \?\s+AND api_key_id = 0\s+AND NOT EXISTS \(SELECT 1 FROM stream_gnmi_targets WHERE gateway_id = \?\)/'))->toBe(array(array(8, 8)))
+			->and(stream_gnmi_test_writes('/UPDATE stream_gnmi_targets/'))->toBe(array())
+			->and(stream_gnmi_test_writes('/SET uuid = \?/'))->toHaveCount($deleted)
+			->and(array_column($GLOBALS['__test_db_calls'], 'sql'))->toContain($deleted ? 'COMMIT' : 'ROLLBACK');
 	}
+
+	unset($GLOBALS['__test_db_affected_rows']);
 
 	// Not with another public key, nor one that has an API Key of its own, nor while the key's gateway is Online
 	foreach (array(
