@@ -296,6 +296,39 @@ func (g *Gateway) sync(ctx context.Context) {
 	}
 }
 
+// cancelRemovals forgets the removal confirmations of devices the
+// configuration no longer removes, first in the local database so a
+// restart does not bring them back.
+func (g *Gateway) cancelRemovals(ctx context.Context, targets []collector.Target) error {
+	g.mu.Lock()
+	var cancelled []int
+
+	for _, t := range targets {
+		if g.pending[t.ID] && t.State != collector.StateRemove {
+			cancelled = append(cancelled, t.ID)
+		}
+	}
+	g.mu.Unlock()
+
+	if len(cancelled) == 0 {
+		return nil
+	}
+
+	if err := g.local.ClearPendingRemovals(ctx, cancelled); err != nil {
+		return err
+	}
+
+	g.mu.Lock()
+	for _, id := range cancelled {
+		delete(g.pending, id)
+	}
+	g.mu.Unlock()
+
+	g.log.Info("devices were put back before their removal was confirmed", "devices", cancelled)
+
+	return nil
+}
+
 // syncOnce runs one exchange with Cacti.
 func (g *Gateway) syncOnce(ctx context.Context) error {
 	g.mu.Lock()
@@ -339,6 +372,13 @@ func (g *Gateway) syncOnce(ctx context.Context) error {
 
 	if err != nil {
 		g.failed("reading the configuration failed: " + err.Error())
+
+		return err
+	}
+
+	// A device put back since its removal was stopped must not have that removal confirmed later
+	if err := g.cancelRemovals(ctx, cfg.Targets); err != nil {
+		g.failed("clearing cancelled removals failed: " + err.Error())
 
 		return err
 	}

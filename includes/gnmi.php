@@ -1243,29 +1243,39 @@ function stream_gnmi_targets_remove(array $ids): array {
  * running registers again and, finding none of its devices in its new
  * configuration, ends their subscriptions and disconnects from them.
  *
+ * Each gateway goes in one transaction that locks it first, as a device
+ * save does, so a save running meanwhile either finishes first or finds
+ * the gateway gone, and no device or class row is left behind.
+ *
  * @param array $ids The gateways.
  *
- * @return void
+ * @return int The gateways deleted.
  */
-function stream_gnmi_gateways_delete(array $ids): void {
+function stream_gnmi_gateways_delete(array $ids): int {
+	$deleted = 0;
+
 	foreach (array_filter(array_map('intval', $ids)) as $id) {
-		db_execute_prepared('DELETE tc
-			FROM stream_gnmi_target_classes AS tc
-			INNER JOIN stream_gnmi_targets AS t
-			ON t.id = tc.target_id
-			WHERE t.gateway_id = ?',
-			array($id));
+		db_execute('START TRANSACTION');
 
-		db_execute_prepared('DELETE FROM stream_gnmi_targets
-			WHERE gateway_id = ?',
-			array($id));
+		$ok = db_fetch_cell_prepared('SELECT id FROM stream_gnmi_gateways WHERE id = ? FOR UPDATE', array($id))
+			&& db_execute_prepared('DELETE t, tc
+				FROM stream_gnmi_targets AS t
+				LEFT JOIN stream_gnmi_target_classes AS tc
+				ON tc.target_id = t.id
+				WHERE t.gateway_id = ?',
+				array($id))
+			&& db_execute_prepared('DELETE FROM stream_gnmi_gateways
+				WHERE id = ?',
+				array($id));
 
-		db_execute_prepared('DELETE FROM stream_gnmi_gateways
-			WHERE id = ?',
-			array($id));
+		db_execute($ok ? 'COMMIT' : 'ROLLBACK');
 
 		stream_cache_delete('gnmi_sources', (string) $id);
+
+		$deleted += $ok ? 1 : 0;
 	}
+
+	return $deleted;
 }
 
 /**

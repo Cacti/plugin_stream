@@ -358,14 +358,25 @@ it('has a device\'s gateway stop it before it is deleted, unless the gateway is 
 
 	stream_test_reset_db();
 
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT id FROM stream_gnmi_gateways WHERE id = \? FOR UPDATE/', function ($sql, $params) {
+			return $params[0] == 7 ? '7' : false;
+		}),
+	);
+
 	stream_gnmi_targets_enable(array(1, '2'), false);
 	stream_gnmi_gateways_enable(array(7), true);
-	stream_gnmi_gateways_delete(array(7, 0));
+
+	// A gateway another request deleted first is left alone; the existing one goes with its devices and classes in one transaction
+	expect(stream_gnmi_gateways_delete(array(7, 0, 8)))->toBe(1);
+
+	$sql = array_column($GLOBALS['__test_db_calls'], 'sql');
 
 	expect(stream_gnmi_test_writes('/SET enabled = \?, status = IF/'))->toBe(array(array('', 'disabled', 1), array('', 'disabled', 2)))
 		->and(stream_gnmi_test_writes('/UPDATE stream_gnmi_gateways\s+SET enabled = \?/'))->toBe(array(array('on', 7)))
 		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways/'))->toBe(array(array(7)))
-		->and(stream_gnmi_test_writes('/DELETE tc/'))->toBe(array(array(7)));
+		->and(stream_gnmi_test_writes('/DELETE t, tc[\s\S]*WHERE t\.gateway_id = \?/'))->toBe(array(array(7)))
+		->and(array_values(preg_grep('/^(START TRANSACTION|COMMIT|ROLLBACK)$/', $sql)))->toBe(array('START TRANSACTION', 'COMMIT', 'START TRANSACTION', 'ROLLBACK'));
 });
 
 it('tells Online gateways and draws statuses', function () {

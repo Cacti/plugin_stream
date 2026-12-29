@@ -839,7 +839,8 @@ function is_json($string) {
  * @param array &$saves Reference to the list of normalized metric rows
  *                       to process/store.
  *
- * @return bool Whether the latest metric values were stored.
+ * @return bool Whether the latest metric values were stored, and Boost took
+ *              the values of their data sources.
  *
  * @global array $config Cacti global configuration array; used when
  *                        auto-creating a new device via api_device_save().
@@ -1054,8 +1055,9 @@ function stream_detect_templates_and_store(&$saves) {
 	// Record which Data Collector heard from each Device; a Device reporting to two of them is stored by its own
 	$store = stream_collector_admit($saves);
 
-	if (cacti_sizeof($store)) {
-		stream_write_boost($store);
+	// Writing them again is harmless, as both are keyed upserts
+	if (cacti_sizeof($store) && stream_write_boost($store) === false) {
+		return false;
 	}
 
 	return $stored;

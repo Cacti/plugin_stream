@@ -426,9 +426,10 @@ function stream_boost_unknown_rows(array $rows, array $saves, callable $lookup):
  *
  * @param array $saves The cache rows of the batch.
  *
- * @return int The number of values written.
+ * @return int|false The number of values written, or false when Boost
+ *                   did not take them all.
  */
-function stream_write_boost(array $saves): int {
+function stream_write_boost(array $saves) {
 	$rows = stream_boost_rows($saves, 'stream_data_source_map');
 
 	if (!cacti_sizeof($rows)) {
@@ -459,18 +460,21 @@ function stream_write_boost(array $saves): int {
 	// poller_output_boost by renaming it, which waits for a statement, so a sample is never split
 	// between the table Boost takes and the new one.  An unknown value never replaces a value
 	// another batch already staged for the same time.
+	$written = true;
+
 	foreach (stream_boost_chunks($values, STREAM_SQL_ROWS) as $chunk) {
 		// Epoch seconds keep the time right when the PHP and MySQL time zones differ
-		stream_execute_rows('INSERT INTO poller_output_boost
+		$written = stream_execute_rows('INSERT INTO poller_output_boost
 			(local_data_id, rrd_name, time, output)
 			VALUES ',
 			'(?, ?, FROM_UNIXTIME(?), ?)',
 			$chunk,
 			' ON DUPLICATE KEY UPDATE output = IF(VALUES(output) = \'U\', output, VALUES(output))',
-			cacti_sizeof($chunk));
+			cacti_sizeof($chunk)) && $written;
 	}
 
-	return cacti_sizeof($rows);
+	// A sender that can resend the batch must, or the samples Boost did not take are lost from the RRD files
+	return $written ? cacti_sizeof($rows) : false;
 }
 
 /**

@@ -210,6 +210,15 @@ function gnmi_device_save() {
 
 	$params  = array($gateway_id, $save['name'], $save['address'], (int) $save['port'], $save['username'], $password, $save['tls'], $save['tls_server_name'], $save['origin'], $save['encoding'], $save['mode'], (int) $save['sample_interval'], $enabled, stream_gnmi_tags_encode($tags), $enabled == 'on' ? 'pending' : 'disabled');
 
+	// The gateway is locked before the device, the order a gateway's deletion locks them in, and may have been deleted meanwhile
+	if (!db_fetch_cell_prepared('SELECT id FROM stream_gnmi_gateways WHERE id = ? FOR UPDATE', array($gateway_id))) {
+		db_execute('ROLLBACK');
+		raise_message('stream_gnmi_gateway_gone', __('The Interface Gateway was deleted before the device was saved.', 'stream'), MESSAGE_LEVEL_ERROR);
+		header('Location: stream_gnmi_devices.php?header=false');
+
+		return;
+	}
+
 	// A gateway may have confirmed the device's removal since it was read; the lock keeps it until the save ends
 	if ($id > 0 && !db_fetch_cell_prepared('SELECT id FROM stream_gnmi_targets WHERE id = ? FOR UPDATE', array($id))) {
 		db_execute('ROLLBACK');
