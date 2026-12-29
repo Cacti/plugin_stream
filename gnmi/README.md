@@ -160,9 +160,10 @@ API Key to it, so add it in Cacti as above. What `stream.php` refuses, such as
 a previous key, the gateway does not try through the database. Only while
 `stream.php` cannot be reached does it register through the database: a new
 gateway then appears Disabled on **Metric Gateways > Gateways**, without an API
-Key, and keeps its metrics in its local cache. Once `stream.php` answers, it
-registers there and takes the place of the gateway its key belongs to, with any
-device added to it meanwhile.
+Key, and keeps its metrics in its local cache. It tries `stream.php` again after
+30 seconds, then less often, at least every 5 minutes. Once `stream.php`
+answers, it registers there and takes the place of the gateway its key belongs
+to, with any device added to it meanwhile.
 
 A gateway of version 1.9 with `CONTROL_MODE=database` that has not delivered
 metrics yet has no API Key in Cacti either. Update it, or use **Rotate Key** on

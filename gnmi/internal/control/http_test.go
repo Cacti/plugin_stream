@@ -24,13 +24,18 @@
 package control
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/Cacti/plugin_stream/gnmi/internal/sender"
 )
@@ -334,5 +339,155 @@ func TestFallbackTriesTheNextPlaneButBelievesUnregistered(t *testing.T) {
 
 	if _, err := f.Register(ctx, Registration{}); err == nil || err.Error() != "b" {
 		t.Fatalf("Register() = %v, want the last error", err)
+	}
+}
+
+// answers is a plane whose registrations end with each error in turn.
+type answers struct {
+	working
+	errs  []error
+	calls int
+}
+
+func (a *answers) Name() string { return "stream.php" }
+
+func (a *answers) Register(ctx context.Context, r Registration) (Registered, error) {
+	err := a.errs[a.calls]
+	a.calls++
+
+	if err != nil {
+		return Registered{}, err
+	}
+
+	return a.working.Register(ctx, r)
+}
+
+// A gateway that started while stream.php could not be reached registers
+// there once it can, though it has no device whose metrics would tell it.
+func TestRegisterFirstRegistersOnceStreamPHPIsBack(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx := context.Background()
+		down := errors.New("connection refused")
+		api, database := &answers{errs: []error{down, down, &StatusError{Code: 502}, nil}}, &counting{}
+
+		var log bytes.Buffer
+
+		r := &RegisterFirst{API: api, Plane: database, Logger: slog.New(slog.NewTextHandler(&log, nil))}
+
+		poll := func() {
+			t.Helper()
+			time.Sleep(30 * time.Second)
+
+			if _, err := r.Config(ctx); err != nil {
+				t.Fatalf("Config() = %v", err)
+			}
+		}
+
+		if _, err := r.Register(ctx, Registration{UUID: "u1"}); err != nil {
+			t.Fatalf("Register() = %v", err)
+		}
+
+		// Tried at 0:30, 1:30 and 3:30, each wait twice the last
+		want := []int{2, 2, 3, 3, 3, 3, 4}
+		for i, n := range want {
+			if poll(); api.calls != n {
+				t.Fatalf("%d registrations after %d polls, want %d", api.calls, i+1, n)
+			}
+		}
+
+		// The database plane registers again, as stream.php may have joined the gateway with another row
+		if database.calls != 1+len(want)+1 {
+			t.Errorf("the database was asked %d times", database.calls)
+		}
+
+		if n := strings.Count(log.String(), "level=WARN"); n != 3 || !strings.Contains(log.String(), "level=INFO") {
+			t.Errorf("logged:\n%s", log.String())
+		}
+
+		// Nothing is tried again once registered
+		for i := 0; i < 20; i++ {
+			poll()
+		}
+
+		if api.calls != 4 {
+			t.Errorf("%d registrations after stream.php took one", api.calls)
+		}
+	})
+}
+
+func TestRegisterFirstWaitsAtMostFiveMinutes(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx := context.Background()
+		api := &answers{errs: make([]error, 100)}
+
+		for i := range api.errs {
+			api.errs[i] = errors.New("connection refused")
+		}
+
+		r := &RegisterFirst{API: api, Plane: &counting{}, Logger: slog.New(slog.DiscardHandler)}
+		_, _ = r.Register(ctx, Registration{})
+
+		for i := 0; i < 2*60; i++ {
+			time.Sleep(30 * time.Second)
+
+			_, _ = r.Config(ctx)
+		}
+
+		// 0:30, 1:30, 3:30, 7:30 and each 5 minutes after, beside the first
+		if api.calls != 15 {
+			t.Fatalf("%d registrations in an hour", api.calls)
+		}
+	})
+}
+
+// A gateway rebuilt during an outage is refused while the one it replaces
+// is Online, and is not configured from the database meanwhile.
+func TestRegisterFirstBelievesARefusalAfterAnOutage(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx := context.Background()
+		refused := &StatusError{Code: 409, Message: "another running gateway uses this API Key"}
+		api, database := &answers{errs: []error{errors.New("connection refused"), refused, refused, nil}}, &counting{}
+		r := &RegisterFirst{API: api, Plane: database, Logger: slog.New(slog.DiscardHandler)}
+
+		if _, err := r.Register(ctx, Registration{}); err != nil {
+			t.Fatal(err)
+		}
+
+		time.Sleep(time.Minute)
+
+		// The gateway registers again, and reports the refusal as a registration's
+		if _, err := r.Config(ctx); !errors.Is(err, ErrUnregistered) || database.calls != 1 {
+			t.Fatalf("Config() after a refusal = %v, %d database calls", err, database.calls)
+		}
+
+		if _, err := r.Register(ctx, Registration{}); !errors.Is(err, error(refused)) || database.calls != 1 {
+			t.Fatalf("Register() = %v, %d database calls", err, database.calls)
+		}
+
+		if _, err := r.Register(ctx, Registration{}); err != nil || database.calls != 2 {
+			t.Fatalf("Register() = %v, %d database calls", err, database.calls)
+		}
+
+		time.Sleep(time.Hour)
+
+		if _, err := r.Config(ctx); err != nil || api.calls != 4 {
+			t.Fatalf("Config() = %v, %d registrations", err, api.calls)
+		}
+	})
+}
+
+func TestFallbackNamesThePlaneThatRefused(t *testing.T) {
+	var log bytes.Buffer
+
+	logger := slog.New(slog.NewTextHandler(&log, nil))
+	api := &answers{errs: []error{&StatusError{Code: 403}}}
+	f := &Fallback{Planes: []Plane{&RegisterFirst{API: api, Plane: working{}, Logger: logger}}, Logger: logger}
+
+	if _, err := f.Register(context.Background(), Registration{}); err == nil {
+		t.Fatal("the refusal was lost")
+	}
+
+	if got := log.String(); !strings.Contains(got, "via=stream.php") || strings.Contains(got, "via=working") {
+		t.Errorf("logged: %s", got)
 	}
 }
