@@ -23,7 +23,7 @@
 */
 
 /*
- * Data Streams > Interface Gateways: the gateways that registered themselves,
+ * Data Streams > Gateways: the gateways that registered themselves,
  * through stream.php with an API Key or straight into the database, and
  * stream gNMI telemetry to Cacti.  A gateway's page lists its devices and
  * their status, and adds devices to it.
@@ -45,7 +45,8 @@ set_default_action();
 switch (get_request_var('action')) {
 	case 'save':
 	case 'actions':
-		// Saving and the bulk actions change what gateways stream, so they take a POST, which Cacti's CSRF protection covers
+	case 'rotate':
+		// Saving, rotating a key and the bulk actions change what gateways stream, so they take a POST, which Cacti's CSRF protection covers
 		if (!stream_request_is_post()) {
 			header('Location: stream_gnmi_gateways.php?header=false');
 
@@ -54,6 +55,8 @@ switch (get_request_var('action')) {
 
 		if (get_request_var('action') == 'save') {
 			gnmi_gateway_save();
+		} elseif (get_request_var('action') == 'rotate') {
+			gnmi_gateway_rotate();
 		} else {
 			gnmi_gateway_actions();
 		}
@@ -120,7 +123,7 @@ function gnmi_gateway_save() {
 		raise_message('stream_gnmi_tags', __('These Tags are not a name=value pair, or name a tag the gateway sets itself: %s', html_escape(implode(', ', $bad)), 'stream'), MESSAGE_LEVEL_ERROR);
 	}
 
-	if (!db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_gnmi_gateways WHERE id = ?', array($id))) {
+	if ($id > 0 && !db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_gnmi_gateways WHERE id = ?', array($id))) {
 		raise_message(2);
 		header('Location: stream_gnmi_gateways.php?header=false');
 
@@ -129,6 +132,25 @@ function gnmi_gateway_save() {
 
 	if (is_error_message()) {
 		header('Location: stream_gnmi_gateways.php?header=false&action=edit&id=' . $id);
+
+		return;
+	}
+
+	// A gateway added here gets an API Key of its own, shown once with the lines for its .env
+	if ($id == 0) {
+		$created = stream_gnmi_gateway_create($name, $notes, stream_gnmi_tags_encode($tags));
+
+		if (!cacti_sizeof($created)) {
+			raise_message(2);
+			header('Location: stream_gnmi_gateways.php?header=false');
+
+			return;
+		}
+
+		$_SESSION['stream_gnmi_enroll'] = array('id' => $created['id'], 'token' => $created['token']);
+
+		raise_message(1);
+		header('Location: stream_gnmi_gateways.php?header=false&action=edit&id=' . $created['id']);
 
 		return;
 	}
@@ -143,6 +165,61 @@ function gnmi_gateway_save() {
 	raise_message(1);
 
 	header('Location: stream_gnmi_gateways.php?header=false&action=edit&id=' . $id);
+}
+
+/**
+ * Gives a gateway a new API Key, shown once; the previous one keeps working
+ * for a grace period.
+ *
+ * @return void
+ */
+function gnmi_gateway_rotate() {
+	$id    = (int) get_filter_request_var('id');
+	$token = stream_gnmi_gateway_rotate_key($id);
+
+	if ($token === '') {
+		raise_message(2);
+	} else {
+		$_SESSION['stream_gnmi_enroll'] = array('id' => $id, 'token' => $token);
+		raise_message('stream_gnmi_rotated', __('The gateway has a new API Key.  Its previous key keeps working for %d hours: update the gateway\'s .env and restart it before then.', STREAM_GNMI_KEY_GRACE_HOURS, 'stream'), MESSAGE_LEVEL_INFO);
+	}
+
+	header('Location: stream_gnmi_gateways.php?header=false&action=edit&id=' . $id);
+}
+
+/**
+ * The lines of a gateway's .env that connect it to Cacti, with its API Key,
+ * shown once after the gateway is added or its key rotated.
+ *
+ * @param array  $gateway The gateway.
+ * @param string $token   The API Key.
+ *
+ * @return void
+ */
+function gnmi_gateway_enrollment(array $gateway, string $token) {
+	global $config;
+
+	$scheme = stream_gnmi_request_secure() ? 'https' : 'http';
+	$lines  = array(
+		'GATEWAY_NAME=' . preg_replace('/[^A-Za-z0-9._-]/', '-', (string) $gateway['name']),
+		'CACTI_URL=' . $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'cacti.example.com') . $config['url_path'] . 'plugins/stream/stream.php',
+		'CACTI_API_KEY=' . $token,
+		'CONTROL_MODE=api',
+	);
+
+	html_start_box(__('Connect the Gateway', 'stream'), '100%', '', '3', 'center', '');
+
+	print "<tr class='tableRow'><td>";
+	print '<p>' . __('Put these lines in the .env of the gateway\'s Docker Compose directory, then start it with docker compose up -d.  The API Key is shown only now; rotate the key to get a new one.', 'stream') . '</p>';
+	print "<pre class='monoSpace' style='user-select:all;white-space:pre-wrap'>" . html_escape(implode("\n", $lines)) . '</pre>';
+
+	if ($scheme == 'http') {
+		print '<p><em>' . __('Cacti was reached over plain HTTP, so device passwords are given to the gateway sealed to its own key.  Use HTTPS where you can.', 'stream') . '</em></p>';
+	}
+
+	print '</td></tr>';
+
+	html_end_box();
 }
 
 /**
@@ -243,18 +320,28 @@ function gnmi_gateway_actions() {
  */
 function gnmi_gateway_edit() {
 	$id      = (int) get_filter_request_var('id');
-	$gateway = db_fetch_row_prepared('SELECT g.*, IFNULL(ak.name, "") AS key_name, ' . stream_gnmi_online_sql('g') . ' AS online
+	$gateway = db_fetch_row_prepared('SELECT g.*, IFNULL(ak.name, "") AS key_name, ' . stream_gnmi_online_sql('g') . ' AS online, ' . stream_gnmi_previous_key_sql() . ' AS previous_valid
 		FROM stream_gnmi_gateways AS g
 		LEFT JOIN stream_api_keys AS ak
 		ON ak.id = g.api_key_id
 		WHERE g.id = ?',
 		array($id));
 
-	if (!cacti_sizeof($gateway)) {
+	if ($id == 0) {
+		$gateway = array('id' => 0, 'name' => '', 'notes' => '', 'tags' => '', 'enabled' => 'on');
+	} elseif (!cacti_sizeof($gateway)) {
 		raise_message(2);
 		header('Location: stream_gnmi_gateways.php?header=false');
 
 		return;
+	}
+
+	$enroll = $_SESSION['stream_gnmi_enroll'] ?? array();
+
+	if (($enroll['id'] ?? 0) == $id && $id > 0) {
+		unset($_SESSION['stream_gnmi_enroll']);
+
+		gnmi_gateway_enrollment($gateway, (string) $enroll['token']);
 	}
 
 	$fields = array(
@@ -265,7 +352,7 @@ function gnmi_gateway_edit() {
 		'name' => array(
 			'method' => 'textbox',
 			'friendly_name' => __('Name', 'stream'),
-			'description' => __('A name for this gateway.  The gateway suggests one when it first registers; the name entered here is kept.', 'stream'),
+			'description' => __('A name for this gateway.  Saving a new gateway creates its API Key and shows the lines to put in its .env.', 'stream'),
 			'value' => $gateway['name'],
 			'max_length' => '100',
 			'size' => '40',
@@ -298,6 +385,31 @@ function gnmi_gateway_edit() {
 		),
 	);
 
+	if ($id == 0) {
+		unset($fields['enabled']);
+
+		form_start('stream_gnmi_gateways.php', 'stream_gnmi_gateway');
+
+		html_start_box(__('gNMI Gateway [new]', 'stream'), '100%', true, '3', 'center', '');
+
+		draw_edit_form(array(
+			'config' => array('no_form_tag' => true),
+			'fields' => $fields,
+		));
+
+		html_end_box(true, true);
+
+		form_save_button('stream_gnmi_gateways.php', 'return');
+
+		return;
+	}
+
+	$key = $gateway['key_name'] != '' ? html_escape($gateway['key_name']) : '<em>' . __('None Yet', 'stream') . '</em>';
+
+	if (!empty($gateway['previous_valid'])) {
+		$key .= ' <em>(' . __('the previous key works until %s', html_escape((string) $gateway['previous_key_expires']), 'stream') . ')</em>';
+	}
+
 	form_start('stream_gnmi_gateways.php', 'stream_gnmi_gateway');
 
 	html_start_box(__esc('gNMI Gateway [edit: %s]', $gateway['name'], 'stream'), '100%', true, '3', 'center', '');
@@ -308,8 +420,8 @@ function gnmi_gateway_edit() {
 		__('Hostname', 'stream')        => html_escape($gateway['hostname']),
 		__('Address', 'stream')         => html_escape($gateway['address']),
 		__('Version', 'stream')         => html_escape($gateway['version']),
-		__('Registered Via', 'stream')  => $gateway['registration'] == 'database' ? __('Database Connection', 'stream') : __('stream.php with an API Key', 'stream'),
-		__('API Key', 'stream')         => $gateway['key_name'] != '' ? html_escape($gateway['key_name']) : '<em>' . __('Not Bound Yet', 'stream') . '</em>',
+		__('Registered Via', 'stream')  => empty($gateway['registered']) ? '<em>' . __('Not Yet: waiting for the gateway to start', 'stream') . '</em>' : ($gateway['registration'] == 'database' ? __('Database Connection', 'stream') : __('stream.php with an API Key', 'stream')),
+		__('API Key', 'stream')         => $key,
 		__('Backlog', 'stream')         => __('%s batches cached at the gateway', number_format_i18n((float) $gateway['backlog']), 'stream'),
 		__('Metrics Received', 'stream') => number_format_i18n((float) $gateway['metrics']) . ' ' . __('in %s batches', number_format_i18n((float) $gateway['batches']), 'stream'),
 		__('Last Batch', 'stream')      => $gateway['last_batch'] != '' ? html_escape($gateway['last_batch']) : __('Never', 'stream'),
@@ -340,12 +452,25 @@ function gnmi_gateway_edit() {
 
 	form_save_button('stream_gnmi_gateways.php', 'return');
 
+	// Its own form, as forms cannot nest
+	form_start('stream_gnmi_gateways.php', 'stream_gnmi_rotate');
+
+	html_start_box(__('API Key', 'stream'), '100%', '', '3', 'center', '');
+
+	print "<tr class='tableRow'><td>" . __('Rotating gives the gateway a new API Key, shown once.  The current key keeps working for %d hours, so the gateway\'s .env can be updated without a gap.', STREAM_GNMI_KEY_GRACE_HOURS, 'stream')
+		. " <input type='hidden' name='action' value='rotate'><input type='hidden' name='id' value='" . (int) $id . "'>"
+		. "<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Rotate Key', 'stream') . "'></td></tr>";
+
+	html_end_box();
+
+	form_end();
+
 	gnmi_gateway_devices($gateway);
 }
 
 /**
  * Lists a gateway's devices with their status, and adds devices to it.
- * Their actions are those of Data Streams > Interface Devices, which returns here.
+ * Their actions are those of Data Streams > Gateway Devices, which returns here.
  *
  * @param array $gateway The gateway.
  *
@@ -373,7 +498,7 @@ function gnmi_gateway_devices(array $gateway) {
 
 	form_start('stream_gnmi_devices.php', 'chk');
 
-	html_start_box(__esc('gNMI Devices of %s', $gateway['name'], 'stream'), '100%', '', '3', 'center', 'stream_gnmi_devices.php?action=edit&gateway_id=' . $gateway['id'] . '&return=' . $gateway['id']);
+	html_start_box(__esc('gNMI Gateway Devices of %s', $gateway['name'], 'stream'), '100%', '', '3', 'center', 'stream_gnmi_devices.php?action=edit&gateway_id=' . $gateway['id'] . '&return=' . $gateway['id']);
 
 	html_header_checkbox(array(
 		array('display' => __('Name', 'stream'), 'align' => 'left'),
@@ -460,7 +585,7 @@ function gnmi_gateways() {
 	$rows = get_request_var('rows') == '-1' ? (int) read_config_option('num_rows_table') : (int) get_request_var('rows');
 	$rows = max(1, $rows);
 
-	html_start_box(__('Interface Gateways', 'stream'), '100%', '', '3', 'center', '');
+	html_start_box(__('gNMI Gateways', 'stream'), '100%', '', '3', 'center', 'stream_gnmi_gateways.php?action=edit&id=0');
 
 	?>
 	<tr class='even'>
@@ -507,7 +632,7 @@ function gnmi_gateways() {
 		</td>
 	</tr>
 	<tr class='even'>
-		<td><?php print __('gNMI Gateways run on edge networks, connect to gNMI devices and stream their telemetry to Cacti.  Each gateway registers itself, through stream.php with an API Key from Data Streams > API Keys or straight into the Cacti database, and appears here.  Open a gateway to add the devices it streams from and the classes to stream.  Deploy a gateway with the Docker Compose files in the plugin\'s gnmi directory.', 'stream');?></td>
+		<td><?php print __('gNMI Gateways run on edge networks, connect to gNMI devices and stream their telemetry to Cacti.  Add a gateway with the + above: Cacti creates its API Key and shows the lines for its .env.  Deploy it with the Docker Compose files in the plugin\'s gnmi directory; it registers through stream.php with that key.  Open a gateway to add the devices it streams from and the classes to stream.', 'stream');?></td>
 	</tr>
 	<?php
 
@@ -603,7 +728,7 @@ function gnmi_gateways() {
 	}
 
 	if (!cacti_sizeof($gateways)) {
-		print "<tr class='tableRow'><td colspan='" . $colspan . "'><em>" . __('No Interface Gateways', 'stream') . '</em></td></tr>';
+		print "<tr class='tableRow'><td colspan='" . $colspan . "'><em>" . __('No gNMI Gateways', 'stream') . '</em></td></tr>';
 	}
 
 	html_end_box(false);

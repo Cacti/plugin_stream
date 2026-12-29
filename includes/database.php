@@ -1094,6 +1094,8 @@ function stream_setup_gnmi_tables(): void {
 	$data['columns'][] = array('name' => 'version', 'type' => 'varchar(32)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'registration', 'type' => 'varchar(10)', 'NULL' => false, 'default' => 'api');
 	$data['columns'][] = array('name' => 'api_key_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'previous_api_key_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'previous_key_expires', 'type' => 'timestamp', 'NULL' => true);
 	$data['columns'][] = array('name' => 'public_key', 'type' => 'text', 'NULL' => true);
 	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
 	$data['columns'][] = array('name' => 'notes', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
@@ -1130,6 +1132,8 @@ function stream_setup_gnmi_tables(): void {
 	$data['columns'][] = array('name' => 'sample_interval', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '60');
 	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'text', 'NULL' => true);
+	$data['columns'][] = array('name' => 'credential_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
+	$data['columns'][] = array('name' => 'sealed_password', 'type' => 'text', 'NULL' => true);
 	$data['columns'][] = array('name' => 'desired_state', 'type' => 'varchar(10)', 'NULL' => false, 'default' => 'active');
 	$data['columns'][] = array('name' => 'status', 'type' => 'varchar(20)', 'NULL' => false, 'default' => 'pending');
 	$data['columns'][] = array('name' => 'status_message', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
@@ -1158,15 +1162,46 @@ function stream_setup_gnmi_tables(): void {
 	$data['row_format'] = 'Dynamic';
 	api_plugin_db_table_create ('stream', 'stream_gnmi_target_classes', stream_create_definition($data));
 
-	// The tags added to every value of a gateway's devices, for installs that created the tables without them
-	foreach (array('stream_gnmi_gateways' => 'notes', 'stream_gnmi_targets' => 'enabled') as $table => $after) {
-		if (!db_column_exists($table, 'tags')) {
-			api_plugin_db_add_column('stream', $table, array('name' => 'tags', 'type' => 'text', 'NULL' => true, 'after' => $after));
+	// Credential profiles shared by devices; passwords are encrypted with the key stream_gnmi_secret_key() keeps
+	$data = array();
+	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
+	$data['columns'][] = array('name' => 'name', 'type' => 'varchar(100)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'username', 'type' => 'varchar(100)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'password', 'type' => 'text', 'NULL' => true);
+	$data['columns'][] = array('name' => 'notes', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
+	$data['columns'][] = array('name' => 'created', 'type' => 'timestamp', 'NULL' => false, 'default' => 'CURRENT_TIMESTAMP');
+	$data['primary'] = ['id'];
+	$data['unique_keys'][] = array('name' => 'name', 'columns' => 'name');
+	$data['type'] = 'InnoDB';
+	$data['charset'] = 'utf8mb4';
+	$data['comment'] = 'Credentials shared by gNMI Gateway Devices; passwords are encrypted';
+	$data['row_format'] = 'Dynamic';
+	api_plugin_db_table_create ('stream', 'stream_gnmi_credentials', stream_create_definition($data));
+
+	// Columns added after the tables were first created
+	$added = array(
+		'stream_gnmi_gateways' => array(
+			array('name' => 'tags', 'type' => 'text', 'NULL' => true, 'after' => 'notes'),
+			array('name' => 'previous_api_key_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0', 'after' => 'api_key_id'),
+			array('name' => 'previous_key_expires', 'type' => 'timestamp', 'NULL' => true, 'after' => 'previous_api_key_id'),
+		),
+		'stream_gnmi_targets' => array(
+			array('name' => 'tags', 'type' => 'text', 'NULL' => true, 'after' => 'enabled'),
+			array('name' => 'credential_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0', 'after' => 'tags'),
+			array('name' => 'sealed_password', 'type' => 'text', 'NULL' => true, 'after' => 'credential_id'),
+		),
+	);
+
+	foreach ($added as $table => $columns) {
+		foreach ($columns as $column) {
+			if (!db_column_exists($table, $column['name'])) {
+				api_plugin_db_add_column('stream', $table, $column);
+			}
 		}
 	}
 
 	stream_nullable_timestamps(array(
-		'stream_gnmi_gateways' => array('last_batch', 'last_seen', 'registered'),
+		'stream_gnmi_gateways' => array('last_batch', 'last_seen', 'registered', 'previous_key_expires'),
 		'stream_gnmi_targets'  => array('status_changed', 'last_update'),
 	));
 }

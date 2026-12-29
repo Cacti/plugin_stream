@@ -167,7 +167,7 @@ func Load(getenv func(string) string) (Config, error) {
 		APIKey:          str("CACTI_API_KEY", ""),
 		CactiCAFile:     str("CACTI_CA_FILE", ""),
 		CactiSkipVerify: boolean("CACTI_TLS_SKIP_VERIFY"),
-		ControlMode:     strings.ToLower(str("CONTROL_MODE", ModeAuto)),
+		ControlMode:     strings.ToLower(str("CONTROL_MODE", ModeAPI)),
 		CactiDB: DB{
 			Host:     str("CACTI_DB_HOST", ""),
 			Port:     num("CACTI_DB_PORT", 3306),

@@ -71,6 +71,7 @@ it('creates every stream table via the plugin table-creation API', function () {
 		'stream_gnmi_gateways',
 		'stream_gnmi_targets',
 		'stream_gnmi_target_classes',
+		'stream_gnmi_credentials',
 	));
 
 	foreach ($GLOBALS['__test_db_calls'] as $call) {
@@ -223,6 +224,7 @@ it('creates every table with the expected primary key', function () {
 		'stream_gnmi_gateways'        => 'id',
 		'stream_gnmi_targets'         => 'id',
 		'stream_gnmi_target_classes'  => 'target_id`,`class',
+		'stream_gnmi_credentials'     => 'id',
 	));
 });
 
@@ -575,5 +577,5 @@ it('gives every column a type Cacti 1.2 accepts, and makes the nullable gNMI tim
 
 	expect($alters)->toContain('ALTER TABLE `stream_gnmi_gateways` MODIFY `last_seen` timestamp NULL DEFAULT NULL')
 		->and($alters)->toContain('ALTER TABLE `stream_gnmi_targets` MODIFY `last_update` timestamp NULL DEFAULT NULL')
-		->and($alters)->toHaveCount(5);
+		->and($alters)->toHaveCount(6);
 });

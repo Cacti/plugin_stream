@@ -65,7 +65,7 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 	expect($hooks['run_data_query']['file'])->toBe('includes/data_query.php');
 
 	expect($GLOBALS['__test_registered_realms'])->toHaveCount(1);
-	expect($GLOBALS['__test_registered_realms'][0]['file'])->toBe('stream_dashboard.php,stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_classes.php,stream_metrics_inbound.php,stream_templates.php,stream_api_keys.php,stream_gnmi_gateways.php,stream_gnmi_devices.php');
+	expect($GLOBALS['__test_registered_realms'][0]['file'])->toBe('stream_dashboard.php,stream_providers.php,stream_receivers.php,stream_devices.php,stream_data_sources.php,stream_rules.php,stream_metrics.php,stream_classes.php,stream_metrics_inbound.php,stream_templates.php,stream_api_keys.php,stream_gnmi_gateways.php,stream_gnmi_devices.php,stream_gnmi_credentials.php');
 
 	$createdTables = array_values(array_unique(array_map(function ($call) {
 		return $call['table'];
@@ -100,5 +100,6 @@ it('registers every hook stream depends on, its realm, and provisions its tables
 		'stream_gnmi_gateways',
 		'stream_gnmi_targets',
 		'stream_gnmi_target_classes',
+		'stream_gnmi_credentials',
 	));
 });

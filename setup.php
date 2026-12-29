@@ -55,6 +55,7 @@ function stream_realm_files(): array {
 		'stream_api_keys.php',
 		'stream_gnmi_gateways.php',
 		'stream_gnmi_devices.php',
+		'stream_gnmi_credentials.php',
 	);
 }
 
@@ -429,8 +430,9 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_classes.php']   = __('Classes', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics_inbound.php'] = __('All Metrics', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_api_keys.php']  = __('API Keys', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_gateways.php'] = __('Interface Gateways', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_devices.php']  = __('Interface Devices', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_gateways.php'] = __('Gateways', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_devices.php']  = __('Gateway Devices', 'stream');
+			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_credentials.php'] = __('Gateway Credentials', 'stream');
 		}
 	}
 	$menu = $menu2;
@@ -576,7 +578,7 @@ function stream_draw_navigation_text($nav) {
 	);
 
 	$nav['stream_gnmi_gateways.php:'] = array(
-		'title' => __('Interface Gateways', 'stream'),
+		'title' => __('gNMI Gateways', 'stream'),
 		'mapping' => 'index.php:',
 		'url' => 'stream_gnmi_gateways.php',
 		'level' => '0'
@@ -596,8 +598,29 @@ function stream_draw_navigation_text($nav) {
 		'level' => '1'
 	);
 
+	$nav['stream_gnmi_credentials.php:'] = array(
+		'title' => __('gNMI Gateway Credentials', 'stream'),
+		'mapping' => 'index.php:',
+		'url' => 'stream_gnmi_credentials.php',
+		'level' => '0'
+	);
+
+	$nav['stream_gnmi_credentials.php:edit'] = array(
+		'title' => __('(edit)', 'stream'),
+		'mapping' => 'index.php:,stream_gnmi_credentials.php:',
+		'url' => 'stream_gnmi_credentials.php',
+		'level' => '1'
+	);
+
+	$nav['stream_gnmi_credentials.php:actions'] = array(
+		'title' => __('Actions', 'stream'),
+		'mapping' => 'index.php:,stream_gnmi_credentials.php:',
+		'url' => 'stream_gnmi_credentials.php',
+		'level' => '1'
+	);
+
 	$nav['stream_gnmi_devices.php:'] = array(
-		'title' => __('Interface Devices', 'stream'),
+		'title' => __('gNMI Gateway Devices', 'stream'),
 		'mapping' => 'index.php:',
 		'url' => 'stream_gnmi_devices.php',
 		'level' => '0'
@@ -684,6 +707,18 @@ function stream_config_settings() {
 			'friendly_name' => __('Create Graphs from Stream Data', 'stream'),
 			'description' => __('Create a Device\'s graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle.', 'stream'),
 			'default' => 'on'
+		),
+		'stream_gnmi_self_register' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Let gNMI Gateways Register Themselves', 'stream'),
+			'description' => __('Let a gNMI Gateway register with any Data Streams API Key, not only one Cacti created for it on Data Streams > Gateways.  It waits Disabled until an administrator Enables it.', 'stream'),
+			'default' => ''
+		),
+		'stream_gnmi_seal_passwords' => array(
+			'method' => 'checkbox',
+			'friendly_name' => __('Seal gNMI Gateway Device Passwords', 'stream'),
+			'description' => __('Give gNMI Gateways their devices\' passwords sealed to each gateway\'s own key even over HTTPS.  Cacti keeps every password encrypted and seals it again whenever a gateway\'s key changes, so none has to be entered again.  Gateways asking over plain HTTP, or reading the Cacti database, always get sealed passwords.', 'stream'),
+			'default' => ''
 		),
 		'stream_class_default' => array(
 			'method' => 'drop_array',

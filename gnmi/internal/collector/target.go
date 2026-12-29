@@ -54,12 +54,15 @@ type Class struct {
 // Target is a gNMI device as Cacti configures it.  Password is the
 // password the gateway decrypted; SealedPassword is what Cacti sent.
 type Target struct {
-	ID             int     `json:"id"`
-	Name           string  `json:"name"`
-	Address        string  `json:"address"`
-	Port           int     `json:"port"`
-	Username       string  `json:"username"`
-	SealedPassword string  `json:"password"`
+	ID             int    `json:"id"`
+	Name           string `json:"name"`
+	Address        string `json:"address"`
+	Port           int    `json:"port"`
+	Username       string `json:"username"`
+	SealedPassword string `json:"password"`
+	// Secret is the password as Cacti sends it over HTTPS; the gateway seals
+	// it to its own key before keeping it, so it is never stored readable.
+	Secret         string  `json:"secret,omitempty"`
 	Password       string  `json:"-"`
 	TLS            string  `json:"tls"`
 	TLSServerName  string  `json:"tls_server_name"`

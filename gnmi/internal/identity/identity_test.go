@@ -75,3 +75,23 @@ func TestIdentityRoundTripsAndOpensSealedPasswords(t *testing.T) {
 		t.Fatal("a junk key was loaded")
 	}
 }
+
+func TestSealKeepsAPasswordOnlyThisGatewayCanOpen(t *testing.T) {
+	id, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	sealed, err := id.Seal("NokiaSrl1!")
+	if err != nil || !strings.HasPrefix(sealed, SealedPrefix) {
+		t.Fatalf("Seal() = %q, %v", sealed, err)
+	}
+
+	if plain, err := id.Open(sealed); err != nil || plain != "NokiaSrl1!" {
+		t.Fatalf("Open() = %q, %v", plain, err)
+	}
+
+	if empty, err := id.Seal(""); err != nil || empty != "" {
+		t.Fatalf("Seal(\"\") = %q, %v", empty, err)
+	}
+}

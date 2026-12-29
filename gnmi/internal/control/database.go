@@ -182,11 +182,14 @@ func (d *Database) Config(ctx context.Context) (Config, error) {
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	rows, err := tx.QueryContext(ctx, `SELECT id, name, address, port, username, IFNULL(password, ''), tls, tls_server_name,
-		origin, encoding, mode, sample_interval, enabled, desired_state
-		FROM stream_gnmi_targets
-		WHERE gateway_id = ?
-		ORDER BY id`, id)
+	// Only the copy Cacti sealed to this gateway's key is read, and a profile's user name; Cacti's encrypted passwords are not
+	rows, err := tx.QueryContext(ctx, `SELECT t.id, t.name, t.address, t.port,
+		IF(t.credential_id > 0, IFNULL((SELECT c.username FROM stream_gnmi_credentials AS c WHERE c.id = t.credential_id), t.username), t.username),
+		IF(IFNULL(t.sealed_password, '') != '', t.sealed_password, IF(IFNULL(t.password, '') LIKE 'rsa-oaep:%', t.password, '')),
+		t.tls, t.tls_server_name, t.origin, t.encoding, t.mode, t.sample_interval, t.enabled, t.desired_state
+		FROM stream_gnmi_targets AS t
+		WHERE t.gateway_id = ?
+		ORDER BY t.id`, id)
 	if err != nil {
 		return cfg, err
 	}

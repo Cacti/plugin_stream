@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-29 09:08-0500\n"
+"POT-Creation-Date: 2026-12-29 11:24-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -608,8 +608,8 @@ msgid "On"
 msgstr ""
 
 #: includes/dashboard.php setup.php stream_classes.php stream_devices.php
-#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php
+#: stream_gnmi_credentials.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 msgid "Devices"
 msgstr ""
 
@@ -881,9 +881,10 @@ msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_classes.php stream_data_sources.php
-#: stream_devices.php stream_gnmi_devices.php stream_gnmi_gateways.php
-#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
-#: stream_receivers.php stream_rules.php stream_templates.php
+#: stream_devices.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_gnmi_gateways.php stream_metrics.php stream_metrics_inbound.php
+#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_templates.php
 msgid "Clear"
 msgstr ""
 
@@ -1026,6 +1027,11 @@ msgid "Removing"
 msgstr ""
 
 #: includes/gnmi.php
+#, php-format
+msgid "gNMI Gateway: %s"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_gateways.php
 msgid "None Yet"
 msgstr ""
 
@@ -1062,15 +1068,27 @@ msgid "Choose a value from the list."
 msgstr ""
 
 #: includes/gnmi.php
-msgid "The Interface Device no longer exists."
+msgid "The gNMI Gateway Device no longer exists."
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Sealed to the gateway by an earlier version; enter it again to keep it in Cacti"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Cannot be read"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Set, kept encrypted"
 msgstr ""
 
 #: includes/gnmi.php stream_gnmi_gateways.php
 msgid "Offline"
 msgstr ""
 
-#: includes/gnmi.php stream_api_keys.php stream_gnmi_devices.php
-#: stream_gnmi_gateways.php stream_rules.php
+#: includes/gnmi.php stream_api_keys.php stream_gnmi_credentials.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_rules.php
 msgid "Name"
 msgstr ""
 
@@ -1083,16 +1101,27 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
-#: includes/gnmi.php stream_gnmi_devices.php stream_receivers.php
-msgid "User Name"
-msgstr ""
-
-#: includes/gnmi.php stream_gnmi_devices.php stream_receivers.php
-msgid "Password"
+#: includes/gnmi.php stream_gnmi_devices.php
+msgid "Credentials"
 msgstr ""
 
 #: includes/gnmi.php
-msgid "Set, sealed to the gateway"
+#, php-format
+msgid "Profile %s"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_devices.php
+msgid "This Device's Own"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_receivers.php
+msgid "User Name"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_receivers.php
+msgid "Password"
 msgstr ""
 
 #: includes/gnmi.php stream_gnmi_devices.php
@@ -1198,11 +1227,12 @@ msgid "None yet: Device Automation creates it when data arrives"
 msgstr ""
 
 #: includes/gnmi.php
-msgid "Edit Interface Device"
+msgid "Edit gNMI Gateway Device"
 msgstr ""
 
-#: includes/gnmi.php
-msgid "Interface Gateway"
+#: includes/gnmi.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_providers.php
+msgid "gNMI Gateway"
 msgstr ""
 
 #: includes/gnmi.php setup.php stream_devices.php
@@ -1328,11 +1358,15 @@ msgid "API Keys"
 msgstr ""
 
 #: setup.php stream_gnmi_gateways.php
-msgid "Interface Gateways"
+msgid "Gateways"
 msgstr ""
 
-#: setup.php stream_gnmi_devices.php
-msgid "Interface Devices"
+#: setup.php
+msgid "Gateway Devices"
+msgstr ""
+
+#: setup.php
+msgid "Gateway Credentials"
 msgstr ""
 
 #: setup.php
@@ -1379,6 +1413,18 @@ msgstr ""
 msgid "Stream API Keys"
 msgstr ""
 
+#: setup.php stream_gnmi_gateways.php
+msgid "gNMI Gateways"
+msgstr ""
+
+#: setup.php stream_gnmi_credentials.php
+msgid "gNMI Gateway Credentials"
+msgstr ""
+
+#: setup.php stream_gnmi_devices.php
+msgid "gNMI Gateway Devices"
+msgstr ""
+
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
 msgstr ""
@@ -1409,6 +1455,22 @@ msgstr ""
 
 #: setup.php
 msgid "Create a Device's graphs once the data they show arrives, whatever its Device Template lists: a Stream Data graph when a field of each of its data sources has been received, and the graphs of a Stream Data Query for each instance that reports.  A graph that is deleted is not created again.  The Stream poller creates them on the main server, a few hundred Devices per polling cycle."
+msgstr ""
+
+#: setup.php
+msgid "Let gNMI Gateways Register Themselves"
+msgstr ""
+
+#: setup.php
+msgid "Let a gNMI Gateway register with any Data Streams API Key, not only one Cacti created for it on Data Streams > Gateways.  It waits Disabled until an administrator Enables it."
+msgstr ""
+
+#: setup.php
+msgid "Seal gNMI Gateway Device Passwords"
+msgstr ""
+
+#: setup.php
+msgid "Give gNMI Gateways their devices' passwords sealed to each gateway's own key even over HTTPS.  Cacti keeps every password encrypted and seals it again whenever a gateway's key changes, so none has to be entered again.  Gateways asking over plain HTTP, or reading the Cacti database, always get sealed passwords."
 msgstr ""
 
 #: setup.php
@@ -1598,8 +1660,8 @@ msgstr ""
 msgid "Statsd HTTP"
 msgstr ""
 
-#: stream_api_keys.php stream_gnmi_gateways.php stream_providers.php
-#: stream_receivers.php stream_rules.php
+#: stream_api_keys.php stream_gnmi_credentials.php stream_gnmi_gateways.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Delete"
 msgstr ""
 
@@ -1622,16 +1684,16 @@ msgid "Refresh one API Key at a time, as its new key is shown only once."
 msgstr ""
 
 #: stream_api_keys.php stream_classes.php stream_data_sources.php
-#: stream_devices.php stream_gnmi_devices.php stream_gnmi_gateways.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
+#: stream_devices.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_gnmi_gateways.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Cancel"
 msgstr ""
 
 #: stream_api_keys.php stream_classes.php stream_data_sources.php
-#: stream_devices.php stream_gnmi_devices.php stream_gnmi_gateways.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
+#: stream_devices.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_gnmi_gateways.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Continue"
 msgstr ""
 
@@ -1689,7 +1751,7 @@ msgstr ""
 msgid "Created By"
 msgstr ""
 
-#: stream_api_keys.php
+#: stream_api_keys.php stream_gnmi_credentials.php
 msgid "Created"
 msgstr ""
 
@@ -1742,9 +1804,9 @@ msgid "Not Graphed"
 msgstr ""
 
 #: stream_classes.php stream_data_sources.php stream_devices.php
-#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
+#: stream_gnmi_credentials.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Search"
 msgstr ""
 
@@ -1753,28 +1815,30 @@ msgid "State"
 msgstr ""
 
 #: stream_classes.php stream_data_sources.php stream_devices.php
-#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
+#: stream_gnmi_credentials.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Default"
 msgstr ""
 
 #: stream_classes.php stream_data_sources.php stream_devices.php
-#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
-#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
-#: stream_rules.php stream_templates.php
+#: stream_gnmi_credentials.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_metrics.php stream_metrics_inbound.php stream_providers.php
+#: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Go"
 msgstr ""
 
-#: stream_classes.php stream_devices.php stream_gnmi_devices.php
-#: stream_gnmi_gateways.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_classes.php stream_devices.php stream_gnmi_credentials.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php
 msgid "Set/Refresh Filters"
 msgstr ""
 
-#: stream_classes.php stream_devices.php stream_gnmi_devices.php
-#: stream_gnmi_gateways.php stream_metrics.php stream_metrics_inbound.php
-#: stream_providers.php stream_receivers.php stream_rules.php
+#: stream_classes.php stream_devices.php stream_gnmi_credentials.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
+#: stream_metrics_inbound.php stream_providers.php stream_receivers.php
+#: stream_rules.php
 msgid "Clear Filters"
 msgstr ""
 
@@ -2467,15 +2531,15 @@ msgid "Device Rule"
 msgstr ""
 
 #: stream_devices.php
-msgid "Interface Device Subscription"
-msgstr ""
-
-#: stream_devices.php
 msgid "New Classes Setting"
 msgstr ""
 
 #: stream_devices.php
 msgid "Upgrade"
+msgstr ""
+
+#: stream_devices.php
+msgid "gNMI Gateway Device Subscription"
 msgstr ""
 
 #: stream_devices.php
@@ -2575,6 +2639,69 @@ msgstr ""
 msgid "%s of the Graphs show both Stream and polled data; they are removed with either part, as they would not work without it."
 msgstr ""
 
+#: stream_gnmi_credentials.php
+msgid "Another credential profile has this Name."
+msgstr ""
+
+#: stream_gnmi_credentials.php stream_gnmi_devices.php
+#, php-format
+msgid "The password may be at most %d characters long."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+#, php-format
+msgid "%d credential profiles are used by gNMI Gateway Devices and were kept.  Give those devices other credentials first."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "Click 'Continue' to delete these credential profiles.  Profiles used by gNMI Gateway Devices are kept."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "Credential Profile"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "A name to choose this profile by on gNMI Gateway Devices."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "The user gateways log in to the devices with."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "Kept encrypted in Cacti, and given only to the gateways of the devices using this profile.  Leave it blank to keep the stored password, or Clear it."
+msgstr ""
+
+#: stream_gnmi_credentials.php stream_gnmi_gateways.php
+msgid "Notes"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "What the profile is for, or who looks after the account."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+#, php-format
+msgid "gNMI Gateway Credentials [edit: %s]"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "gNMI Gateway Credentials [new]"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "Profiles"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "User names and passwords that gNMI Gateway Devices share, so a password changes in one place.  Choose a profile in a device's Credentials.  Passwords are kept encrypted and given only to the gateways of the devices using them."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "No gNMI Gateway Credentials"
+msgstr ""
+
 #: stream_gnmi_devices.php stream_gnmi_gateways.php
 msgid "Remove (Stop Streaming, then Delete)"
 msgstr ""
@@ -2602,16 +2729,15 @@ msgid "These Tags are not a name=value pair, or name a tag the gateway sets itse
 msgstr ""
 
 #: stream_gnmi_devices.php
-#, php-format
-msgid "The password could not be sealed to the gateway's key.  It may be at most %d characters long."
+msgid "The credential profile no longer exists."
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "Enter the password again when moving a device to another gateway, as it is sealed to each gateway's own key."
+msgid "Enter the password again: it was sealed to the old gateway's key by an earlier version, so Cacti cannot give it to another gateway."
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "The Interface Gateway was deleted before the device was saved."
+msgid "The gNMI Gateway was deleted before the device was saved."
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -2640,11 +2766,11 @@ msgid "Click 'Continue' to delete the following gNMI devices now, without waitin
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "gNMI Device [new]"
+msgid "gNMI Gateway Device [new]"
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "No gNMI Gateway has registered yet.  Deploy a gateway from the plugin's gnmi directory; it registers itself and then appears on Data Streams > Interface Gateways."
+msgid "No gNMI Gateway has registered yet.  Deploy a gateway from the plugin's gnmi directory; it registers itself and then appears on Data Streams > Gateways."
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -2653,10 +2779,6 @@ msgstr ""
 
 #: stream_gnmi_devices.php
 msgid "The gNMI paths the gateway subscribes to on this device: one for each class chosen below and each Additional Path."
-msgstr ""
-
-#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_providers.php
-msgid "gNMI Gateway"
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -2680,11 +2802,15 @@ msgid "The device's gNMI port: often 57400 (Nokia, Cisco IOS XR), 6030 (Arista),
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "The user the gateway logs in to the device with."
+msgid "A credential profile from Data Streams > Gateway Credentials, shared by many devices so a password changes in one place, or this device's own User Name and Password below."
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "Sealed to the gateway's public key as it is saved, so neither Cacti nor its database can read it again.  Leave it blank to keep the stored password, or Clear it."
+msgid "The user the gateway logs in to the device with, when it has no credential profile."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Kept encrypted in Cacti, and given only to the device's gateway: over HTTPS, or sealed to the gateway's own key otherwise.  A device moved to another gateway, or a rebuilt gateway, needs no password entered again.  Leave it blank to keep the stored password, or Clear it."
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -2745,7 +2871,7 @@ msgstr ""
 
 #: stream_gnmi_devices.php
 #, php-format
-msgid "gNMI Device [edit: %s]"
+msgid "gNMI Gateway Device [edit: %s]"
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -2773,23 +2899,23 @@ msgid "Class/Path"
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "No Interface Devices"
+msgid "No gNMI Gateway Devices"
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "Loading the Interface Device details…"
+msgid "Loading the gNMI Gateway Device details…"
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "The Interface Device details could not be loaded."
+msgid "The gNMI Gateway Device details could not be loaded."
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "Close the Interface Device details"
+msgid "Close the gNMI Gateway Device details"
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "Interface Device details"
+msgid "gNMI Gateway Device details"
 msgstr ""
 
 #: stream_gnmi_gateways.php
@@ -2798,6 +2924,23 @@ msgstr ""
 
 #: stream_gnmi_gateways.php
 msgid "Online"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "The gateway has a new API Key.  Its previous key keeps working for %d hours: update the gateway's .env and restart it before then."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Connect the Gateway"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Put these lines in the .env of the gateway's Docker Compose directory, then start it with docker compose up -d.  The API Key is shown only now; rotate the key to get a new one."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Cacti was reached over plain HTTP, so device passwords are given to the gateway sealed to its own key.  Use HTTPS where you can."
 msgstr ""
 
 #: stream_gnmi_gateways.php
@@ -2813,11 +2956,7 @@ msgid "Click 'Continue' to delete the following gNMI Gateways and their devices.
 msgstr ""
 
 #: stream_gnmi_gateways.php
-msgid "A name for this gateway.  The gateway suggests one when it first registers; the name entered here is kept."
-msgstr ""
-
-#: stream_gnmi_gateways.php
-msgid "Notes"
+msgid "A name for this gateway.  Saving a new gateway creates its API Key and shows the lines to put in its .env."
 msgstr ""
 
 #: stream_gnmi_gateways.php
@@ -2830,6 +2969,15 @@ msgstr ""
 
 #: stream_gnmi_gateways.php
 msgid "A Disabled gateway ends every subscription, so its devices stop streaming, and its data is refused."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "gNMI Gateway [new]"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "the previous key works until %s"
 msgstr ""
 
 #: stream_gnmi_gateways.php
@@ -2850,15 +2998,15 @@ msgid "Database Connection"
 msgstr ""
 
 #: stream_gnmi_gateways.php
+msgid "Not Yet: waiting for the gateway to start"
+msgstr ""
+
+#: stream_gnmi_gateways.php
 msgid "Registered Via"
 msgstr ""
 
 #: stream_gnmi_gateways.php
 msgid "stream.php with an API Key"
-msgstr ""
-
-#: stream_gnmi_gateways.php
-msgid "Not Bound Yet"
 msgstr ""
 
 #: stream_gnmi_gateways.php
@@ -2893,7 +3041,16 @@ msgstr ""
 
 #: stream_gnmi_gateways.php
 #, php-format
-msgid "gNMI Devices of %s"
+msgid "Rotating gives the gateway a new API Key, shown once.  The current key keeps working for %d hours, so the gateway's .env can be updated without a gap."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Rotate Key"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "gNMI Gateway Devices of %s"
 msgstr ""
 
 #: stream_gnmi_gateways.php
@@ -2901,11 +3058,7 @@ msgid "No gNMI Devices.  Add the devices this gateway should stream from with th
 msgstr ""
 
 #: stream_gnmi_gateways.php
-msgid "Gateways"
-msgstr ""
-
-#: stream_gnmi_gateways.php
-msgid "gNMI Gateways run on edge networks, connect to gNMI devices and stream their telemetry to Cacti.  Each gateway registers itself, through stream.php with an API Key from Data Streams > API Keys or straight into the Cacti database, and appears here.  Open a gateway to add the devices it streams from and the classes to stream.  Deploy a gateway with the Docker Compose files in the plugin's gnmi directory."
+msgid "gNMI Gateways run on edge networks, connect to gNMI devices and stream their telemetry to Cacti.  Add a gateway with the + above: Cacti creates its API Key and shows the lines for its .env.  Deploy it with the Docker Compose files in the plugin's gnmi directory; it registers through stream.php with that key.  Open a gateway to add the devices it streams from and the classes to stream."
 msgstr ""
 
 #: stream_gnmi_gateways.php
@@ -2921,7 +3074,7 @@ msgid "Database"
 msgstr ""
 
 #: stream_gnmi_gateways.php
-msgid "No Interface Gateways"
+msgid "No gNMI Gateways"
 msgstr ""
 
 #: stream_metrics.php

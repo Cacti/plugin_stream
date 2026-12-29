@@ -30,10 +30,12 @@ what it looks like, take [a tour of the Data Streams pages](#a-tour-of-the-data-
   [Cisco model-driven telemetry](docs/RECEIVERS.md#cisco-model-driven-telemetry).
 * gNMI devices on edge networks through any number of **gNMI Gateways**, a Go
   service deployed with Docker Compose from [gnmi/](gnmi/README.md). Each
-  gateway registers itself, through `stream.php` with an API Key or through
-  the Cacti database, subscribes to the OpenConfig classes chosen for each
-  device on **Data Streams > Interface Gateways**, streams them to `stream.php`,
-  and caches them locally while Cacti is unreachable.
+  gateway is added on **Data Streams > Gateways**, which creates its own API
+  Key and shows the lines for its `.env`; it registers through `stream.php`,
+  subscribes to the OpenConfig classes chosen for each device, streams them
+  to `stream.php`, and caches them locally while Cacti is unreachable. Device
+  credentials, shared through **Gateway Credentials** profiles, are kept
+  encrypted in Cacti and given only to the device's gateway.
 * A catalogue of the data source names, types and units that popular senders
   publish (see [catalogue/README.md](catalogue/README.md)).
 
@@ -320,9 +322,10 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 | Classes | Each class once per Provider: its senders, Devices, metrics and data sources, and where it is Enabled. Enable or Disable it on every Device, or for new Devices. See [The Classes page](docs/DEVICES.md#the-classes-page). |
 | Device Metrics | Each metric each sender reports, and what it is used for. Opens on the first sender; choose All in the Device filter for every sender. Called Metrics before 1.2.3. |
 | All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. 1.2.3. |
-| API Keys | Generate API Keys for HTTP/HTTPS Receivers and gNMI Gateways. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
-| Interface Gateways | The gNMI Gateways that registered themselves, their status and backlog; open one to add the gNMI devices it streams from, their credentials and classes. 1.9. See [the gateway README](gnmi/README.md). |
-| Interface Devices | Every gNMI device of every gateway, filtered by gateway and status. Remove has the gateway end the device's subscription, so it stops streaming, before it disconnects. 1.9. |
+| API Keys | Generate API Keys for HTTP/HTTPS Receivers. The keys of gNMI Gateways are created and rotated on Gateways. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
+| Gateways | Add gNMI Gateways, each with its own API Key and the lines for its `.env`; rotate a gateway's key with a 24 hour grace period; see each gateway's status and backlog, and add the gNMI devices it streams from and their classes. 1.9. See [the gateway README](gnmi/README.md). |
+| Gateway Devices | Every gNMI device of every gateway, filtered by gateway and status. Remove has the gateway end the device's subscription, so it stops streaming, before it disconnects. 1.9. |
+| Gateway Credentials | User names and passwords shared by gNMI devices, kept encrypted and given only to the gateways of the devices using them. 1.9. |
 
 ### The Dashboard
 

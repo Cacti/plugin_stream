@@ -257,7 +257,8 @@ func (g *Gateway) planes(api *control.HTTP) ([]control.Plane, error) {
 		return []control.Plane{api}, nil
 	}
 
-	return []control.Plane{database, api}, nil
+	// auto: stream.php first, the database only while stream.php cannot be reached
+	return []control.Plane{api, database}, nil
 }
 
 // open decrypts the devices' passwords.  A device whose password cannot be
@@ -374,6 +375,23 @@ func (g *Gateway) syncOnce(ctx context.Context) error {
 		g.failed("reading the configuration failed: " + err.Error())
 
 		return err
+	}
+
+	// A password Cacti sent readable over HTTPS is kept only sealed to this gateway's key
+	for i := range cfg.Targets {
+		if cfg.Targets[i].Secret == "" {
+			continue
+		}
+
+		sealed, err := g.ident.Seal(cfg.Targets[i].Secret)
+		if err != nil {
+			g.failed("sealing a device password failed: " + err.Error())
+
+			return err
+		}
+
+		cfg.Targets[i].SealedPassword = sealed
+		cfg.Targets[i].Secret = ""
 	}
 
 	// A device put back since its removal was stopped must not have that removal confirmed later

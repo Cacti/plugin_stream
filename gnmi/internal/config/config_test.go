@@ -44,7 +44,7 @@ func TestLoadAppliesDefaultsAndValidates(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if cfg.ControlMode != ModeAuto || cfg.LocalDB.Host != "mariadb" || cfg.FlushInterval != 2*time.Second || cfg.BatchSize != 2000 || cfg.CactiDB.Configured() {
+	if cfg.ControlMode != ModeAPI || cfg.LocalDB.Host != "mariadb" || cfg.FlushInterval != 2*time.Second || cfg.BatchSize != 2000 || cfg.CactiDB.Configured() {
 		t.Fatalf("unexpected configuration %+v", cfg)
 	}
 

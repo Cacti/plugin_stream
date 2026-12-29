@@ -23,7 +23,7 @@
 */
 
 /*
- * Data Streams > Interface Devices: every gNMI device the gNMI Gateways stream
+ * Data Streams > Gateway Devices: every gNMI device the gNMI Gateways stream
  * from, filtered by gateway and status, with the form that adds or edits a
  * device and its classes.  Removing a device has its gateway end the
  * device's subscriptions, so it stops streaming, before it disconnects.
@@ -180,21 +180,25 @@ function gnmi_device_save() {
 		gnmi_device_field_error('tags', __('These Tags are not a name=value pair, or name a tag the gateway sets itself: %s', html_escape(implode(', ', $bad)), 'stream'), $tag_text);
 	}
 
-	// A password sealed to another gateway's key cannot be read by this one
+	$credential_id = (int) get_nfilter_request_var('credential_id');
+
+	if ($credential_id > 0 && !isset(stream_gnmi_credentials()[$credential_id])) {
+		gnmi_device_field_error('credential_id', __('The credential profile no longer exists.', 'stream'), 0);
+	}
+
+	// Cacti keeps passwords encrypted; one sealed to a gateway's key by an earlier version can only follow that gateway
 	$stored_password = (string) ($stored['password'] ?? '');
 	$moved           = $id > 0 && (int) $stored['gateway_id'] !== $gateway_id;
 	$password        = stream_form_secret('password', $stored_password);
 
 	if ($password !== $stored_password && $password !== '') {
-		$sealed = stream_gnmi_seal($password, (string) $gateway['public_key']);
-
-		if ($sealed === false) {
-			gnmi_device_field_error('password', __('The password could not be sealed to the gateway\'s key.  It may be at most %d characters long.', STREAM_GNMI_MAX_PASSWORD, 'stream'), '');
+		if (strlen($password) > STREAM_GNMI_MAX_PASSWORD) {
+			gnmi_device_field_error('password', __('The password may be at most %d characters long.', STREAM_GNMI_MAX_PASSWORD, 'stream'), '');
 		} else {
-			$password = $sealed;
+			$password = stream_gnmi_encrypt($password);
 		}
-	} elseif ($moved && $stored_password !== '') {
-		gnmi_device_field_error('password', __('Enter the password again when moving a device to another gateway, as it is sealed to each gateway\'s own key.', 'stream'), '');
+	} elseif ($moved && $credential_id == 0 && $stored_password !== '' && stream_gnmi_decrypt($stored_password) === null) {
+		gnmi_device_field_error('password', __('Enter the password again: it was sealed to the old gateway\'s key by an earlier version, so Cacti cannot give it to another gateway.', 'stream'), '');
 	}
 
 	if (is_error_message()) {
@@ -208,12 +212,12 @@ function gnmi_device_save() {
 	// A gateway reading its configuration meanwhile sees the device with all its classes or as it was
 	db_execute('START TRANSACTION');
 
-	$params  = array($gateway_id, $save['name'], $save['address'], (int) $save['port'], $save['username'], $password, $save['tls'], $save['tls_server_name'], $save['origin'], $save['encoding'], $save['mode'], (int) $save['sample_interval'], $enabled, stream_gnmi_tags_encode($tags), $enabled == 'on' ? 'pending' : 'disabled');
+	$params  = array($gateway_id, $save['name'], $save['address'], (int) $save['port'], $save['username'], $password, $save['tls'], $save['tls_server_name'], $save['origin'], $save['encoding'], $save['mode'], (int) $save['sample_interval'], $enabled, stream_gnmi_tags_encode($tags), $credential_id, $enabled == 'on' ? 'pending' : 'disabled');
 
 	// The gateway is locked before the device, the order a gateway's deletion locks them in, and may have been deleted meanwhile
 	if (!db_fetch_cell_prepared('SELECT id FROM stream_gnmi_gateways WHERE id = ? FOR UPDATE', array($gateway_id))) {
 		db_execute('ROLLBACK');
-		raise_message('stream_gnmi_gateway_gone', __('The Interface Gateway was deleted before the device was saved.', 'stream'), MESSAGE_LEVEL_ERROR);
+		raise_message('stream_gnmi_gateway_gone', __('The gNMI Gateway was deleted before the device was saved.', 'stream'), MESSAGE_LEVEL_ERROR);
 		header('Location: stream_gnmi_devices.php?header=false');
 
 		return;
@@ -232,7 +236,7 @@ function gnmi_device_save() {
 		// Saving a device being Removed puts it back
 		$saved = db_execute_prepared('UPDATE stream_gnmi_targets
 			SET gateway_id = ?, name = ?, address = ?, port = ?, username = ?, password = ?, tls = ?, tls_server_name = ?,
-			origin = ?, encoding = ?, mode = ?, sample_interval = ?, enabled = ?, tags = ?, status = ?, status_message = "",
+			origin = ?, encoding = ?, mode = ?, sample_interval = ?, enabled = ?, tags = ?, credential_id = ?, status = ?, status_message = "",
 			desired_state = "active", status_changed = NOW()
 			WHERE id = ?',
 			array_merge($params, array($id)));
@@ -240,8 +244,8 @@ function gnmi_device_save() {
 		stream_cache_delete('gnmi_sources', (string) $stored['gateway_id']);
 	} else {
 		$saved = db_execute_prepared('INSERT INTO stream_gnmi_targets
-			(gateway_id, name, address, port, username, password, tls, tls_server_name, origin, encoding, mode, sample_interval, enabled, tags, status, status_changed)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+			(gateway_id, name, address, port, username, password, tls, tls_server_name, origin, encoding, mode, sample_interval, enabled, tags, credential_id, status, status_changed)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
 			$params);
 
 		$id = (int) db_fetch_insert_id();
@@ -249,6 +253,10 @@ function gnmi_device_save() {
 
 	if ($saved && $id > 0 && stream_gnmi_target_classes_save($id, $chosen, $custom)) {
 		db_execute('COMMIT');
+
+		// The copy sealed to the gateway's key, for a gateway that is given sealed passwords
+		stream_gnmi_reseal('id', $id);
+
 		raise_message(1);
 	} else {
 		db_execute('ROLLBACK');
@@ -385,8 +393,8 @@ function gnmi_device_edit() {
 	$gateways = array_column(db_fetch_assoc('SELECT id, name FROM stream_gnmi_gateways ORDER BY name') ?: array(), 'name', 'id');
 
 	if (!cacti_sizeof($gateways)) {
-		html_start_box(__('gNMI Device [new]', 'stream'), '100%', '', '3', 'center', '');
-		print "<tr class='even'><td>" . __('No gNMI Gateway has registered yet.  Deploy a gateway from the plugin\'s gnmi directory; it registers itself and then appears on Data Streams > Interface Gateways.', 'stream') . '</td></tr>';
+		html_start_box(__('gNMI Gateway Device [new]', 'stream'), '100%', '', '3', 'center', '');
+		print "<tr class='even'><td>" . __('No gNMI Gateway has registered yet.  Deploy a gateway from the plugin\'s gnmi directory; it registers itself and then appears on Data Streams > Gateways.', 'stream') . '</td></tr>';
 		html_end_box();
 
 		return;
@@ -477,10 +485,17 @@ function gnmi_device_edit() {
 			'max_length' => '5',
 			'size' => '6',
 		),
+		'credential_id' => array(
+			'method' => 'drop_array',
+			'friendly_name' => __('Credentials', 'stream'),
+			'description' => __('A credential profile from Data Streams > Gateway Credentials, shared by many devices so a password changes in one place, or this device\'s own User Name and Password below.', 'stream'),
+			'array' => array(0 => __('This Device\'s Own', 'stream')) + array_column(stream_gnmi_credentials(), 'name', 'id'),
+			'value' => $target['credential_id'] ?? 0,
+		),
 		'username' => array(
 			'method' => 'textbox',
 			'friendly_name' => __('User Name', 'stream'),
-			'description' => __('The user the gateway logs in to the device with.', 'stream'),
+			'description' => __('The user the gateway logs in to the device with, when it has no credential profile.', 'stream'),
 			'value' => $target['username'] ?? '',
 			'max_length' => '100',
 			'size' => '30',
@@ -488,7 +503,7 @@ function gnmi_device_edit() {
 		'password' => array(
 			'method' => 'custom',
 			'friendly_name' => __('Password', 'stream'),
-			'description' => __('Sealed to the gateway\'s public key as it is saved, so neither Cacti nor its database can read it again.  Leave it blank to keep the stored password, or Clear it.', 'stream'),
+			'description' => __('Kept encrypted in Cacti, and given only to the device\'s gateway: over HTTPS, or sealed to the gateway\'s own key otherwise.  A device moved to another gateway, or a rebuilt gateway, needs no password entered again.  Leave it blank to keep the stored password, or Clear it.', 'stream'),
 			'value' => stream_secret_field_html('password', (string) ($target['password'] ?? '') !== '', STREAM_GNMI_MAX_PASSWORD, 30),
 		),
 		'tls' => array(
@@ -580,7 +595,7 @@ function gnmi_device_edit() {
 
 	form_start('stream_gnmi_devices.php', 'stream_gnmi_device');
 
-	html_start_box($id > 0 ? __esc('gNMI Device [edit: %s]', $target['name'], 'stream') : __('gNMI Device [new]', 'stream'), '100%', true, '3', 'center', '');
+	html_start_box($id > 0 ? __esc('gNMI Gateway Device [edit: %s]', $target['name'], 'stream') : __('gNMI Gateway Device [new]', 'stream'), '100%', true, '3', 'center', '');
 
 	draw_edit_form(array(
 		'config' => array('no_form_tag' => true),
@@ -649,7 +664,7 @@ function gnmi_devices() {
 	$statuses = array('all' => __('All', 'stream')) + stream_gnmi_statuses() + array('offline' => __('Gateway Offline', 'stream'));
 	$add_url  = 'stream_gnmi_devices.php?action=edit' . (get_request_var('gateway') > 0 ? '&gateway_id=' . get_request_var('gateway') : '');
 
-	html_start_box(__('Interface Devices', 'stream'), '100%', '', '3', 'center', cacti_sizeof($gateways) ? $add_url : '');
+	html_start_box(__('gNMI Gateway Devices', 'stream'), '100%', '', '3', 'center', cacti_sizeof($gateways) ? $add_url : '');
 
 	?>
 	<tr class='even'>
@@ -818,7 +833,7 @@ function gnmi_devices() {
 	}
 
 	if (!cacti_sizeof($targets)) {
-		print "<tr class='tableRow'><td colspan='" . $colspan . "'><em>" . __('No Interface Devices', 'stream') . '</em></td></tr>';
+		print "<tr class='tableRow'><td colspan='" . $colspan . "'><em>" . __('No gNMI Gateway Devices', 'stream') . '</em></td></tr>';
 	}
 
 	html_end_box(false);
@@ -835,7 +850,7 @@ function gnmi_devices() {
 }
 
 /**
- * The details flyout of Interface Devices, the one the Devices page uses,
+ * The details flyout of gNMI Gateway Devices, the one the Devices page uses,
  * filled from stream_gnmi_devices.php?action=details.  Rows keep their
  * checkbox for the actions, so only the checkbox cell selects a row and a
  * click elsewhere on it opens the flyout.
@@ -848,8 +863,8 @@ function gnmi_device_flyout(): void {
 	$js = $config['base_path'] . '/plugins/stream/js/stream_devices.js';
 
 	?>
-	<aside id='stream_device_details' class='streamFlyout streamFlyoutWide' hidden role='dialog' aria-modal='false' aria-labelledby='stream_details_title' tabindex='-1' data-url='stream_gnmi_devices.php' data-loading='<?php print __esc('Loading the Interface Device details…', 'stream');?>' data-error='<?php print __esc('The Interface Device details could not be loaded.', 'stream');?>'>
-		<header class='streamFlyoutHead'><i class='fa fa-network-wired' aria-hidden='true'></i><div class='streamFlyoutTitle'><h3 id='stream_details_title'><?php print __esc('Interface Device details', 'stream');?></h3><span id='stream_details_subtitle'></span></div><button type='button' id='stream_details_close' aria-label='<?php print __esc('Close the Interface Device details', 'stream');?>'>×</button></header>
+	<aside id='stream_device_details' class='streamFlyout streamFlyoutWide' hidden role='dialog' aria-modal='false' aria-labelledby='stream_details_title' tabindex='-1' data-url='stream_gnmi_devices.php' data-loading='<?php print __esc('Loading the gNMI Gateway Device details…', 'stream');?>' data-error='<?php print __esc('The gNMI Gateway Device details could not be loaded.', 'stream');?>'>
+		<header class='streamFlyoutHead'><i class='fa fa-network-wired' aria-hidden='true'></i><div class='streamFlyoutTitle'><h3 id='stream_details_title'><?php print __esc('gNMI Gateway Device details', 'stream');?></h3><span id='stream_details_subtitle'></span></div><button type='button' id='stream_details_close' aria-label='<?php print __esc('Close the gNMI Gateway Device details', 'stream');?>'>×</button></header>
 		<div id='stream_details_body' aria-live='polite'></div>
 	</aside>
 	<script type='text/javascript' <?php print plugin_stream_csp_nonce();?> src='<?php print html_escape($config['url_path'] . 'plugins/stream/js/stream_devices.js?v=' . (file_exists($js) ? filemtime($js) : 0));?>'></script>

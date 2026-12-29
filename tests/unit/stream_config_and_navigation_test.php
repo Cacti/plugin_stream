@@ -81,6 +81,7 @@ it('augments roles with every stream admin page', function () {
 		'stream_api_keys.php',
 		'stream_gnmi_gateways.php',
 		'stream_gnmi_devices.php',
+		'stream_gnmi_credentials.php',
 	));
 });
 

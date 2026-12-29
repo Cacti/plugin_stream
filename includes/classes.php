@@ -34,14 +34,14 @@
  *
  * A class first seen on a Device takes the state that the first Device Rule
  * matching the Device's sender gives it (stream_rule_classes); a class an
- * Interface Device subscribes to through its gNMI Gateway is Enabled, as the
+ * gNMI Gateway Device subscribes to through its gNMI Gateway is Enabled, as the
  * administrator chose it for that device; else the Stream setting New
  * Classes.  Installs upgrading from a version without
  * classes keep the classes they graph Enabled.
  *
  * source: 'discovered' first seen, state from the setting
  *         'rule'       first seen, state from a Device Rule
- *         'gnmi'       first seen, Enabled as its Interface Device subscribes to it
+ *         'gnmi'       first seen, Enabled as its gNMI Gateway Device subscribes to it
  *         'upgrade'    recorded by the upgrade to classes
  *         'manual'     set on Data Streams > Devices or applied from a rule
  */
@@ -319,7 +319,7 @@ function stream_classes_discover(): int {
 }
 
 /**
- * The classes each Interface Device subscribes to through its gNMI Gateway,
+ * The classes each gNMI Gateway Device subscribes to through its gNMI Gateway,
  * by the sender its data arrives as: the gNMI Gateway provider and the
  * device's name.
  *
@@ -345,7 +345,7 @@ function stream_classes_gnmi_subscribed(): array {
 }
 
 /**
- * Enables the classes an Interface Device subscribes to that were recorded
+ * Enables the classes an gNMI Gateway Device subscribes to that were recorded
  * Disabled only by the New Classes setting, as when the device was added
  * before its classes were chosen.  A state set by a rule or an administrator
  * is kept.

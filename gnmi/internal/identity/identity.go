@@ -145,7 +145,17 @@ func (i *Identity) Open(sealed string) (string, error) {
 	return string(plain), nil
 }
 
-// Seal seals a password to a public key as Cacti does, for tests.
+// Seal seals a password to the gateway's own key, as Cacti does, so a
+// password Cacti sent readable is kept only sealed.
+func (i *Identity) Seal(secret string) (string, error) {
+	if secret == "" {
+		return "", nil
+	}
+
+	return Seal(&i.Key.PublicKey, secret)
+}
+
+// Seal seals a password to a public key as Cacti does.
 func Seal(pub *rsa.PublicKey, secret string) (string, error) {
 	b, err := rsa.EncryptOAEP(sha1.New(), rand.Reader, pub, []byte(secret), nil) //nolint:gosec // see the package comment
 	if err != nil {

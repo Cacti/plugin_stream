@@ -120,7 +120,7 @@ it('records a class first seen on a Device as the Device Rule matching its sende
 	}
 });
 
-it('Enables the classes an Interface Device subscribes to, even where the New Classes setting would Disable them', function () {
+it('Enables the classes an gNMI Gateway Device subscribes to, even where the New Classes setting would Disable them', function () {
 	$GLOBALS['__test_tables']    = array('stream_gnmi_target_classes' => true);
 	$GLOBALS['__test_config']    = array('stream_class_default' => 'disabled', 'stream_schema_version' => STREAM_CLASSES_VERSION);
 	$GLOBALS['__test_db_routes'] = array(

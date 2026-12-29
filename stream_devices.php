@@ -1501,7 +1501,7 @@ function stream_device_edit(): void {
 
 	html_header_checkbox(array(__('Class', 'stream'), __('State', 'stream'), __('Decided By', 'stream'), __('Metrics', 'stream'), __('Last Observed', 'stream'), __('Data Sources', 'stream'), __('Graphs', 'stream')), false);
 
-	$sources = array('discovered' => __('New Classes Setting', 'stream'), 'rule' => __('Device Rule', 'stream'), 'gnmi' => __('Interface Device Subscription', 'stream'), 'global' => __('Data Streams > Classes', 'stream'), 'upgrade' => __('Upgrade', 'stream'), 'manual' => __('Administrator', 'stream'));
+	$sources = array('discovered' => __('New Classes Setting', 'stream'), 'rule' => __('Device Rule', 'stream'), 'gnmi' => __('gNMI Gateway Device Subscription', 'stream'), 'global' => __('Data Streams > Classes', 'stream'), 'upgrade' => __('Upgrade', 'stream'), 'manual' => __('Administrator', 'stream'));
 
 	foreach ($classes as $class => $info) {
 		$id = bin2hex((string) $class);

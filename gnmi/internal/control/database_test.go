@@ -53,13 +53,17 @@ var cactiSchema = []string{
 		address VARCHAR(255) NOT NULL DEFAULT '', port INT UNSIGNED NOT NULL DEFAULT 57400, username VARCHAR(100) NOT NULL DEFAULT '',
 		password TEXT NULL, tls VARCHAR(20) NOT NULL DEFAULT 'tls', tls_server_name VARCHAR(255) NOT NULL DEFAULT '',
 		origin VARCHAR(64) NOT NULL DEFAULT '', encoding VARCHAR(10) NOT NULL DEFAULT 'proto', mode VARCHAR(20) NOT NULL DEFAULT 'sample',
-		sample_interval INT UNSIGNED NOT NULL DEFAULT 60, enabled CHAR(2) NOT NULL DEFAULT 'on', desired_state VARCHAR(10) NOT NULL DEFAULT 'active',
+		sample_interval INT UNSIGNED NOT NULL DEFAULT 60, enabled CHAR(2) NOT NULL DEFAULT 'on', credential_id INT UNSIGNED NOT NULL DEFAULT 0,
+		sealed_password TEXT NULL, desired_state VARCHAR(10) NOT NULL DEFAULT 'active',
 		status VARCHAR(20) NOT NULL DEFAULT 'pending', status_message VARCHAR(255) NOT NULL DEFAULT '', status_changed TIMESTAMP NULL DEFAULT NULL,
 		last_update TIMESTAMP NULL DEFAULT NULL, updates BIGINT UNSIGNED NOT NULL DEFAULT 0, created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 		UNIQUE KEY name (name), KEY gateway_id (gateway_id))`,
 	`CREATE TABLE stream_gnmi_target_classes (
 		target_id INT UNSIGNED NOT NULL DEFAULT 0, class VARCHAR(64) NOT NULL DEFAULT '', path VARCHAR(512) NOT NULL DEFAULT '',
 		custom TINYINT UNSIGNED NOT NULL DEFAULT 0, PRIMARY KEY (target_id, class))`,
+	`CREATE TABLE stream_gnmi_credentials (
+		id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL DEFAULT '', username VARCHAR(100) NOT NULL DEFAULT '',
+		password TEXT NULL, notes VARCHAR(255) NOT NULL DEFAULT '', created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)`,
 }
 
 func openCacti(t *testing.T) *sql.DB {
@@ -77,7 +81,7 @@ func openCacti(t *testing.T) *sql.DB {
 
 	t.Cleanup(func() { _ = db.Close() })
 
-	for _, table := range []string{"stream_gnmi_gateways", "stream_gnmi_targets", "stream_gnmi_target_classes"} {
+	for _, table := range []string{"stream_gnmi_gateways", "stream_gnmi_targets", "stream_gnmi_target_classes", "stream_gnmi_credentials"} {
 		_, _ = db.Exec("DROP TABLE IF EXISTS " + table)
 	}
 
@@ -107,11 +111,13 @@ func TestDatabasePlaneRegistersConfiguresAndConfirmsRemovals(t *testing.T) {
 	gw := reg.GatewayID
 
 	mustExec(t, db, `UPDATE stream_gnmi_gateways SET name = 'Renamed' WHERE id = ?`, gw)
-	mustExec(t, db, `INSERT INTO stream_gnmi_targets (id, gateway_id, name, address, password, enabled, desired_state) VALUES
-		(1, ?, 'r1', '10.0.0.1', 'rsa-oaep:a', 'on', 'active'),
-		(2, ?, 'r2', '10.0.0.2', '', '', 'active'),
-		(3, ?, 'r3', '10.0.0.3', '', 'on', 'remove'),
-		(4, 999, 'other', '10.0.0.4', '', 'on', 'active')`, gw, gw, gw)
+	// r1 has a password an earlier version sealed; r2 a credential profile and the copy Cacti sealed; r3 only Cacti's encrypted one
+	mustExec(t, db, `INSERT INTO stream_gnmi_credentials (id, name, username, password) VALUES (1, 'netops', 'netops', 'enc:v1:p')`)
+	mustExec(t, db, `INSERT INTO stream_gnmi_targets (id, gateway_id, name, address, username, password, credential_id, sealed_password, enabled, desired_state) VALUES
+		(1, ?, 'r1', '10.0.0.1', 'admin', 'rsa-oaep:a', 0, NULL, 'on', 'active'),
+		(2, ?, 'r2', '10.0.0.2', '', '', 1, 'rsa-oaep:s2', '', 'active'),
+		(3, ?, 'r3', '10.0.0.3', 'admin', 'enc:v1:x', 0, '', 'on', 'remove'),
+		(4, 999, 'other', '10.0.0.4', '', '', 0, NULL, 'on', 'active')`, gw, gw, gw)
 	mustExec(t, db, `INSERT INTO stream_gnmi_target_classes (target_id, class, path) VALUES (1, 'cpu', '/system/cpus/cpu/state'), (3, 'cpu', '/x')`)
 
 	cfg, err := d.Config(ctx)
@@ -124,8 +130,14 @@ func TestDatabasePlaneRegistersConfiguresAndConfirmsRemovals(t *testing.T) {
 	}
 
 	states := map[int]string{}
+	logins := map[int]string{}
 	for _, tg := range cfg.Targets {
 		states[tg.ID] = tg.State
+		logins[tg.ID] = tg.Username + "/" + tg.SealedPassword
+	}
+
+	if logins[1] != "admin/rsa-oaep:a" || logins[2] != "netops/rsa-oaep:s2" || logins[3] != "admin/" {
+		t.Fatalf("unexpected credentials %v", logins)
 	}
 
 	if states[1] != collector.StateActive || states[2] != collector.StateDisabled || states[3] != collector.StateRemove || len(cfg.Targets[0].Classes) != 1 {

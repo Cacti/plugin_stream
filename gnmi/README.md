@@ -4,8 +4,8 @@ The gNMI Gateway connects to gNMI enabled routers and switches on an edge
 network, subscribes to the telemetry Cacti asks for, and streams it to the
 Cacti Stream plugin's `stream.php`, the same HTTPS endpoint Telegraf and other
 senders use. Any number of gateways can run, one per edge network or site;
-each registers itself with Cacti and appears on **Data Streams > Interface
-Gateways**.
+each is added on **Data Streams > Gateways**, which gives it an API Key of
+its own, and registers with Cacti when it starts.
 
 ```text
  gNMI devices                 gNMI Gateway (Docker Compose)              Cacti server
@@ -14,13 +14,15 @@ Gateways**.
 |  (57400,    |  Subscribe  |    |              |           |          | (Stream plugin)  |
 |   6030 ...) |  STREAM     |    v              v           |  SQL     |                  |
 +-------------+             | mariadb:13.1 (local cache)   | - - - -> | Cacti database   |
-                            +------------------------------+ optional +------------------+
+                            +------------------------------+ opt-in   +------------------+
 ```
 
 - **Registration and configuration.** The gateway registers, reads the
-  devices and classes it must stream, and reports their status, through
-  `stream.php` with an API Key, or directly through the Cacti database when
-  it is given credentials for it (falling back to `stream.php`).
+  devices and classes it must stream, and reports their status through
+  `stream.php`, authenticated by its own API Key. Device credentials are kept
+  encrypted in Cacti and given to the gateway with its configuration. A
+  direct Cacti database connection remains as an opt-in for sites that
+  already run Cacti remote pollers that way.
 - **Streaming.** Updates are converted to Telegraf JSON metrics, named as
   Telegraf's gNMI input names them, so the Stream plugin's OpenConfig gNMI
   catalogue describes them. They are sent in batches to `stream.php` as soon
@@ -43,9 +45,9 @@ Gateways**.
 - Cacti with the Stream plugin 1.9 or later, with the **gNMI Gateway
   HTTP/HTTPS** Provider and its Receiver enabled on **Data Streams >
   Providers** and **Receivers** for the Data Collector the gateway reaches
-  (its Allowed Networks also apply to gateways), and an API Key from **Data
-  Streams > API Keys** (or the receiver's own API Key or user name and
-  password; a receiver set to no authentication does not admit gateways).
+  (its Allowed Networks also apply to gateways). The gateway's API Key comes
+  from **Data Streams > Gateways**; the receiver's own credentials do not
+  admit gateways.
 - Network access from the gateway to the devices' gNMI ports and to the
   Cacti server's HTTPS port (and its database port, if used).
 
@@ -58,18 +60,25 @@ Gateways**.
    scp -r /var/www/html/cacti/plugins/stream/gnmi edge-host:/opt/cacti-gnmi-gateway
    ```
 
-2. In Cacti, open **Data Streams > API Keys**, add a key for this gateway and
-   copy it; it is shown only once. Give each gateway its own key: a gateway is
-   bound to the key it first registers with, so another key cannot take over
-   its identity, and a key can be refreshed or deleted to cut one gateway off.
+2. In Cacti, open **Data Streams > Gateways** and add the gateway with the
+   **+**: give it a name, and optionally notes and tags. Saving it creates
+   the gateway's own API Key and shows, once, the lines for its `.env`:
 
-3. Create the `.env` file from the example and fill it in:
+   ```text
+   GATEWAY_NAME=edge-1
+   CACTI_URL=https://cacti.example.com/cacti/plugins/stream/stream.php
+   CACTI_API_KEY=cacti_stream_1a2b3c4d_...
+   CONTROL_MODE=api
+   ```
+
+3. Create the `.env` file from the example, paste those lines over the ones
+   of the same name, and set the local database passwords:
 
    ```bash
    cd /opt/cacti-gnmi-gateway
    cp .env.example .env
    chmod 600 .env
-   vi .env      # CACTI_URL, CACTI_API_KEY, LOCAL_DB_PASSWORD, LOCAL_DB_ROOT_PASSWORD
+   vi .env      # the lines from Cacti, LOCAL_DB_PASSWORD, LOCAL_DB_ROOT_PASSWORD
    ```
 
 4. Start it:
@@ -79,8 +88,24 @@ Gateways**.
    docker compose logs -f gateway
    ```
 
-The gateway registers within a few seconds and appears on **Data Streams >
-Interface Gateways**. Open it there to add the devices it should stream from.
+The gateway registers within a few seconds, and its page on **Data Streams >
+Gateways** shows it Online. Add there the devices it should stream from.
+
+### Rotating the API Key
+
+**Rotate Key** on the gateway's page gives it a new key, shown once with the
+same `.env` lines. The previous key keeps working for 24 hours, so update
+`CACTI_API_KEY` in `.env` and run `docker compose up -d` before then; the
+Stream poller deletes the previous key afterwards. Deleting the gateway in
+Cacti deletes its keys.
+
+### Gateways that register themselves
+
+With **Let gNMI Gateways Register Themselves** set (Settings > Stream),
+a gateway may also register with any Data Streams API Key that no gateway
+uses yet. It then appears Disabled on **Data Streams > Gateways** and starts
+streaming once an administrator Enables it. Give each gateway its own key: a
+key already used by a running gateway is refused to another one.
 
 ## Configuration (.env)
 
@@ -89,11 +114,11 @@ Interface Gateways**. Open it there to add the devices it should stream from.
 | `GATEWAY_NAME` | host name | The name suggested to Cacti on first registration; Cacti keeps the name an administrator gives it. |
 | `GATEWAY_ADDRESS` | | The address shown in Cacti when registering through the database. |
 | `CACTI_URL` | | The URL of `stream.php`, such as `https://cacti.example.com/cacti/plugins/stream/stream.php`. Required. |
-| `CACTI_API_KEY` | | The API Key from Data Streams > API Keys. Required. |
+| `CACTI_API_KEY` | | The gateway's API Key, shown when it is added on Data Streams > Gateways or its key is rotated. Required. |
 | `CACTI_CA_FILE` | | A PEM CA bundle (in `./certs`) for the Cacti server's certificate. |
 | `CACTI_TLS_SKIP_VERIFY` | `false` | Skip verifying the Cacti server's certificate. For tests only. |
-| `CONTROL_MODE` | `auto` | `auto`: the Cacti database when `CACTI_DB_HOST` is set, falling back to `stream.php`; `api`: `stream.php` only; `database`: the database only. |
-| `CACTI_DB_HOST`, `CACTI_DB_PORT`, `CACTI_DB_NAME`, `CACTI_DB_USER`, `CACTI_DB_PASSWORD`, `CACTI_DB_TLS` | `3306`, `cacti`, `false` | The Cacti database, for registration and configuration without `stream.php`. |
+| `CONTROL_MODE` | `api` | `api`: `stream.php` only, the recommended setup; `auto`: `stream.php`, and the Cacti database while `stream.php` cannot be reached; `database`: the database only. |
+| `CACTI_DB_HOST`, `CACTI_DB_PORT`, `CACTI_DB_NAME`, `CACTI_DB_USER`, `CACTI_DB_PASSWORD`, `CACTI_DB_TLS` | `3306`, `cacti`, `false` | Opt-in: the Cacti database, for `auto` and `database`. |
 | `LOCAL_DB_NAME`, `LOCAL_DB_USER`, `LOCAL_DB_PASSWORD`, `LOCAL_DB_ROOT_PASSWORD` | `gnmi_gateway` | The local MariaDB container's database and credentials. The passwords are required. |
 | `BATCH_SIZE` | `2000` | Metrics per batch. |
 | `FLUSH_INTERVAL` | `5s` | The longest a metric waits before its batch is sent. |
@@ -111,18 +136,22 @@ there, such as `certs/cacti-ca.pem`, and set
 `CACTI_CA_FILE=/etc/gnmi-gateway/certs/cacti-ca.pem`; the system roots are
 still trusted.
 
-### Registering through the Cacti database
+### Opt-in: the Cacti database
 
-With `CACTI_DB_HOST` set, the gateway publishes itself in
-`stream_gnmi_gateways` and reads its devices directly. Metrics still go to
-`stream.php`, which is why the API Key is always required. Give the gateway a
-database user that can reach only the gNMI Gateway tables:
+Most sites need only `stream.php`. Sites that already let Cacti remote
+pollers reach the Cacti database can also let the gateway read its
+configuration there, with `CONTROL_MODE=auto` (`stream.php` first) or
+`database`. Metrics always go to `stream.php`, so the API Key is still
+required. Such a gateway is always given its devices' passwords sealed to its
+own key, never Cacti's encrypted copies. Give it a database user that can
+reach only what it needs:
 
 ```sql
 CREATE USER 'gnmi_gateway'@'192.0.2.%' IDENTIFIED BY 'a-long-random-password';
 GRANT SELECT, INSERT, UPDATE ON cacti.stream_gnmi_gateways TO 'gnmi_gateway'@'192.0.2.%';
 GRANT SELECT, UPDATE, DELETE ON cacti.stream_gnmi_targets TO 'gnmi_gateway'@'192.0.2.%';
 GRANT SELECT, DELETE ON cacti.stream_gnmi_target_classes TO 'gnmi_gateway'@'192.0.2.%';
+GRANT SELECT (id, username) ON cacti.stream_gnmi_credentials TO 'gnmi_gateway'@'192.0.2.%';
 ```
 
 Use `CACTI_DB_TLS=true` when the database connection crosses an untrusted
@@ -130,7 +159,7 @@ network.
 
 ## Adding devices in Cacti
 
-On **Data Streams > Interface Gateways**, open the gateway and add a device with
+On **Data Streams > Gateways**, open the gateway and add a device with
 the **+** of its device list:
 
 - **Name**: the sender name its data arrives under, and so the Cacti Device
@@ -139,9 +168,13 @@ the **+** of its device list:
 - **Address** and **Port** of the device's gNMI service (often 57400 for
   Nokia and Cisco IOS XR, 6030 for Arista, 9339, the IANA port, or 32767 for
   Juniper).
-- **User Name** and **Password**. The password is sealed to the gateway's own
-  public key (RSA-OAEP) when it is saved, so neither Cacti nor its database
-  can read it again; only that gateway can.
+- **Credentials**: a profile from **Data Streams > Gateway Credentials**,
+  shared by many devices so a password changes in one place, or the device's
+  own **User Name** and **Password**. Passwords are kept encrypted in Cacti
+  (AES-256-GCM, with a key Cacti creates in its settings) and given only to
+  the device's gateway: readable over HTTPS, and otherwise sealed to the
+  gateway's own key (RSA-OAEP). The gateway keeps them only sealed to its
+  key.
 - **Transport Security**: TLS with certificate verification (with
   `GNMI_CA_FILE` for a private CA), TLS without verification, or plain text.
 - **Encoding** (Protobuf keeps 64 bit counters exact), **Mode** (Sample is
@@ -166,11 +199,13 @@ a rule reads later changes, for a device moved to another site, the Cacti
 Device's Site, Location, External ID and Description are set again from the
 matching rule within about a minute. Its Device Template is not changed.
 
-**Data Streams > Interface Devices** lists the devices of every gateway, with
+**Data Streams > Gateway Devices** lists the devices of every gateway, with
 filters for the gateway and the status. **Remove** has the gateway end the
 device's subscription and disconnect before the device is deleted;
-**Forget** deletes it at once, for a gateway that is gone. Moving a device to
-another gateway needs its password again, as each gateway has its own key.
+**Forget** deletes it at once, for a gateway that is gone. A device moved to
+another gateway keeps its password: Cacti gives it to the new gateway.
+Passwords saved by an earlier version, sealed to one gateway's key, follow
+that gateway only until they are entered again.
 
 ## How data is named
 
@@ -213,9 +248,11 @@ root -p gnmi_gateway`) holds:
 | `pending_removals` | Devices stopped on removal that Cacti has not been told of yet. |
 | `stream_cache` | Batches (gzip compressed Telegraf JSON) waiting for Cacti. |
 
-Back up the `mariadb-data` volume to keep the gateway's identity. A gateway
-whose identity is lost registers as a new gateway, and the passwords of its
-devices must be entered again, on the new gateway's page in Cacti.
+A gateway whose local database is lost, or that is rebuilt on another host,
+needs only its `.env`: it registers again with its API Key, takes its place
+in Cacti with a new UUID and key pair, and Cacti gives it its devices'
+passwords again. Back up the `mariadb-data` volume to keep batches cached
+while Cacti was unreachable.
 
 ## Security notes
 
@@ -223,13 +260,17 @@ devices must be entered again, on the new gateway's page in Cacti.
   administrator. The directory's `.htaccess` refuses web access in case it is
   left inside Cacti's web root, but deploy it elsewhere.
 - The API Key is sent as a bearer token; use HTTPS for `CACTI_URL`.
-- Device passwords leave Cacti only sealed to the gateway's public key. The
-  gateway is bound to its first API Key, so a client holding another key
-  cannot claim its UUID, and Cacti refuses any registration of a known UUID
-  with another public key. To re-admit a gateway whose key really changed,
-  delete it on **Data Streams > Interface Gateways**; it then registers anew.
-- Gateways are never accepted without credentials, even when the gNMI
-  Gateway receiver is set to accept data without authentication.
+- Each gateway has its own API Key, created and rotated on **Data Streams >
+  Gateways**. Delete the key, or the gateway, to cut one gateway off. A key
+  used by a running gateway is refused to a second one.
+- Device passwords are kept encrypted in Cacti and given only to the
+  gateway of the device. They travel readable only over HTTPS; over plain
+  HTTP, to a gateway reading the Cacti database, or with **Seal gNMI Gateway
+  Device Passwords** set, they are sealed to the gateway's own key. The
+  gateway stores them only sealed.
+- Gateways are only accepted with a Data Streams API Key; the gNMI Gateway
+  receiver's own credentials, or its accepting data without authentication,
+  never admit one.
 - The container runs as a non-root user in a distroless image, and the local
   database is not published outside the Compose network.
 
