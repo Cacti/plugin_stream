@@ -158,7 +158,7 @@ it('lets the API Key a gateway was added with register it, also when rebuilt wit
 
 	// Rebuilt with a new key pair while the old one is offline: the devices' passwords are sealed to the new key
 	stream_test_reset_db();
-	$by_key  = array(array('registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00', 'public_key' => $other) + $saved);
+	$by_key  = array(array('uuid' => '11111111-2222-4333-8444-555555555555', 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00', 'public_key' => $other) + $saved);
 	$by_uuid = array(array(), $saved);
 	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
 
@@ -210,6 +210,68 @@ it('lets the API Key a gateway was added with register it, also when rebuilt wit
 
 	expect(stream_gnmi_register(array('uuid' => 'x') + $payload, 4, '')['status'])->toBe(400)
 		->and(stream_gnmi_register(array('public_key' => 'junk') + $payload, 4, '')['status'])->toBe(400);
+});
+
+it('refuses another public key for a registered gateway UUID, and logs it without the key', function () {
+	list(, $public) = stream_gnmi_test_key();
+	list(, $other)  = stream_gnmi_test_key();
+
+	$row     = array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'Edge One', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => $public, 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00');
+	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'hostname' => 'edgehost', 'public_key' => $other);
+
+	$GLOBALS['__test_cacti_log'] = array();
+
+	$by_key  = array($row);
+	$by_uuid = array($row, $row);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	$result = stream_gnmi_register($payload, 4, '192.0.2.10');
+	$log    = implode("\n", $GLOBALS['__test_cacti_log']);
+
+	expect($result['status'])->toBe(409)
+		->and($result['error'])->toContain('another public key')
+		->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array())
+		->and($log)->toContain('Edge One')->toContain('192.0.2.10')->toContain('another public key')->not->toContain('BEGIN PUBLIC KEY');
+
+	// One registered through the database is not bound to an API Key by a request with another public key
+	$by_key  = array();
+	$by_uuid = array(array('api_key_id' => 0) + $row);
+
+	expect(stream_gnmi_register($payload, 9, '192.0.2.10')['status'])->toBe(409)
+		->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array());
+
+	// The same key pair registers again, as after a restart, whatever its line endings
+	$by_key  = array($row);
+	$by_uuid = array($row, $row);
+
+	expect(stream_gnmi_register(array('public_key' => str_replace("\n", "\r\n", $public)) + $payload, 4, '192.0.2.10')['status'])->toBe(200);
+});
+
+it('logs a rebuilt gateway that takes the place of the one its API Key belongs to', function () {
+	list(, $public) = stream_gnmi_test_key();
+	list(, $other)  = stream_gnmi_test_key();
+
+	$old     = array('id' => 3, 'uuid' => '11111111-2222-4333-8444-555555555555', 'name' => 'Edge One', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => $other, 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00');
+	$saved   = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public) + $old;
+	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public);
+
+	$GLOBALS['__test_cacti_log'] = array();
+
+	$by_key  = array($old);
+	$by_uuid = array(array(), $saved);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(200)
+		->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('Edge One')->toContain(STREAM_GNMI_TEST_UUID)->toContain($old['uuid'])->toContain('192.0.2.10')->not->toContain('BEGIN PUBLIC KEY');
+
+	// The first registration of a gateway added in Cacti replaces none
+	$GLOBALS['__test_cacti_log'] = array();
+
+	$by_key  = array(array('registered' => null, 'last_seen' => null, 'public_key' => null) + $old);
+	$by_uuid = array(array(), $saved);
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(200)
+		->and($GLOBALS['__test_cacti_log'])->toBe(array());
 });
 
 it('answers a gateway for its current API Key, and its previous one during the grace period after a rotation', function () {

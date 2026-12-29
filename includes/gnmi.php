@@ -802,15 +802,46 @@ function stream_gnmi_text($value, int $length): string {
 }
 
 /**
+ * Tells whether a registration presents another public key than the one a
+ * gateway registered with.  A gateway added in Cacti has none yet.
+ *
+ * @param array  $gateway    The gateway.
+ * @param string $public_key The PEM public key presented.
+ *
+ * @return bool True for another key.
+ */
+function stream_gnmi_public_key_differs(array $gateway, string $public_key): bool {
+	return (string) ($gateway['public_key'] ?? '') !== '' && !hash_equals((string) $gateway['public_key'], $public_key);
+}
+
+/**
+ * Refuses a registration that presents another public key for a gateway's
+ * UUID, and logs it, as device passwords are sealed to the key Cacti holds.
+ *
+ * @param array  $gateway The gateway.
+ * @param string $address The address the registration came from.
+ *
+ * @return array 'status' and 'error'.
+ */
+function stream_gnmi_public_key_refused(array $gateway, string $address): array {
+	if (stream_notify('stream_gnmi_key_changed', (int) $gateway['id'])) {
+		cacti_log(sprintf('WARNING: gNMI Gateway %s (%s) was refused from %s, as it registered with another public key than the one Cacti holds for it', stream_log_safe((string) $gateway['name']), $gateway['uuid'], $address), false, 'STREAM');
+	}
+
+	return array('status' => 409, 'error' => 'Cacti holds another public key for this gateway; a rebuilt gateway registers with a new UUID and key pair');
+}
+
+/**
  * Registers a gateway.  Its API Key identifies it: a key created for a
  * gateway on Metric Gateways > Gateways takes that gateway's row, so a
  * rebuilt gateway with a new UUID and key pair simply registers again, and
  * the passwords of its devices are sealed to its new key without being
- * entered again.  A previous key, in its grace period after a rotation, only
- * keeps the running gateway working and registers none.  A key no gateway has registers a new gateway only when Let
- * Gateways Register Themselves is set, and that gateway waits Disabled for
- * an administrator to Enable it.  A gateway keeps the name an administrator
- * gave it.
+ * entered again.  The same UUID with another public key is refused, as the
+ * gateway keeps both together.  A previous key, in its grace period after a
+ * rotation, only keeps the running gateway working and registers none.  A
+ * key no gateway has registers a new gateway only when Let Gateways Register
+ * Themselves is set, and that gateway waits Disabled for an administrator to
+ * Enable it.  A gateway keeps the name an administrator gave it.
  *
  * @param array  $payload    uuid, name, hostname, version and public_key.
  * @param int    $api_key_id The API Key presented.
@@ -855,6 +886,8 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 			if (cacti_sizeof($by_uuid)) {
 				return array('status' => 409, 'error' => 'this gateway UUID belongs to another gNMI Gateway');
 			}
+		} elseif (stream_gnmi_public_key_differs($gateway, $public_key)) {
+			return stream_gnmi_public_key_refused($gateway, $address);
 		}
 
 		$rekeyed = !hash_equals((string) $gateway['public_key'], $public_key);
@@ -867,10 +900,18 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 		if ($rekeyed) {
 			stream_gnmi_reseal('gateway_id', (int) $gateway['id']);
 		}
+
+		if ($gateway['uuid'] !== $uuid && !empty($gateway['registered'])) {
+			cacti_log(sprintf('NOTE: gNMI Gateway %s was replaced: %s registered from %s with its API Key and a new key pair, in place of %s', stream_log_safe((string) $gateway['name']), $uuid, $address, $gateway['uuid']), false, 'STREAM');
+		}
 	} elseif (cacti_sizeof($by_uuid)) {
 		// A gateway that registered through the database takes the first key it presents
 		if ((int) $by_uuid['api_key_id'] !== 0) {
 			return array('status' => 403, 'error' => 'this gateway uses another API Key');
+		}
+
+		if (stream_gnmi_public_key_differs($by_uuid, $public_key)) {
+			return stream_gnmi_public_key_refused($by_uuid, $address);
 		}
 
 		db_execute_prepared('UPDATE stream_gnmi_gateways

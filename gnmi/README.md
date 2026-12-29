@@ -274,8 +274,10 @@ root -p gnmi_gateway`) holds:
 A gateway whose local database is lost, or that is rebuilt on another host,
 needs only its `.env`: it registers again with its API Key, takes its place
 in Cacti with a new UUID and key pair, and Cacti gives it its devices'
-passwords again. Back up the `mariadb-data` volume to keep batches cached
-while Cacti was unreachable.
+passwords again. Cacti logs the replacement. While the gateway it replaces is
+Online the registration is refused, and so is, with a log line, another public
+key for a UUID Cacti knows. Back up the `mariadb-data` volume to keep batches
+cached while Cacti was unreachable.
 
 ## Security notes
 
