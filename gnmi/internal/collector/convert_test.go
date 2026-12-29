@@ -436,6 +436,31 @@ func TestConvertKeepsLargeOpenConfigData(t *testing.T) {
 	}
 }
 
+// Every update repeats the prefix's keys, so many short updates under a long
+// prefix are as much work as as many long ones, even when they become one metric.
+func TestConvertBoundsTheWorkOfUpdatesUnderALongPrefix(t *testing.T) {
+	c, err := NewConverter("r1", []Class{{Class: "x", Path: "/a"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	keys := map[string]string{}
+	for i := 0; i < 400; i++ {
+		keys[fmt.Sprintf("k%d", i)] = "x"
+	}
+
+	const updates = 20000
+
+	n := &gpb.Notification{Prefix: &gpb.Path{Elem: []*gpb.PathElem{{Name: "a", Key: keys}}}}
+	for i := 0; i < updates; i++ {
+		n.Update = append(n.Update, &gpb.Update{Path: &gpb.Path{Elem: elems("/v")}, Val: &gpb.TypedValue{Value: &gpb.TypedValue_UintVal{UintVal: 1}}})
+	}
+
+	if metrics, _ := convertMeasured(t, c, n); metrics != 1 || c.Dropped() < updates/2 || c.Dropped() == updates {
+		t.Fatalf("%d updates gave %d metrics and dropped %d", updates, metrics, c.Dropped())
+	}
+}
+
 func TestDroppedValuesAreLoggedOnceAWhile(t *testing.T) {
 	var log strings.Builder
 

@@ -259,7 +259,8 @@ produce it:
   gateway.
 
 One notification may nest values 32 levels deep, give a metric 16 KiB of tags
-and become 64 MiB of metrics, well above OpenConfig data. What exceeds that is
+and become 64 MiB of metrics, and the paths of its updates may hold 64 MiB,
+each with the notification's prefix, well above OpenConfig data. What exceeds that is
 dropped, and the gateway logs how much at most once a minute per device.
 
 Cacti stores them under the `openconfig_gnmi` provider (**gNMI Gateway**),

@@ -46,7 +46,8 @@ const (
 	maxDepth = 32
 	// maxTagBytes is the most the tags of one metric may hold.
 	maxTagBytes = 16 << 10
-	// maxNotificationBytes is the most the names and tags of all metrics of one notification may hold.
+	// maxNotificationBytes is the most the names and tags of all metrics of one notification may hold, and, apart from
+	// that, the paths of its updates with the prefix each of them repeats.
 	maxNotificationBytes = 64 << 20
 
 	// What a metric, a tag and a field take beside their text, roughly
@@ -205,8 +206,8 @@ func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric 
 		ts = n.GetTimestamp() / int64(time.Second)
 	}
 
-	b := &budget{}
-	defer func() { c.dropped = b.dropped }()
+	b, paths := &budget{}, &budget{}
+	defer func() { c.dropped = b.dropped + paths.dropped }()
 
 	prefix := n.GetPrefix().GetElem()
 	prefixBytes := pathBytes(prefix)
@@ -216,9 +217,16 @@ func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric 
 	for _, u := range n.GetUpdate() {
 		path := u.GetPath().GetElem()
 
-		if len(prefix)+len(path) > maxDepth || prefixBytes+pathBytes(path) > maxTagBytes {
+		size := prefixBytes + pathBytes(path)
+
+		if len(prefix)+len(path) > maxDepth || size > maxTagBytes {
 			b.dropped++
 
+			continue
+		}
+
+		// Reading an update costs its whole path, also when it adds only a field to a metric
+		if !paths.take(size) {
 			continue
 		}
 
