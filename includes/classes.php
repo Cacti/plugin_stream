@@ -438,11 +438,15 @@ function stream_classes_seed(): int {
 		}
 	}
 
-	stream_execute_rows('INSERT IGNORE INTO stream_device_classes
+	if (!stream_execute_rows('INSERT IGNORE INTO stream_device_classes
 		(host_id, class, enabled, source)
 		VALUES ',
 		'(?, ?, ?, ?)',
-		$values);
+		$values)) {
+		cacti_log('WARNING: Stream could not save all Device classes. The upgrade will retry.', false, 'STREAM');
+
+		return 0;
+	}
 
 	set_config_option('stream_classes_seeded', 'on');
 
@@ -620,6 +624,7 @@ function stream_remove_data_sources(array $local_data_ids, bool $queries, bool $
 	}
 
 	require_once(__DIR__ . '/rules.php');
+	require_once(__DIR__ . '/status.php');
 
 	stream_require_device_libraries();
 
@@ -648,6 +653,16 @@ function stream_remove_data_sources(array $local_data_ids, bool $queries, bool $
 	}));
 
 	try {
+		// Receivers can update last_received while we wait for graph creation.
+		if ($stale && cacti_sizeof($sources)) {
+			$hosts = array_map('intval', array_column($sources, 'host_id', 'id'));
+			$keep  = array_flip(stream_data_source_removable(array_keys($hosts), $hosts));
+
+			$sources = array_filter($sources, function ($ds) use ($keep) {
+				return isset($keep[$ds['id']]);
+			});
+		}
+
 		return cacti_sizeof($sources) ? stream_remove_locked_data_sources($sources, $queries, $stale) : $removed;
 	} finally {
 		stream_device_unlock($locked);
@@ -829,7 +844,7 @@ function stream_classes_set_locked(int $host_id, array $classes, bool $enabled, 
 		$values[] = array($host_id, $class, $enabled ? 1 : 0, $source);
 	}
 
-	stream_execute_rows('INSERT INTO stream_device_classes
+	$saved = stream_execute_rows('INSERT INTO stream_device_classes
 		(host_id, class, enabled, source)
 		VALUES ',
 		'(?, ?, ?, ?)',
@@ -839,15 +854,26 @@ function stream_classes_set_locked(int $host_id, array $classes, bool $enabled, 
 			source = IF(enabled = VALUES(enabled), source, VALUES(source)),
 			enabled = VALUES(enabled)');
 
+	if (!$saved) {
+		// Some rows may have succeeded on retry. Keep all graphs until the entire selection is saved.
+		stream_classes_forget($host_id);
+		cacti_log(sprintf('WARNING: Stream could not save all classes of Device[%d]. Try again.', $host_id), false, 'STREAM');
+
+		return $result;
+	}
+
 	$result['classes'] = cacti_sizeof($classes);
 	$in                = implode(', ', array_fill(0, cacti_sizeof($classes), '?'));
 
 	if ($enabled) {
-		db_execute_prepared("UPDATE stream_metrics_last
+		if (!db_execute_prepared("UPDATE stream_metrics_last
 			SET graphed = 0
 			WHERE host_id = ?
 			AND class IN ($in)",
-			array_merge(array($host_id), $classes));
+			array_merge(array($host_id), $classes))) {
+			$result['classes'] = 0;
+			cacti_log(sprintf('WARNING: Stream could not reset graph creation for Device[%d]. Try again.', $host_id), false, 'STREAM');
+		}
 
 		stream_classes_forget($host_id);
 
@@ -1111,17 +1137,17 @@ function stream_class_overview(string $provider = '', string $sender = ''): arra
  * @param array     $classes The classes.
  * @param bool|null $enabled True to Enable, false to Disable, null for the setting.
  *
- * @return void
+ * @return bool True when all defaults were saved.
  */
-function stream_class_global_set(array $classes, ?bool $enabled): void {
+function stream_class_global_set(array $classes, ?bool $enabled): bool {
 	$classes = array_values(array_unique(array_filter(array_map('strval', $classes), 'strlen')));
 
 	if (!cacti_sizeof($classes)) {
-		return;
+		return true;
 	}
 
 	if ($enabled === null) {
-		db_execute_prepared('DELETE FROM stream_rule_classes
+		$saved = db_execute_prepared('DELETE FROM stream_rule_classes
 			WHERE rule_id = 0
 			AND class IN (' . implode(', ', array_fill(0, cacti_sizeof($classes), '?')) . ')',
 			$classes);
@@ -1132,7 +1158,7 @@ function stream_class_global_set(array $classes, ?bool $enabled): void {
 			$values[] = array(0, $class, $enabled ? 1 : 0);
 		}
 
-		stream_execute_rows('INSERT INTO stream_rule_classes
+		$saved = stream_execute_rows('INSERT INTO stream_rule_classes
 			(rule_id, class, enabled)
 			VALUES ',
 			'(?, ?, ?)',
@@ -1141,6 +1167,8 @@ function stream_class_global_set(array $classes, ?bool $enabled): void {
 	}
 
 	stream_cache_delete('rule_classes', '0');
+
+	return $saved;
 }
 
 /**
@@ -1149,18 +1177,24 @@ function stream_class_global_set(array $classes, ?bool $enabled): void {
  *
  * @param array $classes The classes.
  *
- * @return array The Device ids.
+ * @return array Reported classes by Device id.
  */
-function stream_class_hosts(array $classes): array {
+function stream_classes_by_host(array $classes): array {
 	$classes = array_values(array_unique(array_filter(array_map('strval', $classes), 'strlen')));
 
 	if (!cacti_sizeof($classes)) {
 		return array();
 	}
 
-	return array_map('intval', array_column(db_fetch_assoc_prepared('SELECT DISTINCT host_id
+	$by_host = array();
+
+	foreach (db_fetch_assoc_prepared('SELECT host_id, class
 		FROM stream_device_classes
 		WHERE class IN (' . implode(', ', array_fill(0, cacti_sizeof($classes), '?')) . ')
-		ORDER BY host_id',
-		$classes) ?: array(), 'host_id'));
+		ORDER BY host_id, class',
+		$classes) ?: array() as $row) {
+		$by_host[(int) $row['host_id']][] = $row['class'];
+	}
+
+	return $by_host;
 }

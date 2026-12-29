@@ -1597,7 +1597,9 @@ function stream_device_class_actions(): void {
 
 		$result = stream_classes_set($host_id, $classes, $action == 1);
 
-		if ($action == 1) {
+		if (cacti_sizeof($classes) && !$result['classes']) {
+			raise_message('stream_classes', __('Could not update all selected classes. Check the Stream log and try again.', 'stream'), MESSAGE_LEVEL_ERROR);
+		} elseif ($action == 1) {
 			raise_message('stream_classes', __('Enabled %s classes.  Their graphs and data sources are created with the next Stream poller cycle.', number_format_i18n($result['classes']), 'stream'), MESSAGE_LEVEL_INFO);
 		} else {
 			raise_message('stream_classes', __('Disabled %s classes, and removed %s Graphs, %s Data Sources and %s Data Queries.', number_format_i18n($result['classes']), number_format_i18n($result['graphs']), number_format_i18n($result['data_sources']), number_format_i18n($result['queries']), 'stream'), MESSAGE_LEVEL_INFO);
@@ -1704,9 +1706,11 @@ function stream_device_manage(): void {
 
 	if (stream_request_is_post() && get_nfilter_request_var('confirm') == 'on') {
 		if ($part == 'device') {
-			stream_device_delete($host_id);
-
-			raise_message('stream_manage', __('Device %s deleted.', $parts['description'], 'stream'), MESSAGE_LEVEL_INFO);
+			if (stream_device_delete($host_id)) {
+				raise_message('stream_manage', __('Device %s deleted.', $parts['description'], 'stream'), MESSAGE_LEVEL_INFO);
+			} else {
+				raise_message('stream_manage', __('Could not delete the Device. Refresh the list and try again.', 'stream'), MESSAGE_LEVEL_ERROR);
+			}
 
 			header('Location: stream_devices.php?header=false');
 

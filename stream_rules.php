@@ -976,7 +976,7 @@ function rule_class_actions() {
 
 		if (cacti_sizeof($classes)) {
 			if ($action == 5) {
-				db_execute_prepared('DELETE FROM stream_rule_classes
+				$saved = db_execute_prepared('DELETE FROM stream_rule_classes
 					WHERE rule_id = ?
 					AND class IN (' . implode(', ', array_fill(0, cacti_sizeof($classes), '?')) . ')',
 					array_merge(array($rule_id), $classes));
@@ -988,7 +988,7 @@ function rule_class_actions() {
 					$values[] = array($rule_id, $class, $enabled);
 				}
 
-				stream_execute_rows('INSERT INTO stream_rule_classes
+				$saved = stream_execute_rows('INSERT INTO stream_rule_classes
 					(rule_id, class, enabled)
 					VALUES ',
 					'(?, ?, ?)',
@@ -1000,16 +1000,22 @@ function rule_class_actions() {
 
 			$changed = array('graphs' => 0, 'data_sources' => 0);
 
-			if ($action == 3 || $action == 4) {
+			if ($saved && ($action == 3 || $action == 4)) {
 				foreach ($list['host_ids'] as $host_id) {
 					$result = stream_classes_set($host_id, $classes, $action == 3, 'rule');
+
+					if (!$result['classes']) {
+						$saved = false;
+					}
 
 					$changed['graphs']       += $result['graphs'];
 					$changed['data_sources'] += $result['data_sources'];
 				}
 			}
 
-			if ($action == 4) {
+			if (!$saved) {
+				raise_message('stream_rule_classes', __('Could not update all selected classes. Check the Stream log and try again.', 'stream'), MESSAGE_LEVEL_ERROR);
+			} elseif ($action == 4) {
 				raise_message('stream_rule_classes', __('Disabled %s classes for this rule and its %s matching Devices, and removed %s Graphs and %s Data Sources.', number_format_i18n(cacti_sizeof($classes)), number_format_i18n(cacti_sizeof($list['host_ids'])), number_format_i18n($changed['graphs']), number_format_i18n($changed['data_sources']), 'stream'), MESSAGE_LEVEL_INFO);
 			} else {
 				raise_message('stream_rule_classes', __('Updated %s classes of this rule.', number_format_i18n(cacti_sizeof($classes)), 'stream'), MESSAGE_LEVEL_INFO);

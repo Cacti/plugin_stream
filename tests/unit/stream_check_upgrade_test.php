@@ -173,9 +173,23 @@ it('runs an upgrade again when the version was stamped but the upgrade did not f
 	$GLOBALS['config']['base_path'] = $base;
 
 	try {
+		// One class write fails. Release the upgrade lock but leave the version pending.
+		unset($GLOBALS['__test_config']['stream_classes_seeded']);
+		$GLOBALS['__test_db_routes'][] = ['/SELECT DISTINCT host_id, class\s+FROM stream_metrics_last/', [['host_id' => 7, 'class' => 'cpu']]];
+		$GLOBALS['__test_db_execute_result'] = fn ($sql) => !str_contains($sql, 'INSERT IGNORE INTO stream_device_classes');
+
+		plugin_stream_check_upgrade();
+
+		expect($GLOBALS['__test_config']['stream_schema_version'] ?? null)->toBeNull()
+			->and($GLOBALS['__test_config']['stream_upgrade_code'] ?? null)->toBeNull()
+			->and(preg_grep('/RELEASE_LOCK/', array_column($GLOBALS['__test_db_calls'], 'sql')))->toHaveCount(1);
+
+		$GLOBALS['__test_db_calls']          = [];
+		$GLOBALS['__test_db_execute_result'] = true;
 		plugin_stream_check_upgrade();
 	} finally {
-		$GLOBALS['config']['base_path'] = $real;
+		$GLOBALS['__test_db_execute_result'] = true;
+		$GLOBALS['config']['base_path']      = $real;
 	}
 
 	$calls = $GLOBALS['__test_db_calls'];

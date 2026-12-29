@@ -2,6 +2,7 @@
 
 --- Unreleased ---
 
+* issue#95: Change only classes each Device reports, keep graphs when saving fails, skip data sources that resume while removal waits, and report Device deletion failures
 * issue#92: Give a gNMI Gateway the credentials of a device only while the gateway and the device are Enabled, and again once they are Enabled
 * issue#92: Refuse a gNMI Gateway registering with a known UUID and another public key, and log it, and log when a rebuilt gateway takes the place of the one its API Key belongs to
 * issue#92: Insert a gNMI Gateway that registers itself through the Cacti database Disabled until an administrator Enables it, also after an upgrade from 1.9, which has those without a device wait as well, and narrow the documented database grants to the columns a gateway writes; for an existing database user, follow gnmi/README.md

@@ -84,6 +84,67 @@ function stream_data_source_state_sql(int $default): string {
 }
 
 /**
+ * The states whose data sources can be removed here: those that stopped
+ * receiving, and those that never received a value.
+ *
+ * @return array The states.
+ */
+function stream_data_source_removable_states(): array {
+	return array('orphaned', 'silent', 'never');
+}
+
+/**
+ * Picks, of posted data source ids, the Stream data sources that are still
+ * Orphaned, Silent or Never Received, so a page left open cannot remove
+ * one that has started receiving.
+ *
+ * @param array $ids   The data sources.
+ * @param array $hosts Expected Device by data source id when rechecking under lock.
+ *
+ * @return array The removable ids.
+ */
+function stream_data_source_removable(array $ids, array $hosts = array()): array {
+	$ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+
+	if (!cacti_sizeof($ids)) {
+		return array();
+	}
+
+	$default = (int) read_config_option('stream_down_timeout');
+	$default = $default > 0 ? $default : 300;
+	$state   = stream_data_source_state_sql($default);
+	$keep    = array();
+
+	foreach (array_chunk($ids, STREAM_SQL_ROWS) as $chunk) {
+		$rows = db_fetch_assoc_prepared("SELECT dl.id, dl.host_id
+			FROM data_local AS dl
+			INNER JOIN data_template_data AS dtd
+			ON dtd.local_data_id = dl.id
+			INNER JOIN host AS h
+			ON h.id = dl.host_id
+			LEFT JOIN stream_data_source_status AS s
+			ON s.local_data_id = dl.id
+			WHERE dl.id IN (" . implode(', ', array_fill(0, cacti_sizeof($chunk), '?')) . ')
+			AND dtd.data_input_id IN (' . stream_data_source_inputs() . ")
+			AND $state IN ('" . implode("', '", stream_data_source_removable_states()) . "')",
+			$chunk) ?: array();
+
+		// Only the Devices the user may see, as Manage on Data Streams > Devices allows
+		foreach ($rows as $row) {
+			if ($hosts && ($hosts[$row['id']] ?? null) !== (int) $row['host_id']) {
+				continue;
+			}
+
+			if (!function_exists('is_device_allowed') || is_device_allowed((int) $row['host_id'])) {
+				$keep[] = (int) $row['id'];
+			}
+		}
+	}
+
+	return $keep;
+}
+
+/**
  * The timeouts offered by the Stream setting and the Device form.
  *
  * @return array Seconds => label.

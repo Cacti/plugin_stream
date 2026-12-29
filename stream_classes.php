@@ -413,28 +413,43 @@ function stream_classes_actions() {
 		if (cacti_sizeof($classes)) {
 			if ($action == 1 || $action == 2) {
 				$removed = array('graphs' => 0, 'data_sources' => 0, 'hosts' => 0);
+				$by_host = stream_classes_by_host($classes);
+				$changed = array();
+				$failed  = false;
 
-				foreach (stream_allowed_hosts(stream_class_hosts($classes)) as $host_id) {
+				foreach (stream_allowed_hosts(array_keys($by_host)) as $host_id) {
 					if (function_exists('is_device_allowed') && !is_device_allowed($host_id)) {
 						continue;
 					}
 
-					$result = stream_classes_set($host_id, $classes, $action == 1);
+					$result = stream_classes_set($host_id, $by_host[$host_id], $action == 1);
+
+					if (!$result['classes']) {
+						$failed = true;
+
+						continue;
+					}
+
+					$changed += array_flip($by_host[$host_id]);
 
 					$removed['graphs']       += $result['graphs'];
 					$removed['data_sources'] += $result['data_sources'];
 					$removed['hosts']++;
 				}
 
-				if ($action == 1) {
-					raise_message('stream_classes', __('Enabled %s classes on %s Devices.  Their graphs and data sources are created with the next Stream poller cycle.', number_format_i18n(cacti_sizeof($classes)), number_format_i18n($removed['hosts']), 'stream'), MESSAGE_LEVEL_INFO);
+				if ($failed) {
+					raise_message('stream_classes', __('Could not update all selected classes. Check the Stream log and try again.', 'stream'), MESSAGE_LEVEL_ERROR);
+				} elseif ($action == 1) {
+					raise_message('stream_classes', __('Enabled %s classes on %s Devices.  Their graphs and data sources are created with the next Stream poller cycle.', number_format_i18n(cacti_sizeof($changed)), number_format_i18n($removed['hosts']), 'stream'), MESSAGE_LEVEL_INFO);
 				} else {
-					raise_message('stream_classes', __('Disabled %s classes on %s Devices, and removed %s Graphs and %s Data Sources.', number_format_i18n(cacti_sizeof($classes)), number_format_i18n($removed['hosts']), number_format_i18n($removed['graphs']), number_format_i18n($removed['data_sources']), 'stream'), MESSAGE_LEVEL_INFO);
+					raise_message('stream_classes', __('Disabled %s classes on %s Devices, and removed %s Graphs and %s Data Sources.', number_format_i18n(cacti_sizeof($changed)), number_format_i18n($removed['hosts']), number_format_i18n($removed['graphs']), number_format_i18n($removed['data_sources']), 'stream'), MESSAGE_LEVEL_INFO);
 				}
 			} else {
-				stream_class_global_set($classes, $action == 5 ? null : $action == 3);
-
-				raise_message('stream_classes', __('Updated what new Devices get for %s classes.', number_format_i18n(cacti_sizeof($classes)), 'stream'), MESSAGE_LEVEL_INFO);
+				if (stream_class_global_set($classes, $action == 5 ? null : $action == 3)) {
+					raise_message('stream_classes', __('Updated what new Devices get for %s classes.', number_format_i18n(cacti_sizeof($classes)), 'stream'), MESSAGE_LEVEL_INFO);
+				} else {
+					raise_message('stream_classes', __('Could not update all selected classes. Check the Stream log and try again.', 'stream'), MESSAGE_LEVEL_ERROR);
+				}
 			}
 		}
 
@@ -469,14 +484,14 @@ function stream_classes_actions() {
 		$list .= '<li>' . html_escape($class) . '</li>';
 	}
 
-	$hosts = stream_allowed_hosts(stream_class_hosts($classes));
+	$by_host = stream_classes_by_host($classes);
+	$hosts   = stream_allowed_hosts(array_keys($by_host));
 
 	if ($action == 2) {
-		$wanted = array_flip($classes);
-		$ds     = array();
+		$ds = array();
 
 		foreach (cacti_sizeof($hosts) ? stream_data_source_classes($hosts) : array() as $row) {
-			if (isset($wanted[$row['class']])) {
+			if (in_array($row['class'], $by_host[$row['host_id']] ?? array(), true)) {
 				$ds[] = (int) $row['local_data_id'];
 			}
 		}
