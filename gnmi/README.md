@@ -100,6 +100,15 @@ Stream poller deletes the previous key afterwards. **Data Streams > API
 Keys** shows the previous key's time left, such as `Expires in 23H:41M`. Deleting the gateway in
 Cacti deletes its keys.
 
+The previous key only keeps the running gateway working: it cannot register.
+A gateway restarted with it streams from its last configuration, and reads
+its configuration again once `.env` has the new key.
+
+When a key may be known to others, do not wait for the 24 hours: use
+**Rotate Key**, then **Revoke Previous Key** on the same page, which ends the
+previous key at once. The gateway is refused until its `.env` has the new key,
+and keeps what it receives meanwhile in its local cache.
+
 ### Gateways that register themselves
 
 With **Let gNMI Gateways Register Themselves** set (Settings > Stream),
@@ -275,8 +284,10 @@ while Cacti was unreachable.
   left inside Cacti's web root, but deploy it elsewhere.
 - The API Key is sent as a bearer token; use HTTPS for `CACTI_URL`.
 - Each gateway has its own API Key, created and rotated on **Metric Gateways >
-  Gateways**. Delete the key, or the gateway, to cut one gateway off. A key
-  used by a running gateway is refused to a second one.
+  Gateways**. Disable or delete the gateway to cut it off, and use **Rotate
+  Key** and **Revoke Previous Key** to replace a key at once; **Data Streams >
+  API Keys** does not delete a key its gateway may still use. A key used by a
+  running gateway is refused to a second one.
 - Device passwords are kept encrypted in Cacti and given only to the
   gateway of the device, while both the gateway and the device are Enabled.
   They travel readable only over HTTPS; over plain HTTP, to a gateway reading

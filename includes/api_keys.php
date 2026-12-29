@@ -272,5 +272,5 @@ function stream_api_key_in_use(int $key_id, string $receivers, array $gateways):
 		return __('gNMI Gateway %s uses it; rotate the gateway\'s key, or delete the gateway', $gateway['name'], 'stream');
 	}
 
-	return $gateway['remaining'] > 0 ? __('gNMI Gateway %s may still use it until %s', $gateway['name'], $gateway['expires'], 'stream') : '';
+	return $gateway['remaining'] > 0 ? __('gNMI Gateway %s may still use it until %s; Revoke Previous Key on the gateway\'s page ends that now', $gateway['name'], $gateway['expires'], 'stream') : '';
 }

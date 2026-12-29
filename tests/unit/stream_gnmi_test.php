@@ -261,6 +261,57 @@ it('rotates a gateway\'s API Key, keeping the previous one for the grace period,
 	unset($GLOBALS['__test_tables'], $GLOBALS['__test_columns'], $GLOBALS['__test_insert_id']);
 });
 
+it('revokes a gateway\'s previous API Key at once when asked, leaving its current one', function () {
+	$row = array('id' => 3, 'previous_api_key_id' => 4);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = \?/', function ($sql, $params) use (&$row) {
+			return $params[0] == 3 ? (string) $row['previous_api_key_id'] : '';
+		}),
+	);
+
+	expect(stream_gnmi_gateway_revoke_previous_key(3))->toBeTrue()
+		->and(stream_gnmi_test_writes('/SET previous_api_key_id = 0, previous_key_expires = NULL/'))->toBe(array(array(3, 4)))
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe(array(array(4)));
+
+	stream_test_reset_db();
+
+	// Nothing to revoke: no previous key, or no such gateway
+	expect(stream_gnmi_gateway_revoke_previous_key(3))->toBeFalse()
+		->and(stream_gnmi_gateway_revoke_previous_key(9))->toBeFalse()
+		->and(stream_gnmi_test_writes('/UPDATE|DELETE/'))->toBe(array());
+});
+
+it('refuses a registration made with a gateway\'s previous API Key, which only keeps the running gateway working', function () {
+	list(, $public) = stream_gnmi_test_key();
+
+	$row = array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge', 'enabled' => 'on', 'api_key_id' => 4, 'previous_api_key_id' => 2, 'previous_valid' => '1',
+		'public_key' => $public, 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00');
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR/', $row),
+		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function ($sql, $params) use ($row) {
+			return $params[0] === $row['uuid'] ? $row : array();
+		}),
+	);
+
+	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public);
+
+	expect(stream_gnmi_register($payload, 2, '192.0.2.10')['status'])->toBe(403)
+		->and(stream_gnmi_register(array('uuid' => '11111111-2222-4333-8444-555555555555') + $payload, 2, '192.0.2.10')['status'])->toBe(403)
+		->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array())
+		->and(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(200)
+		->and(stream_gnmi_request_gateway(STREAM_GNMI_TEST_UUID, 2, '192.0.2.10')['status'])->toBe(200);
+});
+
+it('revokes a previous API Key only on a POST, from a form of its own', function () {
+	$page = (string) file_get_contents(__DIR__ . '/../../stream_gnmi_gateways.php');
+
+	expect($page)->toMatch('/case \'rotate\':\s+case \'revoke\':[^}]+stream_request_is_post\(\)/')
+		->and($page)->toContain("form_start('stream_gnmi_gateways.php', 'stream_gnmi_revoke')")
+		->and($page)->toContain("name='action' value='revoke'");
+});
+
 it('keeps device passwords encrypted, and gives them readable only over HTTPS', function () {
 	$GLOBALS['__test_db_routes'] = array(
 		array('/SELECT value FROM settings WHERE name = \?/', base64_encode(str_repeat('k', 32))),
@@ -691,7 +742,7 @@ it('tells which API Keys belong to gNMI Gateways, so the API Keys page leaves th
 
 	expect(stream_api_key_in_use(9, 'Telegraf HTTPS', $gateways))->toContain('Receivers')
 		->and(stream_api_key_in_use(3, '', $gateways))->toContain('uses it')
-		->and(stream_api_key_in_use(2, '', $gateways))->toContain('may still use it')
+		->and(stream_api_key_in_use(2, '', $gateways))->toContain('may still use it')->toContain('Revoke Previous Key')
 		->and(stream_api_key_in_use(2, '', $expired))->toBe('')
 		->and(stream_api_key_in_use(9, '', $gateways))->toBe('');
 

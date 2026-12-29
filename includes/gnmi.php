@@ -489,6 +489,36 @@ function stream_gnmi_gateway_rotate_key(int $gateway_id): string {
 }
 
 /**
+ * Ends the grace period of a gateway's previous API Key now, for a key that
+ * must stop working at once.  The gateway's current key is left alone.
+ *
+ * @param int $gateway_id The gateway.
+ *
+ * @return bool Whether there was a previous key to revoke.
+ */
+function stream_gnmi_gateway_revoke_previous_key(int $gateway_id): bool {
+	$key_id = (int) db_fetch_cell_prepared('SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = ?', array($gateway_id));
+
+	if ($key_id <= 0) {
+		return false;
+	}
+
+	if (!db_execute_prepared('UPDATE stream_gnmi_gateways
+		SET previous_api_key_id = 0, previous_key_expires = NULL
+		WHERE id = ?
+		AND previous_api_key_id = ?',
+		array($gateway_id, $key_id))) {
+		return false;
+	}
+
+	stream_gnmi_keys_delete(array($key_id));
+
+	stream_cache_reset();
+
+	return true;
+}
+
+/**
  * Deletes gateway API Keys that no receiver uses, as a key typed in for a
  * receiver may have been given to a gateway too.
  *
@@ -776,7 +806,8 @@ function stream_gnmi_text($value, int $length): string {
  * gateway on Metric Gateways > Gateways takes that gateway's row, so a
  * rebuilt gateway with a new UUID and key pair simply registers again, and
  * the passwords of its devices are sealed to its new key without being
- * entered again.  A key no gateway has registers a new gateway only when Let
+ * entered again.  A previous key, in its grace period after a rotation, only
+ * keeps the running gateway working and registers none.  A key no gateway has registers a new gateway only when Let
  * Gateways Register Themselves is set, and that gateway waits Disabled for
  * an administrator to Enable it.  A gateway keeps the name an administrator
  * gave it.
@@ -811,6 +842,10 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 	$by_uuid = stream_gnmi_gateway_by_uuid($uuid);
 
 	if (cacti_sizeof($gateway)) {
+		if ((int) $gateway['api_key_id'] !== $api_key_id) {
+			return array('status' => 403, 'error' => 'this API Key was rotated; put the gateway\'s new key in its .env');
+		}
+
 		if ($gateway['uuid'] !== $uuid) {
 			// Two running gateways sharing a key would take the row from each other
 			if (!empty($gateway['registered']) && stream_gnmi_gateway_online($gateway)) {
