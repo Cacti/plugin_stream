@@ -1,5 +1,9 @@
 ## ChangeLog
 
+--- Unreleased ---
+
+* issue#95: Change only classes each Device reports, keep graphs when saving fails, skip data sources that resume while removal waits, and report Device deletion failures
+
 --- 1.9 ---
 
 * issue#92: Look up metrics with source and path tags, as telemetry inputs send, in the OpenConfig gNMI and Cisco catalogues before Telegraf's, so the gNMI cpu class is indexed by its cpu rather than as Telegraf's cpu input

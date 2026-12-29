@@ -84,16 +84,6 @@ function stream_data_source_states(): array {
 }
 
 /**
- * The states whose data sources can be removed here: those that stopped
- * receiving, and those that never received a value.
- *
- * @return array The states.
- */
-function stream_data_source_removable_states(): array {
-	return array('orphaned', 'silent', 'never');
-}
-
-/**
  * The states the Silent or Orphaned filter, and the Dashboard count that
  * opens it, take in: data sources that stopped receiving.
  *
@@ -116,51 +106,6 @@ function stream_data_source_ages(): array {
 		'd7'     => array(__('Over 7 Days', 'stream'), 's.last_received < NOW() - INTERVAL 604800 SECOND'),
 		'purged' => array(__('Metrics Purged', 'stream'), 's.last_received < NOW() - INTERVAL ' . stream_metrics_retention() . ' SECOND'),
 	);
-}
-
-/**
- * Picks, of posted data source ids, the Stream data sources that are still
- * Orphaned, Silent or Never Received, so a page left open cannot remove
- * one that has started receiving.
- *
- * @param array $ids The data sources.
- *
- * @return array The removable ids.
- */
-function stream_data_source_removable(array $ids): array {
-	$ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
-
-	if (!cacti_sizeof($ids)) {
-		return array();
-	}
-
-	$default = (int) read_config_option('stream_down_timeout');
-	$default = $default > 0 ? $default : 300;
-	$state   = stream_data_source_state_sql($default);
-	$keep    = array();
-
-	foreach (array_chunk($ids, STREAM_SQL_ROWS) as $chunk) {
-		$rows = db_fetch_assoc("SELECT dl.id, dl.host_id
-			FROM data_local AS dl
-			INNER JOIN data_template_data AS dtd
-			ON dtd.local_data_id = dl.id
-			INNER JOIN host AS h
-			ON h.id = dl.host_id
-			LEFT JOIN stream_data_source_status AS s
-			ON s.local_data_id = dl.id
-			WHERE dl.id IN (" . implode(', ', $chunk) . ')
-			AND dtd.data_input_id IN (' . stream_data_source_inputs() . ")
-			AND $state IN ('" . implode("', '", stream_data_source_removable_states()) . "')") ?: array();
-
-		// Only the Devices the user may see, as Manage on Data Streams > Devices allows
-		foreach ($rows as $row) {
-			if (!function_exists('is_device_allowed') || is_device_allowed((int) $row['host_id'])) {
-				$keep[] = (int) $row['id'];
-			}
-		}
-	}
-
-	return $keep;
 }
 
 /**
