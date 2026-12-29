@@ -305,6 +305,24 @@ it('rebuilds the class summary every five minutes, dropping what is no longer st
 		->and((int) $GLOBALS['__test_config']['stream_class_summary_time'])->toBeGreaterThanOrEqual($now);
 });
 
+it('drops stale class summary rows by the database clock, which may be behind PHP\'s', function () {
+	$database = date('Y-m-d H:i:s', time() - 30);
+	$read     = null;
+
+	$GLOBALS['__test_db_routes'] = array(array('/^SELECT NOW\(\)$/', function () use ($database, &$read) {
+		// How many summary writes came before the clock was read
+		$read = count(stream_test_class_writes('/stream_class_summary/'));
+
+		return $database;
+	}));
+
+	stream_class_summary_refresh();
+
+	expect($read)->toBe(0)
+		->and(stream_test_class_writes('/DELETE FROM stream_class_summary\s+WHERE updated < \?/'))->toBe(array(array($database)))
+		->and((int) $GLOBALS['__test_config']['stream_class_summary_time'])->toBeGreaterThan(time() - 5);
+});
+
 it('lists every class with its senders, Devices, data sources and Enabled and Disabled Devices', function () {
 	stream_cache_set('graph_templates', 'queries', array(4 => array('provider' => 'telegraf', 'class' => 'mysql_perf_schema', 'index_source' => 'class_index')), 300);
 

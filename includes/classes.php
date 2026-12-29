@@ -986,6 +986,9 @@ function stream_classes_prune(): void {
 function stream_class_summary_refresh(): int {
 	$start = time();
 
+	// The rows are stamped by the database, so its clock decides which of them are stale
+	$cutoff = db_fetch_cell('SELECT NOW()');
+
 	db_execute('REPLACE INTO stream_class_summary
 		(provider_id, host, class, host_id, metrics, fields, graphed, last_observed, updated)
 		SELECT provider_id, host, class, MAX(host_id), COUNT(*), COUNT(DISTINCT field),
@@ -997,8 +1000,8 @@ function stream_class_summary_refresh(): int {
 
 	// What is no longer stored, such as a purged class or a pruned sender, goes
 	db_execute_prepared('DELETE FROM stream_class_summary
-		WHERE updated < FROM_UNIXTIME(?)',
-		array($start));
+		WHERE updated < ?',
+		array($cutoff));
 
 	set_config_option('stream_class_summary_time', $start);
 
