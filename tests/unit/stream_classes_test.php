@@ -143,6 +143,7 @@ it('Enables the classes an Interface Device subscribes to, even where the New Cl
 
 	expect(stream_classes_discover())->toBe(3)
 		->and(stream_test_class_writes('/UPDATE stream_device_classes/'))->toBe(array(array(132, 'cpu')))
+		->and(stream_test_class_writes('/UPDATE stream_metrics_last\s+SET graphed = 0/'))->toBe(array(array(132, 'cpu')))
 		->and(stream_test_class_writes('/INSERT IGNORE INTO stream_device_classes/'))->toBe(array(array(
 			132, 'memory', 1, 'gnmi',
 			132, 'temperature', 0, 'discovered',

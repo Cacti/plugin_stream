@@ -377,6 +377,13 @@ function stream_classes_gnmi_enable(): void {
 				AND source = "discovered"',
 				array((int) $row['host_id'], (string) $row['class']));
 
+			// Graph automation looks again at the metrics it passed over while the class was Disabled
+			db_execute_prepared('UPDATE stream_metrics_last
+				SET graphed = 0
+				WHERE host_id = ?
+				AND class = ?',
+				array((int) $row['host_id'], (string) $row['class']));
+
 			stream_classes_forget((int) $row['host_id']);
 		}
 	}
