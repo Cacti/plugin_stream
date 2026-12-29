@@ -150,9 +150,22 @@ func (h *HTTP) Status(ctx context.Context, s StatusReport) error {
 }
 
 // Post delivers a batch of metrics.  A batch Cacti cannot take, or refuses
-// as the gateway is disabled, is dropped; anything else is retried.
+// as the gateway is disabled, is dropped; anything else is retried.  Only
+// Cacti's acknowledgement counts as delivery, as a PHP error page can come
+// with a 200 status.
 func (h *HTTP) Post(ctx context.Context, body []byte) error {
-	_, err := h.post(ctx, "metrics", body)
+	data, err := h.post(ctx, "metrics", body)
+	if err == nil {
+		var ack struct {
+			Accepted *int64 `json:"accepted"`
+		}
+
+		if json.Unmarshal(data, &ack) != nil || ack.Accepted == nil {
+			return fmt.Errorf("Cacti answered without acknowledging the batch: %.80q", data)
+		}
+
+		return nil
+	}
 
 	var se *StatusError
 

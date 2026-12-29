@@ -57,6 +57,13 @@ function stream_gnmi_test_writes(string $pattern): array {
 
 const STREAM_GNMI_TEST_UUID = '0b0c3d4e-1111-4222-8333-444455556666';
 
+
+if (!function_exists('is_device_allowed')) {
+	function is_device_allowed($host_id, $user = 0) {
+		return !in_array((int) $host_id, $GLOBALS['__test_denied_devices'] ?? array(), true);
+	}
+}
+
 it('finds the gateway operation in PATH_INFO or the gnmi variable', function () {
 	expect(stream_gnmi_request_op('/gnmi/register', ''))->toBe('register')
 		->and(stream_gnmi_request_op('/gnmi/metrics/', ''))->toBe('metrics')
@@ -468,12 +475,6 @@ it('adds the tags of a device and its gateway to its values, keeping the tags a 
 });
 
 it('hides a gNMI device\'s Cacti Device from users its Device permissions deny', function () {
-	if (!function_exists('is_device_allowed')) {
-		function is_device_allowed($host_id, $user = 0) {
-			return !in_array((int) $host_id, $GLOBALS['__test_denied_devices'] ?? array(), true);
-		}
-	}
-
 	$GLOBALS['__test_denied_devices'] = array(9);
 	$GLOBALS['__test_db_routes']      = array(array('/SELECT description FROM host/', 'srl1'));
 
@@ -483,4 +484,29 @@ it('hides a gNMI device\'s Cacti Device from users its Device permissions deny',
 		->and(stream_gnmi_host_id_sql('t'))->toContain("sp.provider = 'openconfig_gnmi'");
 
 	unset($GLOBALS['__test_denied_devices']);
+});
+
+it('answers 503 rather than an empty configuration or a dropped batch when the database cannot be read', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_targets\s+WHERE gateway_id = \?/', false),
+	);
+
+	expect(stream_gnmi_gateway_config(array('id' => 7, 'enabled' => 'on')))->toBeNull();
+
+	// A failed read of the gateway's devices is answered 503 and not cached, so the next batch reads again
+	stream_cache_reset();
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_targets AS t\s+INNER JOIN stream_gnmi_gateways/', false),
+	);
+
+	$receiver = array('id' => 1, 'provider_id' => 1);
+	$batch    = '{"metrics":[{"name":"cpu","tags":{"source":"r1","path":"/system"},"fields":{"x":1}}]}';
+
+	expect(stream_gnmi_metrics(array('id' => 7, 'enabled' => 'on', 'name' => 'edge'), $batch, '192.0.2.1', $receiver)['status'])->toBe(503);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_targets AS t\s+INNER JOIN stream_gnmi_gateways/', array(array('name' => 'r1', 'tags' => null, 'gateway_tags' => null))),
+	);
+
+	expect(stream_gnmi_gateway_sources(7))->toBe(array('r1' => array()));
 });

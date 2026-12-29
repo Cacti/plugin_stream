@@ -179,24 +179,31 @@ func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric 
 		}
 
 		fields := map[string]interface{}{}
-		addValue(fields, field, prefix, u.GetVal())
+		var entries []listEntry
+
+		addValue(fields, field, prefix, u.GetVal(), tags, &entries)
 		delete(fields, "")
 
-		if len(fields) == 0 {
-			continue
-		}
+		// The entries of a list sent as JSON are metrics of their own, tagged by their keys
+		groups := append([]listEntry{{tags: tags, fields: fields}}, entries...)
 
-		key := groupKey(sub.class, tags)
-		m, ok := grouped[key]
+		for _, g := range groups {
+			if len(g.fields) == 0 {
+				continue
+			}
 
-		if !ok {
-			m = &metric.Metric{Name: sub.class, Tags: tags, Fields: map[string]interface{}{}, Timestamp: ts}
-			grouped[key] = m
-			order = append(order, key)
-		}
+			key := groupKey(sub.class, g.tags)
+			m, ok := grouped[key]
 
-		for k, v := range fields {
-			m.Fields[k] = v
+			if !ok {
+				m = &metric.Metric{Name: sub.class, Tags: g.tags, Fields: map[string]interface{}{}, Timestamp: ts}
+				grouped[key] = m
+				order = append(order, key)
+			}
+
+			for k, v := range g.fields {
+				m.Fields[k] = v
+			}
 		}
 	}
 
@@ -227,9 +234,16 @@ func groupKey(class string, tags map[string]string) string {
 	return b.String()
 }
 
+// listEntry is an entry of a YANG list sent as JSON: its keys as tags and
+// its leaves as fields.
+type listEntry struct {
+	tags   map[string]string
+	fields map[string]interface{}
+}
+
 // addValue stores a typed value under a field, decoding JSON values into
-// one field per leaf.
-func addValue(fields map[string]interface{}, field, prefix string, v *gpb.TypedValue) {
+// one field per leaf, and the entries of JSON lists into entries.
+func addValue(fields map[string]interface{}, field, prefix string, v *gpb.TypedValue, tags map[string]string, entries *[]listEntry) {
 	switch val := v.GetValue().(type) {
 	case *gpb.TypedValue_IntVal:
 		fields[field] = val.IntVal
@@ -252,9 +266,9 @@ func addValue(fields map[string]interface{}, field, prefix string, v *gpb.TypedV
 	case *gpb.TypedValue_AsciiVal:
 		fields[field] = val.AsciiVal
 	case *gpb.TypedValue_JsonIetfVal:
-		addJSON(fields, field, prefix, val.JsonIetfVal)
+		addJSON(fields, field, prefix, val.JsonIetfVal, tags, entries)
 	case *gpb.TypedValue_JsonVal:
-		addJSON(fields, field, prefix, val.JsonVal)
+		addJSON(fields, field, prefix, val.JsonVal, tags, entries)
 	}
 }
 
@@ -267,7 +281,7 @@ func addFloat(fields map[string]interface{}, field string, f float64) {
 
 // addJSON decodes a JSON value and stores its leaves: a container's members
 // under prefix, a single value under field.
-func addJSON(fields map[string]interface{}, field, prefix string, raw []byte) {
+func addJSON(fields map[string]interface{}, field, prefix string, raw []byte, tags map[string]string, entries *[]listEntry) {
 	var decoded interface{}
 
 	dec := json.NewDecoder(strings.NewReader(string(raw)))
@@ -278,16 +292,17 @@ func addJSON(fields map[string]interface{}, field, prefix string, raw []byte) {
 	}
 
 	if _, container := decoded.(map[string]interface{}); container {
-		flatten(fields, prefix, decoded)
+		flatten(fields, prefix, decoded, tags, entries)
 	} else {
-		flatten(fields, field, decoded)
+		flatten(fields, field, decoded, tags, entries)
 	}
 }
 
 // flatten stores the leaves of a decoded JSON value, a container's members
-// under their relative path.  Lists are left out, as their entries would
-// need their keys as tags.
-func flatten(fields map[string]interface{}, field string, v interface{}) {
+// under their relative path.  Each entry of a list becomes an entry of its
+// own: its scalar members, which in OpenConfig are the list's keys, are its
+// tags, and the leaves of its containers its fields.
+func flatten(fields map[string]interface{}, field string, v interface{}, tags map[string]string, entries *[]listEntry) {
 	switch val := v.(type) {
 	case map[string]interface{}:
 		for k, child := range val {
@@ -297,7 +312,54 @@ func flatten(fields map[string]interface{}, field string, v interface{}) {
 				name = field + "/" + name
 			}
 
-			flatten(fields, name, child)
+			flatten(fields, name, child, tags, entries)
+		}
+	case []interface{}:
+		list := field
+		if i := strings.LastIndex(list, "/"); i >= 0 {
+			list = list[i+1:]
+		}
+
+		for _, item := range val {
+			entry, ok := item.(map[string]interface{})
+			if !ok {
+				continue
+			}
+
+			entryTags := make(map[string]string, len(tags)+len(entry))
+			for k, t := range tags {
+				entryTags[k] = t
+			}
+
+			keys := make([]string, 0, len(entry))
+			for k := range entry {
+				keys = append(keys, k)
+			}
+
+			sort.Strings(keys)
+
+			for _, k := range keys {
+				if s, scalar := scalarText(entry[k]); scalar {
+					tag := normalize(k)
+
+					// A key named as an outer one, such as name, is kept under its list
+					if _, taken := entryTags[tag]; taken {
+						tag = list + "/" + tag
+					}
+
+					entryTags[tag] = s
+				}
+			}
+
+			entryFields := map[string]interface{}{}
+
+			for _, k := range keys {
+				if _, scalar := scalarText(entry[k]); !scalar {
+					flatten(entryFields, field+"/"+normalize(k), entry[k], entryTags, entries)
+				}
+			}
+
+			*entries = append(*entries, listEntry{tags: entryTags, fields: entryFields})
 		}
 	case json.Number:
 		if i, err := val.Int64(); err == nil {
@@ -316,4 +378,18 @@ func flatten(fields map[string]interface{}, field string, v interface{}) {
 	case string:
 		fields[field] = val
 	}
+}
+
+// scalarText is the text of a JSON scalar, which a list entry's keys are.
+func scalarText(v interface{}) (string, bool) {
+	switch val := v.(type) {
+	case string:
+		return val, true
+	case json.Number:
+		return val.String(), true
+	case bool:
+		return strconv.FormatBool(val), true
+	}
+
+	return "", false
 }

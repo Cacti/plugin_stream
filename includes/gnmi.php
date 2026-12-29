@@ -533,14 +533,16 @@ function stream_gnmi_request_gateway(string $uuid, int $api_key_id, string $addr
  *
  * @param array $gateway The gateway.
  *
- * @return array gateway, poll_interval and targets.
+ * @return array|null gateway, poll_interval and targets, or null when they
+ *                    could not be read, so the gateway keeps the last
+ *                    configuration rather than stopping its devices.
  */
-function stream_gnmi_gateway_config(array $gateway): array {
+function stream_gnmi_gateway_config(array $gateway): ?array {
 	$targets = db_fetch_assoc_prepared('SELECT *
 		FROM stream_gnmi_targets
 		WHERE gateway_id = ?
 		ORDER BY id',
-		array($gateway['id'])) ?: array();
+		array($gateway['id']));
 
 	$classes = db_fetch_assoc_prepared('SELECT tc.target_id, tc.class, tc.path
 		FROM stream_gnmi_target_classes AS tc
@@ -548,7 +550,14 @@ function stream_gnmi_gateway_config(array $gateway): array {
 		ON t.id = tc.target_id
 		WHERE t.gateway_id = ?
 		ORDER BY tc.target_id, tc.class',
-		array($gateway['id'])) ?: array();
+		array($gateway['id']));
+
+	if ($targets === false || $classes === false) {
+		return null;
+	}
+
+	$targets = $targets ?: array();
+	$classes = $classes ?: array();
 
 	$by_target = array();
 
@@ -844,25 +853,38 @@ function stream_gnmi_tags_summary(array $tags): string {
  *
  * @param int $gateway_id The gateway.
  *
- * @return array Name => tags.
+ * @return array|null Name => tags, or null when they could not be read.
  */
-function stream_gnmi_gateway_sources(int $gateway_id): array {
-	return stream_cache_get('gnmi_sources', (string) $gateway_id, 30, function () use ($gateway_id) {
+function stream_gnmi_gateway_sources(int $gateway_id): ?array {
+	$sources = stream_cache_get('gnmi_sources', (string) $gateway_id, 30, function () use ($gateway_id) {
 		$rows = db_fetch_assoc_prepared('SELECT t.name, t.tags, g.tags AS gateway_tags
 			FROM stream_gnmi_targets AS t
 			INNER JOIN stream_gnmi_gateways AS g
 			ON g.id = t.gateway_id
 			WHERE t.gateway_id = ?',
-			array($gateway_id)) ?: array();
+			array($gateway_id));
+
+		if ($rows === false) {
+			return false;
+		}
 
 		$sources = array();
 
-		foreach ($rows as $row) {
+		foreach ($rows ?: array() as $row) {
 			$sources[(string) $row['name']] = stream_gnmi_tags_decode($row['tags'] ?? '') + stream_gnmi_tags_decode($row['gateway_tags'] ?? '');
 		}
 
 		return $sources;
 	});
+
+	// A failed read is not kept, so the next batch reads again
+	if (!is_array($sources)) {
+		stream_cache_delete('gnmi_sources', (string) $gateway_id);
+
+		return null;
+	}
+
+	return $sources;
 }
 
 /**
@@ -923,13 +945,26 @@ function stream_gnmi_metrics(array $gateway, string $body, string $host, array $
 		return array('status' => 400, 'error' => 'expected Telegraf JSON with a metrics list');
 	}
 
-	list($metrics, $dropped) = stream_gnmi_filter_metrics($json['metrics'], stream_gnmi_gateway_sources((int) $gateway['id']));
+	$sources = stream_gnmi_gateway_sources((int) $gateway['id']);
+
+	// The gateway keeps a batch Cacti cannot check or store, and sends it again
+	if ($sources === null) {
+		return array('status' => 503, 'error' => 'the gateway\'s devices could not be read');
+	}
+
+	list($metrics, $dropped) = stream_gnmi_filter_metrics($json['metrics'], $sources);
 
 	$accepted = 0;
 
 	if (cacti_sizeof($metrics)) {
-		$batch    = (string) json_encode(array('metrics' => $metrics));
-		$accepted = (int) process_telegraf($batch, $host, (int) $receiver['id'], (int) $receiver['provider_id']);
+		$batch  = (string) json_encode(array('metrics' => $metrics));
+		$stored = process_telegraf($batch, $host, (int) $receiver['id'], (int) $receiver['provider_id']);
+
+		if ($stored === false) {
+			return array('status' => 503, 'error' => 'the metrics could not be stored');
+		}
+
+		$accepted = (int) $stored;
 	}
 
 	db_execute_prepared('UPDATE stream_gnmi_gateways
@@ -989,7 +1024,9 @@ function stream_gnmi_handle(string $op, array $receiver, int $api_key_id, string
 
 	switch ($op) {
 		case 'config':
-			return array(200, stream_gnmi_gateway_config($gateway));
+			$config = stream_gnmi_gateway_config($gateway);
+
+			return $config === null ? array(503, array('error' => 'the configuration could not be read')) : array(200, $config);
 		case 'status':
 			$payload = json_decode($body, true, 5);
 
@@ -1098,9 +1135,10 @@ function stream_gnmi_custom_paths(string $text): array {
  * @param array $chosen    Catalogue class names.
  * @param array $custom    Additional classes, class => path.
  *
- * @return void
+ * @return bool Whether every write succeeded; run it in a transaction to
+ *              roll back a partial save.
  */
-function stream_gnmi_target_classes_save(int $target_id, array $chosen, array $custom): void {
+function stream_gnmi_target_classes_save(int $target_id, array $chosen, array $custom): bool {
 	$catalogue = stream_gnmi_catalogue_classes();
 	$rows      = array();
 
@@ -1116,16 +1154,22 @@ function stream_gnmi_target_classes_save(int $target_id, array $chosen, array $c
 		}
 	}
 
-	db_execute_prepared('DELETE FROM stream_gnmi_target_classes
+	if (!db_execute_prepared('DELETE FROM stream_gnmi_target_classes
 		WHERE target_id = ?',
-		array($target_id));
+		array($target_id))) {
+		return false;
+	}
 
 	foreach ($rows as $row) {
-		db_execute_prepared('INSERT INTO stream_gnmi_target_classes
+		if (!db_execute_prepared('INSERT INTO stream_gnmi_target_classes
 			(target_id, class, path, custom)
 			VALUES (?, ?, ?, ?)',
-			$row);
+			$row)) {
+			return false;
+		}
 	}
+
+	return true;
 }
 
 /**

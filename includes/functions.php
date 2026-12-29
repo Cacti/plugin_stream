@@ -340,7 +340,8 @@ function stream_receiver_store_rates(int $receiver_id): bool {
  * @param int    $receiver_id The stream_receivers.id that received the payload.
  * @param int    $provider_id The stream_providers.id of the receiver.
  *
- * @return int The number of fields stored.
+ * @return int|false The number of fields stored, or false when they could
+ *                   not be stored, so a sender that can retry does.
  */
 function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1) {
 	stream_use_main_database();
@@ -468,7 +469,9 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 		$hosts[$metric_host] = true;
 	}
 
-	stream_detect_templates_and_store($csaves);
+	if (!stream_detect_templates_and_store($csaves)) {
+		return false;
+	}
 
 	foreach (array_keys($hosts) as $metric_host) {
 		stream_track_device_status($metric_host, $provider_id);

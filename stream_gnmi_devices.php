@@ -204,11 +204,15 @@ function gnmi_device_save() {
 	}
 
 	$enabled = isset_request_var('enabled') ? 'on' : '';
+
+	// A gateway reading its configuration meanwhile sees the device with all its classes or as it was
+	db_execute('START TRANSACTION');
+
 	$params  = array($gateway_id, $save['name'], $save['address'], (int) $save['port'], $save['username'], $password, $save['tls'], $save['tls_server_name'], $save['origin'], $save['encoding'], $save['mode'], (int) $save['sample_interval'], $enabled, stream_gnmi_tags_encode($tags), $enabled == 'on' ? 'pending' : 'disabled');
 
 	if ($id > 0) {
 		// Saving a device being Removed puts it back
-		db_execute_prepared('UPDATE stream_gnmi_targets
+		$saved = db_execute_prepared('UPDATE stream_gnmi_targets
 			SET gateway_id = ?, name = ?, address = ?, port = ?, username = ?, password = ?, tls = ?, tls_server_name = ?,
 			origin = ?, encoding = ?, mode = ?, sample_interval = ?, enabled = ?, tags = ?, status = ?, status_message = "",
 			desired_state = "active", status_changed = NOW()
@@ -217,7 +221,7 @@ function gnmi_device_save() {
 
 		stream_cache_delete('gnmi_sources', (string) $stored['gateway_id']);
 	} else {
-		db_execute_prepared('INSERT INTO stream_gnmi_targets
+		$saved = db_execute_prepared('INSERT INTO stream_gnmi_targets
 			(gateway_id, name, address, port, username, password, tls, tls_server_name, origin, encoding, mode, sample_interval, enabled, tags, status, status_changed)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
 			$params);
@@ -225,13 +229,16 @@ function gnmi_device_save() {
 		$id = (int) db_fetch_insert_id();
 	}
 
-	stream_cache_delete('gnmi_sources', (string) $gateway_id);
-
-	if ($id > 0) {
-		stream_gnmi_target_classes_save($id, $chosen, $custom);
+	if ($saved && $id > 0 && stream_gnmi_target_classes_save($id, $chosen, $custom)) {
+		db_execute('COMMIT');
+		raise_message(1);
+	} else {
+		db_execute('ROLLBACK');
+		raise_message(2);
 	}
 
-	raise_message(1);
+	stream_cache_delete('gnmi_sources', (string) $gateway_id);
+
 
 	header('Location: ' . gnmi_device_return_url());
 }

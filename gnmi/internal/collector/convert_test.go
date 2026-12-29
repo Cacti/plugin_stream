@@ -211,3 +211,42 @@ func TestConvertTakesARootUpdateWithoutAPath(t *testing.T) {
 		t.Fatalf("unexpected metrics %+v", out)
 	}
 }
+
+func TestConvertMakesAMetricOfEachEntryOfAJSONList(t *testing.T) {
+	c, err := NewConverter("r1", []Class{{Class: "everything", Path: "/"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	out := c.Convert(&gpb.Notification{Update: []*gpb.Update{{
+		Path: &gpb.Path{},
+		Val: &gpb.TypedValue{Value: &gpb.TypedValue_JsonIetfVal{JsonIetfVal: []byte(`{"interfaces":{"interface":[
+			{"name":"eth1","state":{"counters":{"in-octets":10}}},
+			{"name":"eth2","state":{"counters":{"in-octets":20}},"subinterfaces":{"subinterface":[{"index":0,"state":{"counters":{"in-octets":5}}}]}}
+		]}}`)}},
+	}}}, time.Unix(1, 0))
+
+	got := map[string]interface{}{}
+	for _, mt := range out {
+		key := mt.Tags["name"] + "|" + mt.Tags["index"]
+		for f, v := range mt.Fields {
+			got[key+"|"+f] = v
+		}
+	}
+
+	want := map[string]interface{}{
+		"eth1||interfaces/interface/state/counters/in_octets":                             int64(10),
+		"eth2||interfaces/interface/state/counters/in_octets":                             int64(20),
+		"eth2|0|interfaces/interface/subinterfaces/subinterface/state/counters/in_octets": int64(5),
+	}
+
+	if len(got) != len(want) {
+		t.Fatalf("got %v, want %v", got, want)
+	}
+
+	for k, v := range want {
+		if got[k] != v {
+			t.Fatalf("got %v, want %v", got, want)
+		}
+	}
+}

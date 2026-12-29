@@ -124,6 +124,17 @@ func TestHTTPMapsAnswers(t *testing.T) {
 	if err := h.Post(ctx, nil); err == nil || errors.As(err, &drop) {
 		t.Fatalf("a refused key must be retried once fixed, got %v", err)
 	}
+
+	// A 200 is delivery only with Cacti's acknowledgement, not a PHP error page
+	status, message = http.StatusOK, `<html>FATAL: Connection to Cacti database failed.</html>`
+	if err := h.Post(ctx, nil); err == nil || errors.As(err, &drop) {
+		t.Fatalf("an unacknowledged 200 must be retried, got %v", err)
+	}
+
+	message = `{"accepted":3,"dropped":0}`
+	if err := h.Post(ctx, nil); err != nil {
+		t.Fatalf("an acknowledged batch is delivered, got %v", err)
+	}
 }
 
 // failing is a plane that cannot reach Cacti.
