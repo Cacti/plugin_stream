@@ -234,7 +234,7 @@ function gnmi_gateway_enrollment(array $gateway, string $token) {
 	print "<pre class='monoSpace' style='user-select:all;white-space:pre-wrap'>" . html_escape(implode("\n", $lines)) . '</pre>';
 
 	if ($scheme == 'http') {
-		print '<p><em>' . __('Cacti was reached over plain HTTP, so device passwords are given to the gateway sealed to its own key.  Use HTTPS where you can.', 'stream') . '</em></p>';
+		print '<p><em>' . __('Cacti was reached over plain HTTP, which does not protect the gateway\'s API Key.  Device passwords are always sealed to the gateway\'s own key.  Use HTTPS where you can.', 'stream') . '</em></p>';
 	}
 
 	print '</td></tr>';

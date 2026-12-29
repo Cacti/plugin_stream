@@ -130,7 +130,7 @@ function gnmi_credential_save() {
 		$id = (int) db_fetch_insert_id();
 	}
 
-	// The devices using it, for gateways given sealed passwords
+	// The copies sealed to the keys of the gateways whose devices use it
 	stream_gnmi_reseal('credential_id', $id);
 
 	raise_message(1);
