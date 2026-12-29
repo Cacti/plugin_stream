@@ -23,7 +23,7 @@
 */
 
 /*
- * Data Streams > Gateways: the gateways that registered themselves,
+ * Metric Gateways > Gateways: the gateways that registered themselves,
  * through stream.php with an API Key or straight into the database, and
  * stream gNMI telemetry to Cacti.  A gateway's page lists its devices and
  * their status, and adds devices to it.
@@ -470,7 +470,7 @@ function gnmi_gateway_edit() {
 
 /**
  * Lists a gateway's devices with their status, and adds devices to it.
- * Their actions are those of Data Streams > Gateway Devices, which returns here.
+ * Their actions are those of Metric Gateways > Devices, which returns here.
  *
  * @param array $gateway The gateway.
  *

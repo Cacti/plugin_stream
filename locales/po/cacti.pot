@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-29 11:24-0500\n"
+"POT-Creation-Date: 2026-12-29 11:33-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -1101,7 +1101,7 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
-#: includes/gnmi.php stream_gnmi_devices.php
+#: includes/gnmi.php setup.php stream_gnmi_devices.php
 msgid "Credentials"
 msgstr ""
 
@@ -1362,11 +1362,7 @@ msgid "Gateways"
 msgstr ""
 
 #: setup.php
-msgid "Gateway Devices"
-msgstr ""
-
-#: setup.php
-msgid "Gateway Credentials"
+msgid "Metric Gateways"
 msgstr ""
 
 #: setup.php
@@ -1462,7 +1458,7 @@ msgid "Let gNMI Gateways Register Themselves"
 msgstr ""
 
 #: setup.php
-msgid "Let a gNMI Gateway register with any Data Streams API Key, not only one Cacti created for it on Data Streams > Gateways.  It waits Disabled until an administrator Enables it."
+msgid "Let a gNMI Gateway register with any Data Streams API Key, not only one Cacti created for it on Metric Gateways > Gateways.  It waits Disabled until an administrator Enables it."
 msgstr ""
 
 #: setup.php
@@ -2770,7 +2766,7 @@ msgid "gNMI Gateway Device [new]"
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "No gNMI Gateway has registered yet.  Deploy a gateway from the plugin's gnmi directory; it registers itself and then appears on Data Streams > Gateways."
+msgid "No gNMI Gateway has registered yet.  Deploy a gateway from the plugin's gnmi directory; it registers itself and then appears on Metric Gateways > Gateways."
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -2802,7 +2798,7 @@ msgid "The device's gNMI port: often 57400 (Nokia, Cisco IOS XR), 6030 (Arista),
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "A credential profile from Data Streams > Gateway Credentials, shared by many devices so a password changes in one place, or this device's own User Name and Password below."
+msgid "A credential profile from Metric Gateways > Credentials, shared by many devices so a password changes in one place, or this device's own User Name and Password below."
 msgstr ""
 
 #: stream_gnmi_devices.php

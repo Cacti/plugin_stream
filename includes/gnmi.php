@@ -23,7 +23,7 @@
 */
 
 /*
- * gNMI Gateways (Data Streams > Gateways and gNMI Gateway Devices).  A gateway
+ * gNMI Gateways (Metric Gateways > Gateways and gNMI Gateway Devices).  A gateway
  * is a service on an edge network (gnmi/ in this plugin) that dials gNMI
  * devices, subscribes to the classes Cacti asks for and posts what they
  * stream to stream.php as Telegraf JSON, stored under the provider
@@ -773,7 +773,7 @@ function stream_gnmi_text($value, int $length): string {
 
 /**
  * Registers a gateway.  Its API Key identifies it: a key created for a
- * gateway on Data Streams > Gateways takes that gateway's row, so a
+ * gateway on Metric Gateways > Gateways takes that gateway's row, so a
  * rebuilt gateway with a new UUID and key pair simply registers again, and
  * the passwords of its devices are sealed to its new key without being
  * entered again.  A key no gateway has registers a new gateway only when Let
@@ -845,7 +845,7 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 			array($api_key_id, $hostname, $address, $version, $by_uuid['id']));
 	} else {
 		if (read_config_option('stream_gnmi_self_register') != 'on') {
-			return array('status' => 403, 'error' => 'this API Key belongs to no gNMI Gateway; add the gateway on Data Streams > Gateways and use the key Cacti shows for it');
+			return array('status' => 403, 'error' => 'this API Key belongs to no gNMI Gateway; add the gateway on Metric Gateways > Gateways and use the key Cacti shows for it');
 		}
 
 		// A registration racing this one inserts first; the row is checked below
@@ -855,7 +855,7 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 			array($uuid, $name, $hostname, $address, $version, $via, $api_key_id, $public_key));
 
 		if (db_affected_rows() > 0) {
-			cacti_log(sprintf('NOTE: gNMI Gateway %s (%s) registered from %s and waits Disabled for an administrator to Enable it on Data Streams > Gateways', stream_log_safe($name), $uuid, $address), false, 'STREAM');
+			cacti_log(sprintf('NOTE: gNMI Gateway %s (%s) registered from %s and waits Disabled for an administrator to Enable it on Metric Gateways > Gateways', stream_log_safe($name), $uuid, $address), false, 'STREAM');
 		}
 	}
 

@@ -4,7 +4,7 @@ The gNMI Gateway connects to gNMI enabled routers and switches on an edge
 network, subscribes to the telemetry Cacti asks for, and streams it to the
 Cacti Stream plugin's `stream.php`, the same HTTPS endpoint Telegraf and other
 senders use. Any number of gateways can run, one per edge network or site;
-each is added on **Data Streams > Gateways**, which gives it an API Key of
+each is added on **Metric Gateways > Gateways**, which gives it an API Key of
 its own, and registers with Cacti when it starts.
 
 ```text
@@ -46,7 +46,7 @@ its own, and registers with Cacti when it starts.
   HTTP/HTTPS** Provider and its Receiver enabled on **Data Streams >
   Providers** and **Receivers** for the Data Collector the gateway reaches
   (its Allowed Networks also apply to gateways). The gateway's API Key comes
-  from **Data Streams > Gateways**; the receiver's own credentials do not
+  from **Metric Gateways > Gateways**; the receiver's own credentials do not
   admit gateways.
 - Network access from the gateway to the devices' gNMI ports and to the
   Cacti server's HTTPS port (and its database port, if used).
@@ -60,7 +60,7 @@ its own, and registers with Cacti when it starts.
    scp -r /var/www/html/cacti/plugins/stream/gnmi edge-host:/opt/cacti-gnmi-gateway
    ```
 
-2. In Cacti, open **Data Streams > Gateways** and add the gateway with the
+2. In Cacti, open **Metric Gateways > Gateways** and add the gateway with the
    **+**: give it a name, and optionally notes and tags. Saving it creates
    the gateway's own API Key and shows, once, the lines for its `.env`:
 
@@ -88,7 +88,7 @@ its own, and registers with Cacti when it starts.
    docker compose logs -f gateway
    ```
 
-The gateway registers within a few seconds, and its page on **Data Streams >
+The gateway registers within a few seconds, and its page on **Metric Gateways >
 Gateways** shows it Online. Add there the devices it should stream from.
 
 ### Rotating the API Key
@@ -103,7 +103,7 @@ Cacti deletes its keys.
 
 With **Let gNMI Gateways Register Themselves** set (Settings > Stream),
 a gateway may also register with any Data Streams API Key that no gateway
-uses yet. It then appears Disabled on **Data Streams > Gateways** and starts
+uses yet. It then appears Disabled on **Metric Gateways > Gateways** and starts
 streaming once an administrator Enables it. Give each gateway its own key: a
 key already used by a running gateway is refused to another one.
 
@@ -114,7 +114,7 @@ key already used by a running gateway is refused to another one.
 | `GATEWAY_NAME` | host name | The name suggested to Cacti on first registration; Cacti keeps the name an administrator gives it. |
 | `GATEWAY_ADDRESS` | | The address shown in Cacti when registering through the database. |
 | `CACTI_URL` | | The URL of `stream.php`, such as `https://cacti.example.com/cacti/plugins/stream/stream.php`. Required. |
-| `CACTI_API_KEY` | | The gateway's API Key, shown when it is added on Data Streams > Gateways or its key is rotated. Required. |
+| `CACTI_API_KEY` | | The gateway's API Key, shown when it is added on Metric Gateways > Gateways or its key is rotated. Required. |
 | `CACTI_CA_FILE` | | A PEM CA bundle (in `./certs`) for the Cacti server's certificate. |
 | `CACTI_TLS_SKIP_VERIFY` | `false` | Skip verifying the Cacti server's certificate. For tests only. |
 | `CONTROL_MODE` | `api` | `api`: `stream.php` only, the recommended setup; `auto`: `stream.php`, and the Cacti database while `stream.php` cannot be reached; `database`: the database only. |
@@ -159,7 +159,7 @@ network.
 
 ## Adding devices in Cacti
 
-On **Data Streams > Gateways**, open the gateway and add a device with
+On **Metric Gateways > Gateways**, open the gateway and add a device with
 the **+** of its device list:
 
 - **Name**: the sender name its data arrives under, and so the Cacti Device
@@ -168,7 +168,7 @@ the **+** of its device list:
 - **Address** and **Port** of the device's gNMI service (often 57400 for
   Nokia and Cisco IOS XR, 6030 for Arista, 9339, the IANA port, or 32767 for
   Juniper).
-- **Credentials**: a profile from **Data Streams > Gateway Credentials**,
+- **Credentials**: a profile from **Metric Gateways > Credentials**,
   shared by many devices so a password changes in one place, or the device's
   own **User Name** and **Password**. Passwords are kept encrypted in Cacti
   (AES-256-GCM, with a key Cacti creates in its settings) and given only to
@@ -199,7 +199,7 @@ a rule reads later changes, for a device moved to another site, the Cacti
 Device's Site, Location, External ID and Description are set again from the
 matching rule within about a minute. Its Device Template is not changed.
 
-**Data Streams > Gateway Devices** lists the devices of every gateway, with
+**Metric Gateways > Devices** lists the devices of every gateway, with
 filters for the gateway and the status. **Remove** has the gateway end the
 device's subscription and disconnect before the device is deleted;
 **Forget** deletes it at once, for a gateway that is gone. A device moved to
@@ -273,7 +273,7 @@ while Cacti was unreachable.
   administrator. The directory's `.htaccess` refuses web access in case it is
   left inside Cacti's web root, but deploy it elsewhere.
 - The API Key is sent as a bearer token; use HTTPS for `CACTI_URL`.
-- Each gateway has its own API Key, created and rotated on **Data Streams >
+- Each gateway has its own API Key, created and rotated on **Metric Gateways >
   Gateways**. Delete the key, or the gateway, to cut one gateway off. A key
   used by a running gateway is refused to a second one.
 - Device passwords are kept encrypted in Cacti and given only to the

@@ -23,7 +23,7 @@
 */
 
 /*
- * Data Streams > Gateway Devices: every gNMI device the gNMI Gateways stream
+ * Metric Gateways > Devices: every gNMI device the gNMI Gateways stream
  * from, filtered by gateway and status, with the form that adds or edits a
  * device and its classes.  Removing a device has its gateway end the
  * device's subscriptions, so it stops streaming, before it disconnects.
@@ -394,7 +394,7 @@ function gnmi_device_edit() {
 
 	if (!cacti_sizeof($gateways)) {
 		html_start_box(__('gNMI Gateway Device [new]', 'stream'), '100%', '', '3', 'center', '');
-		print "<tr class='even'><td>" . __('No gNMI Gateway has registered yet.  Deploy a gateway from the plugin\'s gnmi directory; it registers itself and then appears on Data Streams > Gateways.', 'stream') . '</td></tr>';
+		print "<tr class='even'><td>" . __('No gNMI Gateway has registered yet.  Deploy a gateway from the plugin\'s gnmi directory; it registers itself and then appears on Metric Gateways > Gateways.', 'stream') . '</td></tr>';
 		html_end_box();
 
 		return;
@@ -488,7 +488,7 @@ function gnmi_device_edit() {
 		'credential_id' => array(
 			'method' => 'drop_array',
 			'friendly_name' => __('Credentials', 'stream'),
-			'description' => __('A credential profile from Data Streams > Gateway Credentials, shared by many devices so a password changes in one place, or this device\'s own User Name and Password below.', 'stream'),
+			'description' => __('A credential profile from Metric Gateways > Credentials, shared by many devices so a password changes in one place, or this device\'s own User Name and Password below.', 'stream'),
 			'array' => array(0 => __('This Device\'s Own', 'stream')) + array_column(stream_gnmi_credentials(), 'name', 'id'),
 			'value' => $target['credential_id'] ?? 0,
 		),

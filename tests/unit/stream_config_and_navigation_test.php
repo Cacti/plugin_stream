@@ -56,6 +56,17 @@ it('splices the Data Streams submenu in right after Data Collection', function (
 
 	expect($menu[__('Data Streams')])->toHaveKey('plugins/stream/stream_providers.php');
 	expect(array_key_first($menu[__('Data Streams')]))->toBe('plugins/stream/stream_dashboard.php');
+
+	// The gNMI Gateway pages have a menu of their own, directly below Data Streams
+	$sections = array_keys($menu);
+
+	expect($sections[array_search(__('Data Streams'), $sections, true) + 1])->toBe(__('Metric Gateways', 'stream'))
+		->and($menu[__('Metric Gateways', 'stream')])->toBe(array(
+			'plugins/stream/stream_gnmi_gateways.php'    => 'Gateways',
+			'plugins/stream/stream_gnmi_devices.php'     => 'Devices',
+			'plugins/stream/stream_gnmi_credentials.php' => 'Credentials',
+		))
+		->and($menu[__('Data Streams')])->not->toHaveKey('plugins/stream/stream_gnmi_gateways.php');
 	expect($menu_glyphs[__('Data Streams', 'stream')])->toBe('fa fa-water');
 });
 

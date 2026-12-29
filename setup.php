@@ -430,9 +430,11 @@ function stream_config_arrays() {
 			$menu2[__('Data Streams')]['plugins/stream/stream_classes.php']   = __('Classes', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_metrics_inbound.php'] = __('All Metrics', 'stream');
 			$menu2[__('Data Streams')]['plugins/stream/stream_api_keys.php']  = __('API Keys', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_gateways.php'] = __('Gateways', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_devices.php']  = __('Gateway Devices', 'stream');
-			$menu2[__('Data Streams')]['plugins/stream/stream_gnmi_credentials.php'] = __('Gateway Credentials', 'stream');
+
+			// The gNMI Gateways, in a menu of their own directly below Data Streams
+			$menu2[__('Metric Gateways', 'stream')]['plugins/stream/stream_gnmi_gateways.php']    = __('Gateways', 'stream');
+			$menu2[__('Metric Gateways', 'stream')]['plugins/stream/stream_gnmi_devices.php']     = __('Devices', 'stream');
+			$menu2[__('Metric Gateways', 'stream')]['plugins/stream/stream_gnmi_credentials.php'] = __('Credentials', 'stream');
 		}
 	}
 	$menu = $menu2;
@@ -442,6 +444,7 @@ function stream_config_arrays() {
 	}
 
 	$menu_glyphs[__('Data Streams', 'stream')] = 'fa fa-water';
+	$menu_glyphs[__('Metric Gateways', 'stream')] = 'fa fa-network-wired';
 
 	/* we will update this for SIGHUP handling in the future. */
 	$stream_sighup_settings = array(
@@ -711,7 +714,7 @@ function stream_config_settings() {
 		'stream_gnmi_self_register' => array(
 			'method' => 'checkbox',
 			'friendly_name' => __('Let gNMI Gateways Register Themselves', 'stream'),
-			'description' => __('Let a gNMI Gateway register with any Data Streams API Key, not only one Cacti created for it on Data Streams > Gateways.  It waits Disabled until an administrator Enables it.', 'stream'),
+			'description' => __('Let a gNMI Gateway register with any Data Streams API Key, not only one Cacti created for it on Metric Gateways > Gateways.  It waits Disabled until an administrator Enables it.', 'stream'),
 			'default' => ''
 		),
 		'stream_gnmi_seal_passwords' => array(

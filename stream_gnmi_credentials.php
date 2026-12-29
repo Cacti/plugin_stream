@@ -23,7 +23,7 @@
 */
 
 /*
- * Data Streams > Gateway Credentials: user names and passwords shared by
+ * Metric Gateways > Credentials: user names and passwords shared by
  * gNMI Gateway Devices, so a password changes in one place.  Passwords are kept
  * encrypted, and given only to the gateways of the devices that use them.
  */
