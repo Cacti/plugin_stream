@@ -127,5 +127,6 @@ it('sets a Device\'s Site and Location again from its rule when a tag the rules 
 	}));
 
 	expect($update[0]['sql'])->toContain('site_id = ?, location = ?')
-		->and($update[0]['params'])->toBe(array(4, 'Rack R3', 132));
+		->and($update[0]['sql'])->toContain('availability_method = ?')
+		->and($update[0]['params'])->toBe(array(4, 'Rack R3', 132, AVAIL_STREAM));
 });

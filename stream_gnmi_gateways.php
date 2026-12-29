@@ -358,9 +358,7 @@ function gnmi_gateway_devices(array $gateway) {
 		(SELECT GROUP_CONCAT(tc.class ORDER BY tc.class SEPARATOR ", ")
 			FROM stream_gnmi_target_classes AS tc
 			WHERE tc.target_id = t.id) AS classes,
-		(SELECT MAX(sh.host_id)
-			FROM stream_hosts AS sh
-			WHERE sh.host = t.name) AS host_id
+		' . stream_gnmi_host_id_sql('t') . ' AS host_id
 		FROM stream_gnmi_targets AS t
 		WHERE t.gateway_id = ?
 		ORDER BY t.name',
@@ -399,7 +397,7 @@ function gnmi_gateway_devices(array $gateway) {
 		form_selectable_cell(html_escape((string) $t['classes']), $t['id']);
 		form_selectable_cell("<span class='" . stream_gnmi_status_class($status) . "'>" . html_escape($statuses[$status] ?? $status) . '</span>', $t['id']);
 		form_selectable_cell(html_escape((string) $t['status_message']), $t['id']);
-		form_selectable_cell(!empty($t['host_id']) ? "<a class='linkEditMain' href='" . html_escape($config['url_path'] . 'host.php?action=edit&id=' . $t['host_id']) . "'>" . html_escape((string) db_fetch_cell_prepared('SELECT description FROM host WHERE id = ?', array($t['host_id']))) . '</a>' : '<em>' . __('None Yet', 'stream') . '</em>', $t['id']);
+		form_selectable_cell(stream_gnmi_host_cell((int) $t['host_id'], $config['url_path']), $t['id']);
 		form_selectable_cell(number_format_i18n((float) $t['updates']), $t['id'], '', 'right');
 		form_selectable_cell($t['last_update'] != '' ? html_escape($t['last_update']) : __('Never', 'stream'), $t['id'], '', 'right');
 		form_checkbox_cell($t['name'], $t['id']);

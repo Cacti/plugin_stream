@@ -6,7 +6,7 @@
 		<catalogue>openconfig_gnmi</catalogue>
 		<class>ethernet_counters</class>
 		<index_source>class_index</index_source>
-		<requires>in_crc_errors</requires>
+		<requires>in_crc_errors|in_fragment_frames|in_jabber_frames|in_oversize_frames|in_undersize_frames|fec_corrected_blocks|fec_uncorrectable_blocks</requires>
 	</stream>
 	<index_order>name</index_order>
 	<index_order_type>alphabetic</index_order_type>

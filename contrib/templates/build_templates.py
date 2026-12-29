@@ -1212,7 +1212,8 @@ DEVICES += [
 					line1('in_oversize_frames', C['pink'], 'Oversize'), line1('in_undersize_frames', C['yellow'], 'Undersize')]},
 				{'key': 'oc_ethernet_fec', 'name': 'Ethernet FEC Blocks', 'gclass': 'net', 'label': 'blocks per second', 'items': [
 					area('fec_corrected_blocks', C['green'], 'Corrected'), line2('fec_uncorrectable_blocks', C['red'], 'Uncorrectable')]}],
-				'in_crc_errors'),
+				# An interface reporting only FEC, or only some error counters, still gets its graphs
+				'in_crc_errors|in_fragment_frames|in_jabber_frames|in_oversize_frames|in_undersize_frames|fec_corrected_blocks|fec_uncorrectable_blocks'),
 			indexed('oc_cpu', 'CPU', 'cpu', 'index', 'CPU',
 				['user/instant', 'kernel/instant', 'wait/instant', 'nice/instant', 'hardware_interrupt/instant', 'software_interrupt/instant', 'total/instant'],
 				[{'key': 'oc_cpu', 'name': 'CPU Usage', 'gclass': 'cpu', 'label': 'percent', 'upper': 100, 'rigid': True, 'items': [

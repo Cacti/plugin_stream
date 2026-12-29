@@ -1726,14 +1726,23 @@ function stream_track_device_status($host, $provider_id = 0) {
 		// A Device's Site and Location follow the tags they are read from, as a sender is moved or retagged
 		$refresh = false;
 
-		if ($stored && (int) $metrics['host_id'] > 0 && cacti_sizeof($tags)) {
-			$before  = json_decode((string) db_fetch_cell_prepared('SELECT tags
+		if ($stored && cacti_sizeof($sender_tags)) {
+			$before = json_decode((string) db_fetch_cell_prepared('SELECT tags
 				FROM stream_hosts
 				WHERE provider_id = ?
 				AND host = ?',
 				array($provider_id, $host)), true);
+			$before = is_array($before) ? $before : array();
 
-			$refresh = stream_rule_tags_changed(is_array($before) ? $before : array(), $sender_tags, $tag_names);
+			// Batches carry different tags, so the latest are merged over those kept before
+			$merged   = $sender_tags + $before;
+			$tag_json = stream_bounded_tags((string) json_encode($merged));
+
+			$refresh = (int) $metrics['host_id'] > 0
+				&& read_config_option('stream_host_automation') == 'on'
+				&& stream_rule_tags_changed($before, $sender_tags, $tag_names);
+
+			$sender_tags = $merged;
 		}
 
 		db_execute_prepared('INSERT INTO stream_hosts

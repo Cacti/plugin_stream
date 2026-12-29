@@ -75,7 +75,7 @@ func m(ts int64) metric.Metric {
 func TestSenderCachesWhileCactiIsDownAndDeliversInOrder(t *testing.T) {
 	cacti := &fakeCacti{down: true}
 	cache := store.NewMemory(0)
-	s := New(cacti, cache, Options{BatchSize: 2, FlushInterval: time.Hour, RetryInterval: time.Hour})
+	s := New(cacti, cache, Options{BatchSize: 2, FlushInterval: time.Hour, RetryInterval: 20 * time.Millisecond})
 	ctx := context.Background()
 
 	for ts := int64(1); ts <= 4; ts++ {
@@ -90,8 +90,9 @@ func TestSenderCachesWhileCactiIsDownAndDeliversInOrder(t *testing.T) {
 		t.Fatalf("unexpected stats %+v", st)
 	}
 
-	// Once Cacti is back a new batch queues behind the backlog, which is delivered first
+	// Once Cacti is back, and the retry interval passed, a new batch queues behind the backlog, which is delivered first
 	cacti.set(false)
+	time.Sleep(30 * time.Millisecond)
 
 	s.add(ctx, m(5))
 	s.add(ctx, m(6))
@@ -161,7 +162,7 @@ func (b *brokenCache) Oldest(ctx context.Context) (*store.Batch, error) {
 func TestSenderKeepsBatchesInMemoryAndWaitsForAnUnreadableLocalDatabase(t *testing.T) {
 	cacti := &fakeCacti{down: true}
 	db := &brokenCache{Memory: store.NewMemory(0)}
-	s := New(cacti, db, Options{BatchSize: 1, FlushInterval: time.Hour, RetryInterval: time.Hour})
+	s := New(cacti, db, Options{BatchSize: 1, FlushInterval: time.Hour, RetryInterval: 20 * time.Millisecond})
 	ctx := context.Background()
 
 	s.add(ctx, m(1))
@@ -172,6 +173,7 @@ func TestSenderKeepsBatchesInMemoryAndWaitsForAnUnreadableLocalDatabase(t *testi
 
 	// The local database may hold older batches, so nothing is sent, and a new batch queues, while it cannot be read
 	cacti.set(false)
+	time.Sleep(30 * time.Millisecond)
 	s.add(ctx, m(2))
 
 	if more := s.drain(ctx); more || len(cacti.timestamps()) != 0 {
@@ -361,5 +363,82 @@ func TestShutdownCachesAFailedLastSend(t *testing.T) {
 
 	if n, _ := cache.Count(context.Background()); n != 1 {
 		t.Fatalf("the local database holds %d batches, want the last one", n)
+	}
+}
+
+// countingCacti counts its posts and fails them.
+type countingCacti struct{ posts int }
+
+func (c *countingCacti) Post(context.Context, []byte) error {
+	c.posts++
+
+	return errors.New("timed out")
+}
+
+func TestSenderCachesNewBatchesWithoutTryingCactiUntilTheRetryInterval(t *testing.T) {
+	cacti := &countingCacti{}
+	db := store.NewMemory(0)
+	s := New(cacti, db, Options{BatchSize: 1, FlushInterval: time.Hour, RetryInterval: time.Hour})
+	ctx := context.Background()
+
+	for ts := int64(1); ts <= 5; ts++ {
+		s.add(ctx, m(ts))
+	}
+
+	if cacti.posts != 1 {
+		t.Fatalf("Cacti was tried %d times, want 1", cacti.posts)
+	}
+
+	if n, _ := db.Count(ctx); n != 5 {
+		t.Fatalf("cached %d batches, want 5", n)
+	}
+}
+
+// sizes records the length of every batch it accepts.
+type sizes struct{ got []int }
+
+func (z *sizes) Post(_ context.Context, body []byte) error {
+	z.got = append(z.got, len(body))
+
+	return nil
+}
+
+func TestSenderSizesBatchesByTheirEncodedLength(t *testing.T) {
+	cacti := &sizes{}
+	s := New(cacti, nil, Options{BatchSize: 1000, MaxBatchBytes: 400, FlushInterval: time.Hour, RetryInterval: time.Hour})
+	ctx := context.Background()
+
+	long := func(ts int64, n int) metric.Metric {
+		mm := m(ts)
+		pad := make([]byte, n)
+		for i := range pad {
+			pad[i] = 'x'
+		}
+
+		mm.Tags["description"] = string(pad)
+
+		return mm
+	}
+
+	for ts := int64(1); ts <= 6; ts++ {
+		s.add(ctx, long(ts, 60))
+	}
+
+	// Too large for any batch, so dropped on its own
+	s.add(ctx, long(7, 1000))
+	s.flush(ctx)
+
+	if len(cacti.got) < 2 {
+		t.Fatalf("expected the metrics split over several batches, got %v", cacti.got)
+	}
+
+	for _, n := range cacti.got {
+		if n > 400 {
+			t.Fatalf("a batch of %d bytes passed MaxBatchBytes: %v", n, cacti.got)
+		}
+	}
+
+	if st := s.Stats(); st.Dropped != 1 || st.Sent != 6 {
+		t.Fatalf("unexpected stats %+v", st)
 	}
 }

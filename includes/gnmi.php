@@ -439,18 +439,30 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 			WHERE id = ?',
 			array($hostname, $address, $version, $via, $api_key_id, $gateway['id']));
 	} else {
-		db_execute_prepared('INSERT INTO stream_gnmi_gateways
+		// A registration of the same UUID racing this one inserts first; the row is checked below
+		db_execute_prepared('INSERT IGNORE INTO stream_gnmi_gateways
 			(uuid, name, hostname, address, version, registration, api_key_id, public_key, last_seen, registered)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())',
 			array($uuid, $name, $hostname, $address, $version, $via, $api_key_id, $public_key));
 
-		cacti_log(sprintf('NOTE: gNMI Gateway %s (%s) registered from %s', stream_log_safe($name), $uuid, $address), false, 'STREAM');
+		if (db_affected_rows() > 0) {
+			cacti_log(sprintf('NOTE: gNMI Gateway %s (%s) registered from %s', stream_log_safe($name), $uuid, $address), false, 'STREAM');
+		}
 	}
 
 	$gateway = stream_gnmi_gateway_by_uuid($uuid);
 
 	if (!cacti_sizeof($gateway)) {
 		return array('status' => 503, 'error' => 'the gateway could not be saved');
+	}
+
+	// A concurrent request may have bound or registered the gateway first, with another key
+	if (!stream_gnmi_key_matches($gateway, $api_key_id)) {
+		return array('status' => 403, 'error' => 'this gateway is bound to another API Key');
+	}
+
+	if (!hash_equals((string) $gateway['public_key'], $public_key)) {
+		return array('status' => 409, 'error' => 'this gateway is registered with another public key; an administrator must delete it in Cacti before it can register again');
 	}
 
 	return array('status' => 200, 'gateway' => $gateway);
@@ -498,6 +510,17 @@ function stream_gnmi_request_gateway(string $uuid, int $api_key_id, string $addr
 		SET last_seen = NOW(), address = ?, api_key_id = IF(api_key_id = 0, ?, api_key_id)
 		WHERE id = ?',
 		array(filter_var($address, FILTER_VALIDATE_IP) ? $address : '', $api_key_id, $gateway['id']));
+
+	// Of two requests binding an unbound gateway with different keys, only the one whose key was kept goes on
+	$gateway = stream_gnmi_gateway_by_uuid($uuid);
+
+	if (!cacti_sizeof($gateway)) {
+		return array('status' => 404, 'error' => 'unregistered');
+	}
+
+	if (!stream_gnmi_key_matches($gateway, $api_key_id)) {
+		return array('status' => 403, 'error' => 'this gateway is bound to another API Key');
+	}
 
 	return array('status' => 200, 'gateway' => $gateway);
 }
@@ -755,6 +778,45 @@ function stream_gnmi_tags_text($json): string {
  */
 function stream_gnmi_tags_encode(array $tags): ?string {
 	return cacti_sizeof($tags) ? (string) json_encode($tags, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) : null;
+}
+
+/**
+ * The SQL of a gNMI device's Cacti Device id, from the stream_hosts row of
+ * the gNMI Gateway provider under its name, so another provider's sender of
+ * the same name is not taken for it.
+ *
+ * @param string $alias The alias of stream_gnmi_targets.
+ *
+ * @return string The subquery.
+ */
+function stream_gnmi_host_id_sql(string $alias = 't'): string {
+	return "(SELECT MAX(sh.host_id)
+			FROM stream_hosts AS sh
+			INNER JOIN stream_providers AS sp
+			ON sp.id = sh.provider_id
+			WHERE sh.host = $alias.name
+			AND sp.provider = 'openconfig_gnmi')";
+}
+
+/**
+ * The Cacti Device cell of a gNMI device in a list: a link to the Device,
+ * or a note when there is none yet or the user may not see it.
+ *
+ * @param int    $host_id  The Device, or 0.
+ * @param string $url_path Cacti's URL path.
+ *
+ * @return string The cell's HTML.
+ */
+function stream_gnmi_host_cell(int $host_id, string $url_path): string {
+	if ($host_id <= 0) {
+		return '<em>' . __('None Yet', 'stream') . '</em>';
+	}
+
+	if (!is_device_allowed($host_id)) {
+		return '<em>' . __('Hidden', 'stream') . '</em>';
+	}
+
+	return "<a class='linkEditMain' href='" . html_escape($url_path . 'host.php?action=edit&id=' . $host_id) . "'>" . html_escape((string) db_fetch_cell_prepared('SELECT description FROM host WHERE id = ?', array($host_id))) . '</a>';
 }
 
 /**
@@ -1275,9 +1337,13 @@ function stream_gnmi_device_details(int $id, string $url_path = '/'): array {
 		LIMIT 1',
 		array($t['name']));
 
-	$host = is_array($host) ? $host : array();
+	$host   = is_array($host) ? $host : array();
+	$hidden = cacti_sizeof($host) && !is_device_allowed((int) $host['id']);
 
-	if (cacti_sizeof($host)) {
+	if ($hidden) {
+		$host       = array();
+		$sections[] = array('title' => __('Cacti Device', 'stream'), 'kind' => 'dl', 'items' => array(array(__('Device', 'stream'), __('Hidden by your Device permissions', 'stream'))));
+	} elseif (cacti_sizeof($host)) {
 		$sections[] = array('title' => __('Cacti Device', 'stream'), 'kind' => 'dl', 'items' => array(
 			array(__('Device', 'stream'), (string) $host['description']),
 			array(__('Device ID', 'stream'), (string) $host['id']),

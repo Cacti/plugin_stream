@@ -7,6 +7,7 @@ package sender
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"sync"
@@ -73,7 +74,13 @@ type Sender struct {
 
 	buf      []metric.Metric
 	bufBytes int
+
+	// nextTry is when Cacti may be tried again after a failed send
+	nextTry time.Time
 }
+
+// batchEnvelope is the length of {"metrics":[]} around a batch's metrics.
+const batchEnvelope = 14
 
 // New creates a sender.  primary may be nil when there is no local database.
 func New(poster Poster, primary store.Cache, opts Options) *Sender {
@@ -195,16 +202,36 @@ func (s *Sender) store(c store.Cache, body []byte, n int) error {
 	return c.Push(ctx, body, n)
 }
 
-// add buffers a metric, sending the batch once it is full.
+// add buffers a metric, sending the batch once it is full.  Batches are
+// sized by their encoded length, so none passes MaxBatchBytes, which Cacti
+// would refuse whole; a metric too large for any batch is dropped alone.
 func (s *Sender) add(ctx context.Context, m metric.Metric) {
-	s.buf = append(s.buf, m)
-	s.bufBytes += 64 + len(m.Name) + 32*len(m.Fields)
+	encoded, err := json.Marshal(m)
+	if err != nil {
+		s.opts.Logger.Error("dropping a metric that cannot be encoded", "class", m.Name, "error", err)
+		s.count(func(st *Stats) { st.Dropped++ })
 
-	for k, v := range m.Tags {
-		s.bufBytes += len(k) + len(v) + 6
+		return
 	}
 
-	if len(s.buf) >= s.opts.BatchSize || s.bufBytes >= s.opts.MaxBatchBytes {
+	// Each metric after the first adds a comma
+	size := len(encoded) + 1
+
+	if size+batchEnvelope > s.opts.MaxBatchBytes {
+		s.opts.Logger.Error("dropping a metric larger than a batch may be", "class", m.Name, "bytes", len(encoded))
+		s.count(func(st *Stats) { st.Dropped++ })
+
+		return
+	}
+
+	if len(s.buf) > 0 && s.bufBytes+size+batchEnvelope > s.opts.MaxBatchBytes {
+		s.flush(ctx)
+	}
+
+	s.buf = append(s.buf, m)
+	s.bufBytes += size
+
+	if len(s.buf) >= s.opts.BatchSize || s.bufBytes+batchEnvelope >= s.opts.MaxBatchBytes {
 		s.flush(ctx)
 	}
 }
@@ -254,6 +281,7 @@ func (s *Sender) flush(ctx context.Context) {
 	default:
 		s.opts.Logger.Warn("Cacti is unavailable; caching the batch locally", "metrics", n, "error", err)
 		s.count(func(st *Stats) { st.LastError = err.Error() })
+		s.nextTry = time.Now().Add(s.opts.RetryInterval)
 		s.cache(ctx, body, n)
 		s.updateBacklog(ctx)
 	}
@@ -309,8 +337,14 @@ func (s *Sender) oldest(ctx context.Context) (*store.Batch, store.Cache, error) 
 }
 
 // drain sends cached batches, oldest first, until one fails or a round's
-// worth are sent.  It reports whether more remain to be sent now.
+// worth are sent.  It reports whether more remain to be sent now.  After a
+// failed send it waits for the retry interval, so new batches are cached
+// at once rather than each waiting on an unavailable Cacti.
 func (s *Sender) drain(ctx context.Context) bool {
+	if time.Now().Before(s.nextTry) {
+		return false
+	}
+
 	for i := 0; i < s.opts.DrainPerRound; i++ {
 		b, from, err := s.oldest(ctx)
 		if err != nil {
@@ -328,6 +362,7 @@ func (s *Sender) drain(ctx context.Context) bool {
 
 		if err != nil && !isDrop(err) {
 			s.count(func(st *Stats) { st.LastError = err.Error() })
+			s.nextTry = time.Now().Add(s.opts.RetryInterval)
 
 			return false
 		}

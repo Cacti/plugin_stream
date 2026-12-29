@@ -1201,10 +1201,11 @@
       "plugin": "openconfig-network-instance:/network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state",
       "category": "Network Devices",
       "description": "BGP neighbor state counters, path /network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state (session_state is text)",
-      "index": "name,neighbor_address",
+      "index": "name,identifier,protocol/name,neighbor_address",
       "tags": [
         "name",
         "identifier",
+        "protocol/name",
         "source",
         "path"
       ],
@@ -1301,11 +1302,12 @@
       "plugin": "openconfig-network-instance:/network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/afi-safis/afi-safi/state/prefixes",
       "category": "Network Devices",
       "description": "BGP prefix counts per neighbor and AFI/SAFI, path .../bgp/neighbors/neighbor/afi-safis/afi-safi/state/prefixes",
-      "index": "name,neighbor_address,afi_safi_name",
+      "index": "name,identifier,protocol/name,neighbor_address,afi_safi_name",
       "tags": [
         "afi_safi_name",
         "name",
         "identifier",
+        "protocol/name",
         "source",
         "path"
       ],

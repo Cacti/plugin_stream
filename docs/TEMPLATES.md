@@ -161,8 +161,8 @@ that show the same kind of data.
 | OpenConfig - Power Supplies | `power_supply` (`/components/component/power-supply/state`) | component name |
 | OpenConfig - Fans | `fan` (`/components/component/fan/state`) | component name |
 | OpenConfig - Optical Channels | `transceiver_channel` (`.../transceiver/physical-channels/channel/state`) | component name and channel |
-| OpenConfig - BGP Neighbors | `bgp_neighbor` (`.../bgp/neighbors/neighbor/state`) | network instance and neighbor |
-| OpenConfig - BGP Prefixes | `bgp_prefixes` (`.../afi-safis/afi-safi/state/prefixes`) | network instance, neighbor and address family |
+| OpenConfig - BGP Neighbors | `bgp_neighbor` (`.../bgp/neighbors/neighbor/state`) | network instance, protocol instance and neighbor |
+| OpenConfig - BGP Prefixes | `bgp_prefixes` (`.../afi-safis/afi-safi/state/prefixes`) | network instance, protocol instance, neighbor and address family |
 
 Memory (`memory`, `/system/memory/state`) is a single graph. The templates
 were checked against Nokia SR Linux, which streams the interface, CPU, memory

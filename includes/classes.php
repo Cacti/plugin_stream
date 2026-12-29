@@ -359,16 +359,31 @@ function stream_classes_gnmi_enable(): void {
 		return;
 	}
 
-	$rows = db_fetch_assoc('SELECT DISTINCT sml.host_id, sml.provider_id, sml.host, sml.class
-		FROM stream_metrics_last AS sml
-		INNER JOIN stream_device_classes AS sdc
-		ON sdc.host_id = sml.host_id
-		AND sdc.class = sml.class
-		WHERE sdc.enabled = 0
-		AND sdc.source = "discovered"
-		AND sml.host_id > 0');
+	// Only the gNMI devices' senders and the classes they subscribe to are read, however large the install
+	$rows = array();
 
-	foreach ($rows ?: array() as $row) {
+	foreach ($subscribed as $sender => $classes) {
+		list($provider_id, $name) = explode('|', $sender, 2);
+
+		$classes = array_keys($classes);
+
+		$found = db_fetch_assoc_prepared('SELECT DISTINCT sml.host_id, sml.provider_id, sml.host, sml.class
+			FROM stream_metrics_last AS sml
+			INNER JOIN stream_device_classes AS sdc
+			ON sdc.host_id = sml.host_id
+			AND sdc.class = sml.class
+			WHERE sml.provider_id = ?
+			AND sml.host = ?
+			AND sml.class IN (' . implode(', ', array_fill(0, cacti_sizeof($classes), '?')) . ')
+			AND sml.host_id > 0
+			AND sdc.enabled = 0
+			AND sdc.source = "discovered"',
+			array_merge(array((int) $provider_id, $name), $classes));
+
+		$rows = array_merge($rows, $found ?: array());
+	}
+
+	foreach ($rows as $row) {
 		if (isset($subscribed[$row['provider_id'] . '|' . $row['host']][(string) $row['class']])) {
 			db_execute_prepared('UPDATE stream_device_classes
 				SET enabled = 1, source = "gnmi"

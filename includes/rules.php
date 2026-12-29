@@ -494,10 +494,13 @@ function stream_rule_refresh_device(int $host_id, array $sender): bool {
 	}
 
 	$params[] = $host_id;
+	$params[] = AVAIL_STREAM;
 
+	// Only a Stream Device; an attached Device keeps what its administrator set, as stream_apply_rules() does
 	db_execute_prepared('UPDATE host
 		SET ' . implode(', ', $set) . '
 		WHERE id = ?
+		AND availability_method = ?
 		AND deleted = ""',
 		$params);
 

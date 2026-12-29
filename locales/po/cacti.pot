@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-28 19:35-0500\n"
+"POT-Creation-Date: 2026-12-28 20:23-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -1026,6 +1026,14 @@ msgid "Removing"
 msgstr ""
 
 #: includes/gnmi.php
+msgid "None Yet"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Hidden"
+msgstr ""
+
+#: includes/gnmi.php
 msgid "The Name must be 1 to 64 letters, digits, dots, dashes, colons or underscores, starting with a letter or digit."
 msgstr ""
 
@@ -1175,6 +1183,10 @@ msgstr ""
 
 #: includes/gnmi.php stream_gnmi_devices.php stream_gnmi_gateways.php
 msgid "Cacti Device"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Hidden by your Device permissions"
 msgstr ""
 
 #: includes/gnmi.php stream_devices.php stream_metrics.php
@@ -2750,10 +2762,6 @@ msgstr ""
 
 #: stream_gnmi_devices.php
 msgid "Class/Path"
-msgstr ""
-
-#: stream_gnmi_devices.php stream_gnmi_gateways.php
-msgid "None Yet"
 msgstr ""
 
 #: stream_gnmi_devices.php

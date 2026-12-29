@@ -123,12 +123,12 @@ it('registers new gateways, and refuses another API Key or another public key fo
 
 	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge-1', 'hostname' => "edge\x01host", 'version' => '1.0.0', 'public_key' => $public);
 
-	$rows   = array(array(), array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge-1', 'enabled' => 'on'));
+	$rows   = array(array(), array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge-1', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => $public));
 	$result = stream_gnmi_register($payload, 4, '192.0.2.10');
 
 	expect($result['status'])->toBe(200)
 		->and($result['gateway']['id'])->toBe(3)
-		->and(stream_gnmi_test_writes('/INSERT INTO stream_gnmi_gateways/')[0])->toBe(array(STREAM_GNMI_TEST_UUID, 'edge-1', 'edgehost', '192.0.2.10', '1.0.0', 'api', 4, $public));
+		->and(stream_gnmi_test_writes('/INSERT IGNORE INTO stream_gnmi_gateways/')[0])->toBe(array(STREAM_GNMI_TEST_UUID, 'edge-1', 'edgehost', '192.0.2.10', '1.0.0', 'api', 4, $public));
 
 	// Another API Key cannot take over the UUID
 	$rows = array(array('id' => 3, 'api_key_id' => 4, 'public_key' => $public));
@@ -150,10 +150,19 @@ it('registers new gateways, and refuses another API Key or another public key fo
 		->and(implode("\n", $GLOBALS['__test_cacti_log'] ?? array()))->toContain('another public key');
 
 	// The same key updates the registration, keeping the name and binding the unbound gateway to its first API Key
-	$rows = array(array('id' => 3, 'api_key_id' => 0, 'public_key' => $public), array('id' => 3, 'name' => 'Renamed'));
+	$rows = array(array('id' => 3, 'api_key_id' => 0, 'public_key' => $public), array('id' => 3, 'name' => 'Renamed', 'api_key_id' => 4, 'public_key' => $public));
 
 	expect(stream_gnmi_register($payload, 4, 'not-an-ip', 'database')['status'])->toBe(200)
 		->and(stream_gnmi_test_writes('/UPDATE stream_gnmi_gateways\s+SET hostname/')[0])->toBe(array('edgehost', '', '1.0.0', 'database', 4, 3));
+
+	// A registration racing this one, with another key or public key, saved its row first
+	$rows = array(array(), array('id' => 3, 'api_key_id' => 5, 'public_key' => $public));
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(403);
+
+	$rows = array(array(), array('id' => 3, 'api_key_id' => 4, 'public_key' => 'OTHER'));
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(409);
 
 	expect(stream_gnmi_register(array('uuid' => 'x') + $payload, 4, '')['status'])->toBe(400)
 		->and(stream_gnmi_register(array('public_key' => 'junk') + $payload, 4, '')['status'])->toBe(400);
@@ -170,6 +179,17 @@ it('answers only for a registered gateway and the API Key it is bound to', funct
 		->and(stream_gnmi_request_gateway(STREAM_GNMI_TEST_UUID, 9, '192.0.2.1')['status'])->toBe(403)
 		->and(stream_gnmi_request_gateway(STREAM_GNMI_TEST_UUID, 4, '192.0.2.1')['status'])->toBe(200)
 		->and(stream_gnmi_test_writes('/SET last_seen = NOW\(\), address = \?/')[0])->toBe(array('192.0.2.1', 4, 3));
+
+	// Of two requests binding an unbound gateway, the one whose key was not kept is refused
+	$reads = array(array('id' => 3, 'api_key_id' => 0), array('id' => 3, 'api_key_id' => 5));
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function () use (&$reads) {
+			return array_shift($reads) ?? array();
+		}),
+	);
+
+	expect(stream_gnmi_request_gateway(STREAM_GNMI_TEST_UUID, 4, '192.0.2.1')['status'])->toBe(403);
 });
 
 it('gives a gateway only its devices, stopped when it or they are disabled', function () {
@@ -445,4 +465,22 @@ it('adds the tags of a device and its gateway to its values, keeping the tags a 
 	), $sources);
 
 	expect($kept[0]['tags'])->toBe(array('source' => 'r1', 'path' => '/system', 'location' => 'slot 1', 'site' => 'NYC1', 'region' => 'east'));
+});
+
+it('hides a gNMI device\'s Cacti Device from users its Device permissions deny', function () {
+	if (!function_exists('is_device_allowed')) {
+		function is_device_allowed($host_id, $user = 0) {
+			return !in_array((int) $host_id, $GLOBALS['__test_denied_devices'] ?? array(), true);
+		}
+	}
+
+	$GLOBALS['__test_denied_devices'] = array(9);
+	$GLOBALS['__test_db_routes']      = array(array('/SELECT description FROM host/', 'srl1'));
+
+	expect(stream_gnmi_host_cell(0, '/cacti/'))->toContain('None Yet')
+		->and(stream_gnmi_host_cell(9, '/cacti/'))->toContain('Hidden')->not->toContain('host.php')
+		->and(stream_gnmi_host_cell(132, '/cacti/'))->toContain('host.php?action=edit&amp;id=132')->toContain('srl1')
+		->and(stream_gnmi_host_id_sql('t'))->toContain("sp.provider = 'openconfig_gnmi'");
+
+	unset($GLOBALS['__test_denied_devices']);
 });
