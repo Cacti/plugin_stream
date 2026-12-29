@@ -246,6 +246,10 @@ produce it:
   module, so the Stream plugin stores the data on the device, not the
   gateway.
 
+One notification may nest values 32 levels deep, give a metric 16 KiB of tags
+and become 64 MiB of metrics, well above OpenConfig data. What exceeds that is
+dropped, and the gateway logs how much at most once a minute per device.
+
 Cacti stores them under the `openconfig_gnmi` provider (**gNMI Gateway**),
 so Devices, Classes, Templates and Device Rules show them apart from
 Telegraf's, while the class and field names stay those of the OpenConfig gNMI

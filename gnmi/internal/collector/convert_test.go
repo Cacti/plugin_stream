@@ -24,6 +24,10 @@
 package collector
 
 import (
+	"fmt"
+	"log/slog"
+	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -308,5 +312,148 @@ func TestHashIgnoresHowThePasswordWasSealed(t *testing.T) {
 
 	if a.Hash() == c.Hash() {
 		t.Fatal("a new password must restart the device")
+	}
+}
+
+// jsonNote is a notification whose update of /a holds a JSON value.
+func jsonNote(raw string) *gpb.Notification {
+	return &gpb.Notification{Update: []*gpb.Update{{
+		Path: &gpb.Path{Elem: elems("/a")},
+		Val:  &gpb.TypedValue{Value: &gpb.TypedValue_JsonIetfVal{JsonIetfVal: []byte(raw)}},
+	}}}
+}
+
+// jsonList is a list of n entries, each with a key and a counter.
+func jsonList(n int) string {
+	entries := make([]string, n)
+	for i := range entries {
+		entries[i] = fmt.Sprintf(`{"k":"%d","s":{"v":%d}}`, i, i)
+	}
+
+	return `{"l":[` + strings.Join(entries, ",") + `]}`
+}
+
+// convertMeasured converts a notification and returns the memory allocated, in MiB.
+func convertMeasured(t *testing.T, c *Converter, n *gpb.Notification) (metrics int, allocated uint64) {
+	t.Helper()
+
+	var before, after runtime.MemStats
+
+	runtime.ReadMemStats(&before)
+	out := c.Convert(n, time.Unix(1, 0))
+	runtime.ReadMemStats(&after)
+
+	return len(out), (after.TotalAlloc - before.TotalAlloc) >> 20
+}
+
+func TestConvertBoundsWhatOneNotificationBecomes(t *testing.T) {
+	// Every list nested in an entry of another carries the keys of all entries above it
+	nested := `{"s":{"v":1}}` + strings.Repeat(`]}`, 2000)
+	for i := 0; i < 2000; i++ {
+		nested = fmt.Sprintf(`{"s":{"v":1},"k%d":"x","l":[`, i) + nested
+	}
+
+	long := strings.Repeat("x", 100000)
+
+	// The path elements and keys of a prefix are repeated in each of its updates
+	prefixed := &gpb.Notification{Prefix: &gpb.Path{Elem: elems("/a")}}
+	for i := 0; i < 3000; i++ {
+		prefixed.Prefix.Elem = append(prefixed.Prefix.Elem, &gpb.PathElem{Name: "b", Key: map[string]string{fmt.Sprintf("k%d", i): "x"}})
+		prefixed.Update = append(prefixed.Update, &gpb.Update{Path: &gpb.Path{Elem: []*gpb.PathElem{{Name: "v", Key: map[string]string{"i": fmt.Sprint(i)}}}}, Val: &gpb.TypedValue{Value: &gpb.TypedValue_IntVal{IntVal: 1}}})
+	}
+
+	for name, n := range map[string]*gpb.Notification{
+		"nested lists":              jsonNote(nested),
+		"a long key above a list":   jsonNote(`{"o":[{"k":"` + long + `","c":` + jsonList(5000) + `}]}`),
+		"a long name above members": jsonNote(`{"` + long + `":{` + strings.TrimSuffix(manyMembers(5000), ",") + `}}`),
+		"many keys in the prefix":   prefixed,
+	} {
+		c, err := NewConverter("r1", []Class{{Class: "x", Path: "/a"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		metrics, allocated := convertMeasured(t, c, n)
+
+		if allocated > 200 {
+			t.Errorf("%s: %d metrics took %d MiB", name, metrics, allocated)
+		}
+
+		if c.Dropped() == 0 {
+			t.Errorf("%s: nothing was counted as dropped", name)
+		}
+	}
+}
+
+// manyMembers is n JSON object members, each followed by a comma.
+func manyMembers(n int) string {
+	var b strings.Builder
+	for i := 0; i < n; i++ {
+		fmt.Fprintf(&b, `"m%d":1,`, i)
+	}
+
+	return b.String()
+}
+
+func TestConvertKeepsLargeOpenConfigData(t *testing.T) {
+	// A BGP table sent whole: 13 levels deep, 2000 neighbors of 4 address families
+	var neighbors []string
+
+	for i := 0; i < 2000; i++ {
+		var families []string
+		for _, f := range []string{"IPV4_UNICAST", "IPV6_UNICAST", "L3VPN_IPV4_UNICAST", "L2VPN_EVPN"} {
+			families = append(families, `{"afi-safi-name":"openconfig-bgp-types:`+f+`","state":{"prefixes":{"received":"10","sent":"20","installed":"30"}}}`)
+		}
+
+		neighbors = append(neighbors, fmt.Sprintf(`{"neighbor-address":"2001:db8::%x","state":{"description":"peer %d"},"afi-safis":{"afi-safi":[%s]}}`, i, i, strings.Join(families, ",")))
+	}
+
+	raw := `{"network-instances":{"network-instance":[{"name":"default","protocols":{"protocol":[{"identifier":"BGP","name":"65000","bgp":{"neighbors":{"neighbor":[` + strings.Join(neighbors, ",") + `]}}}]}}]}}`
+
+	c, err := NewConverter("r1", []Class{{Class: "x", Path: "/a"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	metrics, _ := convertMeasured(t, c, jsonNote(raw))
+
+	if metrics != 10000 || c.Dropped() != 0 {
+		t.Fatalf("%d bytes gave %d metrics and dropped %d, want 10000 and 0", len(raw), metrics, c.Dropped())
+	}
+
+	// A large list, and a notification with an update for each of many leaves
+	if metrics, _ = convertMeasured(t, c, jsonNote(jsonList(20000))); metrics != 20000 || c.Dropped() != 0 {
+		t.Fatalf("a list gave %d metrics and dropped %d", metrics, c.Dropped())
+	}
+
+	n := &gpb.Notification{}
+	for i := 0; i < 50000; i++ {
+		n.Update = append(n.Update, &gpb.Update{Path: &gpb.Path{Elem: elems(fmt.Sprintf("/a/interface[name=Ethernet%d]/state/counters/c%d", i/50, i%50))}, Val: &gpb.TypedValue{Value: &gpb.TypedValue_UintVal{UintVal: 1}}})
+	}
+
+	if metrics, _ = convertMeasured(t, c, n); metrics != 1000 || c.Dropped() != 0 {
+		t.Fatalf("single updates gave %d metrics and dropped %d", metrics, c.Dropped())
+	}
+}
+
+func TestDroppedValuesAreLoggedOnceAWhile(t *testing.T) {
+	var log strings.Builder
+
+	m := NewManager(nil, Options{Logger: slog.New(slog.NewTextHandler(&log, nil))})
+	s := &session{target: Target{Name: "r1"}}
+	now := time.Unix(1700000000, 0)
+
+	m.reportDropped(s, 0, now)
+	m.reportDropped(s, 3, now)
+	m.reportDropped(s, 4, now.Add(time.Second))
+
+	if got := strings.Count(log.String(), "\n"); got != 1 || !strings.Contains(log.String(), "dropped=3") {
+		t.Fatalf("logged %d lines: %s", got, log.String())
+	}
+
+	m.reportDropped(s, 5, now.Add(dropLogInterval))
+
+	if got := strings.Count(log.String(), "\n"); got != 2 || !strings.Contains(log.String(), "dropped=9") {
+		t.Fatalf("logged %d lines: %s", got, log.String())
 	}
 }
