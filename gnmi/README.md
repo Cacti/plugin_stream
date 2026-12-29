@@ -237,6 +237,19 @@ docker compose restart gateway         # reconnects and resubscribes
 docker compose down                    # ends every subscription, keeps the local data
 ```
 
+To update a gateway, copy the new `gnmi` directory over the old one, keeping
+`.env` and `certs`, and rebuild:
+
+```bash
+docker compose up -d --build gateway
+```
+
+Docker recreates the container from the new image. `podman-compose` keeps
+the old container, so remove it first: `podman rm -f
+cacti-gnmi-gateway_gateway_1`, then `podman-compose up -d --build gateway`.
+Check with `podman inspect cacti-gnmi-gateway_gateway_1 --format
+'{{.Created}}'`.
+
 The health endpoint answers JSON with the registration, the backlog and each
 device's status. The local database (`docker compose exec mariadb mariadb -u
 root -p gnmi_gateway`) holds:

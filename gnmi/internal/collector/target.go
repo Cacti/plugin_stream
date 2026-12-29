@@ -79,8 +79,12 @@ type Target struct {
 }
 
 // Hash identifies everything that needs a new connection or subscription
-// when it changes.
+// when it changes.  The password counts as decrypted: sealing it again,
+// which gives another value each time, changes nothing.
 func (t Target) Hash() string {
+	t.SealedPassword = ""
+	t.Secret = ""
+
 	b, _ := json.Marshal(struct {
 		Target
 		Password string

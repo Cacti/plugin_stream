@@ -296,3 +296,17 @@ func TestConvertKeepsTheNumbersOfAFlatJSONListEntryAsFields(t *testing.T) {
 		}
 	}
 }
+
+func TestHashIgnoresHowThePasswordWasSealed(t *testing.T) {
+	a := Target{ID: 1, Name: "r1", Password: "same", SealedPassword: "rsa-oaep:one"}
+	b := Target{ID: 1, Name: "r1", Password: "same", SealedPassword: "rsa-oaep:two", Secret: "same"}
+	c := Target{ID: 1, Name: "r1", Password: "changed", SealedPassword: "rsa-oaep:one"}
+
+	if a.Hash() != b.Hash() {
+		t.Fatal("sealing the same password again must not restart the device")
+	}
+
+	if a.Hash() == c.Hash() {
+		t.Fatal("a new password must restart the device")
+	}
+}
