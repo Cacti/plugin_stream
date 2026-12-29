@@ -174,7 +174,7 @@ Give the gateway a database user that can write only what it reports:
 ```sql
 CREATE USER 'gnmi_gateway'@'192.0.2.%' IDENTIFIED BY 'a-long-random-password';
 GRANT SELECT,
-  INSERT (uuid, name, hostname, address, version, registration, api_key_id, public_key, last_seen, registered),
+  INSERT (uuid, name, hostname, address, version, registration, public_key, last_seen, registered),
   UPDATE (hostname, address, version, registration, backlog, status_message, last_seen, registered)
   ON cacti.stream_gnmi_gateways TO 'gnmi_gateway'@'192.0.2.%';
 GRANT SELECT, DELETE,
@@ -184,8 +184,9 @@ GRANT SELECT, DELETE ON cacti.stream_gnmi_target_classes TO 'gnmi_gateway'@'192.
 GRANT SELECT (id, username) ON cacti.stream_gnmi_credentials TO 'gnmi_gateway'@'192.0.2.%';
 ```
 
-Grants add up, so for a user created with the wider grants of version 1.9, run
-`REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'gnmi_gateway'@'192.0.2.%';` first.
+Grants add up, so for a user created with the wider grants of version 1.9, first
+update Cacti's Stream plugin and the gateway, then run
+`REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'gnmi_gateway'@'192.0.2.%';`.
 
 The database cannot tell one gateway's rows from another's. Every gateway with
 database credentials can read the devices of all gateways, report their status

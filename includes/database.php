@@ -30,7 +30,7 @@ require_once(__DIR__ . '/sql.php');
  * request still running the previous version's schema code from PHP's
  * opcode cache cannot record the new version as upgraded.
  */
-const STREAM_DATABASE_VERSION = '1.9';
+const STREAM_DATABASE_VERSION = '1.10';
 
 /**
  * Returns a copy of a table definition with its array primary key
@@ -1210,6 +1210,13 @@ function stream_setup_gnmi_tables(): void {
 
 	if (trim((string) $default, "'") === 'on') {
 		db_execute("ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT ''");
+
+		// Those version 1.9 let in Enabled wait too, unless an administrator gave them a device
+		db_execute("UPDATE stream_gnmi_gateways
+			SET enabled = ''
+			WHERE registration = 'database'
+			AND api_key_id = 0
+			AND id NOT IN (SELECT gateway_id FROM stream_gnmi_targets)");
 	}
 
 	stream_nullable_timestamps(array(

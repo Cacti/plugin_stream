@@ -600,7 +600,17 @@ it('makes a gNMI Gateway added without a choice Disabled, also in a table versio
 	}), 'data'), 'columns');
 
 	expect(array_column($created[0], 'default', 'name')['enabled'])->toBe('')
-		->and($alters())->toBe(array("ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT ''"));
+		->and($alters())->toBe(array("ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT ''"))
+		// An installed 1.9 is upgraded only by a later version
+		->and(version_compare(STREAM_DATABASE_VERSION, '1.9', '>'))->toBeTrue();
+
+	// Gateways that registered themselves and were never given a device wait as new ones do
+	$disabled = function () {
+		return array_values(preg_grep("/UPDATE stream_gnmi_gateways\\s+SET enabled = ''/", array_map('strval', array_column($GLOBALS['__test_db_calls'], 'sql'))));
+	};
+
+	expect($disabled())->toHaveCount(1)
+		->and($disabled()[0])->toContain("registration = 'database'")->toContain('api_key_id = 0')->toContain('NOT IN (SELECT gateway_id FROM stream_gnmi_targets)');
 
 	// MariaDB quotes the default it reports, MySQL does not
 	foreach (array("''", '') as $default) {
@@ -608,6 +618,7 @@ it('makes a gNMI Gateway added without a choice Disabled, also in a table versio
 		$GLOBALS['__test_db_routes'] = array(array('/SELECT COLUMN_DEFAULT/', $default));
 		stream_setup_table();
 
-		expect($alters())->toBe(array());
+		expect($alters())->toBe(array())
+			->and($disabled())->toBe(array());
 	}
 });

@@ -298,6 +298,21 @@ func TestDatabasePlaneWorksWithTheDocumentedGrants(t *testing.T) {
 	d := &Database{DB: gdb, UUID: ident.UUID, Address: "192.0.2.10"}
 	r := Registration{UUID: d.UUID, Name: "edge-1", Hostname: "edge-host", Version: "1.0.0", PublicKey: "KEY1"}
 
+	// Before the plugin is upgraded, a gateway these grants do not let Disable itself does not register
+	mustExec(t, db, `ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT 'on'`)
+
+	var rows int
+
+	if _, err := d.Register(ctx, r); err == nil || !strings.Contains(err.Error(), "update the Stream plugin") {
+		t.Errorf("Register() with an Enabled default = %v", err)
+	}
+
+	if _ = db.QueryRow(`SELECT COUNT(*) FROM stream_gnmi_gateways`).Scan(&rows); rows != 0 {
+		t.Errorf("%d gateways were left behind", rows)
+	}
+
+	mustExec(t, db, `ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT ''`)
+
 	reg, err := d.Register(ctx, r)
 	if err != nil {
 		t.Fatalf("Register() = %v", err)
@@ -345,6 +360,7 @@ func TestDatabasePlaneWorksWithTheDocumentedGrants(t *testing.T) {
 		`UPDATE stream_gnmi_gateways SET public_key = 'KEY2'`,
 		`UPDATE stream_gnmi_gateways SET api_key_id = 1`,
 		`UPDATE stream_gnmi_gateways SET uuid = ''`,
+		`INSERT INTO stream_gnmi_gateways (uuid, api_key_id) VALUES ('new', 1)`,
 		`INSERT INTO stream_gnmi_gateways (uuid, enabled) VALUES ('new', 'on')`,
 		`INSERT INTO stream_gnmi_targets (name) VALUES ('new')`,
 		`INSERT INTO stream_gnmi_target_classes (target_id, class) VALUES (1, 'memory')`,
@@ -353,6 +369,37 @@ func TestDatabasePlaneWorksWithTheDocumentedGrants(t *testing.T) {
 		if _, err := gdb.Exec(stmt); err == nil {
 			t.Errorf("the documented grants allow: %s", stmt)
 		}
+	}
+}
+
+// Stream 1.9 created the column Enabled by default, and keeps it until the
+// plugin is upgraded.
+func TestDatabasePlaneNeverEnablesItself(t *testing.T) {
+	db := openCacti(t)
+	ctx := context.Background()
+	mustExec(t, db, `ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT 'on'`)
+
+	d := &Database{DB: db, UUID: "0b0c3d4e-1111-4222-8333-444455556666"}
+
+	reg, err := d.Register(ctx, Registration{UUID: d.UUID, Name: "edge-1", PublicKey: "KEY1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var enabled string
+	if err := db.QueryRow(`SELECT enabled FROM stream_gnmi_gateways WHERE id = ?`, reg.GatewayID).Scan(&enabled); err != nil {
+		t.Fatal(err)
+	}
+
+	if enabled != "" || reg.Enabled {
+		t.Errorf("the gateway's row has enabled %q, and it was told %v", enabled, reg.Enabled)
+	}
+
+	// One an administrator Enabled stays so
+	mustExec(t, db, `UPDATE stream_gnmi_gateways SET enabled = 'on'`)
+
+	if reg, err = d.Register(ctx, Registration{UUID: d.UUID, Name: "edge-1", PublicKey: "KEY1"}); err != nil || !reg.Enabled {
+		t.Errorf("Register() again = %+v, %v", reg, err)
 	}
 }
 
