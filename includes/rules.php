@@ -547,6 +547,11 @@ function stream_apply_rules(array $rule_ids): int {
 
 		$seen[$d['id']] = true;
 
+		// Only the Devices the user may see are changed, as Manage on Data Streams > Devices allows
+		if (!cacti_sizeof(stream_allowed_hosts(array($d['id'])))) {
+			continue;
+		}
+
 		$sender  = stream_rule_sender($d, (string) $d['address']);
 		$match   = stream_rule_find($rules, $sender);
 

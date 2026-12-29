@@ -701,6 +701,40 @@ it('re-runs a Stream data query whose cached tag values changed, such as the ser
 	expect($GLOBALS['__flow_calls']['run_data_query'])->toBe(array());
 });
 
+it('applies Device Rules only to the Devices the user may see', function (array $denied, int $changed) {
+	if (!function_exists('is_device_allowed')) {
+		function is_device_allowed($host_id, $user = 0) {
+			return !in_array((int) $host_id, $GLOBALS['__test_denied_devices'] ?? array(), true);
+		}
+	}
+
+	$session = $_SESSION ?? null;
+
+	$_SESSION                         = array('sess_user_id' => 3);
+	$GLOBALS['__test_denied_devices'] = $denied;
+	$GLOBALS['__test_db_routes']      = array(
+		array('/SELECT \* FROM stream_device_rules WHERE enabled/', array(
+			array('id' => 21, 'enabled' => 'on', 'provider' => '', 'host_match_type' => 0, 'host_match' => '', 'address_match' => '',
+				'tag_name' => '', 'tag_match' => '', 'ignore_sender' => '', 'host_template_id' => 0, 'site' => '',
+				'location' => 'Rack', 'external_id' => '', 'description' => '', 'stream_timeout' => 0),
+		)),
+		array('/FROM host AS h\s+INNER JOIN stream_hosts AS sh/', array(
+			array('id' => 895, 'hostname' => 'web01', 'host_template_id' => 0, 'host' => 'web01', 'provider_id' => 905, 'address' => '', 'tags' => ''),
+		)),
+		array('/SELECT provider\s+FROM stream_providers/', 'telegraf'),
+	);
+
+	expect(stream_apply_rules(array(21)))->toBe($changed)
+		->and(stream_flow_writes('/^UPDATE host SET/'))->toHaveCount($changed);
+
+	$_SESSION = $session;
+
+	unset($GLOBALS['__test_denied_devices']);
+})->with(array(
+	'denied'           => array(array(895), 0),
+	'control: allowed' => array(array(), 1),
+));
+
 it('applies Device Rules to existing Stream Devices, overwriting what the rule sets', function () {
 	$GLOBALS['__test_db_routes'] = array(
 		array('/SELECT \* FROM stream_device_rules WHERE enabled/', array(

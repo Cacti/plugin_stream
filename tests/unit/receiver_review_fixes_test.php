@@ -443,7 +443,7 @@ describe('reloading a Stream Receiver on SIGHUP', function () {
 
 describe('linking a sender on the Stream Devices page', function () {
 	beforeEach(function () {
-		stream_test_load_script_functions('stream_devices.php', array('stream_link_save', 'stream_link_sender_valid'), 'StreamDevicesPageTest', STREAM_TEST_PAGE_STUBS
+		stream_test_load_script_functions('stream_devices.php', array('stream_link_save', 'stream_link_sender_valid', 'stream_link_sender_allowed'), 'StreamDevicesPageTest', STREAM_TEST_PAGE_STUBS
 			. "function stream_attach_unlink(\$sender) {}\n"
 			. "function stream_attach_link(\$sender, \$host_id, \$how) {}\n"
 			. "function stream_device_is_polled(\$host_id) { return true; }\n"
@@ -451,7 +451,7 @@ describe('linking a sender on the Stream Devices page', function () {
 
 		// A sender name comes from the data senders report, so it may hold markup
 		$GLOBALS['__test_db_routes'] = array(
-			array('/FROM stream_hosts/', '1'),
+			array('/SELECT COUNT\(\*\) FROM stream_hosts/', '1'),
 			array('/FROM host WHERE/', ''),
 		);
 	});
@@ -474,6 +474,93 @@ describe('linking a sender on the Stream Devices page', function () {
 	})->with(array(
 		'detach' => array('unlink', 'stream_unlinked'),
 		'link'   => array('link', 'stream_linked'),
+	));
+});
+
+describe('changing a sender or a Device the user may not see', function () {
+	beforeEach(function () {
+		if (!function_exists('is_device_allowed')) {
+			function is_device_allowed($host_id, $user = 0) {
+				return !in_array((int) $host_id, $GLOBALS['__test_denied_devices'] ?? array(), true);
+			}
+		}
+
+		$stubs = STREAM_TEST_PAGE_STUBS
+			. "function stream_attach_unlink(\$sender) { \$GLOBALS['__page_links'][] = 'unlink'; }\n"
+			. "function stream_attach_link(\$sender, \$host_id, \$how) { \$GLOBALS['__page_links'][] = 'link'; }\n"
+			. "function stream_attach_link_row(\$sender) { return array('host_id' => 102); }\n"
+			. "function stream_device_is_polled(\$host_id) { return true; }\n"
+			. "function form_start(\$action) { \$GLOBALS['__page_links'][] = 'form'; }\n"
+			. "function html_start_box(\$title) {}\n"
+			. "function html_end_box() {}\n"
+			. "function draw_edit_form(\$config) {}\n"
+			. "function form_hidden_box(...\$args) {}\n"
+			. "function form_save_button(...\$args) {}\n"
+			. "function __esc(\$text, ...\$args) { return \$text; }\n"
+			. stream_test_core_source('lib/functions.php', array('form_input_validate', 'raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title'));
+
+		$wanted = array('stream_link_save', 'stream_link_sender_valid', 'stream_link_sender_allowed', 'stream_link_form');
+
+		stream_test_load_script_functions('stream_devices.php', $wanted, 'StreamDevicesAccessTest', $stubs);
+
+		$this->session = $_SESSION;
+
+		$_SESSION['sess_user_id']         = 3;
+		$GLOBALS['__page_links']          = array();
+		$GLOBALS['__test_denied_devices'] = array(102);
+	});
+
+	afterEach(function () {
+		$_SESSION                       = $this->session;
+		$_SERVER['REQUEST_METHOD']      = 'GET';
+		$GLOBALS['__test_filter_request'] = array();
+
+		unset($GLOBALS['__test_denied_devices']);
+	});
+
+	it('links or detaches only when both the sender\'s Device and the target may be seen', function (string $action, int $current, int $target, array $done) {
+		$GLOBALS['__test_request']        = array('sender' => 'edge', 'link_action' => $action);
+		$GLOBALS['__test_filter_request'] = array('host_id' => (string) $target);
+		$GLOBALS['__test_db_routes']      = array(
+			array('/SELECT COUNT\(\*\) FROM stream_hosts/', '1'),
+			array('/SELECT id\s+FROM host\s+WHERE deleted = ""/', $current > 0 ? array(array('id' => $current)) : array()),
+		);
+
+		StreamDevicesAccessTest\stream_link_save();
+
+		expect($GLOBALS['__page_links'])->toBe($done);
+
+		if ($done === array()) {
+			expect(array_column(stream_test_messages(), 'text'))->toBe(array('You do not have access to this Device.'));
+		}
+	})->with(array(
+		'link to a denied Device'               => array('link', 0, 102, array()),
+		'link from a denied Device'             => array('link', 102, 101, array()),
+		'detach from a denied Device'           => array('unlink', 102, 0, array()),
+		'control: link between allowed Devices' => array('link', 103, 101, array('link')),
+		'control: detach from an allowed one'   => array('unlink', 101, 0, array('unlink')),
+	));
+
+	it('shows the Link or Detach form only when the sender\'s Device may be seen', function (int $current, array $drawn) {
+		$GLOBALS['__test_request']   = array('sender' => 'edge');
+		$GLOBALS['__test_db_routes'] = array(array('/SELECT id\s+FROM host\s+WHERE deleted = ""/', array(array('id' => $current))));
+
+		foreach (array('link', 'unlink') as $action) {
+			ob_start();
+
+			try {
+				StreamDevicesAccessTest\stream_link_form($action);
+			} finally {
+				$html = ob_get_clean();
+			}
+
+			expect(str_contains($html, 'You do not have access to this Device.'))->toBe($drawn === array());
+		}
+
+		expect($GLOBALS['__page_links'])->toBe($drawn);
+	})->with(array(
+		'denied'           => array(102, array()),
+		'control: allowed' => array(101, array('form', 'form')),
 	));
 });
 
