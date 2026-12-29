@@ -323,7 +323,7 @@ are of plugin 1.2.3; pages marked 1.2.3 are new in that release.
 | Classes | Each class once per Provider: its senders, Devices, metrics and data sources, and where it is Enabled. Enable or Disable it on every Device, or for new Devices. See [The Classes page](docs/DEVICES.md#the-classes-page). |
 | Device Metrics | Each metric each sender reports, and what it is used for. Opens on the first sender; choose All in the Device filter for every sender. Called Metrics before 1.2.3. |
 | All Metrics | Each metric once, across all senders; ignore the ones you never mean to graph. 1.2.3. |
-| API Keys | Generate API Keys for HTTP/HTTPS Receivers. The keys of gNMI Gateways are created and rotated on Metric Gateways > Gateways. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
+| API Keys | Generate API Keys for HTTP/HTTPS Receivers. The keys of gNMI Gateways are listed too, Used By their gateway, but are created and rotated on Metric Gateways > Gateways: they take no Receivers, and Refresh is refused for them. 1.2.3. See [HTTPS](docs/RECEIVERS.md#https). |
 
 The **Metric Gateways** menu, new in 1.9:
 

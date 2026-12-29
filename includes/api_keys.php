@@ -186,3 +186,34 @@ function stream_api_key_delete(array $key_ids): bool {
 
 	return $deleted;
 }
+
+/**
+ * The gNMI Gateways that keys belong to: a gateway's current key, and its
+ * previous one during the grace period after a rotation.  Such keys are
+ * created and rotated on Metric Gateways > Gateways, not here.
+ *
+ * @return array Key id => id, name and previous (whether it is the
+ *               gateway's previous key) of its gateway.
+ */
+function stream_api_key_gateways(): array {
+	if (!db_table_exists('stream_gnmi_gateways') || !db_column_exists('stream_gnmi_gateways', 'previous_api_key_id')) {
+		return array();
+	}
+
+	$gateways = array();
+
+	foreach (db_fetch_assoc('SELECT id, name, api_key_id, previous_api_key_id
+		FROM stream_gnmi_gateways
+		WHERE api_key_id > 0
+		OR previous_api_key_id > 0') ?: array() as $g) {
+		if ((int) $g['previous_api_key_id'] > 0) {
+			$gateways[(int) $g['previous_api_key_id']] = array('id' => (int) $g['id'], 'name' => (string) $g['name'], 'previous' => true);
+		}
+
+		if ((int) $g['api_key_id'] > 0) {
+			$gateways[(int) $g['api_key_id']] = array('id' => (int) $g['id'], 'name' => (string) $g['name'], 'previous' => false);
+		}
+	}
+
+	return $gateways;
+}

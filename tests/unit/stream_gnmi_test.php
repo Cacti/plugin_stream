@@ -620,3 +620,26 @@ it('answers 503 rather than an empty configuration or a dropped batch when the d
 
 	expect(stream_gnmi_gateway_sources(7))->toBe(array('r1' => array()));
 });
+
+it('tells which API Keys belong to gNMI Gateways, so the API Keys page leaves them to the gateway\'s Rotate Key', function () {
+	require_once __DIR__ . '/../../includes/api_keys.php';
+
+	$GLOBALS['__test_tables']    = array('stream_gnmi_gateways' => true);
+	$GLOBALS['__test_columns']   = array('stream_gnmi_gateways.previous_api_key_id' => true);
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT id, name, api_key_id, previous_api_key_id\s+FROM stream_gnmi_gateways/', array(
+			array('id' => 1, 'name' => 'vmhost7', 'api_key_id' => 3, 'previous_api_key_id' => 2),
+			array('id' => 2, 'name' => 'edge-2', 'api_key_id' => 5, 'previous_api_key_id' => 0),
+		)),
+	);
+
+	expect(stream_api_key_gateways())->toBe(array(
+		2 => array('id' => 1, 'name' => 'vmhost7', 'previous' => true),
+		3 => array('id' => 1, 'name' => 'vmhost7', 'previous' => false),
+		5 => array('id' => 2, 'name' => 'edge-2', 'previous' => false),
+	));
+
+	unset($GLOBALS['__test_tables'], $GLOBALS['__test_columns']);
+
+	expect(stream_api_key_gateways())->toBe(array());
+});

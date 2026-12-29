@@ -26,6 +26,7 @@ chdir('../../');
 require('./include/auth.php');
 require_once($config['base_path'] . '/plugins/stream/includes/functions.php');
 require_once($config['base_path'] . '/plugins/stream/includes/api_keys.php');
+require_once($config['base_path'] . '/plugins/stream/includes/gnmi.php');
 
 $key_actions = array(
 	1 => __('Refresh', 'stream'),
@@ -125,6 +126,14 @@ function api_key_save() {
 		api_key_remember($name, $key['token']);
 	}
 
+	// A gNMI Gateway's key takes no receivers, so other senders cannot use it
+	if (isset(stream_api_key_gateways()[$id])) {
+		raise_message(1);
+		header('Location: stream_api_keys.php?header=false');
+
+		return;
+	}
+
 	if (!stream_api_key_assign($id, (string) $hash, $receivers)) {
 		api_key_receivers_unreadable();
 		header('Location: stream_api_keys.php?header=false');
@@ -162,7 +171,17 @@ function api_key_actions() {
 		if ($selected != false) {
 			if (get_nfilter_request_var('drp_action') == '1') {
 				// Only one new key can be shown at a time, so Refresh takes the first key selected
-				$id    = (int) reset($selected);
+				$id       = (int) reset($selected);
+				$gateways = stream_api_key_gateways();
+
+				if (isset($gateways[$id])) {
+					api_key_gateway_refused($gateways[$id]);
+
+					header('Location: stream_api_keys.php?header=false');
+
+					exit;
+				}
+
 				$token = stream_api_key_refresh($id);
 
 				if ($token != '') {
@@ -182,8 +201,10 @@ function api_key_actions() {
 		exit;
 	}
 
-	$list  = '';
-	$items = array();
+	$list     = '';
+	$items    = array();
+	$gateways = stream_api_key_gateways();
+	$cut_off  = array();
 
 	foreach ($_POST as $var => $val) {
 		if (preg_match('/^chk_([0-9]+)$/', $var, $matches)) {
@@ -191,15 +212,31 @@ function api_key_actions() {
 
 			$list   .= '<li>' . html_escape(db_fetch_cell_prepared('SELECT name FROM stream_api_keys WHERE id = ?', array($matches[1]))) . '</li>';
 			$items[] = $matches[1];
+
+			if (isset($gateways[(int) $matches[1]]) && !$gateways[(int) $matches[1]]['previous']) {
+				$cut_off[] = $gateways[(int) $matches[1]]['name'];
+			}
 		}
 	}
 
 	$action = get_nfilter_request_var('drp_action');
 
+	// A gateway's key is replaced by rotating it, which keeps the old one working while the gateway is updated
+	if ($action == '1' && cacti_sizeof($items) == 1 && isset($gateways[(int) $items[0]])) {
+		api_key_gateway_refused($gateways[(int) $items[0]]);
+		header('Location: stream_api_keys.php?header=false');
+
+		exit;
+	}
+
 	$prompts = array(
 		1 => __('Click \'Continue\' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once.', 'stream'),
 		2 => __n('Click \'Continue\' to delete the following API Key.  Its Receivers are left without a key and disabled.', 'Click \'Continue\' to delete the following API Keys.  Their Receivers are left without a key and disabled.', cacti_sizeof($items), 'stream'),
 	);
+
+	if ($action == '2' && cacti_sizeof($cut_off)) {
+		$prompts[2] .= '</p><p><strong>' . __('These gNMI Gateways use a key being deleted, and are refused until their key is rotated on Metric Gateways > Gateways and their .env updated: %s', html_escape(implode(', ', $cut_off)), 'stream') . '</strong>';
+	}
 
 	if (!cacti_sizeof($items) || !isset($prompts[$action]) || ($action == '1' && cacti_sizeof($items) > 1)) {
 		raise_message($action == '1' && cacti_sizeof($items) > 1 ? 'stream_api_key_one' : 40, __('Refresh one API Key at a time, as its new key is shown only once.', 'stream'), MESSAGE_LEVEL_ERROR);
@@ -237,6 +274,17 @@ function api_key_actions() {
 }
 
 /**
+ * Explains that a gNMI Gateway's key is rotated on the gateway's page.
+ *
+ * @param array $gateway The gateway the key belongs to.
+ *
+ * @return void
+ */
+function api_key_gateway_refused(array $gateway): void {
+	raise_message('stream_api_key_gateway', __('This is the API Key of gNMI Gateway %s.  Use Rotate Key on Metric Gateways > Gateways instead: it shows the new key with the gateway\'s .env lines, and keeps this key working for %d hours while the gateway is updated.', html_escape($gateway['name']), STREAM_GNMI_KEY_GRACE_HOURS, 'stream'), MESSAGE_LEVEL_ERROR);
+}
+
+/**
  * Shows a new key once, with how a sender presents it.
  *
  * @return void
@@ -262,8 +310,6 @@ function api_key_new_notice() {
 	print "<input type='button' class='ui-button ui-corner-all ui-widget' id='stream_copy_api_key' value='" . __esc('Copy', 'stream') . "'></p>";
 	print '<p>' . __('Senders present it as a bearer token, for example in Telegraf:', 'stream') . '</p>';
 	print "<pre>[[outputs.http]]\n  url = \"" . html_escape($url) . "\"\n  data_format = \"json\"\n  [outputs.http.headers]\n    Authorization = \"Bearer " . html_escape($new['token']) . "\"</pre>";
-	print '<p>' . __('A gNMI Gateway takes it in the .env file of its Docker Compose directory:', 'stream') . '</p>';
-	print "<pre>CACTI_URL=" . html_escape($url) . "\nCACTI_API_KEY=" . html_escape($new['token']) . '</pre>';
 	print '</td></tr>';
 
 	html_end_box();
@@ -314,6 +360,8 @@ function api_key_edit() {
 		return;
 	}
 
+	$gateway = stream_api_key_gateways()[$id] ?? null;
+
 	$fields = array(
 		'spacer0' => array(
 			'method' => 'spacer',
@@ -339,6 +387,16 @@ function api_key_edit() {
 			'value' => $id,
 		),
 	);
+
+	// A gNMI Gateway's key takes no receivers; it is rotated on the gateway's page
+	if ($gateway !== null) {
+		$fields['receivers'] = array(
+			'method' => 'custom',
+			'friendly_name' => __('Used By', 'stream'),
+			'description' => __('This key belongs to a gNMI Gateway, so no Receiver takes it.  Rotate it with Rotate Key on the gateway\'s page.', 'stream'),
+			'value' => api_key_gateway_link($gateway),
+		);
+	}
 
 	form_start('stream_api_keys.php', 'stream_api_key');
 
@@ -379,7 +437,7 @@ function api_keys() {
 
 	html_start_box(__('Stream API Keys', 'stream'), '100%', '', '3', 'center', 'stream_api_keys.php?action=edit');
 
-	print "<tr class='even'><td>" . __('API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked.  A gNMI Gateway authenticates with any key here, with or without Receivers; give each gateway its own key, as a gateway is bound to the key it first registers with.', 'stream') . '</td></tr>';
+	print "<tr class='even'><td>" . __('API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked.  The keys of gNMI Gateways are listed here too, Used By their gateway; they are created and rotated on Metric Gateways > Gateways, not here.', 'stream') . '</td></tr>';
 
 	html_end_box();
 
@@ -387,10 +445,12 @@ function api_keys() {
 
 	html_start_box('', '100%', '', '3', 'center', '');
 
+	$gateways = stream_api_key_gateways();
+
 	html_header_checkbox(array(
 		__('Name', 'stream'),
 		__('Key', 'stream'),
-		__('Receivers', 'stream'),
+		__('Used By', 'stream'),
 		__('Created By', 'stream'),
 		__('Created', 'stream'),
 		__('Last Refreshed', 'stream'),
@@ -400,7 +460,11 @@ function api_keys() {
 		form_alternate_row('line' . $k['id'], true);
 		form_selectable_cell("<a class='linkEditMain' href='" . html_escape('stream_api_keys.php?action=edit&id=' . $k['id']) . "'>" . html_escape($k['name']) . '</a>', $k['id']);
 		form_selectable_cell(html_escape('cacti_stream_' . $k['prefix'] . '_…'), $k['id']);
-		form_selectable_cell($k['receivers'] != '' ? html_escape($k['receivers']) : '<em>' . __('None', 'stream') . '</em>', $k['id']);
+		if (isset($gateways[(int) $k['id']])) {
+			form_selectable_cell(api_key_gateway_link($gateways[(int) $k['id']]), $k['id']);
+		} else {
+			form_selectable_cell($k['receivers'] != '' ? html_escape($k['receivers']) : '<em>' . __('None', 'stream') . '</em>', $k['id']);
+		}
 		form_selectable_cell(html_escape($k['creator']), $k['id']);
 		form_selectable_cell(html_escape($k['created']), $k['id']);
 		form_selectable_cell($k['refreshed'] != '' ? html_escape($k['refreshed']) : __('Never', 'stream'), $k['id']);
@@ -417,4 +481,17 @@ function api_keys() {
 	draw_actions_dropdown($key_actions);
 
 	form_end();
+}
+
+/**
+ * A link to the gNMI Gateway a key belongs to.
+ *
+ * @param array $gateway id, name and previous.
+ *
+ * @return string The link.
+ */
+function api_key_gateway_link(array $gateway): string {
+	$link = "<a class='linkEditMain' href='" . html_escape('stream_gnmi_gateways.php?action=edit&id=' . $gateway['id']) . "'>" . __esc('gNMI Gateway %s', $gateway['name'], 'stream') . '</a>';
+
+	return $gateway['previous'] ? $link . ' <em>(' . __('previous key, until its grace period ends', 'stream') . ')</em>' : $link;
 }
