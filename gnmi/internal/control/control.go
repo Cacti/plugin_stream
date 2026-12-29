@@ -85,7 +85,17 @@ type Plane interface {
 	Status(ctx context.Context, s StatusReport) error
 }
 
-// Fallback uses its first plane, and the second when the first fails.
+// answered tells whether an error is Cacti's answer, such as a refusal,
+// rather than a sign that a plane cannot be reached.  Asking another plane
+// would overrule it.  A 5xx comes from a server or proxy that fails.
+func answered(err error) bool {
+	var se *StatusError
+
+	return errors.Is(err, ErrUnregistered) || (errors.As(err, &se) && se.Code >= 400 && se.Code < 500)
+}
+
+// Fallback uses its first plane, and the next while the first cannot be
+// reached.  A plane's refusal is believed.
 type Fallback struct {
 	Planes []Plane
 	Logger *slog.Logger
@@ -114,7 +124,7 @@ func (f *Fallback) logger() *slog.Logger {
 	return slog.Default()
 }
 
-// Register registers through the first plane that answers.
+// Register registers through the first plane that can be reached.
 func (f *Fallback) Register(ctx context.Context, r Registration) (Registered, error) {
 	var err error
 
@@ -126,13 +136,16 @@ func (f *Fallback) Register(ctx context.Context, r Registration) (Registered, er
 		}
 
 		f.logger().Warn("registration failed", "via", p.Name(), "error", err)
+
+		if answered(err) {
+			break
+		}
 	}
 
 	return Registered{}, err
 }
 
-// Config reads the configuration through the first plane that answers.  A
-// plane that says the gateway is unknown is believed.
+// Config reads the configuration through the first plane that can be reached.
 func (f *Fallback) Config(ctx context.Context) (Config, error) {
 	var err error
 
@@ -144,12 +157,16 @@ func (f *Fallback) Config(ctx context.Context) (Config, error) {
 		}
 
 		f.logger().Warn("reading the configuration failed", "via", p.Name(), "error", err)
+
+		if answered(err) {
+			break
+		}
 	}
 
 	return Config{}, err
 }
 
-// Status reports through the first plane that answers.
+// Status reports through the first plane that can be reached.
 func (f *Fallback) Status(ctx context.Context, s StatusReport) error {
 	var err error
 
@@ -159,6 +176,10 @@ func (f *Fallback) Status(ctx context.Context, s StatusReport) error {
 		}
 
 		f.logger().Warn("reporting status failed", "via", p.Name(), "error", err)
+
+		if answered(err) {
+			break
+		}
 	}
 
 	return err

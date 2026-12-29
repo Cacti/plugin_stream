@@ -191,6 +191,79 @@ func (working) Config(context.Context) (Config, error) {
 
 func (working) Status(context.Context, StatusReport) error { return nil }
 
+// counting is a plane that answers, and counts what it is asked.
+type counting struct {
+	working
+	calls int
+}
+
+func (c *counting) Register(ctx context.Context, r Registration) (Registered, error) {
+	c.calls++
+
+	return c.working.Register(ctx, r)
+}
+
+func (c *counting) Config(ctx context.Context) (Config, error) {
+	c.calls++
+
+	return c.working.Config(ctx)
+}
+
+func (c *counting) Status(ctx context.Context, s StatusReport) error {
+	c.calls++
+
+	return c.working.Status(ctx, s)
+}
+
+// refusals are answers of stream.php, or of the web server before it, that
+// the database must not be asked to overrule.
+var refusals = []int{400, 401, 403, 404, 409, 413, 429}
+
+func TestFallbackBelievesARefusal(t *testing.T) {
+	ctx := context.Background()
+
+	for _, code := range refusals {
+		next := &counting{}
+		f := &Fallback{Planes: []Plane{failing{&StatusError{Code: code, Message: "no"}}, next}}
+
+		var se *StatusError
+
+		if _, err := f.Register(ctx, Registration{}); !errors.As(err, &se) || se.Code != code {
+			t.Errorf("Register() after a %d = %v", code, err)
+		}
+
+		if _, err := f.Config(ctx); !errors.As(err, &se) || se.Code != code {
+			t.Errorf("Config() after a %d = %v", code, err)
+		}
+
+		if err := f.Status(ctx, StatusReport{}); !errors.As(err, &se) || se.Code != code {
+			t.Errorf("Status() after a %d = %v", code, err)
+		}
+
+		if next.calls != 0 {
+			t.Errorf("a %d was passed on to the next plane %d times", code, next.calls)
+		}
+	}
+
+	// A server or proxy that fails is one that cannot be reached
+	for _, code := range []int{500, 502, 503, 504} {
+		next := &counting{}
+		f := &Fallback{Planes: []Plane{failing{&StatusError{Code: code}}, next}}
+
+		if _, err := f.Register(ctx, Registration{}); err != nil {
+			t.Errorf("Register() after a %d = %v", code, err)
+		}
+
+		if _, err := f.Config(ctx); err != nil {
+			t.Errorf("Config() after a %d = %v", code, err)
+		}
+
+		if err := f.Status(ctx, StatusReport{}); err != nil || next.calls != 3 {
+			t.Errorf("Status() after a %d = %v, %d calls", code, err, next.calls)
+		}
+	}
+}
+
 func TestFallbackTriesTheNextPlaneButBelievesUnregistered(t *testing.T) {
 	ctx := context.Background()
 	f := &Fallback{Planes: []Plane{failing{errors.New("database down")}, working{}}}
