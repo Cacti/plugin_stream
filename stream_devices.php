@@ -364,7 +364,7 @@ function stream_link_save() {
 		return;
 	}
 
-	if (function_exists('is_device_allowed') && !is_device_allowed($host_id)) {
+	if (!stream_device_allowed($host_id)) {
 		raise_message('stream_link', __('You do not have access to this Device.', 'stream'), MESSAGE_LEVEL_ERROR);
 
 		return;
@@ -1498,7 +1498,7 @@ function stream_device_edit(): void {
 	$host_id = (int) get_filter_request_var('host_id');
 	$parts   = stream_device_parts($host_id);
 
-	if (!cacti_sizeof($parts) || (function_exists('is_device_allowed') && !is_device_allowed($host_id))) {
+	if (!cacti_sizeof($parts) || !stream_device_allowed($host_id)) {
 		html_start_box(__('Stream Device', 'stream'), '100%', '', '3', 'center', '');
 		print "<tr><td><em>" . __('The Device no longer exists.', 'stream') . '</em></td></tr>';
 		html_end_box();
@@ -1621,7 +1621,7 @@ function stream_device_class_actions(): void {
 	$action = (int) get_nfilter_request_var('drp_action');
 	$return = 'stream_devices.php?header=false&action=edit&host_id=' . $host_id;
 
-	if (($action != 1 && $action != 2) || (function_exists('is_device_allowed') && !is_device_allowed($host_id))) {
+	if (($action != 1 && $action != 2) || !stream_device_allowed($host_id)) {
 		header('Location: ' . $return);
 
 		exit;
@@ -1730,7 +1730,7 @@ function stream_device_manage(): void {
 	$parts   = stream_device_parts($host_id);
 	$return  = 'stream_devices.php?header=false&action=edit&host_id=' . $host_id;
 
-	$allowed = cacti_sizeof($parts) && (!function_exists('is_device_allowed') || is_device_allowed($host_id)) && (
+	$allowed = cacti_sizeof($parts) && stream_device_allowed($host_id) && (
 		$part == 'device'
 		|| ($part == 'stream' && !$parts['stream'])
 		|| ($part == 'polled' && !$parts['stream'] && cacti_sizeof($parts['senders']))

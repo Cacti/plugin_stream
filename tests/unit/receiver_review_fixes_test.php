@@ -479,12 +479,6 @@ describe('linking a sender on the Stream Devices page', function () {
 
 describe('changing a sender or a Device the user may not see', function () {
 	beforeEach(function () {
-		if (!function_exists('is_device_allowed')) {
-			function is_device_allowed($host_id, $user = 0) {
-				return !in_array((int) $host_id, $GLOBALS['__test_denied_devices'] ?? array(), true);
-			}
-		}
-
 		$stubs = STREAM_TEST_PAGE_STUBS
 			. "function stream_attach_unlink(\$sender) { \$GLOBALS['__page_links'][] = 'unlink'; }\n"
 			. "function stream_attach_link(\$sender, \$host_id, \$how) { \$GLOBALS['__page_links'][] = 'link'; }\n"
@@ -497,27 +491,23 @@ describe('changing a sender or a Device the user may not see', function () {
 			. "function form_hidden_box(...\$args) {}\n"
 			. "function form_save_button(...\$args) {}\n"
 			. "function __esc(\$text, ...\$args) { return \$text; }\n"
+			. "function __n(\$one, \$many, \$n, ...\$args) { return \$n == 1 ? \$one : \$many; }\n"
+			. "function number_format_i18n(\$n) { return (string) \$n; }\n"
+			. "function top_header() {}\n"
+			. "function bottom_footer() {}\n"
+			. "function stream_device_parts(\$id) { return array('description' => 'r1', 'stream' => false, 'senders' => array('r1'), 'parts' => array('stream' => array(), 'polled' => array())); }\n"
+			. "function stream_device_remove_stream(\$id) { \$GLOBALS['__page_links'][] = 'remove'; return \$GLOBALS['__page_removed']; }\n"
+			. "function stream_device_class_rows(\$id) { return array('cpu' => array()); }\n"
+			. "function stream_classes_set(\$id, \$classes, \$on) { \$GLOBALS['__page_links'][] = 'set ' . \$id; return array('classes' => 1, 'graphs' => 0, 'data_sources' => 0, 'queries' => 0); }\n"
+			. "function stream_classes_by_host(\$classes) { return array(101 => \$classes, 102 => \$classes); }\n"
+			. "function stream_apply_rules(\$ids, &\$skipped = 0) { \$skipped = \$GLOBALS['__page_skipped']; return 1; }\n"
 			. stream_test_core_source('lib/functions.php', array('form_input_validate', 'raise_message', 'get_message_level'), array('raise_message_has_markup', 'raise_message_html', 'get_message_title'));
 
-		$wanted = array('stream_link_save', 'stream_link_sender_valid', 'stream_link_sender_allowed', 'stream_link_form', 'stream_device_manage');
+		$wanted = array('stream_link_save', 'stream_link_sender_valid', 'stream_link_sender_allowed', 'stream_link_form', 'stream_device_manage', 'stream_device_class_actions');
 
 		stream_test_load_script_functions('stream_devices.php', $wanted, 'StreamDevicesAccessTest', $stubs);
-
-		// stream_require_device_libraries() loads these empty files
-		$libraries = sys_get_temp_dir() . '/stream-page-lib-' . getmypid();
-
-		if (!is_dir($libraries)) {
-			mkdir($libraries);
-		}
-
-		foreach (array('api_device', 'api_automation', 'api_data_source', 'api_graph', 'api_tree', 'data_query',
-			'html_tree', 'ping', 'poller', 'reports', 'snmp', 'template', 'utility') as $library) {
-			file_put_contents("$libraries/$library.php", '<?php');
-		}
-
-		$this->libraries = $GLOBALS['config']['library_path'] ?? null;
-
-		$GLOBALS['config']['library_path'] = $libraries;
+		stream_test_load_script_functions('stream_classes.php', array('stream_classes_actions'), 'StreamClassesAccessTest', $stubs);
+		stream_test_load_script_functions('stream_rules.php', array('rule_actions'), 'StreamRulesAccessTest', $stubs);
 
 		$this->session = $_SESSION;
 
@@ -530,7 +520,6 @@ describe('changing a sender or a Device the user may not see', function () {
 		$_SESSION                       = $this->session;
 		$_SERVER['REQUEST_METHOD']      = 'GET';
 		$GLOBALS['__test_filter_request'] = array();
-		$GLOBALS['config']['library_path'] = $this->libraries;
 
 		unset($GLOBALS['__test_denied_devices']);
 	});
@@ -542,6 +531,9 @@ describe('changing a sender or a Device the user may not see', function () {
 			array('/SELECT COUNT\(\*\) FROM stream_hosts/', '1'),
 			array('/SELECT id\s+FROM host\s+WHERE deleted = ""/', $current > 0 ? array(array('id' => $current)) : array()),
 		);
+
+		// 104 is disabled and hidden by the display setting; 105 is that and denied
+		stream_test_device_access(array(102, 105), array(104, 105), false);
 
 		StreamDevicesAccessTest\stream_link_save();
 
@@ -556,6 +548,10 @@ describe('changing a sender or a Device the user may not see', function () {
 		'detach from a denied Device'           => array('unlink', 102, 0, array()),
 		'control: link between allowed Devices' => array('link', 103, 101, array('link')),
 		'control: detach from an allowed one'   => array('unlink', 101, 0, array('unlink')),
+		'link to a hidden disabled Device'      => array('link', 0, 104, array('link')),
+		'detach from a hidden disabled Device'  => array('unlink', 104, 0, array('unlink')),
+		'link to a denied disabled Device'      => array('link', 0, 105, array()),
+		'detach from a denied disabled Device'  => array('unlink', 105, 0, array()),
 	));
 
 	it('shows the Link or Detach form only when the sender\'s Device may be seen', function (int $current, array $drawn) {
@@ -580,34 +576,52 @@ describe('changing a sender or a Device the user may not see', function () {
 		'control: allowed' => array(101, array('form', 'form')),
 	));
 
-	it('says a part was not removed when its Device stays busy', function (string $part, int $lock) {
+	it('says a part was not removed when its Device stays busy', function (?array $removed, string $message) {
 		$_SERVER['REQUEST_METHOD']        = 'POST';
-		$GLOBALS['__test_request']        = array('part' => $part, 'confirm' => 'on');
+		$GLOBALS['__test_request']        = array('part' => 'stream', 'confirm' => 'on');
 		$GLOBALS['__test_filter_request'] = array('host_id' => '12');
-		$GLOBALS['__test_db_routes']      = array(
-			array('/GET_LOCK/', $lock),
-			array('/FROM host\s+WHERE id = \?\s+AND deleted/', array('id' => 12, 'description' => 'r1', 'hostname' => 'r1', 'availability_method' => 2, 'poller_id' => 1)),
-			array('/FROM stream_hosts\s+WHERE host_id = \?\s+UNION/', array(array('host' => 'r1'))),
-		);
+		$GLOBALS['__page_removed']        = $removed;
 
-		try {
-			StreamDevicesAccessTest\stream_device_manage();
-		} catch (RuntimeException $e) {
-			expect($e->getMessage())->toBe('exit');
-		}
-
-		$text = array_column(stream_test_messages(), 'text');
-
-		if ($lock) {
-			expect($text[0])->toStartWith('Removed 0 Graphs');
-		} else {
-			expect($text)->toBe(array('Could not delete the Device. Refresh the list and try again.'));
-		}
+		expect(fn () => StreamDevicesAccessTest\stream_device_manage())->toThrow(RuntimeException::class, 'exit')
+			->and(array_column(stream_test_messages(), 'text'))->toBe(array($message));
 	})->with(array(
-		'busy Stream part'                    => array('stream', 0),
-		'busy polled part'                    => array('polled', 0),
-		'control: free Device, nothing there' => array('stream', 1),
+		'busy'          => array(null, 'Could not delete the Device. Refresh the list and try again.'),
+		'control: free' => array(array('graphs' => 0, 'data_sources' => 0, 'queries' => 0), 'Removed 0 Graphs, 0 Data Sources and 0 Data Queries.'),
 	));
+
+	it('manages a disabled Device the display setting hides, and no Device policy denies', function (array $denied, array $disabled, array $done) {
+		$_SERVER['REQUEST_METHOD']        = 'POST';
+		$GLOBALS['__test_filter_request'] = array('host_id' => '101');
+		$GLOBALS['__page_removed']        = array('graphs' => 0, 'data_sources' => 0, 'queries' => 0);
+
+		stream_test_device_access($denied, $disabled, false);
+
+		foreach (array(
+			'stream_device_manage'        => array('part' => 'stream', 'confirm' => 'on'),
+			'stream_device_class_actions' => array('drp_action' => '1', 'selected_classes' => '["cpu"]'),
+		) as $handler => $request) {
+			$GLOBALS['__test_request'] = $request;
+
+			expect(fn () => ('StreamDevicesAccessTest\\' . $handler)())->toThrow(RuntimeException::class, 'exit');
+		}
+
+		expect($GLOBALS['__page_links'])->toBe($done);
+	})->with(array(
+		'allowed but hidden'  => array(array(), array(101), array('remove', 'set 101')),
+		'denied'              => array(array(101), array(), array()),
+		'denied and disabled' => array(array(101), array(101), array()),
+	));
+
+	it('changes classes on every Device the user may see, disabled ones too', function () {
+		$GLOBALS['class_actions']    = array(1 => 'Enable');
+		$GLOBALS['__test_request']   = array('drp_action' => '1', 'selected_classes' => '["cpu"]');
+		$GLOBALS['__test_db_routes'] = array(array('/FROM stream_class_summary/', array(array('class' => 'cpu'))));
+
+		stream_test_device_access(array(102), array(101), false);
+
+		expect(fn () => StreamClassesAccessTest\stream_classes_actions())->toThrow(RuntimeException::class, 'exit')
+			->and($GLOBALS['__page_links'])->toBe(array('set 101'));
+	});
 });
 
 describe('installing the plugin', function () {

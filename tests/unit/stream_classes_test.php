@@ -473,6 +473,22 @@ it('changes no classes and removes nothing on a Device whose graphs are being cr
 		->and($GLOBALS['__flow_calls']['api_data_source_remove_multi'] ?? array())->toBe(array());
 });
 
+it('allows a disabled Device the display setting hides, and no Device policy denies', function (bool $core_ignores_setting) {
+	$session  = $_SESSION ?? null;
+	$_SESSION = array('sess_user_id' => 3);
+
+	// 7 is enabled, 8 enabled and denied, 9 disabled, 10 disabled and denied
+	stream_test_device_access(array(8, 10), array(9, 10), $core_ignores_setting);
+
+	expect(stream_allowed_hosts(array(7, 8, 9, 10)))->toBe(array(7, 9));
+
+	$_SESSION = array();
+
+	expect(stream_allowed_hosts(array(7, 8, 9, 10)))->toBe(array(7, 8, 9, 10));
+
+	$_SESSION = $session;
+})->with(array('Cacti 1.2' => true, 'develop' => false));
+
 it('changes only the Devices the user may see', function () {
 	if (!function_exists('is_device_allowed')) {
 		function is_device_allowed($host_id, $user = 0) {

@@ -519,10 +519,12 @@ function stream_rule_refresh_device(int $host_id, array $sender): bool {
  * rule is one of $rule_ids.  Ignore rules never change existing Devices.
  *
  * @param array $rule_ids The rules to apply.
+ * @param int   $skipped  Raised by the Devices left out because the user may
+ *                        not change them.
  *
  * @return int The number of Devices changed.
  */
-function stream_apply_rules(array $rule_ids): int {
+function stream_apply_rules(array $rule_ids, int &$skipped = 0): int {
 	$rule_ids = array_map('intval', $rule_ids);
 	$rules    = db_fetch_assoc('SELECT * FROM stream_device_rules WHERE enabled = "on" ORDER BY sequence, id') ?: [];
 
@@ -547,11 +549,6 @@ function stream_apply_rules(array $rule_ids): int {
 
 		$seen[$d['id']] = true;
 
-		// Only the Devices the user may see are changed, as Manage on Data Streams > Devices allows
-		if (!cacti_sizeof(stream_allowed_hosts(array($d['id'])))) {
-			continue;
-		}
-
 		$sender  = stream_rule_sender($d, (string) $d['address']);
 		$match   = stream_rule_find($rules, $sender);
 
@@ -562,6 +559,13 @@ function stream_apply_rules(array $rule_ids): int {
 		$device = stream_rule_device($match, $sender);
 
 		if ($device['ignore']) {
+			continue;
+		}
+
+		// Only the Devices the user may change are, as Manage on Data Streams > Devices allows
+		if (!stream_device_allowed((int) $d['id'])) {
+			$skipped++;
+
 			continue;
 		}
 
