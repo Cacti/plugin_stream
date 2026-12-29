@@ -174,7 +174,7 @@ def load_catalogue(provider):
 	return {c['class']: c for c in doc['classes']}
 
 
-CATALOGUES = {p: load_catalogue(p) for p in ('telegraf', 'collectd', 'otlp', 'statsd', 'telegraf_statsd', 'tasmota', 'shelly', 'zigbee2mqtt', 'esphome', 'sparkplug', 'cisco_mdt')}
+CATALOGUES = {p: load_catalogue(p) for p in ('telegraf', 'collectd', 'otlp', 'statsd', 'telegraf_statsd', 'tasmota', 'shelly', 'zigbee2mqtt', 'esphome', 'sparkplug', 'cisco_mdt', 'openconfig_gnmi')}
 
 
 def cat_field(provider, cls, field):
@@ -277,7 +277,7 @@ GPRINT_LABELS = {
 		'undo log entries', 'unique items', 'users', 'waits', 'write sets',
 	),
 	GPRINT_DECIMALS: (
-		'amps', 'dBm', 'days', 'degrees', 'degrees Celsius', 'hPa', 'kWh', 'lux', 'milliseconds', 'power factor',
+		'amps', 'dBm', 'days', 'degrees', 'degrees Celsius', 'hPa', 'kWh', 'lux', 'mA', 'milliseconds', 'power factor',
 		'reading', 'ug/m3', 'volts', 'watts',
 	),
 	GPRINT_LOAD: ('load', 'processes in the run queue'),
@@ -1171,6 +1171,85 @@ DEVICES += [
 					area('memory_usage_used', C['blue'], 'Used'), stack('memory_usage_free', C['green'], 'Free')]},
 				{'key': 'nx_resources_load', 'name': 'Load Average', 'gclass': 'system', 'label': 'processes in the run queue', 'items': [
 					area('load_avg_1min', C['yellow'], '1 Minute'), line2('load_avg_5min', C['dorange'], '5 Minute'), line2('load_avg_15min', C['red'], '15 Minute')]}]),
+		],
+	},
+]
+
+# --------------------------------------------------------------------------
+# OpenConfig over gNMI: the gNMI Gateways' data, stored under the
+# openconfig_gnmi provider, named as Telegraf's gnmi input names it.  The
+# templates are vendor neutral: any router or switch that streams these
+# OpenConfig paths graphs the same way.  Everything is a data query or a
+# single class, so a device graphs only the paths it streams.
+# --------------------------------------------------------------------------
+
+DEVICES += [
+	{
+		'key': 'openconfig_gnmi', 'name': 'OpenConfig gNMI Device', 'class': 'router', 'provider': 'openconfig_gnmi', 'stream_provider': 'openconfig_gnmi',
+		'prefix': 'OpenConfig', 'min_default': 'U',
+		'data': [
+			{'key': 'oc_memory', 'name': 'Memory', 'class': 'memory', 'fields': ['used', 'free', 'reserved', 'physical'],
+				'graphs': [{'key': 'oc_memory', 'name': 'Memory Usage', 'gclass': 'mem', 'label': 'bytes', 'base': 1024, 'items': [
+					area('used', C['blue'], 'Used'), stack('reserved', C['yellow'], 'Reserved'), stack('free', C['gray'], 'Free'),
+					line1('physical', C['slate'], 'Total')]}]},
+		],
+		'queries': [
+			indexed('oc_interfaces', 'Interfaces', 'ifcounters', 'name', 'Interface',
+				['in_octets', 'out_octets', 'in_unicast_pkts', 'out_unicast_pkts', 'in_errors', 'out_errors', 'in_discards', 'out_discards', 'in_fcs_errors'],
+				traffic_graphs('oc_interfaces', 'in_octets', 'out_octets', 'in_unicast_pkts', 'out_unicast_pkts',
+					[('in_errors', 'Errors In'), ('out_errors', 'Errors Out'), ('in_discards', 'Discards In'), ('out_discards', 'Discards Out'), ('in_fcs_errors', 'FCS Errors')]),
+				'in_octets'),
+			indexed('oc_interface_casts', 'Interface Multicast and Broadcast', 'ifcounters', 'name', 'Interface',
+				['in_multicast_pkts', 'out_multicast_pkts', 'in_broadcast_pkts', 'out_broadcast_pkts'],
+				[{'key': 'oc_interface_casts', 'name': 'Interface Multicast and Broadcast Packets', 'gclass': 'net', 'label': 'packets per second', 'items': [
+					area('in_multicast_pkts', C['in'], 'Multicast In'), line1('out_multicast_pkts', C['out'], 'Multicast Out'),
+					line1('in_broadcast_pkts', C['purple'], 'Broadcast In'), line1('out_broadcast_pkts', C['orange'], 'Broadcast Out')]}],
+				'in_multicast_pkts'),
+			indexed('oc_ethernet', 'Ethernet Errors', 'ethernet_counters', 'name', 'Interface',
+				['in_crc_errors', 'in_fragment_frames', 'in_jabber_frames', 'in_oversize_frames', 'in_undersize_frames', 'fec_corrected_blocks', 'fec_uncorrectable_blocks'],
+				[{'key': 'oc_ethernet_errors', 'name': 'Ethernet Errors', 'gclass': 'net', 'label': 'per second', 'items': [
+					line2('in_crc_errors', C['red'], 'CRC Errors'), line2('in_fragment_frames', C['dorange'], 'Fragments'), line1('in_jabber_frames', C['purple'], 'Jabbers'),
+					line1('in_oversize_frames', C['pink'], 'Oversize'), line1('in_undersize_frames', C['yellow'], 'Undersize')]},
+				{'key': 'oc_ethernet_fec', 'name': 'Ethernet FEC Blocks', 'gclass': 'net', 'label': 'blocks per second', 'items': [
+					area('fec_corrected_blocks', C['green'], 'Corrected'), line2('fec_uncorrectable_blocks', C['red'], 'Uncorrectable')]}],
+				'in_crc_errors'),
+			indexed('oc_cpu', 'CPU', 'cpu', 'index', 'CPU',
+				['user/instant', 'kernel/instant', 'wait/instant', 'nice/instant', 'hardware_interrupt/instant', 'software_interrupt/instant', 'total/instant'],
+				[{'key': 'oc_cpu', 'name': 'CPU Usage', 'gclass': 'cpu', 'label': 'percent', 'upper': 100, 'rigid': True, 'items': [
+					area('user/instant', C['blue'], 'User'), stack('kernel/instant', C['red'], 'System'), stack('wait/instant', C['yellow'], 'Wait'),
+					stack('nice/instant', C['green'], 'Nice'), stack('hardware_interrupt/instant', C['purple'], 'IRQ'),
+					stack('software_interrupt/instant', C['orange'], 'Soft IRQ'), line2('total/instant', C['slate'], 'Total')]}],
+				'total/instant'),
+			indexed('oc_temperature', 'Temperature Sensors', 'temperature', 'name', 'Component', ['instant', 'max', 'alarm_threshold'],
+				[{'key': 'oc_temperature', 'name': 'Temperature', 'gclass': 'health', 'label': 'degrees', 'autoscale': 1, 'items': [
+					line2('instant', C['red'], 'Temperature'), line1('max', C['orange'], 'Maximum'), line1('alarm_threshold', C['purple'], 'Alarm Threshold')]}],
+				'instant'),
+			indexed('oc_power_supply', 'Power Supplies', 'power_supply', 'name', 'Power Supply', ['output_power', 'capacity', 'input_voltage', 'output_current'],
+				[{'key': 'oc_power_supply', 'name': 'Power Supply', 'gclass': 'health', 'label': 'watts', 'items': [
+					area('output_power', C['green'], 'Output'), line1('capacity', C['slate'], 'Capacity')]}],
+				'output_power'),
+			indexed('oc_fans', 'Fans', 'fan', 'name', 'Fan', ['speed'],
+				[{'key': 'oc_fans', 'name': 'Fan Speed', 'gclass': 'health', 'label': 'rpm', 'items': [area('speed', C['teal'], 'Speed')]}],
+				'speed'),
+			indexed('oc_optics', 'Optical Channels', 'transceiver_channel', 'name', 'Channel',
+				['input_power/instant', 'output_power/instant', 'laser_bias_current/instant', 'laser_temperature/instant'],
+				[{'key': 'oc_optical_power', 'name': 'Optical Power', 'gclass': 'net', 'label': 'dBm', 'autoscale': 1, 'items': [
+					line2('input_power/instant', C['in'], 'Receive'), line2('output_power/instant', C['out'], 'Transmit')]},
+				{'key': 'oc_laser_bias', 'name': 'Laser Bias Current', 'gclass': 'net', 'label': 'mA', 'autoscale': 1, 'items': [
+					line2('laser_bias_current/instant', C['blue'], 'Bias Current')]}],
+				'input_power/instant|output_power/instant'),
+			indexed('oc_bgp_neighbors', 'BGP Neighbors', 'bgp_neighbor', 'neighbor_address', 'Neighbor',
+				['messages/received/UPDATE', 'messages/sent/UPDATE', 'messages/received/NOTIFICATION', 'messages/sent/NOTIFICATION', 'established_transitions'],
+				[{'key': 'oc_bgp_messages', 'name': 'BGP Messages', 'gclass': 'net', 'label': 'messages per second', 'items': [
+					area('messages/received/UPDATE', C['in'], 'Updates Received'), line1('messages/sent/UPDATE', C['out'], 'Updates Sent'),
+					line1('messages/received/NOTIFICATION', C['red'], 'Notifications Received'), line1('messages/sent/NOTIFICATION', C['purple'], 'Notifications Sent')]},
+				{'key': 'oc_bgp_transitions', 'name': 'BGP Session Flaps', 'gclass': 'net', 'label': 'per second', 'items': [
+					line2('established_transitions', C['red'], 'Established Transitions')]}],
+				'messages/received/UPDATE'),
+			indexed('oc_bgp_prefixes', 'BGP Prefixes', 'bgp_prefixes', 'neighbor_address', 'Neighbor and Address Family', ['received', 'sent', 'installed'],
+				[{'key': 'oc_bgp_prefixes', 'name': 'BGP Prefixes', 'gclass': 'net', 'label': 'prefixes', 'items': [
+					line2('received', C['green'], 'Received'), line2('installed', C['blue'], 'Installed'), line2('sent', C['orange'], 'Sent')]}],
+				'received'),
 		],
 	},
 ]
@@ -2232,7 +2311,7 @@ def graph_template(dev, dt, graph, indexed):
 
 
 def query_description(dev, q, prefix):
-	article = 'an' if dev['provider'] == 'otlp' else 'a'
+	article = 'an' if dev['provider'] in ('otlp', 'openconfig_gnmi') else 'a'
 
 	return '%s %s that %s %s stream reports' % (prefix, q['name'], article, dev['prefix'])
 

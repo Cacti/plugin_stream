@@ -1502,6 +1502,8 @@ function stream_device_template_key(string $provider, array $s, array $classes =
 			return 'telegraf_linux';
 		case 'otlp':
 			return 'otlp_host';
+		case 'openconfig_gnmi':
+			return 'openconfig_gnmi';
 		case 'collectd':
 			return 'collectd_linux';
 		case 'statsd':

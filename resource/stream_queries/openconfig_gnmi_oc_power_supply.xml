@@ -1,0 +1,41 @@
+<interface>
+	<name>OpenConfig - Power Supplies</name>
+	<description>The Power Supplies that an OpenConfig stream reports</description>
+	<stream>
+		<provider>openconfig_gnmi</provider>
+		<catalogue>openconfig_gnmi</catalogue>
+		<class>power_supply</class>
+		<index_source>class_index</index_source>
+		<requires>output_power</requires>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Power Supply</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<output_power>
+			<name>Output power</name>
+			<direction>output</direction>
+			<query_name>output_power</query_name>
+		</output_power>
+		<capacity>
+			<name>Maximum power capacity</name>
+			<direction>output</direction>
+			<query_name>capacity</query_name>
+		</capacity>
+		<input_voltage>
+			<name>Input voltage</name>
+			<direction>output</direction>
+			<query_name>input_voltage</query_name>
+		</input_voltage>
+		<output_current>
+			<name>Output current</name>
+			<direction>output</direction>
+			<query_name>output_current</query_name>
+		</output_current>
+	</fields>
+</interface>

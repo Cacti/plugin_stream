@@ -1,0 +1,36 @@
+<interface>
+	<name>OpenConfig - Temperature Sensors</name>
+	<description>The Temperature Sensors that an OpenConfig stream reports</description>
+	<stream>
+		<provider>openconfig_gnmi</provider>
+		<catalogue>openconfig_gnmi</catalogue>
+		<class>temperature</class>
+		<index_source>class_index</index_source>
+		<requires>instant</requires>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Component</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<instant>
+			<name>Current temperature</name>
+			<direction>output</direction>
+			<query_name>instant</query_name>
+		</instant>
+		<max>
+			<name>Maximum over the interval</name>
+			<direction>output</direction>
+			<query_name>max</query_name>
+		</max>
+		<alarm_threshold>
+			<name>Alarm threshold</name>
+			<direction>output</direction>
+			<query_name>alarm_threshold</query_name>
+		</alarm_threshold>
+	</fields>
+</interface>

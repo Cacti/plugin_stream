@@ -1,0 +1,41 @@
+<interface>
+	<name>OpenConfig - Optical Channels</name>
+	<description>The Optical Channels that an OpenConfig stream reports</description>
+	<stream>
+		<provider>openconfig_gnmi</provider>
+		<catalogue>openconfig_gnmi</catalogue>
+		<class>transceiver_channel</class>
+		<index_source>class_index</index_source>
+		<requires>input_power/instant|output_power/instant</requires>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Channel</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<input_power_instant>
+			<name>Input power, instant</name>
+			<direction>output</direction>
+			<query_name>input_power/instant</query_name>
+		</input_power_instant>
+		<output_power_instant>
+			<name>Output power, instant</name>
+			<direction>output</direction>
+			<query_name>output_power/instant</query_name>
+		</output_power_instant>
+		<laser_bias_current_instant>
+			<name>Laser bias current, instant</name>
+			<direction>output</direction>
+			<query_name>laser_bias_current/instant</query_name>
+		</laser_bias_current_instant>
+		<laser_temperature_instant>
+			<name>Laser temperature</name>
+			<direction>output</direction>
+			<query_name>laser_temperature/instant</query_name>
+		</laser_temperature_instant>
+	</fields>
+</interface>

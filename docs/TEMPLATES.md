@@ -63,6 +63,7 @@ such as Telegraf's default 10 seconds, are averaged into each step.
 | Cisco IOS XE Telemetry Device | Network Switch | CPU Utilization; per interface: Interface Traffic, Packets, Errors and Drops; per memory pool, sensor, transceiver, BGP neighbor and PoE port: Memory Pool, Environment Sensor, Optical Power, Transceiver Temperature, BGP Prefixes, BGP Messages, PoE Power |
 | Cisco IOS XR Telemetry Router | Network Router | per interface: Interface Traffic, Packets, Errors and Drops, Interface Data Rate; per node: CPU Utilization, Memory; per BGP neighbor, optics port and sensor: BGP Prefixes, BGP Messages, Optical Power, Optics Temperature, Environment Sensor |
 | Cisco NX-OS Telemetry Switch | Network Switch | CPU Utilization, Memory, Load Average; per interface direction: Interface Traffic, Packets; per sensor, fan, power supply and BGP peer: Temperature, Fan Speed, Power Supply, BGP Prefixes, BGP Messages |
+| OpenConfig gNMI Device | Network Router | Memory Usage; per interface: Interface Traffic, Packets, Errors and Drops, Multicast and Broadcast Packets, Ethernet Errors, Ethernet FEC Blocks; per CPU: CPU Usage; per component, power supply, fan and optical channel: Temperature, Power Supply, Fan Speed, Optical Power, Laser Bias Current; per BGP neighbor: BGP Messages, BGP Session Flaps, BGP Prefixes per address family |
 
 Both Telegraf host templates and the Telegraf MariaDB/MySQL Server template
 also carry application data queries. A query
@@ -140,6 +141,33 @@ CPU graph converts milliseconds per second to percent per logical CPU.
 Disk I/O uses bytes per second and traffic uses bits per second. Stream
 skips points whose aggregation type differs from the data source, so
 delta counts cannot produce misleading rates on cumulative graphs.
+
+### OpenConfig gNMI Device
+
+The template of the gNMI Gateways' devices, stored under the **gNMI Gateway**
+provider (`openconfig_gnmi`). It is vendor neutral: its data queries read the
+OpenConfig classes of the [OpenConfig gNMI catalogue](../catalogue/openconfig_gnmi.json),
+so any router or switch that streams those paths graphs the same way, and a
+device only gets the graphs of the paths it streams. The graphs share the
+colours and legend formats of the Telegraf, OpenTelemetry and Cisco templates
+that show the same kind of data.
+
+| Data Query | Class (path) | Indexed by |
+|------------|--------------|------------|
+| OpenConfig - Interfaces, Interface Multicast and Broadcast | `ifcounters` (`/interfaces/interface/state/counters`) | interface name |
+| OpenConfig - Ethernet Errors | `ethernet_counters` (`/interfaces/interface/ethernet/state/counters`) | interface name |
+| OpenConfig - CPU | `cpu` (`/system/cpus/cpu/state`) | CPU index, such as `ALL` and each core |
+| OpenConfig - Temperature Sensors | `temperature` (`/components/component/state/temperature`) | component name |
+| OpenConfig - Power Supplies | `power_supply` (`/components/component/power-supply/state`) | component name |
+| OpenConfig - Fans | `fan` (`/components/component/fan/state`) | component name |
+| OpenConfig - Optical Channels | `transceiver_channel` (`.../transceiver/physical-channels/channel/state`) | component name and channel |
+| OpenConfig - BGP Neighbors | `bgp_neighbor` (`.../bgp/neighbors/neighbor/state`) | network instance and neighbor |
+| OpenConfig - BGP Prefixes | `bgp_prefixes` (`.../afi-safis/afi-safi/state/prefixes`) | network instance, neighbor and address family |
+
+Memory (`memory`, `/system/memory/state`) is a single graph. The templates
+were checked against Nokia SR Linux, which streams the interface, CPU, memory
+and temperature paths; the power supply, fan, optics and BGP graphs follow
+the OpenConfig models and still need a device that streams them.
 
 ### MariaDB and MySQL servers
 

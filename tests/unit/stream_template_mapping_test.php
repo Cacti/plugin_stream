@@ -196,7 +196,7 @@ function stream_test_stored_fields(array $rows): array {
 	return $fields;
 }
 
-it('ships sixteen Device Templates with Device Classes and the 1.2.32 hash version', function () {
+it('ships seventeen Device Templates with Device Classes and the 1.2.32 hash version', function () {
 	$devices = array();
 
 	foreach (stream_test_templates()['02'] as $hash => $node) {
@@ -222,6 +222,7 @@ it('ships sixteen Device Templates with Device Classes and the 1.2.32 hash versi
 		'Cisco IOS XE Telemetry Device' => 'switch',
 		'Cisco IOS XR Telemetry Router' => 'router',
 		'Cisco NX-OS Telemetry Switch'  => 'switch',
+		'OpenConfig gNMI Device'        => 'router',
 	));
 
 	$xml = stream_test_template_xml();
@@ -269,6 +270,7 @@ it('ships one file per Device Template, named and self contained as Cacti export
 		'cacti_host_template_cisco_nx-os_telemetry_switch.xml'  => 'Cisco NX-OS Telemetry Switch',
 		'cacti_host_template_collectd_linux_host.xml'          => 'collectd Linux Host',
 		'cacti_host_template_esphome_node.xml'                 => 'ESPHome Node',
+		'cacti_host_template_openconfig_gnmi_device.xml'       => 'OpenConfig gNMI Device',
 		'cacti_host_template_opentelemetry_host.xml'           => 'OpenTelemetry Host',
 		'cacti_host_template_shelly_gen1_device.xml'           => 'Shelly Gen1 Device',
 		'cacti_host_template_shelly_gen2_device.xml'           => 'Shelly Gen2+ Device',
@@ -327,7 +329,7 @@ it('stores only catalogued data sources in every Stream Data template', function
 it('names a resource file with catalogued fields for every Stream data query', function () {
 	$queries = stream_test_data_queries();
 
-	expect($queries)->toHaveCount(160);
+	expect($queries)->toHaveCount(170);
 
 	foreach ($queries as $name => $query) {
 		$class = $query['stream']['catalogue_class'] ?? $query['stream']['class'];
@@ -664,6 +666,7 @@ it('picks the Device Template of new Devices by provider and the metric that fou
 		array('telegraf', array('class' => 'mysql', 'tags' => '{}'), 'telegraf_mysql', 'Telegraf MariaDB/MySQL Server'),
 		array('telegraf', array('class' => 'api_requests', 'tags' => '{"metric_type":"counter"}'), 'telegraf_statsd_application', 'Telegraf StatsD Application'),
 		array('otlp', array('class' => 'system.uptime', 'tags' => ''), 'otlp_host', 'OpenTelemetry Host'),
+		array('openconfig_gnmi', array('class' => 'cpu', 'tags' => ''), 'openconfig_gnmi', 'OpenConfig gNMI Device'),
 		array('collectd', array('class' => 'cpu', 'tags' => ''), 'collectd_linux', 'collectd Linux Host'),
 		array('statsd', array('class' => 'statsd_counter', 'tags' => ''), 'statsd_application', 'StatsD Application'),
 	);

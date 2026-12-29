@@ -1,0 +1,56 @@
+<interface>
+	<name>OpenConfig - Ethernet Errors</name>
+	<description>The Ethernet Errors that an OpenConfig stream reports</description>
+	<stream>
+		<provider>openconfig_gnmi</provider>
+		<catalogue>openconfig_gnmi</catalogue>
+		<class>ethernet_counters</class>
+		<index_source>class_index</index_source>
+		<requires>in_crc_errors</requires>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Interface</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<in_crc_errors>
+			<name>In crc errors</name>
+			<direction>output</direction>
+			<query_name>in_crc_errors</query_name>
+		</in_crc_errors>
+		<in_fragment_frames>
+			<name>In fragment frames</name>
+			<direction>output</direction>
+			<query_name>in_fragment_frames</query_name>
+		</in_fragment_frames>
+		<in_jabber_frames>
+			<name>In jabber frames</name>
+			<direction>output</direction>
+			<query_name>in_jabber_frames</query_name>
+		</in_jabber_frames>
+		<in_oversize_frames>
+			<name>In oversize frames</name>
+			<direction>output</direction>
+			<query_name>in_oversize_frames</query_name>
+		</in_oversize_frames>
+		<in_undersize_frames>
+			<name>In undersize frames</name>
+			<direction>output</direction>
+			<query_name>in_undersize_frames</query_name>
+		</in_undersize_frames>
+		<fec_corrected_blocks>
+			<name>Fec corrected blocks</name>
+			<direction>output</direction>
+			<query_name>fec_corrected_blocks</query_name>
+		</fec_corrected_blocks>
+		<fec_uncorrectable_blocks>
+			<name>Fec uncorrectable blocks</name>
+			<direction>output</direction>
+			<query_name>fec_uncorrectable_blocks</query_name>
+		</fec_uncorrectable_blocks>
+	</fields>
+</interface>

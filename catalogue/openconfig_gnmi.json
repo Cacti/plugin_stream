@@ -998,7 +998,7 @@
       "plugin": "openconfig-platform-transceiver:/components/component/transceiver/physical-channels/channel/state",
       "category": "Network Devices",
       "description": "Optics per physical channel, path /components/component/transceiver/physical-channels/channel/state",
-      "index": "name",
+      "index": "name,index",
       "tags": [
         "index",
         "source",
@@ -1201,7 +1201,7 @@
       "plugin": "openconfig-network-instance:/network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state",
       "category": "Network Devices",
       "description": "BGP neighbor state counters, path /network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/state (session_state is text)",
-      "index": "neighbor_address",
+      "index": "name,neighbor_address",
       "tags": [
         "name",
         "identifier",
@@ -1301,7 +1301,7 @@
       "plugin": "openconfig-network-instance:/network-instances/network-instance/protocols/protocol/bgp/neighbors/neighbor/afi-safis/afi-safi/state/prefixes",
       "category": "Network Devices",
       "description": "BGP prefix counts per neighbor and AFI/SAFI, path .../bgp/neighbors/neighbor/afi-safis/afi-safi/state/prefixes",
-      "index": "neighbor_address",
+      "index": "name,neighbor_address,afi_safi_name",
       "tags": [
         "afi_safi_name",
         "name",

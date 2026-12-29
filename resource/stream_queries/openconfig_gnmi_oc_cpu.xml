@@ -1,0 +1,56 @@
+<interface>
+	<name>OpenConfig - CPU</name>
+	<description>The CPU that an OpenConfig stream reports</description>
+	<stream>
+		<provider>openconfig_gnmi</provider>
+		<catalogue>openconfig_gnmi</catalogue>
+		<class>cpu</class>
+		<index_source>class_index</index_source>
+		<requires>total/instant</requires>
+	</stream>
+	<index_order>index</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<index>
+			<name>CPU</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</index>
+		<user_instant>
+			<name>CPU user percent, instant over the interval</name>
+			<direction>output</direction>
+			<query_name>user/instant</query_name>
+		</user_instant>
+		<kernel_instant>
+			<name>CPU kernel percent, instant over the interval</name>
+			<direction>output</direction>
+			<query_name>kernel/instant</query_name>
+		</kernel_instant>
+		<wait_instant>
+			<name>CPU wait percent, instant over the interval</name>
+			<direction>output</direction>
+			<query_name>wait/instant</query_name>
+		</wait_instant>
+		<nice_instant>
+			<name>CPU nice percent, instant over the interval</name>
+			<direction>output</direction>
+			<query_name>nice/instant</query_name>
+		</nice_instant>
+		<hardware_interrupt_instant>
+			<name>CPU hardware interrupt percent, instant over the interval</name>
+			<direction>output</direction>
+			<query_name>hardware_interrupt/instant</query_name>
+		</hardware_interrupt_instant>
+		<software_interrupt_instant>
+			<name>CPU software interrupt percent, instant over the interval</name>
+			<direction>output</direction>
+			<query_name>software_interrupt/instant</query_name>
+		</software_interrupt_instant>
+		<total_instant>
+			<name>CPU total percent, instant over the interval</name>
+			<direction>output</direction>
+			<query_name>total/instant</query_name>
+		</total_instant>
+	</fields>
+</interface>

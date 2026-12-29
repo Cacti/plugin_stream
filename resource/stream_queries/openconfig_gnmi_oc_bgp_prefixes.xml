@@ -1,0 +1,36 @@
+<interface>
+	<name>OpenConfig - BGP Prefixes</name>
+	<description>The BGP Prefixes that an OpenConfig stream reports</description>
+	<stream>
+		<provider>openconfig_gnmi</provider>
+		<catalogue>openconfig_gnmi</catalogue>
+		<class>bgp_prefixes</class>
+		<index_source>class_index</index_source>
+		<requires>received</requires>
+	</stream>
+	<index_order>neighbor_address</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<neighbor_address>
+			<name>Neighbor and Address Family</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</neighbor_address>
+		<received>
+			<name>Prefixes received after import policy</name>
+			<direction>output</direction>
+			<query_name>received</query_name>
+		</received>
+		<sent>
+			<name>Prefixes advertised</name>
+			<direction>output</direction>
+			<query_name>sent</query_name>
+		</sent>
+		<installed>
+			<name>Prefixes installed in the RIB</name>
+			<direction>output</direction>
+			<query_name>installed</query_name>
+		</installed>
+	</fields>
+</interface>
