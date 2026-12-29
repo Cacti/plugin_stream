@@ -1499,7 +1499,15 @@ function stream_device_edit(): void {
 
 	print "<tr class='even'><td colspan='8'>" . __('A class is a kind of metric a sender reports, such as cpu or mysql_perf_schema.  Enabled classes get their graphs and data sources with the next Stream poller cycle.  Disabling a class removes its graphs, data sources and the Stream Data Queries that only list it; its metrics still arrive and show on Data Streams > Device Metrics, but nothing is collected from them.  New classes take the state the Device Rule matching the Device\'s sender gives them, else the New Classes setting.', 'stream') . '</td></tr>';
 
-	html_header_checkbox(array(__('Class', 'stream'), __('State', 'stream'), __('Decided By', 'stream'), __('Metrics', 'stream'), __('Last Observed', 'stream'), __('Data Sources', 'stream'), __('Graphs', 'stream')), false);
+	html_header_checkbox(array(
+		array('display' => __('Class', 'stream'), 'align' => 'left'),
+		array('display' => __('State', 'stream'), 'align' => 'left'),
+		array('display' => __('Decided By', 'stream'), 'align' => 'left'),
+		array('display' => __('Metrics', 'stream'), 'align' => 'right'),
+		array('display' => __('Last Observed', 'stream'), 'align' => 'right'),
+		array('display' => __('Data Sources', 'stream'), 'align' => 'right'),
+		array('display' => __('Graphs', 'stream'), 'align' => 'right'),
+	), false);
 
 	$sources = array('discovered' => __('New Classes Setting', 'stream'), 'rule' => __('Device Rule', 'stream'), 'gnmi' => __('gNMI Gateway Device Subscription', 'stream'), 'global' => __('Data Streams > Classes', 'stream'), 'upgrade' => __('Upgrade', 'stream'), 'manual' => __('Administrator', 'stream'));
 
