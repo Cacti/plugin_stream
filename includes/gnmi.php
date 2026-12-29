@@ -355,7 +355,7 @@ function stream_gnmi_gateway_by_key(int $api_key_id): array {
 		return array();
 	}
 
-	$row = db_fetch_row_prepared('SELECT *, ' . stream_gnmi_previous_key_sql() . ' AS previous_valid
+	$row = db_fetch_row_prepared('SELECT *, ' . stream_gnmi_previous_key_sql() . ' AS previous_valid, ' . stream_gnmi_online_sql('stream_gnmi_gateways') . ' AS online
 		FROM stream_gnmi_gateways
 		WHERE api_key_id = ?
 		OR (previous_api_key_id = ? AND previous_key_expires > NOW())
@@ -753,24 +753,16 @@ function stream_gnmi_request_secure(): bool {
 
 
 /**
- * Tells whether a gateway was in contact recently enough to be Online.
- * Pages compute 'online' in SQL with stream_gnmi_online_sql(), which
- * compares in the database's time zone; otherwise last_seen is compared
- * with now.
+ * Tells whether a gateway was in contact recently enough to be Online, as
+ * the database computed it with stream_gnmi_online_sql().  last_seen is not
+ * compared here, as PHP may run in another time zone than the database.
  *
- * @param array    $gateway The gateway, with online or last_seen.
- * @param int|null $now     The time to judge by, now by default.
+ * @param array $gateway The gateway, read with online.
  *
  * @return bool True when Online.
  */
-function stream_gnmi_gateway_online(array $gateway, ?int $now = null): bool {
-	if (array_key_exists('online', $gateway)) {
-		return !empty($gateway['online']);
-	}
-
-	$seen = strtotime((string) ($gateway['last_seen'] ?? ''));
-
-	return $seen !== false && $seen > 0 && ($now ?? time()) - $seen <= STREAM_GNMI_OFFLINE_AFTER;
+function stream_gnmi_gateway_online(array $gateway): bool {
+	return !empty($gateway['online']);
 }
 
 /**

@@ -125,10 +125,11 @@ it('authorizes a gateway only by a Data Streams API Key, never by a receiver\'s 
 
 /**
  * Routes the gateway reads by API Key and by UUID to two lists of answers.
+ * The read by API Key has the database compute online.
  */
 function stream_gnmi_test_gateway_routes(array &$by_key, array &$by_uuid): void {
 	$GLOBALS['__test_db_routes'] = array(
-		array('/FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR/', function () use (&$by_key) {
+		array('/last_seen >= NOW\(\) - INTERVAL \d+ SECOND\) AS online\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR/', function () use (&$by_key) {
 			return array_shift($by_key) ?? array();
 		}),
 		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function () use (&$by_uuid) {
@@ -174,7 +175,7 @@ it('lets the API Key a gateway was added with register it, also when rebuilt wit
 
 	// Two running gateways sharing one key would take the row from each other
 	stream_test_reset_db();
-	$by_key  = array(array('uuid' => '11111111-2222-4333-8444-555555555555', 'registered' => date('Y-m-d H:i:s'), 'last_seen' => date('Y-m-d H:i:s')) + $saved);
+	$by_key  = array(array('uuid' => '11111111-2222-4333-8444-555555555555', 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00', 'online' => '1') + $saved);
 	$by_uuid = array(array());
 	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
 
@@ -637,11 +638,8 @@ it('has a device\'s gateway stop it before it is deleted, unless the gateway is 
 });
 
 it('tells Online gateways and draws statuses', function () {
-	$now = strtotime('2026-12-28 12:00:00');
-
-	expect(stream_gnmi_gateway_online(array('last_seen' => '2026-12-28 11:59:00'), $now))->toBeTrue()
-		->and(stream_gnmi_gateway_online(array('last_seen' => '2026-12-28 11:50:00'), $now))->toBeFalse()
-		->and(stream_gnmi_gateway_online(array('last_seen' => null), $now))->toBeFalse()
+	expect(stream_gnmi_gateway_online(array('online' => '1')))->toBeTrue()
+		->and(stream_gnmi_gateway_online(array('online' => '0')))->toBeFalse()
 		->and(stream_gnmi_status_class('streaming'))->toBe('deviceUp')
 		->and(stream_gnmi_status_class('error'))->toBe('deviceDown')
 		->and(stream_gnmi_status_class('removing'))->toBe('deviceRecovering')
@@ -660,9 +658,10 @@ it('looks up gNMI telemetry in the OpenConfig catalogue before Telegraf\'s, so i
 		->and(stream_telegraf_catalogue_class('cpu', array('host' => 'server1', 'cpu' => 'cpu-total')))->toBe(array('telegraf', 'cpu'));
 });
 
-it('takes Online from the database when the page computed it', function () {
+it('takes Online only from the database, whose time zone may not be PHP\'s', function () {
 	expect(stream_gnmi_gateway_online(array('online' => '1', 'last_seen' => '2000-01-01 00:00:00')))->toBeTrue()
 		->and(stream_gnmi_gateway_online(array('online' => '0', 'last_seen' => date('Y-m-d H:i:s'))))->toBeFalse()
+		->and(stream_gnmi_gateway_online(array('last_seen' => date('Y-m-d H:i:s'))))->toBeFalse()
 		->and(stream_gnmi_online_sql('x'))->toBe('(x.last_seen IS NOT NULL AND x.last_seen >= NOW() - INTERVAL ' . STREAM_GNMI_OFFLINE_AFTER . ' SECOND)');
 });
 it('stores gateway data under the gNMI Gateway provider, whose receiver needs no key of its own', function () {
