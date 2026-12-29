@@ -34,6 +34,7 @@
         "stream_data_sources.php",
         "stream_devices.php",
         "stream_gnmi_devices.php",
+        "stream_gnmi_credentials.php",
         "stream_gnmi_gateways.php",
         "stream_import_templates.php",
         "stream_metrics.php",
