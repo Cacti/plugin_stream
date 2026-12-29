@@ -354,11 +354,6 @@ it('sets what Devices get for a class they report for the first time, and finds 
 	expect(stream_test_class_writes('/DELETE FROM stream_rule_classes\s+WHERE rule_id = 0/'))->toBe(array(array('cpu')));
 
 	stream_class_global_set(array(), false);
-
-	$GLOBALS['__test_db_routes'] = array(array('/SELECT DISTINCT host_id\s+FROM stream_device_classes/', array(array('host_id' => '7'), array('host_id' => '9'))));
-
-	expect(stream_class_hosts(array('cpu')))->toBe(array(7, 9))
-		->and(stream_class_hosts(array()))->toBe(array());
 });
 
 it('prunes the classes of deleted Devices and rules, but keeps those set for every Device', function () {
@@ -515,4 +510,92 @@ it('purges, now, the latest values of the metrics a sender stopped sending, and 
 
 	expect(stream_sender_purge(1, 'vmhost5'))->toBe(0)
 		->and(stream_test_class_writes('/UPDATE stream_hosts/'))->toBe(array());
+});
+it('keeps bulk actions within the classes each Device reports', function () {
+	$GLOBALS['__test_db_routes'] = [
+		['/SELECT host_id, class\s+FROM stream_device_classes/', [
+			['host_id' => '7', 'class' => 'cpu'],
+			['host_id' => '9', 'class' => 'disk'],
+		]],
+	];
+
+	expect(stream_classes_by_host(['cpu', 'disk']))->toBe([7 => ['cpu'], 9 => ['disk']])
+		->and(stream_classes_by_host([]))->toBe([]);
+});
+
+it('keeps graphs and clears stale class decisions after a partial disable write', function () {
+	$GLOBALS['__test_config']['stream_schema_version'] = STREAM_CLASSES_VERSION;
+	$GLOBALS['__test_db_routes'] = [
+		['/FROM data_input WHERE hash IN/', [['id' => 5]]],
+		['/did\.value AS class/', [['local_data_id' => 11, 'host_id' => 7, 'class' => 'disk']]],
+		['/WHERE dl\.id IN/', [['id' => 11, 'host_id' => 7, 'snmp_query_id' => 0, 'snmp_index' => '']]],
+		['/FROM stream_device_classes\s+WHERE host_id/', [['class' => 'cpu']]],
+	];
+
+	stream_cache_set('classes', '7', [], 60);
+
+	// The bulk write and the retry of disk fail. Only cpu was saved.
+	$GLOBALS['__test_db_execute_result'] = fn ($sql, $params) => !str_contains($sql, 'INSERT INTO stream_device_classes') || !in_array('disk', $params, true);
+	$result = stream_classes_set(7, ['cpu', 'disk'], false);
+
+	expect($result['classes'])->toBe(0)
+		->and(stream_test_class_writes('/INSERT INTO stream_device_classes/'))->toHaveCount(3)
+		->and($GLOBALS['__flow_calls']['api_data_source_remove_multi'] ?? [])->toBe([])
+		->and($GLOBALS['__flow_calls']['api_graph_remove_multi'] ?? [])->toBe([])
+		->and(stream_classes_disabled(7))->toBe(['cpu' => true])
+		->and($GLOBALS['stream_device_locks'] ?? [])->toBe([]);
+});
+
+it('retries class seeding after a failed write', function () {
+	$GLOBALS['__test_db_routes'] = [
+		['/SELECT DISTINCT host_id, class\s+FROM stream_metrics_last/', [['host_id' => 7, 'class' => 'cpu']]],
+	];
+	$GLOBALS['__test_db_execute_result'] = false;
+
+	expect(stream_classes_seed())->toBe(0)
+		->and($GLOBALS['__test_config']['stream_classes_seeded'] ?? null)->toBeNull();
+
+	$GLOBALS['__test_db_execute_result'] = true;
+
+	expect(stream_classes_seed())->toBe(1)
+		->and(stream_classes_seed())->toBe(0);
+});
+
+it('keeps data sources that resume reporting or move while waiting for a Device lock', function () {
+	$GLOBALS['__test_db_routes'] = [
+		['/FROM data_input WHERE hash IN/', [['id' => 5]]],
+		['/SELECT dl\.id, dl\.host_id, dl\.snmp_query_id/', [
+			['id' => 11, 'host_id' => 7, 'snmp_query_id' => 0, 'snmp_index' => ''],
+			['id' => 12, 'host_id' => 7, 'snmp_query_id' => 0, 'snmp_index' => ''],
+			['id' => 13, 'host_id' => 7, 'snmp_query_id' => 0, 'snmp_index' => ''],
+		]],
+		['/LEFT JOIN stream_data_source_status AS s/', function ($sql, $params) {
+			expect($GLOBALS['stream_device_locks'])->toBe([7 => 1])
+				->and($params)->toBe([11, 12, 13]);
+
+			// Source 11 is receiving again and 12 now belongs to a different Device.
+			return [['id' => 12, 'host_id' => 9], ['id' => 13, 'host_id' => 7]];
+		}],
+	];
+
+	$result = stream_remove_data_sources([11, 12, 13], false, true);
+
+	expect($result['data_sources'])->toBe(1)
+		->and($GLOBALS['__flow_calls']['api_data_source_remove_multi'])->toBe([[[13]]])
+		->and($GLOBALS['stream_device_locks'] ?? [])->toBe([]);
+});
+
+it('reports a failed change or reset of the defaults for new Devices', function () {
+	$GLOBALS['__test_db_execute_result'] = false;
+
+	expect(stream_class_global_set(['cpu'], true))->toBeFalse()
+		->and(stream_class_global_set(['cpu'], null))->toBeFalse();
+});
+
+it('reports an incomplete enable when graph creation cannot be reset', function () {
+	$GLOBALS['__test_db_execute_result'] = fn ($sql) => !str_contains($sql, 'UPDATE stream_metrics_last');
+
+	expect(stream_classes_set(7, ['cpu'], true)['classes'])->toBe(0)
+		->and(stream_test_class_writes('/UPDATE stream_metrics_last/'))->toBe([[7, 'cpu']])
+		->and($GLOBALS['stream_device_locks'] ?? [])->toBe([]);
 });

@@ -320,6 +320,13 @@ function plugin_stream_check_upgrade() {
 
 	stream_setup_table();
 
+	// Leave the upgrade pending if any class still needs its initial state.
+	if (read_config_option('stream_classes_seeded', true) != 'on') {
+		stream_unlock('cacti_stream_upgrade');
+
+		return;
+	}
+
 	stream_setup_hooks();
 
 	stream_setup_realm();

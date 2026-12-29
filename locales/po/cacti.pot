@@ -1985,6 +1985,10 @@ msgstr ""
 msgid "No Classes Found"
 msgstr ""
 
+#: stream_classes.php stream_devices.php stream_rules.php
+msgid "Could not update all selected classes. Check the Stream log and try again."
+msgstr ""
+
 #: stream_classes.php
 #, php-format
 msgid "Enabled %s classes on %s Devices.  Their graphs and data sources are created with the next Stream poller cycle."
@@ -2689,6 +2693,10 @@ msgstr ""
 #: stream_devices.php
 #, php-format
 msgid "Device %s deleted."
+msgstr ""
+
+#: stream_devices.php
+msgid "Could not delete the Device. Refresh the list and try again."
 msgstr ""
 
 #: stream_devices.php
