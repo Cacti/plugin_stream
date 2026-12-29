@@ -85,7 +85,9 @@ var ErrKeyChanged = errors.New("Cacti holds another public key for this gateway;
 
 // Register registers the gateway, or updates its registration.  As through
 // stream.php, another public key for a known UUID is refused, and the name
-// an administrator gave the gateway is kept.
+// an administrator gave the gateway is kept.  A new gateway waits Disabled for
+// an administrator to Enable it.  Whether gateways may register themselves is
+// not read, as Cacti's settings hold secrets a gateway must not reach.
 func (d *Database) Register(ctx context.Context, r Registration) (Registered, error) {
 	tx, err := d.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -105,11 +107,11 @@ func (d *Database) Register(ctx context.Context, r Registration) (Registered, er
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		name = r.Name
-		enabled = "on"
+		enabled = ""
 
 		res, err := tx.ExecContext(ctx, `INSERT INTO stream_gnmi_gateways
-			(uuid, name, hostname, address, version, registration, api_key_id, public_key, last_seen, registered)
-			VALUES (?, ?, ?, ?, ?, 'database', 0, ?, NOW(), NOW())`,
+			(uuid, name, hostname, address, version, registration, api_key_id, public_key, enabled, last_seen, registered)
+			VALUES (?, ?, ?, ?, ?, 'database', 0, ?, '', NOW(), NOW())`,
 			r.UUID, truncate(r.Name, 100), truncate(r.Hostname, 255), d.Address, truncate(r.Version, 32), r.PublicKey)
 		if err != nil {
 			return Registered{}, err
