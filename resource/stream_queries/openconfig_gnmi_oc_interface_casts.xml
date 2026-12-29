@@ -1,0 +1,42 @@
+<interface>
+	<name>OpenConfig - Interface Multicast and Broadcast</name>
+	<description>The Interface Multicast and Broadcast that an OpenConfig stream reports</description>
+	<stream>
+		<provider>openconfig_gnmi</provider>
+		<catalogue>openconfig_gnmi</catalogue>
+		<class>ifcounters</class>
+		<index_source>class_index</index_source>
+		<requires>in_multicast_pkts</requires>
+		<overlaps>snmp_interface</overlaps>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Interface</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<in_multicast_pkts>
+			<name>Multicast packets received</name>
+			<direction>output</direction>
+			<query_name>in_multicast_pkts</query_name>
+		</in_multicast_pkts>
+		<out_multicast_pkts>
+			<name>Multicast packets sent</name>
+			<direction>output</direction>
+			<query_name>out_multicast_pkts</query_name>
+		</out_multicast_pkts>
+		<in_broadcast_pkts>
+			<name>Broadcast packets received</name>
+			<direction>output</direction>
+			<query_name>in_broadcast_pkts</query_name>
+		</in_broadcast_pkts>
+		<out_broadcast_pkts>
+			<name>Broadcast packets sent</name>
+			<direction>output</direction>
+			<query_name>out_broadcast_pkts</query_name>
+		</out_broadcast_pkts>
+	</fields>
+</interface>

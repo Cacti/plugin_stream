@@ -38,6 +38,78 @@ $host     = get_client_addr();
 stream_sender_address($host);
 $agent    = $_SERVER['HTTP_USER_AGENT'] ?? '';
 
+// gNMI Gateways register, read their configuration, report status and post metrics at stream.php/gnmi/<op>
+require_once(__DIR__ . '/includes/gnmi.php');
+
+$gnmi_op = stream_gnmi_request_op((string) ($_SERVER['PATH_INFO'] ?? ''), (string) get_nfilter_request_var('gnmi'));
+
+if ($gnmi_op !== '') {
+	header('Content-Type: application/json');
+
+	if (!$enabled) {
+		http_response_code(404);
+
+		exit(0);
+	}
+
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+		header('Allow: POST');
+		http_response_code(405);
+
+		exit(0);
+	}
+
+	// Gateway data, in Telegraf JSON, is stored through the gNMI Gateway HTTP/HTTPS receiver and its Allowed Networks
+	$receiver = stream_http_receiver('openconfig_gnmi', (int) $config['poller_id']);
+
+	if (!cacti_sizeof($receiver)) {
+		if (stream_notify('stream_no_receiver', 'openconfig_gnmi')) {
+			cacti_log("WARNING: A gNMI Gateway at $host connected, but the gNMI Gateway provider has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
+		}
+
+		http_response_code(404);
+		print json_encode(array('error' => 'no enabled gNMI Gateway HTTP/HTTPS receiver'));
+
+		exit(0);
+	}
+
+	$api_key_id = stream_gnmi_authorize($receiver, stream_request_bearer_token());
+
+	if ($api_key_id === null) {
+		if (stream_notify('stream_unauthorized', $receiver['id'])) {
+			cacti_log("WARNING: Rejected a gNMI Gateway at $host without a valid API Key", false, 'STREAM');
+		}
+
+		header('WWW-Authenticate: Bearer');
+		http_response_code(401);
+
+		exit(0);
+	}
+
+	if (!stream_address_allowed($host, (string) ($receiver['allowed_networks'] ?? ''))) {
+		http_response_code(403);
+
+		exit(0);
+	}
+
+	$limit = $gnmi_op == 'metrics' ? STREAM_GNMI_MAX_METRICS_BYTES : STREAM_GNMI_MAX_CONTROL_BYTES;
+	$body  = file_get_contents('php://input', false, null, 0, $limit + 1);
+
+	if ($body === false || strlen($body) > $limit) {
+		http_response_code(413);
+		print json_encode(array('error' => 'request too large'));
+
+		exit(0);
+	}
+
+	list($status, $response) = stream_gnmi_handle($gnmi_op, $receiver, $api_key_id, (string) ($_SERVER['HTTP_X_GNMI_GATEWAY'] ?? ''), $body, $host);
+
+	http_response_code($status);
+	print json_encode($response);
+
+	exit(0);
+}
+
 // Exporters can append /v1/metrics or set the complete metrics endpoint explicitly.
 if (($_SERVER['PATH_INFO'] ?? '') === '/v1/metrics' || get_nfilter_request_var('provider') === 'otlp') {
 	if (!$enabled) {
@@ -184,6 +256,7 @@ print '<li>' . __('Telegraf MQTT', 'stream') . '</li>';
 print '<li>' . __('Telegraf HTTP', 'stream') . '</li>';
 print '<li>' . __('Collectd HTTP', 'stream') . '</li>';
 print '<li>' . __('OpenTelemetry HTTP/JSON', 'stream') . '</li>';
+print '<li>' . __('gNMI Gateway HTTP (Telegraf JSON)', 'stream') . '</li>';
 print '</ul>';
 
 print '<p>' . __('The following Stream Protocols are currently under Development:', 'stream') . '</p>';

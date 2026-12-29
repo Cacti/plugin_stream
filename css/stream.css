@@ -42,6 +42,8 @@ tr.streamRowOpen:focus-visible { outline: 2px solid currentColor; outline-offset
 #stream_device_details .streamFlyoutTable th { padding: 4px 6px; text-align: left; opacity: .7; font-weight: 600; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
 #stream_device_details .streamFlyoutTable td { padding: 4px 6px; border-bottom: 1px solid color-mix(in srgb, currentColor 8%, transparent); overflow-wrap: anywhere; }
 #stream_device_details .streamFlyoutTable td:nth-child(n+3), #stream_device_details .streamFlyoutTable th:nth-child(n+3) { text-align: right; }
+#stream_device_details .streamFlyoutTable .streamFlyoutNowrap { white-space: nowrap; overflow-wrap: normal; }
+#stream_device_details.streamFlyoutWide { width: min(760px, 100vw); }
 #stream_device_details .streamFlyoutLink { color: inherit; }
 #stream_device_details .streamFlyoutActions { display: flex; flex-wrap: wrap; gap: 8px; }
 #stream_device_details .streamFlyoutButton { display: inline-block; padding: 7px 10px; border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 4px; color: inherit; text-decoration: none; }

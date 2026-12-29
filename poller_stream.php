@@ -171,6 +171,10 @@ if (stream_use_main_database()) {
 
 		/* the tags of senders that have not reported since the upgrade, for Device Rules; once each */
 		stream_hosts_tags_backfill();
+
+		/* the previous API Keys of gNMI Gateways whose grace period after a rotation ended */
+		require_once(__DIR__ . '/includes/gnmi.php');
+		stream_gnmi_expire_keys();
 	}
 
 	/* stream devices are not polled, so their data queries are re-run here when their instances change */

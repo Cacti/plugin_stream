@@ -33,12 +33,15 @@
  * indexes are created, and their values are not written to Boost.
  *
  * A class first seen on a Device takes the state that the first Device Rule
- * matching the Device's sender gives it (stream_rule_classes), else the
- * Stream setting New Classes.  Installs upgrading from a version without
+ * matching the Device's sender gives it (stream_rule_classes); a class an
+ * gNMI Gateway Device subscribes to through its gNMI Gateway is Enabled, as the
+ * administrator chose it for that device; else the Stream setting New
+ * Classes.  Installs upgrading from a version without
  * classes keep the classes they graph Enabled.
  *
  * source: 'discovered' first seen, state from the setting
  *         'rule'       first seen, state from a Device Rule
+ *         'gnmi'       first seen, Enabled as its gNMI Gateway Device subscribes to it
  *         'upgrade'    recorded by the upgrade to classes
  *         'manual'     set on Data Streams > Devices or applied from a rule
  */
@@ -238,6 +241,8 @@ function stream_classes_discover(): int {
 		return 0;
 	}
 
+	stream_classes_gnmi_enable();
+
 	$rows = db_fetch_assoc('SELECT DISTINCT sml.host_id, sml.provider_id, sml.host, sml.class
 		FROM stream_metrics_last AS sml
 		LEFT JOIN stream_device_classes AS sdc
@@ -252,9 +257,11 @@ function stream_classes_discover(): int {
 		return 0;
 	}
 
-	$default = stream_class_default_enabled();
-	$global  = stream_rule_class_states(0);
-	$values  = array();
+	$default    = stream_class_default_enabled();
+	$global     = stream_rule_class_states(0);
+	$subscribed = stream_classes_gnmi_subscribed();
+	$values     = array();
+	$gnmi       = array();
 	$rules   = array();
 	$seen    = array();
 	$ruled   = array();
@@ -272,6 +279,10 @@ function stream_classes_discover(): int {
 
 		$seen[$host_id][$class] = true;
 
+		if (isset($subscribed[$sender][$class])) {
+			$gnmi[$host_id][$class] = true;
+		}
+
 		if (array_key_exists($class, $rules[$sender])) {
 			$ruled[$host_id][$class] = ($ruled[$host_id][$class] ?? false) || $rules[$sender][$class];
 		}
@@ -284,6 +295,8 @@ function stream_classes_discover(): int {
 			// The matching rule decides first, then the choice made for every Device, then the New Classes setting
 			if (isset($ruled[$host_id]) && array_key_exists($class, $ruled[$host_id])) {
 				$values[] = array($host_id, $class, $ruled[$host_id][$class] ? 1 : 0, 'rule');
+			} elseif (isset($gnmi[$host_id][$class])) {
+				$values[] = array($host_id, $class, 1, 'gnmi');
 			} elseif (array_key_exists($class, $global)) {
 				$values[] = array($host_id, $class, $global[$class] ? 1 : 0, 'global');
 			} else {
@@ -303,6 +316,92 @@ function stream_classes_discover(): int {
 	}
 
 	return cacti_sizeof($values);
+}
+
+/**
+ * The classes each gNMI Gateway Device subscribes to through its gNMI Gateway,
+ * by the sender its data arrives as: the gNMI Gateway provider and the
+ * device's name.
+ *
+ * @return array '<provider id>|<name>' => array(class => true).
+ */
+function stream_classes_gnmi_subscribed(): array {
+	if (!db_table_exists('stream_gnmi_target_classes')) {
+		return array();
+	}
+
+	$subscribed = array();
+
+	foreach (db_fetch_assoc('SELECT sp.id AS provider_id, t.name, tc.class
+		FROM stream_gnmi_target_classes AS tc
+		INNER JOIN stream_gnmi_targets AS t
+		ON t.id = tc.target_id
+		INNER JOIN stream_providers AS sp
+		ON sp.provider = "openconfig_gnmi"') ?: array() as $row) {
+		$subscribed[$row['provider_id'] . '|' . $row['name']][(string) $row['class']] = true;
+	}
+
+	return $subscribed;
+}
+
+/**
+ * Enables the classes an gNMI Gateway Device subscribes to that were recorded
+ * Disabled only by the New Classes setting, as when the device was added
+ * before its classes were chosen.  A state set by a rule or an administrator
+ * is kept.
+ *
+ * @return void
+ */
+function stream_classes_gnmi_enable(): void {
+	$subscribed = stream_classes_gnmi_subscribed();
+
+	if (!cacti_sizeof($subscribed)) {
+		return;
+	}
+
+	// Only the gNMI devices' senders and the classes they subscribe to are read, however large the install
+	$rows = array();
+
+	foreach ($subscribed as $sender => $classes) {
+		list($provider_id, $name) = explode('|', $sender, 2);
+
+		$classes = array_keys($classes);
+
+		$found = db_fetch_assoc_prepared('SELECT DISTINCT sml.host_id, sml.provider_id, sml.host, sml.class
+			FROM stream_metrics_last AS sml
+			INNER JOIN stream_device_classes AS sdc
+			ON sdc.host_id = sml.host_id
+			AND sdc.class = sml.class
+			WHERE sml.provider_id = ?
+			AND sml.host = ?
+			AND sml.class IN (' . implode(', ', array_fill(0, cacti_sizeof($classes), '?')) . ')
+			AND sml.host_id > 0
+			AND sdc.enabled = 0
+			AND sdc.source = "discovered"',
+			array_merge(array((int) $provider_id, $name), $classes));
+
+		$rows = array_merge($rows, $found ?: array());
+	}
+
+	foreach ($rows as $row) {
+		if (isset($subscribed[$row['provider_id'] . '|' . $row['host']][(string) $row['class']])) {
+			db_execute_prepared('UPDATE stream_device_classes
+				SET enabled = 1, source = "gnmi"
+				WHERE host_id = ?
+				AND class = ?
+				AND source = "discovered"',
+				array((int) $row['host_id'], (string) $row['class']));
+
+			// Graph automation looks again at the metrics it passed over while the class was Disabled
+			db_execute_prepared('UPDATE stream_metrics_last
+				SET graphed = 0
+				WHERE host_id = ?
+				AND class = ?',
+				array((int) $row['host_id'], (string) $row['class']));
+
+			stream_classes_forget((int) $row['host_id']);
+		}
+	}
 }
 
 /**

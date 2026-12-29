@@ -186,3 +186,91 @@ function stream_api_key_delete(array $key_ids): bool {
 
 	return $deleted;
 }
+
+/**
+ * The gNMI Gateways that keys belong to: a gateway's current key, and its
+ * previous one during the grace period after a rotation.  Such keys are
+ * created and rotated on Metric Gateways > Gateways, not here.
+ *
+ * @return array Key id => id, name and previous (whether it is the
+ *               gateway's previous key) of its gateway, and for a previous
+ *               key expires (when its grace period ends) and remaining
+ *               (seconds until then, 0 once ended).
+ */
+function stream_api_key_gateways(): array {
+	if (!db_table_exists('stream_gnmi_gateways') || !db_column_exists('stream_gnmi_gateways', 'previous_api_key_id')) {
+		return array();
+	}
+
+	$gateways = array();
+
+	// The database's clock decides, as it decides when the key stops working
+	foreach (db_fetch_assoc('SELECT id, name, api_key_id, previous_api_key_id, previous_key_expires,
+		GREATEST(0, IFNULL(TIMESTAMPDIFF(SECOND, NOW(), previous_key_expires), 0)) AS remaining
+		FROM stream_gnmi_gateways
+		WHERE api_key_id > 0
+		OR previous_api_key_id > 0') ?: array() as $g) {
+		if ((int) $g['previous_api_key_id'] > 0) {
+			$gateways[(int) $g['previous_api_key_id']] = array('id' => (int) $g['id'], 'name' => (string) $g['name'], 'previous' => true,
+				'expires' => (string) $g['previous_key_expires'], 'remaining' => (int) $g['remaining']);
+		}
+
+		if ((int) $g['api_key_id'] > 0) {
+			$gateways[(int) $g['api_key_id']] = array('id' => (int) $g['id'], 'name' => (string) $g['name'], 'previous' => false);
+		}
+	}
+
+	return $gateways;
+}
+
+/**
+ * Formats the time left before a key expires, largest unit first, leaving
+ * out the larger units that are zero: 1D:2H:45M, 2H:45M, 45M or <1M.
+ *
+ * @param int $seconds The seconds left.
+ *
+ * @return string The time left.
+ */
+function stream_api_key_ttl(int $seconds): string {
+	if ($seconds < 60) {
+		return '<1M';
+	}
+
+	$days    = intdiv($seconds, 86400);
+	$hours   = intdiv($seconds % 86400, 3600);
+	$minutes = intdiv($seconds % 3600, 60);
+
+	if ($days > 0) {
+		return sprintf('%dD:%dH:%dM', $days, $hours, $minutes);
+	}
+
+	return $hours > 0 ? sprintf('%dH:%dM', $hours, $minutes) : sprintf('%dM', $minutes);
+}
+
+/**
+ * Why a key cannot be deleted: Receivers take it, it is a gNMI Gateway's
+ * current key, or a gateway's previous key still in its grace period.
+ *
+ * @param int    $key_id    The key.
+ * @param string $receivers The Receivers that take it, comma separated.
+ * @param array  $gateways  stream_api_key_gateways().
+ *
+ * @return string The reason, or '' when it may be deleted.
+ */
+function stream_api_key_in_use(int $key_id, string $receivers, array $gateways): string {
+	if ($receivers !== '') {
+		return __('Receivers %s take it; choose other keys for them first', $receivers, 'stream');
+	}
+
+	$gateway = $gateways[$key_id] ?? null;
+
+	if ($gateway === null) {
+		return '';
+	}
+
+	if (!$gateway['previous']) {
+		return __('gNMI Gateway %s uses it; rotate the gateway\'s key, or delete the gateway', $gateway['name'], 'stream');
+	}
+
+	return $gateway['remaining'] > 0 ? __('gNMI Gateway %s may still use it until %s', $gateway['name'], $gateway['expires'], 'stream') : '';
+}

@@ -1,0 +1,46 @@
+<interface>
+	<name>OpenConfig - BGP Neighbors</name>
+	<description>The BGP Neighbors that an OpenConfig stream reports</description>
+	<stream>
+		<provider>openconfig_gnmi</provider>
+		<catalogue>openconfig_gnmi</catalogue>
+		<class>bgp_neighbor</class>
+		<index_source>class_index</index_source>
+		<requires>messages/received/UPDATE</requires>
+	</stream>
+	<index_order>neighbor_address</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<neighbor_address>
+			<name>Neighbor</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</neighbor_address>
+		<messages_received_UPDATE>
+			<name>BGP UPDATE messages received</name>
+			<direction>output</direction>
+			<query_name>messages/received/UPDATE</query_name>
+		</messages_received_UPDATE>
+		<messages_sent_UPDATE>
+			<name>BGP UPDATE messages sent</name>
+			<direction>output</direction>
+			<query_name>messages/sent/UPDATE</query_name>
+		</messages_sent_UPDATE>
+		<messages_received_NOTIFICATION>
+			<name>BGP NOTIFICATION messages received</name>
+			<direction>output</direction>
+			<query_name>messages/received/NOTIFICATION</query_name>
+		</messages_received_NOTIFICATION>
+		<messages_sent_NOTIFICATION>
+			<name>BGP NOTIFICATION messages sent</name>
+			<direction>output</direction>
+			<query_name>messages/sent/NOTIFICATION</query_name>
+		</messages_sent_NOTIFICATION>
+		<established_transitions>
+			<name>Transitions to ESTABLISHED</name>
+			<direction>output</direction>
+			<query_name>established_transitions</query_name>
+		</established_transitions>
+	</fields>
+</interface>

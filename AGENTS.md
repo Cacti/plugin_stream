@@ -31,6 +31,9 @@ stream/                                        # Repository root (install to plu
 ├── contrib/                                   # Catalogue and template builders, research notes
 ├── docs/                                      # User documentation linked from README.md; screenshots in docs/images/
 ├── examples/                                  # Sample stream provider payloads/configs
+├── gnmi/                                      # gNMI Gateway: Go service, Dockerfile, docker-compose.yml,
+│                                              # .env.example and README.md; deployed on edge networks, it
+│                                              # registers with stream.php (?gnmi=<op>) or the Cacti database
 ├── includes/                                  # Parsers, Boost, rules, status, collectors, attach, data queries,
 │                                              # graphs (data-driven creation), cache (shared), sql (chunked writes),
 │                                              # dashboard (cards), dashboard_data (cached data, poller snapshot)
@@ -47,6 +50,8 @@ stream/                                        # Repository root (install to plu
 ├── stream_dashboard.php                       # Dashboard: Card API cards and their ajax endpoints
 ├── stream_data_sources.php                    # Stream data source status (silence)
 ├── stream_devices.php                         # Senders, collector state, attach/link
+├── stream_gnmi_gateways.php                   # gNMI Gateways and the devices of each (includes/gnmi.php)
+├── stream_gnmi_devices.php                    # gNMI devices of every gateway: filters, edit, Remove
 ├── stream_import_templates.php                # Imports templates/ in the background after install (CLI)
 ├── stream_metrics.php                         # Device Metrics: each sender's latest metric values
 ├── stream_metrics_inbound.php                 # All Metrics: each metric once, with Ignore / Stop Ignoring
@@ -154,6 +159,9 @@ The receive path runs for every batch: `stream.php` once per HTTPS POST in a web
 
 ### Dependencies
 The plugin ships no `composer.json` or `vendor/`. It uses only the libraries Cacti's autoloader provides; a second copy inside the plugin would conflict with the one Cacti loads.
+
+### gNMI Gateways
+`gnmi/` is a separate Go module, the gNMI Gateway, built into a container image and never loaded by Cacti. Its protocol with the plugin is `stream.php?gnmi=register|config|status|metrics` (`includes/gnmi.php`) and, for gateways given database credentials, the columns of `stream_gnmi_gateways`, `stream_gnmi_targets` and `stream_gnmi_target_classes`; keep `gnmi/internal/control/database.go` in step with `stream_gnmi_register()`, `stream_gnmi_gateway_config()` and `stream_gnmi_gateway_status()` when either changes. Device passwords are only ever stored sealed to the gateway's public key. Run `go vet ./...` and `go test ./...` in `gnmi/`; `.github/workflows/gnmi-gateway.yml` runs them, the MariaDB tests and the image build in CI.
 
 ## Best Practices
 

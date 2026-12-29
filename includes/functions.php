@@ -340,7 +340,8 @@ function stream_receiver_store_rates(int $receiver_id): bool {
  * @param int    $receiver_id The stream_receivers.id that received the payload.
  * @param int    $provider_id The stream_providers.id of the receiver.
  *
- * @return int The number of fields stored.
+ * @return int|false The number of fields stored, or false when they could
+ *                   not be stored, so a sender that can retry does.
  */
 function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1) {
 	stream_use_main_database();
@@ -468,7 +469,9 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 		$hosts[$metric_host] = true;
 	}
 
-	stream_detect_templates_and_store($csaves);
+	if (!stream_detect_templates_and_store($csaves)) {
+		return false;
+	}
 
 	foreach (array_keys($hosts) as $metric_host) {
 		stream_track_device_status($metric_host, $provider_id);
@@ -482,7 +485,9 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
  * inputs, or the telemetry inputs whose measurements are YANG encoding paths
  * (Cisco model-driven telemetry, OpenConfig gNMI).  A telemetry measurement
  * renamed by an alias is found by its path tag, which always carries the
- * encoding path, and is stored under that path.
+ * encoding path, and is stored under that path.  A metric with source and
+ * path tags comes from a telemetry input, so the telemetry catalogues are
+ * looked at first: gNMI's cpu class is not Telegraf's cpu input.
  *
  * @param string $measurement The measurement name.
  * @param array  $tags        The metric's tags.
@@ -490,7 +495,14 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
  * @return array The catalogue and the class.
  */
 function stream_telegraf_catalogue_class(string $measurement, array $tags): array {
-	foreach (array('telegraf', 'cisco_mdt', 'openconfig_gnmi') as $catalogue) {
+	$catalogues = array('telegraf', 'cisco_mdt', 'openconfig_gnmi');
+
+	// Telemetry inputs tag the router in source and the encoding path in path; their cpu is not Telegraf's cpu
+	if (isset($tags['source'], $tags['path'])) {
+		$catalogues = array('openconfig_gnmi', 'cisco_mdt', 'telegraf');
+	}
+
+	foreach ($catalogues as $catalogue) {
 		if (cacti_sizeof(stream_catalogue_class($catalogue, $measurement))) {
 			return array($catalogue, $measurement);
 		}
@@ -827,7 +839,8 @@ function is_json($string) {
  * @param array &$saves Reference to the list of normalized metric rows
  *                       to process/store.
  *
- * @return bool Whether the latest metric values were stored.
+ * @return bool Whether the latest metric values were stored, and Boost took
+ *              the values of their data sources.
  *
  * @global array $config Cacti global configuration array; used when
  *                        auto-creating a new device via api_device_save().
@@ -1042,8 +1055,9 @@ function stream_detect_templates_and_store(&$saves) {
 	// Record which Data Collector heard from each Device; a Device reporting to two of them is stored by its own
 	$store = stream_collector_admit($saves);
 
-	if (cacti_sizeof($store)) {
-		stream_write_boost($store);
+	// Writing them again is harmless, as both are keyed upserts
+	if (cacti_sizeof($store) && stream_write_boost($store) === false) {
+		return false;
 	}
 
 	return $stored;
@@ -1493,6 +1507,8 @@ function stream_device_template_key(string $provider, array $s, array $classes =
 			return 'telegraf_linux';
 		case 'otlp':
 			return 'otlp_host';
+		case 'openconfig_gnmi':
+			return 'openconfig_gnmi';
 		case 'collectd':
 			return 'collectd_linux';
 		case 'statsd':
@@ -1712,6 +1728,28 @@ function stream_track_device_status($host, $provider_id = 0) {
 		$class_names = stream_bounded_class_names($class_list);
 		$stored      = stream_hosts_tags_stored();
 
+		// A Device's Site and Location follow the tags they are read from, as a sender is moved or retagged
+		$refresh = false;
+
+		if ($stored && cacti_sizeof($sender_tags)) {
+			$before = json_decode((string) db_fetch_cell_prepared('SELECT tags
+				FROM stream_hosts
+				WHERE provider_id = ?
+				AND host = ?',
+				array($provider_id, $host)), true);
+			$before = is_array($before) ? $before : array();
+
+			// Batches carry different tags, so the latest are merged over those kept before
+			$merged   = $sender_tags + $before;
+			$tag_json = stream_bounded_tags((string) json_encode($merged));
+
+			$refresh = (int) $metrics['host_id'] > 0
+				&& read_config_option('stream_host_automation') == 'on'
+				&& stream_rule_tags_changed($before, $sender_tags, $tag_names);
+
+			$sender_tags = $merged;
+		}
+
 		db_execute_prepared('INSERT INTO stream_hosts
 			(provider_id, receiver_id, poller_id, host, host_id, host_tags, records, classes, metrics, class_names, last_observed, last_received, address' . ($stored ? ', tags' : '') . ')
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?' . ($stored ? ', ?' : '') . ')
@@ -1743,6 +1781,16 @@ function stream_track_device_status($host, $provider_id = 0) {
 				stream_sender_address()
 			), $stored ? array($tag_json) : array())
 		);
+
+		if ($refresh) {
+			stream_rule_refresh_device((int) $metrics['host_id'], array(
+				'host'        => (string) $host,
+				'address'     => stream_sender_address(),
+				'provider_id' => (int) $provider_id,
+				'provider'    => stream_provider_name((int) $provider_id),
+				'tags'        => $sender_tags,
+			));
+		}
 	}
 
 	return true;
@@ -2614,7 +2662,8 @@ function stream_receiver_auth_problem(array $receiver): string {
 
 	switch ($auth) {
 		case 'token':
-			if ((string) ($receiver['token'] ?? '') === '') {
+			// gNMI Gateways present Data Streams > API Keys, so their receiver needs no key of its own
+			if ((string) ($receiver['token'] ?? '') === '' && ($receiver['provider'] ?? '') !== 'openconfig_gnmi') {
 				return __('A receiver using an API Key needs the API Key before it accepts data.', 'stream');
 			}
 
@@ -2833,6 +2882,7 @@ function stream_provider_methods(string $provider): array {
 		case 'collectd':
 			return array('http', 'mqtt', 'amqp');
 		case 'otlp':
+		case 'openconfig_gnmi':
 			return array('http');
 		case 'statsd':
 			return array('http', 'mqtt', 'udp', 'amqp');

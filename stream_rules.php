@@ -799,7 +799,7 @@ function rule_classes(array $rule) {
 					</td>
 					<td>
 						<span>
-							<input type='button' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go', 'stream');?>' title='<?php print __esc('Set/Refresh Filters', 'stream');?>'>
+							<input type='submit' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go', 'stream');?>' title='<?php print __esc('Set/Refresh Filters', 'stream');?>'>
 							<input type='button' class='ui-button ui-corner-all ui-widget' id='clear' value='<?php print __esc('Clear', 'stream');?>' title='<?php print __esc('Clear Filters', 'stream');?>'>
 						</span>
 					</td>
@@ -822,7 +822,6 @@ function rule_classes(array $rule) {
 					loadClasses(classesUrl + '&filter=' + encodeURIComponent($('#filter').val()) + '&rows=' + $('#rows').val());
 				}
 
-				$('#refresh').on('click', applyFilter);
 				$('#rows').on('change', applyFilter);
 				$('#clear').on('click', function() {
 					loadClasses(classesUrl + '&clear=1');
@@ -1171,7 +1170,7 @@ function rule_preview(array $rule) {
 					</td>
 					<td>
 						<span>
-							<input type='button' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go', 'stream');?>' title='<?php print __esc('Set/Refresh Filters', 'stream');?>'>
+							<input type='submit' class='ui-button ui-corner-all ui-widget' id='refresh' value='<?php print __esc('Go', 'stream');?>' title='<?php print __esc('Set/Refresh Filters', 'stream');?>'>
 							<input type='button' class='ui-button ui-corner-all ui-widget' id='clear' value='<?php print __esc('Clear', 'stream');?>' title='<?php print __esc('Clear Filters', 'stream');?>'>
 						</span>
 					</td>
@@ -1194,7 +1193,6 @@ function rule_preview(array $rule) {
 					loadSenders(senderUrl + '&filter=' + encodeURIComponent($('#filter').val()) + '&rows=' + $('#rows').val());
 				}
 
-				$('#refresh').on('click', applyFilter);
 				$('#rows').on('change', applyFilter);
 
 				$('#clear').on('click', function() {

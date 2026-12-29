@@ -56,6 +56,17 @@ it('splices the Data Streams submenu in right after Data Collection', function (
 
 	expect($menu[__('Data Streams')])->toHaveKey('plugins/stream/stream_providers.php');
 	expect(array_key_first($menu[__('Data Streams')]))->toBe('plugins/stream/stream_dashboard.php');
+
+	// The gNMI Gateway pages have a menu of their own, directly below Data Streams
+	$sections = array_keys($menu);
+
+	expect($sections[array_search(__('Data Streams'), $sections, true) + 1])->toBe(__('Metric Gateways', 'stream'))
+		->and($menu[__('Metric Gateways', 'stream')])->toBe(array(
+			'plugins/stream/stream_gnmi_gateways.php'    => 'Gateways',
+			'plugins/stream/stream_gnmi_devices.php'     => 'Devices',
+			'plugins/stream/stream_gnmi_credentials.php' => 'Credentials',
+		))
+		->and($menu[__('Data Streams')])->not->toHaveKey('plugins/stream/stream_gnmi_gateways.php');
 	expect($menu_glyphs[__('Data Streams', 'stream')])->toBe('fa fa-water');
 });
 
@@ -79,6 +90,9 @@ it('augments roles with every stream admin page', function () {
 		'stream_classes.php',
 		'stream_metrics_inbound.php',
 		'stream_api_keys.php',
+		'stream_gnmi_gateways.php',
+		'stream_gnmi_devices.php',
+		'stream_gnmi_credentials.php',
 	));
 });
 
@@ -88,6 +102,8 @@ it('adds the stream breadcrumb entries without disturbing existing ones', functi
 	expect($nav)->toHaveKey('other.php:');
 	expect($nav)->toHaveKey('stream_providers.php:');
 	expect($nav)->toHaveKey('stream_receivers.php:');
+	expect($nav)->toHaveKey('stream_gnmi_gateways.php:edit');
+	expect($nav)->toHaveKey('stream_gnmi_devices.php:actions');
 });
 
 it('adds the Stream settings tab and options when no settings exist yet', function () {

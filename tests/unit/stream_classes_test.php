@@ -51,6 +51,12 @@ foreach (array('api_graph_remove_multi', 'api_data_source_remove_multi', 'api_de
 	}
 }
 
+if (!function_exists('db_table_exists')) {
+	function db_table_exists($table, $log = true, $db_conn = false) {
+		return !empty($GLOBALS['__test_tables'][$table]);
+	}
+}
+
 beforeEach(function () {
 	stream_test_reset_db();
 
@@ -112,6 +118,39 @@ it('records a class first seen on a Device as the Device Rule matching its sende
 			8, 'cpu', $default, 'discovered',
 		)));
 	}
+});
+
+it('Enables the classes an gNMI Gateway Device subscribes to, even where the New Classes setting would Disable them', function () {
+	$GLOBALS['__test_tables']    = array('stream_gnmi_target_classes' => true);
+	$GLOBALS['__test_config']    = array('stream_class_default' => 'disabled', 'stream_schema_version' => STREAM_CLASSES_VERSION);
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_target_classes/', array(
+			array('provider_id' => 9, 'name' => 'srl1', 'class' => 'cpu'),
+			array('provider_id' => 9, 'name' => 'srl1', 'class' => 'memory'),
+		)),
+		// cpu was recorded Disabled by the setting before the subscription was known; mem was set by hand
+		array('/INNER JOIN stream_device_classes AS sdc/', array(
+			array('host_id' => 132, 'provider_id' => 9, 'host' => 'srl1', 'class' => 'cpu'),
+			array('host_id' => 132, 'provider_id' => 9, 'host' => 'srl1', 'class' => 'ifcounters'),
+		)),
+		array('/LEFT JOIN stream_device_classes AS sdc/', array(
+			array('host_id' => 132, 'provider_id' => 9, 'host' => 'srl1', 'class' => 'memory'),
+			array('host_id' => 132, 'provider_id' => 9, 'host' => 'srl1', 'class' => 'temperature'),
+			// Another sender of the same name is not the gateway
+			array('host_id' => 7, 'provider_id' => 1, 'host' => 'srl1', 'class' => 'cpu'),
+		)),
+	);
+
+	expect(stream_classes_discover())->toBe(3)
+		->and(stream_test_class_writes('/UPDATE stream_device_classes/'))->toBe(array(array(132, 'cpu')))
+		->and(stream_test_class_writes('/UPDATE stream_metrics_last\s+SET graphed = 0/'))->toBe(array(array(132, 'cpu')))
+		->and(stream_test_class_writes('/INSERT IGNORE INTO stream_device_classes/'))->toBe(array(array(
+			132, 'memory', 1, 'gnmi',
+			132, 'temperature', 0, 'discovered',
+			7, 'cpu', 0, 'discovered',
+		)));
+
+	unset($GLOBALS['__test_tables']);
 });
 
 it('keeps the classes Devices graph Enabled when an install upgrades to classes, and does it once', function () {

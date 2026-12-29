@@ -1,0 +1,26 @@
+<interface>
+	<name>OpenConfig - Fans</name>
+	<description>The Fans that an OpenConfig stream reports</description>
+	<stream>
+		<provider>openconfig_gnmi</provider>
+		<catalogue>openconfig_gnmi</catalogue>
+		<class>fan</class>
+		<index_source>class_index</index_source>
+		<requires>speed</requires>
+	</stream>
+	<index_order>name</index_order>
+	<index_order_type>alphabetic</index_order_type>
+	<index_title_format>|chosen_order_field|</index_title_format>
+	<fields>
+		<name>
+			<name>Fan</name>
+			<direction>input</direction>
+			<query_name>index</query_name>
+		</name>
+		<speed>
+			<name>Fan speed</name>
+			<direction>output</direction>
+			<query_name>speed</query_name>
+		</speed>
+	</fields>
+</interface>

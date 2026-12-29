@@ -180,11 +180,12 @@ function initStreamDeviceDetails() {
 						return;
 					}
 
-					var table = $('<table class="streamFlyoutTable"></table>');
-					var head  = $('<tr></tr>');
+					var table  = $('<table class="streamFlyoutTable"></table>');
+					var head   = $('<tr></tr>');
+					var nowrap = part.nowrap || [];
 
 					$.each(part.headers || [], function(i, text) {
-						head.append($('<th></th>').text(text));
+						head.append($('<th></th>').text(text).toggleClass('streamFlyoutNowrap', nowrap.indexOf(i) >= 0));
 					});
 
 					table.append($('<thead></thead>').append(head));
@@ -195,7 +196,7 @@ function initStreamDeviceDetails() {
 						var row = $('<tr></tr>');
 
 						$.each(cells, function(j, cell) {
-							var td = $('<td></td>');
+							var td = $('<td></td>').toggleClass('streamFlyoutNowrap', nowrap.indexOf(j) >= 0);
 
 							if (cell !== null && typeof cell === 'object') {
 								td.append(cell.badge ? badge(cell.text, cell.badge) : link(cell.text, cell.href));
@@ -232,11 +233,12 @@ function initStreamDeviceDetails() {
 			pane.prop('hidden', false);
 			note(pane.data('loading'));
 
+			// A page other than Devices names itself in data-url and its rows carry their own keys
 			$.ajax({
-				url: 'stream_devices.php',
+				url: pane.attr('data-url') || 'stream_devices.php',
 				type: 'GET',
 				dataType: 'json',
-				data: {action: 'details', sender: device.sender || '', provider_id: device.provider_id || 0, host_id: device.host_id || 0}
+				data: $.extend({sender: '', provider_id: 0, host_id: 0}, device, {action: 'details'})
 			}).done(function(result) {
 				if (token !== request) {
 					return;
@@ -270,7 +272,8 @@ function initStreamDeviceDetails() {
 		}
 
 		$(document).off('click.streamDevice').on('click.streamDevice', 'tr.streamRowOpen', function(event) {
-			if ($(event.target).closest('a, button, input, select, textarea, label').length) {
+			// The checkbox cell of a row with actions selects the row, as on other Cacti lists
+			if ($(event.target).closest('a, button, input, select, textarea, label, td.checkbox').length) {
 				return;
 			}
 

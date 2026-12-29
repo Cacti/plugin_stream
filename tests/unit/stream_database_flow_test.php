@@ -514,6 +514,15 @@ it('writes received values to Boost and hands them to thold, or warns when Boost
 	expect($GLOBALS['__flow_calls']['api_plugin_hook_function'][0][0])->toBe('poller_output');
 	expect(array_keys($GLOBALS['__flow_calls']['api_plugin_hook_function'][0][1]))->toContain('/var/rra/x_870.rrd');
 
+	// A failed Boost insert is reported, so a sender that can resend the batch does
+	$GLOBALS['__test_db_execute_result'] = function ($sql) {
+		return strpos($sql, 'INSERT INTO poller_output_boost') === false;
+	};
+
+	expect(stream_write_boost($saves))->toBeFalse();
+
+	unset($GLOBALS['__test_db_execute_result']);
+
 	$GLOBALS['__test_config']['boost_rrd_update_enable'] = '';
 	$GLOBALS['__test_db_calls'] = array();
 

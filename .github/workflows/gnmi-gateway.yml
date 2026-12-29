@@ -1,0 +1,113 @@
+# +-------------------------------------------------------------------------+
+# | Copyright (C) 2004-2026 The Cacti Group                                 |
+# |                                                                         |
+# | This program is free software; you can redistribute it and/or           |
+# | modify it under the terms of the GNU General Public License             |
+# | as published by the Free Software Foundation; either version 2          |
+# | of the License, or (at your option) any later version.                  |
+# |                                                                         |
+# | This program is distributed in the hope that it will be useful,         |
+# | but WITHOUT ANY WARRANTY; without even the implied warranty of          |
+# | MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the           |
+# | GNU General Public License for more details.                            |
+# +-------------------------------------------------------------------------+
+# | Cacti: The Complete RRDtool-based Graphing Solution                     |
+# +-------------------------------------------------------------------------+
+# | This code is designed, written, and maintained by the Cacti Group. See  |
+# | about.php and/or the AUTHORS file for specific developer information.   |
+# +-------------------------------------------------------------------------+
+# | http://www.cacti.net/                                                   |
+# +-------------------------------------------------------------------------+
+
+name: gNMI Gateway
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'gnmi/**'
+      - '.github/workflows/gnmi-gateway.yml'
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'gnmi/**'
+      - '.github/workflows/gnmi-gateway.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gnmi
+
+    services:
+      mariadb:
+        image: mariadb:13.1
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+          MARIADB_DATABASE: gnmi_local
+          MARIADB_USER: gnmi
+          MARIADB_PASSWORD: ci-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: gnmi/go.mod
+          cache-dependency-path: gnmi/go.sum
+
+      - name: Check formatting
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Create the scratch Cacti database
+        run: |
+          mysql -h 127.0.0.1 -u root -pci-root -e "CREATE DATABASE gnmi_cacti; GRANT ALL ON gnmi_cacti.* TO 'gnmi'@'%';"
+
+      - name: Test
+        env:
+          GNMI_TEST_LOCAL_DSN: "gnmi:ci-password@tcp(127.0.0.1:3306)/gnmi_local?parseTime=true&loc=UTC"
+          GNMI_TEST_CACTI_DSN: "gnmi:ci-password@tcp(127.0.0.1:3306)/gnmi_cacti?parseTime=true"
+        run: go test -race -count=1 ./...
+
+  image:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gnmi
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate docker-compose.yml with the example settings
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+      - name: Build the image
+        run: docker compose build gateway
