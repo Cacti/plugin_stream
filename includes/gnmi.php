@@ -922,7 +922,9 @@ function stream_gnmi_request_gateway(string $uuid, int $api_key_id, string $addr
  * are all stopped.
  *
  * A device's password is sent readable over HTTPS, as secret, and otherwise
- * sealed to the gateway's key, as password.
+ * sealed to the gateway's key, as password.  Only an active device comes with
+ * its credentials: a gateway needs none to stop one, and is given them again
+ * once the device and the gateway are Enabled.
  *
  * @param array $gateway The gateway.
  * @param bool  $secure  Whether the request came over HTTPS.
@@ -978,8 +980,15 @@ function stream_gnmi_gateway_config(array $gateway, bool $secure = false): ?arra
 			$state = 'disabled';
 		}
 
-		$credentials = stream_gnmi_target_credentials($t, $profiles);
-		$readable    = !$sealed && $credentials['password'] !== null;
+		$credentials = array('username' => '', 'password' => '', 'sealed' => '');
+		$copy        = '';
+
+		if ($state == 'active') {
+			$credentials = stream_gnmi_target_credentials($t, $profiles);
+			$copy        = (string) ($t['sealed_password'] ?? '');
+		}
+
+		$readable = !$sealed && $credentials['password'] !== null;
 
 		$config[] = array(
 			'id'              => (int) $t['id'],
@@ -987,7 +996,7 @@ function stream_gnmi_gateway_config(array $gateway, bool $secure = false): ?arra
 			'address'         => $t['address'],
 			'port'            => (int) $t['port'],
 			'username'        => $credentials['username'],
-			'password'        => $readable ? '' : ($credentials['password'] === null ? $credentials['sealed'] : (string) ($t['sealed_password'] ?? '')),
+			'password'        => $readable ? '' : ($credentials['password'] === null ? $credentials['sealed'] : $copy),
 			'secret'          => $readable ? $credentials['password'] : '',
 			'tls'             => $t['tls'],
 			'tls_server_name' => $t['tls_server_name'],

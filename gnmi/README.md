@@ -278,10 +278,10 @@ while Cacti was unreachable.
   Gateways**. Delete the key, or the gateway, to cut one gateway off. A key
   used by a running gateway is refused to a second one.
 - Device passwords are kept encrypted in Cacti and given only to the
-  gateway of the device. They travel readable only over HTTPS; over plain
-  HTTP, to a gateway reading the Cacti database, or with **Seal gNMI Gateway
-  Device Passwords** set, they are sealed to the gateway's own key. The
-  gateway stores them only sealed.
+  gateway of the device, while both the gateway and the device are Enabled.
+  They travel readable only over HTTPS; over plain HTTP, to a gateway reading
+  the Cacti database, or with **Seal gNMI Gateway Device Passwords** set, they
+  are sealed to the gateway's own key. The gateway stores them only sealed.
 - Gateways are only accepted with a Data Streams API Key; the gNMI Gateway
   receiver's own credentials, or its accepting data without authentication,
   never admit one.

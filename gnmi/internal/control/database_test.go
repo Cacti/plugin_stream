@@ -136,13 +136,35 @@ func TestDatabasePlaneRegistersConfiguresAndConfirmsRemovals(t *testing.T) {
 		logins[tg.ID] = tg.Username + "/" + tg.SealedPassword
 	}
 
-	if logins[1] != "admin/rsa-oaep:a" || logins[2] != "netops/rsa-oaep:s2" || logins[3] != "admin/" {
+	// Credentials come only with a device to stream from
+	if logins[1] != "admin/rsa-oaep:a" || logins[2] != "/" || logins[3] != "/" {
 		t.Fatalf("unexpected credentials %v", logins)
 	}
 
 	if states[1] != collector.StateActive || states[2] != collector.StateDisabled || states[3] != collector.StateRemove || len(cfg.Targets[0].Classes) != 1 {
 		t.Fatalf("unexpected states %v", states)
 	}
+
+	// Enabling the device gives them, from its credential profile; disabling the gateway takes them all back
+	mustExec(t, db, `UPDATE stream_gnmi_targets SET enabled = 'on' WHERE id = 2`)
+
+	if cfg, err = d.Config(ctx); err != nil || cfg.Targets[1].State != collector.StateActive || cfg.Targets[1].Username != "netops" || cfg.Targets[1].SealedPassword != "rsa-oaep:s2" {
+		t.Fatalf("Config() of an enabled device = %+v, %v", cfg, err)
+	}
+
+	mustExec(t, db, `UPDATE stream_gnmi_gateways SET enabled = '' WHERE id = ?`, gw)
+
+	if cfg, err = d.Config(ctx); err != nil || len(cfg.Targets) != 3 {
+		t.Fatalf("Config() of a disabled gateway = %+v, %v", cfg, err)
+	}
+
+	for _, tg := range cfg.Targets {
+		if tg.Username != "" || tg.SealedPassword != "" {
+			t.Fatalf("a disabled gateway was given credentials: %+v", tg)
+		}
+	}
+
+	mustExec(t, db, `UPDATE stream_gnmi_gateways SET enabled = 'on' WHERE id = ?`, gw)
 
 	err = d.Status(ctx, StatusReport{
 		Backlog: 4,

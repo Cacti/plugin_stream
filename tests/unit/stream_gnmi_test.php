@@ -295,6 +295,51 @@ it('keeps device passwords encrypted, and gives them readable only over HTTPS', 
 		->and(stream_gnmi_gateway_config(array('registration' => 'database') + $gateway, true)['targets'][0]['secret'])->toBe('');
 });
 
+it('gives a device\'s credentials only while the device is to stream, and again once it is Enabled', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT value FROM settings WHERE name = \?/', base64_encode(str_repeat('k', 32))),
+	);
+
+	$device = array('id' => 1, 'name' => 'r1', 'address' => '192.0.2.7', 'port' => 57400, 'username' => 'admin', 'password' => stream_gnmi_encrypt('first'), 'sealed_password' => 'rsa-oaep:copy',
+		'credential_id' => 0, 'tls' => 'tls', 'tls_server_name' => '', 'origin' => '', 'encoding' => 'proto', 'mode' => 'sample', 'sample_interval' => 60, 'enabled' => 'on', 'desired_state' => 'active');
+
+	$GLOBALS['__test_db_routes'][] = array('/SELECT \*\s+FROM stream_gnmi_targets\s+WHERE gateway_id = \?/', function () use (&$device) {
+		return array($device);
+	});
+
+	$given = function (string $enabled, bool $secure) {
+		$target = stream_gnmi_gateway_config(array('id' => 7, 'name' => 'edge', 'enabled' => $enabled, 'registration' => 'api'), $secure)['targets'][0];
+
+		return array($target['state'], $target['username'], $target['secret'], $target['password']);
+	};
+
+	expect($given('on', true))->toBe(array('active', 'admin', 'first', ''))
+		->and($given('on', false))->toBe(array('active', 'admin', '', 'rsa-oaep:copy'))
+		// A disabled gateway
+		->and($given('', true))->toBe(array('disabled', '', '', ''))
+		->and($given('', false))->toBe(array('disabled', '', '', ''));
+
+	// A disabled device, and one being Removed, also one sealed by an earlier version
+	$device['enabled'] = '';
+
+	expect($given('on', true))->toBe(array('disabled', '', '', ''));
+
+	$device['password'] = 'rsa-oaep:old';
+
+	expect($given('on', true))->toBe(array('disabled', '', '', ''));
+
+	$device['desired_state'] = 'remove';
+	$device['enabled']       = 'on';
+
+	expect($given('on', true))->toBe(array('remove', '', '', ''));
+
+	// Put back, with a password changed while it was stopped
+	$device['desired_state'] = 'active';
+	$device['password']      = stream_gnmi_encrypt('second');
+
+	expect($given('on', true))->toBe(array('active', 'admin', 'second', ''));
+});
+
 it('gives a gateway only its devices, stopped when it or they are disabled', function () {
 	$GLOBALS['__test_db_routes'] = array(
 		array('/FROM stream_gnmi_targets\s+WHERE gateway_id = \?/', array(

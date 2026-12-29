@@ -215,6 +215,11 @@ func (d *Database) Config(ctx context.Context) (Config, error) {
 			t.State = collector.StateDisabled
 		}
 
+		// Credentials come only with a device to stream from, as through stream.php
+		if t.State != collector.StateActive {
+			t.Username, t.SealedPassword = "", ""
+		}
+
 		index[t.ID] = len(cfg.Targets)
 		cfg.Targets = append(cfg.Targets, t)
 	}
