@@ -28,9 +28,11 @@
 package identity
 
 import (
+	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha1" //nolint:gosec // OAEP with SHA-1 is what PHP's OpenSSL extension produces, and remains secure for OAEP
+	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
 	"encoding/pem"
@@ -99,6 +101,19 @@ func (i *Identity) PublicPEM() string {
 	}
 
 	return string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: b}))
+}
+
+// Proof signs the UUID and the hash of the API Key, as Cacti keeps it, to
+// prove to Cacti that this gateway holds the private key of its public key.
+func (i *Identity) Proof(apiKey string) (string, error) {
+	digest := sha256.Sum256(fmt.Appendf(nil, "%s\nsha256:%x", i.UUID, sha256.Sum256([]byte(apiKey))))
+
+	signature, err := rsa.SignPKCS1v15(nil, i.Key, crypto.SHA256, digest[:])
+	if err != nil {
+		return "", err
+	}
+
+	return base64.StdEncoding.EncodeToString(signature), nil
 }
 
 // Load rebuilds an identity from a stored UUID and private key.

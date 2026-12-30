@@ -30,7 +30,7 @@ msgstr ""
 
 #: includes/api_keys.php
 #, php-format
-msgid "gNMI Gateway %s may still use it until %s"
+msgid "gNMI Gateway %s may still use it until %s; Revoke Previous Key on the gateway's page ends that now"
 msgstr ""
 
 #: includes/attach.php
@@ -1477,14 +1477,6 @@ msgid "Let a gNMI Gateway register with any Data Streams API Key, not only one C
 msgstr ""
 
 #: setup.php
-msgid "Seal gNMI Gateway Device Passwords"
-msgstr ""
-
-#: setup.php
-msgid "Give gNMI Gateways their devices' passwords sealed to each gateway's own key even over HTTPS.  Cacti keeps every password encrypted and seals it again whenever a gateway's key changes, so none has to be entered again.  Gateways asking over plain HTTP, or reading the Cacti database, always get sealed passwords."
-msgstr ""
-
-#: setup.php
 msgid "New Classes"
 msgstr ""
 
@@ -2895,7 +2887,7 @@ msgid "The user the gateway logs in to the device with, when it has no credentia
 msgstr ""
 
 #: stream_gnmi_devices.php
-msgid "Kept encrypted in Cacti, and given only to the device's gateway: over HTTPS, or sealed to the gateway's own key otherwise.  A device moved to another gateway, or a rebuilt gateway, needs no password entered again.  Leave it blank to keep the stored password, or Clear it."
+msgid "Kept encrypted in Cacti, and given only to the device's gateway, always sealed to the gateway's own key.  A device moved to another gateway, or a rebuilt gateway, needs no password entered again.  Leave it blank to keep the stored password, or Clear it."
 msgstr ""
 
 #: stream_gnmi_devices.php
@@ -3017,6 +3009,14 @@ msgid "The gateway has a new API Key.  Its previous key keeps working for %d hou
 msgstr ""
 
 #: stream_gnmi_gateways.php
+msgid "The gateway's previous API Key no longer works."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "The gateway has no previous API Key to revoke."
+msgstr ""
+
+#: stream_gnmi_gateways.php
 msgid "Connect the Gateway"
 msgstr ""
 
@@ -3025,7 +3025,7 @@ msgid "Put these lines in the .env of the gateway's Docker Compose directory, th
 msgstr ""
 
 #: stream_gnmi_gateways.php
-msgid "Cacti was reached over plain HTTP, so device passwords are given to the gateway sealed to its own key.  Use HTTPS where you can."
+msgid "Cacti was reached over plain HTTP, which does not protect the gateway's API Key.  Device passwords are always sealed to the gateway's own key.  Use HTTPS where you can."
 msgstr ""
 
 #: stream_gnmi_gateways.php
@@ -3131,6 +3131,19 @@ msgstr ""
 
 #: stream_gnmi_gateways.php
 msgid "Rotate Key"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Previous API Key"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "The previous key works until %s.  Revoke it now if the gateway already has its new key, or if the previous key may be known to others; a gateway still using it is refused until its .env is updated."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Revoke Previous Key"
 msgstr ""
 
 #: stream_gnmi_gateways.php

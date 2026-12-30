@@ -85,7 +85,10 @@ var ErrKeyChanged = errors.New("Cacti holds another public key for this gateway;
 
 // Register registers the gateway, or updates its registration.  As through
 // stream.php, another public key for a known UUID is refused, and the name
-// an administrator gave the gateway is kept.
+// an administrator gave the gateway is kept.  A new gateway waits Disabled for
+// an administrator to Enable it, by the table's default, as the gateway needs
+// no right to set it; only version 1.9 of the plugin made it Enabled.  Whether gateways may register themselves is
+// not read, as Cacti's settings hold secrets a gateway must not reach.
 func (d *Database) Register(ctx context.Context, r Registration) (Registered, error) {
 	tx, err := d.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -105,11 +108,9 @@ func (d *Database) Register(ctx context.Context, r Registration) (Registered, er
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		name = r.Name
-		enabled = "on"
-
 		res, err := tx.ExecContext(ctx, `INSERT INTO stream_gnmi_gateways
-			(uuid, name, hostname, address, version, registration, api_key_id, public_key, last_seen, registered)
-			VALUES (?, ?, ?, ?, ?, 'database', 0, ?, NOW(), NOW())`,
+			(uuid, name, hostname, address, version, registration, public_key, last_seen, registered)
+			VALUES (?, ?, ?, ?, ?, 'database', ?, NOW(), NOW())`,
 			r.UUID, truncate(r.Name, 100), truncate(r.Hostname, 255), d.Address, truncate(r.Version, 32), r.PublicKey)
 		if err != nil {
 			return Registered{}, err
@@ -121,6 +122,18 @@ func (d *Database) Register(ctx context.Context, r Registration) (Registered, er
 		}
 
 		id = int(last)
+
+		if err := tx.QueryRowContext(ctx, `SELECT enabled FROM stream_gnmi_gateways WHERE id = ?`, id).Scan(&enabled); err != nil {
+			return Registered{}, err
+		}
+
+		if enabled != "" {
+			if _, err := tx.ExecContext(ctx, `UPDATE stream_gnmi_gateways SET enabled = '' WHERE id = ?`, id); err != nil {
+				return Registered{}, fmt.Errorf("update the Stream plugin in Cacti, whose version 1.9 Enables a gateway that registers itself: %w", err)
+			}
+
+			enabled = ""
+		}
 	case err != nil:
 		return Registered{}, err
 	default:
@@ -213,6 +226,11 @@ func (d *Database) Config(ctx context.Context) (Config, error) {
 			t.State = collector.StateActive
 		default:
 			t.State = collector.StateDisabled
+		}
+
+		// Credentials come only with a device to stream from, as through stream.php
+		if t.State != collector.StateActive {
+			t.Username, t.SealedPassword = "", ""
 		}
 
 		index[t.ID] = len(cfg.Targets)

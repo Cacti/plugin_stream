@@ -280,6 +280,45 @@ func TestManagerDisablesAndResubscribesChangedDevices(t *testing.T) {
 	}
 }
 
+// Cacti gives credentials only with a device to stream from, so a device
+// comes back from Disabled with ones the gateway did not hold meanwhile.
+func TestManagerSubscribesAnEnabledDeviceWithTheCredentialsItIsGiven(t *testing.T) {
+	dev, port := startDevice(t)
+
+	out := make(chan metric.Metric, 1000)
+	go func() {
+		for range out {
+		}
+	}()
+
+	m := NewManager(out, Options{MinBackoff: 50 * time.Millisecond})
+	defer m.StopAll()
+
+	target := Target{ID: 1, Name: "r1", Address: "127.0.0.1", Port: port, TLS: "insecure", SampleInterval: 10,
+		Classes: []Class{{Class: "ifcounters", Path: "/interfaces/interface/state/counters"}}}
+
+	step := func(state, username, password string) {
+		target.State, target.Username, target.Password = state, username, password
+		m.Reconcile([]Target{target})
+	}
+
+	login := func() string {
+		dev.mu.Lock()
+		defer dev.mu.Unlock()
+
+		return dev.username + "/" + dev.password
+	}
+
+	step(StateActive, "cacti", "first")
+	waitFor(t, "the first subscription", func() bool { a, _ := dev.snapshot(); return a == 1 && login() == "cacti/first" })
+
+	step(StateDisabled, "", "")
+	waitFor(t, "the disabled device to stop", func() bool { a, e := dev.snapshot(); return a == 0 && e == 1 })
+
+	step(StateActive, "cacti", "second")
+	waitFor(t, "the subscription with the credentials given", func() bool { a, _ := dev.snapshot(); return a == 1 && login() == "cacti/second" })
+}
+
 func TestManagerReportsUnreachableDevicesAndProblems(t *testing.T) {
 	lis, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {

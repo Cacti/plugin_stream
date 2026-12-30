@@ -24,6 +24,11 @@
 package identity
 
 import (
+	"crypto"
+	"crypto/rsa"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"strings"
 	"testing"
 )
@@ -93,5 +98,30 @@ func TestSealKeepsAPasswordOnlyThisGatewayCanOpen(t *testing.T) {
 
 	if empty, err := id.Seal(""); err != nil || empty != "" {
 		t.Fatalf("Seal(\"\") = %q, %v", empty, err)
+	}
+}
+
+// Cacti checks the proof with openssl_verify() and SHA-256.
+func TestProofIsForOneAPIKeyAndUUID(t *testing.T) {
+	id, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	proof, err := id.Proof("cacti_stream_token")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	signature, err := base64.StdEncoding.DecodeString(proof)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	hash := sha256.Sum256([]byte("cacti_stream_token"))
+	message := sha256.Sum256([]byte(id.UUID + "\nsha256:" + hex.EncodeToString(hash[:])))
+
+	if err := rsa.VerifyPKCS1v15(&id.Key.PublicKey, crypto.SHA256, message[:], signature); err != nil {
+		t.Fatal(err)
 	}
 }

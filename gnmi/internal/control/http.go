@@ -173,7 +173,8 @@ func (h *HTTP) Status(ctx context.Context, s StatusReport) error {
 }
 
 // Post delivers a batch of metrics.  A batch Cacti cannot take, or refuses
-// as the gateway is disabled, is dropped; anything else is retried.  Only
+// as the gateway is disabled, is dropped; anything else is retried, with
+// ErrUnregistered when the gateway must register first.  Only
 // Cacti's acknowledgement counts as delivery, as a PHP error page can come
 // with a 200 status.
 func (h *HTTP) Post(ctx context.Context, body []byte) error {
@@ -201,5 +202,5 @@ func (h *HTTP) Post(ctx context.Context, body []byte) error {
 		}
 	}
 
-	return err
+	return unregistered(err)
 }

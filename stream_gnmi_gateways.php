@@ -46,7 +46,8 @@ switch (get_request_var('action')) {
 	case 'save':
 	case 'actions':
 	case 'rotate':
-		// Saving, rotating a key and the bulk actions change what gateways stream, so they take a POST, which Cacti's CSRF protection covers
+	case 'revoke':
+		// Saving, rotating or revoking a key and the bulk actions change what gateways stream, so they take a POST, which Cacti's CSRF protection covers
 		if (!stream_request_is_post()) {
 			header('Location: stream_gnmi_gateways.php?header=false');
 
@@ -57,6 +58,8 @@ switch (get_request_var('action')) {
 			gnmi_gateway_save();
 		} elseif (get_request_var('action') == 'rotate') {
 			gnmi_gateway_rotate();
+		} elseif (get_request_var('action') == 'revoke') {
+			gnmi_gateway_revoke();
 		} else {
 			gnmi_gateway_actions();
 		}
@@ -188,6 +191,23 @@ function gnmi_gateway_rotate() {
 }
 
 /**
+ * Revokes a gateway's previous API Key before its grace period ends.
+ *
+ * @return void
+ */
+function gnmi_gateway_revoke() {
+	$id = (int) get_filter_request_var('id');
+
+	if (stream_gnmi_gateway_revoke_previous_key($id)) {
+		raise_message('stream_gnmi_revoked', __('The gateway\'s previous API Key no longer works.', 'stream'), MESSAGE_LEVEL_INFO);
+	} else {
+		raise_message('stream_gnmi_revoked', __('The gateway has no previous API Key to revoke.', 'stream'), MESSAGE_LEVEL_WARN);
+	}
+
+	header('Location: stream_gnmi_gateways.php?header=false&action=edit&id=' . $id);
+}
+
+/**
  * The lines of a gateway's .env that connect it to Cacti, with its API Key,
  * shown once after the gateway is added or its key rotated.
  *
@@ -214,7 +234,7 @@ function gnmi_gateway_enrollment(array $gateway, string $token) {
 	print "<pre class='monoSpace' style='user-select:all;white-space:pre-wrap'>" . html_escape(implode("\n", $lines)) . '</pre>';
 
 	if ($scheme == 'http') {
-		print '<p><em>' . __('Cacti was reached over plain HTTP, so device passwords are given to the gateway sealed to its own key.  Use HTTPS where you can.', 'stream') . '</em></p>';
+		print '<p><em>' . __('Cacti was reached over plain HTTP, which does not protect the gateway\'s API Key.  Device passwords are always sealed to the gateway\'s own key.  Use HTTPS where you can.', 'stream') . '</em></p>';
 	}
 
 	print '</td></tr>';
@@ -464,6 +484,20 @@ function gnmi_gateway_edit() {
 	html_end_box();
 
 	form_end();
+
+	if (!empty($gateway['previous_valid'])) {
+		form_start('stream_gnmi_gateways.php', 'stream_gnmi_revoke');
+
+		html_start_box(__('Previous API Key', 'stream'), '100%', '', '3', 'center', '');
+
+		print "<tr class='tableRow'><td>" . __('The previous key works until %s.  Revoke it now if the gateway already has its new key, or if the previous key may be known to others; a gateway still using it is refused until its .env is updated.', html_escape((string) $gateway['previous_key_expires']), 'stream')
+			. " <input type='hidden' name='action' value='revoke'><input type='hidden' name='id' value='" . (int) $id . "'>"
+			. "<input type='submit' class='ui-button ui-corner-all ui-widget' value='" . __esc('Revoke Previous Key', 'stream') . "'></td></tr>";
+
+		html_end_box();
+
+		form_end();
+	}
 
 	gnmi_gateway_devices($gateway);
 }

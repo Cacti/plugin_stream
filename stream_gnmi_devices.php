@@ -254,7 +254,7 @@ function gnmi_device_save() {
 	if ($saved && $id > 0 && stream_gnmi_target_classes_save($id, $chosen, $custom)) {
 		db_execute('COMMIT');
 
-		// The copy sealed to the gateway's key, for a gateway that is given sealed passwords
+		// The copy sealed to the gateway's key, the only form a gateway is given
 		stream_gnmi_reseal('id', $id);
 
 		raise_message(1);
@@ -503,7 +503,7 @@ function gnmi_device_edit() {
 		'password' => array(
 			'method' => 'custom',
 			'friendly_name' => __('Password', 'stream'),
-			'description' => __('Kept encrypted in Cacti, and given only to the device\'s gateway: over HTTPS, or sealed to the gateway\'s own key otherwise.  A device moved to another gateway, or a rebuilt gateway, needs no password entered again.  Leave it blank to keep the stored password, or Clear it.', 'stream'),
+			'description' => __('Kept encrypted in Cacti, and given only to the device\'s gateway, always sealed to the gateway\'s own key.  A device moved to another gateway, or a rebuilt gateway, needs no password entered again.  Leave it blank to keep the stored password, or Clear it.', 'stream'),
 			'value' => stream_secret_field_html('password', (string) ($target['password'] ?? '') !== '', STREAM_GNMI_MAX_PASSWORD, 30),
 		),
 		'tls' => array(

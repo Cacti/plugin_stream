@@ -355,7 +355,7 @@ function stream_gnmi_gateway_by_key(int $api_key_id): array {
 		return array();
 	}
 
-	$row = db_fetch_row_prepared('SELECT *, ' . stream_gnmi_previous_key_sql() . ' AS previous_valid
+	$row = db_fetch_row_prepared('SELECT *, ' . stream_gnmi_previous_key_sql() . ' AS previous_valid, ' . stream_gnmi_online_sql('stream_gnmi_gateways') . ' AS online
 		FROM stream_gnmi_gateways
 		WHERE api_key_id = ?
 		OR (previous_api_key_id = ? AND previous_key_expires > NOW())
@@ -368,8 +368,7 @@ function stream_gnmi_gateway_by_key(int $api_key_id): array {
 
 /**
  * Tells whether an API Key is a gateway's: its current key, or its previous
- * one during the grace period.  A gateway that registered through the
- * database and has no key yet takes the first one it presents.
+ * one during the grace period.
  *
  * @param array $gateway    The gateway, read with previous_valid.
  * @param int   $api_key_id The API Key presented.
@@ -383,7 +382,7 @@ function stream_gnmi_key_valid(array $gateway, int $api_key_id): bool {
 		return false;
 	}
 
-	return $current === $api_key_id || $current === 0
+	return $current === $api_key_id
 		|| (!empty($gateway['previous_valid']) && (int) ($gateway['previous_api_key_id'] ?? 0) === $api_key_id);
 }
 
@@ -486,6 +485,36 @@ function stream_gnmi_gateway_rotate_key(int $gateway_id): string {
 	stream_cache_reset();
 
 	return $key['token'];
+}
+
+/**
+ * Ends the grace period of a gateway's previous API Key now, for a key that
+ * must stop working at once.  The gateway's current key is left alone.
+ *
+ * @param int $gateway_id The gateway.
+ *
+ * @return bool Whether there was a previous key to revoke.
+ */
+function stream_gnmi_gateway_revoke_previous_key(int $gateway_id): bool {
+	$key_id = (int) db_fetch_cell_prepared('SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = ?', array($gateway_id));
+
+	if ($key_id <= 0) {
+		return false;
+	}
+
+	if (!db_execute_prepared('UPDATE stream_gnmi_gateways
+		SET previous_api_key_id = 0, previous_key_expires = NULL
+		WHERE id = ?
+		AND previous_api_key_id = ?',
+		array($gateway_id, $key_id))) {
+		return false;
+	}
+
+	stream_gnmi_keys_delete(array($key_id));
+
+	stream_cache_reset();
+
+	return true;
 }
 
 /**
@@ -651,10 +680,9 @@ function stream_gnmi_target_credentials(array $target, array $profiles): array {
 }
 
 /**
- * Seals the passwords of devices to their gateway's public key, for a
- * gateway that reads its configuration from the database or that is
- * configured over plain HTTP.  Cacti keeps every password it can read, so
- * these copies are made again whenever a gateway's key, a device's gateway
+ * Seals the passwords of devices to their gateway's public key, the only
+ * form a gateway is given them in.  Cacti keeps every password it can read,
+ * so these copies are made again whenever a gateway's key, a device's gateway
  * or a password changes, and nothing needs entering again.
  *
  * @param string $column 'gateway_id', 'id' or 'credential_id'.
@@ -697,20 +725,6 @@ function stream_gnmi_reseal(string $column, int $id): int {
 }
 
 /**
- * Tells whether a gateway is given sealed passwords rather than readable
- * ones: one that reads its configuration from the database, one asking over
- * plain HTTP, or any when Seal gNMI Gateway Device Passwords is set.
- *
- * @param array $gateway The gateway.
- * @param bool  $secure  Whether the request came over HTTPS.
- *
- * @return bool True for sealed passwords.
- */
-function stream_gnmi_gateway_sealed(array $gateway, bool $secure): bool {
-	return !$secure || ($gateway['registration'] ?? '') == 'database' || read_config_option('stream_gnmi_seal_passwords') == 'on';
-}
-
-/**
  * Whether this request came over HTTPS.  A proxy's forwarded headers are
  * not trusted, as a client could send them over plain HTTP.
  *
@@ -723,24 +737,16 @@ function stream_gnmi_request_secure(): bool {
 
 
 /**
- * Tells whether a gateway was in contact recently enough to be Online.
- * Pages compute 'online' in SQL with stream_gnmi_online_sql(), which
- * compares in the database's time zone; otherwise last_seen is compared
- * with now.
+ * Tells whether a gateway was in contact recently enough to be Online, as
+ * the database computed it with stream_gnmi_online_sql().  last_seen is not
+ * compared here, as PHP may run in another time zone than the database.
  *
- * @param array    $gateway The gateway, with online or last_seen.
- * @param int|null $now     The time to judge by, now by default.
+ * @param array $gateway The gateway, read with online.
  *
  * @return bool True when Online.
  */
-function stream_gnmi_gateway_online(array $gateway, ?int $now = null): bool {
-	if (array_key_exists('online', $gateway)) {
-		return !empty($gateway['online']);
-	}
-
-	$seen = strtotime((string) ($gateway['last_seen'] ?? ''));
-
-	return $seen !== false && $seen > 0 && ($now ?? time()) - $seen <= STREAM_GNMI_OFFLINE_AFTER;
+function stream_gnmi_gateway_online(array $gateway): bool {
+	return !empty($gateway['online']);
 }
 
 /**
@@ -772,16 +778,133 @@ function stream_gnmi_text($value, int $length): string {
 }
 
 /**
+ * Tells whether a registration presents another public key than the one a
+ * gateway registered with.  A gateway added in Cacti has none yet.
+ *
+ * @param array  $gateway    The gateway.
+ * @param string $public_key The PEM public key presented.
+ *
+ * @return bool True for another key.
+ */
+function stream_gnmi_public_key_differs(array $gateway, string $public_key): bool {
+	return (string) ($gateway['public_key'] ?? '') !== '' && !hash_equals((string) $gateway['public_key'], $public_key);
+}
+
+/**
+ * Refuses a registration that presents another public key for a gateway's
+ * UUID, and logs it, as device passwords are sealed to the key Cacti holds.
+ *
+ * @param array  $gateway The gateway.
+ * @param string $address The address the registration came from.
+ *
+ * @return array 'status' and 'error'.
+ */
+function stream_gnmi_public_key_refused(array $gateway, string $address): array {
+	if (stream_notify('stream_gnmi_key_changed', (int) $gateway['id'])) {
+		cacti_log(sprintf('WARNING: gNMI Gateway %s (%s) was refused from %s, as it registered with another public key than the one Cacti holds for it', stream_log_safe((string) $gateway['name']), $gateway['uuid'], $address), false, 'STREAM');
+	}
+
+	return array('status' => 409, 'error' => 'Cacti holds another public key for this gateway; a rebuilt gateway registers with a new UUID and key pair');
+}
+
+/**
+ * Tells whether a registration comes from the gateway that registered itself
+ * through the database under the same UUID: that gateway has no API Key yet,
+ * and presents the public key it registered with.  Others can read both, so
+ * stream_gnmi_key_proven() is asked too.
+ *
+ * @param array  $gateway    The gateway of the UUID.
+ * @param string $public_key The PEM public key presented.
+ *
+ * @return bool True when it does.
+ */
+function stream_gnmi_awaits_key(array $gateway, string $public_key): bool {
+	return (int) $gateway['api_key_id'] === 0 && (string) ($gateway['public_key'] ?? '') !== '' && hash_equals((string) $gateway['public_key'], $public_key);
+}
+
+/**
+ * Tells whether a registration proves that its sender holds the private key
+ * of the public key it presents: a signature of its UUID and of its API
+ * Key's hash, so it serves no other key.
+ *
+ * @param string $uuid       The gateway UUID.
+ * @param string $public_key The PEM public key presented.
+ * @param mixed  $proof      The base64 RSA signature (SHA-256) presented.
+ * @param int    $api_key_id The API Key presented.
+ *
+ * @return bool True when it does.
+ */
+function stream_gnmi_key_proven(string $uuid, string $public_key, $proof, int $api_key_id): bool {
+	$signature = is_string($proof) ? base64_decode($proof, true) : false;
+	$hash      = (string) db_fetch_cell_prepared('SELECT hash
+		FROM stream_api_keys
+		WHERE id = ?',
+		array($api_key_id));
+
+	return $signature !== false && $signature !== '' && $hash !== '' && openssl_verify("$uuid\n$hash", $signature, $public_key, OPENSSL_ALGO_SHA256) === 1;
+}
+
+/**
+ * Refuses an API Key to a gateway that registered itself through the
+ * database, as the registration does not prove its key pair.  Gateways of
+ * version 1.9 send no proof.
+ *
+ * @return array 'status' and 'error'.
+ */
+function stream_gnmi_key_unproven(): array {
+	return array('status' => 403, 'error' => 'this gateway registered through the database and did not prove that it holds its private key; update the gateway, or use Rotate Key on its page and put the new key in its .env');
+}
+
+/**
+ * Joins the registration a gateway made through the database, while
+ * stream.php could not be reached, with the gateway its API Key belongs to,
+ * which gets its devices.  Runs in the caller's transaction, with the change
+ * of the gateway's UUID.  Without proof of the private key, only a gateway
+ * without devices is joined, and none are moved.
+ *
+ * @param array $gateway    The gateway the API Key belongs to.
+ * @param array $registered The gateway registered through the database.
+ * @param bool  $proven     Whether the registration proved the private key.
+ *
+ * @return bool False when it could not be done.
+ */
+function stream_gnmi_gateway_join(array $gateway, array $registered, bool $proven): bool {
+	if (!$proven) {
+		return db_execute_prepared('DELETE FROM stream_gnmi_gateways
+				WHERE id = ?
+				AND api_key_id = 0
+				AND NOT EXISTS (SELECT 1 FROM stream_gnmi_targets WHERE gateway_id = ?)',
+				array($registered['id'], $registered['id']))
+			&& db_affected_rows() > 0;
+	}
+
+	return db_execute_prepared('DELETE FROM stream_gnmi_gateways
+			WHERE id = ?
+			AND api_key_id = 0',
+			array($registered['id']))
+		&& db_affected_rows() > 0
+		&& db_execute_prepared('UPDATE stream_gnmi_targets
+			SET gateway_id = ?
+			WHERE gateway_id = ?',
+			array($gateway['id'], $registered['id']));
+}
+
+/**
  * Registers a gateway.  Its API Key identifies it: a key created for a
  * gateway on Metric Gateways > Gateways takes that gateway's row, so a
  * rebuilt gateway with a new UUID and key pair simply registers again, and
  * the passwords of its devices are sealed to its new key without being
- * entered again.  A key no gateway has registers a new gateway only when Let
- * Gateways Register Themselves is set, and that gateway waits Disabled for
- * an administrator to Enable it.  A gateway keeps the name an administrator
- * gave it.
+ * entered again.  The same UUID with another public key is refused, as the
+ * gateway keeps both together.  A previous key, in its grace period after a
+ * rotation, only keeps the running gateway working and registers none.  A
+ * gateway that registered itself through the database takes its API Key
+ * here, by presenting the same UUID and public key with a proof of the
+ * private key.  A key no gateway has registers a new gateway only when Let
+ * Gateways Register Themselves is set, and that gateway waits Disabled for an
+ * administrator to Enable it.  A gateway keeps the name an administrator gave
+ * it.
  *
- * @param array  $payload    uuid, name, hostname, version and public_key.
+ * @param array  $payload    uuid, name, hostname, version, public_key and proof.
  * @param int    $api_key_id The API Key presented.
  * @param string $address    The gateway's address.
  * @param string $via        'api' or 'database'.
@@ -809,8 +932,19 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 	$via     = $via === 'database' ? 'database' : 'api';
 	$gateway = stream_gnmi_gateway_by_key($api_key_id);
 	$by_uuid = stream_gnmi_gateway_by_uuid($uuid);
+	$joined  = false;
+	$proven  = false;
+
+	// Gateways using the database could share one API Key in version 1.9; each stays itself
+	if (cacti_sizeof($by_uuid) && $api_key_id > 0 && (int) $by_uuid['api_key_id'] === $api_key_id) {
+		$gateway = $by_uuid;
+	}
 
 	if (cacti_sizeof($gateway)) {
+		if ((int) $gateway['api_key_id'] !== $api_key_id) {
+			return array('status' => 403, 'error' => 'this API Key was rotated; put the gateway\'s new key in its .env');
+		}
+
 		if ($gateway['uuid'] !== $uuid) {
 			// Two running gateways sharing a key would take the row from each other
 			if (!empty($gateway['registered']) && stream_gnmi_gateway_online($gateway)) {
@@ -818,24 +952,65 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 			}
 
 			if (cacti_sizeof($by_uuid)) {
-				return array('status' => 409, 'error' => 'this gateway UUID belongs to another gNMI Gateway');
+				if (!stream_gnmi_awaits_key($by_uuid, $public_key)) {
+					return array('status' => 409, 'error' => 'this gateway UUID belongs to another gNMI Gateway');
+				}
+
+				// Version 1.9 sends no proof; without a device there is no password to give, and the row is not kept
+				$proven = stream_gnmi_key_proven($uuid, $public_key, $payload['proof'] ?? null, $api_key_id);
+				$joined = true;
 			}
+		} elseif (stream_gnmi_public_key_differs($gateway, $public_key)) {
+			return stream_gnmi_public_key_refused($gateway, $address);
 		}
 
 		$rekeyed = !hash_equals((string) $gateway['public_key'], $public_key);
 
-		db_execute_prepared('UPDATE stream_gnmi_gateways
+		if ($joined) {
+			db_execute('START TRANSACTION');
+		}
+
+		$saved = (!$joined || stream_gnmi_gateway_join($gateway, $by_uuid, $proven)) && db_execute_prepared('UPDATE stream_gnmi_gateways
 			SET uuid = ?, public_key = ?, hostname = ?, address = ?, version = ?, registration = ?, last_seen = NOW(), registered = NOW()
 			WHERE id = ?',
 			array($uuid, $public_key, $hostname, $address, $version, $via, $gateway['id']));
 
+		if ($joined) {
+			db_execute($saved ? 'COMMIT' : 'ROLLBACK');
+
+			if (!$saved && !$proven) {
+				return stream_gnmi_key_unproven();
+			}
+
+			if (!$saved) {
+				return array('status' => 503, 'error' => 'the gateway could not be saved');
+			}
+
+			stream_cache_delete('gnmi_sources', (string) $gateway['id']);
+			stream_cache_delete('gnmi_sources', (string) $by_uuid['id']);
+
+			cacti_log(sprintf('NOTE: gNMI Gateway %s, registered through the database, was joined with %s, which its API Key belongs to', stream_log_safe((string) $by_uuid['name']), stream_log_safe((string) $gateway['name'])), false, 'STREAM');
+		}
+
 		if ($rekeyed) {
 			stream_gnmi_reseal('gateway_id', (int) $gateway['id']);
 		}
+
+		if ($gateway['uuid'] !== $uuid && !empty($gateway['registered'])) {
+			cacti_log(sprintf('NOTE: gNMI Gateway %s was replaced: %s registered from %s with its API Key and a new key pair, in place of %s', stream_log_safe((string) $gateway['name']), $uuid, $address, $gateway['uuid']), false, 'STREAM');
+		}
 	} elseif (cacti_sizeof($by_uuid)) {
-		// A gateway that registered through the database takes the first key it presents
 		if ((int) $by_uuid['api_key_id'] !== 0) {
 			return array('status' => 403, 'error' => 'this gateway uses another API Key');
+		}
+
+		// A gateway that registered through the database takes the key it presents with its public key
+		if (!stream_gnmi_awaits_key($by_uuid, $public_key)) {
+			return stream_gnmi_public_key_refused($by_uuid, $address);
+		}
+
+		if (!stream_gnmi_key_proven($uuid, $public_key, $payload['proof'] ?? null, $api_key_id)) {
+			return stream_gnmi_key_unproven();
 		}
 
 		db_execute_prepared('UPDATE stream_gnmi_gateways
@@ -866,7 +1041,7 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 	}
 
 	// A concurrent request may have registered the gateway first, with another key or key pair
-	if (!stream_gnmi_key_valid($gateway, $api_key_id) || (int) $gateway['api_key_id'] === 0) {
+	if (!stream_gnmi_key_valid($gateway, $api_key_id)) {
 		return array('status' => 403, 'error' => 'this gateway uses another API Key');
 	}
 
@@ -878,7 +1053,9 @@ function stream_gnmi_register(array $payload, int $api_key_id, string $address, 
 }
 
 /**
- * The gateway a request acts for, checked against the API Key presented.
+ * The gateway a request acts for, checked against the API Key presented.  A
+ * gateway that registered itself through the database has no key yet: it is
+ * told to register, with its public key, and keeps its batches meanwhile.
  *
  * @param string $uuid       The gateway UUID from the X-Gnmi-Gateway header.
  * @param int    $api_key_id The API Key presented.
@@ -894,23 +1071,22 @@ function stream_gnmi_request_gateway(string $uuid, int $api_key_id, string $addr
 		return array('status' => 404, 'error' => 'unregistered');
 	}
 
+	if ((int) $gateway['api_key_id'] === 0) {
+		if (stream_notify('stream_gnmi_key_missing', (int) $gateway['id'])) {
+			cacti_log(sprintf('WARNING: gNMI Gateway %s (%s) at %s registered through the database and has no API Key in Cacti until it registers through stream.php.  If this repeats, update the gateway, or use Rotate Key on its page and put the new key in its .env', stream_log_safe((string) $gateway['name']), $gateway['uuid'], $address), false, 'STREAM');
+		}
+
+		return array('status' => 404, 'error' => 'unregistered');
+	}
+
 	if (!stream_gnmi_key_valid($gateway, $api_key_id)) {
 		return array('status' => 403, 'error' => 'this API Key is not this gateway\'s');
 	}
 
 	db_execute_prepared('UPDATE stream_gnmi_gateways
-		SET last_seen = NOW(), address = ?, api_key_id = IF(api_key_id = 0, ?, api_key_id)
+		SET last_seen = NOW(), address = ?
 		WHERE id = ?',
-		array(filter_var($address, FILTER_VALIDATE_IP) ? $address : '', $api_key_id, $gateway['id']));
-
-	// A gateway registered through the database takes the first key it presents; of two requests racing, one wins
-	if ((int) $gateway['api_key_id'] === 0) {
-		$gateway = stream_gnmi_gateway_by_uuid($uuid);
-
-		if (!cacti_sizeof($gateway) || !stream_gnmi_key_valid($gateway, $api_key_id) || (int) $gateway['api_key_id'] === 0) {
-			return array('status' => 403, 'error' => 'this API Key is not this gateway\'s');
-		}
-	}
+		array(filter_var($address, FILTER_VALIDATE_IP) ? $address : '', $gateway['id']));
 
 	return array('status' => 200, 'gateway' => $gateway);
 }
@@ -921,17 +1097,17 @@ function stream_gnmi_request_gateway(string $uuid, int $api_key_id, string $addr
  * stop it and confirm its removal ('remove').  Devices of a disabled gateway
  * are all stopped.
  *
- * A device's password is sent readable over HTTPS, as secret, and otherwise
- * sealed to the gateway's key, as password.
+ * A device's password is sent sealed to the gateway's key.  Only an active
+ * device comes with its credentials: a gateway needs none to stop one, and is
+ * given them again once the device and the gateway are Enabled.
  *
  * @param array $gateway The gateway.
- * @param bool  $secure  Whether the request came over HTTPS.
  *
  * @return array|null gateway, poll_interval and targets, or null when they
  *                    could not be read, so the gateway keeps the last
  *                    configuration rather than stopping its devices.
  */
-function stream_gnmi_gateway_config(array $gateway, bool $secure = false): ?array {
+function stream_gnmi_gateway_config(array $gateway): ?array {
 	// One snapshot for both reads, so a device saved meanwhile is read wholly before or after its save
 	db_execute('START TRANSACTION WITH CONSISTENT SNAPSHOT');
 
@@ -958,7 +1134,6 @@ function stream_gnmi_gateway_config(array $gateway, bool $secure = false): ?arra
 	$targets  = $targets ?: array();
 	$classes  = $classes ?: array();
 	$profiles = stream_gnmi_credentials();
-	$sealed   = stream_gnmi_gateway_sealed($gateway, $secure);
 
 	$by_target = array();
 
@@ -978,8 +1153,18 @@ function stream_gnmi_gateway_config(array $gateway, bool $secure = false): ?arra
 			$state = 'disabled';
 		}
 
-		$credentials = stream_gnmi_target_credentials($t, $profiles);
-		$readable    = !$sealed && $credentials['password'] !== null;
+		$credentials = array('username' => '', 'password' => '', 'sealed' => '');
+		$password    = '';
+
+		if ($state == 'active') {
+			$credentials = stream_gnmi_target_credentials($t, $profiles);
+			$password    = $credentials['password'] === null ? $credentials['sealed'] : (string) ($t['sealed_password'] ?? '');
+
+			// Saved before the gateway had a key
+			if ($password === '') {
+				$password = (string) stream_gnmi_seal((string) $credentials['password'], (string) ($gateway['public_key'] ?? ''));
+			}
+		}
 
 		$config[] = array(
 			'id'              => (int) $t['id'],
@@ -987,8 +1172,7 @@ function stream_gnmi_gateway_config(array $gateway, bool $secure = false): ?arra
 			'address'         => $t['address'],
 			'port'            => (int) $t['port'],
 			'username'        => $credentials['username'],
-			'password'        => $readable ? '' : ($credentials['password'] === null ? $credentials['sealed'] : (string) ($t['sealed_password'] ?? '')),
-			'secret'          => $readable ? $credentials['password'] : '',
+			'password'        => $password,
 			'tls'             => $t['tls'],
 			'tls_server_name' => $t['tls_server_name'],
 			'origin'          => $t['origin'],
@@ -1429,7 +1613,7 @@ function stream_gnmi_handle(string $op, array $receiver, int $api_key_id, string
 
 	switch ($op) {
 		case 'config':
-			$config = stream_gnmi_gateway_config($gateway, stream_gnmi_request_secure());
+			$config = stream_gnmi_gateway_config($gateway);
 
 			return $config === null ? array(503, array('error' => 'the configuration could not be read')) : array(200, $config);
 		case 'status':

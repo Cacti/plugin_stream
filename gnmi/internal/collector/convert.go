@@ -36,6 +36,55 @@ import (
 	"github.com/Cacti/plugin_stream/gnmi/internal/metric"
 )
 
+// Limits on what one notification becomes.  A metric repeats the keys of the
+// lists it is nested in, so a small message could otherwise grow without
+// bound.  OpenConfig paths are at most about 20 elements deep, and a metric's
+// tags a few hundred bytes; a message of gRPC's default limit of 4 MiB holding
+// ordinary data stays well within the total.
+const (
+	// maxDepth is the most path elements and JSON levels a value may be under.
+	maxDepth = 32
+	// maxTagBytes is the most the tags of one metric may hold.
+	maxTagBytes = 16 << 10
+	// maxNotificationBytes is the most the names and tags of all metrics of one notification may hold, and, apart from
+	// that, the paths of its updates with the prefix each of them repeats.
+	maxNotificationBytes = 64 << 20
+
+	// What a metric, a tag and a field take beside their text, roughly
+	metricOverhead = 512
+	tagOverhead    = 32
+	fieldOverhead  = 16
+)
+
+// budget counts what the metrics of one notification hold, and what was left
+// out as it would exceed the limits.
+type budget struct {
+	used    int
+	dropped uint64
+}
+
+// take counts n more bytes, or a dropped value when they exceed the limit.
+func (b *budget) take(n int) bool {
+	if n > maxNotificationBytes-b.used {
+		b.dropped++
+
+		return false
+	}
+
+	b.used += n
+
+	return true
+}
+
+// member names a member of a container, whose name starts with prefix.
+func (b *budget) member(prefix, name string) (string, bool) {
+	if !b.take(len(prefix) + len(name) + fieldOverhead) {
+		return "", false
+	}
+
+	return prefix + normalize(name), true
+}
+
 // subscription is a class and the element names and keys of its path,
 // which the paths of updates are matched against.  A key of "*", as in
 // interface[name=*], matches any value.
@@ -54,8 +103,15 @@ type subscription struct {
 // every path key is a tag, with the device name in source and the
 // subscription path in path.
 type Converter struct {
-	source string
-	subs   []subscription
+	source  string
+	subs    []subscription
+	dropped uint64
+}
+
+// Dropped is how many updates, list entries and values the last Convert left
+// out, as they exceeded the limits on one notification.
+func (c *Converter) Dropped() uint64 {
+	return c.dropped
 }
 
 // NewConverter builds a converter for a device's subscriptions.
@@ -150,12 +206,31 @@ func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric 
 		ts = n.GetTimestamp() / int64(time.Second)
 	}
 
+	b, paths := &budget{}, &budget{}
+	defer func() { c.dropped = b.dropped + paths.dropped }()
+
 	prefix := n.GetPrefix().GetElem()
+	prefixBytes := pathBytes(prefix)
 	grouped := map[string]*metric.Metric{}
 	var order []string
 
 	for _, u := range n.GetUpdate() {
-		elems := append(append([]*gpb.PathElem{}, prefix...), u.GetPath().GetElem()...)
+		path := u.GetPath().GetElem()
+
+		size := prefixBytes + pathBytes(path)
+
+		if len(prefix)+len(path) > maxDepth || size > maxTagBytes {
+			b.dropped++
+
+			continue
+		}
+
+		// Reading an update costs its whole path, also when it adds only a field to a metric
+		if !paths.take(size) {
+			continue
+		}
+
+		elems := append(append([]*gpb.PathElem{}, prefix...), path...)
 		names := elemNames(elems)
 
 		sub, ok := c.match(names, elems)
@@ -201,16 +276,20 @@ func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric 
 			field = normalize(names[len(names)-1])
 		}
 
+		if !b.take(len(field) + fieldOverhead) {
+			continue
+		}
+
 		fields := map[string]interface{}{}
 		var entries []listEntry
 
-		addValue(fields, field, prefix, u.GetVal(), tags, &entries)
+		addValue(fields, field, prefix, u.GetVal(), tags, &entries, b, len(elems))
 		delete(fields, "")
 
 		// The entries of a list sent as JSON are metrics of their own, tagged by their keys
 		groups := append([]listEntry{{tags: tags, fields: fields}}, entries...)
 
-		for _, g := range groups {
+		for i, g := range groups {
 			if len(g.fields) == 0 {
 				continue
 			}
@@ -219,6 +298,11 @@ func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric 
 			m, ok := grouped[key]
 
 			if !ok {
+				// The entries of lists were counted as they were read
+				if i == 0 && !b.take(metricOverhead+tagBytes(g.tags)) {
+					continue
+				}
+
 				m = &metric.Metric{Name: sub.class, Tags: g.tags, Fields: map[string]interface{}{}, Timestamp: ts}
 				grouped[key] = m
 				order = append(order, key)
@@ -236,6 +320,28 @@ func (c *Converter) Convert(n *gpb.Notification, now time.Time) []metric.Metric 
 	}
 
 	return out
+}
+
+// pathBytes is what the names and keys of path elements hold.
+func pathBytes(elems []*gpb.PathElem) int {
+	n := 0
+
+	for _, e := range elems {
+		n += len(e.GetName()) + tagBytes(e.GetKey())
+	}
+
+	return n
+}
+
+// tagBytes is what tags hold.
+func tagBytes(tags map[string]string) int {
+	n := 0
+
+	for k, v := range tags {
+		n += len(k) + len(v) + tagOverhead
+	}
+
+	return n
 }
 
 // groupKey identifies a metric by its class and tags.
@@ -265,8 +371,9 @@ type listEntry struct {
 }
 
 // addValue stores a typed value under a field, decoding JSON values into
-// one field per leaf, and the entries of JSON lists into entries.
-func addValue(fields map[string]interface{}, field, prefix string, v *gpb.TypedValue, tags map[string]string, entries *[]listEntry) {
+// one field per leaf, and the entries of JSON lists into entries.  depth is
+// the number of path elements above the value.
+func addValue(fields map[string]interface{}, field, prefix string, v *gpb.TypedValue, tags map[string]string, entries *[]listEntry, b *budget, depth int) {
 	switch val := v.GetValue().(type) {
 	case *gpb.TypedValue_IntVal:
 		fields[field] = val.IntVal
@@ -289,9 +396,9 @@ func addValue(fields map[string]interface{}, field, prefix string, v *gpb.TypedV
 	case *gpb.TypedValue_AsciiVal:
 		fields[field] = val.AsciiVal
 	case *gpb.TypedValue_JsonIetfVal:
-		addJSON(fields, field, prefix, val.JsonIetfVal, tags, entries)
+		addJSON(fields, field, prefix, val.JsonIetfVal, tags, entries, b, depth)
 	case *gpb.TypedValue_JsonVal:
-		addJSON(fields, field, prefix, val.JsonVal, tags, entries)
+		addJSON(fields, field, prefix, val.JsonVal, tags, entries, b, depth)
 	}
 }
 
@@ -304,7 +411,7 @@ func addFloat(fields map[string]interface{}, field string, f float64) {
 
 // addJSON decodes a JSON value and stores its leaves: a container's members
 // under prefix, a single value under field.
-func addJSON(fields map[string]interface{}, field, prefix string, raw []byte, tags map[string]string, entries *[]listEntry) {
+func addJSON(fields map[string]interface{}, field, prefix string, raw []byte, tags map[string]string, entries *[]listEntry, b *budget, depth int) {
 	var decoded interface{}
 
 	dec := json.NewDecoder(strings.NewReader(string(raw)))
@@ -315,27 +422,35 @@ func addJSON(fields map[string]interface{}, field, prefix string, raw []byte, ta
 	}
 
 	if _, container := decoded.(map[string]interface{}); container {
-		flatten(fields, prefix, decoded, tags, entries)
+		flatten(fields, prefix, decoded, tags, entries, b, depth)
 	} else {
-		flatten(fields, field, decoded, tags, entries)
+		flatten(fields, field, decoded, tags, entries, b, depth)
 	}
 }
 
 // flatten stores the leaves of a decoded JSON value, a container's members
 // under their relative path.  Each entry of a list becomes an entry of its
 // own: its scalar members, which in OpenConfig are the list's keys, are its
-// tags, and the leaves of its containers its fields.
-func flatten(fields map[string]interface{}, field string, v interface{}, tags map[string]string, entries *[]listEntry) {
+// tags, and the leaves of its containers its fields.  What exceeds the limits
+// on a notification is left out and counted in b.
+func flatten(fields map[string]interface{}, field string, v interface{}, tags map[string]string, entries *[]listEntry, b *budget, depth int) {
+	if depth > maxDepth {
+		b.dropped++
+
+		return
+	}
+
 	switch val := v.(type) {
 	case map[string]interface{}:
+		prefix := ""
+		if field != "" {
+			prefix = field + "/"
+		}
+
 		for k, child := range val {
-			name := normalize(k)
-
-			if field != "" {
-				name = field + "/" + name
+			if name, ok := b.member(prefix, k); ok {
+				flatten(fields, name, child, tags, entries, b, depth+1)
 			}
-
-			flatten(fields, name, child, tags, entries)
 		}
 	case []interface{}:
 		list := field
@@ -343,15 +458,12 @@ func flatten(fields map[string]interface{}, field string, v interface{}, tags ma
 			list = list[i+1:]
 		}
 
+		outerBytes := tagBytes(tags)
+
 		for _, item := range val {
 			entry, ok := item.(map[string]interface{})
 			if !ok {
 				continue
-			}
-
-			entryTags := make(map[string]string, len(tags)+len(entry))
-			for k, t := range tags {
-				entryTags[k] = t
 			}
 
 			keys := make([]string, 0, len(entry))
@@ -372,6 +484,30 @@ func flatten(fields map[string]interface{}, field string, v interface{}, tags ma
 				}
 			}
 
+			size := outerBytes
+
+			for _, k := range keys {
+				s, scalar := scalarText(entry[k])
+				if _, text := entry[k].(string); scalar && (nested || text) {
+					size += len(list) + 1 + len(k) + len(s) + tagOverhead
+				}
+			}
+
+			if size > maxTagBytes {
+				b.dropped++
+
+				continue
+			}
+
+			if !b.take(metricOverhead + size) {
+				continue
+			}
+
+			entryTags := make(map[string]string, len(tags)+len(entry))
+			for k, t := range tags {
+				entryTags[k] = t
+			}
+
 			entryFields := map[string]interface{}{}
 
 			for _, k := range keys {
@@ -381,7 +517,9 @@ func flatten(fields map[string]interface{}, field string, v interface{}, tags ma
 				}
 
 				if _, text := entry[k].(string); !nested && !text {
-					flatten(entryFields, field+"/"+normalize(k), entry[k], entryTags, entries)
+					if name, ok := b.member(field+"/", k); ok {
+						flatten(entryFields, name, entry[k], entryTags, entries, b, depth+1)
+					}
 
 					continue
 				}
@@ -398,7 +536,9 @@ func flatten(fields map[string]interface{}, field string, v interface{}, tags ma
 
 			for _, k := range keys {
 				if _, scalar := scalarText(entry[k]); !scalar {
-					flatten(entryFields, field+"/"+normalize(k), entry[k], entryTags, entries)
+					if name, ok := b.member(field+"/", k); ok {
+						flatten(entryFields, name, entry[k], entryTags, entries, b, depth+1)
+					}
 				}
 			}
 

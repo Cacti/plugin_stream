@@ -30,7 +30,7 @@ require_once(__DIR__ . '/sql.php');
  * request still running the previous version's schema code from PHP's
  * opcode cache cannot record the new version as upgraded.
  */
-const STREAM_DATABASE_VERSION = '1.9';
+const STREAM_DATABASE_VERSION = '1.10';
 
 /**
  * Returns a copy of a table definition with its array primary key
@@ -1085,6 +1085,14 @@ function stream_default_device_rule() {
  * @return void
  */
 function stream_setup_gnmi_tables(): void {
+	// Read first, as creating the table below brings an existing one in line on newer Cacti
+	$enabled = db_fetch_cell_prepared('SELECT COLUMN_DEFAULT
+		FROM information_schema.COLUMNS
+		WHERE TABLE_SCHEMA = DATABASE()
+		AND TABLE_NAME = ?
+		AND COLUMN_NAME = ?',
+		array('stream_gnmi_gateways', 'enabled'));
+
 	$data = array();
 	$data['columns'][] = array('name' => 'id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'auto_increment' => true);
 	$data['columns'][] = array('name' => 'uuid', 'type' => 'char(36)', 'NULL' => false, 'default' => '');
@@ -1097,7 +1105,7 @@ function stream_setup_gnmi_tables(): void {
 	$data['columns'][] = array('name' => 'previous_api_key_id', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
 	$data['columns'][] = array('name' => 'previous_key_expires', 'type' => 'timestamp', 'NULL' => true);
 	$data['columns'][] = array('name' => 'public_key', 'type' => 'text', 'NULL' => true);
-	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => 'on');
+	$data['columns'][] = array('name' => 'enabled', 'type' => 'char(2)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'notes', 'type' => 'varchar(255)', 'NULL' => false, 'default' => '');
 	$data['columns'][] = array('name' => 'tags', 'type' => 'text', 'NULL' => true);
 	$data['columns'][] = array('name' => 'backlog', 'unsigned' => true, 'type' => 'int(10)', 'NULL' => false, 'default' => '0');
@@ -1198,6 +1206,18 @@ function stream_setup_gnmi_tables(): void {
 				api_plugin_db_add_column('stream', $table, $column);
 			}
 		}
+	}
+
+	// A gateway that registers itself through the database waits for an administrator to Enable it, and those version
+	// 1.9 let in Enabled do too, unless an administrator gave them a device; MariaDB quotes the default
+	if (trim((string) $enabled, "'") === 'on') {
+		db_execute("ALTER TABLE stream_gnmi_gateways ALTER COLUMN enabled SET DEFAULT ''");
+
+		db_execute("UPDATE stream_gnmi_gateways
+			SET enabled = ''
+			WHERE registration = 'database'
+			AND api_key_id = 0
+			AND id NOT IN (SELECT gateway_id FROM stream_gnmi_targets)");
 	}
 
 	stream_nullable_timestamps(array(

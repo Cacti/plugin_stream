@@ -31,7 +31,7 @@ require_once(__DIR__ . '/includes/notifications.php');
  * of the previous version from PHP's opcode cache, or from a copy still in
  * progress, cannot record the new version as upgraded.
  */
-const STREAM_SETUP_VERSION = '1.9';
+const STREAM_SETUP_VERSION = '1.10';
 
 /**
  * The plugin's web pages, which make up its realm.  Each of them, besides
@@ -722,12 +722,6 @@ function stream_config_settings() {
 			'method' => 'checkbox',
 			'friendly_name' => __('Let gNMI Gateways Register Themselves', 'stream'),
 			'description' => __('Let a gNMI Gateway register with any Data Streams API Key, not only one Cacti created for it on Metric Gateways > Gateways.  It waits Disabled until an administrator Enables it.', 'stream'),
-			'default' => ''
-		),
-		'stream_gnmi_seal_passwords' => array(
-			'method' => 'checkbox',
-			'friendly_name' => __('Seal gNMI Gateway Device Passwords', 'stream'),
-			'description' => __('Give gNMI Gateways their devices\' passwords sealed to each gateway\'s own key even over HTTPS.  Cacti keeps every password encrypted and seals it again whenever a gateway\'s key changes, so none has to be entered again.  Gateways asking over plain HTTP, or reading the Cacti database, always get sealed passwords.', 'stream'),
 			'default' => ''
 		),
 		'stream_class_default' => array(

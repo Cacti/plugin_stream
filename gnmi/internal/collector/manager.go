@@ -82,7 +82,14 @@ type session struct {
 	mu       sync.Mutex
 	stream   gpb.GNMI_SubscribeClient
 	stopping atomic.Bool
+
+	// Values left out since dropLogged, when they were last logged; only run uses them
+	dropped    uint64
+	dropLogged time.Time
 }
+
+// dropLogInterval is the least time between logging dropped values of a device.
+const dropLogInterval = time.Minute
 
 // NewManager creates a manager that sends the metrics it receives to out.
 func NewManager(out chan<- metric.Metric, opts Options) *Manager {
@@ -459,6 +466,7 @@ func (m *Manager) subscribe(ctx context.Context, s *session) (bool, error) {
 		switch r := resp.GetResponse().(type) {
 		case *gpb.SubscribeResponse_Update:
 			metrics := conv.Convert(r.Update, time.Now())
+			m.reportDropped(s, conv.Dropped(), time.Now())
 			streamed = true
 
 			m.setStatus(t.ID, func(st *Status) {
@@ -482,6 +490,20 @@ func (m *Manager) subscribe(ctx context.Context, s *session) (bool, error) {
 			})
 		}
 	}
+}
+
+// reportDropped logs what the converter left out of a device's notifications,
+// once in dropLogInterval at most.
+func (m *Manager) reportDropped(s *session, dropped uint64, now time.Time) {
+	s.dropped += dropped
+
+	if s.dropped == 0 || now.Sub(s.dropLogged) < dropLogInterval {
+		return
+	}
+
+	m.opts.Logger.Warn("dropped values nested too deep or too large for one notification", "device", s.target.Name, "dropped", s.dropped)
+
+	s.dropped, s.dropLogged = 0, now
 }
 
 func truncate(s string, n int) string {

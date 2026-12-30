@@ -32,6 +32,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"time"
 
 	"github.com/Cacti/plugin_stream/gnmi/internal/collector"
 )
@@ -40,13 +41,15 @@ import (
 // knows it, such as after an administrator deleted it.
 var ErrUnregistered = errors.New("the gateway is not registered with Cacti")
 
-// Registration is what a gateway tells Cacti about itself.
+// Registration is what a gateway tells Cacti about itself.  Proof is
+// identity.Proof(), which only stream.php asks for.
 type Registration struct {
 	UUID      string `json:"uuid"`
 	Name      string `json:"name"`
 	Hostname  string `json:"hostname"`
 	Version   string `json:"version"`
 	PublicKey string `json:"public_key"`
+	Proof     string `json:"proof"`
 }
 
 // Registered is Cacti's answer to a registration.
@@ -85,7 +88,17 @@ type Plane interface {
 	Status(ctx context.Context, s StatusReport) error
 }
 
-// Fallback uses its first plane, and the second when the first fails.
+// answered tells whether an error is Cacti's answer, such as a refusal,
+// rather than a sign that a plane cannot be reached.  Asking another plane
+// would overrule it.  A 5xx comes from a server or proxy that fails.
+func answered(err error) bool {
+	var se *StatusError
+
+	return errors.Is(err, ErrUnregistered) || (errors.As(err, &se) && se.Code >= 400 && se.Code < 500)
+}
+
+// Fallback uses its first plane, and the next while the first cannot be
+// reached.  A plane's refusal is believed.
 type Fallback struct {
 	Planes []Plane
 	Logger *slog.Logger
@@ -114,7 +127,7 @@ func (f *Fallback) logger() *slog.Logger {
 	return slog.Default()
 }
 
-// Register registers through the first plane that answers.
+// Register registers through the first plane that can be reached.
 func (f *Fallback) Register(ctx context.Context, r Registration) (Registered, error) {
 	var err error
 
@@ -125,14 +138,22 @@ func (f *Fallback) Register(ctx context.Context, r Registration) (Registered, er
 			return res, nil
 		}
 
-		f.logger().Warn("registration failed", "via", p.Name(), "error", err)
+		via := p.Name()
+		if first, ok := p.(*RegisterFirst); ok && answered(err) {
+			via = first.API.Name()
+		}
+
+		f.logger().Warn("registration failed", "via", via, "error", err)
+
+		if answered(err) {
+			break
+		}
 	}
 
 	return Registered{}, err
 }
 
-// Config reads the configuration through the first plane that answers.  A
-// plane that says the gateway is unknown is believed.
+// Config reads the configuration through the first plane that can be reached.
 func (f *Fallback) Config(ctx context.Context) (Config, error) {
 	var err error
 
@@ -144,12 +165,16 @@ func (f *Fallback) Config(ctx context.Context) (Config, error) {
 		}
 
 		f.logger().Warn("reading the configuration failed", "via", p.Name(), "error", err)
+
+		if answered(err) {
+			break
+		}
 	}
 
 	return Config{}, err
 }
 
-// Status reports through the first plane that answers.
+// Status reports through the first plane that can be reached.
 func (f *Fallback) Status(ctx context.Context, s StatusReport) error {
 	var err error
 
@@ -159,7 +184,99 @@ func (f *Fallback) Status(ctx context.Context, s StatusReport) error {
 		}
 
 		f.logger().Warn("reporting status failed", "via", p.Name(), "error", err)
+
+		if answered(err) {
+			break
+		}
 	}
 
 	return err
+}
+
+// A registration stream.php could not be reached for is tried again after
+// registerWait, then after twice the last wait, up to registerWaitMost.
+const (
+	registerWait     = 30 * time.Second
+	registerWaitMost = 5 * time.Minute
+)
+
+// RegisterFirst is a plane for a gateway that reads its configuration from
+// the database.  Its metrics still go to stream.php, which takes an API Key
+// for a gateway only when it registers there, so it registers there first.
+// One goroutine uses it.
+type RegisterFirst struct {
+	Plane
+	API    Plane
+	Logger *slog.Logger
+
+	// The registration to make once stream.php can be reached, and when to try; a zero next is none
+	owed Registration
+	wait time.Duration
+	next time.Time
+}
+
+func (r *RegisterFirst) logger() *slog.Logger {
+	if r.Logger != nil {
+		return r.Logger
+	}
+
+	return slog.Default()
+}
+
+// later has the registration tried again after wait.
+func (r *RegisterFirst) later(wait time.Duration, err error) {
+	r.wait = min(wait, registerWaitMost)
+	r.next = time.Now().Add(r.wait)
+
+	r.logger().Warn("registration failed", "via", r.API.Name(), "error", err, "retry_after", r.wait)
+}
+
+// Register registers through stream.php, then through the database.  A
+// refusal is believed; while stream.php cannot be reached, the gateway uses
+// the database, and Config tries stream.php again.
+func (r *RegisterFirst) Register(ctx context.Context, reg Registration) (Registered, error) {
+	r.next = time.Time{}
+
+	if _, err := r.API.Register(ctx, reg); err != nil {
+		if answered(err) {
+			return Registered{}, err
+		}
+
+		r.owed = reg
+		r.later(registerWait, err)
+	}
+
+	return r.Plane.Register(ctx, reg)
+}
+
+// Config reads the configuration from the database, after making the
+// registration stream.php could not be reached for.  Refused, the gateway is
+// told to register, which reports why.
+func (r *RegisterFirst) Config(ctx context.Context) (Config, error) {
+	if r.next.IsZero() || time.Now().Before(r.next) {
+		return r.Plane.Config(ctx)
+	}
+
+	_, err := r.API.Register(ctx, r.owed)
+
+	switch {
+	case err == nil:
+		r.next = time.Time{}
+
+		// stream.php may have given the gateway the row its API Key belongs to
+		res, err := r.Plane.Register(ctx, r.owed)
+		if err != nil {
+			return Config{}, err
+		}
+
+		r.logger().Info("registered with Cacti", "via", r.API.Name(), "gateway_id", res.GatewayID, "name", res.Name, "enabled", res.Enabled)
+	case answered(err):
+		r.next = time.Time{}
+
+		return Config{}, ErrUnregistered
+	default:
+		r.later(2*r.wait, err)
+	}
+
+	return r.Plane.Config(ctx)
 }

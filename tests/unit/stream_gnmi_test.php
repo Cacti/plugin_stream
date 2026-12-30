@@ -55,6 +55,13 @@ function stream_gnmi_test_writes(string $pattern): array {
 	})));
 }
 
+/** The proof a gateway sends that it holds the private key of its public key. */
+function stream_gnmi_test_proof($private, string $token, string $uuid = STREAM_GNMI_TEST_UUID): string {
+	openssl_sign($uuid . "\nsha256:" . hash('sha256', $token), $signature, $private, OPENSSL_ALGO_SHA256);
+
+	return base64_encode($signature);
+}
+
 const STREAM_GNMI_TEST_UUID = '0b0c3d4e-1111-4222-8333-444455556666';
 
 
@@ -125,10 +132,14 @@ it('authorizes a gateway only by a Data Streams API Key, never by a receiver\'s 
 
 /**
  * Routes the gateway reads by API Key and by UUID to two lists of answers.
+ * The read by API Key has the database compute online.
  */
 function stream_gnmi_test_gateway_routes(array &$by_key, array &$by_uuid): void {
 	$GLOBALS['__test_db_routes'] = array(
-		array('/FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR/', function () use (&$by_key) {
+		array('/SELECT hash\s+FROM stream_api_keys\s+WHERE id = \?/', function ($sql, $params) {
+			return 'sha256:' . hash('sha256', 'token' . $params[0]);
+		}),
+		array('/last_seen >= NOW\(\) - INTERVAL \d+ SECOND\) AS online\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR/', function () use (&$by_key) {
 			return array_shift($by_key) ?? array();
 		}),
 		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function () use (&$by_uuid) {
@@ -158,7 +169,7 @@ it('lets the API Key a gateway was added with register it, also when rebuilt wit
 
 	// Rebuilt with a new key pair while the old one is offline: the devices' passwords are sealed to the new key
 	stream_test_reset_db();
-	$by_key  = array(array('registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00', 'public_key' => $other) + $saved);
+	$by_key  = array(array('uuid' => '11111111-2222-4333-8444-555555555555', 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00', 'public_key' => $other) + $saved);
 	$by_uuid = array(array(), $saved);
 	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
 
@@ -174,7 +185,7 @@ it('lets the API Key a gateway was added with register it, also when rebuilt wit
 
 	// Two running gateways sharing one key would take the row from each other
 	stream_test_reset_db();
-	$by_key  = array(array('uuid' => '11111111-2222-4333-8444-555555555555', 'registered' => date('Y-m-d H:i:s'), 'last_seen' => date('Y-m-d H:i:s')) + $saved);
+	$by_key  = array(array('uuid' => '11111111-2222-4333-8444-555555555555', 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00', 'online' => '1') + $saved);
 	$by_uuid = array(array());
 	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
 
@@ -210,6 +221,219 @@ it('lets the API Key a gateway was added with register it, also when rebuilt wit
 
 	expect(stream_gnmi_register(array('uuid' => 'x') + $payload, 4, '')['status'])->toBe(400)
 		->and(stream_gnmi_register(array('public_key' => 'junk') + $payload, 4, '')['status'])->toBe(400);
+});
+
+it('refuses another public key for a registered gateway UUID, and logs it without the key', function () {
+	list(, $public) = stream_gnmi_test_key();
+	list(, $other)  = stream_gnmi_test_key();
+
+	$row     = array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'Edge One', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => $public, 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00');
+	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'hostname' => 'edgehost', 'public_key' => $other);
+
+	$GLOBALS['__test_cacti_log'] = array();
+
+	$by_key  = array($row);
+	$by_uuid = array($row, $row);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	$result = stream_gnmi_register($payload, 4, '192.0.2.10');
+	$log    = implode("\n", $GLOBALS['__test_cacti_log']);
+
+	expect($result['status'])->toBe(409)
+		->and($result['error'])->toContain('another public key')
+		->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array())
+		->and($log)->toContain('Edge One')->toContain('192.0.2.10')->toContain('another public key')->not->toContain('BEGIN PUBLIC KEY');
+
+	// One registered through the database is not bound to an API Key by a request with another public key
+	$by_key  = array();
+	$by_uuid = array(array('api_key_id' => 0) + $row);
+
+	expect(stream_gnmi_register($payload, 9, '192.0.2.10')['status'])->toBe(409)
+		->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array());
+
+	// The same key pair registers again, as after a restart, whatever its line endings
+	$by_key  = array($row);
+	$by_uuid = array($row, $row);
+
+	expect(stream_gnmi_register(array('public_key' => str_replace("\n", "\r\n", $public)) + $payload, 4, '192.0.2.10')['status'])->toBe(200);
+});
+
+it('logs a rebuilt gateway that takes the place of the one its API Key belongs to', function () {
+	list(, $public) = stream_gnmi_test_key();
+	list(, $other)  = stream_gnmi_test_key();
+
+	$old     = array('id' => 3, 'uuid' => '11111111-2222-4333-8444-555555555555', 'name' => 'Edge One', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => $other, 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00');
+	$saved   = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public) + $old;
+	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public);
+
+	$GLOBALS['__test_cacti_log'] = array();
+
+	$by_key  = array($old);
+	$by_uuid = array(array(), $saved);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(200)
+		->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('Edge One')->toContain(STREAM_GNMI_TEST_UUID)->toContain($old['uuid'])->toContain('192.0.2.10')->not->toContain('BEGIN PUBLIC KEY');
+
+	// The first registration of a gateway added in Cacti replaces none
+	$GLOBALS['__test_cacti_log'] = array();
+
+	$by_key  = array(array('registered' => null, 'last_seen' => null, 'public_key' => null) + $old);
+	$by_uuid = array(array(), $saved);
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(200)
+		->and($GLOBALS['__test_cacti_log'])->toBe(array());
+});
+
+it('takes an API Key for a gateway registered through the database only when it registers with its key pair', function () {
+	list($private, $public) = stream_gnmi_test_key();
+
+	$row = array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge', 'enabled' => 'on', 'api_key_id' => 0, 'public_key' => $public, 'registration' => 'database');
+
+	$GLOBALS['__test_cacti_log'] = array();
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function () use (&$row) {
+			return $row;
+		}),
+	);
+
+	$receiver = array('id' => 1, 'provider_id' => 1);
+
+	foreach (array('config', 'status', 'metrics') as $op) {
+		// "unregistered" has the gateway register, and keep its batches meanwhile
+		expect(stream_gnmi_handle($op, $receiver, 9, STREAM_GNMI_TEST_UUID, '{}', '192.0.2.1'))->toBe(array(404, array('error' => 'unregistered')));
+	}
+
+	expect(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array())
+		->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('edge')->toContain('Rotate Key')->toContain('192.0.2.1');
+
+	// Without a public key there is nothing to know the gateway by
+	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'hostname' => 'edgehost', 'public_key' => $public);
+	$row     = array('public_key' => null) + $row;
+
+	expect(stream_gnmi_register($payload, 9, '192.0.2.10')['status'])->toBe(409)
+		->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array());
+
+	// Nor does the public key, which others may read, without proof of the private key, for this API Key and UUID
+	list($foreign) = stream_gnmi_test_key();
+
+	foreach (array(null, '', 'junk', array('x'), stream_gnmi_test_proof($foreign, 'token9'), stream_gnmi_test_proof($private, 'token8'), stream_gnmi_test_proof($private, 'token9', '11111111-2222-4333-8444-555555555555')) as $proof) {
+		$by_key  = array();
+		$by_uuid = array(array('public_key' => $public) + $row);
+		stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+		$result = stream_gnmi_register(array('proof' => $proof) + $payload, 9, '192.0.2.10');
+
+		expect($result['status'])->toBe(403)
+			->and($result['error'])->toContain('Rotate Key')
+			->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array());
+	}
+
+	$payload['proof'] = stream_gnmi_test_proof($private, 'token9');
+
+	$by_key  = array();
+	$by_uuid = array(array('public_key' => $public) + $row, array('public_key' => $public, 'api_key_id' => 9) + $row);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	expect(stream_gnmi_register($payload, 9, '192.0.2.10')['status'])->toBe(200)
+		->and(stream_gnmi_test_writes('/SET api_key_id = \?, hostname[\s\S]*AND api_key_id = 0/'))->toBe(array(array(9, 'edgehost', '192.0.2.10', '', 3)));
+});
+
+it('takes only a verified signature as proof, not an error in verifying it', function () {
+	$key    = openssl_pkey_new(array('curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC));
+	$public = openssl_pkey_get_details($key)['key'];
+
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT hash\s+FROM stream_api_keys/', 'sha256:' . hash('sha256', 'token4')));
+
+	expect(openssl_verify('text', 'junk', $public, OPENSSL_ALGO_SHA256))->toBe(-1)
+		->and(stream_gnmi_key_proven(STREAM_GNMI_TEST_UUID, $public, base64_encode('junk'), 4))->toBeFalse();
+});
+
+it('joins the registration a gateway made through the database with the gateway its API Key belongs to', function () {
+	list($private, $public) = stream_gnmi_test_key();
+	list(, $other)  = stream_gnmi_test_key();
+
+	$added    = array('id' => 3, 'uuid' => '11111111-2222-4333-8444-555555555555', 'name' => 'Edge One', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => null, 'registered' => null, 'online' => '0');
+	$database = array('id' => 8, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge-1', 'enabled' => '', 'api_key_id' => 0, 'public_key' => $public, 'registered' => '2026-01-01 00:00:00', 'online' => '1');
+	$saved    = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public) + $added;
+	$payload  = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public, 'proof' => stream_gnmi_test_proof($private, 'token4'));
+
+	$by_key  = array($added);
+	$by_uuid = array($database, $saved);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(200)
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways\s+WHERE id = \?\s+AND api_key_id = 0/'))->toBe(array(array(8)))
+		->and(stream_gnmi_test_writes('/UPDATE stream_gnmi_targets\s+SET gateway_id = \?\s+WHERE gateway_id = \?/'))->toBe(array(array(3, 8)));
+
+	// All of it, or nothing
+	$steps = array_values(array_filter(array_map('trim', array_map('strval', array_column($GLOBALS['__test_db_calls'], 'sql'))), function ($sql) {
+		return preg_match('/^(START|COMMIT|ROLLBACK|DELETE|UPDATE)/', $sql);
+	}));
+
+	expect(array_map(function ($sql) {
+		return implode(' ', array_slice(preg_split('/\s+/', $sql) ?: array(), 0, 2));
+	}, $steps))->toBe(array('START TRANSACTION', 'DELETE FROM', 'UPDATE stream_gnmi_targets', 'UPDATE stream_gnmi_gateways', 'COMMIT'));
+
+	stream_test_reset_db();
+	$by_key  = array($added);
+	$by_uuid = array($database, $saved);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+	$GLOBALS['__test_db_affected_rows'] = 0;
+
+	expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(503)
+		->and(array_column($GLOBALS['__test_db_calls'], 'sql'))->toContain('ROLLBACK')->not->toContain('COMMIT')
+		->and(stream_gnmi_test_writes('/SET uuid = \?/'))->toBe(array());
+
+	unset($GLOBALS['__test_db_affected_rows']);
+
+	// Without proof of the private key, which version 1.9 does not send, only a gateway without devices is joined.  The
+	// statement that removes its row decides, so a device added since the registration began keeps its gateway
+	foreach (array(0 => 403, 1 => 200) as $deleted => $status) {
+		stream_test_reset_db();
+		$by_key  = array($added);
+		$by_uuid = array($database, $saved);
+		stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+		$GLOBALS['__test_db_affected_rows'] = $deleted;
+
+		expect(stream_gnmi_register(array('proof' => '') + $payload, 4, '192.0.2.10')['status'])->toBe($status)
+			->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways\s+WHERE id = \?\s+AND api_key_id = 0\s+AND NOT EXISTS \(SELECT 1 FROM stream_gnmi_targets WHERE gateway_id = \?\)/'))->toBe(array(array(8, 8)))
+			->and(stream_gnmi_test_writes('/UPDATE stream_gnmi_targets/'))->toBe(array())
+			->and(stream_gnmi_test_writes('/SET uuid = \?/'))->toHaveCount($deleted)
+			->and(array_column($GLOBALS['__test_db_calls'], 'sql'))->toContain($deleted ? 'COMMIT' : 'ROLLBACK');
+	}
+
+	unset($GLOBALS['__test_db_affected_rows']);
+
+	// Not with another public key, nor one that has an API Key of its own, nor while the key's gateway is Online
+	foreach (array(
+		array($added, array('public_key' => $other) + $database),
+		array($added, array('public_key' => null) + $database),
+		array($added, array('api_key_id' => 6) + $database),
+		array(array('registered' => '2026-01-01 00:00:00', 'online' => '1', 'public_key' => $other) + $added, $database),
+	) as $case) {
+		stream_test_reset_db();
+		$by_key  = array($case[0]);
+		$by_uuid = array($case[1], $case[1]);
+		stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+		expect(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(409)
+			->and(stream_gnmi_test_writes('/UPDATE|INSERT|DELETE/'))->toBe(array());
+	}
+});
+
+it('registers each of several gateways that version 1.9 gave one API Key as itself', function () {
+	list(, $public) = stream_gnmi_test_key();
+
+	$first  = array('id' => 3, 'uuid' => '11111111-2222-4333-8444-555555555555', 'name' => 'one', 'enabled' => 'on', 'api_key_id' => 4, 'public_key' => 'OTHER', 'registered' => '2026-01-01 00:00:00', 'online' => '1');
+	$second = array('id' => 5, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'two', 'public_key' => $public) + $first;
+
+	$by_key  = array($first);
+	$by_uuid = array($second, $second);
+	stream_gnmi_test_gateway_routes($by_key, $by_uuid);
+
+	expect(stream_gnmi_register(array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public), 4, '192.0.2.10')['gateway']['id'] ?? 0)->toBe(5)
+		->and(stream_gnmi_test_writes('/SET uuid = \?, public_key = \?/')[0][6] ?? 0)->toBe(5);
 });
 
 it('answers a gateway for its current API Key, and its previous one during the grace period after a rotation', function () {
@@ -261,7 +485,58 @@ it('rotates a gateway\'s API Key, keeping the previous one for the grace period,
 	unset($GLOBALS['__test_tables'], $GLOBALS['__test_columns'], $GLOBALS['__test_insert_id']);
 });
 
-it('keeps device passwords encrypted, and gives them readable only over HTTPS', function () {
+it('revokes a gateway\'s previous API Key at once when asked, leaving its current one', function () {
+	$row = array('id' => 3, 'previous_api_key_id' => 4);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = \?/', function ($sql, $params) use (&$row) {
+			return $params[0] == 3 ? (string) $row['previous_api_key_id'] : '';
+		}),
+	);
+
+	expect(stream_gnmi_gateway_revoke_previous_key(3))->toBeTrue()
+		->and(stream_gnmi_test_writes('/SET previous_api_key_id = 0, previous_key_expires = NULL/'))->toBe(array(array(3, 4)))
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe(array(array(4)));
+
+	stream_test_reset_db();
+
+	// Nothing to revoke: no previous key, or no such gateway
+	expect(stream_gnmi_gateway_revoke_previous_key(3))->toBeFalse()
+		->and(stream_gnmi_gateway_revoke_previous_key(9))->toBeFalse()
+		->and(stream_gnmi_test_writes('/UPDATE|DELETE/'))->toBe(array());
+});
+
+it('refuses a registration made with a gateway\'s previous API Key, which only keeps the running gateway working', function () {
+	list(, $public) = stream_gnmi_test_key();
+
+	$row = array('id' => 3, 'uuid' => STREAM_GNMI_TEST_UUID, 'name' => 'edge', 'enabled' => 'on', 'api_key_id' => 4, 'previous_api_key_id' => 2, 'previous_valid' => '1',
+		'public_key' => $public, 'registered' => '2026-01-01 00:00:00', 'last_seen' => '2026-01-01 00:00:00');
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR/', $row),
+		array('/FROM stream_gnmi_gateways\s+WHERE uuid = \?/', function ($sql, $params) use ($row) {
+			return $params[0] === $row['uuid'] ? $row : array();
+		}),
+	);
+
+	$payload = array('uuid' => STREAM_GNMI_TEST_UUID, 'public_key' => $public);
+
+	expect(stream_gnmi_register($payload, 2, '192.0.2.10')['status'])->toBe(403)
+		->and(stream_gnmi_register(array('uuid' => '11111111-2222-4333-8444-555555555555') + $payload, 2, '192.0.2.10')['status'])->toBe(403)
+		->and(stream_gnmi_test_writes('/UPDATE|INSERT/'))->toBe(array())
+		->and(stream_gnmi_register($payload, 4, '192.0.2.10')['status'])->toBe(200)
+		->and(stream_gnmi_request_gateway(STREAM_GNMI_TEST_UUID, 2, '192.0.2.10')['status'])->toBe(200);
+});
+
+it('revokes a previous API Key only on a POST, from a form of its own', function () {
+	$page = (string) file_get_contents(__DIR__ . '/../../stream_gnmi_gateways.php');
+
+	expect($page)->toMatch('/case \'rotate\':\s+case \'revoke\':[^}]+stream_request_is_post\(\)/')
+		->and($page)->toContain("form_start('stream_gnmi_gateways.php', 'stream_gnmi_revoke')")
+		->and($page)->toContain("name='action' value='revoke'");
+});
+
+it('keeps device passwords encrypted, and gives them only sealed to the gateway\'s key', function () {
 	$GLOBALS['__test_db_routes'] = array(
 		array('/SELECT value FROM settings WHERE name = \?/', base64_encode(str_repeat('k', 32))),
 	);
@@ -285,14 +560,76 @@ it('keeps device passwords encrypted, and gives them readable only over HTTPS', 
 			'credential_id' => 0, 'tls' => 'tls', 'tls_server_name' => '', 'origin' => '', 'encoding' => 'proto', 'mode' => 'sample', 'sample_interval' => 60, 'enabled' => 'on', 'desired_state' => 'active'),
 	));
 
-	$gateway = array('id' => 7, 'name' => 'edge', 'enabled' => 'on', 'registration' => 'api');
+	list($private, $public) = stream_gnmi_test_key();
 
-	$https = stream_gnmi_gateway_config($gateway, true)['targets'][0];
-	$http  = stream_gnmi_gateway_config($gateway, false)['targets'][0];
+	$gateway = array('id' => 7, 'name' => 'edge', 'enabled' => 'on', 'registration' => 'api', 'public_key' => $public);
+	$given   = function () use ($gateway) {
+		$config = stream_gnmi_gateway_config($gateway);
 
-	expect(array($https['secret'], $https['password']))->toBe(array('NokiaSrl1!', ''))
-		->and(array($http['secret'], $http['password']))->toBe(array('', 'rsa-oaep:copy'))
-		->and(stream_gnmi_gateway_config(array('registration' => 'database') + $gateway, true)['targets'][0]['secret'])->toBe('');
+		expect((string) json_encode($config))->not->toContain('NokiaSrl1!');
+
+		return $config['targets'][0]['password'];
+	};
+
+	// The same over HTTPS as over plain HTTP
+	$_SERVER['HTTPS'] = 'on';
+
+	expect($given())->toBe('rsa-oaep:copy');
+
+	unset($_SERVER['HTTPS']);
+
+	expect($given())->toBe('rsa-oaep:copy');
+
+	// A device without a sealed copy has one made
+	$GLOBALS['__test_db_routes'][1][1][0]['sealed_password'] = null;
+
+	openssl_private_decrypt((string) base64_decode(substr($given(), strlen('rsa-oaep:'))), $opened, $private, OPENSSL_PKCS1_OAEP_PADDING);
+
+	expect($opened)->toBe('NokiaSrl1!');
+});
+
+it('gives a device\'s credentials only while the device is to stream, and again once it is Enabled', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT value FROM settings WHERE name = \?/', base64_encode(str_repeat('k', 32))),
+	);
+
+	$device = array('id' => 1, 'name' => 'r1', 'address' => '192.0.2.7', 'port' => 57400, 'username' => 'admin', 'password' => stream_gnmi_encrypt('first'), 'sealed_password' => 'rsa-oaep:copy',
+		'credential_id' => 0, 'tls' => 'tls', 'tls_server_name' => '', 'origin' => '', 'encoding' => 'proto', 'mode' => 'sample', 'sample_interval' => 60, 'enabled' => 'on', 'desired_state' => 'active');
+
+	$GLOBALS['__test_db_routes'][] = array('/SELECT \*\s+FROM stream_gnmi_targets\s+WHERE gateway_id = \?/', function () use (&$device) {
+		return array($device);
+	});
+
+	$given = function (string $enabled) {
+		$target = stream_gnmi_gateway_config(array('id' => 7, 'name' => 'edge', 'enabled' => $enabled, 'registration' => 'api'))['targets'][0];
+
+		return array($target['state'], $target['username'], $target['password']);
+	};
+
+	expect($given('on'))->toBe(array('active', 'admin', 'rsa-oaep:copy'))
+		// A disabled gateway
+		->and($given(''))->toBe(array('disabled', '', ''));
+
+	// A disabled device, and one being Removed, also one sealed by an earlier version
+	$device['enabled'] = '';
+
+	expect($given('on'))->toBe(array('disabled', '', ''));
+
+	$device['password'] = 'rsa-oaep:old';
+
+	expect($given('on'))->toBe(array('disabled', '', ''));
+
+	$device['desired_state'] = 'remove';
+	$device['enabled']       = 'on';
+
+	expect($given('on'))->toBe(array('remove', '', ''));
+
+	// Put back, with a password changed while it was stopped
+	$device['desired_state']   = 'active';
+	$device['password']        = stream_gnmi_encrypt('second');
+	$device['sealed_password'] = 'rsa-oaep:copy2';
+
+	expect($given('on'))->toBe(array('active', 'admin', 'rsa-oaep:copy2'));
 });
 
 it('gives a gateway only its devices, stopped when it or they are disabled', function () {
@@ -479,11 +816,8 @@ it('has a device\'s gateway stop it before it is deleted, unless the gateway is 
 });
 
 it('tells Online gateways and draws statuses', function () {
-	$now = strtotime('2026-12-28 12:00:00');
-
-	expect(stream_gnmi_gateway_online(array('last_seen' => '2026-12-28 11:59:00'), $now))->toBeTrue()
-		->and(stream_gnmi_gateway_online(array('last_seen' => '2026-12-28 11:50:00'), $now))->toBeFalse()
-		->and(stream_gnmi_gateway_online(array('last_seen' => null), $now))->toBeFalse()
+	expect(stream_gnmi_gateway_online(array('online' => '1')))->toBeTrue()
+		->and(stream_gnmi_gateway_online(array('online' => '0')))->toBeFalse()
 		->and(stream_gnmi_status_class('streaming'))->toBe('deviceUp')
 		->and(stream_gnmi_status_class('error'))->toBe('deviceDown')
 		->and(stream_gnmi_status_class('removing'))->toBe('deviceRecovering')
@@ -502,9 +836,10 @@ it('looks up gNMI telemetry in the OpenConfig catalogue before Telegraf\'s, so i
 		->and(stream_telegraf_catalogue_class('cpu', array('host' => 'server1', 'cpu' => 'cpu-total')))->toBe(array('telegraf', 'cpu'));
 });
 
-it('takes Online from the database when the page computed it', function () {
+it('takes Online only from the database, whose time zone may not be PHP\'s', function () {
 	expect(stream_gnmi_gateway_online(array('online' => '1', 'last_seen' => '2000-01-01 00:00:00')))->toBeTrue()
 		->and(stream_gnmi_gateway_online(array('online' => '0', 'last_seen' => date('Y-m-d H:i:s'))))->toBeFalse()
+		->and(stream_gnmi_gateway_online(array('last_seen' => date('Y-m-d H:i:s'))))->toBeFalse()
 		->and(stream_gnmi_online_sql('x'))->toBe('(x.last_seen IS NOT NULL AND x.last_seen >= NOW() - INTERVAL ' . STREAM_GNMI_OFFLINE_AFTER . ' SECOND)');
 });
 it('stores gateway data under the gNMI Gateway provider, whose receiver needs no key of its own', function () {
@@ -646,7 +981,7 @@ it('tells which API Keys belong to gNMI Gateways, so the API Keys page leaves th
 
 	expect(stream_api_key_in_use(9, 'Telegraf HTTPS', $gateways))->toContain('Receivers')
 		->and(stream_api_key_in_use(3, '', $gateways))->toContain('uses it')
-		->and(stream_api_key_in_use(2, '', $gateways))->toContain('may still use it')
+		->and(stream_api_key_in_use(2, '', $gateways))->toContain('may still use it')->toContain('Revoke Previous Key')
 		->and(stream_api_key_in_use(2, '', $expired))->toBe('')
 		->and(stream_api_key_in_use(9, '', $gateways))->toBe('');
 

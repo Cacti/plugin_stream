@@ -85,7 +85,7 @@ jobs:
 
       - name: Create the scratch Cacti database
         run: |
-          mysql -h 127.0.0.1 -u root -pci-root -e "CREATE DATABASE gnmi_cacti; GRANT ALL ON gnmi_cacti.* TO 'gnmi'@'%';"
+          mysql -h 127.0.0.1 -u root -pci-root -e "CREATE DATABASE gnmi_cacti; GRANT ALL ON gnmi_cacti.* TO 'gnmi'@'%' WITH GRANT OPTION; GRANT CREATE USER ON *.* TO 'gnmi'@'%';"
 
       - name: Test
         env:

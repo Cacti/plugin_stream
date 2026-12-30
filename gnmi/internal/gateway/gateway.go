@@ -98,7 +98,7 @@ func Run(ctx context.Context, cfg config.Config, version string, log *slog.Logge
 
 	metrics := make(chan metric.Metric, 10000)
 
-	g.sender = sender.New(poster, g.local, sender.Options{
+	g.sender = sender.New(&metricsPoster{gateway: g, api: poster}, g.local, sender.Options{
 		BatchSize:     cfg.BatchSize,
 		FlushInterval: cfg.FlushInterval,
 		RetryInterval: cfg.RetryInterval,
@@ -234,6 +234,27 @@ func (g *Gateway) httpPlane() (*control.HTTP, error) {
 	}, nil
 }
 
+// metricsPoster posts the metrics, and has the gateway register again when
+// Cacti answers that it does not know it.  A gateway that reads its
+// configuration from the database would not learn that otherwise.
+type metricsPoster struct {
+	gateway *Gateway
+	api     *control.HTTP
+}
+
+// Post delivers a batch.
+func (p *metricsPoster) Post(ctx context.Context, body []byte) error {
+	err := p.api.Post(ctx, body)
+
+	if errors.Is(err, control.ErrUnregistered) {
+		p.gateway.mu.Lock()
+		p.gateway.registered = false
+		p.gateway.mu.Unlock()
+	}
+
+	return err
+}
+
 // planes orders the ways of talking to Cacti by CONTROL_MODE.
 func (g *Gateway) planes(api *control.HTTP) ([]control.Plane, error) {
 	var database control.Plane
@@ -252,7 +273,7 @@ func (g *Gateway) planes(api *control.HTTP) ([]control.Plane, error) {
 
 	switch {
 	case g.cfg.ControlMode == config.ModeDatabase:
-		return []control.Plane{database}, nil
+		return []control.Plane{&control.RegisterFirst{Plane: database, API: api, Logger: g.log}}, nil
 	case g.cfg.ControlMode == config.ModeAPI || database == nil:
 		return []control.Plane{api}, nil
 	}
@@ -337,12 +358,20 @@ func (g *Gateway) syncOnce(ctx context.Context) error {
 	g.mu.Unlock()
 
 	if !registered {
+		proof, err := g.ident.Proof(g.cfg.APIKey)
+		if err != nil {
+			g.failed("registration failed: " + err.Error())
+
+			return err
+		}
+
 		res, err := g.plane.Register(ctx, control.Registration{
 			UUID:      g.ident.UUID,
 			Name:      g.cfg.Name,
 			Hostname:  hostname(),
 			Version:   g.version,
 			PublicKey: g.ident.PublicPEM(),
+			Proof:     proof,
 		})
 		if err != nil {
 			g.failed("registration failed: " + err.Error())
@@ -377,7 +406,7 @@ func (g *Gateway) syncOnce(ctx context.Context) error {
 		return err
 	}
 
-	// A password Cacti sent readable over HTTPS is kept only sealed to this gateway's key
+	// Version 1.9 of the Stream plugin sends passwords readable over HTTPS; they are kept only sealed to this gateway's key
 	for i := range cfg.Targets {
 		if cfg.Targets[i].Secret == "" {
 			continue

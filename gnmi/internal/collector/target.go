@@ -60,7 +60,7 @@ type Target struct {
 	Port           int    `json:"port"`
 	Username       string `json:"username"`
 	SealedPassword string `json:"password"`
-	// Secret is the password as Cacti sends it over HTTPS; the gateway seals
+	// Secret is the password as Stream 1.9 sends it over HTTPS; the gateway seals
 	// it to its own key before keeping it, so it is never stored readable.
 	Secret         string  `json:"secret,omitempty"`
 	Password       string  `json:"-"`
