@@ -105,6 +105,10 @@ $GLOBALS['__test_debounced'] = array();
 $GLOBALS['__test_cacti_log'] = array();
 $GLOBALS['__test_db_routes'] = array(
 	array('/FROM stream_receivers AS sr\s+INNER JOIN stream_providers AS sp\s+ON sp.id = sr.provider_id\s+WHERE sp.provider = \?/', function ($sql, $params) use ($request) {
+		if (isset($GLOBALS['__test_fatal'])) {
+			stream_no_such_function();
+		}
+
 		return in_array($params[0], (array) $request['receiver'], true) ? array('id' => 501, 'provider_id' => 1, 'method' => 'http', 'auth_method' => 'token', 'token' => 'key') : array();
 	}),
 	array('/FROM stream_api_keys/', function ($sql, $params) {
@@ -119,8 +123,12 @@ $_GET    = $request['get'];
 
 ob_start();
 
-// stream.php ends each request with exit()
-register_shutdown_function(function () {
+function stream_test_outcome(): void {
+	// stream.php filters what is sent in a buffer of its own
+	while (ob_get_level() > 1) {
+		ob_end_flush();
+	}
+
 	$page   = (string) ob_get_clean();
 	$tables = array();
 	$error  = error_get_last();
@@ -138,8 +146,14 @@ register_shutdown_function(function () {
 		'log'    => $GLOBALS['__test_cacti_log'],
 		'keys'   => $GLOBALS['__test_debounced'],
 		'fatal'  => $error !== null && ($error['type'] & (E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR)) ? $error['message'] : '',
+		'text'   => substr($page, 0, 200),
 		'page'   => strpos($page, '<h1>Cacti Stream Receiver</h1>') !== false,
 	));
+}
+
+// stream.php ends each request with exit(); what it registers itself runs before the outcome is read
+register_shutdown_function(function () {
+	register_shutdown_function('stream_test_outcome');
 });
 
 stream_wrapper_unregister('php');

@@ -22,13 +22,32 @@
  +-------------------------------------------------------------------------+
 */
 
+// Until a request has its own answer it is 500.  When Cacti cannot start as its database is away it is 503, so a
+// sender keeps its data and waits.  What Cacti then prints is meant for its pages, so it is not sent
+$stream_started = false;
+
+http_response_code(500);
+
+register_shutdown_function(function () use (&$stream_started) {
+	$fatal = (error_get_last()['type'] ?? 0) & (E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR);
+
+	if (!$stream_started && !$fatal && !empty($GLOBALS['config']['DATABASE_ERROR'])) {
+		http_response_code(503);
+		header('Retry-After: 60');
+	}
+});
+
+ob_start(function ($output) use (&$stream_started) {
+	return $stream_started ? $output : 'Cacti is not available.';
+});
+
 require('./global.php');
 require_once('./includes/functions.php');
 
+$stream_started = true;
+
 // Without core Stream Device support nothing can be stored
 if (cacti_sizeof(stream_core_missing())) {
-	http_response_code(503);
-
 	stream_require_core_support('The Stream HTTP/HTTPS receiver');
 }
 
@@ -47,14 +66,14 @@ if ($gnmi_op !== '') {
 	header('Content-Type: application/json');
 
 	if (!$enabled) {
-		http_response_code(404);
+		stream_http_status(404);
 
 		exit(0);
 	}
 
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 		header('Allow: POST');
-		http_response_code(405);
+		stream_http_status(405);
 
 		exit(0);
 	}
@@ -67,7 +86,7 @@ if ($gnmi_op !== '') {
 			cacti_log("WARNING: A gNMI Gateway at $host connected, but the gNMI Gateway provider has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
 		}
 
-		http_response_code(404);
+		stream_http_status(404);
 		print json_encode(array('error' => 'no enabled gNMI Gateway HTTP/HTTPS receiver'));
 
 		exit(0);
@@ -81,13 +100,13 @@ if ($gnmi_op !== '') {
 		}
 
 		header('WWW-Authenticate: Bearer');
-		http_response_code(401);
+		stream_http_status(401);
 
 		exit(0);
 	}
 
 	if (!stream_address_allowed($host, (string) ($receiver['allowed_networks'] ?? ''))) {
-		http_response_code(403);
+		stream_http_status(403);
 
 		exit(0);
 	}
@@ -99,10 +118,12 @@ if ($gnmi_op !== '') {
 
 		list($status, $response) = stream_gnmi_handle($gnmi_op, $receiver, $api_key_id, (string) ($_SERVER['HTTP_X_GNMI_GATEWAY'] ?? ''), $body, $host);
 	} catch (LengthException $e) {
+		stream_http_too_large('gNMI Gateway', $receiver, $host);
+
 		list($status, $response) = array(413, array('error' => 'request too large'));
 	}
 
-	http_response_code($status);
+	stream_http_status($status);
 	print json_encode($response);
 
 	exit(0);
@@ -111,14 +132,14 @@ if ($gnmi_op !== '') {
 // Exporters can append /v1/metrics or set the complete metrics endpoint explicitly.
 if (($_SERVER['PATH_INFO'] ?? '') === '/v1/metrics' || get_nfilter_request_var('provider') === 'otlp') {
 	if (!$enabled) {
-		http_response_code(404);
+		stream_http_status(404);
 
 		exit(0);
 	}
 
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 		header('Allow: POST');
-		http_response_code(405);
+		stream_http_status(405);
 
 		exit(0);
 	}
@@ -133,7 +154,7 @@ if (($_SERVER['PATH_INFO'] ?? '') === '/v1/metrics' || get_nfilter_request_var('
 
 	if (strcasecmp($media, 'application/json') !== 0) {
 		stream_otlp_record($receiver['id'], 415);
-		http_response_code(415);
+		stream_http_status(415);
 		print json_encode(array('code' => 3, 'message' => 'Expected OTLP JSON'));
 
 		exit(0);
@@ -143,7 +164,7 @@ if (($_SERVER['PATH_INFO'] ?? '') === '/v1/metrics' || get_nfilter_request_var('
 
 	if ($body === false) {
 		stream_otlp_record($receiver['id'], 400);
-		http_response_code(400);
+		stream_http_status(400);
 		print json_encode(array('code' => 3, 'message' => 'Cannot read OTLP request'));
 
 		exit(0);
@@ -156,9 +177,14 @@ if (($_SERVER['PATH_INFO'] ?? '') === '/v1/metrics' || get_nfilter_request_var('
 	}
 
 	list($status, $response) = $result;
+
+	if ($status === 413) {
+		stream_http_too_large('otlp', $receiver, $host);
+	}
+
 	stream_otlp_record($receiver['id'], $status, $result[2] ?? array());
 
-	http_response_code($status);
+	stream_http_status($status);
 	print json_encode($response);
 
 	exit(0);
@@ -170,7 +196,7 @@ $senders = stream_http_senders($_SERVER['REQUEST_METHOD'] ?? '', $agent, $statsd
 
 if (cacti_sizeof($senders)) {
 	if (!$enabled) {
-		http_response_code(404);
+		stream_http_status(404);
 
 		exit(0);
 	}
@@ -214,16 +240,14 @@ if (cacti_sizeof($senders)) {
 				}
 			}
 
-			http_response_code(stream_http_store($provider, $raw_post, $json, $lines, $receiver, $host));
+			stream_http_status(stream_http_store($provider, $raw_post, $json, $lines, $receiver, $host));
 
 			exit(0);
 		}
 	} catch (LengthException $e) {
-		if (stream_notify('stream_too_large', $receiver['id'])) {
-			cacti_log(sprintf('WARNING: Rejected a %s stream from %s that is too large for Stream Receiver %d.  Send smaller batches, or raise PHP\'s memory_limit.', $provider, $host, $receiver['id']), false, 'STREAM');
-		}
+		stream_http_too_large($provider, $receiver, $host);
 
-		http_response_code(413);
+		stream_http_status(413);
 
 		exit(0);
 	}
@@ -231,6 +255,8 @@ if (cacti_sizeof($senders)) {
 
 // Present the user a simple panel.
 //
+stream_http_status(200);
+
 $title = __('Cacti Stream Receiver', 'stream');
 $theme = get_selected_theme();
 
@@ -272,6 +298,36 @@ print '<h3>' . COPYRIGHT_YEARS . '</h3>';
 print '</body></html>';
 
 /**
+ * Sets the answer to a request, which is 500 until then.
+ *
+ * @param int $status The HTTP status.
+ *
+ * @return void
+ */
+function stream_http_status(int $status): void {
+	http_response_code($status);
+
+	if ($status === 503) {
+		header('Retry-After: 60');
+	}
+}
+
+/**
+ * Logs that a receiver refused a request for its size.
+ *
+ * @param string $provider What the sender is.
+ * @param array  $receiver The receiver.
+ * @param string $host     The client address.
+ *
+ * @return void
+ */
+function stream_http_too_large(string $provider, array $receiver, string $host): void {
+	if (stream_notify('stream_too_large', $receiver['id'])) {
+		cacti_log(sprintf('WARNING: Rejected a %s stream from %s that is too large for Stream Receiver %d.  Send smaller batches, or raise PHP\'s memory_limit if it is small.', $provider, $host, $receiver['id']), false, 'STREAM');
+	}
+}
+
+/**
  * Finds the enabled HTTP/HTTPS receiver of a provider on this Data Collector
  * and checks the request against its Authentication Method.  Ends the
  * request with 404 when there is no receiver and 401 when the API Key or
@@ -292,7 +348,7 @@ function stream_http_accept(string $provider, string $host): array {
 			cacti_log("WARNING: A $provider stream from $host arrived, but $provider has no enabled HTTP/HTTPS Stream Receiver on this Data Collector", false, 'STREAM');
 		}
 
-		http_response_code(404);
+		stream_http_status(404);
 
 		exit(0);
 	}
@@ -314,7 +370,7 @@ function stream_http_accept(string $provider, string $host): array {
 			header('WWW-Authenticate: Bearer');
 		}
 
-		http_response_code(401);
+		stream_http_status(401);
 
 		exit(0);
 	}
@@ -324,7 +380,7 @@ function stream_http_accept(string $provider, string $host): array {
 			cacti_log("WARNING: Rejected a $provider stream from $host, which is outside the Allowed Networks of Stream Receiver {$receiver['id']}", false, 'STREAM');
 		}
 
-		http_response_code(403);
+		stream_http_status(403);
 
 		exit(0);
 	}
@@ -382,7 +438,7 @@ function stream_http_reject(int $status, array $receiver, string $host, string $
 		cacti_log(sprintf('WARNING: Stream Receiver %d stored nothing of a request from %s: %s', $receiver['id'], $host, $reason), false, 'STREAM');
 	}
 
-	http_response_code($status);
+	stream_http_status($status);
 
 	exit(0);
 }
@@ -405,7 +461,7 @@ function stream_http_unsupported(string $agent, string $host): void {
 		admin_email(__('Unsupported Stream Feed'), html_escape(__('WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s', $safe_agent, $host, 'stream')));
 	}
 
-	http_response_code(415);
+	stream_http_status(415);
 
 	exit(0);
 }

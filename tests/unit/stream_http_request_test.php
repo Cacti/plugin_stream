@@ -40,15 +40,15 @@ const STREAM_TEST_CURL     = array('HTTP_USER_AGENT' => 'curl/8.14.1', 'CONTENT_
  *
  * @param array  $server  The headers, as $_SERVER holds them.
  * @param string $body    The body.
- * @param array  $options get, receiver (the providers with an enabled receiver), key, enabled, pad (the body's length, filled with spaces), method, memory (PHP's memory_limit) and notify (whether a debounced log line is due).
+ * @param array  $options get, receiver (the providers with an enabled receiver), key, enabled, pad (the body's length, filled with spaces), method, memory (PHP's memory_limit), notify (whether a debounced log line is due) and start (what Cacti prints when it cannot start).
  *
- * @return array status, read (bytes of the body), stored (tables), log, keys (of the debounced log lines), fatal (the error that ended the request) and page (whether the information page was shown).
+ * @return array status, read (bytes of the body), stored (tables), log, keys (of the debounced log lines), fatal (the error that ended the request), text (its start) and page (whether it is the information page).
  */
 function stream_test_http_request(array $server, string $body, array $options = array()): array {
 	$dir = sys_get_temp_dir() . '/stream_http_' . bin2hex(random_bytes(6));
 
 	mkdir($dir);
-	touch($dir . '/global.php');
+	file_put_contents($dir . '/global.php', isset($options['start']) ? $options['start'] : '');
 	symlink(dirname(__DIR__, 2) . '/includes', $dir . '/includes');
 
 	$key = $options['key'] ?? 'key';
@@ -102,6 +102,35 @@ it('stores what a sender with a valid key posts', function (string $provider, ar
 		->and($result['stored'])->toContain($table)
 		->and($result['read'])->toBe(strlen($body));
 })->with('stream senders');
+
+it('answers 503 to every sender while the database is away, and 500 when Cacti fails for another reason', function (array $server) {
+	$away = '<p>FATAL: Connection to Cacti database failed.</p><?php $config["DATABASE_ERROR"] = array(array("Code" => 2002));';
+
+	foreach (array($away . ' exit(1);' => 503, $away . ' stream_no_such_function();' => 500, '<p>The log is not writable</p><?php exit;' => 500, '<?php stream_no_such_function();' => 500) as $start => $status) {
+		$result = stream_test_http_request($server, '{}', array('start' => $start));
+
+		expect($result['status'])->toBe($status)
+			->and($result['read'])->toBe(0)
+			->and($result['text'])->toBe('Cacti is not available.');
+	}
+})->with(array(
+	'Telegraf' => array(STREAM_TEST_TELEGRAF),
+	'collectd' => array(STREAM_TEST_COLLECTD),
+	'statsd'   => array(STREAM_TEST_CURL),
+	'OTLP'     => array(array('PATH_INFO' => '/v1/metrics')),
+	'gNMI'     => array(array('PATH_INFO' => '/gnmi/metrics')),
+));
+
+it('answers 500 to a request that ends in a PHP error', function (array $server) {
+	$result = stream_test_http_request($server, '{}', array('receiver' => array('telegraf', 'otlp', 'openconfig_gnmi'), 'start' => '<?php $GLOBALS["__test_fatal"] = true;'));
+
+	expect($result['status'])->toBe(500)
+		->and($result['fatal'])->not->toBe('');
+})->with(array(
+	'Telegraf' => array(STREAM_TEST_TELEGRAF),
+	'OTLP'     => array(array('PATH_INFO' => '/v1/metrics')),
+	'gNMI'     => array(array('PATH_INFO' => '/gnmi/metrics')),
+));
 
 it('reads nothing of a request without a valid key', function (string $provider, array $server, string $body, array $get) {
 	foreach (array('', 'other') as $key) {
@@ -242,8 +271,17 @@ it('logs a refused request only when its log line is due', function (string $bod
 it('knows the log lines of refused requests on the Notifications page', function () {
 	require_once __DIR__ . '/../../includes/notifications.php';
 
-	expect(stream_notifications())->toHaveKeys(array('stream_too_large:*', 'stream_format:*'));
+	expect(stream_notifications())->toHaveKeys(array('stream_too_large:*', 'stream_format:*', 'stream_device_batch'));
 });
+
+/**
+ * A body of $count parts, numbered from 1.
+ */
+function stream_test_http_parts(string $start, string $part, int $count, string $separator, string $end): string {
+	return $start . implode($separator, array_map(function ($i) use ($part) {
+		return sprintf($part, $i);
+	}, range(1, $count))) . $end;
+}
 
 /**
  * A body of many small parts, each of which takes far more memory than its text.
@@ -262,14 +300,13 @@ dataset('stream bodies of many parts', array(
 
 it('takes as many values as the memory limit allows and answers 413 to more', function (string $provider, array $server, array $get, string $start, string $part, string $separator, string $end) {
 	$send = function (int $count) use ($provider, $server, $get, $start, $part, $separator, $end) {
-		$body = $start . implode($separator, array_map(function ($i) use ($part) {
-			return sprintf($part, $i);
-		}, range(1, $count))) . $end;
+		$body = stream_test_http_parts($start, $part, $count, $separator, $end);
 
 		$result = stream_test_http_request($server, $body, array('receiver' => $provider, 'get' => $get, 'memory' => '32M'));
 
 		expect($result['fatal'])->toBe('')
-			->and($result['status'])->toBeIn(array(200, 204, 413));
+			->and($result['status'])->toBeIn(array(200, 204, 413))
+			->and(preg_grep('/too large for Stream Receiver 501/', $result['log']))->toHaveCount($result['status'] === 413 ? 1 : 0);
 
 		return $result['status'] !== 413;
 	};
@@ -290,6 +327,29 @@ it('takes as many values as the memory limit allows and answers 413 to more', fu
 		}
 	}
 })->with('stream bodies of many parts');
+
+/*
+ * Each body needs more memory than is left in one step only, so without the
+ * check of that step it would be taken.
+ */
+it('checks the memory each step of a request needs', function (string $provider, array $server, int $memory, array $parts) {
+	$result = stream_test_http_request($server, stream_test_http_parts(...$parts), array('receiver' => $provider, 'memory' => $memory . 'M'));
+
+	expect($result['status'])->toBe(413)
+		->and($result['fatal'])->toBe('')
+		->and($result['stored'])->toBe(array());
+})->with(array(
+	'telling JSON from lines' => array('statsd', STREAM_TEST_CURL, 32, array('', '[', 90000, '', ':1|c')),
+	'decoding OTLP'           => array('otlp', array('CONTENT_TYPE' => 'application/json', 'PATH_INFO' => '/v1/metrics'), 32, array('{"resourceMetrics":[],"a":[', '{}', 60000, ',', ']}')),
+	'storing OTLP values'     => array('otlp', array('CONTENT_TYPE' => 'application/json', 'PATH_INFO' => '/v1/metrics'), 24, array('{"resourceMetrics":[{"resource":{"attributes":[{"key":"host.name","value":{"stringValue":"a"}}]},"scopeMetrics":[{"metrics":[{"name":"system.cpu.load_average.1m","gauge":{"dataPoints":[', '{"asInt":1,"timeUnixNano":"' . time() . '000000000"}', 4000, ',', ']}}]}]}]}')),
+));
+
+it('reads no more of a request than a quarter of the memory left', function () {
+	$result = stream_test_http_request(STREAM_TEST_TELEGRAF, '{"metrics":[]}', array('receiver' => 'telegraf', 'memory' => '32M', 'pad' => 10000000));
+
+	expect($result['status'])->toBe(413)
+		->and($result['read'])->toBeLessThan(8388608);
+});
 
 it('shows a browser the information page', function () {
 	foreach (array(true, false) as $enabled) {

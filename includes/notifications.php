@@ -60,6 +60,7 @@ function stream_notifications(): array {
 		'stream_ambiguous:*'           => array('Stream Sender Matches Several Devices', 86400),
 		'stream_ignore:*'              => array('Stream Device Rule Ignores a Sender', 14400),
 		'stream_device_limit'          => array('Stream Device Automation Reached the Maximum New Devices per Hour', 3600),
+		'stream_device_batch'          => array('Stream Device Automation Reached the Maximum New Devices per Request', 3600),
 		'stream_disabled:*'            => array('Stream Device Disabled but Its Sender Still Reports', 86400),
 		'stream_exclusive:*'           => array('Stream Values Dropped for Devices Reporting to Several Data Collectors', 3600),
 		'stream_offline:*'             => array('Stream Device Automation Waiting for an Offline Data Collector', 3600),

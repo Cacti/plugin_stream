@@ -409,7 +409,13 @@ function stream_otlp_http(string $body, array $receiver): array {
 
 		$total = cacti_sizeof($rows);
 
-		if (!stream_detect_templates_and_store($rows)) {
+		try {
+			$stored = stream_detect_templates_and_store($rows);
+		} catch (LengthException $e) {
+			return array(413, array('code' => 8, 'message' => 'OTLP batch too large'));
+		}
+
+		if (!$stored) {
 			return array(503, array('code' => 14, 'message' => 'Metric storage unavailable'));
 		}
 

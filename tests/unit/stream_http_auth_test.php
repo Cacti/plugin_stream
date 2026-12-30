@@ -296,7 +296,8 @@ it('derives the memory a request may take from memory_limit', function () {
 	try {
 		ini_set('memory_limit', '1G');
 
-		expect(stream_memory_free())->toBeLessThan(1073741824 - STREAM_MEMORY_SPARE)
+		// 8 MB are left free, for the end of the request
+		expect(abs(1073741824 - 8388608 - memory_get_usage() - stream_memory_free()))->toBeLessThan(65536)
 			->and(function () {
 				stream_memory_reserve(1073741824);
 			})->toThrow(LengthException::class);
@@ -310,6 +311,16 @@ it('derives the memory a request may take from memory_limit', function () {
 		ini_set('memory_limit', $limit);
 	}
 });
+
+it('estimates the memory of a JSON text from what takes it', function (string $json, int $bytes) {
+	expect(stream_json_memory($json))->toBe($bytes);
+})->with(array(
+	'characters' => array('12345', 80),
+	'objects'    => array('{}{}', 64 + 880),
+	'lists'      => array('[]', 32 + 240),
+	'commas'     => array(',,', 32 + 220),
+	'strings'    => array('""', 32 + 40),
+));
 
 it('generates API Keys that HTTP/HTTPS receivers check by their hash alone', function () {
 	require_once __DIR__ . '/../../includes/api_keys.php';
