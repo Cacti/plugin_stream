@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-27 13:48-0500\n"
+"POT-Creation-Date: 2026-12-29 13:13-0800\n"
 "PO-Revision-Date: 2024-11-12 14:41-0500\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -18,11 +18,27 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
 "X-Generator: Poedit 3.4.4\n"
 
+#: includes/api_keys.php
+#, php-format
+msgid "Receivers %s take it; choose other keys for them first"
+msgstr ""
+
+#: includes/api_keys.php
+#, php-format
+msgid "gNMI Gateway %s uses it; rotate the gateway's key, or delete the gateway"
+msgstr ""
+
+#: includes/api_keys.php
+#, php-format
+msgid "gNMI Gateway %s may still use it until %s; Revoke Previous Key on the gateway's page ends that now"
+msgstr ""
+
 #: includes/attach.php
 msgid "Hostname, Description or SNMP System Name"
 msgstr "اسم المضيف أو الوصف أو اسم نظام SNMP"
 
-#: includes/attach.php stream_devices.php stream_rules.php
+#: includes/attach.php stream_devices.php stream_gnmi_gateways.php
+#: stream_rules.php
 msgid "Hostname"
 msgstr "اسم المضيف"
 
@@ -238,26 +254,28 @@ msgstr "AMQP"
 msgid "UDP"
 msgstr "UDP"
 
-#: includes/dashboard.php includes/functions.php stream_devices.php
+#: includes/dashboard.php includes/functions.php includes/gnmi.php
+#: stream_devices.php
 msgid "Up"
 msgstr ""
 
-#: includes/dashboard.php stream_devices.php
+#: includes/dashboard.php includes/gnmi.php stream_devices.php
 msgid "Recovering"
 msgstr ""
 
-#: includes/dashboard.php stream_devices.php
+#: includes/dashboard.php includes/gnmi.php stream_devices.php
 #, fuzzy
 #| msgid "Move Down"
 msgid "Down"
 msgstr "تحريك للأسفل"
 
-#: includes/dashboard.php stream_devices.php
+#: includes/dashboard.php includes/gnmi.php stream_devices.php
 msgid "Unknown"
 msgstr ""
 
-#: includes/dashboard.php includes/functions.php stream_classes.php
-#: stream_devices.php stream_rules.php
+#: includes/dashboard.php includes/functions.php includes/gnmi.php
+#: stream_classes.php stream_devices.php stream_gnmi_gateways.php
+#: stream_rules.php
 msgid "Disabled"
 msgstr "معطّل"
 
@@ -562,8 +580,8 @@ msgstr "قواعد أجهزة التدفق"
 msgid "Count"
 msgstr ""
 
-#: includes/dashboard.php setup.php stream_classes.php stream_data_sources.php
-#: stream_devices.php stream_providers.php
+#: includes/dashboard.php includes/gnmi.php setup.php stream_classes.php
+#: stream_data_sources.php stream_devices.php stream_providers.php
 msgid "Data Sources"
 msgstr "مصادر البيانات"
 
@@ -571,8 +589,9 @@ msgstr "مصادر البيانات"
 msgid "Devices with the most"
 msgstr ""
 
-#: includes/dashboard.php stream_classes.php stream_data_sources.php
-#: stream_devices.php stream_metrics.php stream_rules.php
+#: includes/dashboard.php includes/gnmi.php stream_classes.php
+#: stream_data_sources.php stream_devices.php stream_metrics.php
+#: stream_rules.php
 msgid "Device"
 msgstr "الجهاز"
 
@@ -638,8 +657,9 @@ msgstr "جامع البيانات"
 msgid "Last Run Time"
 msgstr "آخر استلام"
 
-#: includes/dashboard.php stream_devices.php stream_metrics_inbound.php
-#: stream_receivers.php
+#: includes/dashboard.php includes/gnmi.php stream_api_keys.php
+#: stream_devices.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_metrics_inbound.php stream_receivers.php
 #, fuzzy
 #| msgid "StatsD"
 msgid "Status"
@@ -682,6 +702,7 @@ msgid "On"
 msgstr ""
 
 #: includes/dashboard.php setup.php stream_classes.php stream_devices.php
+#: stream_gnmi_credentials.php stream_gnmi_devices.php stream_gnmi_gateways.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 msgid "Devices"
 msgstr "الأجهزة"
@@ -880,7 +901,8 @@ msgid "Drag to reorder card"
 msgstr ""
 
 #: includes/dashboard.php stream_api_keys.php stream_data_sources.php
-#: stream_devices.php stream_providers.php stream_receivers.php
+#: stream_devices.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_providers.php stream_receivers.php
 msgid "Never"
 msgstr "أبدا"
 
@@ -890,7 +912,8 @@ msgstr "أبدا"
 msgid "1 Minute"
 msgstr "%d دقيقة"
 
-#: includes/dashboard.php includes/status.php stream_receivers.php
+#: includes/dashboard.php includes/gnmi.php includes/status.php
+#: stream_receivers.php
 #, php-format
 msgid "%d Minutes"
 msgstr "%d دقائق"
@@ -902,8 +925,8 @@ msgid "Provider"
 msgstr "المزود"
 
 #: includes/dashboard.php includes/functions.php stream_classes.php
-#: stream_data_sources.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_templates.php
+#: stream_data_sources.php stream_devices.php stream_gnmi_devices.php
+#: stream_metrics.php stream_metrics_inbound.php stream_templates.php
 msgid "All"
 msgstr "الكل"
 
@@ -953,11 +976,13 @@ msgstr "أسبوع واحد"
 msgid "Last 30 Days"
 msgstr ""
 
-#: includes/functions.php includes/status.php stream_api_keys.php
+#: includes/functions.php includes/gnmi.php includes/status.php
+#: stream_api_keys.php stream_gnmi_devices.php stream_gnmi_gateways.php
 msgid "None"
 msgstr ""
 
-#: includes/functions.php stream_api_keys.php stream_receivers.php
+#: includes/functions.php stream_api_keys.php stream_gnmi_gateways.php
+#: stream_receivers.php
 msgid "API Key"
 msgstr ""
 
@@ -995,13 +1020,14 @@ msgid "Clear the stored value"
 msgstr ""
 
 #: includes/functions.php stream_classes.php stream_data_sources.php
-#: stream_devices.php stream_metrics.php stream_metrics_inbound.php
+#: stream_devices.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_gnmi_gateways.php stream_metrics.php stream_metrics_inbound.php
 #: stream_providers.php stream_receivers.php stream_rules.php
 #: stream_templates.php
 msgid "Clear"
 msgstr "مسح"
 
-#: includes/functions.php
+#: includes/functions.php includes/gnmi.php
 msgid "Not Set"
 msgstr ""
 
@@ -1075,6 +1101,324 @@ msgstr ""
 msgid "Process %s, running since %s."
 msgstr ""
 
+#: includes/gnmi.php
+msgid "TLS, Verify Certificate"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "TLS, Skip Certificate Verification"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "No TLS (Plain Text)"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Protobuf (Recommended)"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "JSON IETF"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "JSON"
+msgstr ""
+
+#: includes/gnmi.php
+#, fuzzy
+#| msgid "Last Sample"
+msgid "Sample"
+msgstr "آخر عينة"
+
+#: includes/gnmi.php
+msgid "On Change"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Target Defined"
+msgstr ""
+
+#: includes/gnmi.php stream_receivers.php
+#, php-format
+msgid "%d Seconds"
+msgstr "%d ثوانٍ"
+
+#: includes/gnmi.php includes/status.php stream_receivers.php
+#, php-format
+msgid "%d Minute"
+msgstr "%d دقيقة"
+
+#: includes/gnmi.php
+msgid "Pending"
+msgstr ""
+
+#: includes/gnmi.php
+#, fuzzy
+#| msgid "Connection Topic"
+msgid "Connecting"
+msgstr "موضوع الاتصال"
+
+#: includes/gnmi.php stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Stream"
+msgid "Streaming"
+msgstr "تدفق"
+
+#: includes/gnmi.php
+msgid "Error"
+msgstr ""
+
+#: includes/gnmi.php
+#, fuzzy
+#| msgid "Moving"
+msgid "Removing"
+msgstr "جارٍ النقل"
+
+#: includes/gnmi.php
+#, php-format
+msgid "gNMI Gateway: %s"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Not Checked Yet"
+msgid "None Yet"
+msgstr "لم يُتحقق منه بعد"
+
+#: includes/gnmi.php
+msgid "Hidden"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "The Name must be 1 to 64 letters, digits, dots, dashes, colons or underscores, starting with a letter or digit."
+msgstr ""
+
+#: includes/gnmi.php
+msgid "The Address must be a hostname or an IP address."
+msgstr ""
+
+#: includes/gnmi.php
+msgid "The Port must be from 1 to 65535."
+msgstr ""
+
+#: includes/gnmi.php
+msgid "The User Name may hold up to 100 printable characters without spaces."
+msgstr ""
+
+#: includes/gnmi.php
+msgid "The TLS Server Name must be a hostname."
+msgstr ""
+
+#: includes/gnmi.php
+msgid "The Origin may hold up to 64 letters, digits, dots, dashes or underscores."
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Choose a value from the list."
+msgstr ""
+
+#: includes/gnmi.php
+#, fuzzy
+#| msgid "The sender is no longer reporting."
+msgid "The gNMI Gateway Device no longer exists."
+msgstr "لم يعد المرسل يرسل التقارير."
+
+#: includes/gnmi.php
+msgid "Sealed to the gateway by an earlier version; enter it again to keep it in Cacti"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Cannot be read"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Set, kept encrypted"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_gateways.php
+msgid "Offline"
+msgstr ""
+
+#: includes/gnmi.php stream_api_keys.php stream_gnmi_credentials.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_rules.php
+msgid "Name"
+msgstr "الاسم"
+
+#: includes/gnmi.php stream_gnmi_devices.php
+msgid "Gateway"
+msgstr ""
+
+#: includes/gnmi.php stream_devices.php stream_gnmi_devices.php
+#: stream_gnmi_gateways.php stream_rules.php
+msgid "Address"
+msgstr "العنوان"
+
+#: includes/gnmi.php setup.php stream_gnmi_devices.php
+msgid "Credentials"
+msgstr ""
+
+#: includes/gnmi.php
+#, fuzzy, php-format
+#| msgid "Purge"
+msgid "Profile %s"
+msgstr "تطهير"
+
+#: includes/gnmi.php stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Device Down"
+msgid "This Device's Own"
+msgstr "الجهاز متوقف"
+
+#: includes/gnmi.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_receivers.php
+msgid "User Name"
+msgstr "اسم المستخدم"
+
+#: includes/gnmi.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_receivers.php
+#, fuzzy
+#| msgid "User Password"
+msgid "Password"
+msgstr "كلمة مرور المستخدم"
+
+#: includes/gnmi.php stream_gnmi_devices.php
+msgid "Transport Security"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_devices.php
+msgid "Encoding"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_devices.php
+msgid "Mode"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Interval"
+msgid "Sample Interval"
+msgstr "الفترة"
+
+#: includes/gnmi.php stream_gnmi_devices.php
+msgid "Origin"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_metrics.php
+msgid "Tags"
+msgstr "الوسوم"
+
+#: includes/gnmi.php setup.php stream_classes.php stream_devices.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_providers.php
+#: stream_receivers.php stream_rules.php
+msgid "Enabled"
+msgstr "مفعّل"
+
+#: includes/gnmi.php stream_providers.php stream_receivers.php stream_rules.php
+msgid "No"
+msgstr "لا"
+
+#: includes/gnmi.php stream_providers.php stream_receivers.php stream_rules.php
+msgid "Yes"
+msgstr "نعم"
+
+#: includes/gnmi.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Templates"
+msgid "Updates"
+msgstr "القوالب"
+
+#: includes/gnmi.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Update"
+msgstr "لا توجد بيانات"
+
+#: includes/gnmi.php stream_devices.php
+msgid "General"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Additional Path"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "Catalogue"
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_devices.php
+msgid "Subscribed Paths"
+msgstr ""
+
+#: includes/gnmi.php stream_classes.php stream_devices.php stream_metrics.php
+#: stream_metrics_inbound.php stream_rules.php stream_templates.php
+msgid "Class"
+msgstr "الفئة"
+
+#: includes/gnmi.php
+msgid "From"
+msgstr ""
+
+#: includes/gnmi.php stream_classes.php stream_devices.php
+#: stream_gnmi_gateways.php stream_metrics.php stream_metrics_inbound.php
+#: stream_receivers.php stream_rules.php
+msgid "Metrics"
+msgstr "المقاييس"
+
+#: includes/gnmi.php
+msgid "Path"
+msgstr ""
+
+#: includes/gnmi.php
+msgid "No paths are subscribed to.  Edit the device to choose its classes."
+msgstr ""
+
+#: includes/gnmi.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Existing Devices"
+msgid "Cacti Device"
+msgstr "الأجهزة الموجودة"
+
+#: includes/gnmi.php
+msgid "Hidden by your Device permissions"
+msgstr ""
+
+#: includes/gnmi.php stream_devices.php stream_metrics.php
+msgid "Device ID"
+msgstr "معرّف الجهاز"
+
+#: includes/gnmi.php
+msgid "None yet: Device Automation creates it when data arrives"
+msgstr ""
+
+#: includes/gnmi.php
+#, fuzzy
+#| msgid "Existing Devices"
+msgid "Edit gNMI Gateway Device"
+msgstr "الأجهزة الموجودة"
+
+#: includes/gnmi.php stream_gnmi_devices.php stream_gnmi_gateways.php
+#: stream_providers.php
+msgid "gNMI Gateway"
+msgstr ""
+
+#: includes/gnmi.php setup.php stream_devices.php
+#, fuzzy
+#| msgid "Device Rules"
+msgid "Device Metrics"
+msgstr "قواعد الأجهزة"
+
+#: includes/gnmi.php stream_devices.php
+#, fuzzy
+#| msgid "Existing Devices"
+msgid "Edit Device"
+msgstr "الأجهزة الموجودة"
+
+#: includes/gnmi.php setup.php stream_devices.php
+msgid "Actions"
+msgstr "الإجراءات"
+
 #: includes/install.php
 #, php-format
 msgid "The Stream Data Query files could not be copied to Cacti's resource/stream_queries directory (%s).  Copy them from plugins/stream/resource/stream_queries by hand, as the README describes."
@@ -1114,11 +1458,6 @@ msgstr "تدفقات البيانات"
 #: includes/intropage.php
 msgid "You need the Data Stream Administration permission to view this panel."
 msgstr ""
-
-#: includes/status.php stream_receivers.php
-#, php-format
-msgid "%d Minute"
-msgstr "%d دقيقة"
 
 #: includes/status.php
 #, php-format
@@ -1179,14 +1518,8 @@ msgstr "المزودون"
 msgid "Templates"
 msgstr "القوالب"
 
-#: setup.php stream_devices.php
-#, fuzzy
-#| msgid "Device Rules"
-msgid "Device Metrics"
-msgstr "قواعد الأجهزة"
-
-#: setup.php stream_classes.php stream_devices.php stream_providers.php
-#: stream_receivers.php stream_rules.php
+#: setup.php stream_classes.php stream_devices.php stream_gnmi_gateways.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Classes"
 msgstr "الفئات"
 
@@ -1199,6 +1532,16 @@ msgstr "المقاييس"
 #: setup.php
 msgid "API Keys"
 msgstr ""
+
+#: setup.php stream_gnmi_gateways.php
+msgid "Gateways"
+msgstr ""
+
+#: setup.php
+#, fuzzy
+#| msgid "Metrics"
+msgid "Metric Gateways"
+msgstr "المقاييس"
 
 #: setup.php
 msgid "System Administration"
@@ -1228,10 +1571,6 @@ msgstr "قواعد أجهزة التدفق"
 msgid "(edit)"
 msgstr "(تحرير)"
 
-#: setup.php stream_devices.php
-msgid "Actions"
-msgstr "الإجراءات"
-
 #: setup.php stream_metrics.php
 #, fuzzy
 #| msgid "Stream Device Rules"
@@ -1255,6 +1594,20 @@ msgstr "مقاييس التدفق"
 #| msgid "Stream Providers"
 msgid "Stream API Keys"
 msgstr "مزودو التدفق"
+
+#: setup.php stream_gnmi_gateways.php
+msgid "gNMI Gateways"
+msgstr ""
+
+#: setup.php stream_gnmi_credentials.php
+msgid "gNMI Gateway Credentials"
+msgstr ""
+
+#: setup.php stream_gnmi_devices.php
+#, fuzzy
+#| msgid "New Device"
+msgid "gNMI Gateway Devices"
+msgstr "جهاز جديد"
 
 #: setup.php stream_receivers.php
 msgid "Stream Receivers"
@@ -1289,6 +1642,14 @@ msgid "Create a Device's graphs once the data they show arrives, whatever its De
 msgstr "إنشاء الرسوم البيانية للجهاز بمجرد وصول البيانات التي تعرضها، أيًا كان ما يدرجه قالب الجهاز: رسم بياني لبيانات التدفق عند استلام حقل من كل مصدر من مصادر بياناته، والرسوم البيانية لاستعلام بيانات التدفق لكل مثيل يُبلغ عن بيانات.  الرسم البياني الذي يُحذف لا يُنشأ مرة أخرى.  يُنشئها مستفتي التدفق على الخادم الرئيسي، بضع مئات من الأجهزة في كل دورة استطلاع."
 
 #: setup.php
+msgid "Let gNMI Gateways Register Themselves"
+msgstr ""
+
+#: setup.php
+msgid "Let a gNMI Gateway register with any Data Streams API Key, not only one Cacti created for it on Metric Gateways > Gateways.  It waits Disabled until an administrator Enables it."
+msgstr ""
+
+#: setup.php
 #, fuzzy
 #| msgid "Classes"
 msgid "New Classes"
@@ -1301,11 +1662,6 @@ msgstr ""
 #: setup.php
 msgid "Disabled until Enabled"
 msgstr ""
-
-#: setup.php stream_classes.php stream_devices.php stream_providers.php
-#: stream_receivers.php stream_rules.php
-msgid "Enabled"
-msgstr "مفعّل"
 
 #: setup.php
 msgid "Keep Latest Metric Values"
@@ -1470,6 +1826,10 @@ msgid "OpenTelemetry HTTP/JSON"
 msgstr ""
 
 #: stream.php
+msgid "gNMI Gateway HTTP (Telegraf JSON)"
+msgstr ""
+
+#: stream.php
 msgid "The following Stream Protocols are currently under Development:"
 msgstr "بروتوكولات التدفق التالية قيد التطوير حاليًا:"
 
@@ -1485,8 +1845,8 @@ msgstr "Statsd MQTT"
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
 
-#: stream_api_keys.php stream_providers.php stream_receivers.php
-#: stream_rules.php
+#: stream_api_keys.php stream_gnmi_credentials.php stream_gnmi_gateways.php
+#: stream_providers.php stream_receivers.php stream_rules.php
 msgid "Delete"
 msgstr "حذف"
 
@@ -1495,37 +1855,58 @@ msgid "The Receivers of the API Key could not be read, so they were left unchang
 msgstr ""
 
 #: stream_api_keys.php
+#, php-format
+msgid "Keys still in use were kept: %s"
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "kept: %s"
+msgstr ""
+
+#: stream_api_keys.php
 msgid "Click 'Continue' to replace the following API Key with a new one.  Senders using the current key are refused from then on, so give them the new key, which is shown once."
 msgstr ""
 
 #: stream_api_keys.php
 #, fuzzy
-#| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
-#| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
-msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
-msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
-msgstr[0] "انقر على 'إستمرار' لتكرار قواعد أجهزة التدفق التالية.  تكون النسخ معطّلة."
-msgstr[1] "انقر على 'إستمرار' لتكرار قاعدة جهاز التدفق التالية.  تكون النسخة معطّلة."
-msgstr[2] "انقر على 'إستمرار' لتكرار قاعدتَي أجهزة التدفق التاليتين.  تكون النسختان معطّلتين."
-msgstr[3] "انقر على 'إستمرار' لتكرار قواعد أجهزة التدفق التالية.  تكون النسخ معطّلة."
-msgstr[4] "انقر على 'إستمرار' لتكرار قواعد أجهزة التدفق التالية.  تكون النسخ معطّلة."
-msgstr[5] "انقر على 'إستمرار' لتكرار قواعد أجهزة التدفق التالية.  تكون النسخ معطّلة."
+#| msgid "Click 'Continue' to delete the following Stream Receiver."
+#| msgid_plural "Click 'Continue' to delete all following Stream Receivers."
+msgid "Click 'Continue' to delete the following API Key."
+msgid_plural "Click 'Continue' to delete the following API Keys.  Keys still in use are kept."
+msgstr[0] "انقر على 'إستمرار' لحذف جميع مستقبِلات التدفق التالية."
+msgstr[1] "انقر على 'إستمرار' لحذف مستقبِل التدفق التالي."
+msgstr[2] "انقر على 'إستمرار' لحذف مستقبِلَي التدفق التاليين."
+msgstr[3] "انقر على 'إستمرار' لحذف جميع مستقبِلات التدفق التالية."
+msgstr[4] "انقر على 'إستمرار' لحذف جميع مستقبِلات التدفق التالية."
+msgstr[5] "انقر على 'إستمرار' لحذف جميع مستقبِلات التدفق التالية."
+
+#: stream_api_keys.php
+msgid "Every key selected is still in use, so none can be deleted."
+msgstr ""
 
 #: stream_api_keys.php
 msgid "Refresh one API Key at a time, as its new key is shown only once."
 msgstr ""
 
 #: stream_api_keys.php stream_classes.php stream_data_sources.php
-#: stream_devices.php stream_metrics_inbound.php stream_providers.php
+#: stream_devices.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_gnmi_gateways.php stream_metrics_inbound.php stream_providers.php
 #: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Cancel"
 msgstr "إلغاء"
 
 #: stream_api_keys.php stream_classes.php stream_data_sources.php
-#: stream_devices.php stream_metrics_inbound.php stream_providers.php
+#: stream_devices.php stream_gnmi_credentials.php stream_gnmi_devices.php
+#: stream_gnmi_gateways.php stream_metrics_inbound.php stream_providers.php
 #: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Continue"
 msgstr "إستمرار"
+
+#: stream_api_keys.php
+#, php-format
+msgid "This is the API Key of gNMI Gateway %s.  Use Rotate Key on Metric Gateways > Gateways instead: it shows the new key with the gateway's .env lines, and keeps this key working for %d hours while the gateway is updated."
+msgstr ""
 
 #: stream_api_keys.php
 #, php-format
@@ -1544,16 +1925,20 @@ msgstr ""
 msgid "Senders present it as a bearer token, for example in Telegraf:"
 msgstr ""
 
-#: stream_api_keys.php stream_rules.php
-msgid "Name"
-msgstr "الاسم"
-
 #: stream_api_keys.php
 msgid "A name for this key, such as the senders that use it."
 msgstr ""
 
 #: stream_api_keys.php
 msgid "The HTTP/HTTPS Receivers that take this key.  A Receiver takes one key, so choosing it here replaces the key it had.  A Receiver no longer chosen is left without a key and disabled.  MQTT and AMQP brokers issue their own keys, which are entered on the Receiver."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Used By"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "This key belongs to a gNMI Gateway, so no Receiver takes it.  Rotate it with Rotate Key on the gateway's page."
 msgstr ""
 
 #: stream_api_keys.php
@@ -1570,7 +1955,7 @@ msgid "The key is generated when you save, and shown once."
 msgstr ""
 
 #: stream_api_keys.php
-msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked."
+msgid "API Keys authenticate senders to HTTP/HTTPS Receivers.  Cacti generates each key, shows it once, and keeps only its hash.  Refresh replaces a key, for example when it may have leaked.  The keys of gNMI Gateways are listed here too, Used By their gateway; they are created and rotated on Metric Gateways > Gateways, not here."
 msgstr ""
 
 #: stream_api_keys.php
@@ -1578,10 +1963,14 @@ msgid "Key"
 msgstr ""
 
 #: stream_api_keys.php
-msgid "Created By"
+msgid "Active: in use.  Expires in D:H:M: a gNMI Gateway's previous key after a rotation, working until its grace period ends.  Expired: no longer works, and is deleted with the next Stream poller cycle.  Unused: no Receiver or gateway takes it."
 msgstr ""
 
 #: stream_api_keys.php
+msgid "Created By"
+msgstr ""
+
+#: stream_api_keys.php stream_gnmi_credentials.php
 msgid "Created"
 msgstr ""
 
@@ -1592,10 +1981,55 @@ msgid "Last Refreshed"
 msgstr "آخر استلام"
 
 #: stream_api_keys.php
+msgid "Expires"
+msgstr ""
+
+#: stream_api_keys.php
 #, fuzzy
 #| msgid "No Stream Data Sources"
 msgid "No Stream API Keys"
 msgstr "لا توجد مصادر بيانات تدفق"
+
+#: stream_api_keys.php
+#, php-format
+msgid "gNMI Gateway %s"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "previous key, until its grace period ends"
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "Expires in %s"
+msgstr ""
+
+#: stream_api_keys.php
+#, php-format
+msgid "Works until %s, while the gateway is updated to its new key."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Expired"
+msgstr ""
+
+#: stream_api_keys.php
+msgid "No longer works; the Stream poller deletes it with its next cycle."
+msgstr ""
+
+#: stream_api_keys.php stream_devices.php
+#, fuzzy
+#| msgid "Actions"
+msgid "Active"
+msgstr "الإجراءات"
+
+#: stream_api_keys.php
+msgid "No Receiver or gNMI Gateway takes this key."
+msgstr ""
+
+#: stream_api_keys.php
+msgid "Unused"
+msgstr ""
 
 #: stream_classes.php
 msgid "Enable on Every Device"
@@ -1649,6 +2083,7 @@ msgid "Not Graphed"
 msgstr "ممثَّل برسم بياني"
 
 #: stream_classes.php stream_data_sources.php stream_devices.php
+#: stream_gnmi_credentials.php stream_gnmi_devices.php stream_gnmi_gateways.php
 #: stream_metrics.php stream_metrics_inbound.php stream_providers.php
 #: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Search"
@@ -1659,24 +2094,28 @@ msgid "State"
 msgstr "الحالة"
 
 #: stream_classes.php stream_data_sources.php stream_devices.php
+#: stream_gnmi_credentials.php stream_gnmi_devices.php stream_gnmi_gateways.php
 #: stream_metrics.php stream_metrics_inbound.php stream_providers.php
 #: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Default"
 msgstr "الافتراضي"
 
 #: stream_classes.php stream_data_sources.php stream_devices.php
+#: stream_gnmi_credentials.php stream_gnmi_devices.php stream_gnmi_gateways.php
 #: stream_metrics.php stream_metrics_inbound.php stream_providers.php
 #: stream_receivers.php stream_rules.php stream_templates.php
 msgid "Go"
 msgstr "انتقال"
 
-#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_classes.php stream_devices.php stream_gnmi_credentials.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 #: stream_rules.php
 msgid "Set/Refresh Filters"
 msgstr "مجموعة / تحديث الفلاتر"
 
-#: stream_classes.php stream_devices.php stream_metrics.php
+#: stream_classes.php stream_devices.php stream_gnmi_credentials.php
+#: stream_gnmi_devices.php stream_gnmi_gateways.php stream_metrics.php
 #: stream_metrics_inbound.php stream_providers.php stream_receivers.php
 #: stream_rules.php
 msgid "Clear Filters"
@@ -1691,11 +2130,6 @@ msgstr ""
 msgid "now"
 msgstr ""
 
-#: stream_classes.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_rules.php stream_templates.php
-msgid "Class"
-msgstr "الفئة"
-
 #: stream_classes.php
 msgid "Click a class for its metrics on Device Metrics."
 msgstr ""
@@ -1703,11 +2137,6 @@ msgstr ""
 #: stream_classes.php
 msgid "The senders that report the class.  Click for them on Data Streams > Devices."
 msgstr ""
-
-#: stream_classes.php stream_devices.php stream_metrics.php
-#: stream_metrics_inbound.php stream_receivers.php stream_rules.php
-msgid "Metrics"
-msgstr "المقاييس"
 
 #: stream_classes.php
 msgid "The latest values stored, one per sender, instance and field."
@@ -1766,6 +2195,10 @@ msgstr ""
 msgid "No Classes Found"
 msgstr "الفئات"
 
+#: stream_classes.php stream_devices.php stream_rules.php
+msgid "Could not update all selected classes. Check the Stream log and try again."
+msgstr ""
+
 #: stream_classes.php
 #, php-format
 msgid "Enabled %s classes on %s Devices.  Their graphs and data sources are created with the next Stream poller cycle."
@@ -1800,13 +2233,15 @@ msgstr ""
 msgid "Click 'Continue' to %s the following classes on Devices that report them for the first time, when no Device Rule decides them.  Devices keep the classes they have."
 msgstr ""
 
-#: stream_classes.php stream_devices.php stream_providers.php
-#: stream_receivers.php stream_rules.php
+#: stream_classes.php stream_devices.php stream_gnmi_devices.php
+#: stream_gnmi_gateways.php stream_providers.php stream_receivers.php
+#: stream_rules.php
 msgid "Disable"
 msgstr "تعطيل"
 
-#: stream_classes.php stream_devices.php stream_providers.php
-#: stream_receivers.php stream_rules.php
+#: stream_classes.php stream_devices.php stream_gnmi_devices.php
+#: stream_gnmi_gateways.php stream_providers.php stream_receivers.php
+#: stream_rules.php
 msgid "Enable"
 msgstr "تفعيل"
 
@@ -2009,6 +2444,12 @@ msgid "Every metric of %s arrived within %s, so there is nothing to purge."
 msgstr ""
 
 #: stream_devices.php
+#, fuzzy
+#| msgid "The hostname of this Device."
+msgid "You do not have access to this Device."
+msgstr "اسم المضيف لهذا الجهاز."
+
+#: stream_devices.php
 #, php-format
 msgid "Detach Sender %s"
 msgstr "فصل المرسل %s"
@@ -2133,12 +2574,6 @@ msgstr "عدد الفئات الحالية المخزنة في كل فترة."
 #| msgid "The number of current metrics stored per interval, and how many no Graph Template uses, which Data Streams > Metrics lists."
 msgid "The number of current metrics stored per interval, then how many no Graph Template uses and how many are ignored, which Data Streams > Device Metrics lists."
 msgstr "عدد المقاييس الحالية المخزنة في كل فترة، وعدد ما لا يستخدمه أي قالب رسم بياني منها، والتي تسردها تدفقات البيانات > المقاييس."
-
-#: stream_devices.php
-#, fuzzy
-#| msgid "Actions"
-msgid "Active"
-msgstr "الإجراءات"
 
 #: stream_devices.php
 msgid "The Device's Stream data sources that are receiving values."
@@ -2334,12 +2769,6 @@ msgstr "قواعد الأجهزة"
 
 #: stream_devices.php
 #, fuzzy
-#| msgid "The hostname of this Device."
-msgid "You do not have access to this Device."
-msgstr "اسم المضيف لهذا الجهاز."
-
-#: stream_devices.php
-#, fuzzy
 #| msgid "The sender is no longer reporting."
 msgid "The sender or Device no longer exists."
 msgstr "لم يعد المرسل يرسل التقارير."
@@ -2348,19 +2777,11 @@ msgstr "لم يعد المرسل يرسل التقارير."
 msgid "Sender"
 msgstr "المرسل"
 
-#: stream_devices.php stream_rules.php
-msgid "Address"
-msgstr "العنوان"
-
 #: stream_devices.php
 #, fuzzy, php-format
 #| msgid "%s (copy)"
 msgid "%s (%s ago)"
 msgstr "%s (نسخة)"
-
-#: stream_devices.php stream_metrics.php
-msgid "Device ID"
-msgstr "معرّف الجهاز"
 
 #: stream_devices.php stream_rules.php
 msgid "Device Template"
@@ -2368,10 +2789,6 @@ msgstr "قالب الجهاز"
 
 #: stream_devices.php
 msgid "None yet"
-msgstr ""
-
-#: stream_devices.php
-msgid "General"
 msgstr ""
 
 #: stream_devices.php
@@ -2411,12 +2828,6 @@ msgstr "مصادر بيانات التدفق"
 #: stream_devices.php
 msgid "Manage Classes and Parts"
 msgstr ""
-
-#: stream_devices.php
-#, fuzzy
-#| msgid "Existing Devices"
-msgid "Edit Device"
-msgstr "الأجهزة الموجودة"
 
 #: stream_devices.php
 #, fuzzy
@@ -2488,6 +2899,12 @@ msgstr "إعداد التدفق"
 #: stream_devices.php
 msgid "Upgrade"
 msgstr ""
+
+#: stream_devices.php
+#, fuzzy
+#| msgid "The Device description."
+msgid "gNMI Gateway Device Subscription"
+msgstr "وصف الجهاز."
 
 #: stream_devices.php
 msgid "The Stream poller records the class with its next cycle."
@@ -2574,6 +2991,10 @@ msgid "Device %s deleted."
 msgstr "الجهاز معطّل"
 
 #: stream_devices.php
+msgid "Could not delete the Device. Refresh the list and try again."
+msgstr ""
+
+#: stream_devices.php
 #, php-format
 msgid "Removed %s Graphs, %s Data Sources and %s Data Queries."
 msgstr ""
@@ -2596,6 +3017,517 @@ msgstr ""
 #: stream_devices.php
 #, php-format
 msgid "%s of the Graphs show both Stream and polled data; they are removed with either part, as they would not work without it."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "Another credential profile has this Name."
+msgstr ""
+
+#: stream_gnmi_credentials.php stream_gnmi_devices.php
+#, php-format
+msgid "The password may be at most %d characters long."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+#, php-format
+msgid "%d credential profiles are used by gNMI Gateway Devices and were kept.  Give those devices other credentials first."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+#, fuzzy
+#| msgid "Click 'Continue' to delete the following Stream Device Rule."
+#| msgid_plural "Click 'Continue' to delete the following Stream Device Rules."
+msgid "Click 'Continue' to delete these credential profiles.  Profiles used by gNMI Gateway Devices are kept."
+msgstr "انقر على 'إستمرار' لحذف قواعد أجهزة التدفق التالية."
+
+#: stream_gnmi_credentials.php
+msgid "Credential Profile"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "A name to choose this profile by on gNMI Gateway Devices."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "The user gateways log in to the devices with."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "Kept encrypted in Cacti, and given only to the gateways of the devices using this profile.  Leave it blank to keep the stored password, or Clear it."
+msgstr ""
+
+#: stream_gnmi_credentials.php stream_gnmi_gateways.php
+msgid "Notes"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "What the profile is for, or who looks after the account."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+#, php-format
+msgid "gNMI Gateway Credentials [edit: %s]"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "gNMI Gateway Credentials [new]"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "Profiles"
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "User names and passwords that gNMI Gateway Devices share, so a password changes in one place.  Choose a profile in a device's Credentials.  Passwords are kept encrypted and given only to the gateways of the devices using them."
+msgstr ""
+
+#: stream_gnmi_credentials.php
+msgid "No gNMI Gateway Credentials"
+msgstr ""
+
+#: stream_gnmi_devices.php stream_gnmi_gateways.php
+msgid "Remove (Stop Streaming, then Delete)"
+msgstr ""
+
+#: stream_gnmi_devices.php stream_gnmi_gateways.php
+msgid "Forget (Delete Now)"
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Another gNMI device has this Name.  A device streams through one gateway only."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, php-format
+msgid "These Additional Paths are not a class name and a gNMI path: %s"
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Choose at least one class to stream."
+msgstr ""
+
+#: stream_gnmi_devices.php stream_gnmi_gateways.php
+#, php-format
+msgid "These Tags are not a name=value pair, or name a tag the gateway sets itself: %s"
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "The sender is no longer reporting."
+msgid "The credential profile no longer exists."
+msgstr "لم يعد المرسل يرسل التقارير."
+
+#: stream_gnmi_devices.php
+msgid "Enter the password again: it was sealed to the old gateway's key by an earlier version, so Cacti cannot give it to another gateway."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The gNMI Gateway was deleted before the device was saved."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The device was deleted, as its gateway confirmed its removal, before it was saved."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, php-format
+msgid "The gateways end the subscriptions of %d devices, so they stop streaming, then disconnect from them.  The devices are deleted once their gateway confirms, within about a minute."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgid "Click 'Continue' to Enable the following gNMI devices.  Their gateways subscribe to them again."
+msgstr "انقر على 'إستمرار' لإلغاء ربط قوالب الرسم البياني التالية بمزوديها.  لن تُنشأ منها رسوم بيانية جديدة؛ ويُحتفظ بالرسوم البيانية الموجودة."
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Click 'Continue' to Disassociate the following Graph Templates from their providers.  No new graphs are created of them; graphs that exist are kept."
+msgid "Click 'Continue' to Disable the following gNMI devices.  Their gateways end their subscriptions, so they stop streaming, and disconnect."
+msgstr "انقر على 'إستمرار' لإلغاء ربط قوالب الرسم البياني التالية بمزوديها.  لن تُنشأ منها رسوم بيانية جديدة؛ ويُحتفظ بالرسوم البيانية الموجودة."
+
+#: stream_gnmi_devices.php
+msgid "Click 'Continue' to Remove the following gNMI devices.  Each gateway first ends the device's subscriptions, so the device stops streaming, then disconnects and confirms, and the device is deleted.  A device whose gateway is disabled is deleted at once.  Cacti Devices and their graphs are kept."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Click 'Continue' to delete the following gNMI devices now, without waiting for their gateways.  A gateway still running stops streaming from a device once it no longer finds it in its configuration."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Stream Device Rule [new]"
+msgid "gNMI Gateway Device [new]"
+msgstr "قاعدة جهاز التدفق [جديد]"
+
+#: stream_gnmi_devices.php
+msgid "No gNMI Gateway has registered yet.  Deploy a gateway from the plugin's gnmi directory; it registers itself and then appears on Metric Gateways > Gateways."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "No Device"
+msgid "gNMI Device"
+msgstr "لا يوجد جهاز"
+
+#: stream_gnmi_devices.php
+msgid "The gNMI paths the gateway subscribes to on this device: one for each class chosen below and each Additional Path."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The gateway that connects to this device.  Moving a device to another gateway needs its password again, as passwords are sealed to each gateway's own key."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The name its data arrives under: the Stream sender, and so the Cacti Device, its metrics are stored on.  Device Rules and Attach to Existing Devices match it as they match any sender."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The hostname or IP address the gateway dials."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Port"
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The device's gNMI port: often 57400 (Nokia, Cisco IOS XR), 6030 (Arista), 9339 (the IANA port) or 32767 (Juniper)."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "A credential profile from Metric Gateways > Credentials, shared by many devices so a password changes in one place, or this device's own User Name and Password below."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The user the gateway logs in to the device with, when it has no credential profile."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Kept encrypted in Cacti, and given only to the device's gateway, always sealed to the gateway's own key.  A device moved to another gateway, or a rebuilt gateway, needs no password entered again.  Leave it blank to keep the stored password, or Clear it."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "How the gateway secures the connection.  Verifying the device's certificate needs the CA that issued it in the gateway's trust store (see the gateway README)."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Server Name"
+msgid "TLS Server Name"
+msgstr "اسم الخادم"
+
+#: stream_gnmi_devices.php
+msgid "The name the device's certificate must carry, when it is not the Address."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Description"
+msgid "Subscription"
+msgstr "الوصف"
+
+#: stream_gnmi_devices.php
+msgid "Protobuf keeps 64 bit counters exact; choose JSON IETF for devices without it."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Sample streams every value each interval, which Cacti's graphs need.  On Change only streams values when they change."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "How often the device streams each value.  Boost stores every sample, so an interval shorter than the data sources' step adds Boost rows without adding detail."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The gNMI origin of the subscription paths, such as openconfig.  Most devices need none."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Classes (Subscription Paths)"
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "The gNMI paths to subscribe to, chosen from the OpenConfig classes the Stream plugin catalogues.  Each class is one subscription path, shown beside its name; its metrics are stored under the class name."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Additional Paths"
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "More gNMI paths to subscribe to, one per line: a class name for the metrics, then the path, such as queues /qos/interfaces/interface/output/queues/queue/state.  Their metrics show on Device Metrics, and are graphed once a template is associated with the class."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Tags added to every value of this device, one name=value per line, such as site=NYC1 or location=Rack 12.  They override the gateway's tags of the same name.  Device Rules read them, as |tag:site| in a rule's Site, so the Cacti Device's Site and Location follow them, also when they change."
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Stream from this device.  A Disabled device's gateway ends its subscriptions and disconnects."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy, php-format
+#| msgid "Stream Device Rule [edit: %s]"
+msgid "gNMI Gateway Device [edit: %s]"
+msgstr "قاعدة جهاز التدفق [تحرير: %s]"
+
+#: stream_gnmi_devices.php
+msgid "Gateway Offline"
+msgstr ""
+
+#: stream_gnmi_devices.php
+msgid "Every device the gNMI Gateways stream from.  Remove has the device's gateway end its subscriptions, so the device stops streaming, then disconnect; the device is deleted once the gateway confirms.  The Cacti Device its data is stored on is kept."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Classes"
+msgid "Classes/Paths"
+msgstr "الفئات"
+
+#: stream_gnmi_devices.php
+msgid "The gNMI paths subscribed to.  Click the row for them."
+msgstr ""
+
+#: stream_gnmi_devices.php stream_gnmi_gateways.php
+msgid "Message"
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Class"
+msgid "Class/Path"
+msgstr "الفئة"
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "New Device"
+msgid "No gNMI Gateway Devices"
+msgstr "جهاز جديد"
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Loading the gNMI Gateway Device details…"
+msgstr "قواعد أجهزة التدفق"
+
+#: stream_gnmi_devices.php
+msgid "The gNMI Gateway Device details could not be loaded."
+msgstr ""
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "Close the gNMI Gateway Device details"
+msgstr "قواعد أجهزة التدفق"
+
+#: stream_gnmi_devices.php
+#, fuzzy
+#| msgid "Stream Device Rules"
+msgid "gNMI Gateway Device details"
+msgstr "قواعد أجهزة التدفق"
+
+#: stream_gnmi_gateways.php
+msgid "Online, Sending Backlog"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Online"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "The gateway has a new API Key.  Its previous key keeps working for %d hours: update the gateway's .env and restart it before then."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "The gateway's previous API Key no longer works."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "The gateway has no previous API Key to revoke."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Connect the Gateway"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Put these lines in the .env of the gateway's Docker Compose directory, then start it with docker compose up -d.  The API Key is shown only now; rotate the key to get a new one."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Cacti was reached over plain HTTP, which does not protect the gateway's API Key.  Device passwords are always sealed to the gateway's own key.  Use HTTPS where you can."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Click 'Continue' to Enable the following Stream Provider."
+#| msgid_plural "Click 'Continue' to Enable all following Stream Providers."
+msgid "Click 'Continue' to Enable the following gNMI Gateways.  They start streaming from their Enabled devices again."
+msgstr "انقر على 'إستمرار' لتفعيل جميع مزودي التدفق التاليين."
+
+#: stream_gnmi_gateways.php
+msgid "Click 'Continue' to Disable the following gNMI Gateways.  They end every subscription, so their devices stop streaming, disconnect, and their data is refused until they are Enabled."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Click 'Continue' to delete the following gNMI Gateways and their devices.  A gateway still running registers again and, finding none of its devices, ends their subscriptions and disconnects.  Disable a gateway to keep it from streaming instead."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "A name for this gateway.  Saving a new gateway creates its API Key and shows the lines to put in its .env."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Where the gateway runs, or who looks after it."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Tags added to every value of this gateway's devices, one name=value per line, such as site=NYC1 or datacenter=DC2.  A device's own tags of the same name override them.  Device Rules read them, as |tag:site| in a rule's Site, so the Cacti Devices' Site and Location follow them, also when they change."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "A Disabled gateway ends every subscription, so its devices stop streaming, and its data is refused."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "gNMI Gateway [new]"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "the previous key works until %s"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, fuzzy, php-format
+#| msgid "Stream Template [edit: %s]"
+msgid "gNMI Gateway [edit: %s]"
+msgstr "قالب التدفق [تحرير: %s]"
+
+#: stream_gnmi_gateways.php
+msgid "Gateway UUID"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Version"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Data Collection"
+msgid "Database Connection"
+msgstr "جمع البيانات"
+
+#: stream_gnmi_gateways.php
+msgid "Not Yet: waiting for the gateway to start"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Registered Via"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "stream.php with an API Key"
+msgstr "مزودو التدفق"
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "%s batches cached at the gateway"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Backlog"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Never Received"
+msgid "Metrics Received"
+msgstr "لم يُستلم أبدًا"
+
+#: stream_gnmi_gateways.php
+#, fuzzy, php-format
+#| msgid "Match"
+msgid "in %s batches"
+msgstr "المطابقة"
+
+#: stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "No Data"
+msgid "Last Batch"
+msgstr "لا توجد بيانات"
+
+#: stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "1 Week"
+msgid "Last Seen"
+msgstr "أسبوع واحد"
+
+#: stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Description"
+msgid "Registration"
+msgstr "الوصف"
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "Rotating gives the gateway a new API Key, shown once.  The current key keeps working for %d hours, so the gateway's .env can be updated without a gap."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Rotate Key"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Stream Providers"
+msgid "Previous API Key"
+msgstr "مزودو التدفق"
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "The previous key works until %s.  Revoke it now if the gateway already has its new key, or if the previous key may be known to others; a gateway still using it is refused until its .env is updated."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Revoke Previous Key"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, fuzzy, php-format
+#| msgid "No Stream Devices Found"
+msgid "gNMI Gateway Devices of %s"
+msgstr "لم يتم العثور على أجهزة تدفق"
+
+#: stream_gnmi_gateways.php
+msgid "No gNMI Devices.  Add the devices this gateway should stream from with the + above."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "gNMI Gateways run on edge networks, connect to gNMI devices and stream their telemetry to Cacti.  Add a gateway with the + above: Cacti creates its API Key and shows the lines for its .env.  Deploy it with the Docker Compose files in the plugin's gnmi directory; it registers through stream.php with that key.  Open a gateway to add the devices it streams from and the classes to stream."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "Errors"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "API"
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, fuzzy
+#| msgid "Data Streams"
+msgid "Database"
+msgstr "تدفقات البيانات"
+
+#: stream_gnmi_gateways.php
+msgid "No gNMI Gateways"
 msgstr ""
 
 #: stream_metrics.php
@@ -2663,10 +3595,6 @@ msgstr "اسم الحقل"
 #: stream_metrics.php
 msgid "The Field Name for this Metric."
 msgstr "اسم الحقل لهذا المقياس."
-
-#: stream_metrics.php
-msgid "Tags"
-msgstr "الوسوم"
 
 #: stream_metrics.php
 msgid "The Tags being provided by this Metric."
@@ -3002,14 +3930,6 @@ msgstr "عدد السجلات التي تم إدراجها في الدقيقة �
 msgid "The number of Graphs Templates using this Provider."
 msgstr "عدد قوالب الرسوم البيانية التي تستخدم هذا المزود."
 
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "No"
-msgstr "لا"
-
-#: stream_providers.php stream_receivers.php stream_rules.php
-msgid "Yes"
-msgstr "نعم"
-
 #: stream_providers.php
 msgid "No Stream Providers Found"
 msgstr "لم يتم العثور على مزودي تدفق"
@@ -3022,12 +3942,6 @@ msgstr ""
 #: stream_receivers.php
 msgid "The API Key may be at most 1024 characters long."
 msgstr ""
-
-#: stream_receivers.php
-#, fuzzy
-#| msgid "User Password"
-msgid "Password"
-msgstr "كلمة مرور المستخدم"
 
 #: stream_receivers.php
 #, php-format
@@ -3146,10 +4060,6 @@ msgid "How the receiver authenticates.  HTTP/HTTPS: API Key (an 'Authorization: 
 msgstr ""
 
 #: stream_receivers.php
-msgid "User Name"
-msgstr "اسم المستخدم"
-
-#: stream_receivers.php
 msgid "The user name that HTTP/HTTPS senders present, or that the receiver logs in to its broker with.  For an MQTT API Key it is optional: with it, the API Key is sent as the password (EMQX JWT, Mosquitto JWT plugins); without it, the API Key is sent as the user name (flespi).  See the Data Streams README."
 msgstr ""
 
@@ -3212,11 +4122,6 @@ msgstr "فترة التفريغ"
 #: stream_receivers.php
 msgid "How often statsd values are aggregated and stored, like the statsd daemon's flushInterval.  Match it to the Data Source Profile, 1 minute for the Stream Device Templates.  HTTP/HTTPS receivers flush every polling cycle instead."
 msgstr "عدد مرات تجميع قيم statsd وتخزينها، مثل flushInterval في خدمة statsd.  طابقه مع ملف مصدر البيانات، أي دقيقة واحدة لقوالب أجهزة التدفق.  أما مستقبِلات HTTP/HTTPS فتُفرِّغ في كل دورة استطلاع بدلًا من ذلك."
-
-#: stream_receivers.php
-#, php-format
-msgid "%d Seconds"
-msgstr "%d ثوانٍ"
 
 #: stream_receivers.php
 msgid "Number of Metrics Observed"
@@ -3495,6 +4400,17 @@ msgstr[2] "تم تحديث جهازَي تدفق (%d)."
 msgstr[3] "تم تحديث %d أجهزة تدفق."
 msgstr[4] "تم تحديث %d جهازًا للتدفق."
 msgstr[5] "تم تحديث %d جهاز تدفق."
+
+#: stream_rules.php
+#, php-format
+msgid "%d Stream Device was left out because you do not have access to it."
+msgid_plural "%d Stream Devices were left out because you do not have access to them."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 #: stream_rules.php
 msgid "Click 'Continue' to delete the following Stream Device Rule."
@@ -3802,6 +4718,18 @@ msgstr "مُضمَّن"
 msgid "No Graph Templates of Stream Data Templates or Stream Data Queries"
 msgstr "لا توجد قوالب رسم بياني لقوالب بيانات التدفق أو استعلامات بيانات التدفق"
 
+#, fuzzy
+#~| msgid "Click 'Continue' to duplicate the following Stream Device Rule.  The copy is disabled."
+#~| msgid_plural "Click 'Continue' to duplicate the following Stream Device Rules.  The copies are disabled."
+#~ msgid "Click 'Continue' to delete the following API Key.  Its Receivers are left without a key and disabled."
+#~ msgid_plural "Click 'Continue' to delete the following API Keys.  Their Receivers are left without a key and disabled."
+#~ msgstr[0] "انقر على 'إستمرار' لتكرار قواعد أجهزة التدفق التالية.  تكون النسخ معطّلة."
+#~ msgstr[1] "انقر على 'إستمرار' لتكرار قاعدة جهاز التدفق التالية.  تكون النسخة معطّلة."
+#~ msgstr[2] "انقر على 'إستمرار' لتكرار قاعدتَي أجهزة التدفق التاليتين.  تكون النسختان معطّلتين."
+#~ msgstr[3] "انقر على 'إستمرار' لتكرار قواعد أجهزة التدفق التالية.  تكون النسخ معطّلة."
+#~ msgstr[4] "انقر على 'إستمرار' لتكرار قواعد أجهزة التدفق التالية.  تكون النسخ معطّلة."
+#~ msgstr[5] "انقر على 'إستمرار' لتكرار قواعد أجهزة التدفق التالية.  تكون النسخ معطّلة."
+
 #, php-format
 #~ msgid "Receiving: %s, Silent: %s, Never Received: %s, Device Down: %s, Device Disabled: %s.  A data source is silent when it has received no value for longer than its Device's Stream Device Down Timeout (%s by default).  Values of disabled Devices are discarded; Data Streams > Devices shows whether their senders still report."
 #~ msgstr "يستلم: %s، صامت: %s، لم يُستلم أبدًا: %s، الجهاز متوقف: %s، الجهاز معطّل: %s.  يكون مصدر البيانات صامتًا عندما لا يتلقى أي قيمة لمدة أطول من مهلة توقف جهاز التدفق الخاصة بجهازه (%s افتراضيًا).  يتم تجاهل قيم الأجهزة المعطّلة؛ وتعرض تدفقات البيانات > الأجهزة ما إذا كان مرسلوها لا يزالون يرسلون."
@@ -3837,10 +4765,6 @@ msgstr "لا توجد قوالب رسم بياني لقوالب بيانات ا�
 
 #~ msgid "The number of current metrics stored per interval."
 #~ msgstr "عدد المقاييس الحالية المخزنة في كل فترة."
-
-#, php-format
-#~ msgid "Stream Template [edit: %s]"
-#~ msgstr "قالب التدفق [تحرير: %s]"
 
 #~ msgid "Stream Template [new]"
 #~ msgstr "قالب التدفق [جديد]"
