@@ -47,6 +47,12 @@ const STREAM_MEMORY_SPARE = 8388608;
 /** The most memory one value of a batch takes while it is stored, besides its own row and long names. */
 const STREAM_ROW_MEMORY = 2000;
 
+/** The longest names are looked up in DNS within a minute. */
+const STREAM_RESOLVE_SECONDS = 5;
+
+/** The default of the Stream setting Maximum New Devices per Request. */
+const STREAM_NEW_DEVICES_PER_REQUEST = 25;
+
 /**
  * The memory this request can still use.
  *
@@ -507,6 +513,8 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 	$needed  = 0;
 	$longest = 0;
 
+	$tags_stored = 0;
+
 	foreach ($pjson as $json) {
 		if (!is_array($json) || !isset($json['name'], $json['fields']) || !is_array($json['fields'])) {
 			continue;
@@ -577,6 +585,8 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 		$needed += $tag_memory;
 		$longest = max($longest, $tag_memory);
 
+		$tags_length = min(strlen((string) $save['tags']), STREAM_VALUE_TAGS_LENGTH);
+
 		foreach ($json['fields'] as $name => $value) {
 			$value = stream_numeric_value($value);
 
@@ -617,6 +627,12 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 			$needed += STREAM_ROW_MEMORY + 4 * (strlen($metric_host) + strlen($class) + strlen((string) $name));
 
 			stream_memory_reserve($needed + $longest);
+
+			$tags_stored += $tags_length;
+
+			if ($tags_stored > STREAM_BATCH_TAGS_LENGTH) {
+				throw new LengthException('The tags stored with the values of the batch are too large');
+			}
 		}
 
 		$hosts[$metric_host] = true;
@@ -730,7 +746,7 @@ function stream_bounded_tags(string $tags, ?int $max = null): string {
  * before the column became TEXT keeps 255 or 2048 characters until its
  * next upgrade; storing more would fail in strict SQL mode.
  *
- * @return int The length, at most STREAM_TAGS_LENGTH, or 255 when it cannot be read.
+ * @return int The length, at most STREAM_VALUE_TAGS_LENGTH, or 255 when it cannot be read.
  */
 function stream_tags_length(): int {
 	$length = (int) stream_cache_get('schema', 'tags_length', 3600, function () {
@@ -742,7 +758,7 @@ function stream_tags_length(): int {
 			array('stream_metrics_last', 'tags'));
 	});
 
-	return $length > 0 ? min($length, STREAM_TAGS_LENGTH) : 255;
+	return $length > 0 ? min($length, STREAM_VALUE_TAGS_LENGTH) : 255;
 }
 
 /**
@@ -883,7 +899,7 @@ function stream_lookup_host_id(string $host, ?int $remember = null): int {
 		return $remember;
 	}
 
-	return (int) stream_cache_get('host', $host, 300, function () use ($host) {
+	$host_id = (int) stream_cache_get('host', $host, 300, function () use ($host) {
 		// A sender attached to an existing Device, such as an SNMP polled router streaming telemetry
 		$link = db_fetch_row_prepared('SELECT l.source, h.id AS host_id
 			FROM stream_host_links AS l
@@ -911,6 +927,13 @@ function stream_lookup_host_id(string $host, ?int $remember = null): int {
 			LIMIT 1',
 			array($host, $ip));
 	});
+
+	// Not looked up in DNS, so a later batch asks again
+	if ($host_id == 0 && stream_resolve_waits($host)) {
+		stream_cache_delete('host', $host);
+	}
+
+	return $host_id;
 }
 
 /**
@@ -1045,6 +1068,8 @@ function stream_detect_templates_and_store(&$saves) {
 	}
 
 	$ensured = array();
+	$devices = stream_new_devices_per_batch();
+	$waiting = array();
 
 	foreach ($saves as &$s) {
 		$s['class_index'] = (string) ($s['class_index'] ?? '');
@@ -1059,6 +1084,11 @@ function stream_detect_templates_and_store(&$saves) {
 
 			if ($found) {
 				$s['host_id'] = (int) $added;
+			} elseif ($devices <= 0 || stream_resolve_waits((string) $s['host'])) {
+				// Not remembered, so a later batch finds, attaches or creates its Device
+				$waiting[$s['host']] = true;
+
+				continue;
 			} elseif (!stream_use_main_database()) {
 				// Devices live on the main server; a collector that cannot reach it creates them once it is back online
 				if ($automation && stream_notify('stream_offline', $config['poller_id'])) {
@@ -1144,6 +1174,8 @@ function stream_detect_templates_and_store(&$saves) {
 			}
 
 			if ($create) {
+				$devices--;
+
 				stream_require_device_libraries();
 
 				$template_id = $device['host_template_id'] > 0 ? $device['host_template_id'] : stream_device_template_id($sender['provider'], $s, $batch_classes[$s['host']] ?? array());
@@ -1210,6 +1242,12 @@ function stream_detect_templates_and_store(&$saves) {
 
 	unset($s);
 
+	if (cacti_sizeof($waiting) && read_config_option('stream_host_automation') == 'on' && stream_notify('stream_device_batch')) {
+		cacti_log(sprintf('NOTE: Stream Device Automation created %d Devices from one request, %s.  The values of %d more new senders, such as %s, are stored, and later requests find or create their Devices.', stream_new_devices_per_batch() - $devices, $devices <= 0 ? 'the Maximum New Devices per Request' : 'as looking up names in DNS took too long', cacti_sizeof($waiting), stream_log_safe((string) array_key_first($waiting))), false, 'STREAM');
+	}
+
+	stream_boost_limit($saves);
+
 	$saves = stream_counter_restarts($saves);
 
 	$stored = stream_store_metrics_last($saves);
@@ -1257,21 +1295,23 @@ function stream_counter_restarts(array $saves): array {
 		}
 	}
 
-	foreach ($groups as $members) {
+	// The uptime samples of this batch, the newest of each server
+	$uptimes = array();
+
+	foreach (cacti_sizeof($groups) ? $saves : array() as $s) {
+		$key = implode("\x1f", array((int) $s['provider_id'], (int) $s['receiver_id'], (string) $s['host'], $s['class'], $s['field'], (string) ($s['class_index'] ?? '')));
+
+		if (isset($groups[$key]) && (int) $s['time'] >= ($uptimes[$key]['time'] ?? 0)) {
+			$uptimes[$key] = array('time' => (int) $s['time'], 'start' => (int) $s['time'] - (int) round((float) $s['value']));
+		}
+	}
+
+	foreach ($groups as $key => $members) {
 		$first  = $saves[$members[0]];
 		$marker = $first['restart'];
-		$start  = null;
-		$seen   = 0;
 
 		// The uptime in this batch is the newest, otherwise the one stored last
-		foreach ($saves as $s) {
-			if ($s['class'] == $marker['class'] && (string) ($s['class_index'] ?? '') === $marker['instance'] && $s['field'] == $marker['field']
-				&& $s['provider_id'] == $first['provider_id'] && $s['receiver_id'] == $first['receiver_id'] && $s['host'] == $first['host']
-				&& (int) $s['time'] >= $seen) {
-				$seen  = (int) $s['time'];
-				$start = $seen - (int) round((float) $s['value']);
-			}
-		}
+		$start = $uptimes[$key]['start'] ?? null;
 
 		if ($start === null) {
 			$uptime = db_fetch_row_prepared('SELECT value, last_observed
@@ -2531,15 +2571,81 @@ function stream_server_is_local(string $server): bool {
  * @return string The address, or the name when it does not resolve.
  */
 function stream_resolve_host(string $host): string {
-	if (filter_var($host, FILTER_VALIDATE_IP)) {
+	if (!stream_resolvable($host) || stream_resolve_waits($host)) {
 		return $host;
 	}
 
-	if (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
-		return $host;
+	return (string) stream_cache_get('address', $host, 300, function () use ($host) {
+		$start   = hrtime(true);
+		$address = gethostbyname($host);
+
+		stream_resolve_exhausted((hrtime(true) - $start) / 1e9);
+
+		return $address;
+	});
+}
+
+/**
+ * Tells whether a sender's name is one to look up in DNS.
+ *
+ * @param string $host The name or address.
+ *
+ * @return bool False for an address and for what is no valid host name.
+ */
+function stream_resolvable(string $host): bool {
+	return !filter_var($host, FILTER_VALIDATE_IP) && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false;
+}
+
+/**
+ * Tells whether a name is still to be looked up in DNS, but not now, as
+ * lookups took too long.
+ *
+ * @param string $host The name or address.
+ *
+ * @return bool True when its address is unknown until a later request.
+ */
+function stream_resolve_waits(string $host): bool {
+	if (!stream_resolve_exhausted() || !stream_resolvable($host)) {
+		return false;
 	}
 
-	return gethostbyname($host);
+	stream_cache_fetch('address', $host, $found);
+
+	return !$found;
+}
+
+/**
+ * Tells whether DNS lookups took STREAM_RESOLVE_SECONDS within the last
+ * minute.  A batch waits for the lookup of each new name in it, so until the
+ * minute is over names are no longer looked up.
+ *
+ * @param float $seconds How long another lookup took.
+ *
+ * @return bool True when names are not looked up for now.
+ */
+function stream_resolve_exhausted(float $seconds = 0): bool {
+	static $since = 0, $spent = 0;
+
+	if (time() - $since >= 60) {
+		$since = time();
+		$spent = 0;
+	}
+
+	$spent += $seconds;
+
+	return $spent >= STREAM_RESOLVE_SECONDS;
+}
+
+/**
+ * How many Devices one request or message may make Device Automation
+ * create.  Creating a Device takes tens of milliseconds, and the sender waits.
+ *
+ * @return int The Stream setting Maximum New Devices per Request, its default when it is not a positive number.
+ */
+function stream_new_devices_per_batch(): int {
+	$limit = (int) read_config_option('stream_new_devices_per_request');
+
+	return $limit > 0 ? $limit : STREAM_NEW_DEVICES_PER_REQUEST;
 }
 
 /**

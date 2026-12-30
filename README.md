@@ -434,6 +434,8 @@ The **Stream** tab under Settings holds the device automation options:
 * **Maximum New Devices per Hour** - the most Stream Devices automation
   creates in an hour (default 0, no limit); see
   [Which senders a receiver trusts](docs/RECEIVERS.md#which-senders-a-receiver-trusts).
+* **Maximum New Devices per Request** - the most it creates from one request
+  or broker message (default 25); later requests create the others.
 * **Create Graphs from Stream Data** - create each Device's graphs once their
   data arrives (default on); see [Graphs follow the data](docs/TEMPLATES.md#graphs-follow-the-data).
 * **New Classes** - whether a class a Device reports for the first time is

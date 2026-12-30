@@ -346,7 +346,7 @@ it('keeps tags past the stored length as valid JSON, leaving out the longest val
 	expect(strlen($narrow))->toBeLessThanOrEqual(255)
 		->and(json_decode($narrow, true)['container_image'])->toBe('nginx');
 
-	foreach (array('255' => 255, '2048' => 2048, '65535' => STREAM_TAGS_LENGTH, '4294967295' => STREAM_TAGS_LENGTH, '' => 255) as $column => $length) {
+	foreach (array('255' => 255, '2048' => 2048, '65535' => 8192, '4294967295' => 8192, '' => 255) as $column => $length) {
 		stream_cache_reset();
 		stream_test_set_db_fetch_cell_prepared_return((string) $column);
 
@@ -355,6 +355,50 @@ it('keeps tags past the stored length as valid JSON, leaving out the longest val
 
 	stream_cache_reset();
 	stream_test_set_db_fetch_cell_prepared_return('');
+});
+
+it('refuses a batch whose fields repeat too many tags, before anything is stored', function () {
+	$metric = array('name' => 'm', 'tags' => array('host' => 'a', 'note' => str_repeat('x', 60000)), 'fields' => array_fill_keys(range(1, 8193), 1));
+	$batch  = array('metrics' => array($metric));
+
+	expect(function () use ($batch) {
+		process_telegraf($batch, '198.51.100.1', 2, 1);
+	})->toThrow(LengthException::class)
+		->and(stream_test_stored_metrics())->toBe(array());
+
+	unset($batch['metrics'][0]['fields'][8193]);
+
+	expect(process_telegraf($batch, '198.51.100.1', 2, 1))->toBe(8192);
+});
+
+it('compares the counters of many servers with the uptime of their own', function () {
+	$saves = array();
+	$now   = time();
+
+	for ($i = 0; $i < 10000; $i++) {
+		foreach (array('uptime', 'questions') as $field) {
+			$saves[] = array('provider_id' => 1, 'receiver_id' => 2, 'host' => 'a', 'class' => 'mysql', 'class_index' => 'db' . $i, 'field' => $field, 'time' => $now,
+				'value' => $field == 'uptime' && $i == 7 ? '30' : '7200') + ($field == 'uptime' ? array() : array('restart' => array('class' => 'mysql', 'field' => 'uptime', 'instance' => 'db' . $i)));
+		}
+	}
+
+	$asked = array();
+
+	$GLOBALS['__test_db_routes'] = array(array('/FROM stream_metrics_last/', function ($sql, $params) use (&$asked) {
+		$asked[] = $params;
+
+		return array(array('field' => 'questions', 'class_index' => 'db7'));
+	}));
+
+	$start = hrtime(true);
+	$saves = stream_counter_restarts($saves);
+
+	// Comparing every server with every row takes several times as long
+	expect((hrtime(true) - $start) / 1e9)->toBeLessThan(2)
+		->and(array_keys(array_filter(array_column($saves, 'restarted', 'class_index'))))->toBe(array('db7'))
+		->and($asked)->toHaveCount(1);
+
+	$GLOBALS['__test_db_routes'] = array();
 });
 
 it('bounds a long index to the stored length, keeping long indexes that differ at the end apart', function () {

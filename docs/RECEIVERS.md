@@ -103,11 +103,29 @@ The largest batches accepted in a test with usual metrics were:
 | 256M | 70,000 |
 | 512M | 140,000 |
 
-The senders' defaults stay below the limit: Telegraf sends 1,000 metrics at a
-time (`metric_batch_size`), 10,000 values when each metric has ten, a gNMI
-Gateway 2,000 metrics (`BATCH_SIZE`) and collectd 4 KiB (`BufferSize`). If
-you see HTTP 413, lower them or raise `memory_limit`. Telegraf otherwise
+The senders' defaults stay below the limit from 128M: Telegraf sends 1,000
+metrics at a time (`metric_batch_size`), 10,000 values when each metric has
+ten, a gNMI Gateway 2,000 metrics (`BATCH_SIZE`) and collectd 4 KiB
+(`BufferSize`). At 64M, a gNMI Gateway's default batch is too large as well.
+If you see HTTP 413, lower them or raise `memory_limit`. Telegraf otherwise
 keeps sending the batch that was refused.
+
+What a batch stores is limited too, whatever `memory_limit` is, with the same
+answer:
+
+* 64 MiB of tags for a batch of Telegraf or a gNMI Gateway. Every field is
+  stored with the tags of its metric, so a metric with 10 fields counts its
+  tags 10 times. Of the tags of one metric 8 KiB are kept; the longest are
+  left out first.
+* 500,000 values in Stream data sources. Each sample time of a data source
+  counts all its items, also those the batch has no value for.
+
+A request also creates only a few new Devices; see
+[Which senders a receiver trusts](#which-senders-a-receiver-trusts).
+
+While Cacti's database is away `stream.php` answers
+HTTP 503 with `Retry-After`, so senders that keep their data send it again. A
+request that ends in a PHP error gets HTTP 500.
 
 A request in another format is refused and logged as well: HTTP 415 for
 compressed data and for text that is neither JSON nor statsd lines, and
@@ -132,7 +150,12 @@ with the receiver's:
 
 Both are empty by default, which accepts every name and address. The Stream
 setting **Maximum New Devices per Hour** caps how many Devices automation
-creates.
+creates, and **Maximum New Devices per Request** (default 25) how many it
+creates from one request or broker message, as each takes a moment and the
+sender waits for the answer. The values of the other new senders are stored,
+one log line tells how many there were, and their next requests create their
+Devices. The same happens to names not yet looked up once DNS took 5 seconds
+of a minute. Raise the setting when one agent reports for hundreds of new hosts.
 
 Telegraf:
 

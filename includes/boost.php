@@ -41,6 +41,12 @@ require_once(__DIR__ . '/sql.php');
 
 const STREAM_DS_TYPE_NAMES = array(1 => 'gauge', 2 => 'counter', 3 => 'derive', 4 => 'absolute');
 
+/** The most rows one batch may write to Boost. */
+const STREAM_BOOST_MAX_ROWS = 500000;
+
+/** The most memory one data source item of a Device takes in its data source map while that is read. */
+const STREAM_DATA_SOURCE_MEMORY = 1500;
+
 /*
  * The sample times a sender may give, relative to this server's clock.  A
  * far future time would block every later update of its RRD file, and a time
@@ -248,9 +254,25 @@ function stream_data_source_map(int $host_id): array {
  * @param int $host_id The Device.
  *
  * @return array The map, see stream_build_data_source_map().
+ *
+ * @throws LengthException When memory_limit leaves too little for it.
  */
 function stream_load_data_source_map(int $host_id): array {
 	global $config;
+
+	$needed = STREAM_DATA_SOURCE_MEMORY * (int) db_fetch_cell_prepared('SELECT COUNT(*)
+		FROM data_local AS dl
+		INNER JOIN data_template_rrd AS dtr
+		ON dtr.local_data_id = dl.id
+		WHERE dl.host_id = ?',
+		array($host_id));
+
+	// A batch can hold values of many Devices.  The maps kept so far go before they take most of the memory, and are read again when needed
+	if (memory_get_usage() + $needed > 3 * (stream_memory_free() - $needed)) {
+		stream_cache_release('dsmap');
+	}
+
+	stream_memory_reserve($needed);
 
 	$plain = db_fetch_assoc_prepared("SELECT dl.id AS local_data_id, dtr.data_source_name, dtr.data_source_type_id,
 		MAX(CASE WHEN dif.data_name = 'provider' THEN did.value END) AS provider,
@@ -329,12 +351,9 @@ function stream_boost_rows(array $saves, callable $lookup, ?callable $disabled =
 			continue;
 		}
 
-		$map      = $lookup((int) $s['host_id']);
 		$provider = stream_provider_name((int) $s['provider_id']);
-		$targets  = $map[stream_data_source_key((int) $s['host_id'], $provider, (string) $s['class'], (string) ($s['class_index'] ?? ''), (string) $s['field'])]
-			?? ($map[stream_data_source_key((int) $s['host_id'], $provider, (string) $s['class'], '*', (string) $s['field'])] ?? array());
 
-		foreach ($targets as $target) {
+		foreach (stream_boost_targets($s, $lookup((int) $s['host_id'])) as $target) {
 			// A Collector can send a delta instead of a cumulative sum under the same metric name.
 			// A DERIVE data source would then take the difference of two deltas.
 			if ($provider === 'otlp' && ($s['dstype'] ?? 'gauge') !== $target['type']) {
@@ -375,50 +394,80 @@ function stream_boost_rows(array $saves, callable $lookup, ?callable $disabled =
 }
 
 /**
- * Unknown values for the items of each data source that a batch writes but
- * has no value for.  Boost updates a Stream RRD file with a value for every
- * data source item a graph uses, so a field the sender does not report, such
- * as a status variable only another server version has, would otherwise
- * leave every update of the file a value short and RRDtool would refuse it.
+ * The data source items a value is written to.
  *
- * @param array    $rows   The Boost rows of the batch, from stream_boost_rows().
- * @param array    $saves  The cache rows of the batch.
- * @param callable $lookup Returns the data source map of a Device.
+ * @param array $save The cache row.
+ * @param array $map  The data source map of its Device.
  *
- * @return array Boost rows: local_data_id, rrd_name, time and output U.
+ * @return array The items, see stream_data_source_target().
  */
-function stream_boost_unknown_rows(array $rows, array $saves, callable $lookup): array {
-	$names = array();
+function stream_boost_targets(array $save, array $map): array {
+	$host_id  = (int) $save['host_id'];
+	$provider = stream_provider_name((int) $save['provider_id']);
 
-	foreach (array_unique(array_map('intval', array_column($saves, 'host_id'))) as $host_id) {
-		if ($host_id <= 0) {
-			continue;
-		}
+	return $map[stream_data_source_key($host_id, $provider, (string) $save['class'], (string) ($save['class_index'] ?? ''), (string) $save['field'])]
+		?? ($map[stream_data_source_key($host_id, $provider, (string) $save['class'], '*', (string) $save['field'])] ?? array());
+}
 
-		foreach ($lookup($host_id) as $targets) {
-			foreach ($targets as $target) {
-				$names[$target['local_data_id']][$target['rrd_name']] = true;
+/**
+ * Refuses a batch that would write more than STREAM_BOOST_MAX_ROWS rows to
+ * Boost, before anything of it is stored.  Each sample time of a data source
+ * writes all its items, so a few values can write many rows.
+ *
+ * @param array $saves The cache rows of the batch.
+ *
+ * @return void
+ *
+ * @throws LengthException When it would write more.
+ */
+function stream_boost_limit(array $saves): void {
+	// Even with hundreds of items for each value
+	if (cacti_sizeof($saves) < 1000) {
+		return;
+	}
+
+	$samples = array();
+	$rows    = 0;
+
+	foreach (stream_boost_devices($saves) as $host_id => $members) {
+		$map   = stream_data_source_map($host_id);
+		$items = array_count_values(array_column(array_merge(...array_values($map)), 'local_data_id'));
+
+		foreach ($members as $i) {
+			foreach (stream_boost_targets($saves[$i], $map) as $target) {
+				$sample = $target['local_data_id'] . '|' . stream_sample_time($saves[$i]);
+
+				if (!isset($samples[$sample])) {
+					$samples[$sample] = true;
+					$rows += $items[$target['local_data_id']];
+				}
+			}
+
+			if ($rows > STREAM_BOOST_MAX_ROWS) {
+				throw new LengthException('The batch writes too many data source values');
 			}
 		}
 	}
+}
 
-	$written = array();
+/**
+ * Groups a batch by Device, so the data source map of one Device after the
+ * other is needed.
+ *
+ * @param array $saves The cache rows of the batch.
+ *
+ * @return array Device => the keys of its rows; rows without a Device are left out.
+ */
+function stream_boost_devices(array $saves): array {
+	$devices = array();
 
-	foreach ($rows as $row) {
-		$written[$row['local_data_id']][$row['time']][$row['rrd_name']] = true;
-	}
-
-	$unknown = array();
-
-	foreach ($written as $local_data_id => $times) {
-		foreach ($times as $time => $have) {
-			foreach (array_diff_key($names[$local_data_id] ?? array(), $have) as $rrd_name => $true) {
-				$unknown[] = array('local_data_id' => $local_data_id, 'rrd_name' => (string) $rrd_name, 'time' => $time, 'output' => 'U');
-			}
+	foreach ($saves as $i => $s) {
+		if (!empty($s['host_id'])) {
+			$devices[(int) $s['host_id']][] = $i;
 		}
 	}
 
-	return $unknown;
+	return $devices;
 }
 
 /**
@@ -430,11 +479,27 @@ function stream_boost_unknown_rows(array $rows, array $saves, callable $lookup):
  *                   did not take them all.
  */
 function stream_write_boost(array $saves) {
-	$rows = stream_boost_rows($saves, 'stream_data_source_map');
+	$parts = array();
 
-	if (!cacti_sizeof($rows)) {
+	foreach (stream_boost_devices($saves) as $host_id => $members) {
+		$part = array();
+
+		foreach ($members as $i) {
+			$part[] = $saves[$i];
+		}
+
+		$part = stream_boost_rows($part, 'stream_data_source_map');
+
+		if (cacti_sizeof($part)) {
+			$parts[$host_id] = $part;
+		}
+	}
+
+	if (!cacti_sizeof($parts)) {
 		return 0;
 	}
+
+	$rows = array_merge(...array_values($parts));
 
 	stream_record_received($rows);
 
@@ -450,27 +515,17 @@ function stream_write_boost(array $saves) {
 		return 0;
 	}
 
-	$values = array();
-
-	foreach (array_merge($rows, stream_boost_unknown_rows($rows, $saves, 'stream_data_source_map')) as $row) {
-		$values[] = array($row['local_data_id'], $row['rrd_name'], $row['time'], $row['output']);
-	}
-
-	// Each statement holds every value of a data source and time, real or unknown: Boost rotates
-	// poller_output_boost by renaming it, which waits for a statement, so a sample is never split
-	// between the table Boost takes and the new one.  An unknown value never replaces a value
-	// another batch already staged for the same time.
 	$written = true;
 
-	foreach (stream_boost_chunks($values, STREAM_SQL_ROWS) as $chunk) {
+	foreach (stream_boost_statements($parts, 'stream_data_source_map', STREAM_SQL_ROWS) as $statement) {
 		// Epoch seconds keep the time right when the PHP and MySQL time zones differ
 		$written = stream_execute_rows('INSERT INTO poller_output_boost
 			(local_data_id, rrd_name, time, output)
 			VALUES ',
 			'(?, ?, FROM_UNIXTIME(?), ?)',
-			$chunk,
+			$statement,
 			' ON DUPLICATE KEY UPDATE output = IF(VALUES(output) = \'U\', output, VALUES(output))',
-			cacti_sizeof($chunk)) && $written;
+			cacti_sizeof($statement)) && $written;
 	}
 
 	// A sender that can resend the batch must, or the samples Boost did not take are lost from the RRD files
@@ -478,50 +533,91 @@ function stream_write_boost(array $saves) {
 }
 
 /**
- * Splits Boost values into statements of about $size rows, keeping all the
- * values of a data source and time in one statement.  Each statement is in
- * primary key order, so receivers writing at once lock rows in the same order.
+ * Yields the statements that write a batch to Boost, about $size rows each,
+ * so a batch is never held in memory a second time.
  *
- * @param array $values Rows of local_data_id, rrd_name, time and output.
- * @param int   $size   The rows a statement should hold; a group larger
- *                      than this is kept whole.
+ * Boost updates a Stream RRD file with a value for every data source item a
+ * graph uses, so an item the batch has no value for, such as a status
+ * variable only another server version has, gets an unknown value.  Without
+ * it every update of the file would be a value short and RRDtool would
+ * refuse it.  An unknown value never replaces one that another batch already
+ * staged for the same time.
  *
- * @return array The statements' rows.
+ * A statement holds every value of a data source and time, real or unknown:
+ * Boost rotates poller_output_boost by renaming it, which waits for a
+ * statement, so a sample is never split between the table Boost takes and
+ * the new one.  Each statement is in primary key order, so receivers writing
+ * at once lock rows in the same order.
+ *
+ * @param array    $parts  Device => its Boost rows, from stream_boost_rows().
+ * @param callable $lookup Returns the data source map of a Device.
+ * @param int      $size   The rows a statement should hold; the values of
+ *                         one data source and time are kept whole.
+ *
+ * @return Generator The statements' rows: local_data_id, rrd_name, time and output.
  */
-function stream_boost_chunks(array $values, int $size): array {
-	$groups = array();
+function stream_boost_statements(array $parts, callable $lookup, int $size): Generator {
+	$statement = array();
 
-	foreach ($values as $value) {
-		$groups[$value[0] . '|' . $value[2]][] = $value;
-	}
+	foreach ($parts as $host_id => $rows) {
+		$items = array_fill_keys(array_column($rows, 'local_data_id'), array());
 
-	ksort($groups, SORT_STRING);
-
-	$chunks = array();
-	$chunk  = array();
-
-	foreach ($groups as $group) {
-		if (cacti_sizeof($chunk) && cacti_sizeof($chunk) + cacti_sizeof($group) > $size) {
-			$chunks[] = $chunk;
-			$chunk    = array();
+		foreach ($lookup((int) $host_id) as $targets) {
+			foreach ($targets as $target) {
+				if (isset($items[$target['local_data_id']])) {
+					$items[$target['local_data_id']][$target['rrd_name']] = array($target['local_data_id'], $target['rrd_name'], 0, 'U');
+				}
+			}
 		}
 
-		array_push($chunk, ...$group);
-	}
-
-	if (cacti_sizeof($chunk)) {
-		$chunks[] = $chunk;
-	}
-
-	foreach ($chunks as $i => $rows) {
 		usort($rows, function ($a, $b) {
-			return array($a[0], $a[1], $a[2]) <=> array($b[0], $b[1], $b[2]);
+			return $a['local_data_id'] <=> $b['local_data_id'] ?: $a['time'] <=> $b['time'];
 		});
 
-		$chunks[$i] = $rows;
+		$sample = array();
+
+		foreach ($rows as $i => $row) {
+			$sample[$row['rrd_name']] = array($row['local_data_id'], $row['rrd_name'], $row['time'], $row['output']);
+
+			if (isset($rows[$i + 1]) && $rows[$i + 1]['local_data_id'] == $row['local_data_id'] && $rows[$i + 1]['time'] == $row['time']) {
+				continue;
+			}
+
+			foreach (array_diff_key($items[$row['local_data_id']], $sample) as $name => $unknown) {
+				$unknown[2]    = $row['time'];
+				$sample[$name] = $unknown;
+			}
+
+			if (cacti_sizeof($statement) && cacti_sizeof($statement) + cacti_sizeof($sample) > $size) {
+				yield stream_boost_key_order($statement);
+
+				$statement = array();
+			}
+
+			array_push($statement, ...array_values($sample));
+
+			$sample = array();
+		}
 	}
 
-	return $chunks;
+	if (cacti_sizeof($statement)) {
+		yield stream_boost_key_order($statement);
+	}
+}
+
+/**
+ * Sorts the rows of a statement by the primary key of poller_output_boost.
+ *
+ * @param array $rows Rows of local_data_id, rrd_name, time and output.
+ *
+ * @return array The rows.
+ */
+function stream_boost_key_order(array $rows): array {
+	usort($rows, function ($a, $b) {
+		return array($a[0], $a[1], $a[2]) <=> array($b[0], $b[1], $b[2]);
+	});
+
+	return $rows;
 }
 
 /**
@@ -588,13 +684,22 @@ function stream_poller_output_source(int $local_data_id): array {
  * @return int The number of hook calls.
  */
 function stream_poller_output(array $rows): int {
-	$arrays = stream_poller_output_arrays($rows, 'stream_poller_output_source');
+	$times = array();
 
-	foreach ($arrays as $rrd_update_array) {
-		api_plugin_hook_function('poller_output', $rrd_update_array);
+	foreach ($rows as $row) {
+		$times[$row['time']][] = $row;
 	}
 
-	return cacti_sizeof($arrays);
+	ksort($times, SORT_NUMERIC);
+
+	foreach ($times as $time => $samples) {
+		// One sample time at a time, as the arrays of a long batch take more memory than its rows
+		foreach (stream_poller_output_arrays($samples, 'stream_poller_output_source') as $rrd_update_array) {
+			api_plugin_hook_function('poller_output', $rrd_update_array);
+		}
+	}
+
+	return cacti_sizeof($times);
 }
 
 /**

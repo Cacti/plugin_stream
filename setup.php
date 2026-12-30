@@ -712,6 +712,14 @@ function stream_config_settings() {
 			'max_length' => '6',
 			'size' => '6'
 		),
+		'stream_new_devices_per_request' => array(
+			'method' => 'textbox',
+			'friendly_name' => __('Maximum New Devices per Request', 'stream'),
+			'description' => __('The most Stream Devices Device Automation creates from one HTTP/HTTPS request or broker message, so a sender does not wait too long for its answer.  The values of the other new senders are stored, and later requests create their Devices.', 'stream'),
+			'default' => '25',
+			'max_length' => '3',
+			'size' => '6'
+		),
 		'stream_graph_automation' => array(
 			'method' => 'checkbox',
 			'friendly_name' => __('Create Graphs from Stream Data', 'stream'),

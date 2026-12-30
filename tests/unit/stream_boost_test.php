@@ -212,13 +212,17 @@ it('writes an unknown value for each item of a data source that a batch has no v
 	$time   = stream_test_boost_time();
 
 	// Data source 72 got no value at all, so it is left for the silent data source check
-	expect(stream_boost_unknown_rows(stream_boost_rows($saves, $lookup), $saves, $lookup))->toBe(array(
-		array('local_data_id' => 71, 'rrd_name' => 'com_multi', 'time' => $time, 'output' => 'U'),
-	));
+	expect(iterator_to_array(stream_boost_statements(array(7 => stream_boost_rows($saves, $lookup)), $lookup, 100)))->toBe(array(array(
+		array(71, 'com_kill', $time, '4'),
+		array(71, 'com_multi', $time, 'U'),
+	)));
 
 	$saves[] = stream_test_save(901, 'mysql', '127.0.0.1:3306', 'com_multi', 0);
 
-	expect(stream_boost_unknown_rows(stream_boost_rows($saves, $lookup), $saves, $lookup))->toBe(array());
+	expect(iterator_to_array(stream_boost_statements(array(7 => stream_boost_rows($saves, $lookup)), $lookup, 100)))->toBe(array(array(
+		array(71, 'com_kill', $time, '4'),
+		array(71, 'com_multi', $time, '0'),
+	)));
 });
 
 it('leaves out collectd rates meant for counting data sources', function () {

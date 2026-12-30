@@ -3,6 +3,9 @@
 --- Unreleased ---
 
 * issue#103: Accept a sender before reading its HTTP/HTTPS request, limit the memory a request can use and answer 413 above that, answer 4xx and log a request that is compressed or not in the sender's format, and answer 404 to senders while the plugin is disabled
+* issue#103: Answer 503 to HTTP/HTTPS senders while the database is away, and 500 when a request ends in a PHP error
+* issue#103: Create at most 25 new Devices from one request, with the setting Maximum New Devices per Request, and those of the other new senders from later ones, and look names up in DNS for at most 5 seconds a minute
+* issue#103: Limit the tags stored with a value to 8 KB, those of a Telegraf or gNMI batch to 64 MB and the data source values of a batch to 500,000
 * issue#97: Check Device permissions when linking or detaching a sender and when applying Device Rules, without refusing disabled Devices the Hide Disabled Devices setting hides, keep the class summary when the database clock is behind, and report a busy Device when removing its Stream or polled part
 * issue#95: Change only classes each Device reports, keep graphs when saving fails, skip data sources that resume while removal waits, and report Device deletion failures
 * issue#99: Give a gNMI Gateway the credentials of a device only while the gateway and the device are Enabled, and again once they are Enabled
