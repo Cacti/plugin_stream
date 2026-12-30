@@ -30,6 +30,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"net"
 	"sort"
 	"strconv"
@@ -55,6 +56,9 @@ type Options struct {
 	// MinBackoff and MaxBackoff bound the wait between reconnects.
 	MinBackoff time.Duration
 	MaxBackoff time.Duration
+	// StableAfter is how long a subscription must have streamed before the
+	// wait between reconnects starts again at MinBackoff.
+	StableAfter time.Duration
 	// StopGrace is how long a device may take to end a subscription the
 	// gateway half-closed, before the RPC is cancelled.
 	StopGrace time.Duration
@@ -105,6 +109,10 @@ func NewManager(out chan<- metric.Metric, opts Options) *Manager {
 
 	if opts.MaxBackoff <= 0 {
 		opts.MaxBackoff = time.Minute
+	}
+
+	if opts.StableAfter <= 0 {
+		opts.StableAfter = time.Minute
 	}
 
 	if opts.StopGrace <= 0 {
@@ -316,20 +324,23 @@ func (m *Manager) stop(s *session) {
 	m.opts.Logger.Info("stopped streaming from device", "device", s.target.Name, "id", s.target.ID)
 }
 
-// run keeps a device subscribed, reconnecting with a growing backoff.
+// run keeps a device subscribed, reconnecting with a growing, jittered
+// backoff.
 func (m *Manager) run(ctx context.Context, s *session) {
 	defer close(s.done)
 
 	backoff := m.opts.MinBackoff
 
 	for {
+		started := time.Now()
 		streamed, err := m.subscribe(ctx, s)
 
 		if ctx.Err() != nil || s.stopping.Load() {
 			return
 		}
 
-		if streamed {
+		// One update is not enough: a device that drops every stream after it would be dialed without pause
+		if streamed && time.Since(started) >= m.opts.StableAfter {
 			backoff = m.opts.MinBackoff
 		}
 
@@ -338,7 +349,9 @@ func (m *Manager) run(ctx context.Context, s *session) {
 			msg = err.Error()
 		}
 
-		m.opts.Logger.Warn("device subscription failed", "device", s.target.Name, "error", msg, "retry", backoff)
+		pause := jitter(backoff)
+
+		m.opts.Logger.Warn("device subscription failed", "device", s.target.Name, "error", msg, "retry", pause)
 		m.setStatus(s.target.ID, func(st *Status) {
 			st.Status = StatusError
 			st.Message = text.Truncate(msg, 250)
@@ -347,7 +360,7 @@ func (m *Manager) run(ctx context.Context, s *session) {
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(backoff):
+		case <-time.After(pause):
 		}
 
 		backoff *= 2
@@ -523,4 +536,10 @@ func (m *Manager) reportDropped(s *session, dropped uint64, now time.Time) {
 	m.opts.Logger.Warn("dropped values nested too deep or too large for one notification", "device", s.target.Name, "dropped", s.dropped)
 
 	s.dropped, s.dropLogged = 0, now
+}
+
+// jitter shortens a wait by up to half, so devices that failed together do
+// not all reconnect together.
+func jitter(d time.Duration) time.Duration {
+	return d - rand.N(d/2+1)
 }

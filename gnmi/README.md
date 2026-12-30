@@ -202,6 +202,12 @@ and delete them, so gateways using the database share one trust domain. Use
 Use `CACTI_DB_TLS=true` when the database connection crosses an untrusted
 network.
 
+## Reconnecting to devices
+
+A device whose subscription fails is dialed again after 1 second, then after
+twice the last wait, up to a minute, each wait shortened by up to half at
+random. The wait starts over once a subscription has streamed for a minute.
+
 ## Adding devices in Cacti
 
 On **Metric Gateways > Gateways**, open the gateway and add a device with
