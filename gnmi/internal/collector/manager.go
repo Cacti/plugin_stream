@@ -41,6 +41,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
 
 	"github.com/Cacti/plugin_stream/gnmi/internal/metric"
@@ -58,6 +59,10 @@ type Options struct {
 	StopGrace time.Duration
 	// StopTimeout bounds how long a device's subscription may take to end.
 	StopTimeout time.Duration
+	// KeepaliveTime is how long a connection may be silent before the device
+	// is pinged, and KeepaliveTimeout how long it has to answer.
+	KeepaliveTime    time.Duration
+	KeepaliveTimeout time.Duration
 	// DialOptions are added to every connection, as tests do.
 	DialOptions []grpc.DialOption
 	Logger      *slog.Logger
@@ -107,6 +112,15 @@ func NewManager(out chan<- metric.Metric, opts Options) *Manager {
 
 	if opts.StopTimeout <= 0 {
 		opts.StopTimeout = 10 * time.Second
+	}
+
+	// Servers refuse pings more often than every 5 minutes unless set otherwise
+	if opts.KeepaliveTime <= 0 {
+		opts.KeepaliveTime = 5 * time.Minute
+	}
+
+	if opts.KeepaliveTimeout <= 0 {
+		opts.KeepaliveTimeout = 20 * time.Second
 	}
 
 	if opts.Logger == nil {
@@ -418,7 +432,11 @@ func (m *Manager) subscribe(ctx context.Context, s *session) (bool, error) {
 		st.Status = StatusConnecting
 	})
 
-	opts := append([]grpc.DialOption{grpc.WithTransportCredentials(m.transport(t))}, m.opts.DialOptions...)
+	// A device that vanishes closes nothing: pinging it after a silence is what ends the subscription
+	opts := append([]grpc.DialOption{
+		grpc.WithTransportCredentials(m.transport(t)),
+		grpc.WithKeepaliveParams(keepalive.ClientParameters{Time: m.opts.KeepaliveTime, Timeout: m.opts.KeepaliveTimeout}),
+	}, m.opts.DialOptions...)
 
 	conn, err := grpc.NewClient(net.JoinHostPort(t.Address, strconv.Itoa(t.Port)), opts...)
 	if err != nil {

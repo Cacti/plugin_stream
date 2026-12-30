@@ -138,6 +138,7 @@ key already used by a running gateway is refused to another one.
 | `CACHE_MAX_BYTES` | `1G` | The most the cached batches take in the local database, compressed. `K`, `M` or `G`, at least `4M`; `0` is no limit. |
 | `CACHE_MEMORY_MAX_BYTES` | `64M` | The most held in memory while the local database cannot be used. |
 | `GNMI_CA_FILE` | | A PEM CA bundle (in `./certs`) for devices set to verify their certificate. |
+| `GNMI_KEEPALIVE_TIME`, `GNMI_KEEPALIVE_TIMEOUT` | `5m`, `20s` | A device that sends nothing for this long is pinged, and reconnected when it does not answer in time, so one that vanished, as at a power loss, is noticed. Shorten the time only for devices whose gRPC server allows pings more often than every 5 minutes; others close the connection. At least `10s`. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 | `HEALTH_ADDR` | `127.0.0.1:8080` | The health endpoint inside the container, read by the health check. |
 

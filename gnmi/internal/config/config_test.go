@@ -92,3 +92,18 @@ func TestLoadBoundsTheCachesByBytes(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadKeepaliveOfDevices(t *testing.T) {
+	env := map[string]string{"CACTI_URL": "https://cacti.example.com/stream.php", "CACTI_API_KEY": "cacti_stream_abc", "LOCAL_DB_PASSWORD": "x"}
+	get := func(name string) string { return env[name] }
+
+	c, err := Load(get)
+	if err != nil || c.GNMIKeepaliveTime != 5*time.Minute || c.GNMIKeepaliveTimeout != 20*time.Second {
+		t.Fatalf("defaults %v and %v, %v", c.GNMIKeepaliveTime, c.GNMIKeepaliveTimeout, err)
+	}
+
+	env["GNMI_KEEPALIVE_TIME"] = "1s"
+	if _, err = Load(get); err == nil {
+		t.Fatal("a keepalive time gRPC would not use was accepted")
+	}
+}

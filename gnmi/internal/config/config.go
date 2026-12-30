@@ -108,8 +108,12 @@ type Config struct {
 	CacheMaxBytes       int64
 	CacheMemoryMaxBytes int64
 	GNMICAFile          string
-	HealthAddr          string
-	LogLevel            string
+	// GNMIKeepaliveTime is how long a device may be silent before it is
+	// pinged, and GNMIKeepaliveTimeout how long it has to answer.
+	GNMIKeepaliveTime    time.Duration
+	GNMIKeepaliveTimeout time.Duration
+	HealthAddr           string
+	LogLevel             string
 }
 
 // Load reads the configuration through getenv, os.Getenv by default.
@@ -227,8 +231,11 @@ func Load(getenv func(string) string) (Config, error) {
 
 		CacheMaxBytes:       size("CACHE_MAX_BYTES", 1<<30),
 		CacheMemoryMaxBytes: size("CACHE_MEMORY_MAX_BYTES", 64<<20),
-		HealthAddr:          str("HEALTH_ADDR", "127.0.0.1:8080"),
-		LogLevel:            strings.ToLower(str("LOG_LEVEL", "info")),
+
+		GNMIKeepaliveTime:    dur("GNMI_KEEPALIVE_TIME", 5*time.Minute),
+		GNMIKeepaliveTimeout: dur("GNMI_KEEPALIVE_TIMEOUT", 20*time.Second),
+		HealthAddr:           str("HEALTH_ADDR", "127.0.0.1:8080"),
+		LogLevel:             strings.ToLower(str("LOG_LEVEL", "info")),
 	}
 
 	u, err := url.Parse(c.CactiURL)
@@ -238,6 +245,11 @@ func Load(getenv func(string) string) (Config, error) {
 
 	if c.APIKey == "" || strings.HasPrefix(c.APIKey, "cacti_stream_xxxxxxxx") {
 		errs = append(errs, "CACTI_API_KEY must be an API Key from Data Streams > API Keys in Cacti")
+	}
+
+	// gRPC pings no more often than every 10 seconds
+	if c.GNMIKeepaliveTime < 10*time.Second {
+		errs = append(errs, "GNMI_KEEPALIVE_TIME must be at least 10s")
 	}
 
 	switch c.ControlMode {

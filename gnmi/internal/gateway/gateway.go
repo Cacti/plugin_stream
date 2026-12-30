@@ -125,7 +125,12 @@ func Run(ctx context.Context, cfg config.Config, version string, log *slog.Logge
 		return err
 	}
 
-	g.manager = collector.NewManager(metrics, collector.Options{RootCAs: roots, Logger: log})
+	g.manager = collector.NewManager(metrics, collector.Options{
+		RootCAs:          roots,
+		KeepaliveTime:    cfg.GNMIKeepaliveTime,
+		KeepaliveTimeout: cfg.GNMIKeepaliveTimeout,
+		Logger:           log,
+	})
 
 	// Stream from the devices Cacti last configured, even before Cacti answers
 	if targets, err := g.local.LoadTargets(ctx); err == nil && len(targets) > 0 {
