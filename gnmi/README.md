@@ -291,17 +291,30 @@ What the gateway does otherwise depends on the answer:
 
 | Answer | The gateway |
 | --- | --- |
-| 413 or 400 | Sends the batch in halves at once, and drops only a metric still refused on its own, as too large or malformed. |
+| 413 or 400 | Sends the batch in halves at once, and drops a metric still refused on its own, as too large or malformed, while Cacti takes others. When nothing is taken, see below. |
 | 403 as the gateway is disabled | Drops the batch. |
 | No answer (connection refused, closed or timed out), 401, 404, 429, or a gateway that is not registered | Keeps the batch and tries it again after `RETRY_INTERVAL`. |
 | 503 or 429 with `Retry-After` | Waits as long as it asks, at least `RETRY_INTERVAL` and at most an hour. |
 | 500 and other server errors, or success without an acknowledgement | After 3 attempts, sends the batch in halves, and halves again what fails. |
 | 503 without `Retry-After` | The same, but only after 20 attempts. |
 
-A metric that fails on its own is dropped only when Cacti takes another metric
-right after, so nothing is dropped while Cacti fails everything. A drop is
-counted on the health endpoint and logged at most once a minute. After one, the
-next batches that fail are split without waiting, until a whole batch is taken.
+A metric that fails on its own, or is refused before anything else of its batch
+was taken, is dropped only when Cacti takes another metric and then fails or
+refuses that one once more. So nothing is dropped while Cacti answers everything
+with a server error. When it refuses everything with 413 or 400, which points to
+a proxy's body limit or a wrong `CACTI_URL` rather than to the data, the batch
+is kept and tried again after `RETRY_INTERVAL`, then after twice as long each
+time, up to 5 minutes. After 20 attempts, about 80 minutes at the default, it is
+set aside: its metrics are counted as dropped and one line is logged. A restart
+of the gateway starts the count again.
+
+A metric Cacti could take may still be lost when Cacti fails at random, or when
+everything that waits is of one series, such as a single counter of one
+interface, which leaves no other series to try first.
+
+A drop is counted on the health endpoint; single metrics are logged at most once
+a minute. After one that failed with a server error, the next batches that fail
+are split without waiting, until a whole batch is taken.
 
 ## Operations
 
@@ -342,6 +355,15 @@ newest data is kept. The gateway counts their metrics as dropped on the health
 endpoint and logs them at most once a minute. `CACHE_MAX_BYTES` bounds the
 batches, not the database files, which keep some space of their own and do not
 shrink when batches are deleted.
+
+How long `1G` lasts while Cacti cannot be reached depends on the data. A batch of
+2000 metrics with 18 counters each takes about 250 KiB compressed, so `1G` holds
+about 4200 of them: about 70 hours at one full batch a minute, and 5.8 hours at
+one every 5 seconds. Earlier versions bounded the cache only by
+`CACHE_MAX_BATCHES` and `CACHE_MAX_AGE`. A gateway whose cache is larger than
+`1G` when it is updated loses the oldest batches at its first start. To keep
+them, add `CACHE_MAX_BYTES=0` (no limit), or a larger size, to `.env` before the
+update.
 
 A gateway whose local database is lost, or that is rebuilt on another host,
 needs only its `.env`, with its current API Key: it registers again through

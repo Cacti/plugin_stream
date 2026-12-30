@@ -208,8 +208,8 @@ func (h *HTTP) Status(ctx context.Context, s StatusReport) error {
 }
 
 // Post delivers a batch of metrics.  A batch Cacti refuses as the gateway is
-// disabled is dropped.  One refused as too large or malformed is split, and
-// only a metric still refused alone is dropped.  A server error marks
+// disabled is dropped.  One refused as too large or malformed is split, and a
+// metric still refused alone is dropped while Cacti takes others.  A server error marks
 // the batch as failed, so it is split if it keeps failing; a 503 without
 // Retry-After may also mean that Cacti is away, so it takes longer.  Anything
 // else is retried as it is, after Retry-After if Cacti gave one, with

@@ -77,18 +77,6 @@ func TestOnlyTheMetricStillRefusedAloneIsDropped(t *testing.T) {
 	}
 }
 
-func TestEveryMetricRefusedCostsAboutOneSendEach(t *testing.T) {
-	p := &picky{answer: refuseWhen(func([]int64) bool { return true })}
-	s, db, _ := queued(p, 64, 64, series)
-
-	rounds(s, 20)
-	check(t, s, db, p, nil, 64)
-
-	if p.posts > 80 {
-		t.Fatalf("%d posts for 64 refused metrics", p.posts)
-	}
-}
-
 func TestABatchRefusedWhenFirstSentIsSplitAtOnce(t *testing.T) {
 	p := &picky{answer: refuseWhen(func(ts []int64) bool { return len(ts) > 2 })}
 	s := New(p, nil, Options{BatchSize: 8, FlushInterval: time.Hour, RetryInterval: time.Hour})

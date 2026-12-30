@@ -88,6 +88,12 @@ const (
 	failuresBeforeSplit        = 3
 	patientFailuresBeforeSplit = 20
 
+	// refusedRounds is how often a batch of which nothing is taken is tried
+	// before it is set aside, the wait doubling up to maxRefusedWait: about 80
+	// minutes at the default retry interval.
+	refusedRounds  = 20
+	maxRefusedWait = 5 * time.Minute
+
 	// maxRetryAfter bounds the wait Cacti may ask for.
 	maxRetryAfter = time.Hour
 )
@@ -103,6 +109,11 @@ type head struct {
 	// failures of the part being tried, and probes made for a failing metric
 	failures int
 	probes   int
+	// accepted is set while Cacti has taken something of the batch since a
+	// metric of it was last dropped; stuck counts the rounds in which a
+	// refused metric and another one were both refused
+	accepted bool
+	stuck    int
 	// done is set once nothing is left to send but the batch could not be deleted
 	done bool
 }
@@ -251,6 +262,7 @@ func (s *Sender) deliver(ctx context.Context, from store.Cache, b *store.Batch) 
 	switch {
 	case err == nil:
 		s.sent(n)
+		h.accepted, h.stuck = true, 0
 
 		if h.metrics == nil {
 			// A whole batch taken: what failed before is over
@@ -290,8 +302,10 @@ func (s *Sender) deliver(ctx context.Context, from store.Cache, b *store.Batch) 
 	return false
 }
 
-// refusing handles Cacti refusing the part just tried: it is halved at once,
-// and a metric refused alone is dropped.
+// refusing handles Cacti refusing the part just tried: it is halved at once.
+// A metric refused alone is dropped when Cacti has just taken another one of
+// the batch.  Before that, a proxy or a wrong URL may be refusing everything,
+// so another metric is tried first.
 func (s *Sender) refusing(ctx context.Context, b *store.Batch, refused *RefusedError) bool {
 	h := s.head
 	s.count(func(st *Stats) { st.LastError = refused.Error() })
@@ -316,11 +330,15 @@ func (s *Sender) refusing(ctx context.Context, b *store.Batch, refused *RefusedE
 		return true
 	}
 
+	if !h.accepted {
+		return s.probe(ctx, refused)
+	}
+
 	_, name, source := seriesOf(h.metrics[0])
 	s.lose(name, source, refused)
 
-	// One at a time next, growing again as metrics are taken, so many refused ones cost a send each
-	h.metrics, h.limit, h.failures = h.metrics[1:], 1, 0
+	// One at a time next, growing again as metrics are taken, so many refused ones cost few sends each
+	h.metrics, h.limit, h.failures, h.accepted = h.metrics[1:], 1, 0, false
 
 	return s.keep(ctx)
 }
@@ -374,11 +392,13 @@ func (s *Sender) failing(ctx context.Context, b *store.Batch, failed *FailedErro
 }
 
 // probe tells a metric Cacti cannot store from a Cacti that stores nothing:
-// it sends one other metric, and drops the failing one only when Cacti takes
-// that.  The other one is taken from the next batch, or from further back in
-// this one, and is never an earlier sample of a series that still waits
-// before it.
-func (s *Sender) probe(ctx context.Context, failed error) bool {
+// it sends one other metric, and only when Cacti takes that sends the failing
+// one once more, dropping it if that fails too.  The other one is taken from
+// the next batch, or from further back in this one, and is never a later
+// sample of a series than one that still waits.  One of another series than
+// the failing metric is preferred; with none, a later sample of its series is
+// tried and the failing one is dropped without the second send.
+func (s *Sender) probe(ctx context.Context, cause error) bool {
 	h := s.head
 
 	type candidate struct {
@@ -386,16 +406,19 @@ func (s *Sender) probe(ctx context.Context, failed error) bool {
 		from store.Cache
 		all  []json.RawMessage
 		i    int
+		// own is set for a sample of the failing metric's series
+		own bool
 	}
 
 	var here, there []candidate
 
+	failing, name, source := seriesOf(h.metrics[0])
 	waiting := map[string]bool{}
 
 	for i := 1; i < len(h.metrics); i++ {
 		key, _, _ := seriesOf(h.metrics[i])
 		if !waiting[key] {
-			here = append(here, candidate{all: h.metrics, i: i})
+			here = append(here, candidate{all: h.metrics, i: i, own: key == failing})
 			waiting[key] = true
 		}
 	}
@@ -412,56 +435,134 @@ func (s *Sender) probe(ctx context.Context, failed error) bool {
 
 		for i := range all {
 			if key, _, _ := seriesOf(all[i]); !waiting[key] {
-				there = append(there, candidate{next: next, from: from, all: all, i: i})
+				there = append(there, candidate{next: next, from: from, all: all, i: i, own: key == failing})
+				// A later sample of this series must not be tried before it
+				waiting[key] = true
 			}
 		}
 	}
 
 	// The next batch and this one in turn, as either may hold more that fails
-	var candidates []candidate
+	var others, own []candidate
 
 	for i := 0; i < max(len(here), len(there)); i++ {
-		if i < len(there) {
-			candidates = append(candidates, there[i])
-		}
-
-		if i < len(here) {
-			candidates = append(candidates, here[i])
+		for _, list := range [][]candidate{there, here} {
+			switch {
+			case i >= len(list):
+			case list[i].own:
+				own = append(own, list[i])
+			default:
+				others = append(others, list[i])
+			}
 		}
 	}
 
+	candidates := others
 	if len(candidates) == 0 {
-		s.wait(failed)
+		candidates = own
+	}
 
-		return false
+	if len(candidates) == 0 {
+		return s.stuck(ctx, cause, cause)
 	}
 
 	c := candidates[h.probes%len(candidates)]
 
 	if err := s.poster.Post(ctx, encode(c.all[c.i:c.i+1])); err != nil {
 		h.probes++
-		s.wait(failed)
 
-		return false
+		return s.stuck(ctx, cause, err)
 	}
 
 	s.sent(1)
+	h.stuck = 0
 
 	left := append(append([]json.RawMessage{}, c.all[:c.i]...), c.all[c.i+1:]...)
 
 	if c.next == nil {
 		h.metrics = left
+		s.keep(ctx)
 	} else if err := s.save(ctx, c.from, c.next.ID, left); err != nil {
 		s.opts.Logger.Error("cannot save what is left of a batch", "error", err)
 	}
 
-	_, name, source := seriesOf(h.metrics[0])
-	s.lose(name, source, failed)
+	// Cacti may have recovered just before it took the other one
+	if !c.own {
+		var (
+			failed  *FailedError
+			refused *RefusedError
+		)
 
-	h.metrics, h.limit, h.failures, h.probes = h.metrics[1:], 0, 0, 0
-	s.suspect = true
+		switch err := s.poster.Post(ctx, encode(h.metrics[:1])); {
+		case err == nil:
+			s.sent(1)
+			h.metrics, h.limit, h.failures, h.probes, h.accepted = h.metrics[1:], 0, 0, 0, true
+
+			return s.keep(ctx)
+		case errors.As(err, &failed):
+			cause = err
+		case errors.As(err, &refused):
+			cause = err
+		default:
+			s.wait(err)
+
+			return false
+		}
+	}
+
+	s.lose(name, source, cause)
+
+	limit := 0
+
+	var refused *RefusedError
+
+	if errors.As(cause, &refused) {
+		limit = 1
+	} else {
+		s.suspect = true
+	}
+
+	h.metrics, h.limit, h.failures, h.probes, h.accepted = h.metrics[1:], limit, 0, 0, false
 
 	return s.keep(ctx)
+}
+
+// stuck waits after neither the failing metric nor another one was taken.  A
+// batch Cacti refuses that way is tried ever more rarely, and set aside after
+// refusedRounds: nothing tells a proxy that refuses everything from a batch of
+// which every metric is bad.  Other failures are waited out however long.
+func (s *Sender) stuck(ctx context.Context, cause, last error) bool {
+	h := s.head
+
+	var first, second *RefusedError
+
+	if !errors.As(cause, &first) || !errors.As(last, &second) {
+		s.wait(last)
+
+		return false
+	}
+
+	if h.stuck++; h.stuck >= refusedRounds {
+		s.opts.Logger.Error("setting a batch aside: every metric of it is refused, as by a proxy's body limit or a wrong CACTI_URL",
+			"metrics", len(h.metrics), "attempts", h.stuck, "error", last)
+		s.count(func(st *Stats) {
+			st.Dropped += uint64(len(h.metrics))
+			st.LastError = last.Error()
+		})
+
+		return s.finish(ctx)
+	}
+
+	s.wait(last)
+
+	pause := s.opts.RetryInterval
+	for i := 1; i < h.stuck && pause < maxRefusedWait; i++ {
+		pause *= 2
+	}
+
+	s.nextTry = time.Now().Add(max(s.opts.RetryInterval, min(pause, maxRefusedWait)))
+
+	return false
 }
 
 // after returns the batch that follows one, or nil.
