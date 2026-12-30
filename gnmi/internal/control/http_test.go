@@ -149,9 +149,13 @@ func TestHTTPMapsAnswers(t *testing.T) {
 		t.Fatalf("an unregistered gateway's batch must be retried, got %v", err)
 	}
 
-	status = http.StatusBadRequest
-	if err := h.Post(ctx, nil); !errors.As(err, &drop) {
-		t.Fatalf("a 400 must be dropped, got %v", err)
+	var refused *sender.RefusedError
+
+	for _, code := range []int{http.StatusBadRequest, http.StatusRequestEntityTooLarge} {
+		status = code
+		if err := h.Post(ctx, nil); !errors.As(err, &refused) {
+			t.Fatalf("a %d must have the batch split, got %v", code, err)
+		}
 	}
 
 	status, message = http.StatusForbidden, `{"error":"this gateway is bound to another API Key"}`

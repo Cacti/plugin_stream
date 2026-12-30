@@ -130,7 +130,7 @@ key already used by a running gateway is refused to another one.
 | `CONTROL_MODE` | `api` | `api`: `stream.php` only, the recommended setup; `auto`: `stream.php`, and the Cacti database while `stream.php` cannot be reached; `database`: the database for the configuration and status, `stream.php` to register and for metrics. |
 | `CACTI_DB_HOST`, `CACTI_DB_PORT`, `CACTI_DB_NAME`, `CACTI_DB_USER`, `CACTI_DB_PASSWORD`, `CACTI_DB_TLS` | `3306`, `cacti`, `false` | Opt-in: the Cacti database, for `auto` and `database`. |
 | `LOCAL_DB_NAME`, `LOCAL_DB_USER`, `LOCAL_DB_PASSWORD`, `LOCAL_DB_ROOT_PASSWORD` | `gnmi_gateway` | The local MariaDB container's database and credentials. The passwords are required. |
-| `BATCH_SIZE` | `2000` | Metrics per batch. |
+| `BATCH_SIZE` | `2000` | Metrics per batch. A batch that is too large for Cacti (HTTP 413), as at a PHP `memory_limit` of 64M, is sent again in halves. |
 | `FLUSH_INTERVAL` | `5s` | The longest a metric waits before its batch is sent. |
 | `RETRY_INTERVAL` | `15s` | How often cached batches are retried while Cacti is unreachable. |
 | `POLL_INTERVAL` | `30s` | How often the configuration is read and status reported, until Cacti names an interval. |
@@ -282,6 +282,8 @@ What the gateway does otherwise depends on the answer:
 
 | Answer | The gateway |
 | --- | --- |
+| 413 or 400 | Sends the batch in halves at once, and drops only a metric still refused on its own, as too large or malformed. |
+| 403 as the gateway is disabled | Drops the batch. |
 | No answer (connection refused, closed or timed out), 401, 404, 429, or a gateway that is not registered | Keeps the batch and tries it again after `RETRY_INTERVAL`. |
 | 503 or 429 with `Retry-After` | Waits as long as it asks, at least `RETRY_INTERVAL` and at most an hour. |
 | 500 and other server errors, or success without an acknowledgement | After 3 attempts, sends the batch in halves, and halves again what fails. |

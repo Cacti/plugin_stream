@@ -193,8 +193,9 @@ func (h *HTTP) Status(ctx context.Context, s StatusReport) error {
 	return unregistered(err)
 }
 
-// Post delivers a batch of metrics.  A batch Cacti refuses as too large or
-// malformed, or as the gateway is disabled, is dropped.  A server error marks
+// Post delivers a batch of metrics.  A batch Cacti refuses as the gateway is
+// disabled is dropped.  One refused as too large or malformed is split, and
+// only a metric still refused alone is dropped.  A server error marks
 // the batch as failed, so it is split if it keeps failing; a 503 without
 // Retry-After may also mean that Cacti is away, so it takes longer.  Anything
 // else is retried as it is, after Retry-After if Cacti gave one, with
@@ -220,7 +221,7 @@ func (h *HTTP) Post(ctx context.Context, body []byte) error {
 	if errors.As(err, &se) {
 		switch {
 		case se.Code == http.StatusBadRequest, se.Code == http.StatusRequestEntityTooLarge:
-			return sender.Permanent(err)
+			return sender.Refused(err)
 		case se.Code == http.StatusForbidden && strings.Contains(se.Message, "disabled"):
 			return sender.Permanent(err)
 		case se.RetryAfter != nil && (se.Code == http.StatusServiceUnavailable || se.Code == http.StatusTooManyRequests):

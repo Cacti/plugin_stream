@@ -54,6 +54,19 @@ func Failed(err error, patient bool) error {
 	return &FailedError{Err: err, Patient: patient}
 }
 
+// RefusedError is Cacti refusing what a batch holds, as too large or
+// malformed, so a part of it may still be taken.
+type RefusedError struct{ Err error }
+
+func (e *RefusedError) Error() string { return e.Err.Error() }
+
+func (e *RefusedError) Unwrap() error { return e.Err }
+
+// Refused marks an error as Cacti refusing what a batch holds.
+func Refused(err error) error {
+	return &RefusedError{Err: err}
+}
+
 // LaterError is Cacti's answer to try again after a time.
 type LaterError struct {
 	Err   error
@@ -207,7 +220,10 @@ func (s *Sender) deliver(ctx context.Context, from store.Cache, b *store.Batch) 
 
 	err := s.poster.Post(ctx, body)
 
-	var failed *FailedError
+	var (
+		failed  *FailedError
+		refused *RefusedError
+	)
 
 	switch {
 	case err == nil:
@@ -240,6 +256,8 @@ func (s *Sender) deliver(ctx context.Context, from store.Cache, b *store.Batch) 
 		})
 
 		return s.finish(ctx)
+	case errors.As(err, &refused):
+		return s.refusing(ctx, b, refused)
 	case errors.As(err, &failed):
 		return s.failing(ctx, b, failed)
 	}
@@ -247,6 +265,41 @@ func (s *Sender) deliver(ctx context.Context, from store.Cache, b *store.Batch) 
 	s.wait(err)
 
 	return false
+}
+
+// refusing handles Cacti refusing the part just tried: it is halved at once,
+// and a metric refused alone is dropped.
+func (s *Sender) refusing(ctx context.Context, b *store.Batch, refused *RefusedError) bool {
+	h := s.head
+	s.count(func(st *Stats) { st.LastError = refused.Error() })
+
+	if h.metrics == nil {
+		if h.metrics = decode(b.Payload); len(h.metrics) == 0 {
+			s.opts.Logger.Error("Cacti refused a cached batch; dropping it", "metrics", b.Metrics, "error", refused)
+			s.count(func(st *Stats) { st.Dropped += uint64(b.Metrics) })
+
+			return s.finish(ctx)
+		}
+	}
+
+	part := len(h.metrics)
+	if h.limit > 0 {
+		part = min(part, h.limit)
+	}
+
+	if part > 1 {
+		h.limit, h.failures = (part+1)/2, 0
+
+		return true
+	}
+
+	_, name, source := seriesOf(h.metrics[0])
+	s.lose(name, source, refused)
+
+	// One at a time next, growing again as metrics are taken, so many refused ones cost a send each
+	h.metrics, h.limit, h.failures = h.metrics[1:], 1, 0
+
+	return s.keep(ctx)
 }
 
 // failing handles Cacti's answer that it cannot take the part just tried:

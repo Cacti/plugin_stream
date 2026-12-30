@@ -316,6 +316,8 @@ func (s *Sender) flush(ctx context.Context) {
 
 	err = s.poster.Post(ctx, body)
 
+	var refused *RefusedError
+
 	switch {
 	case err == nil:
 		s.count(func(st *Stats) {
@@ -329,6 +331,12 @@ func (s *Sender) flush(ctx context.Context) {
 			st.Dropped += uint64(n)
 			st.LastError = err.Error()
 		})
+	case errors.As(err, &refused):
+		// Delivered in parts from the cache, without waiting
+		s.count(func(st *Stats) { st.LastError = err.Error() })
+		s.cache(ctx, body, n)
+		s.drain(ctx)
+		s.updateBacklog(ctx)
 	default:
 		s.opts.Logger.Warn("Cacti did not take the batch; caching it locally", "metrics", n, "error", err)
 		s.wait(err)
