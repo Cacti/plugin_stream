@@ -440,7 +440,7 @@ func (s *Sender) trim(ctx context.Context) {
 // their metrics as dropped and logs them, once in dropLogInterval at most.
 func (s *Sender) trimCache(ctx context.Context, c store.Cache, maxBytes int64) {
 	dropped, err := c.Trim(ctx, store.Limits{Rows: s.opts.CacheMaxRows, Bytes: maxBytes, Age: s.opts.CacheMaxAge})
-	if err != nil {
+	if err != nil && ctx.Err() == nil {
 		s.opts.Logger.Warn("cannot apply the cache limits", "error", err)
 	}
 

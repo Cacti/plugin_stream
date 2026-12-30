@@ -103,6 +103,8 @@ type head struct {
 	// failures of the part being tried, and probes made for a failing metric
 	failures int
 	probes   int
+	// done is set once nothing is left to send but the batch could not be deleted
+	done bool
 }
 
 func decode(body []byte) []json.RawMessage {
@@ -161,8 +163,17 @@ func (s *Sender) sent(n int) {
 	})
 }
 
+// record bounds a write of what was delivered, which the end of ctx does not
+// stop: the batch would be sent again after a restart.
+func record(ctx context.Context) (context.Context, context.CancelFunc) {
+	return context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+}
+
 // save stores what is left of a batch, or deletes it when nothing is.
 func (s *Sender) save(ctx context.Context, c store.Cache, id int64, left []json.RawMessage) error {
+	ctx, cancel := record(ctx)
+	defer cancel()
+
 	if len(left) == 0 {
 		return c.Delete(ctx, id)
 	}
@@ -170,16 +181,24 @@ func (s *Sender) save(ctx context.Context, c store.Cache, id int64, left []json.
 	return c.Replace(ctx, id, encode(left), len(left))
 }
 
-// finish deletes the head batch, which has nothing left to send.
+// finish deletes the head batch, which has nothing left to send.  While it
+// cannot be deleted it is remembered, so it is not sent again and again; only
+// a restart of the gateway sends it once more, which Cacti stores only once.
 func (s *Sender) finish(ctx context.Context) bool {
 	h := s.head
-	s.head = nil
+	h.done = true
+
+	ctx, cancel := record(ctx)
+	defer cancel()
 
 	if err := h.from.Delete(ctx, h.id); err != nil {
 		s.opts.Logger.Error("cannot delete a sent batch from the cache", "error", err)
+		s.nextTry = time.Now().Add(s.opts.RetryInterval)
 
 		return false
 	}
+
+	s.head = nil
 
 	return true
 }
@@ -207,6 +226,10 @@ func (s *Sender) deliver(ctx context.Context, from store.Cache, b *store.Batch) 
 	}
 
 	h := s.head
+	if h.done {
+		return s.finish(ctx)
+	}
+
 	body, n := b.Payload, b.Metrics
 
 	if h.metrics != nil {
