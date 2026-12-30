@@ -46,6 +46,8 @@ function stream_notifications(): array {
 		'stream_no_receiver:*'         => array('Stream Provider Has No Enabled HTTP/HTTPS Receiver', 14400),
 		'stream_unauthorized:*'        => array('Stream Receiver Rejected an Unauthorized Sender', 3600),
 		'stream_refused_network:*'     => array('Stream Sender Outside the Allowed Networks of a Receiver', 3600),
+		'stream_too_large:*'           => array('Stream Receiver Refused a Request Over the Size Limit', 3600),
+		'stream_format:*'              => array('Stream Receiver Was Sent a Format It Does Not Take', 3600),
 		'stream_refused:*'             => array('Stream Receiver Dropped Devices It Does Not Allow', 3600),
 		'stream_receiver_auth:*'       => array('Stream Receiver Not Started for Missing Credentials', 3600),
 		'stream_receiver_error:*'      => array('Stream Receiver Skipped a Message After an Error', 3600),

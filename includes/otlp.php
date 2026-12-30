@@ -306,6 +306,8 @@ function stream_otlp_metric(object $metric): array {
  * @return array Normalized rows, the rejection count and counts by reason.
  */
 function stream_otlp_decode(string $body, array $receiver): array {
+	stream_memory_reserve(stream_json_memory($body));
+
 	$request = json_decode($body, false, 32, JSON_BIGINT_AS_STRING | JSON_THROW_ON_ERROR);
 
 	if (!is_object($request) || (!property_exists($request, 'resourceMetrics') && (array) $request)) {
@@ -361,6 +363,8 @@ function stream_otlp_decode(string $body, array $receiver): array {
 					}
 
 					$rows[] = $row;
+
+					stream_memory_reserve(cacti_sizeof($rows) * STREAM_ROW_MEMORY);
 				}
 			}
 		}

@@ -333,6 +333,13 @@ it('keeps tags past the stored length as valid JSON, leaving out the longest val
 		->and(stream_bounded_tags('{"model":"CT1000P3PSSD8"}'))->toBe('{"model":"CT1000P3PSSD8"}')
 		->and(stream_bounded_tags(str_repeat('x', STREAM_TAGS_LENGTH + 1)))->toBe('');
 
+	// Very many short tags, and tags whose names are numbers
+	$many = json_encode(array_fill_keys(range(1, 20000), 'a') + array('host' => ''));
+
+	expect(json_decode(stream_bounded_tags($many, 100), true))->toBe(array(19994 => 'a', 19995 => 'a', 19996 => 'a', 19997 => 'a', 19998 => 'a', 19999 => 'a', 20000 => 'a', 'host' => ''))
+		->and(stream_bounded_tags('{"a":"xx"}', 5))->toBe('[]')
+		->and(stream_bounded_tags('{"a":"xx"}', 1))->toBe('');
+
 	// An install whose column is still 255 or 2048 characters wide stores what fits, never more
 	$narrow = stream_bounded_tags($json, 255);
 

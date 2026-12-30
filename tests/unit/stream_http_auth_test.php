@@ -256,6 +256,61 @@ it('tells whether each receiver takes data now', function () {
 		->and($status(array('poller_id' => 2) + $mqtt))->toBe('Not Running')
 		->and($status(array('poller_id' => 2) + $mqtt, array('child:2' => array('pid' => 11, 'started' => '', 'age' => 30))))->toBe('Running');
 });
+
+it('tells from its headers which receivers a request can be for', function () {
+	expect(stream_http_senders('POST', 'Telegraf/1.36.4 Go/1.25.3', false))->toBe(array('telegraf', 'statsd'))
+		->and(stream_http_senders('PUT', 'Telegraf/1.36.4 Go/1.25.3', true))->toBe(array('statsd', 'telegraf'))
+		->and(stream_http_senders('POST', 'collectd/5.12.0', false))->toBe(array('collectd'))
+		->and(stream_http_senders('POST', 'curl/8.14.1', false))->toBe(array('statsd'))
+		->and(stream_http_senders('PATCH', '', false))->toBe(array('statsd'))
+		->and(stream_http_senders('GET', 'Mozilla/5.0', false))->toBe(array())
+		->and(stream_http_senders('', '', false))->toBe(array());
+});
+
+it('knows a batch of each provider by its metrics', function () {
+	$telegraf = array('name' => 'mem', 'fields' => array('used' => 5));
+	$collectd = array('values' => array(1), 'plugin' => 'users', 'type' => 'users');
+
+	expect(stream_http_metrics('telegraf', array('metrics' => array(array('a' => 1), $telegraf))))->toBeTrue()
+		->and(stream_http_metrics('telegraf', array($telegraf)))->toBeTrue()
+		->and(stream_http_metrics('telegraf', $telegraf))->toBeTrue()
+		->and(stream_http_metrics('telegraf', array('metrics' => array())))->toBeTrue()
+		->and(stream_http_metrics('telegraf', array('metrics' => 5)))->toBeFalse()
+		->and(stream_http_metrics('telegraf', array($collectd)))->toBeFalse()
+		->and(stream_http_metrics('telegraf', null))->toBeFalse()
+		->and(stream_http_metrics('collectd', array($collectd)))->toBeTrue()
+		->and(stream_http_metrics('collectd', array($telegraf)))->toBeFalse();
+});
+
+it('reads a body up to the length it is given', function () {
+	// The request of a command line run is empty, so only a negative length is shorter
+	expect(stream_http_body(0))->toBe('')
+		->and(function () {
+			stream_http_body(-1);
+		})->toThrow(LengthException::class);
+});
+
+it('derives the memory a request may take from memory_limit', function () {
+	$limit = ini_get('memory_limit');
+
+	try {
+		ini_set('memory_limit', '1G');
+
+		expect(stream_memory_free())->toBeLessThan(1073741824 - STREAM_MEMORY_SPARE)
+			->and(function () {
+				stream_memory_reserve(1073741824);
+			})->toThrow(LengthException::class);
+
+		ini_set('memory_limit', '-1');
+
+		expect(stream_memory_free())->toBe(PHP_INT_MAX);
+
+		stream_memory_reserve(1073741824);
+	} finally {
+		ini_set('memory_limit', $limit);
+	}
+});
+
 it('generates API Keys that HTTP/HTTPS receivers check by their hash alone', function () {
 	require_once __DIR__ . '/../../includes/api_keys.php';
 

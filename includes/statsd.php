@@ -698,6 +698,39 @@ function stream_statsd_flush_all(array &$states, int $receiver_id, int $provider
 }
 
 /**
+ * The most memory that parsing statsd lines and adding them to a sender's
+ * state can take.  Every event has a : and a |, and a tag ends with a comma.
+ *
+ * @param string $payload The lines.
+ *
+ * @return int Bytes.
+ */
+function stream_statsd_memory(string $payload): int {
+	return 18 * strlen($payload) + 1200 * min(substr_count($payload, ':'), substr_count($payload, '|'))
+		+ 60 * (substr_count($payload, ':') + substr_count($payload, '|') + substr_count($payload, "\n")) + 160 * substr_count($payload, ',');
+}
+
+/**
+ * Makes sure that the next step with a sender's state has enough memory, and
+ * ends the transaction when it has not.
+ *
+ * @param int $bytes What the step can take at most.
+ *
+ * @return void
+ *
+ * @throws LengthException When there is less.
+ */
+function stream_statsd_reserve(int $bytes): void {
+	try {
+		stream_memory_reserve($bytes);
+	} catch (LengthException $e) {
+		db_execute('ROLLBACK');
+
+		throw $e;
+	}
+}
+
+/**
  * Adds statsd lines posted over HTTPS to the stored aggregation state of
  * their senders.  Each sender's state row is locked while it is updated, so
  * concurrent requests do not lose events.
@@ -709,6 +742,8 @@ function stream_statsd_flush_all(array &$states, int $receiver_id, int $provider
  * @return int The number of events.
  */
 function stream_statsd_http(string $payload, string $address, array $receiver): int {
+	stream_memory_reserve(stream_statsd_memory($payload));
+
 	$now    = time();
 	$events = stream_statsd_parse($payload);
 	$groups = stream_statsd_allowed_groups($events, $address, (int) $receiver['id']);
@@ -719,12 +754,24 @@ function stream_statsd_http(string $payload, string $address, array $receiver): 
 	foreach ($groups as $host => $list) {
 		db_execute('START TRANSACTION');
 
-		$stored = db_fetch_cell_prepared('SELECT state
+		// What the sender has stored can be larger than its request, so its size is known before it is read
+		$length = (int) db_fetch_cell_prepared('SELECT LENGTH(state)
 			FROM stream_statsd_state
 			WHERE receiver_id = ?
 			AND host = ?
 			FOR UPDATE',
 			array($receiver['id'], $host));
+
+		stream_statsd_reserve(3 * $length);
+
+		$stored = (string) db_fetch_cell_prepared('SELECT state
+			FROM stream_statsd_state
+			WHERE receiver_id = ?
+			AND host = ?
+			FOR UPDATE',
+			array($receiver['id'], $host));
+
+		stream_statsd_reserve(stream_json_memory($stored));
 
 		$state = $stored != '' ? json_decode($stored, true) : null;
 
@@ -756,6 +803,9 @@ function stream_statsd_http(string $payload, string $address, array $receiver): 
 
 			continue;
 		}
+
+		// The next request and the poller read it again
+		stream_statsd_reserve(stream_json_memory($encoded));
 
 		db_execute_prepared('INSERT INTO stream_statsd_state
 			(receiver_id, host, state, last_updated)

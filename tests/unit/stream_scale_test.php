@@ -137,6 +137,26 @@ it('stores the latest values of a batch in key order, once per metric, and marks
 		->and(strpos($call['sql'], $check))->toBeLessThan(strpos($call['sql'], 'dstype = VALUES(dstype),', strpos($call['sql'], $check) + strlen($check)));
 });
 
+it('stores rows with long tags in short statements', function () {
+	$saves = array();
+
+	for ($i = 0; $i < 100; $i++) {
+		$saves[] = array('provider_id' => 1, 'receiver_id' => 1, 'host' => 'a', 'host_id' => 5, 'class' => 'cpu', 'class_index' => '', 'field' => 'f' . $i,
+			'value' => '1', 'dstype' => 'gauge', 'tags' => json_encode(array('a' => str_repeat('x', 60000))), 'date_observed' => '2026-12-06 12:00:00');
+	}
+
+	stream_cache_reset();
+	stream_test_set_db_fetch_cell_prepared_return('65535');
+
+	expect(stream_store_metrics_last($saves))->toBeTrue();
+
+	$calls = array_filter($GLOBALS['__test_db_calls'], fn ($call) => strpos($call['sql'], 'INSERT INTO stream_metrics_last') === 0);
+
+	expect(array_map(fn ($call) => count($call['params']) / 12, array_values($calls)))->toBe(array(69, 31));
+
+	stream_cache_reset();
+});
+
 it('purges latest values older than the retention a chunk at a time', function () {
 	$GLOBALS['__test_db_affected_rows'] = array(5000, 5000, 12);
 

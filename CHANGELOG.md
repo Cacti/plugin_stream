@@ -2,6 +2,7 @@
 
 --- Unreleased ---
 
+* issue#103: Accept a sender before reading its HTTP/HTTPS request, limit the memory a request can use and answer 413 above that, answer 4xx and log a request that is compressed or not in the sender's format, and answer 404 to senders while the plugin is disabled
 * issue#97: Check Device permissions when linking or detaching a sender and when applying Device Rules, without refusing disabled Devices the Hide Disabled Devices setting hides, keep the class summary when the database clock is behind, and report a busy Device when removing its Stream or polled part
 * issue#95: Change only classes each Device reports, keep graphs when saving fails, skip data sources that resume while removal waits, and report Device deletion failures
 * issue#99: Give a gNMI Gateway the credentials of a device only while the gateway and the device are Enabled, and again once they are Enabled

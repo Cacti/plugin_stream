@@ -87,6 +87,34 @@ Receiver without a key and disabled. Entering or clearing a key on the
 Receiver itself replaces the one from API Keys. MQTT and AMQP brokers issue
 their own keys, which are entered on the Receiver.
 
+#### Size of a request
+
+`stream.php` checks a sender's API Key or password and its address before it
+reads the data. It reads up to 16 MiB of a request from Telegraf, collectd,
+a statsd sender or a gNMI Gateway, and less when PHP's `memory_limit` for web
+requests is small: a batch takes much more memory than its text, about 2 KB
+for each value. It answers HTTP 413 and logs a warning above that.
+
+The largest batches accepted in a test with usual metrics were:
+
+| `memory_limit` | Telegraf or gNMI values, or statsd lines |
+| --- | --- |
+| 128M | 30,000 |
+| 256M | 70,000 |
+| 512M | 140,000 |
+
+The senders' defaults stay below the limit: Telegraf sends 1,000 metrics at a
+time (`metric_batch_size`), 10,000 values when each metric has ten, a gNMI
+Gateway 2,000 metrics (`BATCH_SIZE`) and collectd 4 KiB (`BufferSize`). If
+you see HTTP 413, lower them or raise `memory_limit`. Telegraf otherwise
+keeps sending the batch that was refused.
+
+A request in another format is refused and logged as well: HTTP 415 for
+compressed data and for text that is neither JSON nor statsd lines, and
+HTTP 400 for JSON that is not in the sender's format. Leave
+`content_encoding` in Telegraf's `outputs.http` at `identity`, its default.
+[OpenTelemetry](#opentelemetry) has a smaller limit of its own.
+
 #### Which senders a receiver trusts
 
 A receiver's API Key or broker login covers every Device name a sender

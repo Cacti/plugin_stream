@@ -92,17 +92,15 @@ if ($gnmi_op !== '') {
 		exit(0);
 	}
 
-	$limit = $gnmi_op == 'metrics' ? STREAM_GNMI_MAX_METRICS_BYTES : STREAM_GNMI_MAX_CONTROL_BYTES;
-	$body  = file_get_contents('php://input', false, null, 0, $limit + 1);
+	try {
+		$body = stream_http_body($gnmi_op == 'metrics' ? STREAM_GNMI_MAX_METRICS_BYTES : STREAM_GNMI_MAX_CONTROL_BYTES);
 
-	if ($body === false || strlen($body) > $limit) {
-		http_response_code(413);
-		print json_encode(array('error' => 'request too large'));
+		stream_memory_reserve(stream_json_memory($body));
 
-		exit(0);
+		list($status, $response) = stream_gnmi_handle($gnmi_op, $receiver, $api_key_id, (string) ($_SERVER['HTTP_X_GNMI_GATEWAY'] ?? ''), $body, $host);
+	} catch (LengthException $e) {
+		list($status, $response) = array(413, array('error' => 'request too large'));
 	}
-
-	list($status, $response) = stream_gnmi_handle($gnmi_op, $receiver, $api_key_id, (string) ($_SERVER['HTTP_X_GNMI_GATEWAY'] ?? ''), $body, $host);
 
 	http_response_code($status);
 	print json_encode($response);
@@ -166,63 +164,66 @@ if (($_SERVER['PATH_INFO'] ?? '') === '/v1/metrics' || get_nfilter_request_var('
 	exit(0);
 }
 
-$raw_post = file_get_contents('php://input');
+// The headers name the receivers the sender can mean.  One of them accepts it before anything of the body is read
+$statsd  = ($_GET['provider'] ?? '') === 'statsd';
+$senders = stream_http_senders($_SERVER['REQUEST_METHOD'] ?? '', $agent, $statsd);
 
-// collectd's write_http sends its Command (PUTVAL) format unless Format "JSON" is set
-if ($enabled && stripos($agent, 'collectd') !== false && !is_json($raw_post)) {
-	$receiver = stream_http_accept('collectd', $host);
-
-	process_collectd($raw_post, $host, $receiver['id'], $receiver['provider_id']);
-
-	http_response_code(400);
-
-	exit(0);
-}
-
-// statsd lines, from any agent; ?provider=statsd also selects it
-if ($enabled && !is_json($raw_post) && (($_GET['provider'] ?? '') === 'statsd' || stream_statsd_detect($raw_post))) {
-	$receiver = stream_http_accept('statsd', $host);
-
-	stream_statsd_http($raw_post, $host, $receiver);
-
-	http_response_code(204);
-
-	exit(0);
-}
-
-if (is_json($raw_post)) {
-	if (stripos($agent, 'Telegraf') !== false && $enabled) {
-		$provider = 'telegraf';
-	} elseif (stripos($agent, 'collectd') !== false && $enabled) {
-		$provider = 'collectd';
-	} else {
-		$provider = '';
-	}
-
-	if ($provider !== '') {
-		$receiver = stream_http_accept($provider, $host);
-
-		if ($provider == 'telegraf') {
-			process_telegraf($raw_post, $host, $receiver['id'], $receiver['provider_id']);
-		} else {
-			process_collectd($raw_post, $host, $receiver['id'], $receiver['provider_id']);
-		}
+if (cacti_sizeof($senders)) {
+	if (!$enabled) {
+		http_response_code(404);
 
 		exit(0);
-	} else {
-		// One key for the endpoint, so unauthenticated senders cannot add a settings row per address
-		if (stream_notify('stream_unknown')) {
-			$safe_agent = stream_log_safe($agent, 200);
+	}
 
-			$log_message[] = "WARNING: The stream protocol detected but not supported.  Stream protocol is $safe_agent and the host is $host";
-			$email_message = html_escape(__('WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s', $safe_agent, $host, 'stream'));
+	$media = trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]);
 
-			foreach($log_message as $message) {
-				cacti_log($message, false, 'STREAM');
+	if ($senders === array('statsd') && !$statsd && strcasecmp($media, 'application/json') === 0 && !cacti_sizeof(stream_http_receiver('statsd', (int) $config['poller_id']))) {
+		stream_http_unsupported($agent, $host);
+	}
+
+	list($provider, $receiver) = stream_http_accept_any($senders, $host);
+
+	if (!in_array(strtolower(trim($_SERVER['HTTP_CONTENT_ENCODING'] ?? '')), array('', 'identity'), true)) {
+		stream_http_reject(415, $receiver, $host, 'it is compressed.  Turn off content encoding in the sender.');
+	}
+
+	try {
+		$raw_post = stream_http_body(STREAM_HTTP_MAX_BYTES);
+
+		if (trim($raw_post) !== '') {
+			// A statsd line can begin like JSON, and JSON can hold what looks like a statsd line
+			$lines = $statsd || stream_statsd_detect($raw_post);
+			$json  = in_array(ltrim($raw_post)[0], array('{', '['), true);
+
+			if ($json && $lines) {
+				stream_memory_reserve(stream_json_memory($raw_post));
+
+				$json = is_json($raw_post);
 			}
 
-			admin_email(__('Unsupported Stream Feed'), $email_message);
+			// The format tells which of the receivers it is for, which may not be the one that accepted it
+			if ($provider !== 'collectd' && ($json || $lines)) {
+				$format = $json ? 'telegraf' : 'statsd';
+
+				if (!in_array($format, $senders, true)) {
+					stream_http_unsupported($agent, $host);
+				}
+
+				if ($format !== $provider) {
+					list($provider, $receiver) = array($format, stream_http_accept($format, $host));
+				}
+			}
+
+			http_response_code(stream_http_store($provider, $raw_post, $json, $lines, $receiver, $host));
+
+			exit(0);
 		}
+	} catch (LengthException $e) {
+		if (stream_notify('stream_too_large', $receiver['id'])) {
+			cacti_log(sprintf('WARNING: Rejected a %s stream from %s that is too large for Stream Receiver %d.  Send smaller batches, or raise PHP\'s memory_limit.', $provider, $host, $receiver['id']), false, 'STREAM');
+		}
+
+		http_response_code(413);
 
 		exit(0);
 	}
@@ -329,4 +330,136 @@ function stream_http_accept(string $provider, string $host): array {
 	}
 
 	return $receiver;
+}
+
+/**
+ * Accepts a sender whose data can be for more than one receiver, before its
+ * body tells which.  Ends the request as stream_http_accept() does when none
+ * of them takes it.
+ *
+ * @param array  $senders The provider names, from stream_http_senders().
+ * @param string $host    The client address.
+ *
+ * @return array The name of the provider whose receiver accepts the sender, and the receiver.
+ */
+function stream_http_accept_any(array $senders, string $host): array {
+	global $config;
+
+	$refused = '';
+
+	foreach ($senders as $provider) {
+		$receiver = stream_http_receiver($provider, (int) $config['poller_id']);
+
+		if (!cacti_sizeof($receiver)) {
+			continue;
+		}
+
+		if (stream_receiver_auth_problem($receiver) === '' && stream_http_request_authorized($receiver)
+			&& stream_address_allowed($host, (string) ($receiver['allowed_networks'] ?? ''))) {
+			return array($provider, $receiver);
+		}
+
+		$refused = $refused !== '' ? $refused : $provider;
+	}
+
+	$provider = $refused !== '' ? $refused : $senders[0];
+
+	return array($provider, stream_http_accept($provider, $host));
+}
+
+/**
+ * Ends a request whose data a receiver cannot take.
+ *
+ * @param int    $status   The HTTP status.
+ * @param array  $receiver The receiver.
+ * @param string $host     The client address.
+ * @param string $reason   What is wrong and what to do, for the log.
+ *
+ * @return never
+ */
+function stream_http_reject(int $status, array $receiver, string $host, string $reason): void {
+	if (stream_notify('stream_format', $receiver['id'])) {
+		cacti_log(sprintf('WARNING: Stream Receiver %d stored nothing of a request from %s: %s', $receiver['id'], $host, $reason), false, 'STREAM');
+	}
+
+	http_response_code($status);
+
+	exit(0);
+}
+
+/**
+ * Ends a request that is JSON from an agent this plugin does not know.
+ *
+ * @param string $agent The User-Agent header.
+ * @param string $host  The client address.
+ *
+ * @return never
+ */
+function stream_http_unsupported(string $agent, string $host): void {
+	// One key for the endpoint, so unauthenticated senders cannot add a settings row per address
+	if (stream_notify('stream_unknown')) {
+		$safe_agent = stream_log_safe($agent, 200);
+
+		cacti_log("WARNING: The stream protocol detected but not supported.  Stream protocol is $safe_agent and the host is $host", false, 'STREAM');
+
+		admin_email(__('Unsupported Stream Feed'), html_escape(__('WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s', $safe_agent, $host, 'stream')));
+	}
+
+	http_response_code(415);
+
+	exit(0);
+}
+
+/**
+ * Stores the body of an accepted request, or ends the request when it is
+ * not in a format of its provider.
+ *
+ * @param string $provider telegraf, collectd or statsd.
+ * @param string $body     The body.
+ * @param bool   $json     Whether it is JSON.
+ * @param bool   $lines    Whether it can be statsd lines.
+ * @param array  $receiver The receiver.
+ * @param string $host     The client address.
+ *
+ * @return int The HTTP status.
+ */
+function stream_http_store(string $provider, string $body, bool $json, bool $lines, array $receiver, string $host): int {
+	if (!$json && $lines && $provider === 'statsd') {
+		if (stream_statsd_http($body, $host, $receiver) === 0) {
+			stream_http_reject(415, $receiver, $host, 'it holds no statsd line.');
+		}
+
+		return 204;
+	}
+
+	if (!$json) {
+		if ($provider === 'collectd') {
+			// Its write_http sends the Command (PUTVAL) format unless Format "JSON" is set
+			if (strpos($body, 'PUTVAL') !== false) {
+				process_collectd($body, $host, $receiver['id'], $receiver['provider_id']);
+
+				return 400;
+			}
+
+			stream_http_reject(400, $receiver, $host, 'it is not JSON.  Set \'Format "JSON"\' in the write_http plugin of collectd.conf.');
+		}
+
+		stream_http_reject(415, $receiver, $host, $provider === 'telegraf' ? 'it is not JSON.  Set data_format = "json" in Telegraf\'s output.' : 'it holds no statsd line.');
+	}
+
+	stream_memory_reserve(stream_json_memory($body));
+
+	$data = json_decode($body, true, 10, JSON_BIGINT_AS_STRING | JSON_INVALID_UTF8_SUBSTITUTE);
+
+	if (!stream_http_metrics($provider, $data)) {
+		stream_http_reject(400, $receiver, $host, "it is not the JSON format of $provider.");
+	}
+
+	if ($provider === 'telegraf') {
+		process_telegraf($data, $host, $receiver['id'], $receiver['provider_id']);
+	} else {
+		process_collectd($data, $host, $receiver['id'], $receiver['provider_id']);
+	}
+
+	return 200;
 }

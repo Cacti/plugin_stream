@@ -250,6 +250,25 @@ it('aggregates statsd lines posted over HTTPS and stores them with the Stream po
 	expect(stream_statsd_flush_http(1))->toBe(0);
 });
 
+it('leaves a statsd sender as it is when its values need more memory than is left', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT LENGTH\(state\)\s+FROM stream_statsd_state/', PHP_INT_MAX >> 8),
+	);
+
+	$limit = ini_set('memory_limit', '2G');
+
+	try {
+		expect(function () {
+			stream_statsd_http('api.requests:1|c', '192.0.2.50', array('id' => 901));
+		})->toThrow(LengthException::class);
+	} finally {
+		ini_set('memory_limit', $limit);
+	}
+
+	expect(stream_flow_writes('/INSERT INTO stream_statsd_state/'))->toBe(array())
+		->and(stream_flow_writes('/^ROLLBACK/'))->toHaveCount(1);
+});
+
 /**
  * A Telegraf value of a new sender.
  */
