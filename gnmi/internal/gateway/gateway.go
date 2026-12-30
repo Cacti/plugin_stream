@@ -98,17 +98,7 @@ func Run(ctx context.Context, cfg config.Config, version string, log *slog.Logge
 
 	metrics := make(chan metric.Metric, 10000)
 
-	g.sender = sender.New(&metricsPoster{gateway: g, api: poster}, g.local, sender.Options{
-		BatchSize:     cfg.BatchSize,
-		FlushInterval: cfg.FlushInterval,
-		RetryInterval: cfg.RetryInterval,
-		CacheMaxRows:  cfg.CacheMaxRows,
-		CacheMaxAge:   cfg.CacheMaxAge,
-		Logger:        log,
-
-		CacheMaxBytes:       cfg.CacheMaxBytes,
-		CacheMemoryMaxBytes: cfg.CacheMemoryMaxBytes,
-	})
+	g.sender = sender.New(&metricsPoster{gateway: g, api: poster}, g.local, senderOptions(cfg, log))
 
 	senderDone := make(chan struct{})
 
@@ -125,12 +115,7 @@ func Run(ctx context.Context, cfg config.Config, version string, log *slog.Logge
 		return err
 	}
 
-	g.manager = collector.NewManager(metrics, collector.Options{
-		RootCAs:          roots,
-		KeepaliveTime:    cfg.GNMIKeepaliveTime,
-		KeepaliveTimeout: cfg.GNMIKeepaliveTimeout,
-		Logger:           log,
-	})
+	g.manager = collector.NewManager(metrics, collectorOptions(cfg, roots, log))
 
 	// Stream from the devices Cacti last configured, even before Cacti answers
 	if targets, err := g.local.LoadTargets(ctx); err == nil && len(targets) > 0 {
@@ -160,6 +145,31 @@ func Run(ctx context.Context, cfg config.Config, version string, log *slog.Logge
 			return nil
 		case <-time.After(g.pollInterval()):
 		}
+	}
+}
+
+// senderOptions are how the configuration has metrics batched and cached.
+func senderOptions(cfg config.Config, log *slog.Logger) sender.Options {
+	return sender.Options{
+		BatchSize:     cfg.BatchSize,
+		FlushInterval: cfg.FlushInterval,
+		RetryInterval: cfg.RetryInterval,
+		CacheMaxRows:  cfg.CacheMaxRows,
+		CacheMaxAge:   cfg.CacheMaxAge,
+		Logger:        log,
+
+		CacheMaxBytes:       cfg.CacheMaxBytes,
+		CacheMemoryMaxBytes: cfg.CacheMemoryMaxBytes,
+	}
+}
+
+// collectorOptions are how the configuration has devices dialed.
+func collectorOptions(cfg config.Config, roots *x509.CertPool, log *slog.Logger) collector.Options {
+	return collector.Options{
+		RootCAs:          roots,
+		KeepaliveTime:    cfg.GNMIKeepaliveTime,
+		KeepaliveTimeout: cfg.GNMIKeepaliveTimeout,
+		Logger:           log,
 	}
 }
 
