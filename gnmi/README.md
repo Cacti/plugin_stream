@@ -135,6 +135,8 @@ key already used by a running gateway is refused to another one.
 | `RETRY_INTERVAL` | `15s` | How often cached batches are retried while Cacti is unreachable. |
 | `POLL_INTERVAL` | `30s` | How often the configuration is read and status reported, until Cacti names an interval. |
 | `CACHE_MAX_BATCHES`, `CACHE_MAX_AGE` | `100000`, `72h` | Bounds of the local cache; older batches are dropped beyond them. |
+| `CACHE_MAX_BYTES` | `1G` | The most the cached batches take in the local database, compressed. `K`, `M` or `G`, at least `4M`; `0` is no limit. |
+| `CACHE_MEMORY_MAX_BYTES` | `64M` | The most held in memory while the local database cannot be used. |
 | `GNMI_CA_FILE` | | A PEM CA bundle (in `./certs`) for devices set to verify their certificate. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 | `HEALTH_ADDR` | `127.0.0.1:8080` | The health endpoint inside the container, read by the health check. |
@@ -306,6 +308,12 @@ root -p gnmi_gateway`) holds:
 | `gnmi_targets`, `gnmi_target_classes` | The devices and classes Cacti last configured, with their status. |
 | `pending_removals` | Devices stopped on removal that Cacti has not been told of yet. |
 | `stream_cache` | Batches (gzip compressed Telegraf JSON) waiting for Cacti. |
+
+While a limit of the cache is reached, the oldest batches are dropped, so the
+newest data is kept. The gateway counts their metrics as dropped on the health
+endpoint and logs them at most once a minute. `CACHE_MAX_BYTES` bounds the
+batches, not the database files, which keep some space of their own and do not
+shrink when batches are deleted.
 
 A gateway whose local database is lost, or that is rebuilt on another host,
 needs only its `.env`, with its current API Key: it registers again through

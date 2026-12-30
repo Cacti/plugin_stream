@@ -105,6 +105,9 @@ func Run(ctx context.Context, cfg config.Config, version string, log *slog.Logge
 		CacheMaxRows:  cfg.CacheMaxRows,
 		CacheMaxAge:   cfg.CacheMaxAge,
 		Logger:        log,
+
+		CacheMaxBytes:       cfg.CacheMaxBytes,
+		CacheMemoryMaxBytes: cfg.CacheMemoryMaxBytes,
 	})
 
 	senderDone := make(chan struct{})

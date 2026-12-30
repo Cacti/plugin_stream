@@ -70,6 +70,10 @@ type Options struct {
 	DrainPerRound int
 	CacheMaxRows  int
 	CacheMaxAge   time.Duration
+	// CacheMaxBytes bounds the payloads cached in the local database, and
+	// CacheMemoryMaxBytes those held in memory; 0 is no limit.
+	CacheMaxBytes       int64
+	CacheMemoryMaxBytes int64
 	// ShutdownTimeout bounds the last send at shutdown.
 	ShutdownTimeout time.Duration
 	Logger          *slog.Logger
@@ -100,7 +104,14 @@ type Sender struct {
 
 	// nextTry is when Cacti may be tried again after a failed send
 	nextTry time.Time
+
+	// What the cache limits dropped since it was last logged
+	trimmed    store.Trimmed
+	trimLogged time.Time
 }
+
+// dropLogInterval is the least time between logging what the cache limits dropped.
+const dropLogInterval = time.Minute
 
 // batchEnvelope is the length of {"metrics":[]} around a batch's metrics.
 const batchEnvelope = 14
@@ -135,7 +146,7 @@ func New(poster Poster, primary store.Cache, opts Options) *Sender {
 		opts.Logger = slog.Default()
 	}
 
-	return &Sender{poster: poster, primary: primary, fallback: store.NewMemory(opts.CacheMaxRows), opts: opts}
+	return &Sender{poster: poster, primary: primary, fallback: store.NewMemory(0), opts: opts}
 }
 
 // Stats returns the sender's counters.
@@ -159,6 +170,8 @@ func (s *Sender) Run(ctx context.Context, in <-chan metric.Metric) {
 
 	done := ctx.Done()
 
+	var trimmed time.Time
+
 	for {
 		select {
 		case m, ok := <-in:
@@ -173,7 +186,13 @@ func (s *Sender) Run(ctx context.Context, in <-chan metric.Metric) {
 			s.flush(ctx)
 		case <-retry.C:
 			more := s.drain(ctx)
-			s.trim(ctx)
+
+			// Draining comes back every 100ms; the limits need not be checked that often
+			if time.Since(trimmed) >= min(s.opts.RetryInterval, 10*time.Second) {
+				s.trim(ctx)
+				trimmed = time.Now()
+			}
+
 			s.updateBacklog(ctx)
 
 			if more {
@@ -327,6 +346,9 @@ func (s *Sender) cache(ctx context.Context, body []byte, n int) {
 
 	_ = s.fallback.Push(ctx, body, n)
 	s.count(func(st *Stats) { st.Cached += uint64(n) })
+
+	// At once, so memory never holds more than its limit
+	s.trimCache(ctx, s.fallback, s.opts.CacheMemoryMaxBytes)
 }
 
 // oldest returns the oldest cached batch of either cache.  An error means
@@ -411,18 +433,35 @@ func (s *Sender) drain(ctx context.Context) bool {
 	return true
 }
 
-// trim bounds the caches by age and size.
+// trim bounds the caches by age, number and size.
 func (s *Sender) trim(ctx context.Context) {
-	for _, c := range []store.Cache{s.primary, s.fallback} {
-		if c == nil {
-			continue
-		}
-
-		n, err := c.Trim(ctx, s.opts.CacheMaxRows, s.opts.CacheMaxAge)
-		if err == nil && n > 0 {
-			s.opts.Logger.Warn("dropped cached batches beyond the cache limits", "batches", n)
-		}
+	if s.primary != nil {
+		s.trimCache(ctx, s.primary, s.opts.CacheMaxBytes)
 	}
+
+	s.trimCache(ctx, s.fallback, s.opts.CacheMemoryMaxBytes)
+}
+
+// trimCache drops the oldest batches of a cache beyond its limits, counts
+// their metrics as dropped and logs them, once in dropLogInterval at most.
+func (s *Sender) trimCache(ctx context.Context, c store.Cache, maxBytes int64) {
+	dropped, err := c.Trim(ctx, store.Limits{Rows: s.opts.CacheMaxRows, Bytes: maxBytes, Age: s.opts.CacheMaxAge})
+	if err != nil {
+		s.opts.Logger.Warn("cannot apply the cache limits", "error", err)
+	}
+
+	s.count(func(st *Stats) { st.Dropped += uint64(dropped.Metrics) })
+
+	s.trimmed.Batches += dropped.Batches
+	s.trimmed.Metrics += dropped.Metrics
+
+	if s.trimmed.Batches == 0 || time.Since(s.trimLogged) < dropLogInterval {
+		return
+	}
+
+	s.opts.Logger.Warn("dropped the oldest cached batches beyond the cache limits", "batches", s.trimmed.Batches, "metrics", s.trimmed.Metrics)
+
+	s.trimmed, s.trimLogged = store.Trimmed{}, time.Now()
 }
 
 // backlog counts the cached batches.  Known is false when the local

@@ -319,12 +319,12 @@ func TestMemoryCacheTrimsByAgeAndSize(t *testing.T) {
 		t.Fatalf("kept %d, want 3", n)
 	}
 
-	if dropped, _ := c.Trim(ctx, 1, 0); dropped != 2 {
-		t.Fatalf("trimmed %d, want 2", dropped)
+	if dropped, _ := c.Trim(ctx, store.Limits{Rows: 1}); dropped.Batches != 2 {
+		t.Fatalf("trimmed %+v, want 2 batches", dropped)
 	}
 
-	if dropped, _ := c.Trim(ctx, 0, time.Nanosecond); dropped != 1 {
-		t.Fatalf("age trim dropped %d, want 1", dropped)
+	if dropped, _ := c.Trim(ctx, store.Limits{Age: time.Nanosecond}); dropped.Batches != 1 {
+		t.Fatalf("age trim dropped %+v, want 1 batch", dropped)
 	}
 }
 

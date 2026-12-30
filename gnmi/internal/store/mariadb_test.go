@@ -27,6 +27,7 @@ import (
 	"context"
 	"database/sql"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -143,8 +144,8 @@ func TestLocalCachesBatchesOldestFirst(t *testing.T) {
 		t.Fatalf("Count() = %d", n)
 	}
 
-	if dropped, err := l.Trim(ctx, 1, 0); err != nil || dropped != 1 {
-		t.Fatalf("Trim() = %d, %v", dropped, err)
+	if dropped, err := l.Trim(ctx, Limits{Rows: 1}); err != nil || dropped.Batches != 1 {
+		t.Fatalf("Trim() = %+v, %v", dropped, err)
 	}
 
 	last, _ := l.Oldest(ctx)
@@ -152,7 +153,7 @@ func TestLocalCachesBatchesOldestFirst(t *testing.T) {
 		t.Fatalf("the newest batch should remain: %+v", last)
 	}
 
-	if dropped, _ := l.Trim(ctx, 0, time.Hour); dropped != 0 {
+	if dropped, _ := l.Trim(ctx, Limits{Age: time.Hour}); dropped.Batches != 0 {
 		t.Fatal("a fresh batch was trimmed by age")
 	}
 
@@ -169,5 +170,58 @@ func TestLocalCachesBatchesOldestFirst(t *testing.T) {
 
 	if n, _ := l.Count(ctx); n != 0 {
 		t.Fatalf("the unreadable batch was kept: %d", n)
+	}
+}
+
+func TestLocalDropsTheOldestBatchesBeyondTheByteLimit(t *testing.T) {
+	l := openTest(t)
+	ctx := context.Background()
+
+	for i := 1; i <= 5; i++ {
+		if err := l.Push(ctx, []byte(strings.Repeat("x", 100)), i); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	var size int64
+	if err := l.db.QueryRowContext(ctx, `SELECT MAX(bytes) FROM stream_cache`).Scan(&size); err != nil || size == 0 {
+		t.Fatalf("no length stored: %d, %v", size, err)
+	}
+
+	// Room for the newest two
+	dropped, err := l.Trim(ctx, Limits{Bytes: 2 * size})
+	if err != nil || dropped != (Trimmed{Batches: 3, Metrics: 6}) {
+		t.Fatalf("dropped %+v, %v; want the 3 oldest with 6 metrics", dropped, err)
+	}
+
+	if dropped, err = l.Trim(ctx, Limits{Rows: 1}); err != nil || dropped != (Trimmed{Batches: 1, Metrics: 4}) {
+		t.Fatalf("dropped %+v, %v; want one batch with 4 metrics", dropped, err)
+	}
+
+	if dropped, err = l.Trim(ctx, Limits{Age: time.Hour, Bytes: 1 << 20}); err != nil || dropped.Batches != 0 {
+		t.Fatalf("dropped %+v, %v within the limits", dropped, err)
+	}
+}
+
+func TestLocalMeasuresTheBatchesAnEarlierVersionCached(t *testing.T) {
+	l := openTest(t)
+	ctx := context.Background()
+
+	if _, err := l.db.ExecContext(ctx, `ALTER TABLE stream_cache DROP COLUMN bytes`); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := l.db.ExecContext(ctx, `INSERT INTO stream_cache (metrics, payload) VALUES (7, 'abcde')`); err != nil {
+		t.Fatal(err)
+	}
+
+	l, err := OpenLocal(ctx, l.db)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var size int
+	if err := l.db.QueryRowContext(ctx, `SELECT bytes FROM stream_cache WHERE metrics = 7`).Scan(&size); err != nil || size != 5 {
+		t.Fatalf("length %d, %v; want 5", size, err)
 	}
 }
