@@ -49,6 +49,10 @@ type Batch struct {
 type Cache interface {
 	Push(ctx context.Context, payload []byte, metrics int) error
 	Oldest(ctx context.Context) (*Batch, error)
+	// Next returns the oldest batch after the one with this id, or nil
+	Next(ctx context.Context, id int64) (*Batch, error)
+	// Replace gives a batch other contents, keeping its place
+	Replace(ctx context.Context, id int64, payload []byte, metrics int) error
 	Delete(ctx context.Context, id int64) error
 	Count(ctx context.Context) (int, error)
 	Trim(ctx context.Context, limits Limits) (Trimmed, error)
@@ -114,6 +118,36 @@ func (m *Memory) Oldest(_ context.Context) (*Batch, error) {
 	b := m.batches[0]
 
 	return &b, nil
+}
+
+// Next returns the oldest batch after the one with this id, or nil.
+func (m *Memory) Next(_ context.Context, id int64) (*Batch, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	for _, b := range m.batches {
+		if b.ID > id {
+			return &b, nil
+		}
+	}
+
+	return nil, nil
+}
+
+// Replace gives a batch other contents, keeping its place.
+func (m *Memory) Replace(_ context.Context, id int64, payload []byte, metrics int) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	for i := range m.batches {
+		if m.batches[i].ID == id {
+			m.batches[i].Payload, m.batches[i].Metrics = payload, metrics
+
+			break
+		}
+	}
+
+	return nil
 }
 
 // Delete removes a batch.

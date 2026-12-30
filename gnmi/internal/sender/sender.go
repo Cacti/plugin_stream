@@ -105,6 +105,15 @@ type Sender struct {
 	// nextTry is when Cacti may be tried again after a failed send
 	nextTry time.Time
 
+	// The oldest cached batch being delivered; suspect is set after a metric
+	// Cacti cannot store was dropped, until a whole batch is taken again
+	head    *head
+	suspect bool
+
+	// Metrics Cacti cannot store, dropped since they were last logged
+	lost       int
+	lostLogged time.Time
+
 	// What the cache limits dropped since it was last logged
 	trimmed    store.Trimmed
 	trimLogged time.Time
@@ -321,9 +330,8 @@ func (s *Sender) flush(ctx context.Context) {
 			st.LastError = err.Error()
 		})
 	default:
-		s.opts.Logger.Warn("Cacti is unavailable; caching the batch locally", "metrics", n, "error", err)
-		s.count(func(st *Stats) { st.LastError = err.Error() })
-		s.nextTry = time.Now().Add(s.opts.RetryInterval)
+		s.opts.Logger.Warn("Cacti did not take the batch; caching it locally", "metrics", n, "error", err)
+		s.wait(err)
 		s.cache(ctx, body, n)
 		s.updateBacklog(ctx)
 	}
@@ -403,29 +411,7 @@ func (s *Sender) drain(ctx context.Context) bool {
 			return false
 		}
 
-		err = s.poster.Post(ctx, b.Payload)
-
-		if err != nil && !isDrop(err) {
-			s.count(func(st *Stats) { st.LastError = err.Error() })
-			s.nextTry = time.Now().Add(s.opts.RetryInterval)
-
-			return false
-		}
-
-		if err != nil {
-			s.opts.Logger.Error("Cacti refused a cached batch; dropping it", "metrics", b.Metrics, "error", err)
-			s.count(func(st *Stats) { st.Dropped += uint64(b.Metrics) })
-		} else {
-			s.count(func(st *Stats) {
-				st.Sent += uint64(b.Metrics)
-				st.LastSuccess = time.Now()
-				st.LastError = ""
-			})
-		}
-
-		if err := from.Delete(ctx, b.ID); err != nil {
-			s.opts.Logger.Error("cannot delete a sent batch from the cache", "error", err)
-
+		if !s.deliver(ctx, from, b) {
 			return false
 		}
 	}

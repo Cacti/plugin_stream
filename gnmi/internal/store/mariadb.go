@@ -306,10 +306,15 @@ func (l *Local) Push(ctx context.Context, payload []byte, metrics int) error {
 
 // Oldest returns the oldest cached batch, or nil.
 func (l *Local) Oldest(ctx context.Context) (*Batch, error) {
+	return l.Next(ctx, 0)
+}
+
+// Next returns the oldest cached batch after the one with this id, or nil.
+func (l *Local) Next(ctx context.Context, id int64) (*Batch, error) {
 	var b Batch
 	var z []byte
 
-	err := l.db.QueryRowContext(ctx, `SELECT id, created, metrics, payload FROM stream_cache ORDER BY id LIMIT 1`).Scan(&b.ID, &b.Created, &b.Metrics, &z)
+	err := l.db.QueryRowContext(ctx, `SELECT id, created, metrics, payload FROM stream_cache WHERE id > ? ORDER BY id LIMIT 1`, id).Scan(&b.ID, &b.Created, &b.Metrics, &z)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -326,6 +331,18 @@ func (l *Local) Oldest(ctx context.Context) (*Batch, error) {
 	}
 
 	return &b, nil
+}
+
+// Replace gives a cached batch other contents, keeping its place.
+func (l *Local) Replace(ctx context.Context, id int64, payload []byte, metrics int) error {
+	z, err := compress(payload)
+	if err != nil {
+		return err
+	}
+
+	_, err = l.db.ExecContext(ctx, `UPDATE stream_cache SET metrics = ?, payload = ?, bytes = ? WHERE id = ?`, metrics, z, len(z), id)
+
+	return err
 }
 
 // Delete removes a cached batch.

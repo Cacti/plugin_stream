@@ -491,3 +491,63 @@ func TestFallbackNamesThePlaneThatRefused(t *testing.T) {
 		t.Errorf("logged: %s", got)
 	}
 }
+
+func TestHTTPTellsAFailedBatchFromAWait(t *testing.T) {
+	var (
+		status int
+		after  string
+	)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if after != "" {
+			w.Header().Set("Retry-After", after)
+		}
+
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte("<html>Fatal error</html>"))
+	}))
+	defer srv.Close()
+
+	h := &HTTP{URL: srv.URL}
+
+	for _, c := range []struct {
+		status  int
+		after   string
+		failed  bool
+		patient bool
+		wait    time.Duration
+	}{
+		{status: 200, failed: true},
+		{status: 500, failed: true},
+		{status: 502, failed: true},
+		{status: 503, failed: true, patient: true},
+		{status: 503, after: "60", wait: time.Minute},
+		{status: 503, after: "soon", failed: true, patient: true},
+		{status: 429, after: "5", wait: 5 * time.Second},
+		{status: 401},
+		{status: 404},
+		{status: 429},
+	} {
+		status, after = c.status, c.after
+
+		err := h.Post(context.Background(), nil)
+
+		var (
+			failed *sender.FailedError
+			later  *sender.LaterError
+			drop   *sender.DropError
+		)
+
+		if err == nil || errors.As(err, &drop) {
+			t.Fatalf("%d must be retried, got %v", c.status, err)
+		}
+
+		if errors.As(err, &failed) != c.failed || (c.failed && failed.Patient != c.patient) {
+			t.Fatalf("%d %q: failed = %+v, want %v patient %v", c.status, c.after, failed, c.failed, c.patient)
+		}
+
+		if errors.As(err, &later) != (c.wait > 0) || (c.wait > 0 && later.After != c.wait) {
+			t.Fatalf("%d %q: later = %+v, want %v", c.status, c.after, later, c.wait)
+		}
+	}
+}

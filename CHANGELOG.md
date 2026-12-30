@@ -13,6 +13,7 @@
 * issue#99: Judge whether a gNMI Gateway is Online by the database's time when another registers with its API Key, so different PHP and database time zones no longer matter
 * issue#99: Limit the nesting, tags, paths and size of the metrics a gNMI Gateway makes of one device notification, dropping and logging the excess
 * issue#101: Limit the batches a gNMI Gateway caches by size as well as number, with a smaller limit for those held in memory (CACHE_MAX_BYTES, CACHE_MEMORY_MAX_BYTES), and count and log what these limits drop
+* issue#101: Split a batch a gNMI Gateway cannot deliver after repeated server errors and drop only the metrics that fail while others are taken, so one batch no longer holds back every later one, and wait as long as Retry-After asks
 * feature#92: Add Revoke Previous Key to a gNMI Gateway's page, which ends the previous API Key's 24 hour grace period at once, and register gateways only with their current key
 
 --- 1.9 ---

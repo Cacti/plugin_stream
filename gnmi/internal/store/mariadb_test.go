@@ -225,3 +225,37 @@ func TestLocalMeasuresTheBatchesAnEarlierVersionCached(t *testing.T) {
 		t.Fatalf("length %d, %v; want 5", size, err)
 	}
 }
+
+func TestLocalReplacesABatchInItsPlace(t *testing.T) {
+	l := openTest(t)
+	ctx := context.Background()
+
+	for _, body := range []string{"one", "two"} {
+		if err := l.Push(ctx, []byte(body), 2); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	first, err := l.Oldest(ctx)
+	if err != nil || first == nil {
+		t.Fatalf("Oldest() = %v, %v", first, err)
+	}
+
+	if err := l.Replace(ctx, first.ID, []byte("rest"), 1); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := l.Oldest(ctx)
+	if err != nil || got.ID != first.ID || string(got.Payload) != "rest" || got.Metrics != 1 {
+		t.Fatalf("Oldest() = %+v, %v after Replace", got, err)
+	}
+
+	second, err := l.Next(ctx, first.ID)
+	if err != nil || second == nil || string(second.Payload) != "two" {
+		t.Fatalf("Next() = %+v, %v", second, err)
+	}
+
+	if last, err := l.Next(ctx, second.ID); err != nil || last != nil {
+		t.Fatalf("Next() after the last = %+v, %v", last, err)
+	}
+}

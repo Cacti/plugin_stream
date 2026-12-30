@@ -275,6 +275,23 @@ Telegraf's, while the class and field names stay those of the OpenConfig gNMI
 catalogue. The Stream plugin only accepts a gateway's metrics for its own
 devices.
 
+## Delivery when Cacti does not take a batch
+
+Batches are sent oldest first, and a metric Cacti has taken is not sent again.
+What the gateway does otherwise depends on the answer:
+
+| Answer | The gateway |
+| --- | --- |
+| No answer (connection refused, closed or timed out), 401, 404, 429, or a gateway that is not registered | Keeps the batch and tries it again after `RETRY_INTERVAL`. |
+| 503 or 429 with `Retry-After` | Waits as long as it asks, at least `RETRY_INTERVAL` and at most an hour. |
+| 500 and other server errors, or success without an acknowledgement | After 3 attempts, sends the batch in halves, and halves again what fails. |
+| 503 without `Retry-After` | The same, but only after 20 attempts. |
+
+A metric that fails on its own is dropped only when Cacti takes another metric
+right after, so nothing is dropped while Cacti fails everything. A drop is
+counted on the health endpoint and logged at most once a minute. After one, the
+next batches that fail are split without waiting, until a whole batch is taken.
+
 ## Operations
 
 ```bash
