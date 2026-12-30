@@ -4,19 +4,7 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr ""
-"Project-Id-Version: \n"
-"Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-29 13:13-0800\n"
-"PO-Revision-Date: 2026-12-26 12:23+0000\n"
-"Last-Translator: Daniel Nylander <daniel@danielnylander.se>\n"
-"Language-Team: Swedish <https://translate.cacti.net/projects/cacti/stream/sv/>\n"
-"Language: sv-SE\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.11.4\n"
+msgstr "Project-Id-Version: \nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-29 13:13-0800\nPO-Revision-Date: 2026-12-30 16:23+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/stream/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
 
 #: includes/api_keys.php
 #, php-format
@@ -469,7 +457,7 @@ msgstr "Mottagare upp"
 
 #: includes/dashboard.php
 msgid "No Stream Devices yet."
-msgstr "Inga strömenhetsregler ännu"
+msgstr "Inga Stream-enheter ännu."
 
 #: includes/dashboard.php
 #, php-format
@@ -478,7 +466,7 @@ msgstr "Kopplade till pollade enheter: %s"
 
 #: includes/dashboard.php
 msgid "No senders yet."
-msgstr "Inga skickare ännu"
+msgstr "Inga sändare ännu."
 
 #: includes/dashboard.php
 msgid "within 5 minutes"
@@ -493,10 +481,8 @@ msgid "No Stream data sources yet."
 msgstr "Inga strömdatakällor ännu"
 
 #: includes/dashboard.php
-#, fuzzy
-#| msgid "No Stream data sources yet."
 msgid "Every Stream data source receives values."
-msgstr "Inga strömdatakällor ännu"
+msgstr "Alla strömdatakällor tar emot värden."
 
 #: includes/dashboard.php
 #, fuzzy
@@ -551,7 +537,7 @@ msgstr ""
 
 #: includes/dashboard.php
 msgid "No history yet; the Stream poller records it every polling cycle."
-msgstr "Ingen historia än; strömmen registrerar det varje insamlingscykel"
+msgstr "Ingen historik ännu. Stream-insamlaren registrerar den vid varje insamlingscykel."
 
 #: includes/dashboard.php
 msgid "Series Without a Device"
@@ -1149,10 +1135,9 @@ msgid "Credentials"
 msgstr ""
 
 #: includes/gnmi.php
-#, fuzzy, php-format
-#| msgid "Purge"
+#, php-format
 msgid "Profile %s"
-msgstr "Rensa"
+msgstr "Profil %s"
 
 #: includes/gnmi.php stream_gnmi_devices.php
 #, fuzzy
@@ -1877,10 +1862,8 @@ msgid "Expired"
 msgstr ""
 
 #: stream_api_keys.php
-#, fuzzy
-#| msgid "No history yet; the Stream poller records it every polling cycle."
 msgid "No longer works; the Stream poller deletes it with its next cycle."
-msgstr "Ingen historia än; strömmen registrerar det varje insamlingscykel"
+msgstr "Fungerar inte längre. Strömpollaren tar bort den vid nästa cykel."
 
 #: stream_api_keys.php stream_devices.php
 #, fuzzy
@@ -2018,10 +2001,8 @@ msgid "Fields"
 msgstr "Fält"
 
 #: stream_classes.php
-#, fuzzy
-#| msgid "Metrics no Graph Template uses"
 msgid "The metrics an associated Graph Template uses."
-msgstr "Mätvärden som ingen grafmall använder"
+msgstr "Mätvärden som en tillhörande grafmall använder."
 
 #: stream_classes.php
 #, fuzzy
@@ -2289,16 +2270,14 @@ msgid "No Stream Metric records are older than Keep Latest Metric Values (%s), s
 msgstr ""
 
 #: stream_devices.php
-#, fuzzy, php-format
-#| msgid "%d Seconds"
+#, php-format
 msgid "%s Seconds"
-msgstr "%d sekunder"
+msgstr "%s sekunder"
 
 #: stream_devices.php
-#, fuzzy, php-format
-#| msgid "Purge"
+#, php-format
 msgid "Purge %s"
-msgstr "Rensa"
+msgstr "Rensa %s"
 
 #: stream_devices.php
 #, php-format
@@ -2529,20 +2508,18 @@ msgid "%s values discarded, the last %s ago"
 msgstr "%s värden kasserade, det senaste för %s sedan"
 
 #: stream_devices.php
-#, fuzzy, php-format
-#| msgid "%d No Template"
+#, php-format
 msgid "%s No Template"
-msgstr "%d inget mall"
+msgstr "%s utan mall"
 
 #: stream_devices.php
 msgid "Metrics no Graph Template uses"
 msgstr "Mätvärden som ingen grafmall använder"
 
 #: stream_devices.php
-#, fuzzy, php-format
-#| msgid "%d Ignored"
+#, php-format
 msgid "%s Ignored"
-msgstr "%d ignorerat"
+msgstr "%s ignorerade"
 
 #: stream_devices.php
 msgid "Metrics ignored on Data Streams > All Metrics"
@@ -2665,10 +2642,8 @@ msgid "Polled: %s Graphs, %s Data Sources, %s Data Queries."
 msgstr ""
 
 #: stream_devices.php
-#, fuzzy
-#| msgid "No Stream Data Sources"
 msgid "The Device has no Stream Data Sources."
-msgstr "Inga strömdatakällor"
+msgstr "Enheten har inga Stream-datakällor."
 
 #: stream_devices.php
 #, fuzzy
@@ -2677,10 +2652,8 @@ msgid "Not Seen Yet"
 msgstr "Inte kontrollerad än"
 
 #: stream_devices.php
-#, fuzzy
-#| msgid "Number of Classes Observed"
 msgid "No classes reported."
-msgstr "Antal observerade klasser"
+msgstr "Inga klasser har rapporterats."
 
 #: stream_devices.php
 #, fuzzy
@@ -2764,16 +2737,12 @@ msgid "Upgrade"
 msgstr ""
 
 #: stream_devices.php
-#, fuzzy
-#| msgid "The Device description."
 msgid "gNMI Gateway Device Subscription"
-msgstr "Enhetens beskrivning."
+msgstr "Prenumeration för gNMI-gatewayenhet"
 
 #: stream_devices.php
-#, fuzzy
-#| msgid "No history yet; the Stream poller records it every polling cycle."
 msgid "The Stream poller records the class with its next cycle."
-msgstr "Ingen historia än; strömmen registrerar det varje insamlingscykel"
+msgstr "Strömpollaren registrerar klassen vid nästa cykel."
 
 #: stream_devices.php
 msgid "The Device's senders have reported no classes."
@@ -2849,10 +2818,9 @@ msgid "That part of the Device cannot be removed."
 msgstr ""
 
 #: stream_devices.php
-#, fuzzy, php-format
-#| msgid "Device Disabled"
+#, php-format
 msgid "Device %s deleted."
-msgstr "Enhet inaktiverad"
+msgstr "Enhet %s har tagits bort."
 
 #: stream_devices.php
 msgid "Could not delete the Device. Refresh the list and try again."
@@ -2888,10 +2856,9 @@ msgid "Another credential profile has this Name."
 msgstr ""
 
 #: stream_gnmi_credentials.php stream_gnmi_devices.php
-#, fuzzy, php-format
-#| msgid "The API Key may be at most 1024 characters long."
+#, php-format
 msgid "The password may be at most %d characters long."
-msgstr "API-näringsnyckeln får inte vara längre än 1024 tecken."
+msgstr "Lösenordet får vara högst %d tecken långt."
 
 #: stream_gnmi_credentials.php
 #, php-format
@@ -3172,10 +3139,8 @@ msgid "No gNMI Gateway Devices"
 msgstr "Ny enhet"
 
 #: stream_gnmi_devices.php
-#, fuzzy
-#| msgid "Stream Device Metrics"
 msgid "Loading the gNMI Gateway Device details…"
-msgstr "Strömmar för enheter"
+msgstr "Läser in uppgifter om gNMI-gatewayenheten…"
 
 #: stream_gnmi_devices.php
 msgid "The gNMI Gateway Device details could not be loaded."
@@ -3319,10 +3284,9 @@ msgid "Metrics Received"
 msgstr "Aldrig mottagen"
 
 #: stream_gnmi_gateways.php
-#, fuzzy, php-format
-#| msgid "Batches"
+#, php-format
 msgid "in %s batches"
-msgstr "Batchar"
+msgstr "i %s omgångar"
 
 #: stream_gnmi_gateways.php
 #, fuzzy
@@ -3367,10 +3331,9 @@ msgid "Revoke Previous Key"
 msgstr ""
 
 #: stream_gnmi_gateways.php
-#, fuzzy, php-format
-#| msgid "No Stream Devices Found"
+#, php-format
 msgid "gNMI Gateway Devices of %s"
-msgstr "Inga strömenheter hittades"
+msgstr "gNMI-gatewayenheter för %s"
 
 #: stream_gnmi_gateways.php
 msgid "No gNMI Devices.  Add the devices this gateway should stream from with the + above."
@@ -4295,10 +4258,9 @@ msgid "Disabled %s classes for this rule and its %s matching Devices, and remove
 msgstr ""
 
 #: stream_rules.php
-#, fuzzy, php-format
-#| msgid "A name for this rule."
+#, php-format
 msgid "Updated %s classes of this rule."
-msgstr "Ett namn för den här regeln."
+msgstr "Uppdaterade %s klasser för den här regeln."
 
 #: stream_rules.php
 #, php-format
