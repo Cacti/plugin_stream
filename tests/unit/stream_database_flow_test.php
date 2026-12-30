@@ -701,6 +701,38 @@ it('re-runs a Stream data query whose cached tag values changed, such as the ser
 	expect($GLOBALS['__flow_calls']['run_data_query'])->toBe(array());
 });
 
+it('applies Device Rules only to the Devices the user may see, and counts those left out', function (array $denied, array $disabled, int $changed) {
+	$session = $_SESSION ?? null;
+
+	$_SESSION                    = array('sess_user_id' => 3);
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT \* FROM stream_device_rules WHERE enabled/', array(
+			array('id' => 21, 'enabled' => 'on', 'provider' => '', 'host_match_type' => 0, 'host_match' => '', 'address_match' => '',
+				'tag_name' => '', 'tag_match' => '', 'ignore_sender' => '', 'host_template_id' => 0, 'site' => '',
+				'location' => 'Rack', 'external_id' => '', 'description' => '', 'stream_timeout' => 0),
+		)),
+		array('/FROM host AS h\s+INNER JOIN stream_hosts AS sh/', array(
+			array('id' => 895, 'hostname' => 'web01', 'host_template_id' => 0, 'host' => 'web01', 'provider_id' => 905, 'address' => '', 'tags' => ''),
+		)),
+		array('/SELECT provider\s+FROM stream_providers/', 'telegraf'),
+	);
+
+	stream_test_device_access($denied, $disabled, false);
+
+	$skipped = 0;
+
+	expect(stream_apply_rules(array(21), $skipped))->toBe($changed)
+		->and($skipped)->toBe(1 - $changed)
+		->and(stream_flow_writes('/^UPDATE host SET/'))->toHaveCount($changed);
+
+	$_SESSION = $session;
+})->with(array(
+	'denied'              => array(array(895), array(), 0),
+	'denied and disabled' => array(array(895), array(895), 0),
+	'control: allowed'    => array(array(), array(), 1),
+	'allowed but hidden'  => array(array(), array(895), 1),
+));
+
 it('applies Device Rules to existing Stream Devices, overwriting what the rule sets', function () {
 	$GLOBALS['__test_db_routes'] = array(
 		array('/SELECT \* FROM stream_device_rules WHERE enabled/', array(

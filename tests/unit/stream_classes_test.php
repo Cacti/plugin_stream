@@ -305,6 +305,24 @@ it('rebuilds the class summary every five minutes, dropping what is no longer st
 		->and((int) $GLOBALS['__test_config']['stream_class_summary_time'])->toBeGreaterThanOrEqual($now);
 });
 
+it('drops stale class summary rows by the database clock, which may be behind PHP\'s', function () {
+	$database = date('Y-m-d H:i:s', time() - 30);
+	$read     = null;
+
+	$GLOBALS['__test_db_routes'] = array(array('/^SELECT NOW\(\)$/', function () use ($database, &$read) {
+		// How many summary writes came before the clock was read
+		$read = count(stream_test_class_writes('/stream_class_summary/'));
+
+		return $database;
+	}));
+
+	stream_class_summary_refresh();
+
+	expect($read)->toBe(0)
+		->and(stream_test_class_writes('/DELETE FROM stream_class_summary\s+WHERE updated < \?/'))->toBe(array(array($database)))
+		->and((int) $GLOBALS['__test_config']['stream_class_summary_time'])->toBeGreaterThan(time() - 5);
+});
+
 it('lists every class with its senders, Devices, data sources and Enabled and Disabled Devices', function () {
 	stream_cache_set('graph_templates', 'queries', array(4 => array('provider' => 'telegraf', 'class' => 'mysql_perf_schema', 'index_source' => 'class_index')), 300);
 
@@ -454,6 +472,22 @@ it('changes no classes and removes nothing on a Device whose graphs are being cr
 		->and(stream_test_class_writes('/stream_device_classes|stream_graphs|stream_data_source_status/'))->toBe(array())
 		->and($GLOBALS['__flow_calls']['api_data_source_remove_multi'] ?? array())->toBe(array());
 });
+
+it('allows a disabled Device the display setting hides, and no Device policy denies', function (bool $core_ignores_setting) {
+	$session  = $_SESSION ?? null;
+	$_SESSION = array('sess_user_id' => 3);
+
+	// 7 is enabled, 8 enabled and denied, 9 disabled, 10 disabled and denied
+	stream_test_device_access(array(8, 10), array(9, 10), $core_ignores_setting);
+
+	expect(stream_allowed_hosts(array(7, 8, 9, 10)))->toBe(array(7, 9));
+
+	$_SESSION = array();
+
+	expect(stream_allowed_hosts(array(7, 8, 9, 10)))->toBe(array(7, 8, 9, 10));
+
+	$_SESSION = $session;
+})->with(array('Cacti 1.2' => true, 'develop' => false));
 
 it('changes only the Devices the user may see', function () {
 	if (!function_exists('is_device_allowed')) {

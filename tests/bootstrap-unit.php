@@ -135,7 +135,7 @@ if (!function_exists('stream_test_reset_db')) {
 		$GLOBALS['__test_columns'] = array();
 		$GLOBALS['__test_request'] = array();
 
-		unset($GLOBALS['__test_db_affected_rows'], $GLOBALS['__test_theme'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_allowed_devices_call'], $GLOBALS['__test_filter_request'], $GLOBALS['stream_device_locks'], $GLOBALS['stream_lock_leases']);
+		unset($GLOBALS['__test_db_affected_rows'], $GLOBALS['__test_theme'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_allowed_devices_call'], $GLOBALS['__test_denied_devices'], $GLOBALS['__test_hidden_devices'], $GLOBALS['__test_core_ignores_setting'], $GLOBALS['__test_filter_request'], $GLOBALS['stream_device_locks'], $GLOBALS['stream_lock_leases']);
 
 		// Answers cached by the plugin must not carry from one test to the next
 		if (function_exists('stream_cache_reset')) {
@@ -543,6 +543,64 @@ if (!defined('DATA_INPUT_TYPE_STREAM_QUERY')) {
 if (!function_exists('api_device_is_stream')) {
 	function api_device_is_stream($device_id) {
 		return false;
+	}
+}
+
+/*
+ * Device access.  A test lists the Devices policy denies, and the disabled
+ * Devices the user's Hide Disabled Devices setting hides.  Cacti 1.2 takes
+ * false as a third argument to ignore that setting; develop has no such
+ * argument, so there the plugin asks the policy itself.
+ */
+if (!function_exists('is_device_allowed')) {
+	function is_device_allowed($host_id, $user = 0, $hide_disabled = true) {
+		if (in_array((int) $host_id, $GLOBALS['__test_denied_devices'] ?? array(), true)) {
+			return false;
+		}
+
+		if (in_array((int) $host_id, $GLOBALS['__test_hidden_devices'] ?? array(), true)) {
+			return !$hide_disabled && ($GLOBALS['__test_core_ignores_setting'] ?? false);
+		}
+
+		return true;
+	}
+
+	function auth_valid_user($user_id) {
+		return true;
+	}
+
+	function get_simple_device_perms($user_id) {
+		return false;
+	}
+
+	function get_policies($user_id) {
+		return array();
+	}
+
+	function get_policy_where($graph_auth_method, $policies, $sql_where) {
+		return $sql_where . ' AND POLICY';
+	}
+}
+
+/*
+ * The routes of a user's Device access: $denied by policy, $hidden disabled
+ * Devices the display setting hides, and whether core can ignore the setting.
+ */
+if (!function_exists('stream_test_device_access')) {
+	function stream_test_device_access(array $denied, array $disabled, bool $core_ignores_setting): void {
+		$GLOBALS['__test_denied_devices']       = $denied;
+		$GLOBALS['__test_hidden_devices']       = $disabled;
+		$GLOBALS['__test_core_ignores_setting'] = $core_ignores_setting;
+
+		array_unshift($GLOBALS['__test_db_routes'],
+			array('/SELECT disabled FROM host WHERE id/', function ($sql, $params) {
+				return in_array((int) $params[0], $GLOBALS['__test_hidden_devices'], true) ? 'on' : '';
+			}),
+			array('/SELECT COUNT\(DISTINCT h\.id\).*AND POLICY/s', function ($sql) {
+				preg_match('/h\.id = (\d+)/', $sql, $m);
+
+				return in_array((int) $m[1], $GLOBALS['__test_denied_devices'], true) ? 0 : 1;
+			}));
 	}
 }
 

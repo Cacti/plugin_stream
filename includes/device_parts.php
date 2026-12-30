@@ -357,10 +357,11 @@ function stream_device_parts_locked(int $host_id, callable $remove, $busy) {
  *
  * @param int $host_id The Device.
  *
- * @return array Numbers of graphs, data_sources and queries removed.
+ * @return array|null Numbers of graphs, data_sources and queries removed, or
+ *                    null when the Device stayed busy.
  */
-function stream_device_remove_stream(int $host_id): array {
-	return stream_device_parts_locked($host_id, 'stream_device_remove_stream_locked', array('graphs' => 0, 'data_sources' => 0, 'queries' => 0));
+function stream_device_remove_stream(int $host_id): ?array {
+	return stream_device_parts_locked($host_id, 'stream_device_remove_stream_locked', null);
 }
 
 /**
@@ -368,10 +369,11 @@ function stream_device_remove_stream(int $host_id): array {
  *
  * @param int $host_id The Device.
  *
- * @return array Numbers of graphs, data_sources and queries removed.
+ * @return array|null Numbers of graphs, data_sources and queries removed, or
+ *                    null when the Device stayed busy.
  */
-function stream_device_remove_polled(int $host_id): array {
-	return stream_device_parts_locked($host_id, 'stream_device_remove_polled_locked', array('graphs' => 0, 'data_sources' => 0, 'queries' => 0));
+function stream_device_remove_polled(int $host_id): ?array {
+	return stream_device_parts_locked($host_id, 'stream_device_remove_polled_locked', null);
 }
 
 /**

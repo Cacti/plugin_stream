@@ -947,11 +947,59 @@ function stream_classes_set_locked(int $host_id, array $classes, bool $enabled, 
 function stream_allowed_hosts(array $host_ids): array {
 	$host_ids = array_values(array_unique(array_map('intval', $host_ids)));
 
+	return array_values(array_filter($host_ids, 'stream_device_allowed'));
+}
+
+/**
+ * Tells whether Device permissions let the current user change a Device.
+ * The user's Hide Disabled Devices setting, which is_device_allowed() also
+ * applies, only chooses what is listed, so it is not considered.
+ *
+ * @param int $host_id The Device.
+ *
+ * @return bool True when allowed, as everything is where Cacti has no Device
+ *              permissions or no user is logged in.
+ */
+function stream_device_allowed(int $host_id): bool {
 	if (!function_exists('is_device_allowed') || empty($_SESSION['sess_user_id'])) {
-		return $host_ids;
+		return true;
 	}
 
-	return array_values(array_filter($host_ids, 'is_device_allowed'));
+	// Cacti 1.2 takes false as a third argument to ignore the setting; develop has two and ignores it
+	/** @var callable $core_allows */
+	$core_allows = 'is_device_allowed';
+
+	if ($core_allows($host_id, 0, false)) {
+		return true;
+	}
+
+	// The setting only hides disabled Devices, so for any other the answer stands
+	if (db_fetch_cell_prepared('SELECT disabled FROM host WHERE id = ? AND deleted = ""', array($host_id)) != 'on') {
+		return false;
+	}
+
+	$user_id = (int) $_SESSION['sess_user_id'];
+
+	if (!auth_valid_user($user_id)) {
+		return false;
+	}
+
+	// The permission conditions get_allowed_devices() applies, and the tables they name
+	$sql_where = 'WHERE h.id = ' . $host_id . ' AND h.deleted = ""';
+
+	if (!get_simple_device_perms($user_id)) {
+		$sql_where = get_policy_where(read_config_option('graph_auth_method'), get_policies($user_id), $sql_where);
+	}
+
+	return db_fetch_cell("SELECT COUNT(DISTINCT h.id)
+		FROM host AS h
+		LEFT JOIN graph_local AS gl
+		ON h.id = gl.host_id
+		LEFT JOIN graph_templates AS gt
+		ON gt.id = gl.graph_template_id
+		LEFT JOIN host_template AS ht
+		ON h.host_template_id = ht.id
+		$sql_where") > 0;
 }
 
 /**
@@ -986,6 +1034,9 @@ function stream_classes_prune(): void {
 function stream_class_summary_refresh(): int {
 	$start = time();
 
+	// The rows are stamped by the database, so its clock decides which of them are stale
+	$cutoff = db_fetch_cell('SELECT NOW()');
+
 	db_execute('REPLACE INTO stream_class_summary
 		(provider_id, host, class, host_id, metrics, fields, graphed, last_observed, updated)
 		SELECT provider_id, host, class, MAX(host_id), COUNT(*), COUNT(DISTINCT field),
@@ -997,8 +1048,8 @@ function stream_class_summary_refresh(): int {
 
 	// What is no longer stored, such as a purged class or a pruned sender, goes
 	db_execute_prepared('DELETE FROM stream_class_summary
-		WHERE updated < FROM_UNIXTIME(?)',
-		array($start));
+		WHERE updated < ?',
+		array($cutoff));
 
 	set_config_option('stream_class_summary_time', $start);
 

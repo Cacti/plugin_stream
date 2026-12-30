@@ -418,10 +418,6 @@ function stream_classes_actions() {
 				$failed  = false;
 
 				foreach (stream_allowed_hosts(array_keys($by_host)) as $host_id) {
-					if (function_exists('is_device_allowed') && !is_device_allowed($host_id)) {
-						continue;
-					}
-
 					$result = stream_classes_set($host_id, $by_host[$host_id], $action == 1);
 
 					if (!$result['classes']) {

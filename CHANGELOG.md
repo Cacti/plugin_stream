@@ -2,6 +2,7 @@
 
 --- Unreleased ---
 
+* issue#97: Check Device permissions when linking or detaching a sender and when applying Device Rules, without refusing disabled Devices the Hide Disabled Devices setting hides, keep the class summary when the database clock is behind, and report a busy Device when removing its Stream or polled part
 * issue#95: Change only classes each Device reports, keep graphs when saving fails, skip data sources that resume while removal waits, and report Device deletion failures
 
 --- 1.9 ---

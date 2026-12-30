@@ -254,7 +254,16 @@ function stream_purge_prompt(): array {
  */
 function stream_link_form(string $action) {
 	$sender = get_nfilter_request_var('sender');
-	$link   = stream_attach_link_row($sender);
+
+	if (!stream_link_sender_allowed($sender)) {
+		html_start_box(__('Stream Devices', 'stream'), '100%', '', '3', 'center', '');
+		print "<tr><td><em>" . __('You do not have access to this Device.', 'stream') . '</em></td></tr>';
+		html_end_box();
+
+		return;
+	}
+
+	$link = stream_attach_link_row($sender);
 
 	form_start('stream_devices.php');
 
@@ -303,6 +312,25 @@ function stream_link_sender_valid(string $sender): bool {
 }
 
 /**
+ * Tells whether the user may see the Devices a sender is stored on or linked
+ * to, which linking or detaching it changes.
+ *
+ * @param string $sender The sender's name.
+ *
+ * @return bool True when none of them is hidden from the user.
+ */
+function stream_link_sender_allowed(string $sender): bool {
+	$devices = db_fetch_assoc_prepared('SELECT id
+		FROM host
+		WHERE deleted = ""
+		AND (id IN (SELECT host_id FROM stream_hosts WHERE host = ?)
+		OR id IN (SELECT host_id FROM stream_host_links WHERE host = ?))',
+		array($sender, substr($sender, 0, 64))) ?: array();
+
+	return cacti_sizeof(stream_allowed_hosts(array_column($devices, 'id'))) == cacti_sizeof($devices);
+}
+
+/**
  * Links a sender to the chosen Device, or detaches it.
  *
  * @return void
@@ -311,6 +339,12 @@ function stream_link_save() {
 	$sender = get_nfilter_request_var('sender');
 
 	if (!stream_link_sender_valid($sender)) {
+		return;
+	}
+
+	if (!stream_link_sender_allowed($sender)) {
+		raise_message('stream_link', __('You do not have access to this Device.', 'stream'), MESSAGE_LEVEL_ERROR);
+
 		return;
 	}
 
@@ -326,6 +360,12 @@ function stream_link_save() {
 
 	if ($host_id <= 0 || !stream_device_is_polled($host_id) || db_fetch_cell_prepared('SELECT deleted FROM host WHERE id = ?', array($host_id)) == 'on') {
 		raise_message('stream_link', __('Choose a Device that is not a Stream Device.', 'stream'), MESSAGE_LEVEL_ERROR);
+
+		return;
+	}
+
+	if (!stream_device_allowed($host_id)) {
+		raise_message('stream_link', __('You do not have access to this Device.', 'stream'), MESSAGE_LEVEL_ERROR);
 
 		return;
 	}
@@ -1458,7 +1498,7 @@ function stream_device_edit(): void {
 	$host_id = (int) get_filter_request_var('host_id');
 	$parts   = stream_device_parts($host_id);
 
-	if (!cacti_sizeof($parts) || (function_exists('is_device_allowed') && !is_device_allowed($host_id))) {
+	if (!cacti_sizeof($parts) || !stream_device_allowed($host_id)) {
 		html_start_box(__('Stream Device', 'stream'), '100%', '', '3', 'center', '');
 		print "<tr><td><em>" . __('The Device no longer exists.', 'stream') . '</em></td></tr>';
 		html_end_box();
@@ -1581,7 +1621,7 @@ function stream_device_class_actions(): void {
 	$action = (int) get_nfilter_request_var('drp_action');
 	$return = 'stream_devices.php?header=false&action=edit&host_id=' . $host_id;
 
-	if (($action != 1 && $action != 2) || (function_exists('is_device_allowed') && !is_device_allowed($host_id))) {
+	if (($action != 1 && $action != 2) || !stream_device_allowed($host_id)) {
 		header('Location: ' . $return);
 
 		exit;
@@ -1690,7 +1730,7 @@ function stream_device_manage(): void {
 	$parts   = stream_device_parts($host_id);
 	$return  = 'stream_devices.php?header=false&action=edit&host_id=' . $host_id;
 
-	$allowed = cacti_sizeof($parts) && (!function_exists('is_device_allowed') || is_device_allowed($host_id)) && (
+	$allowed = cacti_sizeof($parts) && stream_device_allowed($host_id) && (
 		$part == 'device'
 		|| ($part == 'stream' && !$parts['stream'])
 		|| ($part == 'polled' && !$parts['stream'] && cacti_sizeof($parts['senders']))
@@ -1719,7 +1759,11 @@ function stream_device_manage(): void {
 
 		$removed = $part == 'stream' ? stream_device_remove_stream($host_id) : stream_device_remove_polled($host_id);
 
-		raise_message('stream_manage', __('Removed %s Graphs, %s Data Sources and %s Data Queries.', number_format_i18n($removed['graphs']), number_format_i18n($removed['data_sources']), number_format_i18n($removed['queries']), 'stream'), MESSAGE_LEVEL_INFO);
+		if ($removed === null) {
+			raise_message('stream_manage', __('Could not delete the Device. Refresh the list and try again.', 'stream'), MESSAGE_LEVEL_ERROR);
+		} else {
+			raise_message('stream_manage', __('Removed %s Graphs, %s Data Sources and %s Data Queries.', number_format_i18n($removed['graphs']), number_format_i18n($removed['data_sources']), number_format_i18n($removed['queries']), 'stream'), MESSAGE_LEVEL_INFO);
+		}
 
 		header('Location: ' . $return);
 

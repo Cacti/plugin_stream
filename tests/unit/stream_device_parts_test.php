@@ -140,7 +140,8 @@ it('splits a polled Device fed by a sender into its Stream and polled parts', fu
 it('leaves a Device whose graphs are being created as it is', function () {
 	$GLOBALS['__test_db_routes'] = array_merge(array(array('/GET_LOCK/', 0)), stream_test_parts_routes(AVAIL_SNMP));
 
-	expect(stream_device_remove_polled(12))->toBe(array('graphs' => 0, 'data_sources' => 0, 'queries' => 0))
+	expect(stream_device_remove_polled(12))->toBeNull()
+		->and(stream_device_remove_stream(12))->toBeNull()
 		->and(stream_device_delete(12))->toBeFalse()
 		->and($GLOBALS['__flow_calls']['api_graph_remove_multi'] ?? array())->toBe(array())
 		->and($GLOBALS['__flow_calls']['api_device_remove_multi'] ?? array())->toBe(array());
