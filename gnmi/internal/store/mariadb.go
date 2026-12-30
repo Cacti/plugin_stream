@@ -230,6 +230,8 @@ func (l *Local) LoadTargets(ctx context.Context) ([]collector.Target, error) {
 // SaveStatuses records each device's status, for operators reading the
 // local database.
 func (l *Local) SaveStatuses(ctx context.Context, statuses []collector.Status) error {
+	var failed []error
+
 	for _, s := range statuses {
 		var last interface{}
 		if s.LastUpdate > 0 {
@@ -240,11 +242,11 @@ func (l *Local) SaveStatuses(ctx context.Context, statuses []collector.Status) e
 			SET status = ?, status_message = ?, last_update = IFNULL(?, last_update), updates = ?
 			WHERE id = ?`,
 			s.Status, s.Message, last, s.Updates, s.ID); err != nil {
-			return err
+			failed = append(failed, fmt.Errorf("saving the status of device %d: %w", s.ID, err))
 		}
 	}
 
-	return nil
+	return errors.Join(failed...)
 }
 
 // AddPendingRemovals remembers devices stopped on removal until Cacti is told.

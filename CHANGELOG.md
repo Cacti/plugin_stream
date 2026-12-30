@@ -16,6 +16,7 @@
 * issue#101: Split a batch a gNMI Gateway cannot deliver after repeated server errors and drop only the metrics that fail while others are taken, so one batch no longer holds back every later one, and wait as long as Retry-After asks
 * issue#101: Split a batch Cacti answers 413 or 400 to, so only a metric still refused on its own is dropped instead of the whole batch
 * issue#101: Have the gNMI Gateway ping a device that has been silent (GNMI_KEEPALIVE_TIME, GNMI_KEEPALIVE_TIMEOUT), so one that vanished is reconnected within minutes rather than staying Streaming for hours
+* issue#101: Cut a gNMI Gateway's status text between UTF-8 characters, and report the other devices when the status of one cannot be written to the Cacti database
 * feature#92: Add Revoke Previous Key to a gNMI Gateway's page, which ends the previous API Key's 24 hour grace period at once, and register gateways only with their current key
 
 --- 1.9 ---

@@ -45,6 +45,7 @@ import (
 	"google.golang.org/grpc/metadata"
 
 	"github.com/Cacti/plugin_stream/gnmi/internal/metric"
+	"github.com/Cacti/plugin_stream/gnmi/internal/text"
 )
 
 // Options tune how the manager dials devices.
@@ -340,7 +341,7 @@ func (m *Manager) run(ctx context.Context, s *session) {
 		m.opts.Logger.Warn("device subscription failed", "device", s.target.Name, "error", msg, "retry", backoff)
 		m.setStatus(s.target.ID, func(st *Status) {
 			st.Status = StatusError
-			st.Message = truncate(msg, 250)
+			st.Message = text.Truncate(msg, 250)
 		})
 
 		select {
@@ -522,12 +523,4 @@ func (m *Manager) reportDropped(s *session, dropped uint64, now time.Time) {
 	m.opts.Logger.Warn("dropped values nested too deep or too large for one notification", "device", s.target.Name, "dropped", s.dropped)
 
 	s.dropped, s.dropLogged = 0, now
-}
-
-func truncate(s string, n int) string {
-	if len(s) > n {
-		return s[:n]
-	}
-
-	return s
 }

@@ -36,6 +36,8 @@ import (
 	"time"
 
 	"github.com/go-sql-driver/mysql"
+
+	"github.com/Cacti/plugin_stream/gnmi/internal/text"
 )
 
 // Control modes.
@@ -270,9 +272,7 @@ func Load(getenv func(string) string) (Config, error) {
 		errs = append(errs, "LOCAL_DB_PASSWORD must be set")
 	}
 
-	if len(c.Name) > 100 {
-		c.Name = c.Name[:100]
-	}
+	c.Name = text.Truncate(c.Name, 100)
 
 	if len(errs) > 0 {
 		return c, errors.New(strings.Join(errs, "; "))
