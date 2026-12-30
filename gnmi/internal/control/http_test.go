@@ -555,3 +555,32 @@ func TestHTTPTellsAFailedBatchFromAWait(t *testing.T) {
 		}
 	}
 }
+
+func TestHTTPRefusesAnAnswerThatIsNotCactis(t *testing.T) {
+	var body string
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(body))
+	}))
+	defer srv.Close()
+
+	h := &HTTP{URL: srv.URL}
+	ctx := context.Background()
+
+	// A proxy or another service answering 200 must not read as a gateway without devices
+	for _, body = range []string{`{}`, `{"status":"ok","targets":[]}`, `{"gateway":{"id":3}}`, `{"gateway":{"id":3},"targets":null}`} {
+		if cfg, err := h.Config(ctx); err == nil || answered(err) {
+			t.Errorf("Config() of %s = %+v, %v; want an error that tries the next way", body, cfg, err)
+		}
+	}
+
+	body = `{"gateway":{"id":3},"targets":[]}`
+	if _, err := h.Config(ctx); err != nil {
+		t.Errorf("Config() of a gateway without devices: %v", err)
+	}
+
+	body = `{}`
+	if res, err := h.Register(ctx, Registration{}); err == nil {
+		t.Errorf("Register() of %s = %+v", body, res)
+	}
+}

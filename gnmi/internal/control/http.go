@@ -158,6 +158,11 @@ func unregistered(err error) error {
 	return err
 }
 
+// notCacti is a success that is not stream.php's answer.
+func notCacti(data []byte) error {
+	return fmt.Errorf("the answer is not from the Stream plugin: %.80q", data)
+}
+
 // Register registers the gateway.
 func (h *HTTP) Register(ctx context.Context, r Registration) (Registered, error) {
 	body, _ := json.Marshal(r)
@@ -169,7 +174,11 @@ func (h *HTTP) Register(ctx context.Context, r Registration) (Registered, error)
 
 	var res Registered
 
-	return res, json.Unmarshal(data, &res)
+	if err := json.Unmarshal(data, &res); err != nil || res.GatewayID <= 0 {
+		return Registered{}, notCacti(data)
+	}
+
+	return res, nil
 }
 
 // Config reads the gateway's configuration.
@@ -181,7 +190,12 @@ func (h *HTTP) Config(ctx context.Context) (Config, error) {
 
 	var cfg Config
 
-	return cfg, json.Unmarshal(data, &cfg)
+	// Without both, a foreign or proxy answer would end every subscription and forget the devices
+	if err := json.Unmarshal(data, &cfg); err != nil || cfg.Gateway.ID <= 0 || cfg.Targets == nil {
+		return Config{}, notCacti(data)
+	}
+
+	return cfg, nil
 }
 
 // Status reports the gateway's status.

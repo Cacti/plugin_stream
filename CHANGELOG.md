@@ -19,6 +19,7 @@
 * issue#101: Cut a gNMI Gateway's status text between UTF-8 characters, and report the other devices when the status of one cannot be written to the Cacti database
 * issue#101: Keep the gNMI Gateway's wait between reconnects growing for a device that drops each subscription shortly after it starts, and spread the reconnects with jitter
 * issue#101: Do not send a batch again and again when the gNMI Gateway cannot delete it from its local database after Cacti took it
+* issue#101: Keep the gNMI Gateway's devices when an answer with status 200 is not a configuration from the Stream plugin, rather than stopping every subscription
 * feature#92: Add Revoke Previous Key to a gNMI Gateway's page, which ends the previous API Key's 24 hour grace period at once, and register gateways only with their current key
 
 --- 1.9 ---

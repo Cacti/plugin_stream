@@ -32,6 +32,8 @@ its own, and registers with Cacti when it starts.
   MariaDB database and sent again, oldest first, once it answers. Streaming
   from devices carries on from the last configuration Cacti gave the
   gateway, even across restarts.
+  An answer that is not a configuration from the Stream plugin, such as a
+  proxy's page with status 200, changes nothing.
 - **Removal.** When an administrator removes a device in Cacti, the gateway
   ends the device's gNMI subscription, so the device stops streaming, then
   disconnects and confirms the removal to Cacti.
