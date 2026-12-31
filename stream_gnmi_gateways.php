@@ -202,40 +202,44 @@ function gnmi_gateway_rotate() {
 
 /**
  * Says what uses API Keys, which keeps them working for whoever has them,
- * and what ends that.  What ends it differs: a gateway with the key as its
- * current key needs a new one in its .env first, while Rotate Key on a
- * gateway with it as its previous key would leave Revoke Previous Key to
- * end the key that gateway uses.
+ * and what takes the key from each.  That differs: a gateway with the key
+ * as its current key needs a new one in its .env first, while Rotate Key on
+ * a gateway with it as its previous key would leave Revoke Previous Key to
+ * end the key that gateway uses.  The key ends when all have given it up,
+ * so no sentence says when that is.
  *
  * @param array $keys Keys as stream_gnmi_keys_delete() returns them.
  *
  * @return string The sentences, as plain text.
  */
 function gnmi_gateway_key_users(array $keys): string {
-	$names = ['gateways' => [], 'previous' => [], 'receivers' => []];
+	$names = ['names' => [], 'previous' => [], 'receivers' => []];
 	$said  = [];
 
 	foreach ($keys as $key) {
-		if ($key['why'] == 'gateways' || $key['why'] == 'receivers') {
-			$names[$key['why']] = array_merge($names[$key['why']], $key['names']);
-			$names['previous']  = array_merge($names['previous'], $key['previous']);
-		} elseif ($key['why'] == 'unread') {
-			$said[] = __('What uses the API Key %s could not be read.  Look for it on Data Streams > API Keys.', $key['key'], 'stream');
-		} else {
-			$said[] = __('The API Key %s could not be deleted.  Delete it on Data Streams > API Keys.', $key['key'], 'stream');
+		foreach ($names as $who => $list) {
+			$names[$who] = array_merge($list, $key[$who]);
 		}
 	}
 
-	if (cacti_sizeof($names['receivers'])) {
-		array_unshift($said, __('These Stream Receivers take it: %s.  To end it, choose other keys for them on Data Streams > API Keys and delete the key there.', implode(', ', array_unique($names['receivers'])), 'stream'));
+	if (cacti_sizeof($names['names'])) {
+		$said[] = __('It is the API Key of: %s.  For each of those gateways, use Rotate Key, put the new key in the gateway\'s .env and restart it, then use Revoke Previous Key.', implode(', ', array_unique($names['names'])), 'stream');
 	}
 
 	if (cacti_sizeof($names['previous'])) {
-		array_unshift($said, __('It is the previous API Key of: %s.  It ends with their grace period, or at once with Revoke Previous Key on each of those gateways.', implode(', ', array_unique($names['previous'])), 'stream'));
+		$said[] = __('It is the previous API Key of: %s.  For each of those gateways, wait for its grace period to end or use Revoke Previous Key.', implode(', ', array_unique($names['previous'])), 'stream');
 	}
 
-	if (cacti_sizeof($names['gateways'])) {
-		array_unshift($said, __('It is the API Key of: %s.  To end it, on each of those gateways use Rotate Key, put the new key in the gateway\'s .env and restart it, then use Revoke Previous Key.', implode(', ', array_unique($names['gateways'])), 'stream'));
+	if (cacti_sizeof($names['receivers'])) {
+		$said[] = __('These Stream Receivers take it: %s.  Choose other keys for them on Data Streams > API Keys, and delete the key there once nothing uses it.', implode(', ', array_unique($names['receivers'])), 'stream');
+	}
+
+	foreach ($keys as $key) {
+		if ($key['why'] == 'unread') {
+			$said[] = __('What uses the API Key %s could not be read.  Look for it on Data Streams > API Keys.', $key['key'], 'stream');
+		} elseif ($key['why'] == 'failed') {
+			$said[] = __('The API Key %s could not be deleted.  Delete it on Data Streams > API Keys.', $key['key'], 'stream');
+		}
 	}
 
 	return implode('  ', $said);

@@ -531,13 +531,13 @@ it('keeps an API Key that another gateway still uses when a gateway gives it up,
 		['/SELECT api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \? FOR UPDATE/', ['api_key_id' => 4, 'previous_api_key_id' => 6]],
 		['/WHERE previous_api_key_id > 0\s+AND \(previous_key_expires IS NULL/', [['id' => 3, 'previous_api_key_id' => 4], ['id' => 5, 'previous_api_key_id' => 9]]],
 		['/SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = \?/', '4'],
-		['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', function ($sql, $params) {
+		['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', function ($sql, $params) {
 			return $params === [0, 4, 4] ? [['name' => 'Edge Two', 'api_key_id' => 4]] : [];
 		}],
 		['/SELECT name, prefix FROM stream_api_keys WHERE id = \?/', ['name' => 'gNMI Gateway: Edge One', 'prefix' => 'ab12cd']],
 	];
 
-	$shared = [4 => ['why' => 'gateways', 'names' => ['Edge Two'], 'previous' => [], 'key' => 'gNMI Gateway: Edge One (cacti_stream_ab12cd_…)']];
+	$shared = [4 => ['why' => 'used', 'names' => ['Edge Two'], 'previous' => [], 'receivers' => [], 'key' => 'gNMI Gateway: Edge One (cacti_stream_ab12cd_…)']];
 
 	$GLOBALS['__test_db_routes'] = $routes;
 	$GLOBALS['__test_cacti_log'] = [];
@@ -556,7 +556,7 @@ it('keeps an API Key that another gateway still uses when a gateway gives it up,
 	// Both gateways deleted at once: the key kept for the second goes with it, and nothing is left to tell of
 	$GLOBALS['__test_db_routes'] = [
 		['/SELECT api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \? FOR UPDATE/', ['api_key_id' => 4, 'previous_api_key_id' => 0]],
-		['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', function () {
+		['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', function () {
 			return stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways/') === [[7]] ? [['name' => 'Edge Two', 'api_key_id' => 4]] : [];
 		}],
 	];
@@ -593,17 +593,19 @@ it('keeps an API Key that another gateway still uses when a gateway gives it up,
 	unset($GLOBALS['__test_tables'], $GLOBALS['__test_columns']);
 });
 
-it('reports every API Key a gateway gave up that was not deleted, with the reason', function (array $routes, $execute, array $expected, string $logged) {
+it('reports every API Key a gateway gave up that was not deleted, with the reason', function (array $routes, $execute, array $expected, array $logged) {
 	$GLOBALS['__test_db_routes']         = $routes;
 	$GLOBALS['__test_db_execute_result'] = $execute;
 	$GLOBALS['__test_cacti_log']         = [];
 
 	expect(stream_gnmi_keys_delete([4]))->toBe($expected);
 
-	if ($logged === '') {
+	if ($logged === []) {
 		expect($GLOBALS['__test_cacti_log'])->toBe([]);
-	} else {
-		expect(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('API Key 4')->toContain('not deleted')->toContain($logged);
+	}
+
+	foreach ($logged as $line) {
+		expect(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('API Key 4')->toContain('not deleted')->toContain($line);
 	}
 
 	if ($expected !== [] && $expected[4]['why'] !== 'failed') {
@@ -614,32 +616,41 @@ it('reports every API Key a gateway gave up that was not deleted, with the reaso
 })->with([
 	'another gateway has it as its key, and one as its previous key' => [
 		[
-			['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', [['name' => 'Edge Three', 'api_key_id' => 9], ['name' => 'Edge Two', 'api_key_id' => 4]]],
+			['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', [['name' => 'Edge Three', 'api_key_id' => 9], ['name' => 'Edge Two', 'api_key_id' => 4]]],
 			['/SELECT name, prefix FROM stream_api_keys WHERE id = \?/', ['name' => 'gNMI Gateway: Edge One', 'prefix' => 'ab12cd']],
 		],
-		true, [4 => ['why' => 'gateways', 'names' => ['Edge Two'], 'previous' => ['Edge Three'], 'key' => 'gNMI Gateway: Edge One (cacti_stream_ab12cd_…)']], 'gNMI Gateways (2): Edge Two, Edge Three',
+		true, [4 => ['why' => 'used', 'names' => ['Edge Two'], 'previous' => ['Edge Three'], 'receivers' => [], 'key' => 'gNMI Gateway: Edge One (cacti_stream_ab12cd_…)']], ['gNMI Gateways (2): Edge Two, Edge Three'],
+	],
+	// The receivers are told of too: they keep the key working once the gateways have given it up
+	'a gateway has it, and receivers take it' => [
+		[
+			['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', [['name' => 'Edge Two', 'api_key_id' => 4]]],
+			['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+			['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf HTTP']]],
+		],
+		true, [4 => ['why' => 'used', 'names' => ['Edge Two'], 'previous' => [], 'receivers' => ['Telegraf HTTP'], 'key' => 'id 4']], ['gNMI Gateways (1): Edge Two', 'Stream Receivers (1) take it: Telegraf HTTP'],
 	],
 	'the gateways cannot be read' => [
-		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', false]],
-		true, [4 => ['why' => 'unread', 'names' => [], 'previous' => [], 'key' => 'id 4']], 'API Key 4',
+		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', false]],
+		true, [4 => ['why' => 'unread', 'names' => [], 'previous' => [], 'receivers' => [], 'key' => 'id 4']], ['what uses it could not be read'],
 	],
 	'the receivers cannot be read' => [
 		[['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', false]],
-		true, [4 => ['why' => 'unread', 'names' => [], 'previous' => [], 'key' => 'id 4']], 'API Key 4',
+		true, [4 => ['why' => 'unread', 'names' => [], 'previous' => [], 'receivers' => [], 'key' => 'id 4']], ['what uses it could not be read'],
 	],
 	'receivers take the key' => [
 		[
 			['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
 			['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf HTTP']]],
 		],
-		true, [4 => ['why' => 'receivers', 'names' => ['Telegraf HTTP'], 'previous' => [], 'key' => 'id 4']], 'Stream Receivers (1) take it: Telegraf HTTP',
+		true, [4 => ['why' => 'used', 'names' => [], 'previous' => [], 'receivers' => ['Telegraf HTTP'], 'key' => 'id 4']], ['Stream Receivers (1) take it: Telegraf HTTP'],
 	],
 	'receivers take the key, and their names cannot be read' => [
 		[
 			['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
 			['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', false],
 		],
-		true, [4 => ['why' => 'unread', 'names' => [], 'previous' => [], 'key' => 'id 4']], 'could not be read',
+		true, [4 => ['why' => 'unread', 'names' => [], 'previous' => [], 'receivers' => [], 'key' => 'id 4']], ['what uses it could not be read'],
 	],
 	'the key cannot be deleted, and is still there' => [
 		[
@@ -647,14 +658,14 @@ it('reports every API Key a gateway gave up that was not deleted, with the reaso
 			['/SELECT name, prefix FROM stream_api_keys WHERE id = \?/', ['name' => 'gNMI Gateway: Edge One', 'prefix' => 'ab12cd']],
 		],
 		static fn (string $sql): bool => !str_contains($sql, 'DELETE FROM stream_api_keys'),
-		[4 => ['why' => 'failed', 'names' => [], 'previous' => [], 'key' => 'gNMI Gateway: Edge One (cacti_stream_ab12cd_…)']], 'API Key 4',
+		[4 => ['why' => 'failed', 'names' => [], 'previous' => [], 'receivers' => [], 'key' => 'gNMI Gateway: Edge One (cacti_stream_ab12cd_…)']], ['it could not be deleted'],
 	],
 	'whether the key is gone cannot be read' => [
 		[['/SELECT COUNT\(\*\) FROM stream_api_keys WHERE id = \?/', false]],
-		true, [4 => ['why' => 'failed', 'names' => [], 'previous' => [], 'key' => 'id 4']], 'API Key 4',
+		true, [4 => ['why' => 'failed', 'names' => [], 'previous' => [], 'receivers' => [], 'key' => 'id 4']], ['it could not be deleted'],
 	],
 	'control: the key is deleted' => [
-		[], true, [], '',
+		[], true, [], [],
 	],
 ]);
 
@@ -664,9 +675,12 @@ it('logs every gateway and receiver that keeps an API Key working, however many 
 	// A name is made safe to log on its own, so a long list does not cut later names off
 	$names[24] = "Edge 25\nWARNING: forged";
 
+	// A name may be 100 characters of several bytes each
+	$names[23] = str_repeat('é', 100);
+
 	$GLOBALS['__test_db_routes'] = [
 		['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', $query === 'receivers' ? [['id' => 2]] : []],
-		[$query === 'receivers' ? '/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/' : '/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', array_map(static fn (string $name): array => ['name' => $name, 'api_key_id' => 4], $names)],
+		[$query === 'receivers' ? '/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/' : '/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', array_map(static fn (string $name): array => ['name' => $name, 'api_key_id' => 4], $names)],
 	];
 	$GLOBALS['__test_cacti_log'] = [];
 
@@ -713,23 +727,36 @@ it('tells who else has a gateway\'s API Key when it is rotated, as the key then 
 	unset($GLOBALS['__test_insert_id']);
 })->with([
 	'another gateway has it as its key' => [
-		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', static fn ($sql, $params): array => $params === [3, 4, 4] ? [['name' => 'Edge Two', 'api_key_id' => 4]] : []]],
-		['why' => 'gateways', 'names' => ['Edge Two'], 'previous' => []],
+		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', static fn ($sql, $params): array => $params === [3, 4, 4] ? [['name' => 'Edge Two', 'api_key_id' => 4]] : []]],
+		['why' => 'used', 'names' => ['Edge Two'], 'previous' => [], 'receivers' => []],
 	],
-	'another gateway has it as its previous key' => [
-		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', static fn ($sql, $params): array => $params === [3, 4, 4] ? [['name' => 'Edge Two', 'api_key_id' => 9]] : []]],
-		['why' => 'gateways', 'names' => [], 'previous' => ['Edge Two']],
+	'one gateway has it as its key and one as its previous key' => [
+		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', [['name' => 'Edge Three', 'api_key_id' => 9], ['name' => 'Edge Two', 'api_key_id' => 4]]]],
+		['why' => 'used', 'names' => ['Edge Two'], 'previous' => ['Edge Three'], 'receivers' => []],
 	],
 	'a receiver takes it' => [
 		[
 			['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
 			['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf HTTP']]],
 		],
-		['why' => 'receivers', 'names' => ['Telegraf HTTP'], 'previous' => []],
+		['why' => 'used', 'names' => [], 'previous' => [], 'receivers' => ['Telegraf HTTP']],
+	],
+	'another gateway has it as its previous key, and a receiver takes it' => [
+		[
+			['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', [['name' => 'Edge Two', 'api_key_id' => 9]]],
+			['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+			['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf HTTP']]],
+		],
+		['why' => 'used', 'names' => [], 'previous' => ['Edge Two'], 'receivers' => ['Telegraf HTTP']],
 	],
 	'what else uses it cannot be read' => [
-		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', false]],
-		['why' => 'unread', 'names' => [], 'previous' => []],
+		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', false]],
+		['why' => 'unread', 'names' => [], 'previous' => [], 'receivers' => []],
+	],
+	// Such a gateway rotated earlier, so its grace period ends first and the key ends with this gateway's
+	'control: another gateway has it as its previous key only' => [
+		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/', [['name' => 'Edge Two', 'api_key_id' => 9]]]],
+		[],
 	],
 	'control: only this gateway has it' => [
 		[], [],

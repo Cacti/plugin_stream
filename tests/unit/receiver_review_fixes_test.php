@@ -808,6 +808,9 @@ if (!function_exists('db_fetch_insert_id')) {
 	}
 }
 
+/** The query that reads which other gateways have an API Key: the whole condition, so that leaving a gateway out cannot be lost unnoticed. */
+const STREAM_TEST_KEY_GATEWAYS = '/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/';
+
 describe('giving up an API Key that another gNMI Gateway still uses', function () {
 	beforeEach(function () {
 		require_once __DIR__ . '/../../includes/gnmi.php';
@@ -819,16 +822,16 @@ describe('giving up an API Key that another gNMI Gateway still uses', function (
 
 		$_SESSION['sess_user_id'] = 1;
 
-		// Gateways 7 and 8 have API Key 4, as gateways using the database could in version 1.9; only 7 has key 6
+		// Gateways 7 and 8 have API Key 4, and gateways 10 and 11 key 12, as gateways using the database could in version 1.9; only 9 has key 6
 		$GLOBALS['__test_db_routes'] = [
 			['/SELECT api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \? FOR UPDATE/', function ($sql, $params) {
-				return [7 => ['api_key_id' => 4, 'previous_api_key_id' => 0], 9 => ['api_key_id' => 6, 'previous_api_key_id' => 0]][$params[0]] ?? [];
+				return [7 => ['api_key_id' => 4, 'previous_api_key_id' => 0], 9 => ['api_key_id' => 6, 'previous_api_key_id' => 0], 10 => ['api_key_id' => 12, 'previous_api_key_id' => 0]][$params[0]] ?? [];
 			}],
 			['/SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = \?/', function ($sql, $params) {
 				return [7 => '4', 9 => '6'][$params[0]] ?? '';
 			}],
-			['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', function ($sql, $params) {
-				return array_slice($params, 1) === [4, 4] ? [['name' => 'Edge <Two>', 'api_key_id' => 4]] : [];
+			[STREAM_TEST_KEY_GATEWAYS, function ($sql, $params) {
+				return [4 => [['name' => 'Edge <Two>', 'api_key_id' => 4]], 12 => [['name' => 'Edge Three', 'api_key_id' => 12]]][$params[1]] ?? [];
 			}],
 			['/SELECT name, prefix FROM stream_api_keys WHERE id = \?/', ['name' => 'gNMI Gateway: Edge <One>', 'prefix' => 'ab12cd']],
 		];
@@ -842,8 +845,8 @@ describe('giving up an API Key that another gNMI Gateway still uses', function (
 		unset($GLOBALS['__test_request'], $GLOBALS['__test_filter_request'], $GLOBALS['__test_insert_id']);
 	});
 
-	it('tells the administrator who deletes a gateway that the key still works, and for which gateways', function (int $id, bool $told) {
-		$GLOBALS['__test_request'] = ['drp_action' => '3', 'selected_items' => serialize([$id])];
+	it('tells the administrator who deletes gateways that their keys still work, and for which gateways', function (array $ids, string $said) {
+		$GLOBALS['__test_request'] = ['drp_action' => '3', 'selected_items' => serialize($ids)];
 
 		expect(fn () => StreamGnmiGatewaysTest\gnmi_gateway_actions())->toThrow(RuntimeException::class, 'exit');
 
@@ -851,21 +854,21 @@ describe('giving up an API Key that another gNMI Gateway still uses', function (
 
 		$deleted = array_values(array_filter($GLOBALS['__test_db_calls'], static fn (array $c): bool => $c['fn'] === 'db_execute_prepared' && str_contains($c['sql'], 'DELETE FROM stream_gnmi_gateways')));
 
-		expect(array_column($deleted, 'params'))->toBe([[$id]]);
+		expect(array_column($deleted, 'params'))->toBe(array_map(static fn (int $id): array => [$id], $ids));
 
-		if ($told) {
-			expect($text)->toContain('still works for whoever has it')
-				->and($text)->toContain('It is the API Key of: Edge &lt;Two&gt;')
-				->and($text)->toContain('Rotate Key');
+		if ($said !== '') {
+			expect($text)->toContain('An API Key given up here was not deleted, so it still works for whoever has it.  ' . $said)
+				->and($_SESSION['sess_messages']['stream_gnmi_key_kept']['level'])->toBe(MESSAGE_LEVEL_WARN);
 		} else {
 			expect($text)->toBe('');
 		}
 	})->with([
-		'a gateway whose key another gateway has too' => [7, true],
-		'control: a gateway with a key of its own'    => [9, false],
+		'a gateway whose key another gateway has too' => [[7], 'It is the API Key of: Edge &lt;Two&gt;.  For each of those gateways, use Rotate Key'],
+		'two gateways, each with a key another has'   => [[7, 10], 'It is the API Key of: Edge Three, Edge &lt;Two&gt;.  For each of those gateways, use Rotate Key'],
+		'control: a gateway with a key of its own'    => [[9], ''],
 	]);
 
-	it('says that a revoked previous key no longer works only when the key was deleted', function (array $routes, $execute, string $said, string $unsaid) {
+	it('says that a revoked previous key no longer works only when the key was deleted', function (array $routes, $execute, string $said, string $unsaid, int $level) {
 		$GLOBALS['__test_db_routes']         = array_merge($routes, $GLOBALS['__test_db_routes']);
 		$GLOBALS['__test_db_execute_result'] = $execute;
 		$GLOBALS['__test_filter_request']    = ['id' => '9'];
@@ -877,26 +880,37 @@ describe('giving up an API Key that another gNMI Gateway still uses', function (
 		expect($text)->toContain($said)
 			->and($text)->not->toContain($unsaid);
 
+		// A key that could not be deleted, or whose use could not be read, is an error: one that others use is a warning
 		if ($said !== 'no longer works') {
-			expect($text)->toContain('was not deleted, so it still works for whoever has it');
+			expect($text)->toContain('was not deleted, so it still works for whoever has it')
+				->and($_SESSION['sess_messages']['stream_gnmi_key_kept']['level'])->toBe($level);
 		}
 	})->with([
-		// What ends the key differs: such a gateway is given a new key, has it put in its .env and is restarted first
+		// What takes the key from a gateway differs: one that has it as its key needs a new key in its .env first
 		'another gateway has the key as its key' => [
-			[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', [['name' => 'Edge <Two>', 'api_key_id' => 6]]]],
-			true, 'It is the API Key of: Edge &lt;Two&gt;.  To end it, on each of those gateways use Rotate Key, put the new key in the gateway', 'no longer works',
+			[[STREAM_TEST_KEY_GATEWAYS, [['name' => 'Edge <Two>', 'api_key_id' => 6]]]],
+			true, 'It is the API Key of: Edge &lt;Two&gt;.  For each of those gateways, use Rotate Key, put the new key in the gateway', 'no longer works', MESSAGE_LEVEL_WARN,
 		],
 		// Rotate Key there would drop this key and leave Revoke Previous Key to end the one the gateway uses
 		'another gateway has the key as its previous key' => [
-			[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', [['name' => 'Edge <Two>', 'api_key_id' => 8]]]],
-			true, 'It is the previous API Key of: Edge &lt;Two&gt;.  It ends with their grace period, or at once with Revoke Previous Key on each of those gateways.', 'Rotate Key',
+			[[STREAM_TEST_KEY_GATEWAYS, [['name' => 'Edge <Two>', 'api_key_id' => 8]]]],
+			true, 'It is the previous API Key of: Edge &lt;Two&gt;.  For each of those gateways, wait for its grace period to end or use Revoke Previous Key.', 'Rotate Key', MESSAGE_LEVEL_WARN,
 		],
 		'receivers take the key' => [
 			[
 				['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
 				['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf <HTTP>']]],
 			],
-			true, 'These Stream Receivers take it: Telegraf &lt;HTTP&gt;', 'no longer works',
+			true, 'These Stream Receivers take it: Telegraf &lt;HTTP&gt;.  Choose other keys for them on Data Streams &gt; API Keys, and delete the key there once nothing uses it.', 'no longer works', MESSAGE_LEVEL_WARN,
+		],
+		// Everything that has the key is told of, each with what takes the key from it, and no sentence says the key ends before all have given it up
+		'one gateway has the key as its key, one as its previous key, and receivers take it' => [
+			[
+				[STREAM_TEST_KEY_GATEWAYS, [['name' => 'Edge <Three>', 'api_key_id' => 8], ['name' => 'Edge <Two>', 'api_key_id' => 6]]],
+				['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+				['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf <HTTP>']]],
+			],
+			true, 'then use Revoke Previous Key.  It is the previous API Key of: Edge &lt;Three&gt;.  For each of those gateways, wait for its grace period to end or use Revoke Previous Key.  These Stream Receivers take it: Telegraf &lt;HTTP&gt;.', 'It ends', MESSAGE_LEVEL_WARN,
 		],
 		// The key is named as Data Streams > API Keys lists it, where the administrator is sent
 		'receivers take the key, and their names cannot be read' => [
@@ -904,16 +918,16 @@ describe('giving up an API Key that another gNMI Gateway still uses', function (
 				['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
 				['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', false],
 			],
-			true, 'What uses the API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be read', 'no longer works',
+			true, 'What uses the API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be read', 'no longer works', MESSAGE_LEVEL_ERROR,
 		],
 		'the gateways cannot be read' => [
-			[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', false]],
-			true, 'What uses the API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be read', 'no longer works',
+			[[STREAM_TEST_KEY_GATEWAYS, false]],
+			true, 'What uses the API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be read', 'no longer works', MESSAGE_LEVEL_ERROR,
 		],
 		'the key cannot be deleted' => [
 			[['/SELECT COUNT\(\*\) FROM stream_api_keys WHERE id = \?/', '1']],
 			static fn (string $sql): bool => !str_contains($sql, 'DELETE FROM stream_api_keys'),
-			'The API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be deleted', 'no longer works',
+			'The API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be deleted', 'no longer works', MESSAGE_LEVEL_ERROR,
 		],
 		'the key cannot be deleted, nor read to name it' => [
 			[
@@ -921,10 +935,10 @@ describe('giving up an API Key that another gNMI Gateway still uses', function (
 				['/SELECT name, prefix FROM stream_api_keys WHERE id = \?/', false],
 			],
 			static fn (string $sql): bool => !str_contains($sql, 'DELETE FROM stream_api_keys'),
-			'The API Key id 6 could not be deleted', 'no longer works',
+			'The API Key id 6 could not be deleted', 'no longer works', MESSAGE_LEVEL_ERROR,
 		],
 		'control: the key is deleted' => [
-			[], true, 'no longer works', 'still works',
+			[], true, 'no longer works', 'still works', MESSAGE_LEVEL_INFO,
 		],
 	]);
 
@@ -958,14 +972,14 @@ describe('giving up an API Key that another gNMI Gateway still uses', function (
 		// Its grace period ends for this gateway only: the other gateway keeps the key working
 		'the key it had, which another gateway has too' => [
 			7, ['api_key_id' => 4, 'previous_api_key_id' => 0], [],
-			['restart it within %d hours', 'Its previous key will not stop working then while something else uses it.  It is the API Key of: Edge &lt;Two&gt;.  To end it, on each of those gateways use Rotate Key'],
+			['restart it within %d hours', 'Its previous key will not stop working then while something else uses it.  It is the API Key of: Edge &lt;Two&gt;.  For each of those gateways, use Rotate Key'],
 			['keeps working for', 'given up here'], MESSAGE_LEVEL_WARN,
 		],
-		'the key it had, which another gateway has as its previous key' => [
-			9, ['api_key_id' => 6, 'previous_api_key_id' => 0],
-			[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', static fn ($sql, $params): array => $params === [9, 6, 6] ? [['name' => 'Edge <Two>', 'api_key_id' => 8]] : []]],
-			['Its previous key will not stop working then while something else uses it.  It is the previous API Key of: Edge &lt;Two&gt;.  It ends with their grace period'],
-			['keeps working for', 'Rotate Key'], MESSAGE_LEVEL_WARN,
+		// Both are told of, each in its own message
+		'the key it had and an earlier previous key, which other gateways have too' => [
+			7, ['api_key_id' => 4, 'previous_api_key_id' => 12], [],
+			['Its previous key will not stop working then while something else uses it.  It is the API Key of: Edge &lt;Two&gt;.', 'An API Key given up here was not deleted, so it still works for whoever has it.  It is the API Key of: Edge Three.'],
+			['keeps working for'], MESSAGE_LEVEL_WARN,
 		],
 		'the key it had, which a receiver takes too' => [
 			9, ['api_key_id' => 6, 'previous_api_key_id' => 0],
@@ -978,9 +992,16 @@ describe('giving up an API Key that another gNMI Gateway still uses', function (
 		],
 		'the key it had, when what else uses it cannot be read' => [
 			9, ['api_key_id' => 6, 'previous_api_key_id' => 0],
-			[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', false]],
+			[[STREAM_TEST_KEY_GATEWAYS, false]],
 			['Its previous key will not stop working then while something else uses it.  What uses the API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be read'],
 			['keeps working for'], MESSAGE_LEVEL_WARN,
+		],
+		// That gateway rotated earlier, so its grace period ends first and the key ends with this gateway's: the 24 hours hold
+		'control: the key it had, which another gateway has as its previous key only' => [
+			9, ['api_key_id' => 6, 'previous_api_key_id' => 0],
+			[[STREAM_TEST_KEY_GATEWAYS, static fn ($sql, $params): array => $params === [9, 6, 6] ? [['name' => 'Edge <Two>', 'api_key_id' => 8]] : []]],
+			['Its previous key keeps working for %d hours'],
+			['will not stop working', 'Edge'], MESSAGE_LEVEL_INFO,
 		],
 		'control: keys of its own' => [
 			9, ['api_key_id' => 5, 'previous_api_key_id' => 6], [],
