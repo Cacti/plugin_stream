@@ -617,7 +617,7 @@ it('reports every API Key a gateway gave up that was not deleted, with the reaso
 			['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', [['name' => 'Edge Three', 'api_key_id' => 9], ['name' => 'Edge Two', 'api_key_id' => 4]]],
 			['/SELECT name, prefix FROM stream_api_keys WHERE id = \?/', ['name' => 'gNMI Gateway: Edge One', 'prefix' => 'ab12cd']],
 		],
-		true, [4 => ['why' => 'gateways', 'names' => ['Edge Two'], 'previous' => ['Edge Three'], 'key' => 'gNMI Gateway: Edge One (cacti_stream_ab12cd_…)']], 'Edge Two, Edge Three',
+		true, [4 => ['why' => 'gateways', 'names' => ['Edge Two'], 'previous' => ['Edge Three'], 'key' => 'gNMI Gateway: Edge One (cacti_stream_ab12cd_…)']], 'gNMI Gateways (2): Edge Two, Edge Three',
 	],
 	'the gateways cannot be read' => [
 		[['/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', false]],
@@ -632,7 +632,7 @@ it('reports every API Key a gateway gave up that was not deleted, with the reaso
 			['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
 			['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf HTTP']]],
 		],
-		true, [4 => ['why' => 'receivers', 'names' => ['Telegraf HTTP'], 'previous' => [], 'key' => 'id 4']], 'Telegraf HTTP',
+		true, [4 => ['why' => 'receivers', 'names' => ['Telegraf HTTP'], 'previous' => [], 'key' => 'id 4']], 'Stream Receivers (1) take it: Telegraf HTTP',
 	],
 	'receivers take the key, and their names cannot be read' => [
 		[
@@ -656,6 +656,39 @@ it('reports every API Key a gateway gave up that was not deleted, with the reaso
 	'control: the key is deleted' => [
 		[], true, [], '',
 	],
+]);
+
+it('logs every gateway and receiver that keeps an API Key working, however many there are', function (string $query, string $said) {
+	$names = array_map(static fn (int $i): string => sprintf('Edge %02d %s', $i, str_repeat('x', 80)), range(1, 25));
+
+	// A name is made safe to log on its own, so a long list does not cut later names off
+	$names[24] = "Edge 25\nWARNING: forged";
+
+	$GLOBALS['__test_db_routes'] = [
+		['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', $query === 'receivers' ? [['id' => 2]] : []],
+		[$query === 'receivers' ? '/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/' : '/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?/', array_map(static fn (string $name): array => ['name' => $name, 'api_key_id' => 4], $names)],
+	];
+	$GLOBALS['__test_cacti_log'] = [];
+
+	stream_gnmi_keys_delete([4]);
+
+	$log = implode("\n", $GLOBALS['__test_cacti_log']);
+
+	foreach (array_slice($names, 0, 24) as $name) {
+		expect($log)->toContain($name);
+	}
+
+	expect($log)->toContain('Edge 25 WARNING: forged')
+		->and(cacti_sizeof($GLOBALS['__test_cacti_log']))->toBeGreaterThan(1);
+
+	foreach ($GLOBALS['__test_cacti_log'] as $line) {
+		expect($line)->toStartWith('WARNING: API Key 4 was given up by a gNMI Gateway but not deleted')
+			->and($line)->toContain($said)
+			->and($line)->not->toContain("\n");
+	}
+})->with([
+	'gateways'  => ['gateways', 'gNMI Gateways (25): '],
+	'receivers' => ['receivers', 'Stream Receivers (25) take it: '],
 ]);
 
 it('tells who else has a gateway\'s API Key when it is rotated, as the key then outlives its grace period', function (array $routes, array $expected) {

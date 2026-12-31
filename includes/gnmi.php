@@ -640,14 +640,18 @@ function stream_gnmi_keys_delete(array $key_ids): array {
 		if (isset($kept[$key_id])) {
 			$kept[$key_id]['key'] = stream_gnmi_key_label($key_id);
 
+			$names   = array_map('stream_log_safe', array_merge($kept[$key_id]['names'], $kept[$key_id]['previous']));
 			$reasons = [
-				'gateways'  => 'it is also the key of gNMI Gateways: ',
-				'receivers' => 'Stream Receivers take it: ',
+				'gateways'  => 'it is also the key of gNMI Gateways (%d): ',
+				'receivers' => 'Stream Receivers (%d) take it: ',
 				'unread'    => 'what uses it could not be read',
 				'failed'    => 'it could not be deleted',
 			];
 
-			cacti_log(sprintf('WARNING: API Key %d was given up by a gNMI Gateway but not deleted, so it may still work: %s%s', $key_id, $reasons[$kept[$key_id]['why']], stream_log_safe(implode(', ', array_merge($kept[$key_id]['names'], $kept[$key_id]['previous'])))), false, 'STREAM');
+			// A long list is logged ten names to a line, each line with their number, so that no name is cut off
+			foreach (array_chunk($names, 10) ?: [[]] as $line) {
+				cacti_log(sprintf('WARNING: API Key %d was given up by a gNMI Gateway but not deleted, so it may still work: ' . $reasons[$kept[$key_id]['why']], $key_id, cacti_sizeof($names)) . implode(', ', $line), false, 'STREAM');
+			}
 		}
 	}
 
