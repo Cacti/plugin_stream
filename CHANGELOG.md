@@ -4,6 +4,9 @@
 
 * issue#97: Check Device permissions when linking or detaching a sender and when applying Device Rules, without refusing disabled Devices the Hide Disabled Devices setting hides, keep the class summary when the database clock is behind, and report a busy Device when removing its Stream or polled part
 * issue#95: Change only classes each Device reports, keep graphs when saving fails, skip data sources that resume while removal waits, and report Device deletion failures
+* issue#105: Ask for Cacti's Sites/Devices/Data permission before Delete Device and Remove Polled Part on Data Streams > Devices, and offer them only to a user who has it
+* issue#106: Keep an API Key that another gNMI Gateway still uses when a gateway is deleted or its previous key is revoked or expires
+* issue#106: Say which gNMI Gateways still use an API Key that was kept, and say a key no longer works only when it was deleted
 * issue#99: Give a gNMI Gateway the credentials of a device only while the gateway and the device are Enabled, and again once they are Enabled
 * issue#99: Refuse a gNMI Gateway registering with a known UUID and another public key, and log it, and log when a rebuilt gateway takes the place of the one its API Key belongs to
 * issue#99: Insert a gNMI Gateway that registers itself through the Cacti database Disabled until an administrator Enables it, also after an upgrade from 1.9, which has those without a device wait as well, and narrow the documented database grants to the columns a gateway writes; for an existing database user, follow gnmi/README.md
