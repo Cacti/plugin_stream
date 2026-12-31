@@ -1003,6 +1003,19 @@ function stream_device_allowed(int $host_id): bool {
 }
 
 /**
+ * Tells whether the current user manages Devices in Cacti itself.  The
+ * plugin's realm covers what Stream created; deleting a Device, or what
+ * Cacti's poller collects from it, takes the permission Cacti's own Devices
+ * page takes.
+ *
+ * @return bool True when allowed.
+ */
+function stream_device_management_allowed(): bool {
+	// Sites/Devices/Data, the realm of host.php and data_sources.php on Cacti 1.2 and develop
+	return (bool) is_realm_allowed(3);
+}
+
+/**
  * Removes every class record of Devices that no longer exist.  Run by the
  * daily Stream maintenance.
  *

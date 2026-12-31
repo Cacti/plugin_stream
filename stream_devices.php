@@ -1586,20 +1586,29 @@ function stream_device_edit(): void {
 
 	form_end();
 
-	html_start_box(__('Remove', 'stream'), '100%', '', '3', 'center', '');
-
 	$base    = 'stream_devices.php?action=manage&host_id=' . $host_id . '&part=';
 	$buttons = array();
+
+	// stream_device_manage() refuses the polled part and the Device to a user who does not manage Devices in Cacti
+	$manages = stream_device_management_allowed();
 
 	if (!$parts['stream'] && (cacti_sizeof($stream['data_sources']) || cacti_sizeof($stream['queries']) || cacti_sizeof($parts['senders']))) {
 		$buttons[] = array(__('Remove Stream Part', 'stream'), $base . 'stream', __('Remove the Device\'s Stream graphs, data sources and data queries, and detach its senders.  The polled part keeps being polled.', 'stream'));
 	}
 
-	if (!$parts['stream'] && cacti_sizeof($parts['senders'])) {
+	if ($manages && !$parts['stream'] && cacti_sizeof($parts['senders'])) {
 		$buttons[] = array(__('Remove Polled Part', 'stream'), $base . 'polled', __('Remove the graphs, data sources and data queries Cacti\'s poller collects.  The Device becomes a Stream Device that its senders keep feeding.', 'stream'));
 	}
 
-	$buttons[] = array(__('Delete Device', 'stream'), $base . 'device', __('Delete the Device with all its graphs and data sources.  With Device Automation on, a sender that still reports gets a Device again.', 'stream'));
+	if ($manages) {
+		$buttons[] = array(__('Delete Device', 'stream'), $base . 'device', __('Delete the Device with all its graphs and data sources.  With Device Automation on, a sender that still reports gets a Device again.', 'stream'));
+	}
+
+	if (!cacti_sizeof($buttons)) {
+		return;
+	}
+
+	html_start_box(__('Remove', 'stream'), '100%', '', '3', 'center', '');
 
 	foreach ($buttons as $button) {
 		print "<tr class='even'><td style='width:15%;white-space:nowrap'><a class='ui-button ui-corner-all ui-widget linkEditMain' href='" . html_escape($button[1]) . "'>" . html_escape($button[0]) . '</a></td><td>' . html_escape($button[2]) . '</td></tr>';
@@ -1720,7 +1729,8 @@ function stream_device_class_actions(): void {
 /**
  * Confirms and removes a Device's Stream part, its polled part or the whole
  * Device.  The confirmation is a GET; the removal takes a POST, which
- * Cacti's CSRF protection covers.
+ * Cacti's CSRF protection covers.  The polled part and the Device are only
+ * removed for a user who manages Devices in Cacti.
  *
  * @return void
  */
@@ -1730,10 +1740,13 @@ function stream_device_manage(): void {
 	$parts   = stream_device_parts($host_id);
 	$return  = 'stream_devices.php?header=false&action=edit&host_id=' . $host_id;
 
+	// The Stream part is the plugin's; the polled part and the Device are Cacti's, as on its own Devices page
+	$manages = stream_device_management_allowed();
+
 	$allowed = cacti_sizeof($parts) && stream_device_allowed($host_id) && (
-		$part == 'device'
+		($part == 'device' && $manages)
 		|| ($part == 'stream' && !$parts['stream'])
-		|| ($part == 'polled' && !$parts['stream'] && cacti_sizeof($parts['senders']))
+		|| ($part == 'polled' && $manages && !$parts['stream'] && cacti_sizeof($parts['senders']))
 	);
 
 	if (!$allowed) {

@@ -283,6 +283,10 @@ The Manage page of a Device removes, after a confirmation:
 | **Remove Polled Part** | Polled Devices with senders | The graphs, data sources and data queries Cacti's poller collects, and the other Graph Templates; the Device becomes a Stream Device | The Stream part, fed by its senders |
 | **Delete Device** | Every Device | The Device with all its graphs and data sources | Nothing |
 
+**Remove Polled Part** and **Delete Device** remove what Cacti itself
+manages, so they are offered only to users who also have the
+**Sites/Devices/Data** permission of Cacti's own Devices page.
+
 A detached sender is never attached to the Device again. With Device
 Automation on, a sender that still reports gets a Stream Device of its own,
 and a deleted Device's sender gets a Device again; ignore it with a Device

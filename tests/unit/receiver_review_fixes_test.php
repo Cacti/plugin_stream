@@ -636,6 +636,135 @@ describe('changing a sender or a Device the user may not see', function () {
 	));
 });
 
+describe('removing what Cacti\'s own Devices page manages', function () {
+	beforeEach(function () {
+		$stubs = STREAM_TEST_PAGE_STUBS
+			. "function __esc(\$text, ...\$args) { return \$text; }\n"
+			. "function number_format_i18n(\$n) { return (string) \$n; }\n"
+			. "function top_header() {}\n"
+			. "function bottom_footer() {}\n"
+			. "function form_start(\$action, \$id = '') {}\n"
+			. "function form_end() {}\n"
+			. "function form_hidden_box(...\$args) {}\n"
+			. "function html_start_box(\$title) { \$GLOBALS['__page_boxes'][] = \$title; }\n"
+			. "function html_end_box(...\$args) {}\n"
+			. "function html_header_checkbox(...\$args) {}\n"
+			. "function draw_actions_dropdown(...\$args) {}\n"
+			. "function stream_device_ds_url(\$id, \$state) { return 'stream_data_sources.php'; }\n"
+			. "function stream_device_class_rows(\$id) { return array(); }\n"
+			. "function stream_device_parts(\$id) { return \$GLOBALS['__page_parts']; }\n"
+			. "function stream_device_delete(\$id) { \$GLOBALS['__page_links'][] = 'delete'; return true; }\n"
+			. "function stream_device_remove_polled(\$id) { \$GLOBALS['__page_links'][] = 'polled'; return array('graphs' => 1, 'data_sources' => 1, 'queries' => 1); }\n"
+			. "function stream_device_remove_stream(\$id) { \$GLOBALS['__page_links'][] = 'stream'; return array('graphs' => 1, 'data_sources' => 1, 'queries' => 1); }\n"
+			. stream_test_core_source('lib/functions.php', ['raise_message', 'get_message_level'], ['raise_message_has_markup', 'raise_message_html', 'get_message_title']);
+
+		stream_test_load_script_functions('stream_devices.php', ['stream_device_manage', 'stream_device_edit'], 'StreamDevicesRemovalTest', $stubs);
+
+		$this->session = $_SESSION;
+
+		$_SESSION['sess_user_id']         = 3;
+		$_SERVER['REQUEST_METHOD']        = 'POST';
+		$GLOBALS['__page_links']          = [];
+		$GLOBALS['__page_boxes']          = [];
+		$GLOBALS['__test_filter_request'] = ['host_id' => '12'];
+		$GLOBALS['__test_denied_realms']  = [];
+
+		// A polled router that sender r1 also feeds
+		$GLOBALS['__page_parts'] = [
+			'id'          => 12,
+			'description' => 'r1',
+			'hostname'    => 'r1.example.com',
+			'poller_id'   => 1,
+			'stream'      => false,
+			'senders'     => ['r1'],
+			'mixed'       => [],
+			'parts'       => [
+				'stream' => ['data_sources' => [21], 'graphs' => [41], 'queries' => [4]],
+				'polled' => ['data_sources' => [31], 'graphs' => [42], 'queries' => [9]],
+			],
+		];
+	});
+
+	afterEach(function () {
+		$_SESSION                         = $this->session;
+		$_SERVER['REQUEST_METHOD']        = 'GET';
+		$GLOBALS['__test_filter_request'] = [];
+
+		unset($GLOBALS['__test_denied_realms'], $GLOBALS['__page_parts']);
+	});
+
+	it('deletes a Device or removes its polled part only for a user who manages Devices in Cacti', function (array $denied, string $part, array $done) {
+		$GLOBALS['__test_denied_realms'] = $denied;
+		$GLOBALS['__test_request']       = ['part' => $part, 'confirm' => 'on'];
+
+		expect(fn () => StreamDevicesRemovalTest\stream_device_manage())->toThrow(RuntimeException::class, 'exit')
+			->and($GLOBALS['__page_links'])->toBe($done);
+
+		if ($done === []) {
+			expect(array_column(stream_test_messages(), 'text'))->toBe(['That part of the Device cannot be removed.']);
+		}
+	})->with([
+		'whole Device, without the permission'       => [[3], 'device', []],
+		'polled part, without the permission'        => [[3], 'polled', []],
+		'Stream part, without the permission'        => [[3], 'stream', ['stream']],
+		'control: whole Device, with the permission' => [[], 'device', ['delete']],
+		'control: polled part, with the permission'  => [[], 'polled', ['polled']],
+	]);
+
+	it('does not ask a user who does not manage Devices in Cacti to confirm such a removal', function (string $part) {
+		$_SERVER['REQUEST_METHOD']       = 'GET';
+		$GLOBALS['__test_denied_realms'] = [3];
+		$GLOBALS['__test_request']       = ['part' => $part];
+
+		expect(fn () => StreamDevicesRemovalTest\stream_device_manage())->toThrow(RuntimeException::class, 'exit')
+			->and($GLOBALS['__page_boxes'])->toBe([])
+			->and(array_column(stream_test_messages(), 'text'))->toBe(['That part of the Device cannot be removed.']);
+	})->with(['device', 'polled']);
+
+	it('asks for the realm this Cacti gives its own Devices and Data Sources pages', function () {
+		require_once __DIR__ . '/../../includes/classes.php';
+
+		$arrays = (string) file_get_contents($GLOBALS['config']['base_path'] . '/include/global_arrays.php');
+
+		preg_match('/^\s*\'host\.php\'\s*=>\s*(\d+),/m', $arrays, $devices);
+		preg_match('/^\s*\'data_sources\.php\'\s*=>\s*(\d+),/m', $arrays, $data_sources);
+
+		expect($devices[1] ?? null)->toBe($data_sources[1] ?? '');
+
+		$GLOBALS['__test_denied_realms'] = [(int) $devices[1]];
+
+		expect(stream_device_management_allowed())->toBeFalse();
+
+		// Graphs, or the plugin's own realm, are not what is asked for
+		$GLOBALS['__test_denied_realms'] = array_values(array_diff(range(1, 200), [(int) $devices[1]]));
+
+		expect(stream_device_management_allowed())->toBeTrue();
+	});
+
+	it('offers on the Manage page only the removals the user may make', function (array $denied, bool $stream, array $offered) {
+		$GLOBALS['__test_denied_realms']   = $denied;
+		$GLOBALS['__page_parts']['stream'] = $stream;
+
+		ob_start();
+
+		try {
+			StreamDevicesRemovalTest\stream_device_edit();
+		} finally {
+			$html = (string) ob_get_clean();
+		}
+
+		preg_match_all('/part=(\w+)/', $html, $matches);
+
+		expect($matches[1])->toBe($offered)
+			->and(in_array('Remove', $GLOBALS['__page_boxes'], true))->toBe($offered !== []);
+	})->with([
+		'polled Device, without the permission'          => [[3], false, ['stream']],
+		'Stream Device, without the permission'          => [[3], true, []],
+		'control: polled Device, with the permission'    => [[], false, ['stream', 'polled', 'device']],
+		'control: Stream Device, with the permission'    => [[], true, ['device']],
+	]);
+});
+
 describe('installing the plugin', function () {
 	beforeEach(function () {
 		// The copy reports the resource path, which comes from Cacti's base path, in its error
