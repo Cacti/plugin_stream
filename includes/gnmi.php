@@ -518,8 +518,10 @@ function stream_gnmi_gateway_revoke_previous_key(int $gateway_id): bool {
 }
 
 /**
- * Deletes gateway API Keys that no receiver uses, as a key typed in for a
- * receiver may have been given to a gateway too.
+ * Deletes gateway API Keys that no receiver and no gateway uses.  A key
+ * typed in for a receiver may have been given to a gateway too, and
+ * gateways using the database could share one key in version 1.9.  The
+ * gateway giving a key up is saved or deleted first.
  *
  * @param array $key_ids The keys.
  *
@@ -529,7 +531,14 @@ function stream_gnmi_keys_delete(array $key_ids): void {
 	require_once(__DIR__ . '/api_keys.php');
 
 	foreach (array_filter(array_map('intval', $key_ids)) as $key_id) {
-		if (stream_api_key_receivers($key_id) === array()) {
+		$gateways = db_fetch_cell_prepared('SELECT COUNT(*)
+			FROM stream_gnmi_gateways
+			WHERE api_key_id = ?
+			OR previous_api_key_id = ?',
+			[$key_id, $key_id]);
+
+		// A count that could not be read keeps the key, as receivers that could not be read do
+		if ($gateways !== false && (int) $gateways == 0 && stream_api_key_receivers($key_id) === array()) {
 			stream_api_key_delete(array($key_id));
 		}
 	}

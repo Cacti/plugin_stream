@@ -506,6 +506,37 @@ it('revokes a gateway\'s previous API Key at once when asked, leaving its curren
 		->and(stream_gnmi_test_writes('/UPDATE|DELETE/'))->toBe(array());
 });
 
+it('keeps an API Key that another gateway still uses when a gateway gives it up', function () {
+	// Gateways using the database could share one API Key in version 1.9: here gateway 8 still has key 4
+	$routes = [
+		['/SELECT api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \? FOR UPDATE/', ['api_key_id' => 4, 'previous_api_key_id' => 6]],
+		['/WHERE previous_api_key_id > 0\s+AND \(previous_key_expires IS NULL/', [['id' => 3, 'previous_api_key_id' => 4], ['id' => 5, 'previous_api_key_id' => 9]]],
+		['/SELECT COUNT\(\*\)\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR previous_api_key_id = \?/', function ($sql, $params) {
+			return $params === [4, 4] ? '1' : '0';
+		}],
+	];
+
+	$GLOBALS['__test_db_routes'] = $routes;
+
+	// Deleting gateway 7 deletes its previous key, which is its own, and leaves the key it shares
+	expect(stream_gnmi_gateways_delete([7]))->toBe(1)
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways/'))->toBe([[7]])
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe([[6]]);
+
+	stream_test_reset_db();
+
+	$GLOBALS['__test_db_routes'] = $routes;
+	$GLOBALS['__test_tables']    = ['stream_gnmi_gateways' => true];
+	$GLOBALS['__test_columns']   = ['stream_gnmi_gateways.previous_api_key_id' => true];
+
+	// The grace period of two previous keys ended: both gateways give theirs up, and only the one no gateway has is deleted
+	expect(stream_gnmi_expire_keys())->toBe(2)
+		->and(stream_gnmi_test_writes('/SET previous_api_key_id = 0/'))->toBe([[3, 4], [5, 9]])
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe([[9]]);
+
+	unset($GLOBALS['__test_tables'], $GLOBALS['__test_columns']);
+});
+
 it('refuses a registration made with a gateway\'s previous API Key, which only keeps the running gateway working', function () {
 	list(, $public) = stream_gnmi_test_key();
 
