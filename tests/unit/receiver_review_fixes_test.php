@@ -800,3 +800,137 @@ describe('installing the plugin', function () {
 			->and(implode('', $output))->toBe('defined');
 	});
 });
+
+// The id of the API Key a rotation creates, as tests/unit/stream_gnmi_test.php gives it
+if (!function_exists('db_fetch_insert_id')) {
+	function db_fetch_insert_id() {
+		return $GLOBALS['__test_insert_id'] ?? 0;
+	}
+}
+
+describe('giving up an API Key that another gNMI Gateway still uses', function () {
+	beforeEach(function () {
+		require_once __DIR__ . '/../../includes/gnmi.php';
+
+		stream_test_load_script_functions('stream_gnmi_gateways.php', ['gnmi_gateway_actions', 'gnmi_gateway_rotate', 'gnmi_gateway_revoke', 'gnmi_gateway_keys_kept'], 'StreamGnmiGatewaysTest', STREAM_TEST_PAGE_STUBS
+			. stream_test_core_source('lib/functions.php', ['raise_message', 'get_message_level'], ['raise_message_has_markup', 'raise_message_html', 'get_message_title']));
+
+		$this->session = $_SESSION;
+
+		$_SESSION['sess_user_id'] = 1;
+
+		// Gateways 7 and 8 have API Key 4, as gateways using the database could in version 1.9; only 7 has key 6
+		$GLOBALS['__test_db_routes'] = [
+			['/SELECT api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \? FOR UPDATE/', function ($sql, $params) {
+				return [7 => ['api_key_id' => 4, 'previous_api_key_id' => 0], 9 => ['api_key_id' => 6, 'previous_api_key_id' => 0]][$params[0]] ?? [];
+			}],
+			['/SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = \?/', function ($sql, $params) {
+				return [7 => '4', 9 => '6'][$params[0]] ?? '';
+			}],
+			['/SELECT name\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR previous_api_key_id = \?/', function ($sql, $params) {
+				return $params === [4, 4] ? [['name' => 'Edge <Two>']] : [];
+			}],
+		];
+	});
+
+	afterEach(function () {
+		$_SESSION = $this->session;
+
+		$GLOBALS['__test_db_execute_result'] = true;
+
+		unset($GLOBALS['__test_request'], $GLOBALS['__test_filter_request'], $GLOBALS['__test_insert_id']);
+	});
+
+	it('tells the administrator who deletes a gateway that the key still works, and for which gateways', function (int $id, bool $told) {
+		$GLOBALS['__test_request'] = ['drp_action' => '3', 'selected_items' => serialize([$id])];
+
+		expect(fn () => StreamGnmiGatewaysTest\gnmi_gateway_actions())->toThrow(RuntimeException::class, 'exit');
+
+		$text = implode(' ', array_column(stream_test_messages(), 'text'));
+
+		$deleted = array_values(array_filter($GLOBALS['__test_db_calls'], static fn (array $c): bool => $c['fn'] === 'db_execute_prepared' && str_contains($c['sql'], 'DELETE FROM stream_gnmi_gateways')));
+
+		expect(array_column($deleted, 'params'))->toBe([[$id]]);
+
+		if ($told) {
+			expect($text)->toContain('still works')
+				->and($text)->toContain('Edge &lt;Two&gt;')
+				->and($text)->toContain('Rotate Key');
+		} else {
+			expect($text)->toBe('');
+		}
+	})->with([
+		'a gateway whose key another gateway has too' => [7, true],
+		'control: a gateway with a key of its own'    => [9, false],
+	]);
+
+	it('says that a revoked previous key no longer works only when the key was deleted', function (array $routes, $execute, string $said) {
+		$GLOBALS['__test_db_routes']         = array_merge($routes, $GLOBALS['__test_db_routes']);
+		$GLOBALS['__test_db_execute_result'] = $execute;
+		$GLOBALS['__test_filter_request']    = ['id' => '9'];
+
+		StreamGnmiGatewaysTest\gnmi_gateway_revoke();
+
+		$text = implode(' ', array_column(stream_test_messages(), 'text'));
+
+		expect($text)->toContain($said);
+
+		if ($said !== 'no longer works') {
+			expect($text)->not->toContain('no longer works');
+		}
+	})->with([
+		'another gateway has the key too' => [
+			[['/SELECT name\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?/', [['name' => 'Edge <Two>']]]],
+			true, 'still works for whoever has it, as it is also the key of: Edge &lt;Two&gt;',
+		],
+		'receivers take the key' => [
+			[
+				['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+				['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf <HTTP>']]],
+			],
+			true, 'still works for whoever has it, as these Stream Receivers take it: Telegraf &lt;HTTP&gt;',
+		],
+		'receivers take the key, and their names cannot be read' => [
+			[
+				['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+				['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', false],
+			],
+			true, 'could not be deleted and may still work',
+		],
+		'the gateways cannot be read' => [
+			[['/SELECT name\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?/', false]],
+			true, 'could not be deleted and may still work',
+		],
+		'the key cannot be deleted' => [
+			[['/SELECT COUNT\(\*\) FROM stream_api_keys WHERE id = \?/', '1']],
+			static fn (string $sql): bool => !str_contains($sql, 'DELETE FROM stream_api_keys'),
+			'could not be deleted and may still work',
+		],
+		'control: the key is deleted' => [
+			[], true, 'no longer works',
+		],
+	]);
+
+	it('tells the administrator who rotates a key when the earlier previous key was kept', function (int $id, bool $told) {
+		$GLOBALS['__test_db_routes'][]    = ['/SELECT id, name, api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \?/', function ($sql, $params) {
+			return ['id' => $params[0], 'name' => 'Edge One', 'api_key_id' => 5, 'previous_api_key_id' => $params[0] == 7 ? 4 : 6];
+		}];
+		$GLOBALS['__test_filter_request'] = ['id' => (string) $id];
+		$GLOBALS['__test_insert_id']      = 11;
+
+		StreamGnmiGatewaysTest\gnmi_gateway_rotate();
+
+		$text = implode(' ', array_column(stream_test_messages(), 'text'));
+
+		expect($text)->toContain('The gateway has a new API Key.');
+
+		if ($told) {
+			expect($text)->toContain('still works for whoever has it, as it is also the key of: Edge &lt;Two&gt;');
+		} else {
+			expect($text)->not->toContain('still works');
+		}
+	})->with([
+		'an earlier previous key another gateway has too' => [7, true],
+		'control: an earlier previous key of its own'     => [9, false],
+	]);
+});

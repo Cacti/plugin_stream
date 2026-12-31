@@ -485,6 +485,25 @@ it('rotates a gateway\'s API Key, keeping the previous one for the grace period,
 	unset($GLOBALS['__test_tables'], $GLOBALS['__test_columns'], $GLOBALS['__test_insert_id']);
 });
 
+it('gives a gateway no new API Key when the gateway cannot be saved with it', function () {
+	$GLOBALS['__test_db_routes'] = [
+		['/SELECT id, name, api_key_id, previous_api_key_id FROM stream_gnmi_gateways/', ['id' => 3, 'name' => 'edge', 'api_key_id' => 4, 'previous_api_key_id' => 2]],
+	];
+	$GLOBALS['__test_insert_id']         = 11;
+	$GLOBALS['__test_db_execute_result'] = static fn (string $sql): bool => !str_contains($sql, 'SET previous_api_key_id = ?, previous_key_expires');
+
+	$kept = [];
+
+	// The key made for it is deleted again; the gateway's keys are as they were, so none is given up
+	expect(stream_gnmi_gateway_rotate_key(3, $kept))->toBe('')
+		->and($kept)->toBe([])
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe([[11]]);
+
+	$GLOBALS['__test_db_execute_result'] = true;
+
+	unset($GLOBALS['__test_insert_id']);
+});
+
 it('revokes a gateway\'s previous API Key at once when asked, leaving its current one', function () {
 	$row = array('id' => 3, 'previous_api_key_id' => 4);
 
@@ -506,36 +525,125 @@ it('revokes a gateway\'s previous API Key at once when asked, leaving its curren
 		->and(stream_gnmi_test_writes('/UPDATE|DELETE/'))->toBe(array());
 });
 
-it('keeps an API Key that another gateway still uses when a gateway gives it up', function () {
-	// Gateways using the database could share one API Key in version 1.9: here gateway 8 still has key 4
+it('keeps an API Key that another gateway still uses when a gateway gives it up, and says so', function () {
+	// Gateways using the database could share one API Key in version 1.9: here gateway 8, Edge Two, still has key 4
 	$routes = [
 		['/SELECT api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \? FOR UPDATE/', ['api_key_id' => 4, 'previous_api_key_id' => 6]],
 		['/WHERE previous_api_key_id > 0\s+AND \(previous_key_expires IS NULL/', [['id' => 3, 'previous_api_key_id' => 4], ['id' => 5, 'previous_api_key_id' => 9]]],
-		['/SELECT COUNT\(\*\)\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR previous_api_key_id = \?/', function ($sql, $params) {
-			return $params === [4, 4] ? '1' : '0';
+		['/SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = \?/', '4'],
+		['/SELECT name\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?\s+OR previous_api_key_id = \?/', function ($sql, $params) {
+			return $params === [4, 4] ? [['name' => 'Edge Two']] : [];
 		}],
 	];
 
 	$GLOBALS['__test_db_routes'] = $routes;
+	$GLOBALS['__test_cacti_log'] = [];
+
+	$kept = [];
 
 	// Deleting gateway 7 deletes its previous key, which is its own, and leaves the key it shares
-	expect(stream_gnmi_gateways_delete([7]))->toBe(1)
+	expect(stream_gnmi_gateways_delete([7], $kept))->toBe(1)
 		->and(stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways/'))->toBe([[7]])
-		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe([[6]]);
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe([[6]])
+		->and($kept)->toBe([4 => ['why' => 'gateways', 'names' => ['Edge Two']]])
+		->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('API Key 4')->toContain('not deleted')->toContain('Edge Two');
+
+	stream_test_reset_db();
+
+	// Both gateways deleted at once: the key kept for the second goes with it, and nothing is left to tell of
+	$GLOBALS['__test_db_routes'] = [
+		['/SELECT api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \? FOR UPDATE/', ['api_key_id' => 4, 'previous_api_key_id' => 0]],
+		['/SELECT name\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?/', function () {
+			return stream_gnmi_test_writes('/DELETE FROM stream_gnmi_gateways/') === [[7]] ? [['name' => 'Edge Two']] : [];
+		}],
+	];
+
+	expect(stream_gnmi_gateways_delete([7, 8], $kept))->toBe(2)
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe([[4]])
+		->and($kept)->toBe([]);
+
+	stream_test_reset_db();
+
+	$GLOBALS['__test_db_routes'] = $routes;
+
+	$kept = [];
+
+	// Revoking it as a previous key takes it from the gateway only
+	expect(stream_gnmi_gateway_revoke_previous_key(3, $kept))->toBeTrue()
+		->and(stream_gnmi_test_writes('/SET previous_api_key_id = 0, previous_key_expires = NULL/'))->toBe([[3, 4]])
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe([])
+		->and($kept)->toBe([4 => ['why' => 'gateways', 'names' => ['Edge Two']]]);
 
 	stream_test_reset_db();
 
 	$GLOBALS['__test_db_routes'] = $routes;
 	$GLOBALS['__test_tables']    = ['stream_gnmi_gateways' => true];
 	$GLOBALS['__test_columns']   = ['stream_gnmi_gateways.previous_api_key_id' => true];
+	$GLOBALS['__test_cacti_log'] = [];
 
 	// The grace period of two previous keys ended: both gateways give theirs up, and only the one no gateway has is deleted
 	expect(stream_gnmi_expire_keys())->toBe(2)
 		->and(stream_gnmi_test_writes('/SET previous_api_key_id = 0/'))->toBe([[3, 4], [5, 9]])
-		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe([[9]]);
+		->and(stream_gnmi_test_writes('/DELETE FROM stream_api_keys WHERE id = \?/'))->toBe([[9]])
+		->and(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('API Key 4')->not->toContain('API Key 9');
 
 	unset($GLOBALS['__test_tables'], $GLOBALS['__test_columns']);
 });
+
+it('reports every API Key a gateway gave up that was not deleted, with the reason', function (array $routes, $execute, array $expected, string $logged) {
+	$GLOBALS['__test_db_routes']         = $routes;
+	$GLOBALS['__test_db_execute_result'] = $execute;
+	$GLOBALS['__test_cacti_log']         = [];
+
+	expect(stream_gnmi_keys_delete([4]))->toBe($expected);
+
+	if ($logged === '') {
+		expect($GLOBALS['__test_cacti_log'])->toBe([]);
+	} else {
+		expect(implode("\n", $GLOBALS['__test_cacti_log']))->toContain('API Key 4')->toContain('not deleted')->toContain($logged);
+	}
+
+	if ($expected !== [] && $expected[4]['why'] !== 'failed') {
+		expect(stream_gnmi_test_writes('/DELETE FROM stream_api_keys/'))->toBe([]);
+	}
+
+	$GLOBALS['__test_db_execute_result'] = true;
+})->with([
+	'the gateways cannot be read' => [
+		[['/SELECT name\s+FROM stream_gnmi_gateways\s+WHERE api_key_id = \?/', false]],
+		true, [4 => ['why' => 'unread', 'names' => []]], 'API Key 4',
+	],
+	'the receivers cannot be read' => [
+		[['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', false]],
+		true, [4 => ['why' => 'unread', 'names' => []]], 'API Key 4',
+	],
+	'receivers take the key' => [
+		[
+			['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+			['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf HTTP']]],
+		],
+		true, [4 => ['why' => 'receivers', 'names' => ['Telegraf HTTP']]], 'Telegraf HTTP',
+	],
+	'receivers take the key, and their names cannot be read' => [
+		[
+			['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+			['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', false],
+		],
+		true, [4 => ['why' => 'unread', 'names' => []]], 'could not be read',
+	],
+	'the key cannot be deleted, and is still there' => [
+		[['/SELECT COUNT\(\*\) FROM stream_api_keys WHERE id = \?/', '1']],
+		static fn (string $sql): bool => !str_contains($sql, 'DELETE FROM stream_api_keys'),
+		[4 => ['why' => 'failed', 'names' => []]], 'API Key 4',
+	],
+	'whether the key is gone cannot be read' => [
+		[['/SELECT COUNT\(\*\) FROM stream_api_keys WHERE id = \?/', false]],
+		true, [4 => ['why' => 'failed', 'names' => []]], 'API Key 4',
+	],
+	'control: the key is deleted' => [
+		[], true, [], '',
+	],
+]);
 
 it('refuses a registration made with a gateway\'s previous API Key, which only keeps the running gateway working', function () {
 	list(, $public) = stream_gnmi_test_key();

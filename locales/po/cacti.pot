@@ -3009,6 +3009,20 @@ msgid "The gateway has a new API Key.  Its previous key keeps working for %d hou
 msgstr ""
 
 #: stream_gnmi_gateways.php
+#, php-format
+msgid "An API Key given up here was kept and still works for whoever has it, as it is also the key of: %s.  To end it, use Rotate Key and then Revoke Previous Key on each of those gateways."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "An API Key given up here was kept and still works for whoever has it, as these Stream Receivers take it: %s.  To end it, choose other keys for them on Data Streams > API Keys and delete the key there."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "An API Key given up here could not be deleted and may still work.  Delete it on Data Streams > API Keys."
+msgstr ""
+
+#: stream_gnmi_gateways.php
 msgid "The gateway's previous API Key no longer works."
 msgstr ""
 
