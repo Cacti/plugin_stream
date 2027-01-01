@@ -28,6 +28,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"os"
 	"strconv"
@@ -35,6 +36,8 @@ import (
 	"time"
 
 	"github.com/go-sql-driver/mysql"
+
+	"github.com/Cacti/plugin_stream/gnmi/internal/text"
 )
 
 // Control modes.
@@ -43,6 +46,9 @@ const (
 	ModeAPI      = "api"
 	ModeDatabase = "database"
 )
+
+// minCacheBytes is the size of the largest batch.
+const minCacheBytes = 4 << 20
 
 // DB is a MariaDB connection.
 type DB struct {
@@ -99,9 +105,17 @@ type Config struct {
 	PollInterval    time.Duration
 	CacheMaxRows    int
 	CacheMaxAge     time.Duration
-	GNMICAFile      string
-	HealthAddr      string
-	LogLevel        string
+	// CacheMaxBytes bounds the local database's cache, CacheMemoryMaxBytes
+	// the batches held in memory while it is unavailable; 0 is no limit.
+	CacheMaxBytes       int64
+	CacheMemoryMaxBytes int64
+	GNMICAFile          string
+	// GNMIKeepaliveTime is how long a device may be silent before it is
+	// pinged, and GNMIKeepaliveTimeout how long it has to answer.
+	GNMIKeepaliveTime    time.Duration
+	GNMIKeepaliveTimeout time.Duration
+	HealthAddr           string
+	LogLevel             string
 }
 
 // Load reads the configuration through getenv, os.Getenv by default.
@@ -152,6 +166,31 @@ func Load(getenv func(string) string) (Config, error) {
 		return d
 	}
 
+	// size is a number of bytes, with an optional K, M or G (1024 based)
+	size := func(name string, def int64) int64 {
+		v := str(name, "")
+		if v == "" {
+			return def
+		}
+
+		digits, unit := v, int64(1)
+
+		if i := strings.IndexByte("KMG", strings.ToUpper(v)[len(v)-1]); i >= 0 {
+			digits, unit = v[:len(v)-1], 1<<(10*(i+1))
+		}
+
+		n, err := strconv.ParseInt(digits, 10, 64)
+
+		// A limit below one batch would drop every batch
+		if err != nil || n < 0 || n > math.MaxInt64/unit || (n > 0 && n*unit < minCacheBytes) {
+			errs = append(errs, fmt.Sprintf("%s must be 0 or at least 4M, such as 64M or 2G", name))
+
+			return def
+		}
+
+		return n * unit
+	}
+
 	boolean := func(name string) bool {
 		v := strings.ToLower(str(name, "false"))
 
@@ -191,8 +230,14 @@ func Load(getenv func(string) string) (Config, error) {
 		CacheMaxRows:  num("CACHE_MAX_BATCHES", 100000),
 		CacheMaxAge:   dur("CACHE_MAX_AGE", 72*time.Hour),
 		GNMICAFile:    str("GNMI_CA_FILE", ""),
-		HealthAddr:    str("HEALTH_ADDR", "127.0.0.1:8080"),
-		LogLevel:      strings.ToLower(str("LOG_LEVEL", "info")),
+
+		CacheMaxBytes:       size("CACHE_MAX_BYTES", 1<<30),
+		CacheMemoryMaxBytes: size("CACHE_MEMORY_MAX_BYTES", 64<<20),
+
+		GNMIKeepaliveTime:    dur("GNMI_KEEPALIVE_TIME", 5*time.Minute),
+		GNMIKeepaliveTimeout: dur("GNMI_KEEPALIVE_TIMEOUT", 20*time.Second),
+		HealthAddr:           str("HEALTH_ADDR", "127.0.0.1:8080"),
+		LogLevel:             strings.ToLower(str("LOG_LEVEL", "info")),
 	}
 
 	u, err := url.Parse(c.CactiURL)
@@ -202,6 +247,11 @@ func Load(getenv func(string) string) (Config, error) {
 
 	if c.APIKey == "" || strings.HasPrefix(c.APIKey, "cacti_stream_xxxxxxxx") {
 		errs = append(errs, "CACTI_API_KEY must be an API Key from Data Streams > API Keys in Cacti")
+	}
+
+	// gRPC pings no more often than every 10 seconds
+	if c.GNMIKeepaliveTime < 10*time.Second {
+		errs = append(errs, "GNMI_KEEPALIVE_TIME must be at least 10s")
 	}
 
 	switch c.ControlMode {
@@ -222,9 +272,7 @@ func Load(getenv func(string) string) (Config, error) {
 		errs = append(errs, "LOCAL_DB_PASSWORD must be set")
 	}
 
-	if len(c.Name) > 100 {
-		c.Name = c.Name[:100]
-	}
+	c.Name = text.Truncate(c.Name, 100)
 
 	if len(errs) > 0 {
 		return c, errors.New(strings.Join(errs, "; "))

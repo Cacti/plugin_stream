@@ -32,6 +32,7 @@ import (
 	"sync"
 
 	"github.com/Cacti/plugin_stream/gnmi/internal/collector"
+	"github.com/Cacti/plugin_stream/gnmi/internal/text"
 )
 
 // DefaultPollInterval is used when Cacti names none.
@@ -298,6 +299,9 @@ func (d *Database) Status(ctx context.Context, s StatusReport) error {
 		}
 	}
 
+	// One device that cannot be written does not keep the others' status from Cacti
+	var failed []error
+
 	for _, t := range s.Targets {
 
 		// status_changed is assigned before status, as MySQL assigns from left to right
@@ -310,17 +314,17 @@ func (d *Database) Status(ctx context.Context, s StatusReport) error {
 			WHERE id = ?
 			AND gateway_id = ?`,
 			t.Status, t.Status, truncate(t.Message, 255), t.LastUpdate, t.LastUpdate, t.Updates, t.ID, id); err != nil {
-			return fmt.Errorf("updating device %d: %w", t.ID, err)
+			failed = append(failed, fmt.Errorf("updating device %d: %w", t.ID, err))
 		}
 	}
 
 	for _, tid := range s.Removed {
 		if err := d.removed(ctx, id, tid); err != nil {
-			return err
+			failed = append(failed, fmt.Errorf("removing device %d: %w", tid, err))
 		}
 	}
 
-	return nil
+	return errors.Join(failed...)
 }
 
 // removed deletes a device the gateway stopped on removal, unless it was
@@ -353,10 +357,5 @@ func (d *Database) forget() {
 }
 
 func truncate(s string, n int) string {
-	s = strings.TrimSpace(s)
-	if len(s) > n {
-		return s[:n]
-	}
-
-	return s
+	return text.Truncate(strings.TrimSpace(s), n)
 }

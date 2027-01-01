@@ -12,6 +12,14 @@
 * issue#99: Have a gNMI Gateway use the Cacti database with CONTROL_MODE=auto only while stream.php cannot be reached, not when stream.php refuses it
 * issue#99: Judge whether a gNMI Gateway is Online by the database's time when another registers with its API Key, so different PHP and database time zones no longer matter
 * issue#99: Limit the nesting, tags, paths and size of the metrics a gNMI Gateway makes of one device notification, dropping and logging the excess
+* issue#101: Limit the batches a gNMI Gateway caches by size as well as number, with a smaller limit for those held in memory (CACHE_MAX_BYTES, default 1G of compressed batches, and CACHE_MEMORY_MAX_BYTES, default 64M), and count and log what these limits drop; 1G lasts about 70 hours at one full batch a minute and 5.8 hours at one every 5 seconds, and a larger existing cache loses its oldest batches at the upgrade unless CACHE_MAX_BYTES is set larger, or to 0, first
+* issue#101: Split a batch a gNMI Gateway cannot deliver after repeated server errors and drop only the metrics that fail while others are taken, so one batch no longer holds back every later one, and wait as long as Retry-After asks
+* issue#101: Split a batch Cacti answers 413 or 400 to, so only a metric still refused on its own is dropped instead of the whole batch, and keep a batch of which nothing is taken, trying it ever more rarely, for 20 attempts before counting it as dropped
+* issue#101: Have the gNMI Gateway ping a device that has been silent (GNMI_KEEPALIVE_TIME, GNMI_KEEPALIVE_TIMEOUT), so one that vanished is reconnected within minutes rather than staying Streaming for hours
+* issue#101: Cut a gNMI Gateway's status text between UTF-8 characters, and report the other devices when the status of one cannot be written to the Cacti database
+* issue#101: Keep the gNMI Gateway's wait between reconnects growing for a device that drops each subscription shortly after it starts, and spread the reconnects with jitter
+* issue#101: Do not send a batch again and again when the gNMI Gateway cannot delete it from its local database after Cacti took it
+* issue#101: Keep the gNMI Gateway's devices when an answer with status 200 is not a configuration from the Stream plugin, rather than stopping every subscription
 * feature#92: Add Revoke Previous Key to a gNMI Gateway's page, which ends the previous API Key's 24 hour grace period at once, and register gateways only with their current key
 
 --- 1.9 ---

@@ -28,6 +28,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -79,6 +80,7 @@ var schema = []string{
 		payload LONGBLOB NOT NULL COMMENT 'gzip compressed Telegraf JSON',
 		KEY created (created)
 	) ENGINE=InnoDB COMMENT='Batches of metrics cached while Cacti cannot be reached'`,
+	`ALTER TABLE stream_cache ADD COLUMN IF NOT EXISTS bytes INT UNSIGNED NOT NULL DEFAULT 0 COMMENT 'Length of the payload'`,
 }
 
 // Local is the gateway's local MariaDB database.
@@ -96,6 +98,12 @@ func OpenLocal(ctx context.Context, db *sql.DB) (*Local, error) {
 		if _, err := db.ExecContext(ctx, stmt); err != nil {
 			return nil, fmt.Errorf("creating the local tables: %w", err)
 		}
+	}
+
+	// Batches cached by an earlier version have no length yet.  A failure, as on a full disk, must not
+	// keep the gateway from starting: those batches are then only bounded by their number and age
+	if _, err := db.ExecContext(ctx, `UPDATE stream_cache SET bytes = OCTET_LENGTH(payload) WHERE bytes = 0`); err != nil {
+		slog.Warn("cannot measure the batches already cached", "error", err)
 	}
 
 	return &Local{db: db}, nil
@@ -222,6 +230,8 @@ func (l *Local) LoadTargets(ctx context.Context) ([]collector.Target, error) {
 // SaveStatuses records each device's status, for operators reading the
 // local database.
 func (l *Local) SaveStatuses(ctx context.Context, statuses []collector.Status) error {
+	var failed []error
+
 	for _, s := range statuses {
 		var last interface{}
 		if s.LastUpdate > 0 {
@@ -232,11 +242,11 @@ func (l *Local) SaveStatuses(ctx context.Context, statuses []collector.Status) e
 			SET status = ?, status_message = ?, last_update = IFNULL(?, last_update), updates = ?
 			WHERE id = ?`,
 			s.Status, s.Message, last, s.Updates, s.ID); err != nil {
-			return err
+			failed = append(failed, fmt.Errorf("saving the status of device %d: %w", s.ID, err))
 		}
 	}
 
-	return nil
+	return errors.Join(failed...)
 }
 
 // AddPendingRemovals remembers devices stopped on removal until Cacti is told.
@@ -291,17 +301,22 @@ func (l *Local) Push(ctx context.Context, payload []byte, metrics int) error {
 		return err
 	}
 
-	_, err = l.db.ExecContext(ctx, `INSERT INTO stream_cache (metrics, payload) VALUES (?, ?)`, metrics, z)
+	_, err = l.db.ExecContext(ctx, `INSERT INTO stream_cache (metrics, payload, bytes) VALUES (?, ?, ?)`, metrics, z, len(z))
 
 	return err
 }
 
 // Oldest returns the oldest cached batch, or nil.
 func (l *Local) Oldest(ctx context.Context) (*Batch, error) {
+	return l.Next(ctx, 0)
+}
+
+// Next returns the oldest cached batch after the one with this id, or nil.
+func (l *Local) Next(ctx context.Context, id int64) (*Batch, error) {
 	var b Batch
 	var z []byte
 
-	err := l.db.QueryRowContext(ctx, `SELECT id, created, metrics, payload FROM stream_cache ORDER BY id LIMIT 1`).Scan(&b.ID, &b.Created, &b.Metrics, &z)
+	err := l.db.QueryRowContext(ctx, `SELECT id, created, metrics, payload FROM stream_cache WHERE id > ? ORDER BY id LIMIT 1`, id).Scan(&b.ID, &b.Created, &b.Metrics, &z)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
 	}
@@ -320,6 +335,18 @@ func (l *Local) Oldest(ctx context.Context) (*Batch, error) {
 	return &b, nil
 }
 
+// Replace gives a cached batch other contents, keeping its place.
+func (l *Local) Replace(ctx context.Context, id int64, payload []byte, metrics int) error {
+	z, err := compress(payload)
+	if err != nil {
+		return err
+	}
+
+	_, err = l.db.ExecContext(ctx, `UPDATE stream_cache SET metrics = ?, payload = ?, bytes = ? WHERE id = ?`, metrics, z, len(z), id)
+
+	return err
+}
+
 // Delete removes a cached batch.
 func (l *Local) Delete(ctx context.Context, id int64) error {
 	_, err := l.db.ExecContext(ctx, `DELETE FROM stream_cache WHERE id = ?`, id)
@@ -336,36 +363,72 @@ func (l *Local) Count(ctx context.Context) (int, error) {
 	return n, err
 }
 
-// Trim drops cached batches older than maxAge, then the oldest beyond maxRows.
-func (l *Local) Trim(ctx context.Context, maxRows int, maxAge time.Duration) (int, error) {
-	dropped := 0
+// Trim drops cached batches older than limits.Age, then the oldest beyond
+// limits.Rows and limits.Bytes.
+func (l *Local) Trim(ctx context.Context, limits Limits) (Trimmed, error) {
+	var dropped Trimmed
 
-	if maxAge > 0 {
-		res, err := l.db.ExecContext(ctx, `DELETE FROM stream_cache WHERE created < NOW(3) - INTERVAL ? SECOND`, int64(maxAge.Seconds()))
-		if err != nil {
-			return 0, err
+	if limits.Age > 0 {
+		if err := l.drop(ctx, &dropped, `DELETE FROM stream_cache WHERE created < NOW(3) - INTERVAL ? SECOND RETURNING metrics`, int64(limits.Age.Seconds())); err != nil {
+			return dropped, err
 		}
-
-		n, _ := res.RowsAffected()
-		dropped += int(n)
 	}
 
-	if maxRows > 0 {
+	if limits.Rows > 0 {
 		count, err := l.Count(ctx)
 		if err != nil {
 			return dropped, err
 		}
 
-		if count > maxRows {
-			res, err := l.db.ExecContext(ctx, `DELETE FROM stream_cache ORDER BY id LIMIT ?`, count-maxRows)
-			if err != nil {
+		if count > limits.Rows {
+			if err := l.drop(ctx, &dropped, `DELETE FROM stream_cache ORDER BY id LIMIT ? RETURNING metrics`, count-limits.Rows); err != nil {
+				return dropped, err
+			}
+		}
+	}
+
+	if limits.Bytes > 0 {
+		var size int64
+
+		if err := l.db.QueryRowContext(ctx, `SELECT IFNULL(SUM(bytes), 0) FROM stream_cache`).Scan(&size); err != nil {
+			return dropped, err
+		}
+
+		if size > limits.Bytes {
+			// The newest batch that no longer fits, counting from the newest one
+			var last int64
+
+			if err := l.db.QueryRowContext(ctx, `SELECT id FROM (SELECT id, SUM(bytes) OVER (ORDER BY id DESC) AS total FROM stream_cache) AS newest
+				WHERE total > ? ORDER BY id DESC LIMIT 1`, limits.Bytes).Scan(&last); err != nil {
 				return dropped, err
 			}
 
-			n, _ := res.RowsAffected()
-			dropped += int(n)
+			if err := l.drop(ctx, &dropped, `DELETE FROM stream_cache WHERE id <= ? RETURNING metrics`, last); err != nil {
+				return dropped, err
+			}
 		}
 	}
 
 	return dropped, nil
+}
+
+// drop runs a DELETE that returns the metrics of each batch it deletes.
+func (l *Local) drop(ctx context.Context, dropped *Trimmed, query string, args ...interface{}) error {
+	rows, err := l.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var metrics int
+
+		if err := rows.Scan(&metrics); err != nil {
+			return err
+		}
+
+		dropped.add(metrics)
+	}
+
+	return rows.Err()
 }

@@ -69,3 +69,41 @@ func TestLoadAppliesDefaultsAndValidates(t *testing.T) {
 		}
 	}
 }
+
+func TestLoadBoundsTheCachesByBytes(t *testing.T) {
+	env := map[string]string{"CACTI_URL": "https://cacti.example.com/stream.php", "CACTI_API_KEY": "cacti_stream_abc", "LOCAL_DB_PASSWORD": "x"}
+	get := func(name string) string { return env[name] }
+
+	// A configuration without the settings, as written for an earlier version
+	c, err := Load(get)
+	if err != nil || c.CacheMaxBytes != 1<<30 || c.CacheMemoryMaxBytes != 64<<20 {
+		t.Fatalf("defaults %d and %d, %v", c.CacheMaxBytes, c.CacheMemoryMaxBytes, err)
+	}
+
+	env["CACHE_MAX_BYTES"], env["CACHE_MEMORY_MAX_BYTES"] = "0", "8192k"
+	if c, err = Load(get); err != nil || c.CacheMaxBytes != 0 || c.CacheMemoryMaxBytes != 8<<20 {
+		t.Fatalf("got %d and %d, %v", c.CacheMaxBytes, c.CacheMemoryMaxBytes, err)
+	}
+
+	for _, bad := range []string{"-1", "1M", "lots", "M", "9999999999G"} {
+		env["CACHE_MAX_BYTES"] = bad
+		if _, err = Load(get); err == nil {
+			t.Fatalf("%q was accepted", bad)
+		}
+	}
+}
+
+func TestLoadKeepaliveOfDevices(t *testing.T) {
+	env := map[string]string{"CACTI_URL": "https://cacti.example.com/stream.php", "CACTI_API_KEY": "cacti_stream_abc", "LOCAL_DB_PASSWORD": "x"}
+	get := func(name string) string { return env[name] }
+
+	c, err := Load(get)
+	if err != nil || c.GNMIKeepaliveTime != 5*time.Minute || c.GNMIKeepaliveTimeout != 20*time.Second {
+		t.Fatalf("defaults %v and %v, %v", c.GNMIKeepaliveTime, c.GNMIKeepaliveTimeout, err)
+	}
+
+	env["GNMI_KEEPALIVE_TIME"] = "1s"
+	if _, err = Load(get); err == nil {
+		t.Fatal("a keepalive time gRPC would not use was accepted")
+	}
+}

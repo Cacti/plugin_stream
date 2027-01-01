@@ -149,9 +149,13 @@ func TestHTTPMapsAnswers(t *testing.T) {
 		t.Fatalf("an unregistered gateway's batch must be retried, got %v", err)
 	}
 
-	status = http.StatusBadRequest
-	if err := h.Post(ctx, nil); !errors.As(err, &drop) {
-		t.Fatalf("a 400 must be dropped, got %v", err)
+	var refused *sender.RefusedError
+
+	for _, code := range []int{http.StatusBadRequest, http.StatusRequestEntityTooLarge} {
+		status = code
+		if err := h.Post(ctx, nil); !errors.As(err, &refused) {
+			t.Fatalf("a %d must have the batch split, got %v", code, err)
+		}
 	}
 
 	status, message = http.StatusForbidden, `{"error":"this gateway is bound to another API Key"}`
@@ -489,5 +493,94 @@ func TestFallbackNamesThePlaneThatRefused(t *testing.T) {
 
 	if got := log.String(); !strings.Contains(got, "via=stream.php") || strings.Contains(got, "via=working") {
 		t.Errorf("logged: %s", got)
+	}
+}
+
+func TestHTTPTellsAFailedBatchFromAWait(t *testing.T) {
+	var (
+		status int
+		after  string
+	)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if after != "" {
+			w.Header().Set("Retry-After", after)
+		}
+
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte("<html>Fatal error</html>"))
+	}))
+	defer srv.Close()
+
+	h := &HTTP{URL: srv.URL}
+
+	for _, c := range []struct {
+		status  int
+		after   string
+		failed  bool
+		patient bool
+		wait    time.Duration
+	}{
+		{status: 200, failed: true},
+		{status: 500, failed: true},
+		{status: 502, failed: true},
+		{status: 503, failed: true, patient: true},
+		{status: 503, after: "60", wait: time.Minute},
+		{status: 503, after: "soon", failed: true, patient: true},
+		{status: 429, after: "5", wait: 5 * time.Second},
+		{status: 401},
+		{status: 404},
+		{status: 429},
+	} {
+		status, after = c.status, c.after
+
+		err := h.Post(context.Background(), nil)
+
+		var (
+			failed *sender.FailedError
+			later  *sender.LaterError
+			drop   *sender.DropError
+		)
+
+		if err == nil || errors.As(err, &drop) {
+			t.Fatalf("%d must be retried, got %v", c.status, err)
+		}
+
+		if errors.As(err, &failed) != c.failed || (c.failed && failed.Patient != c.patient) {
+			t.Fatalf("%d %q: failed = %+v, want %v patient %v", c.status, c.after, failed, c.failed, c.patient)
+		}
+
+		if errors.As(err, &later) != (c.wait > 0) || (c.wait > 0 && later.After != c.wait) {
+			t.Fatalf("%d %q: later = %+v, want %v", c.status, c.after, later, c.wait)
+		}
+	}
+}
+
+func TestHTTPRefusesAnAnswerThatIsNotCactis(t *testing.T) {
+	var body string
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(body))
+	}))
+	defer srv.Close()
+
+	h := &HTTP{URL: srv.URL}
+	ctx := context.Background()
+
+	// A proxy or another service answering 200 must not read as a gateway without devices
+	for _, body = range []string{`{}`, `{"status":"ok","targets":[]}`, `{"gateway":{"id":3}}`, `{"gateway":{"id":3},"targets":null}`} {
+		if cfg, err := h.Config(ctx); err == nil || answered(err) {
+			t.Errorf("Config() of %s = %+v, %v; want an error that tries the next way", body, cfg, err)
+		}
+	}
+
+	body = `{"gateway":{"id":3},"targets":[]}`
+	if _, err := h.Config(ctx); err != nil {
+		t.Errorf("Config() of a gateway without devices: %v", err)
+	}
+
+	body = `{}`
+	if res, err := h.Register(ctx, Registration{}); err == nil {
+		t.Errorf("Register() of %s = %+v", body, res)
 	}
 }

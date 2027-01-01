@@ -32,6 +32,8 @@ its own, and registers with Cacti when it starts.
   MariaDB database and sent again, oldest first, once it answers. Streaming
   from devices carries on from the last configuration Cacti gave the
   gateway, even across restarts.
+  An answer that is not a configuration from the Stream plugin, such as a
+  proxy's page with status 200, changes nothing.
 - **Removal.** When an administrator removes a device in Cacti, the gateway
   ends the device's gNMI subscription, so the device stops streaming, then
   disconnects and confirms the removal to Cacti.
@@ -130,12 +132,15 @@ key already used by a running gateway is refused to another one.
 | `CONTROL_MODE` | `api` | `api`: `stream.php` only, the recommended setup; `auto`: `stream.php`, and the Cacti database while `stream.php` cannot be reached; `database`: the database for the configuration and status, `stream.php` to register and for metrics. |
 | `CACTI_DB_HOST`, `CACTI_DB_PORT`, `CACTI_DB_NAME`, `CACTI_DB_USER`, `CACTI_DB_PASSWORD`, `CACTI_DB_TLS` | `3306`, `cacti`, `false` | Opt-in: the Cacti database, for `auto` and `database`. |
 | `LOCAL_DB_NAME`, `LOCAL_DB_USER`, `LOCAL_DB_PASSWORD`, `LOCAL_DB_ROOT_PASSWORD` | `gnmi_gateway` | The local MariaDB container's database and credentials. The passwords are required. |
-| `BATCH_SIZE` | `2000` | Metrics per batch. |
+| `BATCH_SIZE` | `2000` | Metrics per batch. A batch that is too large for Cacti (HTTP 413), as at a PHP `memory_limit` of 64M, is sent again in halves. |
 | `FLUSH_INTERVAL` | `5s` | The longest a metric waits before its batch is sent. |
 | `RETRY_INTERVAL` | `15s` | How often cached batches are retried while Cacti is unreachable. |
 | `POLL_INTERVAL` | `30s` | How often the configuration is read and status reported, until Cacti names an interval. |
 | `CACHE_MAX_BATCHES`, `CACHE_MAX_AGE` | `100000`, `72h` | Bounds of the local cache; older batches are dropped beyond them. |
+| `CACHE_MAX_BYTES` | `1G` | The most the cached batches take in the local database, compressed. `K`, `M` or `G`, at least `4M`; `0` is no limit. |
+| `CACHE_MEMORY_MAX_BYTES` | `64M` | The most held in memory while the local database cannot be used. |
 | `GNMI_CA_FILE` | | A PEM CA bundle (in `./certs`) for devices set to verify their certificate. |
+| `GNMI_KEEPALIVE_TIME`, `GNMI_KEEPALIVE_TIMEOUT` | `5m`, `20s` | A device that sends nothing for this long is pinged, and reconnected when it does not answer in time, so one that vanished, as at a power loss, is noticed. Shorten the time only for devices whose gRPC server allows pings more often than every 5 minutes; others close the connection. At least `10s`. |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error`. |
 | `HEALTH_ADDR` | `127.0.0.1:8080` | The health endpoint inside the container, read by the health check. |
 
@@ -198,6 +203,12 @@ and delete them, so gateways using the database share one trust domain. Use
 
 Use `CACTI_DB_TLS=true` when the database connection crosses an untrusted
 network.
+
+## Reconnecting to devices
+
+A device whose subscription fails is dialed again after 1 second, then after
+twice the last wait, up to a minute, each wait shortened by up to half at
+random. The wait starts over once a subscription has streamed for a minute.
 
 ## Adding devices in Cacti
 
@@ -273,6 +284,38 @@ Telegraf's, while the class and field names stay those of the OpenConfig gNMI
 catalogue. The Stream plugin only accepts a gateway's metrics for its own
 devices.
 
+## Delivery when Cacti does not take a batch
+
+Batches are sent oldest first, and a metric Cacti has taken is not sent again.
+What the gateway does otherwise depends on the answer:
+
+| Answer | The gateway |
+| --- | --- |
+| 413 or 400 | Sends the batch in halves at once, and drops a metric still refused on its own, as too large or malformed, while Cacti takes others. When nothing is taken, see below. |
+| 403 as the gateway is disabled | Drops the batch. |
+| No answer (connection refused, closed or timed out), 401, 404, 429, or a gateway that is not registered | Keeps the batch and tries it again after `RETRY_INTERVAL`. |
+| 503 or 429 with `Retry-After` | Waits as long as it asks, at least `RETRY_INTERVAL` and at most an hour. |
+| 500 and other server errors, or success without an acknowledgement | After 3 attempts, sends the batch in halves, and halves again what fails. |
+| 503 without `Retry-After` | The same, but only after 20 attempts. |
+
+A metric that fails on its own, or is refused before anything else of its batch
+was taken, is dropped only when Cacti takes another metric and then fails or
+refuses that one once more. So nothing is dropped while Cacti answers everything
+with a server error. When it refuses everything with 413 or 400, which points to
+a proxy's body limit or a wrong `CACTI_URL` rather than to the data, the batch
+is kept and tried again after `RETRY_INTERVAL`, then after twice as long each
+time, up to 5 minutes. After 20 attempts, about 80 minutes at the default, it is
+set aside: its metrics are counted as dropped and one line is logged. A restart
+of the gateway starts the count again.
+
+A metric Cacti could take may still be lost when Cacti fails at random, or when
+everything that waits is of one series, such as a single counter of one
+interface, which leaves no other series to try first.
+
+A drop is counted on the health endpoint; single metrics are logged at most once
+a minute. After one that failed with a server error, the next batches that fail
+are split without waiting, until a whole batch is taken.
+
 ## Operations
 
 ```bash
@@ -306,6 +349,21 @@ root -p gnmi_gateway`) holds:
 | `gnmi_targets`, `gnmi_target_classes` | The devices and classes Cacti last configured, with their status. |
 | `pending_removals` | Devices stopped on removal that Cacti has not been told of yet. |
 | `stream_cache` | Batches (gzip compressed Telegraf JSON) waiting for Cacti. |
+
+While a limit of the cache is reached, the oldest batches are dropped, so the
+newest data is kept. The gateway counts their metrics as dropped on the health
+endpoint and logs them at most once a minute. `CACHE_MAX_BYTES` bounds the
+batches, not the database files, which keep some space of their own and do not
+shrink when batches are deleted.
+
+How long `1G` lasts while Cacti cannot be reached depends on the data. A batch of
+2000 metrics with 18 counters each takes about 250 KiB compressed, so `1G` holds
+about 4200 of them: about 70 hours at one full batch a minute, and 5.8 hours at
+one every 5 seconds. Earlier versions bounded the cache only by
+`CACHE_MAX_BATCHES` and `CACHE_MAX_AGE`. A gateway whose cache is larger than
+`1G` when it is updated loses the oldest batches at its first start. To keep
+them, add `CACHE_MAX_BYTES=0` (no limit), or a larger size, to `.env` before the
+update.
 
 A gateway whose local database is lost, or that is rebuilt on another host,
 needs only its `.env`, with its current API Key: it registers again through

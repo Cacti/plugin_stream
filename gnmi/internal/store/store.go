@@ -49,9 +49,31 @@ type Batch struct {
 type Cache interface {
 	Push(ctx context.Context, payload []byte, metrics int) error
 	Oldest(ctx context.Context) (*Batch, error)
+	// Next returns the oldest batch after the one with this id, or nil
+	Next(ctx context.Context, id int64) (*Batch, error)
+	// Replace gives a batch other contents, keeping its place
+	Replace(ctx context.Context, id int64, payload []byte, metrics int) error
 	Delete(ctx context.Context, id int64) error
 	Count(ctx context.Context) (int, error)
-	Trim(ctx context.Context, maxRows int, maxAge time.Duration) (int, error)
+	Trim(ctx context.Context, limits Limits) (Trimmed, error)
+}
+
+// Limits bound a cache; 0 is no limit.
+type Limits struct {
+	Rows  int
+	Bytes int64 // of the payloads as the cache stores them
+	Age   time.Duration
+}
+
+// Trimmed counts what Trim dropped.
+type Trimmed struct {
+	Batches int
+	Metrics int
+}
+
+func (t *Trimmed) add(metrics int) {
+	t.Batches++
+	t.Metrics += metrics
 }
 
 // Memory is a bounded in-memory Cache.
@@ -98,6 +120,36 @@ func (m *Memory) Oldest(_ context.Context) (*Batch, error) {
 	return &b, nil
 }
 
+// Next returns the oldest batch after the one with this id, or nil.
+func (m *Memory) Next(_ context.Context, id int64) (*Batch, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	for _, b := range m.batches {
+		if b.ID > id {
+			return &b, nil
+		}
+	}
+
+	return nil, nil
+}
+
+// Replace gives a batch other contents, keeping its place.
+func (m *Memory) Replace(_ context.Context, id int64, payload []byte, metrics int) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	for i := range m.batches {
+		if m.batches[i].ID == id {
+			m.batches[i].Payload, m.batches[i].Metrics = payload, metrics
+
+			break
+		}
+	}
+
+	return nil
+}
+
 // Delete removes a batch.
 func (m *Memory) Delete(_ context.Context, id int64) error {
 	m.mu.Lock()
@@ -122,17 +174,36 @@ func (m *Memory) Count(_ context.Context) (int, error) {
 	return len(m.batches), nil
 }
 
-// Trim drops batches beyond maxRows or older than maxAge.
-func (m *Memory) Trim(_ context.Context, maxRows int, maxAge time.Duration) (int, error) {
+// Trim drops the oldest batches while they are beyond the limits.
+func (m *Memory) Trim(_ context.Context, limits Limits) (Trimmed, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	dropped := 0
-	cutoff := m.now().Add(-maxAge)
+	var (
+		dropped Trimmed
+		size    int64
+	)
 
-	for len(m.batches) > 0 && ((maxAge > 0 && m.batches[0].Created.Before(cutoff)) || (maxRows > 0 && len(m.batches) > maxRows)) {
+	for _, b := range m.batches {
+		size += int64(len(b.Payload))
+	}
+
+	cutoff := m.now().Add(-limits.Age)
+
+	for len(m.batches) > 0 {
+		oldest := m.batches[0]
+
+		if !(limits.Age > 0 && oldest.Created.Before(cutoff)) && !(limits.Rows > 0 && len(m.batches) > limits.Rows) &&
+			!(limits.Bytes > 0 && size > limits.Bytes) {
+			break
+		}
+
+		size -= int64(len(oldest.Payload))
+		dropped.add(oldest.Metrics)
+
+		// Cleared, so the dropped payload is not kept alive by the array behind the slice
+		m.batches[0] = Batch{}
 		m.batches = m.batches[1:]
-		dropped++
 	}
 
 	return dropped, nil

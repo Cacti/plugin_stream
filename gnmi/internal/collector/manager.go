@@ -30,6 +30,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"net"
 	"sort"
 	"strconv"
@@ -41,9 +42,11 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
 
 	"github.com/Cacti/plugin_stream/gnmi/internal/metric"
+	"github.com/Cacti/plugin_stream/gnmi/internal/text"
 )
 
 // Options tune how the manager dials devices.
@@ -53,11 +56,18 @@ type Options struct {
 	// MinBackoff and MaxBackoff bound the wait between reconnects.
 	MinBackoff time.Duration
 	MaxBackoff time.Duration
+	// StableAfter is how long a subscription must have streamed before the
+	// wait between reconnects starts again at MinBackoff.
+	StableAfter time.Duration
 	// StopGrace is how long a device may take to end a subscription the
 	// gateway half-closed, before the RPC is cancelled.
 	StopGrace time.Duration
 	// StopTimeout bounds how long a device's subscription may take to end.
 	StopTimeout time.Duration
+	// KeepaliveTime is how long a connection may be silent before the device
+	// is pinged, and KeepaliveTimeout how long it has to answer.
+	KeepaliveTime    time.Duration
+	KeepaliveTimeout time.Duration
 	// DialOptions are added to every connection, as tests do.
 	DialOptions []grpc.DialOption
 	Logger      *slog.Logger
@@ -101,12 +111,25 @@ func NewManager(out chan<- metric.Metric, opts Options) *Manager {
 		opts.MaxBackoff = time.Minute
 	}
 
+	if opts.StableAfter <= 0 {
+		opts.StableAfter = time.Minute
+	}
+
 	if opts.StopGrace <= 0 {
 		opts.StopGrace = 2 * time.Second
 	}
 
 	if opts.StopTimeout <= 0 {
 		opts.StopTimeout = 10 * time.Second
+	}
+
+	// Servers refuse pings more often than every 5 minutes unless set otherwise
+	if opts.KeepaliveTime <= 0 {
+		opts.KeepaliveTime = 5 * time.Minute
+	}
+
+	if opts.KeepaliveTimeout <= 0 {
+		opts.KeepaliveTimeout = 20 * time.Second
 	}
 
 	if opts.Logger == nil {
@@ -301,20 +324,23 @@ func (m *Manager) stop(s *session) {
 	m.opts.Logger.Info("stopped streaming from device", "device", s.target.Name, "id", s.target.ID)
 }
 
-// run keeps a device subscribed, reconnecting with a growing backoff.
+// run keeps a device subscribed, reconnecting with a growing, jittered
+// backoff.
 func (m *Manager) run(ctx context.Context, s *session) {
 	defer close(s.done)
 
 	backoff := m.opts.MinBackoff
 
 	for {
+		started := time.Now()
 		streamed, err := m.subscribe(ctx, s)
 
 		if ctx.Err() != nil || s.stopping.Load() {
 			return
 		}
 
-		if streamed {
+		// One update is not enough: a device that drops every stream after it would be dialed without pause
+		if streamed && time.Since(started) >= m.opts.StableAfter {
 			backoff = m.opts.MinBackoff
 		}
 
@@ -323,16 +349,18 @@ func (m *Manager) run(ctx context.Context, s *session) {
 			msg = err.Error()
 		}
 
-		m.opts.Logger.Warn("device subscription failed", "device", s.target.Name, "error", msg, "retry", backoff)
+		pause := jitter(backoff)
+
+		m.opts.Logger.Warn("device subscription failed", "device", s.target.Name, "error", msg, "retry", pause)
 		m.setStatus(s.target.ID, func(st *Status) {
 			st.Status = StatusError
-			st.Message = truncate(msg, 250)
+			st.Message = text.Truncate(msg, 250)
 		})
 
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(backoff):
+		case <-time.After(pause):
 		}
 
 		backoff *= 2
@@ -418,7 +446,11 @@ func (m *Manager) subscribe(ctx context.Context, s *session) (bool, error) {
 		st.Status = StatusConnecting
 	})
 
-	opts := append([]grpc.DialOption{grpc.WithTransportCredentials(m.transport(t))}, m.opts.DialOptions...)
+	// A device that vanishes closes nothing: pinging it after a silence is what ends the subscription
+	opts := append([]grpc.DialOption{
+		grpc.WithTransportCredentials(m.transport(t)),
+		grpc.WithKeepaliveParams(keepalive.ClientParameters{Time: m.opts.KeepaliveTime, Timeout: m.opts.KeepaliveTimeout}),
+	}, m.opts.DialOptions...)
 
 	conn, err := grpc.NewClient(net.JoinHostPort(t.Address, strconv.Itoa(t.Port)), opts...)
 	if err != nil {
@@ -506,10 +538,8 @@ func (m *Manager) reportDropped(s *session, dropped uint64, now time.Time) {
 	s.dropped, s.dropLogged = 0, now
 }
 
-func truncate(s string, n int) string {
-	if len(s) > n {
-		return s[:n]
-	}
-
-	return s
+// jitter shortens a wait by up to half, so devices that failed together do
+// not all reconnect together.
+func jitter(d time.Duration) time.Duration {
+	return d - rand.N(d/2+1)
 }

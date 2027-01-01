@@ -410,3 +410,44 @@ func mustExec(t *testing.T, db *sql.DB, query string, args ...interface{}) {
 		t.Fatal(err)
 	}
 }
+
+func TestDatabaseStatusCutsTextBetweenCharactersAndReportsTheOtherDevices(t *testing.T) {
+	db := openCacti(t)
+	ctx := context.Background()
+	d := &Database{DB: db, UUID: "0b0c3d4e-1111-4222-8333-444455556666"}
+
+	reg, err := d.Register(ctx, Registration{UUID: d.UUID, Name: "edge-1", PublicKey: "KEY1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	mustExec(t, db, `INSERT INTO stream_gnmi_targets (id, gateway_id, name, desired_state) VALUES
+		(1, ?, 'r1', 'active'), (2, ?, 'r2', 'active'), (3, ?, 'r3', 'active'), (4, ?, 'r4', 'remove')`,
+		reg.GatewayID, reg.GatewayID, reg.GatewayID, reg.GatewayID)
+
+	// 400 bytes of two byte characters, and one byte that is none
+	long := "\xff" + strings.Repeat("é", 200)
+
+	err = d.Status(ctx, StatusReport{Message: long, Removed: []int{4}, Targets: []collector.Status{
+		{ID: 1, Status: "error", Message: long},
+		{ID: 2, Status: strings.Repeat("x", 40)}, // longer than the column takes
+		{ID: 3, Status: "streaming"},
+	}})
+
+	// The device that could not be written is still reported
+	if err == nil || !strings.Contains(err.Error(), "device 2") {
+		t.Fatalf("Status() = %v, want the failure of device 2", err)
+	}
+
+	for id, want := range map[int]string{1: "error", 3: "streaming"} {
+		var status string
+		if err := db.QueryRow(`SELECT status FROM stream_gnmi_targets WHERE id = ?`, id).Scan(&status); err != nil || status != want {
+			t.Fatalf("device %d has status %q, %v; want %q", id, status, err, want)
+		}
+	}
+
+	var removed int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM stream_gnmi_targets WHERE id = 4`).Scan(&removed); err != nil || removed != 0 {
+		t.Fatalf("the removal was not confirmed: %d, %v", removed, err)
+	}
+}
