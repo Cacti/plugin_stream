@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cacti \n"
 "Report-Msgid-Bugs-To: developers@cacti.net\n"
-"POT-Creation-Date: 2026-12-29 13:13-0800\n"
+"POT-Creation-Date: 2026-12-29 21:29-0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Cacti Developers <developers@cacti.net>>\n"
 "Language-Team: Cacti Developers <developers@cacti.net>\n"
@@ -1461,6 +1461,14 @@ msgid "The most Stream Devices Device Automation creates in an hour, so a sender
 msgstr ""
 
 #: setup.php
+msgid "Maximum New Devices per Request"
+msgstr ""
+
+#: setup.php
+msgid "The most Stream Devices Device Automation creates from one HTTP/HTTPS request or broker message, so a sender does not wait too long for its answer.  The values of the other new senders are stored, and later requests create their Devices."
+msgstr ""
+
+#: setup.php
 msgid "Create Graphs from Stream Data"
 msgstr ""
 
@@ -1590,15 +1598,6 @@ msgid "How the Stream data of a polled Device that senders are attached to combi
 msgstr ""
 
 #: stream.php
-#, php-format
-msgid "WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s"
-msgstr ""
-
-#: stream.php
-msgid "Unsupported Stream Feed"
-msgstr ""
-
-#: stream.php
 msgid "Cacti Stream Receiver"
 msgstr ""
 
@@ -1661,6 +1660,15 @@ msgstr ""
 
 #: stream.php
 msgid "Statsd HTTP"
+msgstr ""
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr ""
+
+#: stream.php
+#, php-format
+msgid "WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s"
 msgstr ""
 
 #: stream_api_keys.php stream_gnmi_credentials.php stream_gnmi_gateways.php

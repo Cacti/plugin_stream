@@ -151,6 +151,21 @@ it('stores only accepted OTLP points and reports database failures', function ()
 	$GLOBALS['__test_db_execute_result'] = false;
 
 	expect(stream_otlp_http($body, $receiver)[0])->toBe(503);
+
+	// The Device has more data sources than the memory left can hold
+	stream_lookup_host_id('otel.example', 620);
+
+	$GLOBALS['__test_db_execute_result'] = true;
+	$GLOBALS['__test_db_routes']         = array(
+		array('/SELECT availability_method FROM host/', 7),
+		array('/SELECT COUNT\(\*\)\s+FROM data_local/', 10 ** 9),
+	);
+
+	$limit = ini_set('memory_limit', '1G');
+
+	expect(stream_otlp_http($body, $receiver)[0])->toBe(413);
+
+	ini_set('memory_limit', $limit);
 });
 
 it('bounds compressed and uncompressed OTLP requests and checks the complete gzip member', function () {

@@ -87,6 +87,52 @@ Receiver without a key and disabled. Entering or clearing a key on the
 Receiver itself replaces the one from API Keys. MQTT and AMQP brokers issue
 their own keys, which are entered on the Receiver.
 
+#### Size of a request
+
+`stream.php` checks a sender's API Key or password and its address before it
+reads the data. It reads up to 16 MiB of a request from Telegraf, collectd,
+a statsd sender or a gNMI Gateway, and less when PHP's `memory_limit` for web
+requests is small: a batch takes much more memory than its text, about 2 KB
+for each value. It answers HTTP 413 and logs a warning above that.
+
+The largest batches accepted in a test with usual metrics were:
+
+| `memory_limit` | Telegraf or gNMI values, or statsd lines |
+| --- | --- |
+| 128M | 30,000 |
+| 256M | 70,000 |
+| 512M | 140,000 |
+
+The senders' defaults stay below the limit from 128M: Telegraf sends 1,000
+metrics at a time (`metric_batch_size`), 10,000 values when each metric has
+ten, a gNMI Gateway 2,000 metrics (`BATCH_SIZE`) and collectd 4 KiB
+(`BufferSize`). At 64M, a gNMI Gateway's default batch is too large as well.
+If you see HTTP 413, lower them or raise `memory_limit`. Telegraf otherwise
+keeps sending the batch that was refused.
+
+What a batch stores is limited too, whatever `memory_limit` is, with the same
+answer:
+
+* 64 MiB of tags for a batch of Telegraf or a gNMI Gateway. Every field is
+  stored with the tags of its metric, so a metric with 10 fields counts its
+  tags 10 times. Of the tags of one metric 8 KiB are kept; the longest are
+  left out first.
+* 500,000 values in Stream data sources. Each sample time of a data source
+  counts all its items, also those the batch has no value for.
+
+A request also creates only a few new Devices; see
+[Which senders a receiver trusts](#which-senders-a-receiver-trusts).
+
+While Cacti's database is away `stream.php` answers
+HTTP 503 with `Retry-After`, so senders that keep their data send it again. A
+request that ends in a PHP error gets HTTP 500.
+
+A request in another format is refused and logged as well: HTTP 415 for
+compressed data and for text that is neither JSON nor statsd lines, and
+HTTP 400 for JSON that is not in the sender's format. Leave
+`content_encoding` in Telegraf's `outputs.http` at `identity`, its default.
+[OpenTelemetry](#opentelemetry) has a smaller limit of its own.
+
 #### Which senders a receiver trusts
 
 A receiver's API Key or broker login covers every Device name a sender
@@ -104,7 +150,12 @@ with the receiver's:
 
 Both are empty by default, which accepts every name and address. The Stream
 setting **Maximum New Devices per Hour** caps how many Devices automation
-creates.
+creates, and **Maximum New Devices per Request** (default 25) how many it
+creates from one request or broker message, as each takes a moment and the
+sender waits for the answer. The values of the other new senders are stored,
+one log line tells how many there were, and their next requests create their
+Devices. The same happens to names not yet looked up once DNS took 5 seconds
+of a minute. Raise the setting when one agent reports for hundreds of new hosts.
 
 Telegraf:
 

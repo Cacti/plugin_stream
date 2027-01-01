@@ -231,6 +231,19 @@ function stream_cache_delete(string $name, string $key): void {
 }
 
 /**
+ * Removes the entries of a cache from this process only, to free memory.
+ *
+ * @param string $name The cache name.
+ *
+ * @return void
+ */
+function stream_cache_release(string $name): void {
+	$store = &stream_cache_store();
+
+	unset($store[$name]);
+}
+
+/**
  * Tells whether work done at most once per period is due: true for the
  * first caller of the period, false for every other caller in any process
  * sharing the cache.

@@ -1541,12 +1541,19 @@ function stream_gnmi_metrics(array $gateway, string $body, string $host, array $
 		return array('status' => 503, 'error' => 'the gateway\'s devices could not be read');
 	}
 
+	// Each metric is copied with the tags of its device added
+	$tags = array_map('cacti_sizeof', array_filter($sources, 'is_array'));
+
+	stream_memory_reserve(cacti_sizeof($json['metrics']) * (900 + 80 * max(array(0, ...array_values($tags)))));
+
 	list($metrics, $dropped) = stream_gnmi_filter_metrics($json['metrics'], $sources);
+
+	unset($json);
 
 	$accepted = 0;
 
 	if (cacti_sizeof($metrics)) {
-		$batch  = (string) json_encode(array('metrics' => $metrics));
+		$batch  = array('metrics' => $metrics);
 		$stored = process_telegraf($batch, $host, (int) $receiver['id'], (int) $receiver['provider_id']);
 
 		if ($stored === false) {

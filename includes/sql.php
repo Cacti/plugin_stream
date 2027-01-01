@@ -39,6 +39,12 @@ const STREAM_SQL_ROWS = 1000;
  */
 const STREAM_TAGS_LENGTH = 65535;
 
+/** The bytes of tags kept with each value; the longest tags of a metric with more are left out. */
+const STREAM_VALUE_TAGS_LENGTH = 8192;
+
+/** The most bytes of tags one Telegraf batch may store, as every field of a metric is stored with the metric's tags. */
+const STREAM_BATCH_TAGS_LENGTH = 67108864;
+
 /**
  * Writes rows with multi-row statements of at most $chunk rows each.  A
  * statement that fails is written again a row at a time, so one row MySQL

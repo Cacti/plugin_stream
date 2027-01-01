@@ -250,6 +250,79 @@ it('aggregates statsd lines posted over HTTPS and stores them with the Stream po
 	expect(stream_statsd_flush_http(1))->toBe(0);
 });
 
+it('leaves a statsd sender as it is when its values need more memory than is left', function () {
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT LENGTH\(state\)\s+FROM stream_statsd_state/', PHP_INT_MAX >> 8),
+	);
+
+	$limit = ini_set('memory_limit', '2G');
+
+	try {
+		expect(function () {
+			stream_statsd_http('api.requests:1|c', '192.0.2.50', array('id' => 901));
+		})->toThrow(LengthException::class);
+	} finally {
+		ini_set('memory_limit', $limit);
+	}
+
+	expect(stream_flow_writes('/INSERT INTO stream_statsd_state/'))->toBe(array())
+		->and(stream_flow_writes('/^ROLLBACK/'))->toHaveCount(1);
+});
+
+it('checks the memory each step of a stored batch needs', function (int $free, string $step) {
+	require_once __DIR__ . '/../../includes/gnmi.php';
+
+	$braces = str_repeat('{', 20000);
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT LENGTH\(state\)\s+FROM stream_statsd_state/', strlen($braces)),
+		array('/SELECT state\s+FROM stream_statsd_state/', $step == 'statsd state' ? $braces : json_encode(array('counters' => array_fill_keys(range(1, 20000), 1)) + stream_statsd_state(time()))),
+		array('/FROM stream_gnmi_targets AS t/', array(array('name' => 'r1', 'tags' => json_encode(array_fill_keys(range(1, 50), 'a')), 'gateway_tags' => ''))),
+	);
+
+	$steps = array(
+		'statsd state'          => fn () => stream_statsd_http('a:1|c', '192.0.2.50', array('id' => 901)),
+		'statsd state to store' => fn () => stream_statsd_http('a:1|c', '192.0.2.50', array('id' => 901)),
+		'gNMI device tags'      => fn () => stream_gnmi_metrics(array('id' => 7, 'enabled' => 'on', 'name' => 'edge'), '{"metrics":[' . implode(',', array_fill(0, 1000, '{"name":"m","tags":{"source":"r1","path":"/"},"fields":{}}')) . ']}', '192.0.2.1', array('id' => 5, 'provider_id' => 1)),
+		'Telegraf tags'         => fn () => process_telegraf($GLOBALS['__flow_batch'], '192.0.2.1', 5, 1),
+	);
+
+	$GLOBALS['__flow_batch'] = array('metrics' => array_fill(0, 20, array('name' => 'm', 'tags' => array_fill_keys(range(1, 1000), 'a'), 'fields' => array('a' => 1))));
+
+	// The catalogues are read once and kept
+	stream_telegraf_catalogue_class('m', array());
+	gc_mem_caches();
+
+	// PHP refuses a limit below what it holds, so fill what earlier tests left unused, for each size it keeps apart
+	$filler = array();
+
+	foreach (array(4000, 2500, 2000, 1500, 1200, 1000, 800, 600, 480, 400, 350, 280, 230, 190, 160, 130, 110, 90, 70, 55, 40, 30) as $size) {
+		for ($held = memory_get_usage(true); memory_get_usage(true) == $held;) {
+			$filler[] = str_repeat('x', $size);
+		}
+	}
+
+	$limit = ini_set('memory_limit', (string) (memory_get_usage() + 8388608 + $free));
+
+	expect($limit)->not->toBeFalse();
+
+	try {
+		expect($steps[$step])->toThrow(LengthException::class);
+	} finally {
+		ini_set('memory_limit', $limit);
+
+		unset($GLOBALS['__flow_batch'], $filler);
+		gc_mem_caches();
+	}
+
+	expect(stream_flow_writes('/INSERT INTO/'))->toBe(array());
+})->with(array(
+	array(5000000, 'statsd state'),
+	array(6600000, 'statsd state to store'),
+	array(3500000, 'gNMI device tags'),
+	array(5000000, 'Telegraf tags'),
+));
+
 /**
  * A Telegraf value of a new sender.
  */
@@ -372,6 +445,124 @@ it('releases the creation lock and creates no Device when the Maximum New Device
 		array('cacti_stream_device_' . md5('flow-quota-1')),
 	));
 	expect(array_column($locks, 'sql')[3])->toBe('SELECT RELEASE_LOCK(?)');
+});
+
+it('creates the Devices of many new senders over several requests', function () {
+	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on', 'stream_new_devices_per_request' => '2');
+	$GLOBALS['__flow_returns']['api_device_save'] = 837;
+
+	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes(array(
+		array('/SELECT availability_method FROM host/', 7),
+		array('/FROM stream_host_links\s+WHERE host = \?/', array()),
+		array('/SELECT h\.id\s+FROM host AS h/', array()),
+	));
+
+	$send = function () {
+		$saves = array_map(fn ($i) => stream_flow_save('flow-many-' . $i), range(1, 5));
+
+		$GLOBALS['__flow_calls']['api_device_save'] = array();
+
+		expect(stream_detect_templates_and_store($saves))->toBeTrue();
+
+		return array(array_column($saves, 'host_id'), count($GLOBALS['__flow_calls']['api_device_save']));
+	};
+
+	expect($send())->toBe(array(array(837, 837, 0, 0, 0), 2))
+		->and(array_column(array_chunk(stream_flow_writes('/INSERT INTO stream_metrics_last/')[0]['params'], 12), 2))->toBe(array('flow-many-1', 'flow-many-2', 'flow-many-3', 'flow-many-4', 'flow-many-5'))
+		->and(stream_flow_logged('/created 2 Devices from one request.* of 3 more new senders, such as flow-many-3,/'))->toBe(1)
+		->and($send())->toBe(array(array(837, 837, 837, 837, 0), 2))
+		->and($send())->toBe(array(array(837, 837, 837, 837, 837), 1));
+
+	foreach (array('' => 25, '0' => 25, '7' => 7) as $setting => $limit) {
+		$GLOBALS['__test_config']['stream_new_devices_per_request'] = (string) $setting;
+
+		expect(stream_new_devices_per_batch())->toBe($limit);
+	}
+});
+
+it('stops looking up names once DNS took too long, and looks them up later', function () {
+	$GLOBALS['__test_config'] = array('stream_host_automation' => 'on');
+
+	// Names are looked up again after a minute, so this one is over
+	expect(stream_resolve_exhausted())->toBeFalse()
+		->and(stream_resolve_host('localhost'))->toBe('127.0.0.1')
+		->and(stream_resolve_exhausted(STREAM_RESOLVE_SECONDS))->toBeTrue()
+		->and(stream_resolve_host('localhost'))->toBe('127.0.0.1')
+		->and(stream_resolve_host('localhost.localdomain'))->toBe('localhost.localdomain')
+		->and(stream_resolve_host('192.0.2.1'))->toBe('192.0.2.1');
+
+	$GLOBALS['__test_db_routes'] = array(array('/WHERE hostname IN \(\?, \?\)/', 0));
+
+	expect(stream_lookup_host_id('flow-slow-1'))->toBe(0);
+	stream_cache_fetch('host', 'flow-slow-1', $found);
+	expect($found)->toBeFalse();
+
+	// A Device of the sender's own name needs no address
+	$GLOBALS['__test_db_routes'] = array(array('/WHERE hostname IN \(\?, \?\)/', 838));
+
+	expect(stream_lookup_host_id('flow-slow-2'))->toBe(838);
+	stream_cache_fetch('host', 'flow-slow-2', $found);
+	expect($found)->toBeTrue();
+
+	$GLOBALS['__test_db_routes'] = stream_flow_new_sender_routes();
+
+	$saves = array(stream_flow_save('flow-slow-3'));
+
+	expect(stream_detect_templates_and_store($saves))->toBeTrue()
+		->and(stream_flow_writes('/INSERT INTO stream_metrics_last/'))->toHaveCount(1)
+		->and(stream_flow_logged('/created 0 Devices from one request, as looking up names in DNS took too long/'))->toBe(1);
+
+	stream_cache_fetch('added', 'flow-slow-3', $found);
+	expect($found)->toBeFalse();
+
+	// Names looked up before get their Device meanwhile
+	$GLOBALS['__flow_returns']['api_device_save'] = 839;
+	stream_cache_set('address', 'flow-slow-4', 'flow-slow-4', 300);
+
+	$saves = array(stream_flow_save('flow-slow-4'));
+	stream_detect_templates_and_store($saves);
+
+	expect($saves[0]['host_id'])->toBe(839);
+
+	stream_resolve_exhausted(-STREAM_RESOLVE_SECONDS);
+});
+
+it('refuses a batch that would write too many values to Boost, before it is stored', function () {
+	$map   = array();
+	$saves = array();
+
+	for ($i = 0; $i < 400; $i++) {
+		$map[] = array('local_data_id' => 875, 'data_source_name' => 'item' . $i, 'data_source_type_id' => 1, 'provider' => 'flowprov', 'class' => 'cpu');
+	}
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT provider\s+FROM stream_providers/', 'flowprov'),
+		array('/MAX\(CASE WHEN dif\.data_name = .provider/', $map),
+		array('/dl\.snmp_query_id, dl\.snmp_index/', array()),
+	);
+
+	foreach (array(1250, 1251) as $times) {
+		$saves = array();
+
+		foreach (range(1, $times) as $i) {
+			foreach (array('item0', 'item1') as $field) {
+				$saves[] = array('host_id' => 886, 'class_index' => '', 'date_observed' => date('Y-m-d H:i:s', time() - $i)) + stream_flow_save('flow-boost-1', 'cpu', $field);
+			}
+		}
+
+		$refused = false;
+
+		try {
+			stream_detect_templates_and_store($saves);
+		} catch (LengthException $e) {
+			$refused = true;
+		}
+
+		expect($refused)->toBe($times > 1250)
+			->and(stream_flow_writes('/INSERT INTO stream_metrics_last/'))->toHaveCount($refused ? 0 : 1);
+
+		$GLOBALS['__test_db_calls'] = array();
+	}
 });
 
 it('leaves a new sender without a Device while Device Automation is off', function () {
@@ -564,37 +755,120 @@ it('writes unknown values for the items a batch lacks without replacing values a
 });
 
 it('keeps every value of a data source and time in one Boost statement', function () {
-	$values = array();
+	$rows = array();
+	$map  = array();
 
 	foreach (array(3, 1, 2) as $local_data_id) {
-		foreach (array(120, 60) as $time) {
-			foreach (array('c', 'a', 'b') as $name) {
-				$values[] = array($local_data_id, $name, $time, '1');
+		foreach (array('c', 'a', 'b', 'd') as $name) {
+			$map[] = array(array('local_data_id' => $local_data_id, 'rrd_name' => $name));
+
+			foreach ($name == 'd' ? array(120) : array(120, 60) as $time) {
+				$rows[] = array('local_data_id' => $local_data_id, 'rrd_name' => $name, 'time' => $time, 'output' => '1');
 			}
 		}
 	}
 
-	$chunks = stream_boost_chunks($values, 4);
+	$statements = iterator_to_array(stream_boost_statements(array(7 => $rows), fn ($host_id) => $map, 5), false);
 
-	expect(array_sum(array_map('count', $chunks)))->toBe(18);
+	expect(array_sum(array_map('count', $statements)))->toBe(24);
 
 	$seen = array();
 
-	foreach ($chunks as $i => $chunk) {
-		$keys = array_map(fn ($v) => array($v[0], $v[1], $v[2]), $chunk);
+	foreach ($statements as $i => $statement) {
+		$keys = array_map(fn ($v) => array($v[0], $v[1], $v[2]), $statement);
 		$sorted = $keys;
 		sort($sorted);
 
 		expect($keys)->toBe($sorted);
 
-		foreach ($chunk as $value) {
+		foreach ($statement as $value) {
 			$seen[$value[0] . '|' . $value[2]][$i] = true;
+
+			// Nothing was sampled for d at 60
+			expect($value[3])->toBe($value[1] == 'd' && $value[2] == 60 ? 'U' : '1');
 		}
 	}
 
-	// Each group of three is whole, and a statement takes another only while it stays within the size
-	expect(array_filter($seen, fn ($statements) => count($statements) > 1))->toBe(array())
-		->and(array_map('count', $chunks))->toBe(array_fill(0, 6, 3));
+	// Each group of four is whole, and a statement takes another only while it stays within the size
+	expect(array_filter($seen, fn ($in) => count($in) > 1))->toBe(array())
+		->and(array_map('count', $statements))->toBe(array_fill(0, 6, 4));
+});
+
+it('shares a Boost statement between Devices', function () {
+	$row = fn ($id) => array('local_data_id' => $id, 'rrd_name' => 'a', 'time' => 60, 'output' => '1');
+
+	$statements = iterator_to_array(stream_boost_statements(array(7 => array($row(2)), 8 => array($row(1)), 9 => array($row(3))), fn ($host_id) => array(), 2), false);
+
+	expect(array_map(fn ($statement) => array_column($statement, 0), $statements))->toBe(array(array(1, 2), array(3)));
+});
+
+it('writes a batch of many sample times without holding all its Boost rows', function () {
+	$GLOBALS['__test_config'] = array('stream_poller_output' => 'on', 'boost_rrd_update_enable' => 'on', 'path_rra' => '/var/rra');
+
+	$items = array();
+	$saves = array();
+
+	for ($i = 0; $i < 40; $i++) {
+		$items[] = array('local_data_id' => 874, 'data_source_name' => 'item' . $i, 'data_source_type_id' => 1, 'provider' => 'flowprov', 'class' => 'cpu');
+	}
+
+	for ($i = 0; $i < 2000; $i++) {
+		$saves[] = array('host_id' => 883, 'provider_id' => 906, 'class' => 'cpu', 'class_index' => '', 'field' => 'item0', 'value' => '1', 'dstype' => 'gauge', 'date_observed' => date('Y-m-d H:i:s', time() - $i));
+	}
+
+	$GLOBALS['__test_db_routes'] = array(
+		array('/SELECT provider\s+FROM stream_providers/', 'flowprov'),
+		array('/MAX\(CASE WHEN dif\.data_name = .provider/', $items),
+		array('/dl\.snmp_query_id, dl\.snmp_index/', array()),
+		array('/SELECT data_template_id, data_source_path/', array('data_template_id' => 5, 'data_source_path' => '<path_rra>/x_874.rrd')),
+	);
+
+	$written = 0;
+
+	// The recorded statements would take the memory this test measures
+	$GLOBALS['__test_db_execute_result'] = function ($sql, $params) use (&$written) {
+		$written += strpos($sql, 'INSERT INTO poller_output_boost') === 0 ? count($params) / 4 : 0;
+
+		$GLOBALS['__test_db_calls'] = array();
+
+		return true;
+	};
+
+	$before = memory_get_usage();
+
+	memory_reset_peak_usage();
+
+	expect(stream_write_boost($saves))->toBe(2000)
+		->and($written)->toBe(80000)
+		->and(memory_get_peak_usage() - $before)->toBeLessThan(16 * 1048576);
+});
+
+it('lets go of the data source maps of other Devices before they take most of the memory', function () {
+	$limit = ini_get('memory_limit');
+
+	$GLOBALS['__test_db_routes'] = array(array('/SELECT COUNT\(\*\)\s+FROM data_local/', function ($sql, $params) {
+		return $params[0] == 885 ? 100000 : 2;
+	}));
+
+	try {
+		ini_set('memory_limit', (string) (memory_get_usage() + 180000000));
+
+		stream_data_source_map(884);
+		stream_cache_fetch('dsmap', '884', $kept);
+
+		stream_data_source_map(885);
+		stream_cache_fetch('dsmap', '884', $released);
+
+		ini_set('memory_limit', (string) (memory_get_usage() + 100000000));
+
+		expect($kept)->toBeTrue()
+			->and($released)->toBeFalse()
+			->and(function () {
+				stream_load_data_source_map(885);
+			})->toThrow(LengthException::class);
+	} finally {
+		ini_set('memory_limit', $limit);
+	}
 });
 
 it('hands thold an unknown value for data sources that went silent', function () {

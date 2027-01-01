@@ -713,6 +713,10 @@ it('stores only metrics of the gateway\'s own devices, and none from a disabled 
 	expect($result)->toBe(array('status' => 200, 'accepted' => 0, 'dropped' => 1))
 		->and(stream_gnmi_test_writes('/SET batches = batches \+ 1/')[0])->toBe(array(0, 7))
 		->and(implode("\n", $GLOBALS['__test_cacti_log'] ?? array()))->toContain('does not stream from');
+
+	$result = stream_gnmi_metrics(array('id' => 7, 'enabled' => 'on', 'name' => 'edge'), '{"metrics":[{"name":"cpu","tags":{"source":"r1","path":"/x"},"fields":{"x":1,"y":2}}]}', '192.0.2.1', $receiver);
+
+	expect($result)->toBe(array('status' => 200, 'accepted' => 2, 'dropped' => 0));
 });
 
 it('routes gateway requests by operation', function () {

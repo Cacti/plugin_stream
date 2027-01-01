@@ -38,6 +38,145 @@ require_once(__DIR__ . '/device_parts.php');
 
 require_once(__DIR__ . '/core.php');
 
+/** The largest body stream.php reads from a Telegraf, collectd or statsd sender, as STREAM_GNMI_MAX_METRICS_BYTES is for a gateway's batch. */
+const STREAM_HTTP_MAX_BYTES = 16777216;
+
+/** Memory that a request leaves free, for the end of the request and for what PHP loses between blocks. */
+const STREAM_MEMORY_SPARE = 8388608;
+
+/** The most memory one value of a batch takes while it is stored, besides its own row and long names. */
+const STREAM_ROW_MEMORY = 2000;
+
+/** The longest names are looked up in DNS within a minute. */
+const STREAM_RESOLVE_SECONDS = 5;
+
+/** The default of the Stream setting Maximum New Devices per Request. */
+const STREAM_NEW_DEVICES_PER_REQUEST = 25;
+
+/**
+ * The memory this request can still use.
+ *
+ * @return int Bytes; PHP_INT_MAX when PHP has no memory_limit.
+ */
+function stream_memory_free(): int {
+	$limit = ini_parse_quantity((string) ini_get('memory_limit'));
+
+	return $limit > 0 ? max(0, $limit - memory_get_usage() - STREAM_MEMORY_SPARE) : PHP_INT_MAX;
+}
+
+/**
+ * Makes sure that the next step has enough memory.
+ *
+ * @param int $bytes What the step can take at most.
+ *
+ * @return void
+ *
+ * @throws LengthException When there is less.
+ */
+function stream_memory_reserve(int $bytes): void {
+	if ($bytes > stream_memory_free()) {
+		throw new LengthException('The data needs more memory than PHP\'s memory_limit leaves');
+	}
+}
+
+/**
+ * The most memory that decoding a JSON text and encoding its longest string
+ * again can take.  A small object takes far more memory than its text, so
+ * the length alone does not tell.  Counted are PHP's smallest table for each
+ * object and list, a place in a growing table for each comma, and the head
+ * of each string.
+ *
+ * @param string $json The JSON text.
+ *
+ * @return int Bytes.
+ */
+function stream_json_memory(string $json): int {
+	return 16 * strlen($json) + 440 * substr_count($json, '{') + 240 * substr_count($json, '[')
+		+ 110 * substr_count($json, ',') + 20 * substr_count($json, '"');
+}
+
+/**
+ * Reads the body of the current request.
+ *
+ * @param int $max The most bytes to take, less when PHP's memory_limit is small.
+ *
+ * @return string The body.
+ *
+ * @throws LengthException When it is longer.
+ */
+function stream_http_body(int $max): string {
+	$max  = min($max, intdiv(stream_memory_free(), 4));
+	$body = file_get_contents('php://input', false, null, 0, $max + 1);
+
+	if ($body === false || strlen($body) > $max) {
+		throw new LengthException('The request is too large');
+	}
+
+	return $body;
+}
+
+/**
+ * Tells from the headers of a request to stream.php which providers its data
+ * can be for, so that a receiver accepts the sender before anything of the
+ * body is read.  statsd lines come from any agent, Telegraf included.
+ *
+ * @param string $method The request method.
+ * @param string $agent  The User-Agent header.
+ * @param bool   $statsd Whether the request asks for the statsd provider.
+ *
+ * @return array The provider names, the likely one first; none for a request that sends no data.
+ */
+function stream_http_senders(string $method, string $agent, bool $statsd): array {
+	if (!in_array($method, array('POST', 'PUT', 'PATCH'), true)) {
+		return array();
+	}
+
+	if (stripos($agent, 'collectd') !== false) {
+		return array('collectd');
+	}
+
+	if (stripos($agent, 'Telegraf') !== false) {
+		return $statsd ? array('statsd', 'telegraf') : array('telegraf', 'statsd');
+	}
+
+	return array('statsd');
+}
+
+/**
+ * Determines whether decoded JSON is a batch of a provider: empty, or with
+ * at least one metric in the provider's form.
+ *
+ * @param string $provider telegraf or collectd.
+ * @param mixed  $data     The decoded JSON.
+ *
+ * @return bool True when it is.
+ */
+function stream_http_metrics(string $provider, $data): bool {
+	if (!is_array($data)) {
+		return false;
+	}
+
+	if ($provider === 'telegraf') {
+		$list = $data['metrics'] ?? (array_is_list($data) ? $data : array($data));
+		$keys = array('name', 'fields');
+	} else {
+		$list = $data;
+		$keys = array('values', 'plugin', 'type');
+	}
+
+	if (!is_array($list)) {
+		return false;
+	}
+
+	foreach ($list as $metric) {
+		if (is_array($metric) && !array_diff($keys, array_keys($metric))) {
+			return true;
+		}
+	}
+
+	return !cacti_sizeof($list);
+}
+
 /**
  * Parses a collectd write_http payload in the JSON format, turns every value
  * into a normalized cache row and stores the batch.  Called from stream.php
@@ -48,7 +187,7 @@ require_once(__DIR__ . '/core.php');
  * per second rates, so the receiver's "collectd Sends Rates" option decides
  * how the values are stored.  See contrib/catalogue/collectd_wire_formats.md.
  *
- * @param string $raw_post    Reference to the raw collectd JSON payload.
+ * @param string|array $raw_post The collectd JSON payload, or the same decoded.
  * @param string $host        The sender's address.
  * @param int    $receiver_id The stream_receivers.id that received the payload.
  * @param int    $provider_id The stream_providers.id of the receiver.
@@ -59,7 +198,7 @@ require_once(__DIR__ . '/core.php');
 function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 3) {
 	stream_use_main_database();
 
-	if (strpos($raw_post, 'PUTVAL') !== false) {
+	if (is_string($raw_post) && strpos($raw_post, 'PUTVAL') !== false) {
 		if (stream_notify('stream_collectd_putval', $host)) {
 			cacti_log(sprintf('WARNING: The collectd stream from %s uses the Command format.  Set \'Format "JSON"\' in the write_http plugin of its collectd.conf and restart collectd.', $host), false, 'STREAM');
 		}
@@ -67,7 +206,7 @@ function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 3) {
 		return false;
 	}
 
-	$json = json_decode($raw_post, true, 10, JSON_BIGINT_AS_STRING | JSON_INVALID_UTF8_SUBSTITUTE);
+	$json = is_array($raw_post) ? $raw_post : json_decode($raw_post, true, 10, JSON_BIGINT_AS_STRING | JSON_INVALID_UTF8_SUBSTITUTE);
 
 	if (!is_array($json)) {
 		return 0;
@@ -76,6 +215,7 @@ function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 3) {
 	$rates  = stream_receiver_store_rates((int) $receiver_id);
 	$csaves = array();
 	$hosts  = array();
+	$needed = 0;
 
 	foreach ($json as $r) {
 		if (!is_array($r) || !isset($r['values'], $r['plugin'], $r['type']) || !is_array($r['values'])) {
@@ -87,6 +227,13 @@ function process_collectd(&$raw_post, $host, $receiver_id, $provider_id = 3) {
 		$dstypes     = isset($r['dstypes']) && is_array($r['dstypes']) ? $r['dstypes'] : array();
 
 		$values = array();
+		$count  = cacti_sizeof($r['values']);
+		$names  = strlen($metric_host) + strlen((string) $r['plugin']) + strlen((string) $r['type']) + strlen((string) ($r['type_instance'] ?? ''));
+
+		// Storing the batch, and first the rows of this item
+		$needed += $count * (STREAM_ROW_MEMORY + 4 * $names);
+
+		stream_memory_reserve($needed + $count * (STREAM_ROW_MEMORY + $names));
 
 		foreach ($r['values'] as $index => $value) {
 			$values[] = array(
@@ -335,7 +482,7 @@ function stream_receiver_store_rates(int $receiver_id): bool {
  * class_index is the tag the catalogue names for the measurement.  Telegraf
  * does not send data source types, so they come from the catalogue too.
  *
- * @param string $raw_post    Reference to the raw Telegraf JSON payload.
+ * @param string|array $raw_post The Telegraf JSON payload, or the same decoded.
  * @param string $host        The sender's address, used when no tag names the Device.
  * @param int    $receiver_id The stream_receivers.id that received the payload.
  * @param int    $provider_id The stream_providers.id of the receiver.
@@ -346,7 +493,7 @@ function stream_receiver_store_rates(int $receiver_id): bool {
 function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1) {
 	stream_use_main_database();
 
-	$raw_json = json_decode($raw_post, true, 10, JSON_BIGINT_AS_STRING | JSON_INVALID_UTF8_SUBSTITUTE);
+	$raw_json = is_array($raw_post) ? $raw_post : json_decode($raw_post, true, 10, JSON_BIGINT_AS_STRING | JSON_INVALID_UTF8_SUBSTITUTE);
 
 	if (!is_array($raw_json)) {
 		return 0;
@@ -363,6 +510,10 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 	$csaves  = array();
 	$hosts   = array();
 	$metrics = 0;
+	$needed  = 0;
+	$longest = 0;
+
+	$tags_stored = 0;
 
 	foreach ($pjson as $json) {
 		if (!is_array($json) || !isset($json['name'], $json['fields']) || !is_array($json['fields'])) {
@@ -429,6 +580,13 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 			'date_observed' => date('Y-m-d H:i:s', $time),
 		);
 
+		// The tags of a sender's metrics are decoded and merged, and one metric's are decoded again to shorten them
+		$tag_memory = stream_json_memory((string) $save['tags']);
+		$needed += $tag_memory;
+		$longest = max($longest, $tag_memory);
+
+		$tags_length = min(strlen((string) $save['tags']), STREAM_VALUE_TAGS_LENGTH);
+
 		foreach ($json['fields'] as $name => $value) {
 			$value = stream_numeric_value($value);
 
@@ -464,6 +622,17 @@ function process_telegraf(&$raw_post, $host, $receiver_id = 1, $provider_id = 1)
 
 			$csaves[] = $save;
 			$metrics++;
+
+			// Storing the batch takes more than the rows built so far
+			$needed += STREAM_ROW_MEMORY + 4 * (strlen($metric_host) + strlen($class) + strlen((string) $name));
+
+			stream_memory_reserve($needed + $longest);
+
+			$tags_stored += $tags_length;
+
+			if ($tags_stored > STREAM_BATCH_TAGS_LENGTH) {
+				throw new LengthException('The tags stored with the values of the batch are too large');
+			}
 		}
 
 		$hosts[$metric_host] = true;
@@ -545,17 +714,26 @@ function stream_bounded_tags(string $tags, ?int $max = null): string {
 		return '';
 	}
 
-	uasort($decoded, function ($a, $b) {
-		return strlen((string) json_encode($b)) <=> strlen((string) json_encode($a));
-	});
+	$sizes = array_map(function ($value) {
+		return strlen((string) json_encode($value));
+	}, $decoded);
 
-	while (cacti_sizeof($decoded)) {
-		array_shift($decoded);
+	arsort($sizes);
 
-		$json = (string) json_encode($decoded);
+	$length = strlen((string) json_encode($decoded));
 
-		if (strlen($json) <= $max) {
-			return $json;
+	// Encoded again only once enough is removed, as a sender can set very many tags
+	foreach ($sizes as $name => $size) {
+		$length -= strlen((string) json_encode((string) $name)) + $size + 2;
+
+		unset($decoded[$name]);
+
+		if ($length <= $max) {
+			$json = (string) json_encode($decoded);
+
+			if (strlen($json) <= $max) {
+				return $json;
+			}
 		}
 	}
 
@@ -568,7 +746,7 @@ function stream_bounded_tags(string $tags, ?int $max = null): string {
  * before the column became TEXT keeps 255 or 2048 characters until its
  * next upgrade; storing more would fail in strict SQL mode.
  *
- * @return int The length, at most STREAM_TAGS_LENGTH, or 255 when it cannot be read.
+ * @return int The length, at most STREAM_VALUE_TAGS_LENGTH, or 255 when it cannot be read.
  */
 function stream_tags_length(): int {
 	$length = (int) stream_cache_get('schema', 'tags_length', 3600, function () {
@@ -580,7 +758,7 @@ function stream_tags_length(): int {
 			array('stream_metrics_last', 'tags'));
 	});
 
-	return $length > 0 ? min($length, STREAM_TAGS_LENGTH) : 255;
+	return $length > 0 ? min($length, STREAM_VALUE_TAGS_LENGTH) : 255;
 }
 
 /**
@@ -721,7 +899,7 @@ function stream_lookup_host_id(string $host, ?int $remember = null): int {
 		return $remember;
 	}
 
-	return (int) stream_cache_get('host', $host, 300, function () use ($host) {
+	$host_id = (int) stream_cache_get('host', $host, 300, function () use ($host) {
 		// A sender attached to an existing Device, such as an SNMP polled router streaming telemetry
 		$link = db_fetch_row_prepared('SELECT l.source, h.id AS host_id
 			FROM stream_host_links AS l
@@ -749,6 +927,13 @@ function stream_lookup_host_id(string $host, ?int $remember = null): int {
 			LIMIT 1',
 			array($host, $ip));
 	});
+
+	// Not looked up in DNS, so a later batch asks again
+	if ($host_id == 0 && stream_resolve_waits($host)) {
+		stream_cache_delete('host', $host);
+	}
+
+	return $host_id;
 }
 
 /**
@@ -860,10 +1045,10 @@ function stream_detect_templates_and_store(&$saves) {
 	$accepted = array();
 
 	foreach ($saves as $s) {
-		$accepted[] = (int) ($s['provider_id'] ?? 0) . '|' . $s['host'];
+		$accepted[(int) ($s['provider_id'] ?? 0) . '|' . $s['host']] = true;
 	}
 
-	stream_accepted_senders($accepted);
+	stream_accepted_senders(array_keys($accepted));
 
 	// Each sender's tags, read here from the batch, are kept with the sender for Device Rules, instead of searching its latest values
 	stream_sender_tags($saves);
@@ -883,6 +1068,8 @@ function stream_detect_templates_and_store(&$saves) {
 	}
 
 	$ensured = array();
+	$devices = stream_new_devices_per_batch();
+	$waiting = array();
 
 	foreach ($saves as &$s) {
 		$s['class_index'] = (string) ($s['class_index'] ?? '');
@@ -897,6 +1084,11 @@ function stream_detect_templates_and_store(&$saves) {
 
 			if ($found) {
 				$s['host_id'] = (int) $added;
+			} elseif ($devices <= 0 || stream_resolve_waits((string) $s['host'])) {
+				// Not remembered, so a later batch finds, attaches or creates its Device
+				$waiting[$s['host']] = true;
+
+				continue;
 			} elseif (!stream_use_main_database()) {
 				// Devices live on the main server; a collector that cannot reach it creates them once it is back online
 				if ($automation && stream_notify('stream_offline', $config['poller_id'])) {
@@ -982,6 +1174,8 @@ function stream_detect_templates_and_store(&$saves) {
 			}
 
 			if ($create) {
+				$devices--;
+
 				stream_require_device_libraries();
 
 				$template_id = $device['host_template_id'] > 0 ? $device['host_template_id'] : stream_device_template_id($sender['provider'], $s, $batch_classes[$s['host']] ?? array());
@@ -1048,6 +1242,12 @@ function stream_detect_templates_and_store(&$saves) {
 
 	unset($s);
 
+	if (cacti_sizeof($waiting) && read_config_option('stream_host_automation') == 'on' && stream_notify('stream_device_batch')) {
+		cacti_log(sprintf('NOTE: Stream Device Automation created %d Devices from one request, %s.  The values of %d more new senders, such as %s, are stored, and later requests find or create their Devices.', stream_new_devices_per_batch() - $devices, $devices <= 0 ? 'the Maximum New Devices per Request' : 'as looking up names in DNS took too long', cacti_sizeof($waiting), stream_log_safe((string) array_key_first($waiting))), false, 'STREAM');
+	}
+
+	stream_boost_limit($saves);
+
 	$saves = stream_counter_restarts($saves);
 
 	$stored = stream_store_metrics_last($saves);
@@ -1095,21 +1295,23 @@ function stream_counter_restarts(array $saves): array {
 		}
 	}
 
-	foreach ($groups as $members) {
+	// The uptime samples of this batch, the newest of each server
+	$uptimes = array();
+
+	foreach (cacti_sizeof($groups) ? $saves : array() as $s) {
+		$key = implode("\x1f", array((int) $s['provider_id'], (int) $s['receiver_id'], (string) $s['host'], $s['class'], $s['field'], (string) ($s['class_index'] ?? '')));
+
+		if (isset($groups[$key]) && (int) $s['time'] >= ($uptimes[$key]['time'] ?? 0)) {
+			$uptimes[$key] = array('time' => (int) $s['time'], 'start' => (int) $s['time'] - (int) round((float) $s['value']));
+		}
+	}
+
+	foreach ($groups as $key => $members) {
 		$first  = $saves[$members[0]];
 		$marker = $first['restart'];
-		$start  = null;
-		$seen   = 0;
 
 		// The uptime in this batch is the newest, otherwise the one stored last
-		foreach ($saves as $s) {
-			if ($s['class'] == $marker['class'] && (string) ($s['class_index'] ?? '') === $marker['instance'] && $s['field'] == $marker['field']
-				&& $s['provider_id'] == $first['provider_id'] && $s['receiver_id'] == $first['receiver_id'] && $s['host'] == $first['host']
-				&& (int) $s['time'] >= $seen) {
-				$seen  = (int) $s['time'];
-				$start = $seen - (int) round((float) $s['value']);
-			}
-		}
+		$start = $uptimes[$key]['start'] ?? null;
 
 		if ($start === null) {
 			$uptime = db_fetch_row_prepared('SELECT value, last_observed
@@ -1208,8 +1410,18 @@ function stream_device_template_pending(?int $template_id = null): int {
 function stream_store_metrics_last(array $saves): bool {
 	$rows        = array();
 	$tags_length = stream_tags_length();
+	$tags        = '';
+	$bounded     = '';
+	$longest     = 0;
 
 	foreach ($saves as $s) {
+		// The fields of a metric have the same tags
+		if ($tags !== (string) ($s['tags'] ?? '')) {
+			$tags    = (string) $s['tags'];
+			$bounded = stream_bounded_tags($tags, $tags_length);
+			$longest = max($longest, strlen($bounded));
+		}
+
 		$row = array(
 			(int) $s['provider_id'],
 			(int) $s['receiver_id'],
@@ -1222,7 +1434,7 @@ function stream_store_metrics_last(array $saves): bool {
 			substr((string) ($s['class_index'] ?? ''), 0, 191),
 			// Values are cut to their column sizes, which strict SQL modes would otherwise reject
 			substr(stream_rrd_value((string) $s['value'], (string) ($s['dstype'] ?? 'gauge'), (float) ($s['scale'] ?? 1)), 0, 40),
-			stream_bounded_tags((string) ($s['tags'] ?? ''), $tags_length),
+			$bounded,
 			$s['date_observed'],
 		);
 
@@ -1244,7 +1456,9 @@ function stream_store_metrics_last(array $saves): bool {
 			dstype = VALUES(dstype),
 			last_observed = VALUES(last_observed),
 			value = VALUES(value),
-			tags = VALUES(tags)');
+			tags = VALUES(tags)',
+		// Rows with long tags make a long statement
+		min(STREAM_SQL_ROWS, intdiv(4194304, $longest + 1)));
 }
 
 /**
@@ -2249,7 +2463,8 @@ function stream_sender_tags(?array $saves = null): array {
 			$tags              = json_decode($json, true);
 
 			if (is_array($tags)) {
-				$senders[$key] = ($senders[$key] ?? array()) + $tags;
+				$senders[$key] = $senders[$key] ?? array();
+				$senders[$key] += $tags;
 			}
 		}
 	}
@@ -2356,15 +2571,81 @@ function stream_server_is_local(string $server): bool {
  * @return string The address, or the name when it does not resolve.
  */
 function stream_resolve_host(string $host): string {
-	if (filter_var($host, FILTER_VALIDATE_IP)) {
+	if (!stream_resolvable($host) || stream_resolve_waits($host)) {
 		return $host;
 	}
 
-	if (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
-		return $host;
+	return (string) stream_cache_get('address', $host, 300, function () use ($host) {
+		$start   = hrtime(true);
+		$address = gethostbyname($host);
+
+		stream_resolve_exhausted((hrtime(true) - $start) / 1e9);
+
+		return $address;
+	});
+}
+
+/**
+ * Tells whether a sender's name is one to look up in DNS.
+ *
+ * @param string $host The name or address.
+ *
+ * @return bool False for an address and for what is no valid host name.
+ */
+function stream_resolvable(string $host): bool {
+	return !filter_var($host, FILTER_VALIDATE_IP) && filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) !== false;
+}
+
+/**
+ * Tells whether a name is still to be looked up in DNS, but not now, as
+ * lookups took too long.
+ *
+ * @param string $host The name or address.
+ *
+ * @return bool True when its address is unknown until a later request.
+ */
+function stream_resolve_waits(string $host): bool {
+	if (!stream_resolve_exhausted() || !stream_resolvable($host)) {
+		return false;
 	}
 
-	return gethostbyname($host);
+	stream_cache_fetch('address', $host, $found);
+
+	return !$found;
+}
+
+/**
+ * Tells whether DNS lookups took STREAM_RESOLVE_SECONDS within the last
+ * minute.  A batch waits for the lookup of each new name in it, so until the
+ * minute is over names are no longer looked up.
+ *
+ * @param float $seconds How long another lookup took.
+ *
+ * @return bool True when names are not looked up for now.
+ */
+function stream_resolve_exhausted(float $seconds = 0): bool {
+	static $since = 0, $spent = 0;
+
+	if (time() - $since >= 60) {
+		$since = time();
+		$spent = 0;
+	}
+
+	$spent += $seconds;
+
+	return $spent >= STREAM_RESOLVE_SECONDS;
+}
+
+/**
+ * How many Devices one request or message may make Device Automation
+ * create.  Creating a Device takes tens of milliseconds, and the sender waits.
+ *
+ * @return int The Stream setting Maximum New Devices per Request, its default when it is not a positive number.
+ */
+function stream_new_devices_per_batch(): int {
+	$limit = (int) read_config_option('stream_new_devices_per_request');
+
+	return $limit > 0 ? $limit : STREAM_NEW_DEVICES_PER_REQUEST;
 }
 
 /**
