@@ -3013,7 +3013,41 @@ msgstr ""
 
 #: stream_gnmi_gateways.php
 #, php-format
+msgid "The gateway has a new API Key: update the gateway's .env and restart it within %d hours.  Its previous key will not stop working then while something else uses it."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
 msgid "The gateway has a new API Key.  Its previous key keeps working for %d hours: update the gateway's .env and restart it before then."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "It is the API Key of: %s.  For each of those gateways, use Rotate Key, put the new key in the gateway's .env and restart it, then use Revoke Previous Key."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "It is the previous API Key of: %s.  For each of those gateways, wait for its grace period to end or use Revoke Previous Key."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "These Stream Receivers take it: %s.  Choose other keys for them on Data Streams > API Keys, and delete the key there once nothing uses it."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "What uses the API Key %s could not be read.  Look for it on Data Streams > API Keys."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "The API Key %s could not be deleted.  Delete it on Data Streams > API Keys."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "An API Key given up here was not deleted, so it still works for whoever has it."
 msgstr ""
 
 #: stream_gnmi_gateways.php

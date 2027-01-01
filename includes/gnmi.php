@@ -456,11 +456,21 @@ function stream_gnmi_gateway_create(string $name, string $notes, ?string $tags):
  * STREAM_GNMI_KEY_GRACE_HOURS, so the gateway's .env can be updated; one
  * still in its grace period from an earlier rotation is deleted now.
  *
- * @param int $gateway_id The gateway.
+ * The grace period ends the previous key for this gateway only.  While
+ * another gateway has it as its key, or a receiver takes it, it goes on
+ * working for whoever has it, so they are returned for the administrator
+ * to be told.
+ *
+ * @param int   $gateway_id The gateway.
+ * @param array $kept       Set to what stream_gnmi_keys_delete() returns: the earlier previous key, when it was not deleted.
+ * @param array $shared     Set in the same form to the key that became the previous one, when it will not end with its grace period or its use could not be read.
  *
  * @return string The new key, shown once, or '' on failure.
  */
-function stream_gnmi_gateway_rotate_key(int $gateway_id): string {
+function stream_gnmi_gateway_rotate_key(int $gateway_id, array &$kept = [], array &$shared = []): string {
+	$kept   = [];
+	$shared = [];
+
 	$gateway = db_fetch_row_prepared('SELECT id, name, api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = ?', array($gateway_id));
 
 	if (!is_array($gateway) || !cacti_sizeof($gateway)) {
@@ -473,13 +483,27 @@ function stream_gnmi_gateway_rotate_key(int $gateway_id): string {
 		return '';
 	}
 
-	db_execute_prepared('UPDATE stream_gnmi_gateways
+	// A gateway that could not be saved keeps its keys, and the one made for it is deleted again
+	if (!db_execute_prepared('UPDATE stream_gnmi_gateways
 		SET previous_api_key_id = ?, previous_key_expires = IF(? > 0, NOW() + INTERVAL ? HOUR, NULL), api_key_id = ?
 		WHERE id = ?',
-		array((int) $gateway['api_key_id'], (int) $gateway['api_key_id'], STREAM_GNMI_KEY_GRACE_HOURS, $key['id'], $gateway_id));
+		[(int) $gateway['api_key_id'], (int) $gateway['api_key_id'], STREAM_GNMI_KEY_GRACE_HOURS, $key['id'], $gateway_id])) {
+		stream_gnmi_keys_delete([$key['id']]);
+
+		return '';
+	}
 
 	if ((int) $gateway['previous_api_key_id'] > 0) {
-		stream_gnmi_keys_delete(array((int) $gateway['previous_api_key_id']));
+		$kept = stream_gnmi_keys_delete([(int) $gateway['previous_api_key_id']]);
+	}
+
+	if ((int) $gateway['api_key_id'] > 0) {
+		$users = stream_gnmi_key_users((int) $gateway['api_key_id'], $gateway_id);
+
+		// A gateway that has the key as its previous key rotated earlier, so its grace period ends first and the key still ends with this one
+		if (cacti_sizeof($users) && ($users['why'] != 'used' || cacti_sizeof($users['names']) || cacti_sizeof($users['receivers']))) {
+			$shared = [(int) $gateway['api_key_id'] => $users + ['key' => stream_gnmi_key_label((int) $gateway['api_key_id'])]];
+		}
 	}
 
 	stream_cache_reset();
@@ -491,11 +515,14 @@ function stream_gnmi_gateway_rotate_key(int $gateway_id): string {
  * Ends the grace period of a gateway's previous API Key now, for a key that
  * must stop working at once.  The gateway's current key is left alone.
  *
- * @param int $gateway_id The gateway.
+ * @param int   $gateway_id The gateway.
+ * @param array $kept       Set to what stream_gnmi_keys_delete() returns: the key, when it was not deleted.
  *
  * @return bool Whether there was a previous key to revoke.
  */
-function stream_gnmi_gateway_revoke_previous_key(int $gateway_id): bool {
+function stream_gnmi_gateway_revoke_previous_key(int $gateway_id, array &$kept = []): bool {
+	$kept = [];
+
 	$key_id = (int) db_fetch_cell_prepared('SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = ?', array($gateway_id));
 
 	if ($key_id <= 0) {
@@ -510,7 +537,7 @@ function stream_gnmi_gateway_revoke_previous_key(int $gateway_id): bool {
 		return false;
 	}
 
-	stream_gnmi_keys_delete(array($key_id));
+	$kept = stream_gnmi_keys_delete([$key_id]);
 
 	stream_cache_reset();
 
@@ -518,21 +545,127 @@ function stream_gnmi_gateway_revoke_previous_key(int $gateway_id): bool {
 }
 
 /**
- * Deletes gateway API Keys that no receiver uses, as a key typed in for a
- * receiver may have been given to a gateway too.
+ * What uses an API Key: gateways, as their current key or as their previous
+ * one, and receivers.  A key typed in for a receiver may have been given to
+ * a gateway too, and gateways using the database could share one key in
+ * version 1.9.
+ *
+ * @param int $key_id     The key.
+ * @param int $gateway_id A gateway that is not counted, 0 for none.
+ *
+ * @return array Empty when nothing uses it.  Otherwise 'why', which is 'used', or 'unread' when its use could not be read; 'names', the gateways whose current key it is; 'previous', the gateways whose previous key it is; and 'receivers', the receivers that take it.
+ */
+function stream_gnmi_key_users(int $key_id, int $gateway_id = 0): array {
+	require_once(__DIR__ . '/api_keys.php');
+
+	$unread = ['why' => 'unread', 'names' => [], 'previous' => [], 'receivers' => []];
+
+	$gateways = db_fetch_assoc_prepared('SELECT name, api_key_id
+		FROM stream_gnmi_gateways
+		WHERE id <> ?
+		AND (api_key_id = ? OR previous_api_key_id = ?)
+		ORDER BY name',
+		[$gateway_id, $key_id, $key_id]);
+
+	$receivers = stream_api_key_receivers($key_id);
+
+	if (!is_array($gateways) || $receivers === null) {
+		return $unread;
+	}
+
+	if (cacti_sizeof($receivers)) {
+		$receivers = db_fetch_assoc_prepared('SELECT name
+			FROM stream_receivers
+			WHERE api_key_id = ?
+			ORDER BY name',
+			[$key_id]);
+
+		// Receivers whose names could not be read are told of as a key whose use could not be read
+		if (!is_array($receivers) || !cacti_sizeof($receivers)) {
+			return $unread;
+		}
+	}
+
+	if (!cacti_sizeof($gateways) && !cacti_sizeof($receivers)) {
+		return [];
+	}
+
+	$current = array_filter($gateways, static fn (array $gateway): bool => (int) $gateway['api_key_id'] === $key_id);
+
+	return ['why' => 'used', 'names' => array_column($current, 'name'), 'previous' => array_column(array_diff_key($gateways, $current), 'name'), 'receivers' => array_column($receivers, 'name')];
+}
+
+/**
+ * An API Key as Data Streams > API Keys lists it, by its name and the
+ * start of the key, for an administrator who has to find it there.
+ *
+ * @param int $key_id The key.
+ *
+ * @return string The name and the start of the key, or the key's id when they cannot be read.
+ */
+function stream_gnmi_key_label(int $key_id): string {
+	$key = db_fetch_row_prepared('SELECT name, prefix FROM stream_api_keys WHERE id = ?', [$key_id]);
+
+	return is_array($key) && cacti_sizeof($key) ? sprintf('%s (cacti_stream_%s_…)', $key['name'], $key['prefix']) : 'id ' . $key_id;
+}
+
+/**
+ * Deletes gateway API Keys that no receiver and no gateway uses.  The
+ * gateway giving a key up is saved or deleted first.
+ *
+ * A key that is not deleted still works for whoever has it, so each one is
+ * logged and returned with the reason, for the administrator to be told:
+ * gateways or receivers still use it ('used'), its use could not be read
+ * ('unread'), or its deletion did not succeed ('failed').
  *
  * @param array $key_ids The keys.
  *
- * @return void
+ * @return array By key not deleted: what stream_gnmi_key_users() returns, with 'why' also 'failed', and 'key', its stream_gnmi_key_label().
  */
-function stream_gnmi_keys_delete(array $key_ids): void {
+function stream_gnmi_keys_delete(array $key_ids): array {
 	require_once(__DIR__ . '/api_keys.php');
 
+	$kept = [];
+
 	foreach (array_filter(array_map('intval', $key_ids)) as $key_id) {
-		if (stream_api_key_receivers($key_id) === array()) {
-			stream_api_key_delete(array($key_id));
+		$users = stream_gnmi_key_users($key_id);
+
+		if (cacti_sizeof($users)) {
+			$kept[$key_id] = $users;
+		} else {
+			$deleted = stream_api_key_delete([$key_id]);
+
+			// stream_api_key_delete() does not tell whether its statement ran, so the key is looked for
+			$left = db_fetch_cell_prepared('SELECT COUNT(*) FROM stream_api_keys WHERE id = ?', [$key_id]);
+
+			if (!$deleted || $left === false || (int) $left > 0) {
+				$kept[$key_id] = ['why' => 'failed', 'names' => [], 'previous' => [], 'receivers' => []];
+			}
+		}
+
+		if (isset($kept[$key_id])) {
+			$kept[$key_id]['key'] = stream_gnmi_key_label($key_id);
+
+			$lines = $kept[$key_id]['why'] == 'used' ? [] : [$kept[$key_id]['why'] == 'unread' ? 'what uses it could not be read' : 'it could not be deleted'];
+			$users = [
+				'it is also the key of gNMI Gateways (%d): ' => array_merge($kept[$key_id]['names'], $kept[$key_id]['previous']),
+				'Stream Receivers (%d) take it: '            => $kept[$key_id]['receivers'],
+			];
+
+			// Names are logged ten to a line, each line with their number, and each made safe on its own at the longest a name can be, so that none is cut off
+			foreach ($users as $who => $names) {
+				foreach (array_chunk($names, 10) as $line) {
+					$lines[] = sprintf($who, cacti_sizeof($names)) . implode(', ', array_map(static fn (string $name): string => stream_log_safe($name, 400), $line));
+				}
+			}
+
+			foreach ($lines as $line) {
+				cacti_log(sprintf('WARNING: API Key %d was given up by a gNMI Gateway but not deleted, so it may still work: ', $key_id) . $line, false, 'STREAM');
+			}
 		}
 	}
+
+	return $kept;
 }
 
 /**
@@ -1838,12 +1971,14 @@ function stream_gnmi_targets_remove(array $ids): array {
  * save does, so a save running meanwhile either finishes first or finds
  * the gateway gone, and no device or class row is left behind.
  *
- * @param array $ids The gateways.
+ * @param array $ids  The gateways.
+ * @param array $kept Set to what stream_gnmi_keys_delete() returns: the gateways' keys that were not deleted.
  *
  * @return int The gateways deleted.
  */
-function stream_gnmi_gateways_delete(array $ids): int {
+function stream_gnmi_gateways_delete(array $ids, array &$kept = []): int {
 	$deleted = 0;
+	$kept    = [];
 
 	foreach (array_filter(array_map('intval', $ids)) as $id) {
 		db_execute('START TRANSACTION');
@@ -1865,9 +2000,10 @@ function stream_gnmi_gateways_delete(array $ids): int {
 
 		stream_cache_delete('gnmi_sources', (string) $id);
 
-		// The gateway's own API Keys go with it
+		// The gateway's own API Keys go with it; one not deleted here may go with a gateway deleted later
 		if ($ok) {
-			stream_gnmi_keys_delete(array((int) $keys['api_key_id'], (int) $keys['previous_api_key_id']));
+			$own  = [(int) $keys['api_key_id'], (int) $keys['previous_api_key_id']];
+			$kept = stream_gnmi_keys_delete($own) + array_diff_key($kept, array_flip($own));
 		}
 
 		$deleted += $ok ? 1 : 0;

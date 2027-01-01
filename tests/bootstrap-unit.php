@@ -135,7 +135,7 @@ if (!function_exists('stream_test_reset_db')) {
 		$GLOBALS['__test_columns'] = array();
 		$GLOBALS['__test_request'] = array();
 
-		unset($GLOBALS['__test_db_affected_rows'], $GLOBALS['__test_theme'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_allowed_devices_call'], $GLOBALS['__test_denied_devices'], $GLOBALS['__test_hidden_devices'], $GLOBALS['__test_core_ignores_setting'], $GLOBALS['__test_filter_request'], $GLOBALS['stream_device_locks'], $GLOBALS['stream_lock_leases']);
+		unset($GLOBALS['__test_db_affected_rows'], $GLOBALS['__test_theme'], $GLOBALS['__test_allowed_devices'], $GLOBALS['__test_allowed_devices_call'], $GLOBALS['__test_denied_devices'], $GLOBALS['__test_denied_realms'], $GLOBALS['__test_hidden_devices'], $GLOBALS['__test_core_ignores_setting'], $GLOBALS['__test_filter_request'], $GLOBALS['stream_device_locks'], $GLOBALS['stream_lock_leases']);
 
 		// Answers cached by the plugin must not carry from one test to the next
 		if (function_exists('stream_cache_reset')) {
@@ -416,9 +416,10 @@ if (!function_exists('debounce_run_notification')) {
 	}
 }
 
+// A test lists the realms the user lacks in $GLOBALS['__test_denied_realms']
 if (!function_exists('is_realm_allowed')) {
 	function is_realm_allowed($realm) {
-		return true;
+		return !in_array((int) $realm, $GLOBALS['__test_denied_realms'] ?? [], true);
 	}
 }
 

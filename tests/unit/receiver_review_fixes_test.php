@@ -636,6 +636,135 @@ describe('changing a sender or a Device the user may not see', function () {
 	));
 });
 
+describe('removing what Cacti\'s own Devices page manages', function () {
+	beforeEach(function () {
+		$stubs = STREAM_TEST_PAGE_STUBS
+			. "function __esc(\$text, ...\$args) { return \$text; }\n"
+			. "function number_format_i18n(\$n) { return (string) \$n; }\n"
+			. "function top_header() {}\n"
+			. "function bottom_footer() {}\n"
+			. "function form_start(\$action, \$id = '') {}\n"
+			. "function form_end() {}\n"
+			. "function form_hidden_box(...\$args) {}\n"
+			. "function html_start_box(\$title) { \$GLOBALS['__page_boxes'][] = \$title; }\n"
+			. "function html_end_box(...\$args) {}\n"
+			. "function html_header_checkbox(...\$args) {}\n"
+			. "function draw_actions_dropdown(...\$args) {}\n"
+			. "function stream_device_ds_url(\$id, \$state) { return 'stream_data_sources.php'; }\n"
+			. "function stream_device_class_rows(\$id) { return array(); }\n"
+			. "function stream_device_parts(\$id) { return \$GLOBALS['__page_parts']; }\n"
+			. "function stream_device_delete(\$id) { \$GLOBALS['__page_links'][] = 'delete'; return true; }\n"
+			. "function stream_device_remove_polled(\$id) { \$GLOBALS['__page_links'][] = 'polled'; return array('graphs' => 1, 'data_sources' => 1, 'queries' => 1); }\n"
+			. "function stream_device_remove_stream(\$id) { \$GLOBALS['__page_links'][] = 'stream'; return array('graphs' => 1, 'data_sources' => 1, 'queries' => 1); }\n"
+			. stream_test_core_source('lib/functions.php', ['raise_message', 'get_message_level'], ['raise_message_has_markup', 'raise_message_html', 'get_message_title']);
+
+		stream_test_load_script_functions('stream_devices.php', ['stream_device_manage', 'stream_device_edit'], 'StreamDevicesRemovalTest', $stubs);
+
+		$this->session = $_SESSION;
+
+		$_SESSION['sess_user_id']         = 3;
+		$_SERVER['REQUEST_METHOD']        = 'POST';
+		$GLOBALS['__page_links']          = [];
+		$GLOBALS['__page_boxes']          = [];
+		$GLOBALS['__test_filter_request'] = ['host_id' => '12'];
+		$GLOBALS['__test_denied_realms']  = [];
+
+		// A polled router that sender r1 also feeds
+		$GLOBALS['__page_parts'] = [
+			'id'          => 12,
+			'description' => 'r1',
+			'hostname'    => 'r1.example.com',
+			'poller_id'   => 1,
+			'stream'      => false,
+			'senders'     => ['r1'],
+			'mixed'       => [],
+			'parts'       => [
+				'stream' => ['data_sources' => [21], 'graphs' => [41], 'queries' => [4]],
+				'polled' => ['data_sources' => [31], 'graphs' => [42], 'queries' => [9]],
+			],
+		];
+	});
+
+	afterEach(function () {
+		$_SESSION                         = $this->session;
+		$_SERVER['REQUEST_METHOD']        = 'GET';
+		$GLOBALS['__test_filter_request'] = [];
+
+		unset($GLOBALS['__test_denied_realms'], $GLOBALS['__page_parts']);
+	});
+
+	it('deletes a Device or removes its polled part only for a user who manages Devices in Cacti', function (array $denied, string $part, array $done) {
+		$GLOBALS['__test_denied_realms'] = $denied;
+		$GLOBALS['__test_request']       = ['part' => $part, 'confirm' => 'on'];
+
+		expect(fn () => StreamDevicesRemovalTest\stream_device_manage())->toThrow(RuntimeException::class, 'exit')
+			->and($GLOBALS['__page_links'])->toBe($done);
+
+		if ($done === []) {
+			expect(array_column(stream_test_messages(), 'text'))->toBe(['That part of the Device cannot be removed.']);
+		}
+	})->with([
+		'whole Device, without the permission'       => [[3], 'device', []],
+		'polled part, without the permission'        => [[3], 'polled', []],
+		'Stream part, without the permission'        => [[3], 'stream', ['stream']],
+		'control: whole Device, with the permission' => [[], 'device', ['delete']],
+		'control: polled part, with the permission'  => [[], 'polled', ['polled']],
+	]);
+
+	it('does not ask a user who does not manage Devices in Cacti to confirm such a removal', function (string $part) {
+		$_SERVER['REQUEST_METHOD']       = 'GET';
+		$GLOBALS['__test_denied_realms'] = [3];
+		$GLOBALS['__test_request']       = ['part' => $part];
+
+		expect(fn () => StreamDevicesRemovalTest\stream_device_manage())->toThrow(RuntimeException::class, 'exit')
+			->and($GLOBALS['__page_boxes'])->toBe([])
+			->and(array_column(stream_test_messages(), 'text'))->toBe(['That part of the Device cannot be removed.']);
+	})->with(['device', 'polled']);
+
+	it('asks for the realm this Cacti gives its own Devices and Data Sources pages', function () {
+		require_once __DIR__ . '/../../includes/classes.php';
+
+		$arrays = (string) file_get_contents($GLOBALS['config']['base_path'] . '/include/global_arrays.php');
+
+		preg_match('/^\s*\'host\.php\'\s*=>\s*(\d+),/m', $arrays, $devices);
+		preg_match('/^\s*\'data_sources\.php\'\s*=>\s*(\d+),/m', $arrays, $data_sources);
+
+		expect($devices[1] ?? null)->toBe($data_sources[1] ?? '');
+
+		$GLOBALS['__test_denied_realms'] = [(int) $devices[1]];
+
+		expect(stream_device_management_allowed())->toBeFalse();
+
+		// Graphs, or the plugin's own realm, are not what is asked for
+		$GLOBALS['__test_denied_realms'] = array_values(array_diff(range(1, 200), [(int) $devices[1]]));
+
+		expect(stream_device_management_allowed())->toBeTrue();
+	});
+
+	it('offers on the Manage page only the removals the user may make', function (array $denied, bool $stream, array $offered) {
+		$GLOBALS['__test_denied_realms']   = $denied;
+		$GLOBALS['__page_parts']['stream'] = $stream;
+
+		ob_start();
+
+		try {
+			StreamDevicesRemovalTest\stream_device_edit();
+		} finally {
+			$html = (string) ob_get_clean();
+		}
+
+		preg_match_all('/part=(\w+)/', $html, $matches);
+
+		expect($matches[1])->toBe($offered)
+			->and(in_array('Remove', $GLOBALS['__page_boxes'], true))->toBe($offered !== []);
+	})->with([
+		'polled Device, without the permission'          => [[3], false, ['stream']],
+		'Stream Device, without the permission'          => [[3], true, []],
+		'control: polled Device, with the permission'    => [[], false, ['stream', 'polled', 'device']],
+		'control: Stream Device, with the permission'    => [[], true, ['device']],
+	]);
+});
+
 describe('installing the plugin', function () {
 	beforeEach(function () {
 		// The copy reports the resource path, which comes from Cacti's base path, in its error
@@ -670,4 +799,214 @@ describe('installing the plugin', function () {
 		expect($status)->toBe(0)
 			->and(implode('', $output))->toBe('defined');
 	});
+});
+
+// The id of the API Key a rotation creates, as tests/unit/stream_gnmi_test.php gives it
+if (!function_exists('db_fetch_insert_id')) {
+	function db_fetch_insert_id() {
+		return $GLOBALS['__test_insert_id'] ?? 0;
+	}
+}
+
+/** The query that reads which other gateways have an API Key: the whole condition, so that leaving a gateway out cannot be lost unnoticed. */
+const STREAM_TEST_KEY_GATEWAYS = '/SELECT name, api_key_id\s+FROM stream_gnmi_gateways\s+WHERE id <> \?\s+AND \(api_key_id = \? OR previous_api_key_id = \?\)/';
+
+describe('giving up an API Key that another gNMI Gateway still uses', function () {
+	beforeEach(function () {
+		require_once __DIR__ . '/../../includes/gnmi.php';
+
+		stream_test_load_script_functions('stream_gnmi_gateways.php', ['gnmi_gateway_actions', 'gnmi_gateway_rotate', 'gnmi_gateway_revoke', 'gnmi_gateway_keys_kept', 'gnmi_gateway_key_users'], 'StreamGnmiGatewaysTest', STREAM_TEST_PAGE_STUBS
+			. stream_test_core_source('lib/functions.php', ['raise_message', 'get_message_level'], ['raise_message_has_markup', 'raise_message_html', 'get_message_title']));
+
+		$this->session = $_SESSION;
+
+		$_SESSION['sess_user_id'] = 1;
+
+		// Gateways 7 and 8 have API Key 4, and gateways 10 and 11 key 12, as gateways using the database could in version 1.9; only 9 has key 6
+		$GLOBALS['__test_db_routes'] = [
+			['/SELECT api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \? FOR UPDATE/', function ($sql, $params) {
+				return [7 => ['api_key_id' => 4, 'previous_api_key_id' => 0], 9 => ['api_key_id' => 6, 'previous_api_key_id' => 0], 10 => ['api_key_id' => 12, 'previous_api_key_id' => 0]][$params[0]] ?? [];
+			}],
+			['/SELECT previous_api_key_id FROM stream_gnmi_gateways WHERE id = \?/', function ($sql, $params) {
+				return [7 => '4', 9 => '6'][$params[0]] ?? '';
+			}],
+			[STREAM_TEST_KEY_GATEWAYS, function ($sql, $params) {
+				return [4 => [['name' => 'Edge <Two>', 'api_key_id' => 4]], 12 => [['name' => 'Edge Three', 'api_key_id' => 12]]][$params[1]] ?? [];
+			}],
+			['/SELECT name, prefix FROM stream_api_keys WHERE id = \?/', ['name' => 'gNMI Gateway: Edge <One>', 'prefix' => 'ab12cd']],
+		];
+	});
+
+	afterEach(function () {
+		$_SESSION = $this->session;
+
+		$GLOBALS['__test_db_execute_result'] = true;
+
+		unset($GLOBALS['__test_request'], $GLOBALS['__test_filter_request'], $GLOBALS['__test_insert_id']);
+	});
+
+	it('tells the administrator who deletes gateways that their keys still work, and for which gateways', function (array $ids, string $said) {
+		$GLOBALS['__test_request'] = ['drp_action' => '3', 'selected_items' => serialize($ids)];
+
+		expect(fn () => StreamGnmiGatewaysTest\gnmi_gateway_actions())->toThrow(RuntimeException::class, 'exit');
+
+		$text = implode(' ', array_column(stream_test_messages(), 'text'));
+
+		$deleted = array_values(array_filter($GLOBALS['__test_db_calls'], static fn (array $c): bool => $c['fn'] === 'db_execute_prepared' && str_contains($c['sql'], 'DELETE FROM stream_gnmi_gateways')));
+
+		expect(array_column($deleted, 'params'))->toBe(array_map(static fn (int $id): array => [$id], $ids));
+
+		if ($said !== '') {
+			expect($text)->toContain('An API Key given up here was not deleted, so it still works for whoever has it.  ' . $said)
+				->and($_SESSION['sess_messages']['stream_gnmi_key_kept']['level'])->toBe(MESSAGE_LEVEL_WARN);
+		} else {
+			expect($text)->toBe('');
+		}
+	})->with([
+		'a gateway whose key another gateway has too' => [[7], 'It is the API Key of: Edge &lt;Two&gt;.  For each of those gateways, use Rotate Key'],
+		'two gateways, each with a key another has'   => [[7, 10], 'It is the API Key of: Edge Three, Edge &lt;Two&gt;.  For each of those gateways, use Rotate Key'],
+		'control: a gateway with a key of its own'    => [[9], ''],
+	]);
+
+	it('says that a revoked previous key no longer works only when the key was deleted', function (array $routes, $execute, string $said, string $unsaid, int $level) {
+		$GLOBALS['__test_db_routes']         = array_merge($routes, $GLOBALS['__test_db_routes']);
+		$GLOBALS['__test_db_execute_result'] = $execute;
+		$GLOBALS['__test_filter_request']    = ['id' => '9'];
+
+		StreamGnmiGatewaysTest\gnmi_gateway_revoke();
+
+		$text = implode(' ', array_column(stream_test_messages(), 'text'));
+
+		expect($text)->toContain($said)
+			->and($text)->not->toContain($unsaid);
+
+		// A key that could not be deleted, or whose use could not be read, is an error: one that others use is a warning
+		if ($said !== 'no longer works') {
+			expect($text)->toContain('was not deleted, so it still works for whoever has it')
+				->and($_SESSION['sess_messages']['stream_gnmi_key_kept']['level'])->toBe($level);
+		}
+	})->with([
+		// What takes the key from a gateway differs: one that has it as its key needs a new key in its .env first
+		'another gateway has the key as its key' => [
+			[[STREAM_TEST_KEY_GATEWAYS, [['name' => 'Edge <Two>', 'api_key_id' => 6]]]],
+			true, 'It is the API Key of: Edge &lt;Two&gt;.  For each of those gateways, use Rotate Key, put the new key in the gateway', 'no longer works', MESSAGE_LEVEL_WARN,
+		],
+		// Rotate Key there would drop this key and leave Revoke Previous Key to end the one the gateway uses
+		'another gateway has the key as its previous key' => [
+			[[STREAM_TEST_KEY_GATEWAYS, [['name' => 'Edge <Two>', 'api_key_id' => 8]]]],
+			true, 'It is the previous API Key of: Edge &lt;Two&gt;.  For each of those gateways, wait for its grace period to end or use Revoke Previous Key.', 'Rotate Key', MESSAGE_LEVEL_WARN,
+		],
+		'receivers take the key' => [
+			[
+				['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+				['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf <HTTP>']]],
+			],
+			true, 'These Stream Receivers take it: Telegraf &lt;HTTP&gt;.  Choose other keys for them on Data Streams &gt; API Keys, and delete the key there once nothing uses it.', 'no longer works', MESSAGE_LEVEL_WARN,
+		],
+		// Everything that has the key is told of, each with what takes the key from it, and no sentence says the key ends before all have given it up
+		'one gateway has the key as its key, one as its previous key, and receivers take it' => [
+			[
+				[STREAM_TEST_KEY_GATEWAYS, [['name' => 'Edge <Three>', 'api_key_id' => 8], ['name' => 'Edge <Two>', 'api_key_id' => 6]]],
+				['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+				['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf <HTTP>']]],
+			],
+			true, 'then use Revoke Previous Key.  It is the previous API Key of: Edge &lt;Three&gt;.  For each of those gateways, wait for its grace period to end or use Revoke Previous Key.  These Stream Receivers take it: Telegraf &lt;HTTP&gt;.', 'It ends', MESSAGE_LEVEL_WARN,
+		],
+		// The key is named as Data Streams > API Keys lists it, where the administrator is sent
+		'receivers take the key, and their names cannot be read' => [
+			[
+				['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+				['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', false],
+			],
+			true, 'What uses the API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be read', 'no longer works', MESSAGE_LEVEL_ERROR,
+		],
+		'the gateways cannot be read' => [
+			[[STREAM_TEST_KEY_GATEWAYS, false]],
+			true, 'What uses the API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be read', 'no longer works', MESSAGE_LEVEL_ERROR,
+		],
+		'the key cannot be deleted' => [
+			[['/SELECT COUNT\(\*\) FROM stream_api_keys WHERE id = \?/', '1']],
+			static fn (string $sql): bool => !str_contains($sql, 'DELETE FROM stream_api_keys'),
+			'The API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be deleted', 'no longer works', MESSAGE_LEVEL_ERROR,
+		],
+		'the key cannot be deleted, nor read to name it' => [
+			[
+				['/SELECT COUNT\(\*\) FROM stream_api_keys WHERE id = \?/', '1'],
+				['/SELECT name, prefix FROM stream_api_keys WHERE id = \?/', false],
+			],
+			static fn (string $sql): bool => !str_contains($sql, 'DELETE FROM stream_api_keys'),
+			'The API Key id 6 could not be deleted', 'no longer works', MESSAGE_LEVEL_ERROR,
+		],
+		'control: the key is deleted' => [
+			[], true, 'no longer works', 'still works', MESSAGE_LEVEL_INFO,
+		],
+	]);
+
+	it('tells the administrator who rotates a key of every key that does not end with it', function (int $id, array $keys, array $routes, array $said, array $unsaid, int $level) {
+		$GLOBALS['__test_db_routes']      = array_merge($routes, $GLOBALS['__test_db_routes']);
+		$GLOBALS['__test_db_routes'][]    = ['/SELECT id, name, api_key_id, previous_api_key_id FROM stream_gnmi_gateways WHERE id = \?/', ['id' => $id, 'name' => 'Edge One'] + $keys];
+		$GLOBALS['__test_filter_request'] = ['id' => (string) $id];
+		$GLOBALS['__test_insert_id']      = 11;
+
+		StreamGnmiGatewaysTest\gnmi_gateway_rotate();
+
+		$text = implode(' ', array_column(stream_test_messages(), 'text'));
+
+		expect($text)->toContain('The gateway has a new API Key')
+			->and($_SESSION['sess_messages']['stream_gnmi_rotated']['level'])->toBe($level)
+			->and($_SESSION['stream_gnmi_enroll']['token'])->toStartWith('cacti_stream_');
+
+		foreach ($said as $part) {
+			expect($text)->toContain(str_replace('%d', (string) STREAM_GNMI_KEY_GRACE_HOURS, $part));
+		}
+
+		foreach ($unsaid as $part) {
+			expect($text)->not->toContain($part);
+		}
+	})->with([
+		'an earlier previous key another gateway has too' => [
+			7, ['api_key_id' => 5, 'previous_api_key_id' => 4], [],
+			['Its previous key keeps working for %d hours', 'An API Key given up here was not deleted, so it still works for whoever has it.  It is the API Key of: Edge &lt;Two&gt;'],
+			['will not stop working'], MESSAGE_LEVEL_INFO,
+		],
+		// Its grace period ends for this gateway only: the other gateway keeps the key working
+		'the key it had, which another gateway has too' => [
+			7, ['api_key_id' => 4, 'previous_api_key_id' => 0], [],
+			['restart it within %d hours', 'Its previous key will not stop working then while something else uses it.  It is the API Key of: Edge &lt;Two&gt;.  For each of those gateways, use Rotate Key'],
+			['keeps working for', 'given up here'], MESSAGE_LEVEL_WARN,
+		],
+		// Both are told of, each in its own message
+		'the key it had and an earlier previous key, which other gateways have too' => [
+			7, ['api_key_id' => 4, 'previous_api_key_id' => 12], [],
+			['Its previous key will not stop working then while something else uses it.  It is the API Key of: Edge &lt;Two&gt;.', 'An API Key given up here was not deleted, so it still works for whoever has it.  It is the API Key of: Edge Three.'],
+			['keeps working for'], MESSAGE_LEVEL_WARN,
+		],
+		'the key it had, which a receiver takes too' => [
+			9, ['api_key_id' => 6, 'previous_api_key_id' => 0],
+			[
+				['/SELECT id FROM stream_receivers WHERE api_key_id = \?/', [['id' => 2]]],
+				['/SELECT name\s+FROM stream_receivers\s+WHERE api_key_id = \?/', [['name' => 'Telegraf <HTTP>']]],
+			],
+			['Its previous key will not stop working then while something else uses it.  These Stream Receivers take it: Telegraf &lt;HTTP&gt;'],
+			['keeps working for'], MESSAGE_LEVEL_WARN,
+		],
+		'the key it had, when what else uses it cannot be read' => [
+			9, ['api_key_id' => 6, 'previous_api_key_id' => 0],
+			[[STREAM_TEST_KEY_GATEWAYS, false]],
+			['Its previous key will not stop working then while something else uses it.  What uses the API Key gNMI Gateway: Edge &lt;One&gt; (cacti_stream_ab12cd_…) could not be read'],
+			['keeps working for'], MESSAGE_LEVEL_WARN,
+		],
+		// That gateway rotated earlier, so its grace period ends first and the key ends with this gateway's: the 24 hours hold
+		'control: the key it had, which another gateway has as its previous key only' => [
+			9, ['api_key_id' => 6, 'previous_api_key_id' => 0],
+			[[STREAM_TEST_KEY_GATEWAYS, static fn ($sql, $params): array => $params === [9, 6, 6] ? [['name' => 'Edge <Two>', 'api_key_id' => 8]] : []]],
+			['Its previous key keeps working for %d hours'],
+			['will not stop working', 'Edge'], MESSAGE_LEVEL_INFO,
+		],
+		'control: keys of its own' => [
+			9, ['api_key_id' => 5, 'previous_api_key_id' => 6], [],
+			['Its previous key keeps working for %d hours'],
+			['still works', 'will not stop working'], MESSAGE_LEVEL_INFO,
+		],
+	]);
 });

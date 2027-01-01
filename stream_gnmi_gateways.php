@@ -177,17 +177,92 @@ function gnmi_gateway_save() {
  * @return void
  */
 function gnmi_gateway_rotate() {
-	$id    = (int) get_filter_request_var('id');
-	$token = stream_gnmi_gateway_rotate_key($id);
+	$id     = (int) get_filter_request_var('id');
+	$kept   = [];
+	$shared = [];
+	$token  = stream_gnmi_gateway_rotate_key($id, $kept, $shared);
 
 	if ($token === '') {
 		raise_message(2);
 	} else {
+		gnmi_gateway_keys_kept($kept);
+
 		$_SESSION['stream_gnmi_enroll'] = array('id' => $id, 'token' => $token);
-		raise_message('stream_gnmi_rotated', __('The gateway has a new API Key.  Its previous key keeps working for %d hours: update the gateway\'s .env and restart it before then.', STREAM_GNMI_KEY_GRACE_HOURS, 'stream'), MESSAGE_LEVEL_INFO);
+
+		// The grace period ends the previous key for this gateway only, so no end is promised for a key something else uses
+		if (cacti_sizeof($shared)) {
+			raise_message('stream_gnmi_rotated', stream_message_text(__('The gateway has a new API Key: update the gateway\'s .env and restart it within %d hours.  Its previous key will not stop working then while something else uses it.', STREAM_GNMI_KEY_GRACE_HOURS, 'stream') . '  ' . gnmi_gateway_key_users($shared)), MESSAGE_LEVEL_WARN);
+		} else {
+			raise_message('stream_gnmi_rotated', __('The gateway has a new API Key.  Its previous key keeps working for %d hours: update the gateway\'s .env and restart it before then.', STREAM_GNMI_KEY_GRACE_HOURS, 'stream'), MESSAGE_LEVEL_INFO);
+		}
 	}
 
 	header('Location: stream_gnmi_gateways.php?header=false&action=edit&id=' . $id);
+}
+
+/**
+ * Says what uses API Keys, which keeps them working for whoever has them,
+ * and what takes the key from each.  That differs: a gateway with the key
+ * as its current key needs a new one in its .env first, while Rotate Key on
+ * a gateway with it as its previous key would leave Revoke Previous Key to
+ * end the key that gateway uses.  The key ends when all have given it up,
+ * so no sentence says when that is.
+ *
+ * @param array $keys Keys as stream_gnmi_keys_delete() returns them.
+ *
+ * @return string The sentences, as plain text.
+ */
+function gnmi_gateway_key_users(array $keys): string {
+	$names = ['names' => [], 'previous' => [], 'receivers' => []];
+	$said  = [];
+
+	foreach ($keys as $key) {
+		foreach ($names as $who => $list) {
+			$names[$who] = array_merge($list, $key[$who]);
+		}
+	}
+
+	if (cacti_sizeof($names['names'])) {
+		$said[] = __('It is the API Key of: %s.  For each of those gateways, use Rotate Key, put the new key in the gateway\'s .env and restart it, then use Revoke Previous Key.', implode(', ', array_unique($names['names'])), 'stream');
+	}
+
+	if (cacti_sizeof($names['previous'])) {
+		$said[] = __('It is the previous API Key of: %s.  For each of those gateways, wait for its grace period to end or use Revoke Previous Key.', implode(', ', array_unique($names['previous'])), 'stream');
+	}
+
+	if (cacti_sizeof($names['receivers'])) {
+		$said[] = __('These Stream Receivers take it: %s.  Choose other keys for them on Data Streams > API Keys, and delete the key there once nothing uses it.', implode(', ', array_unique($names['receivers'])), 'stream');
+	}
+
+	foreach ($keys as $key) {
+		if ($key['why'] == 'unread') {
+			$said[] = __('What uses the API Key %s could not be read.  Look for it on Data Streams > API Keys.', $key['key'], 'stream');
+		} elseif ($key['why'] == 'failed') {
+			$said[] = __('The API Key %s could not be deleted.  Delete it on Data Streams > API Keys.', $key['key'], 'stream');
+		}
+	}
+
+	return implode('  ', $said);
+}
+
+/**
+ * Tells the administrator of API Keys a gateway gave up that were not
+ * deleted, and so still work for whoever holds them, with what ends that.
+ *
+ * @param array $kept What stream_gnmi_keys_delete() returned.
+ *
+ * @return bool Whether there was a key to tell of.
+ */
+function gnmi_gateway_keys_kept(array $kept): bool {
+	if (!cacti_sizeof($kept)) {
+		return false;
+	}
+
+	$failed = cacti_sizeof(array_intersect(array_column($kept, 'why'), ['unread', 'failed'])) > 0;
+
+	raise_message('stream_gnmi_key_kept', stream_message_text(__('An API Key given up here was not deleted, so it still works for whoever has it.', 'stream') . '  ' . gnmi_gateway_key_users($kept)), $failed ? MESSAGE_LEVEL_ERROR : MESSAGE_LEVEL_WARN);
+
+	return true;
 }
 
 /**
@@ -196,10 +271,13 @@ function gnmi_gateway_rotate() {
  * @return void
  */
 function gnmi_gateway_revoke() {
-	$id = (int) get_filter_request_var('id');
+	$id   = (int) get_filter_request_var('id');
+	$kept = [];
 
-	if (stream_gnmi_gateway_revoke_previous_key($id)) {
-		raise_message('stream_gnmi_revoked', __('The gateway\'s previous API Key no longer works.', 'stream'), MESSAGE_LEVEL_INFO);
+	if (stream_gnmi_gateway_revoke_previous_key($id, $kept)) {
+		if (!gnmi_gateway_keys_kept($kept)) {
+			raise_message('stream_gnmi_revoked', __('The gateway\'s previous API Key no longer works.', 'stream'), MESSAGE_LEVEL_INFO);
+		}
 	} else {
 		raise_message('stream_gnmi_revoked', __('The gateway has no previous API Key to revoke.', 'stream'), MESSAGE_LEVEL_WARN);
 	}
@@ -266,7 +344,10 @@ function gnmi_gateway_actions() {
 
 					break;
 				case '3':
-					stream_gnmi_gateways_delete($selected);
+					$kept = [];
+
+					stream_gnmi_gateways_delete($selected, $kept);
+					gnmi_gateway_keys_kept($kept);
 
 					break;
 			}
