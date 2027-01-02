@@ -49,7 +49,7 @@ if (!defined('AVAIL_SNMP')) {
 	define('AVAIL_SNMP', 2);
 }
 
-foreach (array('api_graph_remove_multi', 'api_data_source_remove_multi', 'api_device_dq_remove', 'api_device_remove_multi', 'api_device_cache_crc_update', 'get_data_query_array') as $function) {
+foreach (array('api_graph_remove_multi', 'api_data_source_remove_multi', 'api_device_dq_remove', 'api_device_remove_multi', 'api_device_cache_crc_update', 'api_device_replicate_out', 'remote_poller_up', 'get_data_query_array') as $function) {
 	if (!function_exists($function)) {
 		eval("function $function(...\$args) { \$GLOBALS['__flow_calls']['$function'][] = \$args; return \$GLOBALS['__flow_returns']['$function'] ?? null; }");
 	}
@@ -193,6 +193,23 @@ it('removes the polled part of a Device its sender feeds, which becomes a Stream
 	expect(stream_device_remove_polled(12))->toBe(array('graphs' => 0, 'data_sources' => 0, 'queries' => 0))
 		->and($GLOBALS['__flow_calls'])->toBe(array());
 });
+
+it('copies a Device whose polled part was removed to its remote Data Collector when that is up', function (int $poller_id, bool $up, array $crc, array $replicated) {
+	$routes = stream_test_parts_routes(AVAIL_SNMP);
+	$routes[0][1]['poller_id'] = $poller_id;
+
+	$GLOBALS['__test_db_routes'] = $routes;
+	$GLOBALS['__flow_returns']['remote_poller_up'] = $up;
+
+	stream_device_remove_polled(12);
+
+	expect($GLOBALS['__flow_calls']['api_device_cache_crc_update'] ?? array())->toBe($crc)
+		->and($GLOBALS['__flow_calls']['api_device_replicate_out'] ?? array())->toBe($replicated);
+})->with(array(
+	'remote collector up'   => array(2, true, array(array(2)), array(array(12, 2))),
+	'remote collector down' => array(2, false, array(array(2)), array()),
+	'main server'           => array(1, true, array(), array()),
+));
 
 it('deletes a Device and forgets what Stream recorded about it, so its sender looks its Device up again', function () {
 	$GLOBALS['__test_db_routes'] = stream_test_parts_routes(AVAIL_STREAM);

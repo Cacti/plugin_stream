@@ -283,8 +283,13 @@ function stream_device_remove_polled_locked(int $host_id): array {
 
 	stream_cache_delete('polled', (string) $host_id);
 
+	// A remote Data Collector keeps a copy of its Devices for when it cannot reach the main server
 	if ($parts['poller_id'] > 1) {
 		api_device_cache_crc_update($parts['poller_id']);
+
+		if (remote_poller_up($parts['poller_id'])) {
+			api_device_replicate_out($host_id, $parts['poller_id']);
+		}
 	}
 
 	$removed = array('graphs' => cacti_sizeof($polled['graphs']), 'data_sources' => cacti_sizeof($polled['data_sources']), 'queries' => cacti_sizeof($polled['queries']));
