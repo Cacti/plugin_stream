@@ -2,6 +2,7 @@
 
 --- Unreleased ---
 
+* issue#109: Copy a Device on a remote Data Collector to it after removing its polled part, when the collector is up, so it no longer checks the Device the old way
 * issue#103: Accept a sender before reading its HTTP/HTTPS request, limit the memory a request can use and answer 413 above that, answer 4xx and log a request that is compressed or not in the sender's format, and answer 404 to senders while the plugin is disabled
 * issue#103: Answer 503 to HTTP/HTTPS senders while the database is away, and 500 when a request ends in a PHP error
 * issue#103: Create at most 25 new Devices from one request, with the setting Maximum New Devices per Request, and those of the other new senders from later ones, and look names up in DNS for at most 5 seconds a minute
