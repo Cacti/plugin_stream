@@ -4,7 +4,19 @@
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 msgid ""
-msgstr "Project-Id-Version: \nReport-Msgid-Bugs-To: developers@cacti.net\nPOT-Creation-Date: 2026-12-29 13:13-0800\nPO-Revision-Date: 2026-12-31 05:03+0000\nLast-Translator: Daniel Nylander <daniel@danielnylander.se>\nLanguage-Team: Swedish <https://translate.cacti.net/projects/cacti/stream/sv/>\nLanguage: sv-SE\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=n != 1;\nX-Generator: Weblate 5.11.4\n"
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: developers@cacti.net\n"
+"POT-Creation-Date: 2026-12-29 21:29-0800\n"
+"PO-Revision-Date: 2026-12-31 05:03+0000\n"
+"Last-Translator: Daniel Nylander <daniel@danielnylander.se>\n"
+"Language-Team: Swedish <https://translate.cacti.net/projects/cacti/stream/sv/>\n"
+"Language: sv-SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.11.4\n"
 
 #: includes/api_keys.php
 #, php-format
@@ -1449,6 +1461,16 @@ msgid "The most Stream Devices Device Automation creates in an hour, so a sender
 msgstr "Maksimalt antal nya enheter per timme. En avsändare som skapar enhetsnamn kan inte fylla Cacti med enheter och grafer. Om en avsändare överskrider gränsen väntar den tills timmen har gått. 0 betyder inga begränsningar."
 
 #: setup.php
+#, fuzzy
+#| msgid "Maximum New Devices per Hour"
+msgid "Maximum New Devices per Request"
+msgstr "Maksimalt antal nya enheter per timme"
+
+#: setup.php
+msgid "The most Stream Devices Device Automation creates from one HTTP/HTTPS request or broker message, so a sender does not wait too long for its answer.  The values of the other new senders are stored, and later requests create their Devices."
+msgstr ""
+
+#: setup.php
 msgid "Create Graphs from Stream Data"
 msgstr "Skapa grafer från strömdata"
 
@@ -1578,15 +1600,6 @@ msgid "How the Stream data of a polled Device that senders are attached to combi
 msgstr "Sätt för hur strömmens data från en insamlad enhet som har anslutna skickare kombineras med det avslutade enhetsdetektionen. Och: enheten är avslutad när sin egen kontroll misslyckas eller inget strömmdata har nått efter strömmens avslutningsfördröjning. Eller: enheten är aktiverad när sin egen kontroll går till eller strömmdata har nått. Inget: endast sin egen kontroll räknas. Att ansluta en skickare sätter And."
 
 #: stream.php
-#, php-format
-msgid "WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s"
-msgstr "VARNING: Strömmprotokollet upptäcktes men stöds inte. Strömmprotokollet är %s och värdet är %s"
-
-#: stream.php
-msgid "Unsupported Stream Feed"
-msgstr "Strömflöde som inte stöds"
-
-#: stream.php
 msgid "Cacti Stream Receiver"
 msgstr "Cacti-strömmottagare"
 
@@ -1650,6 +1663,15 @@ msgstr "Statsd MQTT"
 #: stream.php
 msgid "Statsd HTTP"
 msgstr "Statsd HTTP"
+
+#: stream.php
+msgid "Unsupported Stream Feed"
+msgstr "Strömflöde som inte stöds"
+
+#: stream.php
+#, php-format
+msgid "WARNING: The stream protocol detected but not supported.  Stream protocol is %s and the host is %s"
+msgstr "VARNING: Strömmprotokollet upptäcktes men stöds inte. Strömmprotokollet är %s och värdet är %s"
 
 #: stream_api_keys.php stream_gnmi_credentials.php stream_gnmi_gateways.php
 #: stream_providers.php stream_receivers.php stream_rules.php
@@ -3039,7 +3061,42 @@ msgstr ""
 
 #: stream_gnmi_gateways.php
 #, php-format
+msgid "The gateway has a new API Key: update the gateway's .env and restart it within %d hours.  Its previous key will not stop working then while something else uses it."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
 msgid "The gateway has a new API Key.  Its previous key keeps working for %d hours: update the gateway's .env and restart it before then."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "It is the API Key of: %s.  For each of those gateways, use Rotate Key, put the new key in the gateway's .env and restart it, then use Revoke Previous Key."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "It is the previous API Key of: %s.  For each of those gateways, wait for its grace period to end or use Revoke Previous Key."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, fuzzy, php-format
+#| msgid "This Receiver takes the API Key '%s' from Data Streams > API Keys; entering or clearing a key here replaces it."
+msgid "These Stream Receivers take it: %s.  Choose other keys for them on Data Streams > API Keys, and delete the key there once nothing uses it."
+msgstr "Den här mottagaren tar API-namnet '%s' från Dataströmmar > API-namn; att ange eller radera ett nytt nyckel här ersätter det."
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "What uses the API Key %s could not be read.  Look for it on Data Streams > API Keys."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+#, php-format
+msgid "The API Key %s could not be deleted.  Delete it on Data Streams > API Keys."
+msgstr ""
+
+#: stream_gnmi_gateways.php
+msgid "An API Key given up here was not deleted, so it still works for whoever has it."
 msgstr ""
 
 #: stream_gnmi_gateways.php
